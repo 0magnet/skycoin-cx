@@ -82,6 +82,9 @@ func Deserialize(b []byte, codec SerializeCodec) (*CXProgram, error) {
 		decoder.serializeDecoderFailWith(serializeFailureTrailing, decoder.serializeDecoderRemaining())
 	}
 	deserializeCallStack(prgrm, &decoder, calls)
+	if decoder.serializeDecoderError == nil {
+		deserializeReferencesCheck(prgrm, &decoder)
+	}
 	if decoder.serializeDecoderError != nil {
 		return nil, decoder.serializeDecoderError
 	}
