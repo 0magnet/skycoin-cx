@@ -326,6 +326,10 @@ A Go `panic` is not used to report an error. The existing panics are converted
 in the phases of #196. A panic used as a class B check becomes an assert, and
 a panic that reports a class A failure becomes a returned error struct.
 
+`make check-panic` fails on a `panic(` call outside tests and vendor
+directories. The files that still panic are listed in `panic-allowlist.txt`
+with their count and the reason they remain, and the list only shrinks.
+
 ## CX programs
 
 The same two classes apply to a running CX program.

@@ -18,6 +18,9 @@ document or check script.
 4. **No recover.** No code outside `vendor/` calls `recover`. `make
    check-recovers` runs [check-recovers.sh](../check-recovers.sh) against
    [recover-allowlist.txt](../recover-allowlist.txt).
+   `make check-panic` runs [check-panic.sh](../check-panic.sh) against
+   [panic-allowlist.txt](../panic-allowlist.txt), which only shrinks and
+   gives the reason each remaining file still panics.
 5. **Two classes of error.** Path, file and network failures return their
    module's error struct, and every other failure is a crashing assert from
    `t0-cx-core-assert`. See [ErrorHandling.md](ErrorHandling.md).

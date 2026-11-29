@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-recovers check-objmodel check-names check-parser check-vmloop check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-recovers check-panic check-objmodel check-names check-parser check-vmloop check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -189,6 +189,9 @@ check-json: ## Check that no core package imports encoding/json, every package b
 check-recovers: ## Check that no non-vendor code calls recover(, see recover-allowlist.txt
 	./check-recovers.sh
 
+check-panic: ## Check that no code outside tests and vendor calls panic(, see panic-allowlist.txt
+	./check-panic.sh
+
 check-objmodel: ## Check the object model rules of docs/ObjectModel.md and that the generated managers are up to date
 	./check-objmodel.sh
 
@@ -226,7 +229,7 @@ check-gidtags: ## Check that t0-cx-core-gidtag/gidtag_gen.go is up to date with 
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
 	go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast
 
-check: check-tiers llvm-clang check-inits check-ifaces check-names check-parser check-json check-recovers check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, recover, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-tiers llvm-clang check-inits check-ifaces check-names check-parser check-json check-recovers check-panic check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, recover, panic, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
