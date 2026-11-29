@@ -6,11 +6,11 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-func PackageRegister(prgrm *ast.CXProgram) {
+// PackageRegister links nothing in a cx built with nocxos.
+func PackageRegister(prgrm *ast.CXProgram) {}
 
-}
-
+// ConstantsInit registers nothing in a cx built with nocxos.
 func ConstantsInit(constantAdd func(code int, name string, value int32)) {}
 
-// LibraryProcessRegister registers nothing in a cx built with nocxos.
-func LibraryProcessRegister(prgrm *ast.CXProgram) {}
+// LibraryOsprocRegister links nothing in a cx built with nocxos.
+func LibraryOsprocRegister(prgrm *ast.CXProgram) {}

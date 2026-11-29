@@ -1,0 +1,101 @@
+// Prints the results of the file opcodes on a sandbox that starts empty, so a
+// run on the OS backing and a run on the ram disk can be compared line by
+// line (decision D170). Run it in an empty sandbox directory.
+
+package main
+
+import "sys/os"
+
+func boolText(value bool) (text str) {
+	text = "false"
+	if value {
+		text = "true"
+	}
+}
+
+func main() {
+	var f i32
+	var ok bool
+	var text str
+	var value ui32
+	var names str
+
+	f = os.Create("a.txt")
+	printf("create a.txt %d\n", f)
+	printf("write %s\n", boolText(os.WriteUI32(f, 7U)))
+	printf("write str %s\n", boolText(os.WriteStr(f, "hello")))
+	printf("seek end %d\n", os.Seek(f, 0L, 2))
+	printf("seek start %d\n", os.Seek(f, 0L, 0))
+	value, ok = os.ReadUI32(f)
+	printf("read %d %s\n", value, boolText(ok))
+	text, ok = os.ReadStr(f)
+	printf("read str %s %s\n", text, boolText(ok))
+	value, ok = os.ReadUI32(f)
+	printf("read past the end %s\n", boolText(ok))
+	printf("seek past the end %d\n", os.Seek(f, 40L, 0))
+	printf("write past the end %s\n", boolText(os.WriteUI32(f, 9U)))
+	printf("size %d\n", os.Seek(f, 0L, 2))
+	printf("seek before the start %d\n", os.Seek(f, -1L, 0))
+	printf("sync %s\n", boolText(os.Sync(f)))
+	printf("close %s\n", boolText(os.Close(f)))
+	printf("close twice %s\n", boolText(os.Close(f)))
+
+	f = os.Open("a.txt")
+	printf("open a.txt %d\n", f)
+	printf("write a file opened to read %s\n", boolText(os.WriteUI32(f, 1U)))
+	printf("close %s\n", boolText(os.Close(f)))
+
+	f = os.OpenReadWrite("a.txt")
+	printf("open read write %d\n", f)
+	printf("kept size %d\n", os.Seek(f, 0L, 2))
+	printf("close %s\n", boolText(os.Close(f)))
+
+	f = os.Create("a.txt")
+	printf("create truncates %d\n", os.Seek(f, 0L, 2))
+	printf("close %s\n", boolText(os.Close(f)))
+
+	printf("open missing %d\n", os.Open("missing.txt"))
+	printf("create in a missing directory %d\n", os.Create("missing/b.txt"))
+	printf("create below a file %d\n", os.Create("a.txt/b.txt"))
+	printf("create escape %d\n", os.Create("../escape.txt"))
+	printf("create absolute %d\n", os.Create("/escape.txt"))
+	text, ok = os.ReadAllText("missing.txt")
+	printf("read all missing %s\n", boolText(ok))
+
+	printf("mkdir %s\n", boolText(os.DirectoryCreate("d/e/f")))
+	printf("mkdir again %s\n", boolText(os.DirectoryCreate("d/e")))
+	printf("mkdir over a file %s\n", boolText(os.DirectoryCreate("a.txt")))
+	printf("mkdir below a file %s\n", boolText(os.DirectoryCreate("a.txt/x")))
+	printf("create a directory %d\n", os.Create("d"))
+	text, ok = os.ReadAllText("d")
+	printf("read all a directory %s\n", boolText(ok))
+	f = os.Create("d/z.txt")
+	printf("close %s\n", boolText(os.Close(f)))
+	f = os.Create("d/m.txt")
+	printf("close %s\n", boolText(os.Close(f)))
+
+	names, ok = os.DirectoryList(".")
+	printf("list . %s\n%s", boolText(ok), names)
+	names, ok = os.DirectoryList("d")
+	printf("list d %s\n%s", boolText(ok), names)
+	names, ok = os.DirectoryList("a.txt")
+	printf("list a file %s\n", boolText(ok))
+	names, ok = os.DirectoryList("missing")
+	printf("list missing %s\n", boolText(ok))
+	names, ok = os.DirectoryList("../")
+	printf("list escape %s\n", boolText(ok))
+
+	printf("remove a full directory %s\n", boolText(os.Remove("d")))
+	printf("remove an empty directory %s\n", boolText(os.Remove("d/e/f")))
+	printf("remove a file %s\n", boolText(os.Remove("d/m.txt")))
+	printf("remove missing %s\n", boolText(os.Remove("d/m.txt")))
+	printf("remove tree %s\n", boolText(os.DirectoryRemove("d")))
+	printf("remove tree missing %s\n", boolText(os.DirectoryRemove("d")))
+	printf("remove root %s\n", boolText(os.DirectoryRemove(".")))
+	printf("remove escape %s\n", boolText(os.DirectoryRemove("../x")))
+	names, ok = os.DirectoryList(".")
+	printf("list . %s\n%s", boolText(ok), names)
+	printf("remove a.txt %s\n", boolText(os.Remove("a.txt")))
+	names, ok = os.DirectoryList(".")
+	printf("list . %s\n%s", boolText(ok), names)
+}

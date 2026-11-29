@@ -15,8 +15,8 @@ GUI_TAGS := cxfx
 
 # CORE_LIBRARY_SETS are the system library sets of the cx build cores, one
 # core each, cx-core for none and cx-core-file-net for file,net.
-CORE_LIBRARY_SETS := none file net process file,net file,process net,process file,net,process \
-	cipher file,cipher net,cipher process,cipher file,net,cipher file,process,cipher net,process,cipher file,net,process,cipher
+CORE_LIBRARY_SETS := none file net osproc file,net file,osproc net,osproc file,net,osproc \
+	cipher file,cipher net,cipher osproc,cipher file,net,cipher file,osproc,cipher net,osproc,cipher file,net,osproc,cipher
 
 # The golangci-lint of skycoin/skycoin and skycoin/skywire, and govulncheck.
 GOLANGCI_LINT_VERSION := v2.15.0
@@ -81,9 +81,14 @@ build-debug: ## Build cx without optimizations
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null ./t11-cx-command-cx
 
-test-wasm: ## Build cx for js/wasm and run the hello world example under Node
+test-wasm: ## Build cx for js/wasm, run the hello world example under Node, and check that the wasm ram disk gives the file results of the native OS backing
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm ./t11-cx-command-cx
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
+	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
+	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
+	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/test-file-system-backing.cx > "$$sandbox.os" && \
+	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/test-file-system-backing.cx > "$$sandbox.wasm" && \
+	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 
 # The TinyGo targets are opt in, the Go builds stay the default, see
 # docs/Microcontrollers.md.

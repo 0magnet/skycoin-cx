@@ -1,4 +1,4 @@
-// The child of test-os-run-process.cx. It prints a line and ends, or with
+// The child of test-osproc-run.cx. It prints a line and ends, or with
 // an argument it runs until it is killed.
 
 package main

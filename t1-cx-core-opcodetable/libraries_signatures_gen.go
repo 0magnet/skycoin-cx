@@ -23,7 +23,7 @@ var LibraryParameterTable = [...]OpcodeParameter{
 // LibraryFunctionSignatureTable is the signature of each library function by
 // library and then number. Read only.
 var LibraryFunctionSignatureTable = [LibraryCount][LibraryFunctionTableSize]LibraryFunctionSignature{
-	LibraryNumberProcess: {
+	LibraryNumberOsproc: {
 		1: {true, 0, 4, 3},
 	},
 }

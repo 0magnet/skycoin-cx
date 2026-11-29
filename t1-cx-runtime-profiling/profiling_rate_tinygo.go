@@ -3,11 +3,11 @@
 package profiling
 
 import (
-	"os"
+	"io"
 	"runtime/pprof"
 )
 
 // profilingCPUStartAtRate ignores rate, as TinyGo has no CPU profiler.
-func profilingCPUStartAtRate(f *os.File, rate int) error {
+func profilingCPUStartAtRate(f io.Writer, rate int) error {
 	return pprof.StartCPUProfile(f)
 }

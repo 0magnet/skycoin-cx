@@ -1,0 +1,94 @@
+// osproc.RunOutputSplit, osproc.RunStart, osproc.RunPoll, osproc.RunKill, osproc.RunWait and
+// osproc.EnvironmentVariableRead. The runner passes the path of cx in ++cx=,
+// which runs test-osproc-run-child.cx as the child.
+
+package main
+
+import "sys/os"
+import "sys/osproc"
+import "sys/string"
+
+func cxCommand(arguments str) (command str) { global os.Args
+	var path str = ""
+	for a := 0; a < len(os.Args); a++ {
+		var arg str = os.Args[a]
+		if string.ByteIndexOfFirstSubstring(arg, "++cx=") == 0 {
+			path = string.SubstringByByteRange(arg, 5, string.ByteLength(arg))
+		}
+	}
+	command = string.Concatenation(string.Concatenation(string.Concatenation("'", path), "' "), arguments)
+}
+
+func main() {
+	var runError i32
+	var exitCode i32
+	var stdout str
+	var stderr str
+	var handle i64
+	var running bool
+	var value str
+	var found bool
+
+	value, found = osproc.EnvironmentVariableRead("PATH")
+	test(found, true, "PATH is set")
+	value, found = osproc.EnvironmentVariableRead("CX_TEST_VARIABLE_NOT_SET_983")
+	test(found, false, "a variable that is not set")
+	value, found = osproc.EnvironmentVariableRead("")
+	test(found, false, "the empty name")
+	value, found = osproc.EnvironmentVariableRead("A=B")
+	test(found, false, "a name with =")
+
+	runError, exitCode, stdout, stderr = osproc.RunOutputSplit(cxCommand("test-osproc-run-child.cx"), 0, 0, ".")
+	test(runError, osproc.RUN_SUCCESS, "run the child")
+	test(exitCode, 0, "the child ends with 0")
+	test(string.EqualityByByteValue(stdout, "child out\n"), true, "the child's stdout")
+	test(string.ByteLength(stderr), 0, "the child writes no stderr")
+
+	runError, exitCode, stdout, stderr = osproc.RunOutputSplit(cxCommand("test-osproc-run-missing.cx"), 0, 0, ".")
+	test(runError, osproc.RUN_SUCCESS, "run cx on a missing file")
+	test(exitCode == 0, false, "cx fails on a missing file")
+	test(string.ByteLength(stdout), 0, "the failure is not on stdout")
+	test(string.ByteIndexOfFirstSubstring(stderr, "test-osproc-run-missing.cx") >= 0, true, "the failure is on stderr")
+
+	runError, exitCode, stdout, stderr = osproc.RunOutputSplit(cxCommand("test-osproc-run-child.cx"), 3, 0, ".")
+	test(string.EqualityByByteValue(stdout, "chi"), true, "maxSize cuts stdout")
+	runError, exitCode, stdout, stderr = osproc.RunOutputSplit("", 0, 0, ".")
+	test(runError, osproc.RUN_EMPTY_CMD, "an empty command")
+	runError, exitCode, stdout, stderr = osproc.RunOutputSplit("'unterminated", 0, 0, ".")
+	test(runError, osproc.RUN_START_FAILED, "an unterminated quote")
+	runError, exitCode, stdout, stderr = osproc.RunOutputSplit("cx-test-command-that-does-not-exist-983", 0, 0, ".")
+	test(runError, osproc.RUN_START_FAILED, "a command that does not exist")
+
+	runError, handle = osproc.RunStart(cxCommand("test-osproc-run-child.cx"), 0, ".")
+	test(runError, osproc.RUN_SUCCESS, "start the child")
+	runError, exitCode, stdout, stderr = osproc.RunWait(handle, 0)
+	test(runError, osproc.RUN_SUCCESS, "wait for the child")
+	test(exitCode, 0, "the started child ends with 0")
+	test(string.EqualityByByteValue(stdout, "child out\n"), true, "the started child's stdout")
+	running, runError = osproc.RunPoll(handle)
+	test(runError, osproc.RUN_HANDLE_INVALID, "a waited handle is freed")
+	runError, exitCode, stdout, stderr = osproc.RunWait(handle, 0)
+	test(runError, osproc.RUN_HANDLE_INVALID, "a freed handle is not waited twice")
+
+	runError, handle = osproc.RunStart(cxCommand("test-osproc-run-child.cx ++loop"), 4, ".")
+	test(runError, osproc.RUN_SUCCESS, "start a child that loops")
+	running, runError = osproc.RunPoll(handle)
+	test(running, true, "the looping child runs")
+	test(osproc.RunKill(handle), osproc.RUN_SUCCESS, "kill the looping child")
+	runError, exitCode, stdout, stderr = osproc.RunWait(handle, 0)
+	test(runError, osproc.RUN_SUCCESS, "wait for the killed child")
+	test(exitCode == 0, false, "a killed child does not end with 0")
+
+	runError, handle = osproc.RunStart(cxCommand("test-osproc-run-child.cx ++loop"), 0, ".")
+	runError, exitCode, stdout, stderr = osproc.RunWait(handle, 100)
+	test(runError, osproc.RUN_TIMEOUT, "a wait that runs out of time kills the child")
+	running, runError = osproc.RunPoll(handle)
+	test(runError, osproc.RUN_HANDLE_INVALID, "a timed out wait frees the handle")
+
+	running, runError = osproc.RunPoll(0L)
+	test(runError, osproc.RUN_HANDLE_INVALID, "poll handle 0")
+	test(osproc.RunKill(12345L), osproc.RUN_HANDLE_INVALID, "kill a handle that was never started")
+	runError, exitCode, stdout, stderr = osproc.RunWait(0L-1L, 0)
+	test(runError, osproc.RUN_HANDLE_INVALID, "wait for handle -1")
+	printf("osproc tests done\n")
+}

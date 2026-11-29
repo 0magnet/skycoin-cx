@@ -645,7 +645,7 @@ after one, so a program only loads in a build with its pointer size
 ### What is not included
 
 * The run time fields `RuntimeError`, `CompileErrorPrint`,
-  `ProgramSandboxRoot`, `ProgramStdin`, `ProgramFormatBuffer`,
+  `ProgramFileSystem`, `ProgramStdin`, `ProgramFormatBuffer`,
   `ProgramInputValues`, `ProgramOutputValues`, `ProgramCallbackValues`,
   `ProgramCallbackDepth` and `ProgramError`, and the
   collector state `Heap.Pressure`, `Heap.PressureLimit`, `Heap.Types`,
@@ -693,7 +693,7 @@ not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 `LibraryCall` and those of `sys/regexp`, `sys/time` and `os.Exit`
 (`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
-`cxcorelibraryprocess` or `cxcorelibrarycipher`, whose file in `t6-cx-command-core` adds its register
+`cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t6-cx-command-core` adds its register
 function and its opcode switch. Every core is also built with the tag
 `cxcore`, so the vm and the run start leave the net library out of a core
 without `cxcorelibrarynet` (D119). `make build` builds a core for every set, named by
@@ -760,7 +760,7 @@ This document does not list the opcodes. The list is
   instead, 796 to 875 in `OpcodeGroupCipher`, `OpcodeGroupNet` and
   `OpcodeGroupFile`, which `cipher.CipherOpcodeDispatch`,
   `cxnet.NetOpcodeDispatch` and `cxos.FileOpcodeDispatch` run (D119).
-  A binary links the process library with `opcodes.LibraryLink`, which
+  A binary links the osproc library with `opcodes.LibraryLink`, which
   sets `ast.LibraryDispatches` for its number. Nothing registers a library
   function. See item 16 of [Conventions.md](Conventions.md).
 * A renamed opcode has its new name only.
@@ -816,7 +816,7 @@ one loop, and vm fails on a program that does not lower.
   pointer), one `OpcodeCallArg` per input, `OpcodeCall`, then one
   `OpcodeCallResult` per output the caller receives, the same copies
   `nonAtomicOperatorRun` and `popStack` make.
-* A call through `LibraryCall`, `os.Run` of the process library, does not
+* A call through `LibraryCall`, `osproc.Run` of the osproc library, does not
   lower, `ReasonLibraryFunctionOutsideSubset`. The image has no library call
   opcode (D119).
 * The library opcodes that run on vm, `cipher.HashStateNew`,

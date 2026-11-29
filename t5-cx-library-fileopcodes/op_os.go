@@ -3,19 +3,13 @@
 package fileopcodes
 
 import (
-	"bytes"
 	"encoding/binary"
-	"math"
 	"os"
-	"os/exec"
-	"syscall"
-	"time"
 	"unsafe"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
-	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -26,7 +20,7 @@ const (
 )
 
 // ValidFile returns the open file of handle, nil for one that is not open.
-func ValidFile(handle int32) *os.File {
+func ValidFile(handle int32) filetable.File {
 	return filetable.FileHandleOf(handle)
 }
 
@@ -847,139 +841,20 @@ func OpOsWriteI8Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 }
 
 // OpOsGetWorkingDirectory is os.GetWorkingDirectory() (dir str): the working
-// directory, ending in the path separator, or the empty str.
-// VIOLATION STRHOT-136: B, os.Getwd gives the directory only as a Go string, viewed for the copy into program memory, #412.
+// directory the file system backing gives, ending in the path separator, or
+// the empty str when it has none, as the ram disk.
+// VIOLATION STRHOT-136: B, the backing gives the directory only as a Go string, viewed for the copy into program memory, #412.
 func OpOsGetWorkingDirectory(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	wd, err := os.Getwd()
+	var wd string
+	if prgrm.ProgramFileSystem != nil {
+		wd = prgrm.ProgramFileSystem.FileSystemWorkingDirectoryRead()
+	}
 	dir := unsafe.Slice(unsafe.StringData(wd), len(wd))
 	separator := osPathSeparator[:]
-	if err != nil || len(dir) > 0 && dir[len(dir)-1] == os.PathSeparator {
+	if len(dir) == 0 || dir[len(dir)-1] == os.PathSeparator {
 		separator = nil
 	}
 	outputs[0].StrConcatSet(prgrm, dir, separator)
 }
 
 var osPathSeparator = [1]byte{os.PathSeparator}
-
-// VIOLATION STRHOT-137: B, the command words and directory to exec.Command as views of pool bytes, #412.
-// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsRun(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	var runError int32 = OsRunSuccess
-
-	pool := OsLibrary.OsLibraryCallPoolReset()
-	words, closed := osCommandSplit(pool, inputs[0].StrBytesGet(prgrm), OsLibrary.OsLibraryCommandWords[:0])
-	OsLibrary.OsLibraryCommandWords = words
-	if !closed || len(words) == 0 {
-		runError = OsRunEmptyCommand
-		if !closed {
-			runError = OsRunStartFailed
-		}
-		outputs[0].I32Set(prgrm, runError)
-		outputs[1].I32Set(prgrm, 0)
-		outputs[2].StrBytesSet(prgrm, nil)
-		return
-	}
-	dir := pool.StringPoolBytes(pool.StringPoolIntern(inputs[3].StrBytesGet(prgrm)))
-	args := make([]string, len(words))
-	for i, word := range words {
-		text := pool.StringPoolBytes(word)
-		args[i] = unsafe.String(unsafe.SliceData(text), len(text))
-	}
-
-	cmd := exec.Command(args[0], args[1:]...)
-	cmd.Dir = unsafe.String(unsafe.SliceData(dir), len(dir))
-	var out bytes.Buffer
-	cmd.Stdout = &out
-	cmd.Stderr = &out
-
-	var cmdError int32 = 0
-
-	timeoutMs := inputs[2].I32Get(prgrm)
-	timeout := time.Duration(math.MaxInt64)
-	if timeoutMs > 0 {
-		timeout = time.Duration(timeoutMs) * time.Millisecond
-	}
-
-	if err := cmd.Start(); err != nil {
-		runError = OsRunStartFailed
-	} else {
-		done := make(chan error)
-		go func() { done <- cmd.Wait() }()
-
-		select {
-		case <-time.After(timeout):
-			cmd.Process.Kill()
-			runError = OsRunTimeout
-		case err := <-done:
-			if err != nil {
-				if exiterr, ok := err.(*exec.ExitError); ok {
-					// from stackoverflow
-					// The program has exited with an exit code != 0
-					// This works on both Unix and Windows. Although package
-					// syscall is generally platform dependent, WaitStatus is
-					// defined for both Unix and Windows and in both cases has
-					// an ExitStatus() method with the same signature.
-					if status, ok := exiterr.Sys().(syscall.WaitStatus); ok {
-						cmdError = int32(status.ExitStatus())
-					}
-				} else {
-					runError = OsRunWaitFailed
-				}
-			}
-		}
-	}
-
-	stdOutBytes := out.Bytes()
-	maxSize := inputs[1].I32Get(prgrm)
-	if (maxSize > 0) && (len(stdOutBytes) > int(maxSize)) {
-		stdOutBytes = stdOutBytes[0:maxSize]
-	}
-
-	outputs[0].I32Set(prgrm, runError)
-	outputs[1].I32Set(prgrm, cmdError)
-	outputs[2].StrBytesSet(prgrm, stdOutBytes)
-}
-
-// osCommandSplit splits an os.Run command into words at spaces, tabs and
-// line ends, interns each in pool and appends its Gid to words. Single or
-// double quotes group a word. Backslashes are literal, so Windows paths need
-// no escaping. It returns false for an unterminated quote.
-func osCommandSplit(pool *stringpool.StringPool, command []byte, words []stringpool.StringGid) ([]stringpool.StringGid, bool) {
-	var word []byte
-	inWord := false
-	var quote byte
-	for _, c := range command {
-		switch {
-		case quote != 0:
-			if c == quote {
-				quote = 0
-			} else {
-				word = append(word, c)
-			}
-		case c == '\'' || c == '"':
-			if !inWord {
-				word = pool.StringPoolArenaFree()
-			}
-			quote = c
-			inWord = true
-		case c == ' ' || c == '\t' || c == '\n' || c == '\r':
-			if inWord {
-				words = append(words, pool.StringPoolIntern(word))
-				inWord = false
-			}
-		default:
-			if !inWord {
-				word = pool.StringPoolArenaFree()
-			}
-			word = append(word, c)
-			inWord = true
-		}
-	}
-	if quote != 0 {
-		return words, false
-	}
-	if inWord {
-		words = append(words, pool.StringPoolIntern(word))
-	}
-	return words, true
-}

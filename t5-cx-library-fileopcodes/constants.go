@@ -2,19 +2,14 @@
 
 package fileopcodes
 
+// The constant codes of the os.* constants. The six codes before the first
+// were the os.RUN_* constants, which are the osproc.RUN_* constants of
+// osproc_constants.go since 2611290003 (decision D170).
 const (
-	// os
-	CONST_OS_RUN_SUCCESS = iota + 0xFFFF
-	CONST_OS_RUN_EMPTY_CMD
-	CONST_OS_RUN_PANIC
-	CONST_OS_RUN_START_FAILED
-	CONST_OS_RUN_WAIT_FAILED
-	CONST_OS_RUN_TIMEOUT
-
 	// os.FileModes (FIXME: these are uint32 in Go, with _DIR & _TYPE exceeding math.MaxInt32)
 	//CONST_OS_FILEMODE_DIR
 	//CONST_OS_FILEMODE_TYPE
-	CONST_OS_FILEMODE_APPEND
+	CONST_OS_FILEMODE_APPEND = iota + 0xFFFF + 6
 	CONST_OS_FILEMODE_EXCLUSIVE
 	CONST_OS_FILEMODE_TEMPORARY
 	CONST_OS_FILEMODE_SYMLINK
@@ -31,36 +26,13 @@ const (
 	CONST_OS_SEEK_SET
 	CONST_OS_SEEK_CUR
 	CONST_OS_SEEK_END
-
-	OsRunConstantCodeGidInvalid
-	OsRunConstantCodeUnsupported
-	OsRunConstantCodeTableFull
-)
-
-const (
-	OsRunSuccess = iota
-	OsRunEmptyCommand
-	OsRunPanic // 2
-	OsRunStartFailed
-	OsRunWaitFailed
-	OsRunTimeout
-	OsRunGidInvalid
-	OsRunUnsupported
-	OsRunTableFull
 )
 
 // ConstantsInit registers the os.* constants through constantAdd,
 // actions.ConstI32Add in cx. Taking it as an argument keeps the compiler out
-// of this package, so the cx build core can link the file library.
+// of this package, so the cx build core can link the file library. It also
+// registers the osproc.RUN_* constants.
 func ConstantsInit(constantAdd func(code int, name string, value int32)) {
-	// os
-	constantAdd(CONST_OS_RUN_SUCCESS, "os.RUN_SUCCESS", OsRunSuccess)
-	constantAdd(CONST_OS_RUN_EMPTY_CMD, "os.RUN_EMPTY_CMD", OsRunEmptyCommand)
-	constantAdd(CONST_OS_RUN_PANIC, "os.RUN_PANIC", OsRunPanic)
-	constantAdd(CONST_OS_RUN_START_FAILED, "os.RUN_START_FAILED", OsRunStartFailed)
-	constantAdd(CONST_OS_RUN_WAIT_FAILED, "os.RUN_WAIT_FAILED", OsRunWaitFailed)
-	constantAdd(CONST_OS_RUN_TIMEOUT, "os.RUN_TIMEOUT", OsRunTimeout)
-
 	// os.FileModes (FIXME: these are uint32 in Go, with _DIR & _TYPE exceeding math.MaxInt32)
 	//cxcore.ConstI32Add(CONST_OS_FILEMODE_DIR, "os.ModeDir", 2147483648)
 	//cxcore.ConstI32Add(CONST_OS_FILEMODE_TYPE, "os.ModeType", 2399666176)
@@ -81,8 +53,5 @@ func ConstantsInit(constantAdd func(code int, name string, value int32)) {
 	constantAdd(CONST_OS_SEEK_SET, "os.SEEK_SET", OsSeekSet)
 	constantAdd(CONST_OS_SEEK_CUR, "os.SEEK_CUR", OsSeekCurrent)
 	constantAdd(CONST_OS_SEEK_END, "os.SEEK_END", OsSeekEnd)
-	constantAdd(OsRunConstantCodeGidInvalid, "os.RUN_HANDLE_INVALID", OsRunGidInvalid)
-	constantAdd(OsRunConstantCodeUnsupported, "os.RUN_UNSUPPORTED", OsRunUnsupported)
-	constantAdd(OsRunConstantCodeTableFull, "os.RUN_HANDLE_TABLE_FULL", OsRunTableFull)
-
+	OsprocConstantsInit(constantAdd)
 }

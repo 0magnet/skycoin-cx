@@ -22,7 +22,7 @@ package opcodetable
 const (
 	LibraryNumberFile      = 1
 	LibraryNumberNet       = 2
-	LibraryNumberProcess   = 3
+	LibraryNumberOsproc    = 3
 	LibraryNumberCipher    = 4
 	LibraryNumberTerminal  = 5
 	LibraryNumberReflect   = 6
@@ -51,11 +51,12 @@ type Library struct {
 }
 
 // LibraryTable is every system library, in number order. LibraryName is the
-// name --enable and --disable take. Read only.
+// name --enable and --disable take. Library 3 was process until 2611290003,
+// when it became osproc (decision D170). Read only.
 var LibraryTable = [...]Library{
 	{LibraryNumberFile, "file", 2611230001, false, false},
 	{LibraryNumberNet, "net", 2611230001, false, false},
-	{LibraryNumberProcess, "process", 2611230001, false, false},
+	{LibraryNumberOsproc, "osproc", 2611230001, false, false},
 	{LibraryNumberCipher, "cipher", 2611240003, false, false},
 	{LibraryNumberTerminal, "terminal", 2611270001, true, true},
 	{LibraryNumberReflect, "reflect", 2611280001, false, true},
@@ -101,7 +102,7 @@ type LibraryFunctionLifecycle struct {
 // 2611230001, and cipher.KeyPairGenerate was cipher.GenerateKeyPair before
 // 2611240003, see the deprecated rows of OpcodeLifecycleTable. The blocking
 // tcp functions 1 to 4 gave way to the batched net functions in 2611240004.
-// Read only.
+// osproc.Run was os.Run before 2611290003. Read only.
 var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	// library, number, name, version added, version deprecated, version reassignable
 	{LibraryNumberFile, 1, "os.GetWorkingDirectory", 2611230001, 2611250005, 2711250001},
@@ -189,7 +190,7 @@ var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	{LibraryNumberNet, 17, "net.UDPReadFrom", 2611240004, 2611250004, 2711250001},
 	{LibraryNumberNet, 18, "net.UDPWriteTo", 2611240004, 2611250004, 2711250001},
 	{LibraryNumberNet, 19, "net.UDPPeerResolve", 2611240004, 2611250004, 2711250001},
-	{LibraryNumberProcess, 1, "os.Run", 2611230001, 0, 0},
+	{LibraryNumberOsproc, 1, "osproc.Run", 2611230001, 0, 0},
 	{LibraryNumberCipher, 1, "cipher.HashOfBytes", 2611240003, 2611250003, 2711250001},
 	{LibraryNumberCipher, 2, "cipher.HashStateNew", 2611240003, 2611250003, 2711250001},
 	{LibraryNumberCipher, 3, "cipher.HashStateWrite", 2611240003, 2611250003, 2711250001},

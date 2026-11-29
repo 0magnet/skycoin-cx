@@ -2,6 +2,7 @@ package profiling
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"runtime"
 	"runtime/pprof"
@@ -64,7 +65,7 @@ func CPUProfileStartFile(path string, profRate int) (stop func() error, err erro
 // CPUProfileStartOnFile is CPUProfileStart writing to f at a nonzero profRate.
 // It closes f on stop or failure, and returns the error of pprof unwrapped.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func CPUProfileStartOnFile(f *os.File, profRate int) (stop func() error, err error) {
+func CPUProfileStartOnFile(f io.WriteCloser, profRate int) (stop func() error, err error) {
 	if err := profilingCPUStartAtRate(f, profRate); err != nil {
 		f.Close()
 		return nil, err

@@ -20,7 +20,7 @@ import (
 // CommandRunTag is the tag of a process handle, see docs/GidVariants.md.
 const CommandRunTag uint8 = gidtag.CommandRun
 
-// CommandRunRoom is the number of processes os.RunStart keeps at once.
+// CommandRunRoom is the number of processes osproc.RunStart keeps at once.
 const CommandRunRoom = 16
 
 // The Gid layout of t1-cx-core-objmodel, bits 0 to 31 the index, 32 to 55
@@ -60,7 +60,7 @@ func (output *commandRunOutput) commandRunOutputBytesRead() []byte {
 	return output.commandRunOutputBytes
 }
 
-// commandRunSlot is one process of os.RunStart. commandRunDone is closed
+// commandRunSlot is one process of osproc.RunStart. commandRunDone is closed
 // when the process has ended and its streams are read, after
 // commandRunWaitError is set.
 type commandRunSlot struct {
@@ -72,10 +72,6 @@ type commandRunSlot struct {
 	commandRunStdout     commandRunOutput
 	commandRunStderr     commandRunOutput
 }
-
-// commandRunSlots are the processes of os.RunStart, each named by a handle
-// of its index and generation. Only the run loop reads and writes them.
-var commandRunSlots = commandRunSlotsMake()
 
 func commandRunSlotsMake() []commandRunSlot {
 	slots := make([]commandRunSlot, CommandRunRoom)
@@ -97,10 +93,10 @@ func commandRunSlotOf(gid int64) *commandRunSlot {
 		return nil
 	}
 	index := uint64(uint32(gid))
-	if index >= uint64(len(commandRunSlots)) {
+	if index >= uint64(len(OsprocLibrary.OsprocLibraryCommandRunSlots)) {
 		return nil
 	}
-	slot := &commandRunSlots[index]
+	slot := &OsprocLibrary.OsprocLibraryCommandRunSlots[index]
 	if !slot.commandRunUsed || uint32(uint64(gid)>>commandRunGidGenerationShift)&commandRunGenerationMax != slot.commandRunGeneration {
 		return nil
 	}
@@ -127,20 +123,20 @@ func commandRunSupported() bool {
 	return runtime.GOOS != "js" && runtime.GOOS != "wasip1"
 }
 
-// commandRunMake splits command into words as os.Run does and returns
-// the command that runs it in dir, or the os.RUN code of why there is none.
+// commandRunMake splits command into words as osproc.Run does and returns
+// the command that runs it in dir, or the osproc.RUN code of why there is none.
 // The words are copied out of the call pool, so the command outlives the call.
 // VIOLATION STRHOT-368: B, the command words and directory to exec.Command as Go strings, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func commandRunMake(prgrm *ast.CXProgram, command *ast.CXValue, dir *ast.CXValue) (*exec.Cmd, int32) {
-	pool := OsLibrary.OsLibraryCallPoolReset()
-	words, closed := osCommandSplit(pool, command.StrBytesGet(prgrm), OsLibrary.OsLibraryCommandWords[:0])
-	OsLibrary.OsLibraryCommandWords = words
+	pool := OsprocLibrary.OsprocLibraryCallPoolReset()
+	words, closed := osprocCommandSplit(pool, command.StrBytesGet(prgrm), OsprocLibrary.OsprocLibraryCommandWords[:0])
+	OsprocLibrary.OsprocLibraryCommandWords = words
 	if !closed {
-		return nil, OsRunStartFailed
+		return nil, OsprocRunStartFailed
 	}
 	if len(words) == 0 {
-		return nil, OsRunEmptyCommand
+		return nil, OsprocRunEmptyCommand
 	}
 	args := make([]string, len(words))
 	for i, word := range words {
@@ -148,22 +144,22 @@ func commandRunMake(prgrm *ast.CXProgram, command *ast.CXValue, dir *ast.CXValue
 	}
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Dir = string(dir.StrBytesGet(prgrm))
-	return cmd, OsRunSuccess
+	return cmd, OsprocRunSuccess
 }
 
 // commandRunExitCode returns the exit code of a process that Wait ended with
-// err, and the os.RUN code of a wait that failed.
+// err, and the osproc.RUN code of a wait that failed.
 func commandRunExitCode(err error) (exitCode int32, runError int32) {
 	if err == nil {
-		return 0, OsRunSuccess
+		return 0, OsprocRunSuccess
 	}
 	if exitError, ok := err.(*exec.ExitError); ok {
 		if status, ok := exitError.Sys().(syscall.WaitStatus); ok {
-			return int32(status.ExitStatus()), OsRunSuccess
+			return int32(status.ExitStatus()), OsprocRunSuccess
 		}
-		return int32(exitError.ExitCode()), OsRunSuccess
+		return int32(exitError.ExitCode()), OsprocRunSuccess
 	}
-	return 0, OsRunWaitFailed
+	return 0, OsprocRunWaitFailed
 }
 
 // commandRunWaitTimed waits for done, at most timeoutMs milliseconds when it is
@@ -198,14 +194,14 @@ func commandRunOutputTrimmed(output []byte, maxSize int32) []byte {
 	return output
 }
 
-// OpOsRunOutputSplit is os.RunOutputSplit(command str, maxSize i32,
+// OpOsprocRunOutputSplit is osproc.RunOutputSplit(command str, maxSize i32,
 // timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr
-// str): os.Run with the standard output and the standard error of the
+// str): osproc.Run with the standard output and the standard error of the
 // command apart.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsRunOutputSplit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocRunOutputSplit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var stdout, stderr bytes.Buffer
-	runError, exitCode := int32(OsRunUnsupported), int32(0)
+	runError, exitCode := int32(OsprocRunUnsupported), int32(0)
 	if commandRunSupported() {
 		runError, exitCode = commandRunBlocking(prgrm, inputs, &stdout, &stderr)
 	}
@@ -216,7 +212,7 @@ func OpOsRunOutputSplit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	outputs[3].StrBytesSet(prgrm, commandRunOutputTrimmed(stderr.Bytes(), maxSize))
 }
 
-// commandRunBlocking runs the command of os.RunOutputSplit to its end or its
+// commandRunBlocking runs the command of osproc.RunOutputSplit to its end or its
 // timeout, its streams into stdout and stderr.
 func commandRunBlocking(prgrm *ast.CXProgram, inputs []ast.CXValue, stdout *bytes.Buffer, stderr *bytes.Buffer) (runError int32, exitCode int32) {
 	cmd, runError := commandRunMake(prgrm, &inputs[0], &inputs[3])
@@ -226,7 +222,7 @@ func commandRunBlocking(prgrm *ast.CXProgram, inputs []ast.CXValue, stdout *byte
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
 	if err := cmd.Start(); err != nil {
-		return OsRunStartFailed, 0
+		return OsprocRunStartFailed, 0
 	}
 	done := make(chan struct{})
 	var waitError error
@@ -235,18 +231,18 @@ func commandRunBlocking(prgrm *ast.CXProgram, inputs []ast.CXValue, stdout *byte
 		close(done)
 	}()
 	if commandRunWaitTimed(cmd, done, inputs[2].I32Get(prgrm)) {
-		return OsRunTimeout, 0
+		return OsprocRunTimeout, 0
 	}
 	exitCode, runError = commandRunExitCode(waitError)
 	return runError, exitCode
 }
 
-// OpOsRunStart is os.RunStart(command str, maxSize i32, dir str) (runError
+// OpOsprocRunStart is osproc.RunStart(command str, maxSize i32, dir str) (runError
 // i32, handle i64): starts the command in dir without waiting for it. Each
 // stream keeps its first maxSize bytes, all of them when maxSize is 0, for
-// os.RunWait. The handle is 0 when runError is not os.RUN_SUCCESS.
+// osproc.RunWait. The handle is 0 when runError is not osproc.RUN_SUCCESS.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	runError, gid := commandRunStart(prgrm, inputs)
 	outputs[0].I32Set(prgrm, runError)
 	outputs[1].I64Set(prgrm, gid)
@@ -254,30 +250,30 @@ func OpOsRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 
 func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) {
 	if !commandRunSupported() {
-		return OsRunUnsupported, 0
+		return OsprocRunUnsupported, 0
 	}
 	index := -1
-	for i := range commandRunSlots {
-		if !commandRunSlots[i].commandRunUsed {
+	for i := range OsprocLibrary.OsprocLibraryCommandRunSlots {
+		if !OsprocLibrary.OsprocLibraryCommandRunSlots[i].commandRunUsed {
 			index = i
 			break
 		}
 	}
 	if index < 0 {
-		return OsRunTableFull, 0
+		return OsprocRunTableFull, 0
 	}
 	cmd, runError := commandRunMake(prgrm, &inputs[0], &inputs[2])
 	if cmd == nil {
 		return runError, 0
 	}
-	slot := &commandRunSlots[index]
+	slot := &OsprocLibrary.OsprocLibraryCommandRunSlots[index]
 	limit := max(0, int(inputs[1].I32Get(prgrm)))
 	slot.commandRunStdout.commandRunOutputLimit = limit
 	slot.commandRunStderr.commandRunOutputLimit = limit
 	cmd.Stdout = &slot.commandRunStdout
 	cmd.Stderr = &slot.commandRunStderr
 	if err := cmd.Start(); err != nil {
-		return OsRunStartFailed, 0
+		return OsprocRunStartFailed, 0
 	}
 	slot.commandRunUsed = true
 	slot.commandRunCommand = cmd
@@ -286,16 +282,16 @@ func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) 
 		slot.commandRunWaitError = cmd.Wait()
 		close(done)
 	}(slot, cmd, slot.commandRunDone)
-	return OsRunSuccess, commandRunGid(index, slot.commandRunGeneration)
+	return OsprocRunSuccess, commandRunGid(index, slot.commandRunGeneration)
 }
 
-// OpOsRunPoll is os.RunPoll(handle i64) (running bool, runError i32): whether
-// the process of handle still runs, and os.RUN_HANDLE_INVALID for a handle
+// OpOsprocRunPoll is osproc.RunPoll(handle i64) (running bool, runError i32): whether
+// the process of handle still runs, and osproc.RUN_HANDLE_INVALID for a handle
 // that names no process.
-func OpOsRunPoll(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	running, runError := false, int32(OsRunGidInvalid)
+func OpOsprocRunPoll(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	running, runError := false, int32(OsprocRunGidInvalid)
 	if slot := commandRunSlotOf(inputs[0].I64Get(prgrm)); slot != nil {
-		runError = OsRunSuccess
+		runError = OsprocRunSuccess
 		select {
 		case <-slot.commandRunDone:
 		default:
@@ -306,41 +302,41 @@ func OpOsRunPoll(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	outputs[1].I32Set(prgrm, runError)
 }
 
-// OpOsRunKill is os.RunKill(handle i64) (runError i32): kills the process of
-// handle. A process that has ended is no failure, and os.RUN_WAIT_FAILED is
-// a kill the system refuses. The handle stays valid for os.RunWait.
-func OpOsRunKill(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	runError := int32(OsRunGidInvalid)
+// OpOsprocRunKill is osproc.RunKill(handle i64) (runError i32): kills the process of
+// handle. A process that has ended is no failure, and osproc.RUN_WAIT_FAILED is
+// a kill the system refuses. The handle stays valid for osproc.RunWait.
+func OpOsprocRunKill(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	runError := int32(OsprocRunGidInvalid)
 	if slot := commandRunSlotOf(inputs[0].I64Get(prgrm)); slot != nil {
-		runError = OsRunSuccess
+		runError = OsprocRunSuccess
 		select {
 		case <-slot.commandRunDone:
 		default:
 			// A process that ends before the kill makes Kill fail, which is no failure.
 			if killError := slot.commandRunCommand.Process.Kill(); killError != nil && !errors.Is(killError, os.ErrProcessDone) {
-				runError = OsRunWaitFailed
+				runError = OsprocRunWaitFailed
 			}
 		}
 	}
 	outputs[0].I32Set(prgrm, runError)
 }
 
-// OpOsRunWait is os.RunWait(handle i64, timeoutMs i32) (runError i32,
+// OpOsprocRunWait is osproc.RunWait(handle i64, timeoutMs i32) (runError i32,
 // exitCode i32, stdout str, stderr str): waits for the process of handle, at
 // most timeoutMs milliseconds when above 0, after which it kills it and
-// returns os.RUN_TIMEOUT. It frees the handle, unless the handle names no
-// process, os.RUN_HANDLE_INVALID.
+// returns osproc.RUN_TIMEOUT. It frees the handle, unless the handle names no
+// process, osproc.RUN_HANDLE_INVALID.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsRunWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocRunWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	slot := commandRunSlotOf(inputs[0].I64Get(prgrm))
 	if slot == nil {
-		outputs[0].I32Set(prgrm, OsRunGidInvalid)
+		outputs[0].I32Set(prgrm, OsprocRunGidInvalid)
 		outputs[1].I32Set(prgrm, 0)
 		outputs[2].StrBytesSet(prgrm, nil)
 		outputs[3].StrBytesSet(prgrm, nil)
 		return
 	}
-	runError, exitCode := int32(OsRunTimeout), int32(0)
+	runError, exitCode := int32(OsprocRunTimeout), int32(0)
 	if !commandRunWaitTimed(slot.commandRunCommand, slot.commandRunDone, inputs[1].I32Get(prgrm)) {
 		exitCode, runError = commandRunExitCode(slot.commandRunWaitError)
 	}
@@ -351,12 +347,12 @@ func OpOsRunWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	commandRunSlotRelease(slot)
 }
 
-// OpOsEnvironmentVariableRead is os.EnvironmentVariableRead(name str) (value
+// OpOsprocEnvironmentVariableRead is osproc.EnvironmentVariableRead(name str) (value
 // str, found bool): the value of the environment variable name of the cx
 // process, and false when it is not set. Under js/wasm it reads what the
 // host gave the Go runtime, every variable of Node and none in a browser.
 // VIOLATION STRHOT-369: B, os.LookupEnv takes the name as a Go string and gives the value as one, #412.
-func OpOsEnvironmentVariableRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocEnvironmentVariableRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	name := inputs[0].StrBytesGet(prgrm)
 	value, found := "", false
 	if len(name) > 0 && bytes.IndexByte(name, '=') < 0 && bytes.IndexByte(name, 0) < 0 {

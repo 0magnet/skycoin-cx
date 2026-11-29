@@ -30,6 +30,7 @@ type cxCmdFlags struct {
 	maxHeapFreeRatio float64
 	cxpath           string
 	sandbox          string
+	fileSystem       string
 	executor         string
 	enable           string
 	disable          string
@@ -99,8 +100,9 @@ func parseFlags(options *cxCmdFlags, args []string) {
 	commandLine.Float64Var(&options.maxHeapFreeRatio, "max-heap-free", options.maxHeapFreeRatio, "Fraction of the heap, from 0.0 to 1.0, that may be free after a garbage collection. The heap shrinks when more is free. 0 keeps the default of 0.7.")
 	commandLine.StringVar(&options.cxpath, "cxpath", options.cxpath, "Workspace directory, used instead of the CXPATH environment variable")
 	commandLine.StringVar(&options.sandbox, "sandbox", options.sandbox, "Directory a running program's file opcodes are confined to. Program paths must be relative and stay inside it. Defaults to the working directory.")
+	commandLine.StringVar(&options.fileSystem, "file-system", options.fileSystem, "Backing of the file opcodes: os, the host directory --sandbox names, or memory, a ram disk that starts empty. Defaults to os, and to memory under js/wasm. A program gives the same results on both.")
 	commandLine.StringVar(&options.executor, "executor", options.executor, "Loop that runs the program: auto runs it on the flat vm when every function lowers and on the old loop otherwise, old and vm force one loop. vm fails on a program that does not lower.")
-	commandLine.StringVar(&options.enable, "enable", options.enable, "System libraries and library operations the program may call, a comma separated list of the libraries file, net, process, cipher and terminal and of single operations such as cipher.HashStateNew. terminal is enabled by default. A program that uses a cipher, file, net or terminal operation that is not enabled is refused before it runs, and a call into process that is not enabled is the runtime error CX_RUNTIME_LIBRARY_DISABLED. See System libraries in LanguageGuide.md.")
+	commandLine.StringVar(&options.enable, "enable", options.enable, "System libraries and library operations the program may call, a comma separated list of the libraries file, net, osproc, cipher and terminal and of single operations such as cipher.HashStateNew. terminal is enabled by default. A program that uses a cipher, file, net or terminal operation that is not enabled is refused before it runs, and a call into osproc that is not enabled is the runtime error CX_RUNTIME_LIBRARY_DISABLED. See System libraries in LanguageGuide.md.")
 	commandLine.StringVar(&options.disable, "disable", options.disable, "System libraries and library operations the program may not call, in the form of --enable, applied after it, such as terminal or terminal.InputLineRead. See System libraries in LanguageGuide.md.")
 	commandLine.StringVar(&options.outputMode, "output-mode", "batch", "How the prints of a vm run, an image or a native executable reach the terminal: batch writes when the output buffer fills, at os.OutputFlush and at exit, instant writes every print, thread hands every print to a second thread that writes it. cx build stores it in the program. The old loop writes every print. See Output modes in LanguageGuide.md.")
 	commandLine.StringVar(&options.netRecord, "net-record", options.netRecord, "Write every batch of the net library to this replay record, see docs/Networking.md")
@@ -248,8 +250,8 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 		if code, found := opcodetable.LibraryOperationByName(name); found {
 			library := opcodetable.OpcodeLibraryOf(code)
 			if enabled[library] && opcodetable.LibraryFunctionCallDefined(library) {
-				// os.Run is a library call, which runs only while the whole library is enabled.
-				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as os.Run needs all of it, so name the operations it needs in --enable instead", name, opcodetable.LibraryNameOf(library))
+				// osproc.Run is a library call, which runs only while the whole library is enabled.
+				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as osproc.Run needs all of it, so name the operations it needs in --enable instead", name, opcodetable.LibraryNameOf(library))
 			}
 			if enabled[library] {
 				enabled[library] = false

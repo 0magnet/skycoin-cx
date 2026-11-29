@@ -111,8 +111,8 @@ See [Affordances](LanguageGuide.md#affordances).
 
 ## System libraries
 
-File access, networking and `os.Run` are system libraries, `file`, `net` and
-`process`. They are disabled unless `--enable` names them, decision D17 of
+File access, networking and running commands are system libraries, `file`, `net` and
+`osproc`. They are disabled unless `--enable` names them, decision D17 of
 [#492](https://github.com/skycoin/skycoin-cx/issues/492). A call into a
 library that is not enabled is the runtime error
 `CX_RUNTIME_LIBRARY_DISABLED`.

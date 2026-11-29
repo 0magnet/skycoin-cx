@@ -302,6 +302,12 @@ package opcodetable
 // 2611290002  assigned      981 os.RunKill
 // 2611290002  assigned      982 os.RunWait
 // 2611290002  assigned      983 os.EnvironmentVariableRead
+// 2611290003  renamed       978 os.RunOutputSplit osproc.RunOutputSplit
+// 2611290003  renamed       979 os.RunStart osproc.RunStart
+// 2611290003  renamed       980 os.RunPoll osproc.RunPoll
+// 2611290003  renamed       981 os.RunKill osproc.RunKill
+// 2611290003  renamed       982 os.RunWait osproc.RunWait
+// 2611290003  renamed       983 os.EnvironmentVariableRead osproc.EnvironmentVariableRead
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

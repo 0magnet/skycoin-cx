@@ -17,6 +17,7 @@ var coreImportsAllowed = map[string]bool{
 	"t0-cx-runtime-filelog":          true,
 	"t0-cx-core-syspackages":         true,
 	"t0-cx-core-valuetypes":          true,
+	"t0-cx-library-filetable":        true,
 	"t0-cx-library-terminal":         true,
 	"t0-cx-runtime-output":           true,
 	"t1-cx-library-cipherstate":      true,
@@ -54,9 +55,9 @@ var coreStandardDenied = map[string]bool{"net": true, "os/exec": true, "net/http
 // coreLibraryImports are the packages of this module each system library
 // adds to the core, by its build tag.
 var coreLibraryImports = map[string][]string{
-	"cxcorelibraryfile":    {"t0-cx-library-filetable", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
-	"cxcorelibrarynet":     {"t0-cx-core-textsections", "t1-cx-library-networkbatch", "t4-cx-library-netopcodes"},
-	"cxcorelibraryprocess": {"t0-cx-library-filetable", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibraryfile":   {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibrarynet":    {"t0-cx-core-textsections", "t1-cx-library-networkbatch", "t4-cx-library-netopcodes"},
+	"cxcorelibraryosproc": {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
 }
 
 // TestCoreImports fails when the transitive imports of the core, with the
@@ -66,7 +67,7 @@ var coreLibraryImports = map[string][]string{
 // the standard library it needs.
 func TestCoreImports(t *testing.T) {
 	const module = "github.com/skycoin/skycoin-cx/"
-	for _, tags := range []string{"", "ptr64", "cxcorelibraryfile", "cxcorelibrarynet", "cxcorelibraryprocess ptr64", "cxcorelibraryfile cxcorelibrarynet cxcorelibraryprocess"} {
+	for _, tags := range []string{"", "ptr64", "cxcorelibraryfile", "cxcorelibrarynet", "cxcorelibraryosproc ptr64", "cxcorelibraryfile cxcorelibrarynet cxcorelibraryosproc"} {
 		allowed := map[string]bool{}
 		library := false
 		for _, tag := range strings.Fields(tags) {

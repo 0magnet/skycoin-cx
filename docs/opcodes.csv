@@ -886,9 +886,9 @@ number,name,version_assigned,version_deprecated,version_reassignment_allowed,for
 975,os.DirectoryCreate,2611290001,0,0,
 976,os.DirectoryRemove,2611290001,0,0,
 977,os.DirectoryList,2611290001,0,0,
-978,os.RunOutputSplit,2611290002,0,0,
-979,os.RunStart,2611290002,0,0,
-980,os.RunPoll,2611290002,0,0,
-981,os.RunKill,2611290002,0,0,
-982,os.RunWait,2611290002,0,0,
-983,os.EnvironmentVariableRead,2611290002,0,0,
+978,osproc.RunOutputSplit,2611290002,0,0,os.RunOutputSplit@2611290003
+979,osproc.RunStart,2611290002,0,0,os.RunStart@2611290003
+980,osproc.RunPoll,2611290002,0,0,os.RunPoll@2611290003
+981,osproc.RunKill,2611290002,0,0,os.RunKill@2611290003
+982,osproc.RunWait,2611290002,0,0,os.RunWait@2611290003
+983,osproc.EnvironmentVariableRead,2611290002,0,0,os.EnvironmentVariableRead@2611290003

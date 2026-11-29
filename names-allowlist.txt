@@ -104,9 +104,6 @@ t6-cx-library-graphics/op_opengl.go|function||OpGlGetProgramInfoLog
 t6-cx-library-graphics/op_opengl.go|function||OpGlGetShaderInfoLog
 
 # process is the name of the CX system library sys/process.
-t1-cx-core-opcodetable/libraries.go|constant||LibraryNumberProcess
-t5-cx-library-fileopcodes/init.go|function||LibraryProcessRegister
-t5-cx-library-fileopcodes/noinit.go|function||LibraryProcessRegister
 
 # floatparse is a copy of the Go strconv code and keeps its names.
 t0-cx-core-floatparse/atof.go|struct||floatInfo
@@ -176,12 +173,6 @@ t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_FILEMODE_SOCKET
 t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_FILEMODE_STICKY
 t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_FILEMODE_SYMLINK
 t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_FILEMODE_TEMPORARY
-t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_RUN_EMPTY_CMD
-t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_RUN_PANIC
-t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_RUN_START_FAILED
-t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_RUN_SUCCESS
-t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_RUN_TIMEOUT
-t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_RUN_WAIT_FAILED
 t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_SEEK_CUR
 t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_SEEK_END
 t5-cx-library-fileopcodes/constants.go|enum_value||CONST_OS_SEEK_SET

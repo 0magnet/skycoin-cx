@@ -65,8 +65,8 @@ const (
 	// ReasonOperandOutsideFrame is a stack operand that does not fit the frame
 	// of its function.
 	ReasonOperandOutsideFrame
-	// ReasonLibraryFunctionOutsideSubset is a call through LibraryCall, os.Run
-	// of the process library, which does not run on vm.
+	// ReasonLibraryFunctionOutsideSubset is a call through LibraryCall, osproc.Run
+	// of the osproc library, which does not run on vm.
 	ReasonLibraryFunctionOutsideSubset
 	// ReasonOperationRefused is a program that uses a library opcode its run
 	// does not enable, FailureOpcode names it. Nothing is lowered (D119).
@@ -441,7 +441,7 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		code, reason := s.printf(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
 	case opcodetable.OpLibraryCall:
-		// os.Run of the process library, the one function still called
+		// osproc.Run of the osproc library, the one function still called
 		// through LibraryCall, takes and returns a str and never lowers.
 		return code, noFixup, false, ReasonLibraryFunctionOutsideSubset, 0
 	}
