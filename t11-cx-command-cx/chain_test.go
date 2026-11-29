@@ -174,8 +174,8 @@ func TestChainGeneticSeeded(t *testing.T) {
 	for run := 0; run < 2; run++ {
 		next, printed := chainTestApply(t, spec, genesis.StepState, "bc.reproduce 10")
 		again, printedAgain := chainTestApply(t, spec, next.StepState, "bc.reproduce 10")
-		if !strings.Contains(printedAgain, "Iteration 20") {
-			t.Fatalf("the second call printed %q, want iterations up to 20", printedAgain)
+		if !strings.Contains(printedAgain, "Iteration 11,") {
+			t.Fatalf("the second call printed %q, want it to go on from iteration 11", printedAgain)
 		}
 		hashes = append(hashes, fmt.Sprintf("%x %x", next.StepHash, again.StepHash))
 		outputs = append(outputs, printed+printedAgain)
