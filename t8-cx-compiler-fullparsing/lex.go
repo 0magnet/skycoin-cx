@@ -27,6 +27,10 @@ type Lexer struct {
 	// braceDepth counts the braces open, which a global statement needs to be 1.
 	braceDepth int
 
+	// tokenKindLast and tokenKindBeforeLast are the kinds of the two tokens
+	// before tok, which numberNegated reads.
+	tokenKindLast, tokenKindBeforeLast int
+
 	// VIOLATION: pointer at rest; becomes yySymTypeGid in phase 3.
 	tok *yySymType //symbol read. soon to be depracated for fully new cxgo
 }
@@ -171,6 +175,9 @@ func (s *Lexer) fill() {
 func (s *Lexer) next() {
 	nlsemi := s.nlsemi
 	s.nlsemi = false
+	if s.tok != nil {
+		s.tokenKindBeforeLast, s.tokenKindLast = s.tokenKindLast, s.tok.yys
+	}
 	if s.eof {
 		s.tok.yys = -1
 		return
@@ -686,7 +693,7 @@ func (s *Lexer) number(seenPoint bool) {
 	s.tok = &yySymType{line: s.tok.line, column: s.tok.column, lineStr: s.tok.lineStr}
 	switch kind {
 	case INT_LITERAL:
-		result, err := strconv.ParseInt(yylex, base, 32)
+		result, err := s.numberSignedParse(yylex, base, 32)
 		if err != nil {
 			s.errorf("invalid int literal: " + yylex)
 		}
@@ -704,13 +711,13 @@ func (s *Lexer) number(seenPoint bool) {
 		}
 		s.tok.f64 = result
 	case SHORT_LITERAL:
-		result, err := strconv.ParseInt(yylex, base, 16)
+		result, err := s.numberSignedParse(yylex, base, 16)
 		if err != nil {
 			s.errorf("invalid short literal: " + yylex)
 		}
 		s.tok.i16 = int16(result)
 	case LONG_LITERAL:
-		result, err := strconv.ParseInt(yylex, base, 64)
+		result, err := s.numberSignedParse(yylex, base, 64)
 		if err != nil {
 			s.errorf("invalid long literal: " + yylex)
 		}
@@ -923,5 +930,37 @@ func (s *Lexer) escape(quote rune) bool {
 		return false
 	}
 
+	return true
+}
+
+// numberSignedParse parses a signed literal of bitSize bits. The lexer reads
+// the digits without the sign, so the magnitude of the lowest value, such as
+// 2147483648 for i32, is accepted only after a unary minus, where it becomes
+// that lowest value and the negation keeps it.
+func (s *Lexer) numberSignedParse(text string, base int, bitSize int) (int64, error) {
+	result, err := strconv.ParseInt(text, base, bitSize)
+	if err == nil || !s.numberNegated() {
+		return result, err
+	}
+	magnitude, magnitudeErr := strconv.ParseUint(text, base, 64)
+	if magnitudeErr != nil || magnitude != uint64(1)<<(bitSize-1) {
+		return result, err
+	}
+	return -int64(magnitude-1) - 1, nil
+}
+
+// numberNegated reports whether the number being read follows a unary minus,
+// a minus that does not follow an operand.
+func (s *Lexer) numberNegated() bool {
+	if s.tokenKindLast != SUB_OP {
+		return false
+	}
+	switch s.tokenKindBeforeLast {
+	case IDENTIFIER, RPAREN, RBRACK, RBRACE, INC_OP, DEC_OP, STRING_LITERAL, BOOLEAN_LITERAL,
+		BYTE_LITERAL, SHORT_LITERAL, INT_LITERAL, LONG_LITERAL,
+		UNSIGNED_BYTE_LITERAL, UNSIGNED_SHORT_LITERAL, UNSIGNED_INT_LITERAL, UNSIGNED_LONG_LITERAL,
+		FLOAT_LITERAL, DOUBLE_LITERAL:
+		return false
+	}
 	return true
 }
