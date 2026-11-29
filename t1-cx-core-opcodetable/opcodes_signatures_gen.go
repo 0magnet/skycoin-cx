@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 975
+const OpcodeSignatureTableSize = 978
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2094,6 +2094,13 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -2906,6 +2913,9 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	972: {OpcodeGroupCompiler, true, 2074, 2, 1},
 	973: {OpcodeGroupCompiler, true, 2077, 3, 1},
 	974: {OpcodeGroupCompiler, true, 2081, 1, 1},
+	975: {OpcodeGroupFile, true, 2083, 1, 1},
+	976: {OpcodeGroupFile, true, 2085, 1, 1},
+	977: {OpcodeGroupFile, true, 2087, 1, 2},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -3912,6 +3922,9 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	972: 882,
 	973: 883,
 	974: 884,
+	975: 885,
+	976: 886,
+	977: 887,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4470,6 +4483,9 @@ var NativeNameTable = [...]NativeName{
 	{"os.ArgRead", 877},
 	{"os.Close", 824},
 	{"os.Create", 823},
+	{"os.DirectoryCreate", 975},
+	{"os.DirectoryList", 977},
+	{"os.DirectoryRemove", 976},
 	{"os.Exit", 190},
 	{"os.GetWorkingDirectory", 820},
 	{"os.InputLineRead", 878},

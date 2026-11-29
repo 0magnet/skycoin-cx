@@ -124,6 +124,12 @@ func FileOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		OpOsSync(prgrm, inputs, outputs)
 	case 875:
 		OpOsRemove(prgrm, inputs, outputs)
+	case 975:
+		OpOsDirectoryCreate(prgrm, inputs, outputs)
+	case 976:
+		OpOsDirectoryRemove(prgrm, inputs, outputs)
+	case 977:
+		OpOsDirectoryList(prgrm, inputs, outputs)
 	default:
 		return false
 	}

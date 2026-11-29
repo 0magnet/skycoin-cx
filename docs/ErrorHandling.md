@@ -127,7 +127,7 @@ Four error records exist.
   calls. Its failure codes are `FileErrorCodeNotFound` (1001) to
   `FileErrorCodeContentInvalid` (1007), a file whose content is not in the
   expected format such as a damaged `cx build` trailer, and its operation
-  codes are `FileOperationOpen` (1501) to `FileOperationRemove` (1508).
+  codes are `FileOperationOpen` (1501) to `FileOperationDirectoryList` (1511).
   `FileErrorWrap` wraps a Go error of another package at its boundary.
 - `CompileErrorRecord` in `t3-cx-core-ast/compileerror.go` holds one compile error.
   Its fields are `CompileErrorRecordCode`, `CompileErrorRecordFile`,

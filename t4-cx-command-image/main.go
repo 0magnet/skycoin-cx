@@ -150,6 +150,7 @@ type coreImageLibrary struct {
 // The compiler library drives the Go compiler, which no image runner links.
 var coreImageLibrariesUnlinked = [...]coreImageLibrary{
 	{opcodetable.LibraryNumberFile, opcodetable.OpcodeFileGetWorkingDirectory, opcodetable.OpcodeFileRemove},
+	{opcodetable.LibraryNumberFile, opcodetable.OpcodeFileDirectoryCreate, opcodetable.OpcodeFileDirectoryList},
 	{opcodetable.LibraryNumberNet, opcodetable.OpcodeNetUpdate, opcodetable.OpcodeNetUDPPeerResolve},
 	{opcodetable.LibraryNumberCompiler, opcodetable.OpcodeCompilerCxCompilerSourceFileAppend, opcodetable.OpcodeCompilerCxCompilerAstRelease},
 }

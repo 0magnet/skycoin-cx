@@ -293,6 +293,9 @@ package opcodetable
 // 2611280005  assigned      972 compiler.CxAstPackageGlobalCountGet
 // 2611280005  assigned      973 compiler.CxAstPackageGlobalNameGet
 // 2611280005  assigned      974 compiler.CxCompilerAstRelease
+// 2611290001  assigned      975 os.DirectoryCreate
+// 2611290001  assigned      976 os.DirectoryRemove
+// 2611290001  assigned      977 os.DirectoryList
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

@@ -922,6 +922,9 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{972, "compiler.CxAstPackageGlobalCountGet", 2611280005, 0, 0},
 	{973, "compiler.CxAstPackageGlobalNameGet", 2611280005, 0, 0},
 	{974, "compiler.CxCompilerAstRelease", 2611280005, 0, 0},
+	{975, "os.DirectoryCreate", 2611290001, 0, 0},
+	{976, "os.DirectoryRemove", 2611290001, 0, 0},
+	{977, "os.DirectoryList", 2611290001, 0, 0},
 }
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.
@@ -1170,6 +1173,9 @@ const (
 	OpcodeFileOpenReadWrite       = 873
 	OpcodeFileSync                = 874
 	OpcodeFileRemove              = 875
+	OpcodeFileDirectoryCreate     = 975
+	OpcodeFileDirectoryRemove     = 976
+	OpcodeFileDirectoryList       = 977
 
 	// The terminal library, decision D142.
 	OpcodeTerminalArgCount      = 876

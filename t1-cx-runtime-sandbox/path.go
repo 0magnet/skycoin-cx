@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sort"
 	"unsafe"
 
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
@@ -212,6 +213,80 @@ func FileRemove(root *Root, programPath Path) *FileError {
 	return nil
 }
 
+// DirectoryCreate creates the directory at a program path inside root and
+// every missing directory above it. An existing directory is no failure.
+// VIOLATION STRHOT-365: B, the path to os.Root.MkdirAll as a view of pool bytes, #412.
+// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+func DirectoryCreate(root *Root, programPath Path) *FileError {
+	if fileError := rootCheck(root, FileOperationDirectoryCreate); fileError != nil {
+		return fileError
+	}
+	if filelog.Enabled() {
+		fileLogPrint(FileOperationDirectoryCreate, root, programPath.pathText, nil)
+	}
+	if err := rootDirectoryTreeCreate(root, unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
+		return pathFileError(FileOperationDirectoryCreate, programPath, err)
+	}
+	return nil
+}
+
+// DirectoryRemove removes the file or directory at a program path inside
+// root and everything below it. It refuses the sandbox root itself.
+// VIOLATION STRHOT-366: B, the path to os.Root.RemoveAll as a view of pool bytes, #412.
+// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+func DirectoryRemove(root *Root, programPath Path) *FileError {
+	if fileError := rootCheck(root, FileOperationDirectoryRemove); fileError != nil {
+		return fileError
+	}
+	if len(programPath.pathText) == 1 && programPath.pathText[0] == '.' {
+		fileError := &FileError{
+			FileErrorCode:      FileErrorCodePathInvalid,
+			FileErrorOperation: FileOperationDirectoryRemove,
+			FileErrorReason:    FilePathReasonSandboxRoot,
+		}
+		if filelog.Enabled() {
+			fileLogPrint(FileOperationDirectoryRemove, nil, programPath.pathText, fileError)
+		}
+		return fileError
+	}
+	if filelog.Enabled() {
+		fileLogPrint(FileOperationDirectoryRemove, root, programPath.pathText, nil)
+	}
+	if err := rootDirectoryTreeRemove(root, unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
+		return pathFileError(FileOperationDirectoryRemove, programPath, err)
+	}
+	return nil
+}
+
+// DirectoryList appends the names of the entries of the directory at a
+// program path inside root to dst, sorted, one per line, each ending in a
+// new line and a directory name in '/' before it.
+// VIOLATION STRHOT-367: B, the path to os.Root.Open as a view of pool bytes, and the entry names Go gives as strings, sorted and copied out, #412.
+// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+func DirectoryList(dst []byte, root *Root, programPath Path) ([]byte, *FileError) {
+	if fileError := rootCheck(root, FileOperationDirectoryList); fileError != nil {
+		return dst, fileError
+	}
+	if filelog.Enabled() {
+		fileLogPrint(FileOperationDirectoryList, root, programPath.pathText, nil)
+	}
+	entries, err := rootDirectoryEntriesRead(root, unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))
+	if err != nil {
+		return dst, pathFileError(FileOperationDirectoryList, programPath, err)
+	}
+	sort.Slice(entries, func(left int, right int) bool {
+		return entries[left].Name() < entries[right].Name()
+	})
+	for _, entry := range entries {
+		dst = append(dst, entry.Name()...)
+		if entry.IsDir() {
+			dst = append(dst, '/')
+		}
+		dst = append(dst, '\n')
+	}
+	return dst, nil
+}
+
 // FileRead reads a whole program path inside root.
 func FileRead(root *Root, programPath Path) ([]byte, *FileError) {
 	file, fileError := FileOpen(root, programPath)
@@ -260,6 +335,12 @@ func fileOperationName(operation FileOperationCode) string {
 		return "FileOpenReadWrite: Opening"
 	case FileOperationRemove:
 		return "FileRemove: Removing"
+	case FileOperationDirectoryCreate:
+		return "DirectoryCreate: Creating"
+	case FileOperationDirectoryRemove:
+		return "DirectoryRemove: Removing"
+	case FileOperationDirectoryList:
+		return "DirectoryList: Listing"
 	}
 	return "file operation"
 }

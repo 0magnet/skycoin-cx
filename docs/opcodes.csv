@@ -883,3 +883,6 @@ number,name,version_assigned,version_deprecated,version_reassignment_allowed,for
 972,compiler.CxAstPackageGlobalCountGet,2611280005,0,0,
 973,compiler.CxAstPackageGlobalNameGet,2611280005,0,0,
 974,compiler.CxCompilerAstRelease,2611280005,0,0,
+975,os.DirectoryCreate,2611290001,0,0,
+976,os.DirectoryRemove,2611290001,0,0,
+977,os.DirectoryList,2611290001,0,0,

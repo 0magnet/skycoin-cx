@@ -1,4 +1,4 @@
-# Table of Contents
+`os.Remove`, `os.DirectoryCreate`, `os.DirectoryList`, `os.DirectoryRemove`, `os.Read*`, `os.Write*`, `os.ReadAllText`, `os.GetWorkingDirectory`, `os.LogFile`), `StartCPUProfile` and `StopCPUProfile` |# Table of Contents
 
 * [Syntax](#syntax)
   * [Comments](#comments)
@@ -1072,7 +1072,7 @@ a program that reads its arguments or input, and
 (decision D142).
 
 Every function of `cipher` is its own opcode, 796 to 804, and every
-function of `net`, 805 to 819, every function of `file`, 820 to 875,
+function of `net`, 805 to 819, every function of `file`, 820 to 875 and 975 to 977,
 and every function of `terminal`, 876 to 878, every function of `reflect`, 880 to 904, every function of `serialize`, 905 to 907, every function of `meta`, 908 to 922, every function of `cxir`, 923 to 957, and every function of `compiler`, 958 to 974 (decision D119). The compiler turns every call of `os.Run`, the one
 function of `process`, into the opcode `LibraryCall` (795), which carries the library
 number and the function number. The numbers are in `constants.LibraryTable` and
@@ -4405,6 +4405,48 @@ func main () {
 	bool.print(closed)
 }
 ```
+
+### `os.DirectoryCreate`
+### `os.DirectoryList`
+### `os.DirectoryRemove`
+
+`os.DirectoryCreate(path)` creates the directory at `path` and every
+missing directory above it, as `mkdir -p` does, and returns `true` when
+the directory exists afterwards, so an existing directory is `true` too.
+`os.DirectoryList(path)` returns the names of the entries of the directory
+at `path`, sorted by their bytes, each on its own line with a new line
+after it, and `true`. The name of a directory ends in `/`, and a symlink is
+listed by its own name without `/`. A path that is not a directory gives
+the empty str and `false`.
+`os.DirectoryRemove(path)` removes the file or directory at `path` and
+everything below it, as `rm -r` does, and returns `true` when nothing is
+left there, so a missing path is `true` too. It never removes the sandbox
+root, `.`, and a symlink below it is removed itself, never what it points
+to.
+
+The three functions are opcodes 975 to 977 of the `file` library. They run
+on the old loop and in a `cx build` core that links `file`. Like the other
+file functions that take a `str` path, vm and a native executable do not
+run them, and cx says `cannot run on vm` for a program that calls one. Under
+js/wasm they work where the host gives Go a file system, as Node does.
+
+#### Example
+
+```cx
+package main
+import "sys/os"
+
+func main () {
+	var names str
+	var listed bool
+	if os.DirectoryCreate("build/logs") {
+		names, listed = os.DirectoryList("build")
+		printf("%s", names)
+		bool.print(os.DirectoryRemove("build"))
+	}
+}
+```
+
 
 ## [`gl` Package Functions](#table-of-contents)
 
