@@ -1,0 +1,7 @@
+package main
+
+func main() {
+	var positive i32 = 2147483648
+	var difference i32 = 1 -2147483648
+	printf("%d %d\n", positive, difference)
+}

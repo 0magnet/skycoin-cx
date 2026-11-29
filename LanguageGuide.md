@@ -212,6 +212,12 @@ Booleans (*true* or *false*), character strings, integers of 8, 16, 32
 and 64 bits, and single and double precision floating-point numbers.
 There is no *byte* type any more. Use *ui8* or *i8*.
 
+A number literal is an *i32*, with a suffix it is another type: `B` for
+*i8*, `H` for *i16*, `L` for *i64*, `UB`, `UH`, `U` and `UL` for the
+unsigned types, and `F` and `D` for the floats. The lowest value of a
+signed type is written with a unary minus, `-2147483648`,
+`-9223372036854775808L` or `-32768H`.
+
 ### [Global variables](#table-of-contents)
 
 Global variables are different from local variables regarding

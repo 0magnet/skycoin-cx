@@ -418,6 +418,11 @@ func runTestCases(t *testrunner.TestRunner) {
 		"5\n6\n7\n10\n42\n9\n5\ntrue\n3\n0\n6\n1\n")
 	t.RunWant("test-result-unnamed-type.cx", valuetypes.CXCompilationError, "a value of the wrong type returned as an unnamed result",
 		"test-result-unnamed-type.cx:3:23 cannot use value of type 'bool' as type 'i32' in return statement")
+	t.RunWant("test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest i32, i64 and i16 as negated literals", "-2147483648 -9223372036854775808 -32768\n")
+	t.RunWant("--executor=vm test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest signed literals on vm", "-2147483648 -9223372036854775808 -32768\n")
+	t.RunWant("test-literal-signed-overflow.cx", valuetypes.CXCompilationError, "the magnitude of the lowest i32 needs a unary minus",
+		"test-literal-signed-overflow.cx:4:31 invalid int literal: 2147483648",
+		"test-literal-signed-overflow.cx:5:36 invalid int literal: 2147483648")
 	t.RunWant("test-array-literal-element-type.cx", valuetypes.CXCompilationError, "an array literal element of the wrong type is reported at the element",
 		"test-array-literal-element-type.cx:18:3 cannot use value of type 'U' as type 'T' in array literal",
 		"test-array-literal-element-type.cx:19:29 cannot use value of type 'U' as type 'T' in array literal",

@@ -1,0 +1,23 @@
+package main
+
+var gMinimumI32 i32 = -2147483648
+var gMinimumI64 i64 = -9223372036854775808L
+
+func minimumReturn() (out i32) {
+	return -2147483648
+}
+
+func main() { global gMinimumI32, gMinimumI64
+	var minimum i32 = -2147483648
+	test(minimum, 0-2147483647-1, "the lowest i32 as a literal")
+	test(minimumReturn(), minimum, "the lowest i32 returned")
+	test(gMinimumI32, minimum, "the lowest i32 in a global")
+	test(minimum-1, 2147483647, "the lowest i32 wraps")
+	test(5 - -2147483648 + 3, 0-2147483640, "a binary minus before the negated lowest i32")
+	var values [2]i32 = [2]i32{-2147483648, 2147483647}
+	test(values[0], minimum, "the lowest i32 in an array literal")
+	test(gMinimumI64, 0L-9223372036854775807L-1L, "the lowest i64 as a literal")
+	var minimumI16 i16 = -32768H
+	test(minimumI16, 0H-32767H-1H, "the lowest i16 as a literal")
+	printf("%d %d %d\n", minimum, gMinimumI64, minimumI16)
+}
