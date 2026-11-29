@@ -1,0 +1,49 @@
+package main
+
+import "sys/string"
+
+type Pair struct {
+	left  i32
+	right i32
+}
+
+func textJoin(parts []str) (out str) {
+	out = ""
+	for i := 0; i < len(parts); i++ {
+		out = string.Concatenation(out, parts[i])
+	}
+}
+
+func valueSum(values []i32) (out i32) {
+	for i := 0; i < len(values); i++ {
+		out = out + values[i]
+	}
+}
+
+func arraySum(values [2]i32) (out i32) {
+	out = values[0] + values[1]
+}
+
+func pairRight(pairs []Pair) (out i32) {
+	out = pairs[len(pairs)-1].right
+}
+
+func main() {
+	var texts []str = []str{"a", textJoin([]str{"b", "c"}), "d"}
+	test(len(texts), 3, "a slice literal in a call in a slice literal")
+	test(string.EqualityByByteValue(texts[1], "bc"), true, "the element is the call result")
+
+	var deep []str = []str{textJoin([]str{"x", textJoin([]str{"y", "z"})})}
+	test(string.EqualityByByteValue(deep[0], "xyz"), true, "slice literals in calls two deep")
+
+	var sums []i32 = []i32{valueSum([]i32{1, 2}), arraySum([2]i32{3, 4}), 5}
+	test(sums[0], 3, "an i32 slice literal in a call")
+	test(sums[1], 7, "an array literal in a call in a slice literal")
+
+	var rights []i32 = []i32{pairRight([]Pair{Pair{left: 1, right: 2}, Pair{left: 3, right: 4}})}
+	test(rights[0], 4, "a struct slice literal in a call in a slice literal")
+
+	var grid [][]str = [][]str{[]str{"p", textJoin([]str{"q", "r"})}}
+	test(string.EqualityByByteValue(grid[0][1], "qr"), true, "a call in a nested slice literal")
+	printf("%s %s %d %d %d %s\n", texts[1], deep[0], sums[0], sums[1], rights[0], grid[0][1])
+}

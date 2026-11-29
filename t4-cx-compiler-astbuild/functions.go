@@ -674,6 +674,10 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 		if inpExpr.Type == ast.CXOperationTypeLine {
 			continue
 		}
+		if inpExpr.TypeArrayLiteral() {
+			// A literal in an argument belongs to this call, not to a literal around it.
+			inpExpr.ExpressionType = ast.CXExpressionTypeUnused
+		}
 
 		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
 		// Now an arena getter, site S0750.
