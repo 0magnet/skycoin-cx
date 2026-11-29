@@ -20,7 +20,7 @@
     * [Packages](#packages)
     * [Imports into scope](#imports-into-scope)
     * [System libraries](#system-libraries)
-    * [The process library](#the-process-library)
+    * [The osproc library](#the-osproc-library)
     * [The terminal library](#the-terminal-library)
     * [Output modes](#output-modes)
     * [The cipher library](#the-cipher-library)
@@ -1013,7 +1013,7 @@ cx --enable=file,net program.cx
 |---|---|
 | `file` | the file functions of `sys/os` (`os.Open`, `os.Create`, `os.OpenReadWrite`, `os.Close`, `os.Seek`, `os.Sync`, `os.Remove`, `os.Read*`, `os.Write*`, `os.ReadAllText`, `os.GetWorkingDirectory`, `os.LogFile`), `StartCPUProfile` and `StopCPUProfile` |
 | `net` | every function of `sys/net`, see [The net library](#the-net-library) |
-| `process` | `os.Run`, `os.RunOutputSplit`, `os.RunStart`, `os.RunPoll`, `os.RunKill`, `os.RunWait` and `os.EnvironmentVariableRead`, see [The process library](#the-process-library) |
+| `osproc` | every function of `sys/osproc`, `osproc.Run`, `osproc.RunOutputSplit`, `osproc.RunStart`, `osproc.RunPoll`, `osproc.RunKill`, `osproc.RunWait` and `osproc.EnvironmentVariableRead`, see [The osproc library](#the-osproc-library) |
 | `cipher` | every function of `sys/cipher`, see [The cipher library](#the-cipher-library) |
 | `terminal` | `os.ArgCount`, `os.ArgRead` and `os.InputLineRead`, see [The terminal library](#the-terminal-library). Enabled by default |
 | `reflect` | every function of `sys/reflect`, see [The reflect library](#the-reflect-library) |
@@ -1074,65 +1074,71 @@ a program that reads its arguments or input, and
 
 Every function of `cipher` is its own opcode, 796 to 804, and every
 function of `net`, 805 to 819, every function of `file`, 820 to 875 and 975 to 977,
-and every function of `terminal`, 876 to 878, every function of `reflect`, 880 to 904, every function of `serialize`, 905 to 907, every function of `meta`, 908 to 922, every function of `cxir`, 923 to 957, and every function of `compiler`, 958 to 974, and every function of `process` but `os.Run`, 978 to 983 (decision D119). The compiler turns every call of `os.Run`, the
-library call of `process`, into the opcode `LibraryCall` (795), which carries the library
+and every function of `terminal`, 876 to 878, every function of `reflect`, 880 to 904, every function of `serialize`, 905 to 907, every function of `meta`, 908 to 922, every function of `cxir`, 923 to 957, and every function of `compiler`, 958 to 974, and every function of `osproc` but `osproc.Run`, 978 to 983 (decision D119). The compiler turns every call of `osproc.Run`, the
+library call of `osproc`, into the opcode `LibraryCall` (795), which carries the library
 number and the function number. The numbers are in `constants.LibraryTable` and
 `constants.LibraryFunctionLifecycleTable` and follow the rules of opcode
 numbers, see [Language versions](#language-versions).
 
-### [The process library](#table-of-contents)
+### [The osproc library](#table-of-contents)
 
-The functions of the system library `process` run other programs and read
-the environment of cx. They are part of `sys/os` and off unless
-`--enable=process` or one of their operations, such as
-`--enable=process.EnvironmentVariableRead`, enables them.
+The system library `osproc`, `sys/osproc`, runs other programs and reads
+the environment of cx. No program may assume that a shell exists, and
+reading the environment makes a run depend on its host, so the library is
+off unless `--enable=osproc` or one of its operations, such as
+`--enable=osproc.EnvironmentVariableRead`, enables it (decision D170). It
+was the `process` library, number 3, with its functions in `sys/os`, until
+language version 2611290003. The number stays 3, the opcodes keep 978 to
+983, and an old name such as `os.RunStart` is a compile error that names
+the new one.
 
 | function | does |
 |---|---|
-| `os.Run(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, output str)` | runs `command` in `dir` to its end and returns its standard output and standard error together |
-| `os.RunOutputSplit(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr str)` | as `os.Run`, with the standard output and the standard error apart |
-| `os.RunStart(command str, maxSize i32, dir str) (runError i32, handle i64)` | starts `command` in `dir` and returns at once with its handle |
-| `os.RunPoll(handle i64) (running bool, runError i32)` | whether the process still runs |
-| `os.RunKill(handle i64) (runError i32)` | kills the process, which is no failure when it has ended, and `os.RUN_WAIT_FAILED` when the system refuses the kill |
-| `os.RunWait(handle i64, timeoutMs i32) (runError i32, exitCode i32, stdout str, stderr str)` | waits for the process and frees its handle |
-| `os.EnvironmentVariableRead(name str) (value str, found bool)` | the value of an environment variable of cx, and `false` when it is not set |
+| `osproc.Run(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, output str)` | runs `command` in `dir` to its end and returns its standard output and standard error together |
+| `osproc.RunOutputSplit(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr str)` | as `osproc.Run`, with the standard output and the standard error apart |
+| `osproc.RunStart(command str, maxSize i32, dir str) (runError i32, handle i64)` | starts `command` in `dir` and returns at once with its handle |
+| `osproc.RunPoll(handle i64) (running bool, runError i32)` | whether the process still runs |
+| `osproc.RunKill(handle i64) (runError i32)` | kills the process, which is no failure when it has ended, and `osproc.RUN_WAIT_FAILED` when the system refuses the kill |
+| `osproc.RunWait(handle i64, timeoutMs i32) (runError i32, exitCode i32, stdout str, stderr str)` | waits for the process and frees its handle |
+| `osproc.EnvironmentVariableRead(name str) (value str, found bool)` | the value of an environment variable of cx, and `false` when it is not set |
 
 A command is split into words at spaces, tabs and line ends, and single or
 double quotes group a word. It runs directly, not through a shell. `maxSize`
 keeps the first `maxSize` bytes of each output and `timeoutMs` kills the
 command after that many milliseconds, and 0 means no limit for both.
-`os.RunStart` keeps the first `maxSize` bytes of each stream as they arrive
-and drops the rest, so a command that writes a lot never blocks.
+`osproc.RunStart` keeps the first `maxSize` bytes of each stream as they
+arrive and drops the rest, so a command that writes a lot never blocks.
 
-`runError` is `os.RUN_SUCCESS` (0) when the command ran, whatever its exit
-code. The others are `os.RUN_EMPTY_CMD`, `os.RUN_START_FAILED` for a
-command that does not start or has an unterminated quote,
-`os.RUN_WAIT_FAILED`, `os.RUN_TIMEOUT`, `os.RUN_HANDLE_INVALID` (6) for a
-handle that names no process, `os.RUN_UNSUPPORTED` (7) where no process can
-be started, and `os.RUN_HANDLE_TABLE_FULL` (8) when 16 started processes
-have not been waited for. A killed process ends with an exit code other
-than 0.
+`runError` is `osproc.RUN_SUCCESS` (0) when the command ran, whatever its
+exit code. The others are `osproc.RUN_EMPTY_CMD`, `osproc.RUN_START_FAILED`
+for a command that does not start or has an unterminated quote,
+`osproc.RUN_WAIT_FAILED`, `osproc.RUN_TIMEOUT`, `osproc.RUN_HANDLE_INVALID`
+(6) for a handle that names no process, `osproc.RUN_UNSUPPORTED` (7) where
+no process can be started, and `osproc.RUN_HANDLE_TABLE_FULL` (8) when 16
+started processes have not been waited for. A killed process ends with an
+exit code other than 0.
 
 A handle is an `i64` library resource handle with the tag `CommandRun`,
-see [docs/GidVariants.md](docs/GidVariants.md). `os.RunWait` frees it, also
-after a timeout, and a freed handle is `os.RUN_HANDLE_INVALID` from then on,
-even when its slot holds a new process. A process still running when the
-program ends keeps running.
+see [docs/GidVariants.md](docs/GidVariants.md). `osproc.RunWait` frees it,
+also after a timeout, and a freed handle is `osproc.RUN_HANDLE_INVALID` from
+then on, even when its slot holds a new process. A process still running
+when the program ends keeps running.
 
-`os.RunOutputSplit` to `os.EnvironmentVariableRead` are opcodes 978 to 983
-(decision D119). `os.Run` is still the one function of `process` called
-through `LibraryCall`, which runs only while the whole library is enabled,
-so `--disable=process.RunKill` after `--enable=process` is an error. They
-run on the old loop and in a `cx build` core that links `process`. They
-take or return a `str`, so vm and a native executable do not run them. Under
-js/wasm and wasip1 `os.RunOutputSplit` and `os.RunStart` return
-`os.RUN_UNSUPPORTED`, and `os.EnvironmentVariableRead` reads what the host
-gave the Go runtime, every variable under Node and none in a browser.
+`osproc.RunOutputSplit` to `osproc.EnvironmentVariableRead` are opcodes 978
+to 983 (decision D119). `osproc.Run` is still the one function of `osproc`
+called through `LibraryCall`, which runs only while the whole library is
+enabled, so `--disable=osproc.RunKill` after `--enable=osproc` is an error.
+They run on the old loop and in a `cx build` core that links `osproc`. They
+take or return a `str`, so vm and a native executable do not run them.
+Under js/wasm and wasip1 `osproc.RunOutputSplit` and `osproc.RunStart`
+return `osproc.RUN_UNSUPPORTED`, and `osproc.EnvironmentVariableRead` reads
+what the host gave the Go runtime, every variable under Node and none in a
+browser.
 
 ```cx
 package main
 
-import "sys/os"
+import "sys/osproc"
 
 func main() {
 	var runError i32
@@ -1140,14 +1146,14 @@ func main() {
 	var exitCode i32
 	var stdout str
 	var stderr str
-	runError, handle = os.RunStart("go version", 4096, ".")
-	if runError == os.RUN_SUCCESS {
-		runError, exitCode, stdout, stderr = os.RunWait(handle, 5000)
+	runError, handle = osproc.RunStart("go version", 4096, ".")
+	if runError == osproc.RUN_SUCCESS {
+		runError, exitCode, stdout, stderr = osproc.RunWait(handle, 5000)
 		printf("%d %s", exitCode, stdout)
 	}
 	var home str
 	var found bool
-	home, found = os.EnvironmentVariableRead("HOME")
+	home, found = osproc.EnvironmentVariableRead("HOME")
 	bool.print(found)
 }
 ```
@@ -4434,13 +4440,28 @@ The `os` package provides functions that serve as an interface to CX's
 underlaying operating system.
 
 The file functions, `os.GetWorkingDirectory`, `os.LogFile` and the
-CPU profile belong to the system library `file` and `os.Run` to `process`,
-so a program calls them with `cx --enable=file` or `--enable=process`. See
+CPU profile belong to the system library `file`, so a program calls them
+with `cx --enable=file`. Running commands and reading the environment are
+the library `osproc`, see [The osproc library](#the-osproc-library) and
 [System libraries](#system-libraries).
 
-File paths passed to `os`, `gl`, `al` and `StartCPUProfile` are
-confined to the sandbox directory, the working directory unless `cx
---sandbox <dir>` names another. A path must be relative, use `/` as the
+Every file function reaches its files through one file system backing,
+which the host picks before the run and a program never picks (decision
+D170). `cx --file-system=os` is a directory of the host, `--file-system=memory`
+is a ram disk that starts empty and ends with the run, and under js/wasm
+`--file-system=localstorage` is a ram disk kept in the localStorage of the
+js host. The default is `os`, and `memory` under js/wasm. Every backing
+gives a program the same results, the bytes it reads, the success of every
+call and the order of `os.DirectoryList`, and none gives a size, mode or
+time. The one difference is `os.GetWorkingDirectory`, the host directory on
+`os` and the empty `str` on the others. A host that embeds cx sets its own
+backing, an implementation of `sandbox.FileSystem` in
+`t1-cx-runtime-sandbox`, as `CXProgram.ProgramFileSystem`, to wrap, limit
+or replace the files a program sees.
+
+File paths passed to `os`, `gl`, `al` and `StartCPUProfile` are relative
+to the virtual root of the backing, for `os` the working directory unless
+`cx --sandbox <dir>` names another. A path must be relative, use `/` as the
 separator, contain no NUL byte, be at most 4096 bytes and not leave the
 sandbox through `..` or a symlink. A rejected path fails like a missing
 file, `os.Open` returns -1 (#433).

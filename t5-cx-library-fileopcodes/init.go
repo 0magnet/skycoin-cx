@@ -8,13 +8,15 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes" // thin: only LibraryLink; registration API, keep
 )
 
-// PackageRegister links the process library. The file functions are the
-// opcodes of constants.OpcodeGroupFile, which FileOpcodeDispatch runs.
+// PackageRegister links the osproc library. The file functions are the
+// opcodes of opcodetable.OpcodeGroupFile, which FileOpcodeDispatch runs.
 func PackageRegister(prgrm *ast.CXProgram) {
-	LibraryProcessRegister(prgrm)
+	LibraryOsprocRegister(prgrm)
 }
 
-// LibraryProcessRegister links the process library, os.Run.
-func LibraryProcessRegister(prgrm *ast.CXProgram) {
-	opcodes.LibraryLink(opcodetable.LibraryNumberProcess, LibraryProcessDispatch)
+// LibraryOsprocRegister links osproc.Run, the one library call of the osproc
+// library. Its other functions are the opcodes of
+// opcodetable.OpcodeGroupOsproc, which OsprocOpcodeDispatch runs.
+func LibraryOsprocRegister(prgrm *ast.CXProgram) {
+	opcodes.LibraryLink(opcodetable.LibraryNumberOsproc, LibraryOsprocDispatch)
 }

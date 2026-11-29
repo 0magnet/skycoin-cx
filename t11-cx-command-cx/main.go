@@ -63,13 +63,13 @@ func Run(args []string) {
 }
 
 func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
-	root, fileError := sandbox.RootOpen(options.sandbox)
+	fileSystem, fileError := sandbox.FileSystemOpen(options.fileSystem, options.sandbox)
 	if fileError != nil {
 		fmt.Fprintf(os.Stderr, "cannot open the sandbox: %s\n", fileError.FileErrorMessage)
 		os.Exit(valuetypes.CXCompilationError)
 	}
-	defer root.Close()
-	astbuild.AST.ProgramSandboxRoot = root
+	defer sandbox.FileSystemClose(fileSystem)
+	astbuild.AST.ProgramFileSystem = fileSystem
 	astbuild.AST.ProgramStdinInit(os.Stdin)
 	terminal.ArgsSet(cxArgs)
 

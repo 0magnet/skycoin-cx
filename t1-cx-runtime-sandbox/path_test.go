@@ -69,7 +69,7 @@ func TestProgramFileSystemPathFromBytesAccepts(t *testing.T) {
 
 // programSandboxFixture makes <tmp>/sandbox and <tmp>/outside/secret.txt and
 // opens the sandbox root.
-func programSandboxFixture(t *testing.T) (root *Root, sandbox string, outside string) {
+func programSandboxFixture(t *testing.T) (root *FileSystemOs, sandbox string, outside string) {
 	t.Helper()
 	dir := t.TempDir()
 	sandbox = filepath.Join(dir, "sandbox")
@@ -82,11 +82,11 @@ func programSandboxFixture(t *testing.T) (root *Root, sandbox string, outside st
 	if err := os.WriteFile(filepath.Join(outside, "secret.txt"), []byte("secret"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	root, fileError := RootOpen(sandbox)
+	root, fileError := FileSystemOsOpen(sandbox)
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}
-	t.Cleanup(func() { root.Close() })
+	t.Cleanup(func() { FileSystemClose(root) })
 	return root, sandbox, outside
 }
 
@@ -136,7 +136,7 @@ func TestProgramSandboxFileOperationsInside(t *testing.T) {
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}
-	file.WriteString("hi")
+	file.Write([]byte("hi"))
 	file.Close()
 	if content, err := os.ReadFile(filepath.Join(sandbox, "d", "a.txt")); err != nil || string(content) != "hi" {
 		t.Fatalf("created file holds %q, %v", content, err)
@@ -234,13 +234,14 @@ func TestProgramSandboxOpenReadWriteAndRemove(t *testing.T) {
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}
-	file.WriteString("abcd")
+	file.Write([]byte("abcd"))
 	file.Close()
 	file, fileError = FileOpenReadWrite(root, programPath)
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorTextOf(nil))
 	}
-	file.WriteAt([]byte("X"), 2)
+	file.Seek(2, 0)
+	file.Write([]byte("X"))
 	if err := file.Sync(); err != nil {
 		t.Fatal(err)
 	}

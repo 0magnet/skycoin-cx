@@ -3,14 +3,14 @@
 package profiling
 
 import (
-	"os"
+	"io"
 	"runtime"
 	"runtime/pprof"
 )
 
 // profilingCPUStartAtRate starts a CPU profile on f at rate samples per second.
 // pprof.StartCPUProfile sets 100 Hz again and the runtime warns, so stderr is muted for that call.
-func profilingCPUStartAtRate(f *os.File, rate int) error {
+func profilingCPUStartAtRate(f io.Writer, rate int) error {
 	if rate == 100 {
 		return pprof.StartCPUProfile(f)
 	}

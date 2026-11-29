@@ -58,7 +58,7 @@ func main() {
 	}
 }
 
-// testCxPath is the cx the tests run, which test-os-run-process.cx starts
+// testCxPath is the cx the tests run, which test-osproc-run.cx starts
 // as its child.
 var testCxPath string
 
@@ -196,7 +196,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are the file library", "library file is not enabled, enable it with --enable=file")
 	t.RunWant("--enable=file.DirectoryCreate,file.DirectoryList,file.DirectoryRemove test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.Open is not enabled, enable it with --enable=file.Open")
 	t.RunWant("--enable=file --executor=vm test-os-directory.cx", valuetypes.CXRuntimeNotImplemented, "the directory functions take a str path, which vm does not run", "cannot run on vm: opcode outside subset os.Create in fileWrite")
-	t.Run("--enable=process test-os-run-empty.cx", valuetypes.CXSuccess, "os.Run with an empty command returns OS_RUN_EMPTY_CMD")
+	t.Run("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.Run with an empty command returns osproc.RUN_EMPTY_CMD")
 	t.Run("test-cx-constants.cx", valuetypes.CXSuccess, "cx package constants (skycoin-cx#84)")
 	t.RunWant("--enable=net --executor=old test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on the old loop (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
 	t.RunWant("--enable=net --executor=vm test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on vm (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
@@ -206,7 +206,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--enable=file,net --executor=old test-library-call.cx", valuetypes.CXSuccess, "system library calls run on the old loop (skycoin-cx#492)", "7\n")
 	t.RunWant("--executor=vm test-library-disabled.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that uses a library that is not enabled is refused before vm runs it (D119)", "error: CX_RUNTIME_LIBRARY_DISABLED, library file is not enabled, enable it with --enable=file")
 	t.RunWant("--executor=old test-library-disabled.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that uses a library that is not enabled is refused before the old loop runs it (D119)", "error: CX_RUNTIME_LIBRARY_DISABLED, library file is not enabled, enable it with --enable=file")
-	t.RunWant("--enable=net,process test-library-disabled.cx", valuetypes.CXRuntimeLibraryDisabled, "enabling other libraries leaves file disabled (skycoin-cx#492)", "library file is not enabled")
+	t.RunWant("--enable=net,osproc test-library-disabled.cx", valuetypes.CXRuntimeLibraryDisabled, "enabling other libraries leaves file disabled (skycoin-cx#492)", "library file is not enabled")
 	t.RunWant("--enable=file test-library-disabled.cx", valuetypes.CXSuccess, "an enabled library runs (skycoin-cx#492)", "1\n2\n")
 	t.RunWant("--enable=cipher test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "a library entry of --enable enables every operation of the library (D119)", "0 1 0\n")
 	t.RunWant("--enable=cipher.HashStateNew,cipher.HashStateRelease test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "operation entries of --enable enable those operations (D119)", "0 1 0\n")
@@ -251,11 +251,11 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-os-getwd.cx", valuetypes.CXRuntimeLibraryDisabled, "a str library call that is not enabled stops the old loop (skycoin-cx#492)", "library file is not enabled, enable it with --enable=file")
 	t.RunWant("test-net-tcp.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/net is the net library (skycoin-cx#492)", "library net is not enabled, enable it with --enable=net")
 	t.RunWant("--net-record=a.netreplay --net-replay=b.netreplay test-net-tcp.cx", valuetypes.CXCompilationError, "a run records or replays the net library, not both (skycoin-cx#508)", "--net-record and --net-replay cannot both be given")
-	t.RunWant("test-os-run-empty.cx", valuetypes.CXRuntimeLibraryDisabled, "os.Run is the process library (skycoin-cx#492)", "library process is not enabled, enable it with --enable=process")
-	t.RunWant("--enable=process test-os-run-process.cx ++cx="+testCxPath, valuetypes.CXSuccess, "os.RunOutputSplit, os.RunStart, os.RunPoll, os.RunKill, os.RunWait and os.EnvironmentVariableRead", "process tests done\n")
-	t.RunWant("test-os-run-process.cx", valuetypes.CXRuntimeLibraryDisabled, "the process opcodes are the process library (D119)", "library process is not enabled, enable it with --enable=process")
-	t.RunWant("--enable=process.EnvironmentVariableRead test-os-run-process.cx", valuetypes.CXRuntimeLibraryDisabled, "a process opcode is a single operation of the library (D119)", "operation process.RunOutputSplit is not enabled, enable it with --enable=process.RunOutputSplit")
-	t.RunWant("--enable=process --disable=process.RunKill test-os-run-child.cx", valuetypes.CXCompilationError, "disabling one process opcode would disable os.Run, a library call", "\"process.RunKill\" in --disable cannot leave the rest of library process enabled")
+	t.RunWant("test-osproc-run-empty.cx", valuetypes.CXRuntimeLibraryDisabled, "osproc.Run is the osproc library (skycoin-cx#492)", "library osproc is not enabled, enable it with --enable=osproc")
+	t.RunWant("--enable=osproc test-osproc-run.cx ++cx="+testCxPath, valuetypes.CXSuccess, "osproc.RunOutputSplit, osproc.RunStart, osproc.RunPoll, osproc.RunKill, osproc.RunWait and osproc.EnvironmentVariableRead", "osproc tests done\n")
+	t.RunWant("test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "the osproc opcodes are the osproc library (D119)", "library osproc is not enabled, enable it with --enable=osproc")
+	t.RunWant("--enable=osproc.EnvironmentVariableRead test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "an osproc opcode is a single operation of the library (D119)", "operation osproc.RunOutputSplit is not enabled, enable it with --enable=osproc.RunOutputSplit")
+	t.RunWant("--enable=osproc --disable=osproc.RunKill test-osproc-run-child.cx", valuetypes.CXCompilationError, "disabling one osproc opcode would disable osproc.Run, a library call", "\"osproc.RunKill\" in --disable cannot leave the rest of library osproc enabled")
 	t.RunWant("--enable=cipher test-cipher-library.cx", valuetypes.CXSuccess, "the cipher library hashes with the published vectors and verifies, recovers and makes Skycoin signatures (skycoin-cx#510)",
 		"af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262\n2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213\n4eed7141ea4a5cd4b788606bd23f46e212af9cacebacdc7d1f4c6dc7f2511b98\nde1e5fa0be70df6d2be8fffd0e99ceaa8eb6e8c93a63f2d8d1c30ecb6b263dee\n42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n5f4d72f40d7a5f82b15ca2b2e44b1de3c2ef86c426c95c1af0b6879522563030\n"+
 			"42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n"+
@@ -266,7 +266,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--enable=cipher --executor=vm test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher functions with i32 operands run on vm (skycoin-cx#510)", "0 1 0\n")
 	t.RunWant("--enable=cipher --executor=old test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher hash states on the old loop (skycoin-cx#510)", "0 1 0\n")
 	t.RunWant("test-cipher-library.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/cipher is the cipher library (skycoin-cx#510)", "library cipher is not enabled, enable it with --enable=cipher")
-	t.RunWant("--enable=file,nosuch test-library-call.cx", valuetypes.CXCompilationError, "an unknown library in --enable (skycoin-cx#492)", `unknown library or operation "nosuch" in --enable, the libraries are file, net, process, cipher`)
+	t.RunWant("--enable=file,nosuch test-library-call.cx", valuetypes.CXCompilationError, "an unknown library in --enable (skycoin-cx#492)", `unknown library or operation "nosuch" in --enable, the libraries are file, net, osproc, cipher`)
 	t.Run("test-utils.cx test-pointers.cx", valuetypes.CXSuccess, "pointers")
 	t.Run("test-slices.cx", valuetypes.CXSuccess, "slices")
 	t.Run("test-slices-append-multi.cx", valuetypes.CXSuccess, "append with several values")

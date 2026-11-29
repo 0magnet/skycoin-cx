@@ -925,12 +925,12 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{975, "os.DirectoryCreate", 2611290001, 0, 0},
 	{976, "os.DirectoryRemove", 2611290001, 0, 0},
 	{977, "os.DirectoryList", 2611290001, 0, 0},
-	{978, "os.RunOutputSplit", 2611290002, 0, 0},
-	{979, "os.RunStart", 2611290002, 0, 0},
-	{980, "os.RunPoll", 2611290002, 0, 0},
-	{981, "os.RunKill", 2611290002, 0, 0},
-	{982, "os.RunWait", 2611290002, 0, 0},
-	{983, "os.EnvironmentVariableRead", 2611290002, 0, 0},
+	{978, "osproc.RunOutputSplit", 2611290002, 0, 0},
+	{979, "osproc.RunStart", 2611290002, 0, 0},
+	{980, "osproc.RunPoll", 2611290002, 0, 0},
+	{981, "osproc.RunKill", 2611290002, 0, 0},
+	{982, "osproc.RunWait", 2611290002, 0, 0},
+	{983, "osproc.EnvironmentVariableRead", 2611290002, 0, 0},
 }
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.
@@ -988,6 +988,12 @@ var OpcodeRenameTable = [...]OpcodeRename{
 	{588, "str.compare_by_value", "string.OrderingByByteValue", 2611200002},
 	{756, "glfw.func_i32_i32", "glfw.RegisterCallbackI32I32", 2611200002},
 	{757, "glfw.call_i32_i32", "glfw.InvokeCallbackI32I32", 2611200002},
+	{978, "os.RunOutputSplit", "osproc.RunOutputSplit", 2611290003},
+	{979, "os.RunStart", "osproc.RunStart", 2611290003},
+	{980, "os.RunPoll", "osproc.RunPoll", 2611290003},
+	{981, "os.RunKill", "osproc.RunKill", 2611290003},
+	{982, "os.RunWait", "osproc.RunWait", 2611290003},
+	{983, "os.EnvironmentVariableRead", "osproc.EnvironmentVariableRead", 2611290003},
 }
 
 // OpcodeRename is one row of OpcodeRenameTable.
@@ -1183,15 +1189,14 @@ const (
 	OpcodeFileDirectoryRemove     = 976
 	OpcodeFileDirectoryList       = 977
 
-	// The opcodes of the process library, decision D119. os.Run stays a
-	// LibraryCall function of the library. They share the handler package
-	// of the file library, so opcodegen gives this range OpcodeGroupCommandRun.
-	OpcodeOsRunOutputSplit          = 978
-	OpcodeOsRunStart                = 979
-	OpcodeOsRunPoll                 = 980
-	OpcodeOsRunKill                 = 981
-	OpcodeOsRunWait                 = 982
-	OpcodeOsEnvironmentVariableRead = 983
+	// The opcodes of the osproc library, decisions D119 and D170. osproc.Run
+	// stays a LibraryCall function of the library.
+	OpcodeOsprocRunOutputSplit          = 978
+	OpcodeOsprocRunStart                = 979
+	OpcodeOsprocRunPoll                 = 980
+	OpcodeOsprocRunKill                 = 981
+	OpcodeOsprocRunWait                 = 982
+	OpcodeOsprocEnvironmentVariableRead = 983
 
 	// The terminal library, decision D142.
 	OpcodeTerminalArgCount      = 876

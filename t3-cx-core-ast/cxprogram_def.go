@@ -59,9 +59,10 @@ type CXProgram struct {
 	// printed yet. The printer package sets it, see #413.
 	CompileErrorPrint func(prgrm *CXProgram)
 
-	// ProgramSandboxRoot is the directory every program file opcode resolves
-	// in, opened once at run start, see #433. Nil means file opcodes fail.
-	ProgramSandboxRoot *sandbox.Root
+	// ProgramFileSystem is the backing every file opcode reaches its files
+	// through, set by the host before the run, see sandbox.FileSystem and
+	// #433. Nil means file opcodes fail.
+	ProgramFileSystem sandbox.FileSystem
 
 	// ProgramInputValues and ProgramOutputValues hold the operands of the
 	// native opcode the old loop runs, sized by RunBuffersPrepare (#407).

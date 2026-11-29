@@ -24,7 +24,7 @@ func OpStartProfile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 	if profRate == 0 {
 		return
 	}
-	file, fileError := sandbox.FileCreate(prgrm.ProgramSandboxRoot, programPath)
+	file, fileError := sandbox.FileCreate(prgrm.ProgramFileSystem, programPath)
 	if fileError != nil {
 		osProfileFailurePrint(fileError, inputs[0].StrBytesGet(prgrm), nil, true)
 		return

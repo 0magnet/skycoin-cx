@@ -154,7 +154,7 @@ var executionRecordSourcePatterns = []struct {
 	{regexp.MustCompile(`\bnet\.(TCP|UDP)(Listen|Dial)\b|"http"|\bhttp\.`), "network"},
 	{regexp.MustCompile(`\.rand\b`), "random"},
 	{regexp.MustCompile(`\btime\.(Unix|Now)`), "clock"},
-	{regexp.MustCompile(`\bos\.Run(OutputSplit|Start)?\b`), "process"},
+	{regexp.MustCompile(`\bosproc\.Run(OutputSplit|Start)?\b`), "process"},
 	{regexp.MustCompile(`\bos\.(Create|OpenReadWrite)\("[A-Za-z0-9_-]+\.tmp"\)`), "shared"},
 }
 

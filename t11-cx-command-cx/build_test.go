@@ -163,8 +163,8 @@ func TestBuildLibraries(t *testing.T) {
 		want     string
 	}{
 		{"--enable=file,net", true, valuetypes.CXSuccess, "7\n"},
-		{"--enable=file,net,process", true, valuetypes.CXSuccess, "7\n"},
-		{"--enable=process", false, valuetypes.CXRuntimeLibraryDisabled, "library net is not enabled"},
+		{"--enable=file,net,osproc", true, valuetypes.CXSuccess, "7\n"},
+		{"--enable=osproc", false, valuetypes.CXRuntimeLibraryDisabled, "library net is not enabled"},
 		{"--enable=", false, valuetypes.CXRuntimeLibraryDisabled, "library net is not enabled"},
 	}
 	for i, c := range cases {

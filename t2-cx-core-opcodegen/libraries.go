@@ -20,7 +20,7 @@ type libraryDispatch struct {
 }
 
 var libraryDispatches = []libraryDispatch{
-	{opcodetable.LibraryNumberProcess, "t5-cx-library-fileopcodes/library_process_dispatch_gen.go", "fileopcodes", "LibraryProcessDispatch", "!nocxos"},
+	{opcodetable.LibraryNumberOsproc, "t5-cx-library-fileopcodes/library_osproc_dispatch_gen.go", "fileopcodes", "LibraryOsprocDispatch", "!nocxos"},
 }
 
 // librariesGenerated is everything opcodegen derives from
@@ -109,7 +109,7 @@ func (gen *librariesGenerated) parametersParse(codes map[string]valuetypes.Code,
 var libraryConstants = map[int]string{
 	opcodetable.LibraryNumberFile:      "LibraryNumberFile",
 	opcodetable.LibraryNumberNet:       "LibraryNumberNet",
-	opcodetable.LibraryNumberProcess:   "LibraryNumberProcess",
+	opcodetable.LibraryNumberOsproc:    "LibraryNumberOsproc",
 	opcodetable.LibraryNumberCipher:    "LibraryNumberCipher",
 	opcodetable.LibraryNumberTerminal:  "LibraryNumberTerminal",
 	opcodetable.LibraryNumberReflect:   "LibraryNumberReflect",

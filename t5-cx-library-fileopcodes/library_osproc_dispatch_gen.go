@@ -10,14 +10,14 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// LibraryProcessDispatch runs function of the process library on its
+// LibraryOsprocDispatch runs function of the osproc library on its
 // operands, the handler of its row of
 // opcodetable.LibraryFunctionDefinitionTable, and reports false for a number
 // without one (decision D96).
-func LibraryProcessDispatch(prgrm *ast.CXProgram, function int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
+func LibraryOsprocDispatch(prgrm *ast.CXProgram, function int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch function {
 	case 1:
-		OpOsRun(prgrm, inputs, outputs)
+		OpOsprocRun(prgrm, inputs, outputs)
 	default:
 		return false
 	}

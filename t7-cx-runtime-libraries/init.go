@@ -12,7 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-library-reflectopcodes"   // thin: only PackageRegister, ReflectOpcodeDispatch; registration list and opcode switch, keep
 	"github.com/skycoin/skycoin-cx/t4-cx-library-serializeopcodes" // thin: only PackageRegister, SerializeOpcodeDispatch; registration list and opcode switch, keep
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"          // thin: only CompileErrorsRegister; registration list, keep
-	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"      // thin: only PackageRegister, FileOpcodeDispatch, CommandRunOpcodeDispatch; registration list and opcode switch, keep
+	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"      // thin: only PackageRegister, FileOpcodeDispatch, OsprocOpcodeDispatch; registration list and opcode switch, keep
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"        // thin: only CoreOpcodeDispatch; the opcode switch, keep
 	"github.com/skycoin/skycoin-cx/t6-cx-library-graphics"         // thin: only CxfxOpcodeDispatch; the opcode switch, keep
 
@@ -74,8 +74,8 @@ func ProgramMake() *ast.CXProgram {
 }
 
 // OpcodeDispatch is the opcode switch of cx: the core switch, then the
-// switches of the cipher, net, file, process, reflect, serialize, meta, cxir and compiler libraries and of cxfx, each of which reports false in
+// switches of the cipher, net, file, osproc, reflect, serialize, meta, cxir and compiler libraries and of cxfx, each of which reports false in
 // a build whose tags leave it out.
 func OpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
-	return core.CoreOpcodeDispatch(prgrm, code, inputs, outputs) || cipher.CipherOpcodeDispatch(prgrm, code, inputs, outputs) || netopcodes.NetOpcodeDispatch(prgrm, code, inputs, outputs) || fileopcodes.FileOpcodeDispatch(prgrm, code, inputs, outputs) || fileopcodes.CommandRunOpcodeDispatch(prgrm, code, inputs, outputs) || graphics.CxfxOpcodeDispatch(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs) || compileropcodes.CompilerOpcodeDispatch(prgrm, code, inputs, outputs)
+	return core.CoreOpcodeDispatch(prgrm, code, inputs, outputs) || cipher.CipherOpcodeDispatch(prgrm, code, inputs, outputs) || netopcodes.NetOpcodeDispatch(prgrm, code, inputs, outputs) || fileopcodes.FileOpcodeDispatch(prgrm, code, inputs, outputs) || fileopcodes.OsprocOpcodeDispatch(prgrm, code, inputs, outputs) || graphics.CxfxOpcodeDispatch(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs) || compileropcodes.CompilerOpcodeDispatch(prgrm, code, inputs, outputs)
 }

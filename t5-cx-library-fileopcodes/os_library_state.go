@@ -7,17 +7,14 @@ import (
 )
 
 // OsLibraryState is the state of the os library, its one global, see D139 on
-// #412. OsLibraryCallPool holds the text of one opcode call, a cleaned path
-// or the words of a command, and is reset when the call starts.
-// OsLibraryPool holds the paths that outlive a call, such as the path of a
-// running CPU profile, interned once each.
+// #412. OsLibraryCallPool holds the text of one opcode call, a cleaned path,
+// and is reset when the call starts. OsLibraryPool holds the paths that
+// outlive a call, such as the path of a running CPU profile, interned once
+// each.
 type OsLibraryState struct {
 	OsLibraryCallPool   stringpool.StringPool
 	OsLibraryPool       stringpool.StringPool
 	OsLibraryProfileMng OsProfileMng
-	// OsLibraryCommandWords holds the Gids of the words of the os.Run command
-	// in OsLibraryCallPool.
-	OsLibraryCommandWords []stringpool.StringGid
 	// OsLibraryDirectoryListText holds the entry names os.DirectoryList
 	// writes, reused from call to call.
 	OsLibraryDirectoryListText []byte

@@ -150,8 +150,8 @@ STRHOT-133 O removed t5-cx-library-fileopcodes/op_os.go OpOsCreate not on the ru
 STRHOT-134 B removed t5-cx-library-fileopcodes/op_os.go OpOsReadStr writes the read bytes to the str, D139 #620
 STRHOT-135 B removed t5-cx-library-fileopcodes/op_os.go OpOsWriteStr writes the str bytes, D139 #620
 STRHOT-136 B boundary t5-cx-library-fileopcodes/op_os.go OpOsGetWorkingDirectory os.Getwd returns only a Go string, viewed for the copy into program memory, D139 #620
-STRHOT-137 B boundary t5-cx-library-fileopcodes/op_os.go OpOsRun exec.Command takes strings, the command words and directory are views of the os call pool, D139 #620
-STRHOT-138 B removed t5-cx-library-fileopcodes/op_os.go splitCommand osCommandSplit splits the bytes into the os call pool, D139 #620
+STRHOT-137 B boundary t5-cx-library-fileopcodes/op_osproc_run.go OpOsprocRun exec.Command takes strings, the command words and directory are views of the osproc call pool, D139 #620
+STRHOT-138 B removed t5-cx-library-fileopcodes/op_os.go splitCommand osCommandSplit splits the bytes into the osproc call pool, D139 #620
 STRHOT-139 B removed t5-cx-library-fileopcodes/op_profile.go OpStartProfile the path is a Gid in the os pool, failures print through osProfileFailurePrint, D139 #620
 STRHOT-140 B removed t5-cx-library-fileopcodes/op_profile.go OpStopProfile OsProfileMng finds the profile by the Gid of its path, D139 #620
 STRHOT-141 O removed t4-cx-library-regexp/op_regexp.go expOffset not on the run path at dfcc46ab
@@ -367,7 +367,7 @@ STRHOT-350 B boundary t1-cx-runtime-sandbox/path.go FileRemove os.Root.Remove ta
 STRHOT-351 B removed t3-cx-core-ast/serialize.go deserializeOpcodeSet a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-352 E removed t3-cx-core-ast/cxfunction_mng.go *CXFunctionMng.CXFunctionGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
 STRHOT-353 B removed t3-cx-core-ast/serialize.go deserializeFunctions a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-354 B boundary t1-cx-runtime-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, D139 #620
+STRHOT-354 B removed t1-cx-runtime-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-355 B removed t1-cx-runtime-profiling/profiling_stderr_unix.go profilingStderrMute mutes stderr with a pipe, not a path, #606
 STRHOT-356 B removed t3-cx-core-ast/serialize.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-357 B boundary t1-cx-runtime-sandbox/path.go fileLogPrint the file log to stdout, only while os.LogFile has turned it on, D139 #620
@@ -375,11 +375,11 @@ STRHOT-358 B boundary t1-cx-runtime-sandbox/file_error.go *FileError.FileErrorTe
 STRHOT-359 B boundary t5-cx-library-fileopcodes/op_profile.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
 STRHOT-360 B boundary t1-cx-library-networkbatch/socket_open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
 STRHOT-361 B boundary t1-cx-library-networkbatch/socket_open.go netTCPStreamOpen net.Dialer.Dial takes the address as a string, the view netTCPDialRun passes, D139
-STRHOT-362 B boundary t1-cx-runtime-sandbox/root.go rootDirectoryTreeCreate os.Root.MkdirAll takes a string, D139
-STRHOT-363 B boundary t1-cx-runtime-sandbox/root.go rootDirectoryTreeRemove os.Root.RemoveAll takes a string, D139
-STRHOT-364 B boundary t1-cx-runtime-sandbox/root.go rootDirectoryEntriesRead os.Root.Open takes a string, D139
+STRHOT-362 B removed t1-cx-runtime-sandbox/root.go rootDirectoryTreeCreate os.Root.MkdirAll takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
+STRHOT-363 B removed t1-cx-runtime-sandbox/root.go rootDirectoryTreeRemove os.Root.RemoveAll takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
+STRHOT-364 B removed t1-cx-runtime-sandbox/root.go rootDirectoryEntriesRead os.Root.Open takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-365 B boundary t1-cx-runtime-sandbox/path.go DirectoryCreate os.Root.MkdirAll takes a string, the path is a view of pool bytes, D139
 STRHOT-366 B boundary t1-cx-runtime-sandbox/path.go DirectoryRemove os.Root.RemoveAll takes a string, the path is a view of pool bytes, D139
 STRHOT-367 B boundary t1-cx-runtime-sandbox/path.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139
-STRHOT-368 B boundary t5-cx-library-fileopcodes/op_command_run.go commandRunMake exec.Command takes the command words and the directory as Go strings, copied so a started process outlives the call pool, D139
-STRHOT-369 B boundary t5-cx-library-fileopcodes/op_command_run.go OpOsEnvironmentVariableRead os.LookupEnv takes the name as a view of program bytes and gives the value as a Go string, D139
+STRHOT-368 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go commandRunMake exec.Command takes the command words and the directory as Go strings, copied so a started process outlives the call pool, D139
+STRHOT-369 B boundary t5-cx-library-fileopcodes/op_osproc_command_run.go OpOsprocEnvironmentVariableRead os.LookupEnv takes the name as a view of program bytes and gives the value as a Go string, D139

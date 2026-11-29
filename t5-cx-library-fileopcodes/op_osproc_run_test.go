@@ -9,8 +9,8 @@ import (
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
-// os.Run split the command on single spaces. See #118.
-func TestOsCommandSplit(t *testing.T) {
+// osproc.Run split the command on single spaces. See #118.
+func TestOsprocCommandSplit(t *testing.T) {
 	cases := []struct {
 		in   string
 		want []string
@@ -29,9 +29,9 @@ func TestOsCommandSplit(t *testing.T) {
 	}
 	for _, c := range cases {
 		var pool stringpool.StringPool
-		words, closed := osCommandSplit(&pool, []byte(c.in), nil)
+		words, closed := osprocCommandSplit(&pool, []byte(c.in), nil)
 		if closed != c.ok {
-			t.Errorf("osCommandSplit(%q) closed %v, want %v", c.in, closed, c.ok)
+			t.Errorf("osprocCommandSplit(%q) closed %v, want %v", c.in, closed, c.ok)
 			continue
 		}
 		var got []string
@@ -39,7 +39,7 @@ func TestOsCommandSplit(t *testing.T) {
 			got = append(got, string(pool.StringPoolBytes(word)))
 		}
 		if c.ok && !reflect.DeepEqual(got, c.want) {
-			t.Errorf("osCommandSplit(%q) = %q, want %q", c.in, got, c.want)
+			t.Errorf("osprocCommandSplit(%q) = %q, want %q", c.in, got, c.want)
 		}
 	}
 }

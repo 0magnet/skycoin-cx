@@ -1,7 +1,7 @@
 package ast
 
 import (
-	"os"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
 
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
@@ -27,22 +27,22 @@ func ProgramFileSystemPathRead(prgrm *CXProgram, value *CXValue, pool *stringpoo
 
 // ProgramSandboxFileOpen opens the program path in value for reading inside
 // the program's sandbox root, cleaning the path into pool.
-func ProgramSandboxFileOpen(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) (*os.File, *sandbox.FileError) {
+func ProgramSandboxFileOpen(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) (filetable.File, *sandbox.FileError) {
 	programPath, _, fileError := ProgramFileSystemPathRead(prgrm, value, pool)
 	if fileError != nil {
 		return nil, fileError
 	}
-	return sandbox.FileOpen(prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.FileOpen(prgrm.ProgramFileSystem, programPath)
 }
 
 // ProgramSandboxFileCreate creates the program path in value inside the
 // program's sandbox root, cleaning the path into pool.
-func ProgramSandboxFileCreate(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) (*os.File, *sandbox.FileError) {
+func ProgramSandboxFileCreate(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) (filetable.File, *sandbox.FileError) {
 	programPath, _, fileError := ProgramFileSystemPathRead(prgrm, value, pool)
 	if fileError != nil {
 		return nil, fileError
 	}
-	return sandbox.FileCreate(prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.FileCreate(prgrm.ProgramFileSystem, programPath)
 }
 
 // ProgramSandboxFileRead reads the whole program path in value inside the
@@ -52,18 +52,18 @@ func ProgramSandboxFileRead(prgrm *CXProgram, value *CXValue, pool *stringpool.S
 	if fileError != nil {
 		return nil, fileError
 	}
-	return sandbox.FileRead(prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.FileRead(prgrm.ProgramFileSystem, programPath)
 }
 
 // ProgramSandboxFileOpenReadWrite opens the program path in value for
 // reading and writing inside the program's sandbox root, creating it when
 // it does not exist, cleaning the path into pool.
-func ProgramSandboxFileOpenReadWrite(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) (*os.File, *sandbox.FileError) {
+func ProgramSandboxFileOpenReadWrite(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) (filetable.File, *sandbox.FileError) {
 	programPath, _, fileError := ProgramFileSystemPathRead(prgrm, value, pool)
 	if fileError != nil {
 		return nil, fileError
 	}
-	return sandbox.FileOpenReadWrite(prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.FileOpenReadWrite(prgrm.ProgramFileSystem, programPath)
 }
 
 // ProgramSandboxFileRemove removes the program path in value inside the
@@ -73,7 +73,7 @@ func ProgramSandboxFileRemove(prgrm *CXProgram, value *CXValue, pool *stringpool
 	if fileError != nil {
 		return fileError
 	}
-	return sandbox.FileRemove(prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.FileRemove(prgrm.ProgramFileSystem, programPath)
 }
 
 // ProgramSandboxDirectoryCreate creates the directory at the program path in
@@ -84,7 +84,7 @@ func ProgramSandboxDirectoryCreate(prgrm *CXProgram, value *CXValue, pool *strin
 	if fileError != nil {
 		return fileError
 	}
-	return sandbox.DirectoryCreate(prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.DirectoryCreate(prgrm.ProgramFileSystem, programPath)
 }
 
 // ProgramSandboxDirectoryRemove removes the program path in value and
@@ -95,7 +95,7 @@ func ProgramSandboxDirectoryRemove(prgrm *CXProgram, value *CXValue, pool *strin
 	if fileError != nil {
 		return fileError
 	}
-	return sandbox.DirectoryRemove(prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.DirectoryRemove(prgrm.ProgramFileSystem, programPath)
 }
 
 // ProgramSandboxDirectoryList appends the entry names of the directory at the
@@ -106,5 +106,5 @@ func ProgramSandboxDirectoryList(dst []byte, prgrm *CXProgram, value *CXValue, p
 	if fileError != nil {
 		return dst, fileError
 	}
-	return sandbox.DirectoryList(dst, prgrm.ProgramSandboxRoot, programPath)
+	return sandbox.DirectoryList(dst, prgrm.ProgramFileSystem, programPath)
 }

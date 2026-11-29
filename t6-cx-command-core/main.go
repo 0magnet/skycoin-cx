@@ -26,7 +26,7 @@ import (
 
 // coreLibraryRegisters register the system libraries linked into this core.
 // The library_*.go files add them by build tag, cxcorelibraryfile,
-// cxcorelibrarynet, cxcorelibraryprocess and cxcorelibrarycipher.
+// cxcorelibrarynet, cxcorelibraryosproc and cxcorelibrarycipher.
 var coreLibraryRegisters []func(prgrm *ast.CXProgram)
 
 // coreLibraryOpcodesLinked marks the libraries whose functions are opcodes
@@ -35,7 +35,7 @@ var coreLibraryOpcodesLinked = [opcodetable.LibraryCount]bool{
 	opcodetable.LibraryNumberCipher:    coreLibraryCipherLinked,
 	opcodetable.LibraryNumberNet:       coreLibraryNetLinked,
 	opcodetable.LibraryNumberFile:      coreLibraryFileLinked,
-	opcodetable.LibraryNumberProcess:   coreLibraryCommandRunLinked,
+	opcodetable.LibraryNumberOsproc:    coreLibraryOsprocLinked,
 	opcodetable.LibraryNumberTerminal:  true,
 	opcodetable.LibraryNumberReflect:   true,
 	opcodetable.LibraryNumberSerialize: true,
@@ -46,7 +46,7 @@ var coreLibraryOpcodesLinked = [opcodetable.LibraryCount]bool{
 // coreOpcodeDispatch is the opcode switch of this core, the switch of
 // t5-cx-runtime-core and then the switches of the libraries it links.
 func coreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
-	return core.CoreOpcodeDispatch(prgrm, code, inputs, outputs) || coreOpcodeDispatchCipher(prgrm, code, inputs, outputs) || coreOpcodeDispatchNet(prgrm, code, inputs, outputs) || coreOpcodeDispatchFile(prgrm, code, inputs, outputs) || coreOpcodeDispatchCommandRun(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs)
+	return core.CoreOpcodeDispatch(prgrm, code, inputs, outputs) || coreOpcodeDispatchCipher(prgrm, code, inputs, outputs) || coreOpcodeDispatchNet(prgrm, code, inputs, outputs) || coreOpcodeDispatchFile(prgrm, code, inputs, outputs) || coreOpcodeDispatchOsproc(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs)
 }
 
 func main() {
@@ -85,13 +85,13 @@ func coreRun(args []string) int32 {
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryNumberFile] {
 		// The file library resolves paths in the working directory, as cx
 		// does without --sandbox. The core has no flags to name another.
-		root, fileError := sandbox.RootOpen("")
+		fileSystem, fileError := sandbox.FileSystemOpen("", "")
 		if fileError != nil {
 			fmt.Fprintf(os.Stderr, "cx-core: cannot open the sandbox: %s\n", fileError.FileErrorMessage)
 			return valuetypes.CXCompilationError
 		}
-		defer root.Close()
-		prgrm.ProgramSandboxRoot = root
+		defer sandbox.FileSystemClose(fileSystem)
+		prgrm.ProgramFileSystem = fileSystem
 	}
 	printer.CompileErrorsRegister(prgrm)
 	prgrm.ProgramStdinInit(os.Stdin)

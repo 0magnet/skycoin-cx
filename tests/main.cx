@@ -2,6 +2,7 @@ package main
 
 import "args"
 import "sys/os"
+import "sys/osproc"
 import "sys/cx"
 import "sys/time"
 
@@ -29,20 +30,20 @@ var g_cxPath str = "cx"
 var g_workingDir str = ""
 
 func prettyOsCode(code i32) (out str) {
-	if (code == os.RUN_SUCCESS) {
-		out = "os.RUN_SUCCESS"
-	} else if (code == os.RUN_EMPTY_CMD) {
-		out = "os.RUN_EMPTY_CMD"
-	} else if (code == os.RUN_PANIC) {
-		out = "os.RUN_PANIC"
-	} else if (code == os.RUN_START_FAILED) {
-		out = "os.RUN_START_FAILED"
-	} else if (code == os.RUN_WAIT_FAILED) {
-		out = "os.RUN_WAIT_FAILED"
-	} else if (code == os.RUN_TIMEOUT) {
-		out = "os.RUN_TIMEOUT"
+	if (code == osproc.RUN_SUCCESS) {
+		out = "osproc.RUN_SUCCESS"
+	} else if (code == osproc.RUN_EMPTY_CMD) {
+		out = "osproc.RUN_EMPTY_CMD"
+	} else if (code == osproc.RUN_PANIC) {
+		out = "osproc.RUN_PANIC"
+	} else if (code == osproc.RUN_START_FAILED) {
+		out = "osproc.RUN_START_FAILED"
+	} else if (code == osproc.RUN_WAIT_FAILED) {
+		out = "osproc.RUN_WAIT_FAILED"
+	} else if (code == osproc.RUN_TIMEOUT) {
+		out = "osproc.RUN_TIMEOUT"
 	} else {
-		out = "unknown os.Run exit code"
+		out = "unknown osproc.Run exit code"
 	}
 }
 
@@ -60,7 +61,7 @@ func runTestEx(cmd str, exitCode i32, desc str, filter i32, timeoutMs i32) () { 
 			padding = " "
 		}
 		var start i64 = time.UnixMilli()
-		runError, cmdError, stdOut = os.Run(cmd, 2048, timeoutMs, g_workingDir)
+		runError, cmdError, stdOut = osproc.Run(cmd, 2048, timeoutMs, g_workingDir)
 		var end i64 = time.UnixMilli()
 		var timing str
 		timing = "na"
@@ -69,9 +70,9 @@ func runTestEx(cmd str, exitCode i32, desc str, filter i32, timeoutMs i32) () { 
 			timing = sprintf("%dms", deltaMs)
 		}
 
-		if (runError != 0 && (runError != os.RUN_TIMEOUT || timeoutMs <= 0)) {
+		if (runError != 0 && (runError != osproc.RUN_TIMEOUT || timeoutMs <= 0)) {
 			if ((g_log & LOG_FAIL) == LOG_FAIL) {
-				printf("#%s%d | FAILED  | %s | '%s' | os.Run exited with code %s (%d) | %s\n",
+				printf("#%s%d | FAILED  | %s | '%s' | osproc.Run exited with code %s (%d) | %s\n",
 					padding, g_testCount, timing, cmd, prettyOsCode(runError), runError, desc)
 			}
 			if ((g_log & LOG_STDERR) == LOG_STDERR) {

@@ -8,6 +8,7 @@ import (
 	"sort"
 	"unsafe"
 
+	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
 )
 
@@ -118,22 +119,9 @@ func pathReject(code FileErrorCode, reason FilePathReason, pathBytes []byte) (Pa
 	return Path{}, fileError
 }
 
-// RootOpen opens the directory every program path resolves in.
-// An empty dir means ".".
-func RootOpen(dir string) (*Root, *FileError) {
-	if dir == "" {
-		dir = "."
-	}
-	root, err := rootDirectoryOpen(dir)
-	if err != nil {
-		return nil, fileErrorFromFileSystemError(FileOperationSandboxRootOpen, []byte(dir), err)
-	}
-	return root, nil
-}
-
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func rootCheck(root *Root, operation FileOperationCode) *FileError {
-	if root != nil {
+func rootCheck(fileSystem FileSystem, operation FileOperationCode) *FileError {
+	if fileSystem != nil {
 		return nil
 	}
 	return &FileError{
@@ -146,14 +134,14 @@ func rootCheck(root *Root, operation FileOperationCode) *FileError {
 // FileOpen opens a program path for reading inside root.
 // VIOLATION STRHOT-272: B, the path to os.Root.Open as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileOpen(root *Root, programPath Path) (*os.File, *FileError) {
-	if fileError := rootCheck(root, FileOperationOpen); fileError != nil {
+func FileOpen(fileSystem FileSystem, programPath Path) (filetable.File, *FileError) {
+	if fileError := rootCheck(fileSystem, FileOperationOpen); fileError != nil {
 		return nil, fileError
 	}
 	if filelog.Enabled() {
-		fileLogPrint(FileOperationOpen, root, programPath.pathText, nil)
+		fileLogPrint(FileOperationOpen, fileSystem, programPath.pathText, nil)
 	}
-	file, err := root.Open(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))
+	file, err := fileSystem.FileSystemFileOpen(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)), os.O_RDONLY)
 	if err != nil {
 		return nil, pathFileError(FileOperationOpen, programPath, err)
 	}
@@ -163,14 +151,14 @@ func FileOpen(root *Root, programPath Path) (*os.File, *FileError) {
 // FileCreate creates or truncates a program path inside root.
 // VIOLATION STRHOT-270: B, the path to os.Root.Create as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileCreate(root *Root, programPath Path) (*os.File, *FileError) {
-	if fileError := rootCheck(root, FileOperationCreate); fileError != nil {
+func FileCreate(fileSystem FileSystem, programPath Path) (filetable.File, *FileError) {
+	if fileError := rootCheck(fileSystem, FileOperationCreate); fileError != nil {
 		return nil, fileError
 	}
 	if filelog.Enabled() {
-		fileLogPrint(FileOperationCreate, root, programPath.pathText, nil)
+		fileLogPrint(FileOperationCreate, fileSystem, programPath.pathText, nil)
 	}
-	file, err := root.Create(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))
+	file, err := fileSystem.FileSystemFileOpen(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)), os.O_RDWR|os.O_CREATE|os.O_TRUNC)
 	if err != nil {
 		return nil, pathFileError(FileOperationCreate, programPath, err)
 	}
@@ -182,14 +170,14 @@ func FileCreate(root *Root, programPath Path) (*os.File, *FileError) {
 // keeping its content when it does.
 // VIOLATION STRHOT-349: B, the path to os.Root.OpenFile as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileOpenReadWrite(root *Root, programPath Path) (*os.File, *FileError) {
-	if fileError := rootCheck(root, FileOperationOpenReadWrite); fileError != nil {
+func FileOpenReadWrite(fileSystem FileSystem, programPath Path) (filetable.File, *FileError) {
+	if fileError := rootCheck(fileSystem, FileOperationOpenReadWrite); fileError != nil {
 		return nil, fileError
 	}
 	if filelog.Enabled() {
-		fileLogPrint(FileOperationOpenReadWrite, root, programPath.pathText, nil)
+		fileLogPrint(FileOperationOpenReadWrite, fileSystem, programPath.pathText, nil)
 	}
-	file, err := rootFileOpen(root, unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)), os.O_RDWR|os.O_CREATE, 0o666)
+	file, err := fileSystem.FileSystemFileOpen(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)), os.O_RDWR|os.O_CREATE)
 	if err != nil {
 		return nil, pathFileError(FileOperationOpenReadWrite, programPath, err)
 	}
@@ -200,14 +188,14 @@ func FileOpenReadWrite(root *Root, programPath Path) (*os.File, *FileError) {
 // empty directory. A symlink is removed itself, never what it points to.
 // VIOLATION STRHOT-350: B, the path to os.Root.Remove as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileRemove(root *Root, programPath Path) *FileError {
-	if fileError := rootCheck(root, FileOperationRemove); fileError != nil {
+func FileRemove(fileSystem FileSystem, programPath Path) *FileError {
+	if fileError := rootCheck(fileSystem, FileOperationRemove); fileError != nil {
 		return fileError
 	}
 	if filelog.Enabled() {
-		fileLogPrint(FileOperationRemove, root, programPath.pathText, nil)
+		fileLogPrint(FileOperationRemove, fileSystem, programPath.pathText, nil)
 	}
-	if err := root.Remove(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
+	if err := fileSystem.FileSystemFileRemove(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
 		return pathFileError(FileOperationRemove, programPath, err)
 	}
 	return nil
@@ -217,14 +205,14 @@ func FileRemove(root *Root, programPath Path) *FileError {
 // every missing directory above it. An existing directory is no failure.
 // VIOLATION STRHOT-365: B, the path to os.Root.MkdirAll as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func DirectoryCreate(root *Root, programPath Path) *FileError {
-	if fileError := rootCheck(root, FileOperationDirectoryCreate); fileError != nil {
+func DirectoryCreate(fileSystem FileSystem, programPath Path) *FileError {
+	if fileError := rootCheck(fileSystem, FileOperationDirectoryCreate); fileError != nil {
 		return fileError
 	}
 	if filelog.Enabled() {
-		fileLogPrint(FileOperationDirectoryCreate, root, programPath.pathText, nil)
+		fileLogPrint(FileOperationDirectoryCreate, fileSystem, programPath.pathText, nil)
 	}
-	if err := rootDirectoryTreeCreate(root, unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
+	if err := fileSystem.FileSystemDirectoryTreeCreate(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
 		return pathFileError(FileOperationDirectoryCreate, programPath, err)
 	}
 	return nil
@@ -234,8 +222,8 @@ func DirectoryCreate(root *Root, programPath Path) *FileError {
 // root and everything below it. It refuses the sandbox root itself.
 // VIOLATION STRHOT-366: B, the path to os.Root.RemoveAll as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func DirectoryRemove(root *Root, programPath Path) *FileError {
-	if fileError := rootCheck(root, FileOperationDirectoryRemove); fileError != nil {
+func DirectoryRemove(fileSystem FileSystem, programPath Path) *FileError {
+	if fileError := rootCheck(fileSystem, FileOperationDirectoryRemove); fileError != nil {
 		return fileError
 	}
 	if len(programPath.pathText) == 1 && programPath.pathText[0] == '.' {
@@ -250,9 +238,9 @@ func DirectoryRemove(root *Root, programPath Path) *FileError {
 		return fileError
 	}
 	if filelog.Enabled() {
-		fileLogPrint(FileOperationDirectoryRemove, root, programPath.pathText, nil)
+		fileLogPrint(FileOperationDirectoryRemove, fileSystem, programPath.pathText, nil)
 	}
-	if err := rootDirectoryTreeRemove(root, unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
+	if err := fileSystem.FileSystemDirectoryTreeRemove(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))); err != nil {
 		return pathFileError(FileOperationDirectoryRemove, programPath, err)
 	}
 	return nil
@@ -263,23 +251,23 @@ func DirectoryRemove(root *Root, programPath Path) *FileError {
 // new line and a directory name in '/' before it.
 // VIOLATION STRHOT-367: B, the path to os.Root.Open as a view of pool bytes, and the entry names Go gives as strings, sorted and copied out, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func DirectoryList(dst []byte, root *Root, programPath Path) ([]byte, *FileError) {
-	if fileError := rootCheck(root, FileOperationDirectoryList); fileError != nil {
+func DirectoryList(dst []byte, fileSystem FileSystem, programPath Path) ([]byte, *FileError) {
+	if fileError := rootCheck(fileSystem, FileOperationDirectoryList); fileError != nil {
 		return dst, fileError
 	}
 	if filelog.Enabled() {
-		fileLogPrint(FileOperationDirectoryList, root, programPath.pathText, nil)
+		fileLogPrint(FileOperationDirectoryList, fileSystem, programPath.pathText, nil)
 	}
-	entries, err := rootDirectoryEntriesRead(root, unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))
+	entries, err := fileSystem.FileSystemDirectoryEntriesRead(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))
 	if err != nil {
 		return dst, pathFileError(FileOperationDirectoryList, programPath, err)
 	}
 	sort.Slice(entries, func(left int, right int) bool {
-		return entries[left].Name() < entries[right].Name()
+		return entries[left].FileSystemEntryName < entries[right].FileSystemEntryName
 	})
 	for _, entry := range entries {
-		dst = append(dst, entry.Name()...)
-		if entry.IsDir() {
+		dst = append(dst, entry.FileSystemEntryName...)
+		if entry.FileSystemEntryDirectory {
 			dst = append(dst, '/')
 		}
 		dst = append(dst, '\n')
@@ -288,8 +276,8 @@ func DirectoryList(dst []byte, root *Root, programPath Path) ([]byte, *FileError
 }
 
 // FileRead reads a whole program path inside root.
-func FileRead(root *Root, programPath Path) ([]byte, *FileError) {
-	file, fileError := FileOpen(root, programPath)
+func FileRead(fileSystem FileSystem, programPath Path) ([]byte, *FileError) {
+	file, fileError := FileOpen(fileSystem, programPath)
 	if fileError != nil {
 		fileError.FileErrorOperation = FileOperationRead
 		return nil, fileError
@@ -314,14 +302,14 @@ func pathFileError(operation FileOperationCode, programPath Path, err error) *Fi
 // fileLogPrint prints one line of the file log that os.LogFile turns on: the
 // operation on pathText in root, or its failure when fileError is not nil.
 // VIOLATION STRHOT-357: B, the file log text to stdout, only while os.LogFile has turned it on, #412.
-func fileLogPrint(operation FileOperationCode, root *Root, pathText []byte, fileError *FileError) {
+func fileLogPrint(operation FileOperationCode, fileSystem FileSystem, pathText []byte, fileError *FileError) {
 	switch {
 	case fileError != nil && operation == FileOperationPathValidate:
 		fmt.Printf("program path rejected: %s\n", fileError.FileErrorTextOf(pathText))
 	case fileError != nil:
 		fmt.Printf("program file operation %d failed: %s\n", operation, fileError.FileErrorTextOf(pathText))
 	default:
-		fmt.Printf("%s '%s' in '%s'\n", fileOperationName(operation), pathText, root.Name())
+		fmt.Printf("%s '%s' in '%s'\n", fileOperationName(operation), pathText, fileSystem.FileSystemName())
 	}
 }
 

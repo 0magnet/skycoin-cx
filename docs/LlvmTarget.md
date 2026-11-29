@@ -92,9 +92,9 @@ cache and links the object with each program.
 
 * A program outside the vm subset, with the message vm gives:
   `cx build: cannot run on vm: opcode outside subset append in main`.
-* A program that calls `os.Run` of the process library, which is still
+* A program that calls `osproc.Run` of the osproc library, which is still
   called through `LibraryCall` (795). It never lowers, as it takes and
-  returns a `str`, so vm refuses it first. The process opcodes 978 to 983
+  returns a `str`, so vm refuses it first. The osproc opcodes 978 to 983
   take or return a `str` too and never lower either.
 
 ## System libraries

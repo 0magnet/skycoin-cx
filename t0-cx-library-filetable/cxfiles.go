@@ -3,19 +3,26 @@
 // standard library.
 package filetable
 
-import (
-	"os"
-)
+// File is an open file of a file system backing, an *os.File for the OS
+// backing and an in memory file for the ram disk, see
+// t1-cx-runtime-sandbox.FileSystem.
+type File interface {
+	Read(buffer []byte) (int, error)
+	Write(buffer []byte) (int, error)
+	Seek(offset int64, whence int) (int64, error)
+	Sync() error
+	Close() error
+}
 
 // VIOLATION: state outside State. Owner: t0-cx-library-filetable; moves to OsFileMng in phase 1.
-var fileHandles []*os.File
+var fileHandles []File
 
 // VIOLATION: state outside State. Owner: t0-cx-library-filetable; moves to OsFileMng in phase 1.
 var fileHandlesFree []int32
 
 // FileHandleOf returns the open file of handle, nil for a handle that is not
 // open.
-func FileHandleOf(handle int32) *os.File {
+func FileHandleOf(handle int32) File {
 	if handle >= 0 && handle < int32(len(fileHandles)) && fileHandles[handle] != nil {
 		return fileHandles[handle]
 	}
@@ -24,7 +31,7 @@ func FileHandleOf(handle int32) *os.File {
 
 // FileHandleTake gives file the lowest freed handle, or a new one.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileHandleTake(file *os.File) int32 {
+func FileHandleTake(file File) int32 {
 	var handle int32
 	if count := len(fileHandlesFree); count > 0 {
 		handle = fileHandlesFree[count-1]
