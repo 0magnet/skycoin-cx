@@ -1,7 +1,6 @@
 package astbuild
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: only CheckImport, GuiPackage, IsDefaultPackage; no depth gain
@@ -28,7 +27,8 @@ func PackageDeclare(prgrm *ast.CXProgram, pkgName string) {
 
 	_, err := prgrm.SelectPackage(pkgNameGid)
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 }
 
@@ -51,7 +51,8 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 
 	if err := syspackages.ImportCheck(impName); err != nil {
@@ -112,13 +113,17 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 		// Now an arena getter, site S1092.
 		newImp, err := prgrm.PackageFromArrayGet(impIdx)
 		if err != nil {
-			panic(err)
+			compileErrorStatementAdd(prgrm, err.Error())
+			return
 		}
 		pkg.ImportAdd(prgrm, newImp)
 
 		prgrm.CurrentPackage = ast.CXPackageIndex(pkg.Index)
 	} else {
-		// This should never happen.
-		panic(fmt.Sprintf("error: %s:%d: unknown error when trying to read package '%s'", prgrm.CXProgramSourceFileText(currentFile), lineNo, ident))
+		// A damaged import path, such as one a lexer error cut short.
+		if !prgrm.CXProgramImportFailed(identGid) {
+			prgrm.CXProgramImportFailedAdd(identGid)
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportFailed, currentFile, lineNo, column, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(impName), prgrm.CXProgramCompileErrorText("package not loaded")})
+		}
 	}
 }

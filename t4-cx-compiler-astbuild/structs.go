@@ -25,14 +25,16 @@ func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 
 	// Make sure a struct with the same name is not yet defined.
 	strct, err := prgrm.StructGet(prgrm.CXProgramNameIntern(structName), pkg.Name)
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 
 	if strct.FileLine != 0 && (strct.FileName != file || strct.FileLine != line || strct.FileColumn != column) {

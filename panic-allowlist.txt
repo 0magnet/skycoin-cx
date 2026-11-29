@@ -11,19 +11,6 @@ t3-cx-core-ast/ast_memory.go:1 host: a run of a program whose memory the host re
 t3-cx-core-ast/gc_type.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/print_value.go:1 runtime: unknown type code in a printed value
 t3-cx-core-ast/tostring.go:5 compiler: program tables of the AST printer
-t4-cx-compiler-astbuild/assignment.go:32 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/declarations.go:1 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/expressions.go:36 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/functions.go:50 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/literals.go:23 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/literals_elided.go:2 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/misc.go:5 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/packages.go:4 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/postfix.go:28 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/scope_globals.go:1 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/scope_imports.go:2 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/structs.go:2 compiler: bad source still panics instead of a compile error
-t4-cx-compiler-astbuild/variables.go:10 compiler: bad source still panics instead of a compile error
 t4-cx-library-cxiropcodes/init.go:1 compiler: lookup of the cxir package the setup has just added
 t4-cx-runtime-printer/stack.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
 t5-cx-compiler-partialparsing/cxpartialparsing.go:3 compiler: goyacc generated parser
