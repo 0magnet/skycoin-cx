@@ -1,7 +1,6 @@
 package opcodes
 
 import (
-	"math/rand"
 	"strconv"
 
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. This file allocates strs, which
@@ -162,13 +161,7 @@ func OpI32Rand(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 	minimum := inputs[0].I32Get(prgrm)
 	maximum := inputs[1].I32Get(prgrm)
 
-	r := int(maximum - minimum)
-	outV0 := int32(0)
-	if r > 0 {
-		outV0 = int32(rand.Intn(r) + int(minimum))
-	}
-
-	outputs[0].I32Set(prgrm, outV0)
+	outputs[0].I32Set(prgrm, int32(randomInRange(prgrm, int64(minimum), int64(maximum))))
 }
 
 // The built-in bitand function returns the bitwise AND of 2 operands.

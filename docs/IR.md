@@ -645,7 +645,7 @@ after one, so a program only loads in a build with its pointer size
 ### What is not included
 
 * The run time fields `RuntimeError`, `CompileErrorPrint`,
-  `ProgramFileSystem`, `ProgramStdin`, `ProgramFormatBuffer`,
+  `ProgramFileSystem`, `ProgramStdin`, `ProgramRandomSource`, `ProgramFormatBuffer`,
   `ProgramInputValues`, `ProgramOutputValues`, `ProgramCallbackValues`,
   `ProgramCallbackDepth` and `ProgramError`, and the
   collector state `Heap.Pressure`, `Heap.PressureLimit`, `Heap.Types`,
