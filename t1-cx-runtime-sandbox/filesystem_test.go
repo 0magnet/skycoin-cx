@@ -8,16 +8,14 @@ import (
 )
 
 // fileSystemTranscript runs one sequence of file operations on fileSystem
-// and returns what each gave, with failures as their FileErrorCode.
+// and returns whether each worked, which is all a program sees. The
+// FileErrorCode of a failure, which only the file log prints, follows the
+// host: Windows reports listing a file as not found.
 func fileSystemTranscript(t *testing.T, fileSystem FileSystem) string {
 	t.Helper()
 	var out strings.Builder
 	record := func(step string, fileError *FileError) {
-		code := 0
-		if fileError != nil {
-			code = int(fileError.FileErrorCode)
-		}
-		fmt.Fprintf(&out, "%s %d\n", step, code)
+		fmt.Fprintf(&out, "%s %v\n", step, fileError == nil)
 	}
 	file, fileError := FileCreate(fileSystem, programPathMust(t, "a.txt"))
 	record("create", fileError)

@@ -7,7 +7,6 @@ import (
 	"os"
 	"path"
 	"strings"
-	"syscall"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
 )
@@ -19,6 +18,18 @@ import (
 type FileSystemMemory struct {
 	fileSystemMemoryNodes map[string]*fileSystemMemoryNode
 }
+
+// The failures of the ram disk other than fs.ErrNotExist and fs.ErrClosed.
+// They are its own values, not syscall errors, whose meaning differs by host
+// (Windows reports syscall.ENOTDIR as not found), so the ram disk fails the
+// same way on every host.
+var (
+	errFileSystemMemoryNotDirectory      = errors.New("not a directory")
+	errFileSystemMemoryDirectory         = errors.New("is a directory")
+	errFileSystemMemoryDirectoryNotEmpty = errors.New("directory not empty")
+	errFileSystemMemoryReadOnly          = errors.New("file not opened for writing")
+	errFileSystemMemoryOffsetInvalid     = errors.New("invalid offset")
+)
 
 // fileSystemMemoryNode is a file or a directory of the ram disk.
 type fileSystemMemoryNode struct {
@@ -44,7 +55,7 @@ func (fileSystem *FileSystemMemory) fileSystemMemoryParentCheck(operation string
 	case !found:
 		return &fs.PathError{Op: operation, Path: name, Err: fs.ErrNotExist}
 	case !parent.fileSystemMemoryNodeDirectory:
-		return &fs.PathError{Op: operation, Path: name, Err: syscall.ENOTDIR}
+		return &fs.PathError{Op: operation, Path: name, Err: errFileSystemMemoryNotDirectory}
 	}
 	return nil
 }
@@ -65,7 +76,7 @@ func (fileSystem *FileSystemMemory) FileSystemFileOpen(name string, flag int) (f
 	}
 	writable := flag&(os.O_WRONLY|os.O_RDWR) != 0
 	if node.fileSystemMemoryNodeDirectory && writable {
-		return nil, &fs.PathError{Op: "openat", Path: name, Err: syscall.EISDIR}
+		return nil, &fs.PathError{Op: "openat", Path: name, Err: errFileSystemMemoryDirectory}
 	}
 	if flag&os.O_TRUNC != 0 && writable {
 		node.fileSystemMemoryNodeContent = node.fileSystemMemoryNodeContent[:0]
@@ -80,7 +91,7 @@ func (fileSystem *FileSystemMemory) FileSystemFileRemove(name string) error {
 		return &fs.PathError{Op: "removeat", Path: name, Err: fs.ErrNotExist}
 	}
 	if node.fileSystemMemoryNodeDirectory && fileSystem.fileSystemMemoryChildAny(name) {
-		return &fs.PathError{Op: "removeat", Path: name, Err: syscall.ENOTEMPTY}
+		return &fs.PathError{Op: "removeat", Path: name, Err: errFileSystemMemoryDirectoryNotEmpty}
 	}
 	delete(fileSystem.fileSystemMemoryNodes, name)
 	return nil
@@ -103,7 +114,7 @@ func (fileSystem *FileSystemMemory) FileSystemDirectoryTreeCreate(name string) e
 		if node.fileSystemMemoryNodeDirectory {
 			return nil
 		}
-		return &fs.PathError{Op: "mkdirat", Path: name, Err: syscall.ENOTDIR}
+		return &fs.PathError{Op: "mkdirat", Path: name, Err: errFileSystemMemoryNotDirectory}
 	}
 	if parent := path.Dir(name); parent != name {
 		if err := fileSystem.FileSystemDirectoryTreeCreate(parent); err != nil {
@@ -138,7 +149,7 @@ func (fileSystem *FileSystemMemory) FileSystemDirectoryEntriesRead(name string) 
 	case !found:
 		return nil, &fs.PathError{Op: "openat", Path: name, Err: fs.ErrNotExist}
 	case !node.fileSystemMemoryNodeDirectory:
-		return nil, &fs.PathError{Op: "readdirent", Path: name, Err: syscall.ENOTDIR}
+		return nil, &fs.PathError{Op: "readdirent", Path: name, Err: errFileSystemMemoryNotDirectory}
 	}
 	var entries []FileSystemEntry
 	for key, child := range fileSystem.fileSystemMemoryNodes {
@@ -171,7 +182,7 @@ func (file *fileSystemMemoryFile) fileSystemMemoryFileCheck(operation string) er
 	case file.fileSystemMemoryFileClosed:
 		return &fs.PathError{Op: operation, Path: file.fileSystemMemoryFileName, Err: fs.ErrClosed}
 	case file.fileSystemMemoryFileNode.fileSystemMemoryNodeDirectory:
-		return &fs.PathError{Op: operation, Path: file.fileSystemMemoryFileName, Err: syscall.EISDIR}
+		return &fs.PathError{Op: operation, Path: file.fileSystemMemoryFileName, Err: errFileSystemMemoryDirectory}
 	}
 	return nil
 }
@@ -199,7 +210,7 @@ func (file *fileSystemMemoryFile) Write(buffer []byte) (int, error) {
 		return 0, err
 	}
 	if !file.fileSystemMemoryFileWritable {
-		return 0, &fs.PathError{Op: "write", Path: file.fileSystemMemoryFileName, Err: syscall.EBADF}
+		return 0, &fs.PathError{Op: "write", Path: file.fileSystemMemoryFileName, Err: errFileSystemMemoryReadOnly}
 	}
 	node := file.fileSystemMemoryFileNode
 	end := file.fileSystemMemoryFilePosition + int64(len(buffer))
@@ -225,10 +236,10 @@ func (file *fileSystemMemoryFile) Seek(offset int64, whence int) (int64, error) 
 	case io.SeekEnd:
 		base = int64(len(file.fileSystemMemoryFileNode.fileSystemMemoryNodeContent))
 	default:
-		return 0, &fs.PathError{Op: "seek", Path: file.fileSystemMemoryFileName, Err: syscall.EINVAL}
+		return 0, &fs.PathError{Op: "seek", Path: file.fileSystemMemoryFileName, Err: errFileSystemMemoryOffsetInvalid}
 	}
 	if base+offset < 0 {
-		return 0, &fs.PathError{Op: "seek", Path: file.fileSystemMemoryFileName, Err: syscall.EINVAL}
+		return 0, &fs.PathError{Op: "seek", Path: file.fileSystemMemoryFileName, Err: errFileSystemMemoryOffsetInvalid}
 	}
 	file.fileSystemMemoryFilePosition = base + offset
 	return file.fileSystemMemoryFilePosition, nil
