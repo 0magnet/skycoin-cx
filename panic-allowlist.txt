@@ -6,7 +6,7 @@ t3-cx-core-ast/ast_cxexpression.go:4 unreachable: Deserialize checks the referen
 t3-cx-core-ast/ast_cxfunction.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/ast_cxpackage.go:1 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/ast_cxprogram.go:7 compiler: local name table, and table getters unreachable after the reference check of Deserialize (#412)
-t3-cx-core-ast/ast_cxtype_signature.go:2 runtime: unknown type code
+t3-cx-core-ast/ast_cxtype_signature.go:2 unreachable: Deserialize checks the kind of every type signature, the compiler emits known kinds
 t3-cx-core-ast/ast_memory.go:1 host: a run of a program whose memory the host released, a host bug
 t3-cx-core-ast/gc_type.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/print_value.go:1 runtime: unknown type code in a printed value
@@ -25,11 +25,10 @@ t4-cx-compiler-astbuild/scope_imports.go:2 compiler: bad source still panics ins
 t4-cx-compiler-astbuild/structs.go:2 compiler: bad source still panics instead of a compile error
 t4-cx-compiler-astbuild/variables.go:10 compiler: bad source still panics instead of a compile error
 t4-cx-library-cxiropcodes/init.go:1 compiler: lookup of the cxir package the setup has just added
-t4-cx-runtime-printer/stack.go:3 runtime: table lookups while printing a runtime error
+t4-cx-runtime-printer/stack.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
 t5-cx-compiler-partialparsing/cxpartialparsing.go:3 compiler: goyacc generated parser
 t5-cx-compiler-partialparsing/helpers.go:1 compiler: bad source still panics instead of a compile error
 t5-cx-compiler-partialparsing/lex.go:3 compiler: lexer failures still panic instead of a compile error
-t5-cx-runtime-core/executor.go:1 runtime: run error of the embedded core executor
 t6-cx-library-graphics/cxgl_desktop.go:14 graphics: GL loader failures of the cxfx build, never in a chain
 t6-cx-library-graphics/op_glfw_desktop.go:1 graphics: GLFW failures of the cxfx build, never in a chain
 t6-cx-library-graphics/op_gltext.go:1 graphics: font failures of the cxfx build, never in a chain

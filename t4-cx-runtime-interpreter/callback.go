@@ -1,8 +1,6 @@
 package interpreter
 
 import (
-	"os"
-
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. Callback runs a nested old loop
 	// inside a native opcode, see docs/GarbageCollector.md.
@@ -45,7 +43,7 @@ func Callback(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) 
 	err := runLoop(cxprogram, true, maxOps, previousCall, &values.CallbackValuesInputs, &values.CallbackValuesOutputs)
 	cxprogram.ProgramCallbackDepth--
 	if err != nil {
-		os.Exit(valuetypes.CXInternalError)
+		ast.RuntimeFaultRaise(cxprogram, valuetypes.CXInternalError)
 	}
 	// The frames of a runtime error stay for the printer.
 	if cxprogram.RuntimeFaultRaised() {

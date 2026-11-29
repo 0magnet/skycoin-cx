@@ -209,7 +209,8 @@ func ExecutorRun(prgrm *ast.CXProgram, executor string, cxArgs []string) int32 {
 	}
 	interpreter.RunPrepare(prgrm)
 	if err := interpreter.RunCompiled(prgrm, 0, cxArgs); err != nil {
-		panic(err)
+		fmt.Fprintln(os.Stderr, "error:", err)
+		return valuetypes.CXInternalError
 	}
 	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
 		return int32(printer.RuntimeErrorPrint(prgrm))
