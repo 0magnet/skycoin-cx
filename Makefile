@@ -81,7 +81,7 @@ build-debug: ## Build cx without optimizations
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null ./t11-cx-command-cx
 
-test-wasm: ## Build cx for js/wasm, run the hello world example under Node, and check that the wasm ram disk gives the file results of the native OS backing
+test-wasm: ## Build cx for js/wasm, run the hello world example under Node, check that the wasm ram disk gives the file results of the native OS backing, and replay chain logs of the native cx under Node (check-chain-wasm.sh)
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm ./t11-cx-command-cx
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx
@@ -89,6 +89,7 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, and 
 	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/test-file-system-backing.cx > "$$sandbox.os" && \
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/test-file-system-backing.cx > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
+	./check-chain-wasm.sh ./bin/$(CXEXE) ./bin/cx.wasm
 
 # The TinyGo targets are opt in, the Go builds stay the default, see
 # docs/Microcontrollers.md.
