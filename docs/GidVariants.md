@@ -64,11 +64,12 @@ refuses a handle whose kind byte differs from its record.
 The object layout, for a resource a system library frees. The generation
 starts at 1 and goes up on each release, and after `0xFFFFFF` it starts
 again at 1 instead of retiring the slot. In use for the images of
-sys/cxir and the ASTs of sys/compiler. The running image is index 0,
+sys/cxir, the ASTs of sys/compiler and the processes of `os.RunStart`. The running image is index 0,
 generation 1, and a writable image is its store slot plus 1.
 
 Files, sockets and cxfx windows are not Gids today. They are `i32` handles
-into fixed tables, so the range `0x20` to `0x3F` is still empty.
+into fixed tables. The first tag of the range `0x20` to `0x3F` is
+`CommandRun`, a process of the process library.
 
 t2-cx-runtime-ir and t4-cx-library-compileropcodes compose and read their
 handles with their own shifts instead of objmodel, which brings `fmt` into
@@ -109,6 +110,7 @@ type, interned and library resource handles.
 | `0x10` | `SourceFile` | interned | t3-cx-core-ast | `SourceFileGid` |
 | `0x11` | `ReflectTypeName` | interned | t2-cx-library-reflecttable | type name, `reflect.CxTypeNameGet` |
 | `0x12` | `CxirName` | interned | t2-cx-runtime-ir | name of the sys/cxir image store |
+| `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `os.RunStart` |
 | `0x40` | `ReflectType` | type | t2-cx-library-reflecttable | type, `reflect.CxTypeOfValueGet` |
 | `0x41` | `ReflectFunction` | interned | t2-cx-library-reflecttable | function, `reflect.CxStructMethodFunctionGet`, `meta.CxFunctionDefinitionBegin` |
 | `0x42` | `MetaPackage` | interned | t2-cx-library-reflecttable | package, `meta.CxPackageDefinitionBegin` |

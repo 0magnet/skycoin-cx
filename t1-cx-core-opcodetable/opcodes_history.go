@@ -296,6 +296,12 @@ package opcodetable
 // 2611290001  assigned      975 os.DirectoryCreate
 // 2611290001  assigned      976 os.DirectoryRemove
 // 2611290001  assigned      977 os.DirectoryList
+// 2611290002  assigned      978 os.RunOutputSplit
+// 2611290002  assigned      979 os.RunStart
+// 2611290002  assigned      980 os.RunPoll
+// 2611290002  assigned      981 os.RunKill
+// 2611290002  assigned      982 os.RunWait
+// 2611290002  assigned      983 os.EnvironmentVariableRead
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

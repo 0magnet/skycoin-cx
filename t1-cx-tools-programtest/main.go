@@ -58,6 +58,10 @@ func main() {
 	}
 }
 
+// testCxPath is the cx the tests run, which test-os-run-process.cx starts
+// as its child.
+var testCxPath string
+
 func Execute(c *cli.Command) error {
 	cxPath := c.String("cxpath")
 	if cxPath == "" {
@@ -105,6 +109,7 @@ func Execute(c *cli.Command) error {
 		fmt.Printf("Resulting test mask: %06b\n", testsMask)
 	}
 
+	testCxPath = cxPath
 	tester := testrunner.TestRunnerNew(&testrunner.Config{
 		CxPath:         cxPath,
 		WorkingDir:     workingDir,
@@ -247,6 +252,10 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-net-tcp.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/net is the net library (skycoin-cx#492)", "library net is not enabled, enable it with --enable=net")
 	t.RunWant("--net-record=a.netreplay --net-replay=b.netreplay test-net-tcp.cx", valuetypes.CXCompilationError, "a run records or replays the net library, not both (skycoin-cx#508)", "--net-record and --net-replay cannot both be given")
 	t.RunWant("test-os-run-empty.cx", valuetypes.CXRuntimeLibraryDisabled, "os.Run is the process library (skycoin-cx#492)", "library process is not enabled, enable it with --enable=process")
+	t.RunWant("--enable=process test-os-run-process.cx ++cx="+testCxPath, valuetypes.CXSuccess, "os.RunOutputSplit, os.RunStart, os.RunPoll, os.RunKill, os.RunWait and os.EnvironmentVariableRead", "process tests done\n")
+	t.RunWant("test-os-run-process.cx", valuetypes.CXRuntimeLibraryDisabled, "the process opcodes are the process library (D119)", "library process is not enabled, enable it with --enable=process")
+	t.RunWant("--enable=process.EnvironmentVariableRead test-os-run-process.cx", valuetypes.CXRuntimeLibraryDisabled, "a process opcode is a single operation of the library (D119)", "operation process.RunOutputSplit is not enabled, enable it with --enable=process.RunOutputSplit")
+	t.RunWant("--enable=process --disable=process.RunKill test-os-run-child.cx", valuetypes.CXCompilationError, "disabling one process opcode would disable os.Run, a library call", "\"process.RunKill\" in --disable cannot leave the rest of library process enabled")
 	t.RunWant("--enable=cipher test-cipher-library.cx", valuetypes.CXSuccess, "the cipher library hashes with the published vectors and verifies, recovers and makes Skycoin signatures (skycoin-cx#510)",
 		"af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262\n2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213\n4eed7141ea4a5cd4b788606bd23f46e212af9cacebacdc7d1f4c6dc7f2511b98\nde1e5fa0be70df6d2be8fffd0e99ceaa8eb6e8c93a63f2d8d1c30ecb6b263dee\n42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n5f4d72f40d7a5f82b15ca2b2e44b1de3c2ef86c426c95c1af0b6879522563030\n"+
 			"42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n"+

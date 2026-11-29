@@ -80,12 +80,12 @@ linters:
           - gosec
         text: "G(301|304|306|703):"
       # cx build --target=llvm runs clang, and the CX os.Run opcode runs the
-      # command its program gives. Tests run the cx binaries they build, and
+      # command its program gives, as do os.RunOutputSplit and os.RunStart. Tests run the cx binaries they build, and
       # the image-core form the runner CX_EXECUTION_RECORDS_IMAGE_CORE names.
       - linters:
           - gosec
         text: "G(204|702):"
-        path: (_test\.go|t11-cx-command-cx/build_llvm\.go|t11-cx-command-cx/build_llvm_tinygo\.go|t5-cx-library-fileopcodes/op_os\.go)
+        path: (_test\.go|t11-cx-command-cx/build_llvm\.go|t11-cx-command-cx/build_llvm_tinygo\.go|t5-cx-library-fileopcodes/op_os\.go|t5-cx-library-fileopcodes/op_command_run\.go)
       # Tests run the binaries they build on the files they write, in their
       # own temporary directories.
       - linters:
@@ -97,7 +97,7 @@ linters:
       - linters:
           - gosec
         text: "G103:"
-        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run_heap_test\.go|t1-cx-runtime-sandbox/path\.go|t5-cx-library-fileopcodes/op_os\.go|t1-cx-library-networkbatch/socket\.go|t4-cx-library-regexp/op_regexp\.go)
+        path: (t2-cx-core-stringpool/|t11-cx-command-cx/run_heap_test\.go|t1-cx-runtime-sandbox/path\.go|t5-cx-library-fileopcodes/op_os\.go|t1-cx-library-networkbatch/socket\.go|t4-cx-library-regexp/op_regexp\.go|t5-cx-library-fileopcodes/op_command_run\.go)
       # Lint debt from before golangci-lint ran in CI, one rule per file and
       # linter. Fixing a file removes its rule, and the list only shrinks.
       - path: ^t0-cx-tools-benchmarks/compare_test\.go$

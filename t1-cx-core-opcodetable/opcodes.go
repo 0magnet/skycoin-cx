@@ -925,6 +925,12 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{975, "os.DirectoryCreate", 2611290001, 0, 0},
 	{976, "os.DirectoryRemove", 2611290001, 0, 0},
 	{977, "os.DirectoryList", 2611290001, 0, 0},
+	{978, "os.RunOutputSplit", 2611290002, 0, 0},
+	{979, "os.RunStart", 2611290002, 0, 0},
+	{980, "os.RunPoll", 2611290002, 0, 0},
+	{981, "os.RunKill", 2611290002, 0, 0},
+	{982, "os.RunWait", 2611290002, 0, 0},
+	{983, "os.EnvironmentVariableRead", 2611290002, 0, 0},
 }
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.
@@ -1176,6 +1182,16 @@ const (
 	OpcodeFileDirectoryCreate     = 975
 	OpcodeFileDirectoryRemove     = 976
 	OpcodeFileDirectoryList       = 977
+
+	// The opcodes of the process library, decision D119. os.Run stays a
+	// LibraryCall function of the library. They share the handler package
+	// of the file library, so opcodegen gives this range OpcodeGroupCommandRun.
+	OpcodeOsRunOutputSplit          = 978
+	OpcodeOsRunStart                = 979
+	OpcodeOsRunPoll                 = 980
+	OpcodeOsRunKill                 = 981
+	OpcodeOsRunWait                 = 982
+	OpcodeOsEnvironmentVariableRead = 983
 
 	// The terminal library, decision D142.
 	OpcodeTerminalArgCount      = 876

@@ -26,3 +26,14 @@ type LibraryFunctionDefinition struct {
 	Inputs        string
 	Outputs       string
 }
+
+// LibraryFunctionCallDefined reports whether library has a function called
+// through OpLibraryCall, which runs only while the whole library is enabled.
+func LibraryFunctionCallDefined(library int) bool {
+	for _, row := range LibraryFunctionDefinitionTable {
+		if row.LibraryNumber == library {
+			return true
+		}
+	}
+	return false
+}

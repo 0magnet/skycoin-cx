@@ -1,0 +1,16 @@
+// The child of test-os-run-process.cx. It prints a line and ends, or with
+// an argument it runs until it is killed.
+
+package main
+
+import "sys/os"
+
+func main() { global os.Args
+	printf("child out\n")
+	if len(os.Args) > 0 {
+		var spins i64
+		for true {
+			spins = spins + 1L
+		}
+	}
+}

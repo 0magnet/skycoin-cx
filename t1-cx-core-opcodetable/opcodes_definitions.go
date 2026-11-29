@@ -827,6 +827,12 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{975, "os.DirectoryCreate", "fileopcodes.OpOsDirectoryCreate", "str", "bool", ""},
 	{976, "os.DirectoryRemove", "fileopcodes.OpOsDirectoryRemove", "str", "bool", ""},
 	{977, "os.DirectoryList", "fileopcodes.OpOsDirectoryList", "str", "str bool", ""},
+	{978, "os.RunOutputSplit", "fileopcodes.OpOsRunOutputSplit", "str i32 i32 str", "i32 i32 str str", ""},
+	{979, "os.RunStart", "fileopcodes.OpOsRunStart", "str i32 str", "i32 i64", ""},
+	{980, "os.RunPoll", "fileopcodes.OpOsRunPoll", "i64", "bool i32", ""},
+	{981, "os.RunKill", "fileopcodes.OpOsRunKill", "i64", "i32", ""},
+	{982, "os.RunWait", "fileopcodes.OpOsRunWait", "i64 i32", "i32 i32 str str", ""},
+	{983, "os.EnvironmentVariableRead", "fileopcodes.OpOsEnvironmentVariableRead", "str", "str bool", ""},
 }
 
 // OpcodeDefinition is one row of OpcodeDefinitionTable.

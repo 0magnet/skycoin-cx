@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 978
+const OpcodeSignatureTableSize = 984
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2101,6 +2101,33 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
 	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
 	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -2916,6 +2943,12 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	975: {OpcodeGroupFile, true, 2083, 1, 1},
 	976: {OpcodeGroupFile, true, 2085, 1, 1},
 	977: {OpcodeGroupFile, true, 2087, 1, 2},
+	978: {OpcodeGroupCommandRun, true, 2090, 4, 4},
+	979: {OpcodeGroupCommandRun, true, 2098, 3, 2},
+	980: {OpcodeGroupCommandRun, true, 2103, 1, 2},
+	981: {OpcodeGroupCommandRun, true, 2106, 1, 1},
+	982: {OpcodeGroupCommandRun, true, 2108, 2, 4},
+	983: {OpcodeGroupCommandRun, true, 2114, 1, 2},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -3925,6 +3958,12 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	975: 885,
 	976: 886,
 	977: 887,
+	978: 888,
+	979: 889,
+	980: 890,
+	981: 891,
+	982: 892,
+	983: 893,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4486,6 +4525,7 @@ var NativeNameTable = [...]NativeName{
 	{"os.DirectoryCreate", 975},
 	{"os.DirectoryList", 977},
 	{"os.DirectoryRemove", 976},
+	{"os.EnvironmentVariableRead", 983},
 	{"os.Exit", 190},
 	{"os.GetWorkingDirectory", 820},
 	{"os.InputLineRead", 878},
@@ -4518,6 +4558,11 @@ var NativeNameTable = [...]NativeName{
 	{"os.ReadUI8Slice", 843},
 	{"os.Remove", 875},
 	{"os.Run", -196609},
+	{"os.RunKill", 981},
+	{"os.RunOutputSplit", 978},
+	{"os.RunPoll", 980},
+	{"os.RunStart", 979},
+	{"os.RunWait", 982},
 	{"os.Seek", 825},
 	{"os.Sync", 874},
 	{"os.WriteBOOL", 860},
