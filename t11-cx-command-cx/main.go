@@ -35,6 +35,9 @@ func Run(args []string) {
 	if len(args) > 0 && args[0] == buildCommand {
 		os.Exit(buildRun(args[1:]))
 	}
+	if len(args) > 0 && args[0] == chainCommand {
+		os.Exit(chainRun(args[1:]))
+	}
 	options, cxArgs, sourceCode, fileNames, start := runStart(args)
 	if !start {
 		return
