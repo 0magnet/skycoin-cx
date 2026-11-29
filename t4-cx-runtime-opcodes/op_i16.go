@@ -100,7 +100,12 @@ func OpI16Mul(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 // The built-in div function returns the quotient of two i16 numbers.
 func OpI16Div(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I16Get(prgrm) / inputs[1].I16Get(prgrm)
+	divisor := inputs[1].I16Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I16Get(prgrm) / divisor
 	outputs[0].I16Set(prgrm, outV0)
 }
 
@@ -152,7 +157,12 @@ func OpI16Uneq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 
 // The built-in mod function returns the remainder of operand 1 / operand 2.
 func OpI16Mod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I16Get(prgrm) % inputs[1].I16Get(prgrm)
+	divisor := inputs[1].I16Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I16Get(prgrm) % divisor
 	outputs[0].I16Set(prgrm, outV0)
 }
 

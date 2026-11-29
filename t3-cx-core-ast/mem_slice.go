@@ -40,7 +40,7 @@ func SliceOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeS
 	} else if argTypeSig.Type == TypeStruct || argTypeSig.Type == TypePointerStruct {
 		return valuetypes.PtrRead(prgrm.Memory, FinalOffsetGet(prgrm, fp, nil, argTypeSig))
 	} else {
-		panic("type is not known")
+		RuntimeFaultRaise(prgrm, RuntimeTypeUnknown{})
 	}
 
 	return valuetypes.InvalidPointer
@@ -100,8 +100,15 @@ func SliceResizeEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, count
 	var newCap = outputSliceCap
 	if newLen > newCap {
 		newCap = sliceCapacityGrow(prgrm, newCap, newLen, sizeofElement)
+		if prgrm.RuntimeFaultRaised() {
+			return outputSliceOffset
+		}
 		var outputObjectSize = valuetypes.ObjectHeaderSize + opcodetable.SliceHeaderSize + newCap*sizeofElement
-		outputSliceOffset = SequenceAllocate(prgrm, outputObjectSize)
+		object := SequenceAllocate(prgrm, outputObjectSize)
+		if object == 0 {
+			return outputSliceOffset
+		}
+		outputSliceOffset = object
 		valuetypes.PtrWrite(valuetypes.ObjectHeaderGet(prgrm.Memory, outputSliceOffset), valuetypes.ObjectGCHeaderSize, outputObjectSize)
 
 		outputSliceHeader = SliceHeaderGet(prgrm, outputSliceOffset)
@@ -133,6 +140,7 @@ func sliceCapacityGrow(prgrm *CXProgram, capacity valuetypes.Pointer, newLen val
 	limit := SliceElementLimit(prgrm, sizeofElement)
 	if newLen > limit {
 		HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize)+uint64(newLen)*uint64(sizeofElement))
+		return newLen
 	}
 	grown := limit
 	if capacity <= limit/2 {
@@ -149,7 +157,13 @@ func sliceCapacityGrow(prgrm *CXProgram, capacity valuetypes.Pointer, newLen val
 // see docs/GarbageCollector.md.
 func SliceResize(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, inp *CXTypeSignature, count valuetypes.Pointer, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
 	outputSliceOffset := SliceResizeEx(prgrm, inputSliceOffset, count, sizeofElement)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
 	// SliceResizeEx may collect, which moves the input slice.
 	inputSliceOffset = SliceOffsetGet(prgrm, fp, inp)
 
@@ -181,12 +195,18 @@ func SliceCopyEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, inputSl
 // SliceCopy copies the contents from the slice located at `inputSliceOffset` to the slice located at `outputSliceOffset`.
 func SliceCopy(prgrm *CXProgram, fp valuetypes.Pointer, outputSliceOffset valuetypes.Pointer, inp *CXTypeSignature, count valuetypes.Pointer, sizeofElement valuetypes.Pointer) {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 	SliceCopyEx(prgrm, outputSliceOffset, inputSliceOffset, count, sizeofElement)
 }
 
 // SliceAppendResize prepares a slice to be able to store a new object of length `sizeofElement`. It checks if the slice needs to be relocated in memory, and if it is needed it relocates it and a new `outputSliceOffset` is calculated for the new slice.
 func SliceAppendResize(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, inp *CXTypeSignature, sizeofElement valuetypes.Pointer, appendLen valuetypes.Pointer) valuetypes.Pointer {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
 	var inputSliceLen valuetypes.Pointer
 	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
 		inputSliceLen = SliceLenGet(prgrm, inputSliceOffset)
@@ -212,6 +232,9 @@ func SliceAppendWriteByte(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer
 // SliceInsert ...
 func SliceInsert(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, inp *CXTypeSignature, index valuetypes.Pointer, object []byte) valuetypes.Pointer {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
 
 	var inputSliceLen valuetypes.Pointer
 	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
@@ -219,12 +242,16 @@ func SliceInsert(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, 
 	}
 
 	if index > inputSliceLen {
-		panic(valuetypes.CXRuntimeSliceIndexOutOfRange)
+		RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
+		return inputSliceOffset
 	}
 
 	var newLen = inputSliceLen + 1
 	sizeofElement := valuetypes.IntToPtrCast(len(object))
 	outputSliceOffset := SliceResize(prgrm, fp, out, inp, newLen, sizeofElement)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
 	outputSliceElements := SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
 	copy(outputSliceElements[(index+1)*sizeofElement:], outputSliceElements[index*sizeofElement:])
 	copy(outputSliceElements[index*sizeofElement:], object)
@@ -235,6 +262,9 @@ func SliceInsert(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, 
 // slice object, which the result shares with the input as append does.
 func SliceRemove(prgrm *CXProgram, fp valuetypes.Pointer, inp *CXTypeSignature, index valuetypes.Pointer, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
 
 	var inputSliceLen valuetypes.Pointer
 	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
@@ -242,7 +272,8 @@ func SliceRemove(prgrm *CXProgram, fp valuetypes.Pointer, inp *CXTypeSignature, 
 	}
 
 	if index >= inputSliceLen {
-		panic(valuetypes.CXRuntimeSliceIndexOutOfRange)
+		RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
+		return inputSliceOffset
 	}
 
 	sliceElements := SliceElementsGet(prgrm, inputSliceOffset, sizeofElement)
@@ -268,6 +299,9 @@ func SliceWrite(prgrm *CXProgram, off valuetypes.Pointer, inp []byte) valuetypes
 	// the address of the new slice will be stored in `newOff` and will
 	// be different to `off`.
 	newOff := SliceResizeEx(prgrm, off, inputSliceLen+1, inpLen)
+	if prgrm.RuntimeFaultRaised() {
+		return off
+	}
 
 	// Copy the data from the old slice at `off` to `newOff`.
 	SliceCopyEx(prgrm, newOff, off, inputSliceLen, inpLen)

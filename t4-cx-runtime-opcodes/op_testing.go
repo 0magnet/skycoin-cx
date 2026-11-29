@@ -72,7 +72,8 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 			byts2 = inputs[1].BytesGet(prgrm)
 		}
 	} else {
-		panic("type is not known")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return true
 	}
 
 	same = bytes.Equal(byts1, byts2)
@@ -114,7 +115,7 @@ func OpTest(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 
 func OpPanic(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if !assert(prgrm, inputs, outputs) {
-		panic(valuetypes.CXAssert)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXAssert)
 	}
 }
 
@@ -124,7 +125,7 @@ func panicIf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, 
 		// The printer prints the line and the message after the loop.
 		prgrm.RuntimeError.RuntimeErrorRecordAssertLine = true
 		prgrm.RuntimeError.RuntimeErrorRecordAssertMessage = inputs[1].PtrGet(prgrm)
-		panic(valuetypes.CXAssert)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXAssert)
 	}
 }
 

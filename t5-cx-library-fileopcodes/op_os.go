@@ -462,7 +462,8 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 		inpIsSlice = true
 		inpSize = inpType.Size()
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
@@ -480,11 +481,13 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 		outType = valuetypes.Code(sliceDetails.Meta)
 		outIsSlice = true
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	if inpType != outType || !inpIsSlice || !outIsSlice {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 
 	outputSlicePointer = outputs[0].Offset

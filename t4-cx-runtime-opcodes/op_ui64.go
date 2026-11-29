@@ -94,7 +94,12 @@ func OpUI64Mul(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 
 // The built-in div function returns the quotient of two ui64 numbers.
 func OpUI64Div(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].UI64Get(prgrm) / inputs[1].UI64Get(prgrm)
+	divisor := inputs[1].UI64Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].UI64Get(prgrm) / divisor
 	outputs[0].UI64Set(prgrm, outV0)
 }
 
@@ -138,7 +143,12 @@ func OpUI64Uneq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 
 // The built-in mod function returns the remainder of operand 1 / operand 2.
 func OpUI64Mod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].UI64Get(prgrm) % inputs[1].UI64Get(prgrm)
+	divisor := inputs[1].UI64Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].UI64Get(prgrm) % divisor
 	outputs[0].UI64Set(prgrm, outV0)
 }
 

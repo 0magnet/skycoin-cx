@@ -19,8 +19,8 @@ type DereferenceStruct struct {
 	arg         *CXArgument
 	finalOffset valuetypes.Pointer
 	fp          valuetypes.Pointer
-	// fault, when set, records a bad index instead of a panic.
-	fault *bool
+	// fault records the CX error code of a bad index, 0 while there is none.
+	fault *int
 }
 
 // SizeGet ...
@@ -175,33 +175,45 @@ func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuety
 }
 
 // FinalOffsetGet returns the address of the value argTypeSig names in the
-// frame at fp. A negative or out of range index panics with its CX error.
+// frame at fp. A negative or out of range index raises its CX runtime error.
 func FinalOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgument, argTypeSig *CXTypeSignature) valuetypes.Pointer {
-	return finalOffsetCompute(prgrm, fp, oldArg, argTypeSig, nil)
+	var fault int
+	offset := finalOffsetCompute(prgrm, fp, oldArg, argTypeSig, &fault)
+	if fault != 0 {
+		RuntimeFaultRaise(prgrm, fault)
+	}
+	return offset
 }
 
 // FinalOffsetChecked is FinalOffsetGet that returns false where it would
-// panic, so the call stack of a runtime error can print the other values.
+// raise a runtime error, so the call stack of a runtime error can print the other values.
 func FinalOffsetChecked(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeSignature) (valuetypes.Pointer, bool) {
-	var fault bool
+	var fault int
 	offset := finalOffsetCompute(prgrm, fp, nil, argTypeSig, &fault)
-	return offset, !fault
+	return offset, fault == 0
 }
 
-// offsetIndexFromI32 is types.I32ToPtrCast for an index. With fault set a
-// negative index sets *fault and counts as 0 instead of panicking.
-func offsetIndexFromI32(value int32, fault *bool) valuetypes.Pointer {
-	if value < 0 && fault != nil {
-		*fault = true
+// offsetIndexFromI32 is types.I32ToPtrCast for an index. A negative index
+// records CXRuntimeInvalidCast in *fault and counts as 0.
+func offsetIndexFromI32(value int32, fault *int) valuetypes.Pointer {
+	if value < 0 {
+		offsetFaultSet(fault, valuetypes.CXRuntimeInvalidCast)
 		return 0
 	}
-	return valuetypes.I32ToPtrCast(value)
+	return valuetypes.Pointer(value)
+}
+
+// offsetFaultSet records code in *fault unless an earlier fault is there.
+func offsetFaultSet(fault *int, code int) {
+	if *fault == 0 {
+		*fault = code
+	}
 }
 
 // offsetArrayIndex is value as an index of an array dimension of length
-// elements. Outside it, it panics with its CX error or sets *fault. Length 0
+// elements. Outside it, it records its CX error in *fault. Length 0
 // is a slice field, which the slice check after it checks.
-func offsetArrayIndex(value int32, length valuetypes.Pointer, fault *bool) valuetypes.Pointer {
+func offsetArrayIndex(value int32, length valuetypes.Pointer, fault *int) valuetypes.Pointer {
 	if valuetypes.Pointer(uint32(value)) < length || (length == 0 && value >= 0) {
 		return valuetypes.Pointer(value)
 	}
@@ -212,22 +224,17 @@ func offsetArrayIndex(value int32, length valuetypes.Pointer, fault *bool) value
 	return 0
 }
 
-// offsetSliceIndexCheck panics with CXRuntimeSliceIndexOutOfRange when
-// an index is out of range, or sets *fault when fault is set.
-func offsetSliceIndexCheck(valid bool, fault *bool) {
-	if valid {
-		return
+// offsetSliceIndexCheck records CXRuntimeSliceIndexOutOfRange in *fault when
+// an index is out of range.
+func offsetSliceIndexCheck(valid bool, fault *int) {
+	if !valid {
+		offsetFaultSet(fault, valuetypes.CXRuntimeSliceIndexOutOfRange)
 	}
-	if fault != nil {
-		*fault = true
-		return
-	}
-	panic(valuetypes.CXRuntimeSliceIndexOutOfRange)
 }
 
-// finalOffsetCompute is FinalOffsetGet. With fault set it records a bad index
-// in *fault instead of panicking.
-func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgument, argTypeSig *CXTypeSignature, fault *bool) valuetypes.Pointer {
+// finalOffsetCompute is FinalOffsetGet. It records the CX error of a bad
+// index in *fault.
+func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgument, argTypeSig *CXTypeSignature, fault *int) valuetypes.Pointer {
 	var finalOffset valuetypes.Pointer
 
 	var arg *CXArgument
@@ -411,7 +418,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 // finalOffsetSliceIndexes applies the indexes of sliceDetails to the slice
 // variable at offset and returns the address of the element.
-func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, sliceDetails *CXTypeSignature_Array, fault *bool) valuetypes.Pointer {
+func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, sliceDetails *CXTypeSignature_Array, fault *int) valuetypes.Pointer {
 	eltSize := valuetypes.Code(sliceDetails.Meta).Size()
 	for i := 0; i < len(sliceDetails.Indexes); i++ {
 		// The elements of an outer slice are pointers to the inner slices.
@@ -469,8 +476,8 @@ func DereferenceSliceCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 }
 
 func DereferenceArrayCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) {
-	if drfsStruct.fault != nil && drfsStruct.indexCounter >= len(drfsStruct.arg.Lengths) {
-		*drfsStruct.fault = true
+	if drfsStruct.indexCounter >= len(drfsStruct.arg.Lengths) {
+		offsetFaultSet(drfsStruct.fault, valuetypes.CXRuntimeSliceIndexOutOfRange)
 		return
 	}
 	var subSize = valuetypes.Pointer(1)
@@ -516,12 +523,17 @@ func DereferencePointerCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct
 // DereferencesCalculate applies the index and pointer dereferences of arg to
 // finalOffset.
 func DereferencesCalculate(prgrm *CXProgram, arg *CXArgument, finalOffset valuetypes.Pointer, fp valuetypes.Pointer) valuetypes.Pointer {
-	return calculateDereferencesCompute(prgrm, arg, finalOffset, fp, nil)
+	var fault int
+	offset := calculateDereferencesCompute(prgrm, arg, finalOffset, fp, &fault)
+	if fault != 0 {
+		RuntimeFaultRaise(prgrm, fault)
+	}
+	return offset
 }
 
 // calculateDereferencesCompute is DereferencesCalculate, see finalOffsetCompute
 // for fault.
-func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset valuetypes.Pointer, fp valuetypes.Pointer, fault *bool) valuetypes.Pointer {
+func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset valuetypes.Pointer, fp valuetypes.Pointer, fault *int) valuetypes.Pointer {
 	drfsStruct := &DereferenceStruct{
 		indexCounter: 0,
 		arg:          arg,

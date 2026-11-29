@@ -297,8 +297,9 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel strin
 
 // reporterCheck returns why a reporter breaks the rule of
 // docs/StringsHotPath.md, or "". A reporter takes no string, so its callers
-// hand it integers only, and its last statement ends the process: a failed
-// assert of false, assert.Unreachable, panic or os.Exit.
+// hand it integers only, and its last statement ends the process or the run: a
+// failed assert of false, assert.Unreachable, panic, os.Exit or
+// ast.RuntimeFaultRaise.
 func reporterCheck(sig *types.Signature, body *ast.BlockStmt) string {
 	for i := 0; i < sig.Params().Len(); i++ {
 		if involvesString(sig.Params().At(i).Type()) {
@@ -315,7 +316,7 @@ func reporterCheck(sig *types.Signature, body *ast.BlockStmt) string {
 					}
 				case *ast.SelectorExpr:
 					switch f.Sel.Name {
-					case "Exit", "Unreachable":
+					case "Exit", "Unreachable", "RuntimeFaultRaise":
 						return ""
 					case "PreconditionTrue", "InvariantTrue", "PostconditionTrue":
 						if id, ok := call.Args[0].(*ast.Ident); ok && id.Name == "false" {
@@ -326,7 +327,7 @@ func reporterCheck(sig *types.Signature, body *ast.BlockStmt) string {
 			}
 		}
 	}
-	return "a STRHOT reporter does not end with a failed assert, panic or os.Exit"
+	return "a STRHOT reporter does not end with a failed assert, panic, os.Exit or ast.RuntimeFaultRaise"
 }
 
 // firstCode returns the first STRHOT code in text and the class written after it.

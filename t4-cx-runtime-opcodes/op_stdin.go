@@ -18,7 +18,8 @@ func OpReadStdin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		var err error
 		line, err = prgrm.ProgramStdin.ReadBytes('\n')
 		if err != nil && err != io.EOF {
-			panic(valuetypes.CXInternalError)
+			ast.RuntimeFaultRaise(prgrm, valuetypes.CXInternalError)
+			return
 		}
 	}
 

@@ -32,6 +32,9 @@ type RuntimeErrorRecord struct {
 	RuntimeErrorRecordAssertLine bool
 	// RuntimeErrorRecordAssertMessage is the heap offset of the CX string.
 	RuntimeErrorRecordAssertMessage valuetypes.Pointer
+	// RuntimeErrorRecordBackstop is set when a Go panic reached the recover
+	// of the run boundary. A runtime error is raised, never a panic, so it is a bug.
+	RuntimeErrorRecordBackstop bool
 }
 
 // ErrorString ...
@@ -82,6 +85,8 @@ func errorCode(r interface{}) int {
 	switch v := r.(type) {
 	case int:
 		return int(v)
+	case RuntimeStackOverflow:
+		return valuetypes.CXRuntimeStackOverflowError
 	case RuntimeOutOfMemory:
 		return valuetypes.CXRuntimeHeapExhaustedError
 	case RuntimeLibraryDisabled:
@@ -116,18 +121,71 @@ func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, def
 	}
 }
 
-// RuntimeError is deferred by the run loop. It turns a panic into a
-// RuntimeErrorRecord on prgrm and lets the loop return.
+// RuntimeError is deferred at the run boundary as the last resort backstop.
+// The old loop raises runtime errors with RuntimeFaultRaise and returns, so
+// a panic that reaches it is a bug. It is recorded as a runtime error with
+// RuntimeErrorRecordBackstop set, so the host keeps running.
 func RuntimeError(prgrm *CXProgram) {
 	if r := recover(); r != nil {
-		switch r {
-		case opcodetable.StackOverflowError:
-			// callPush never pushes a frame that does not fit, so the caller is
-			// the current call. Only the entry frame leaves the pointer past the stack.
-			stackPrint := prgrm.Stack.Pointer <= opcodetable.StackSize
-			runtimeErrorRecordSet(prgrm, r, stackPrint, valuetypes.CXRuntimeStackOverflowError)
-		default:
+		if !prgrm.RuntimeError.RuntimeErrorRecordRaised {
 			runtimeErrorRecordSet(prgrm, r, true, valuetypes.CXRuntimeError)
 		}
+		prgrm.RuntimeError.RuntimeErrorRecordBackstop = true
 	}
+}
+
+// RuntimeFaultRaise records the runtime error value on prgrm, as a panic with
+// value did, and the old loop stops after the current step. A second fault
+// of the same step is dropped, so the first one is reported.
+func RuntimeFaultRaise(prgrm *CXProgram, value interface{}) {
+	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
+		return
+	}
+	runtimeErrorRecordSet(prgrm, value, true, valuetypes.CXRuntimeError)
+}
+
+// RuntimeFaultStackOverflowRaise records a stack overflow. callPush never
+// pushes a frame that does not fit, so the caller is the current call. Only
+// the entry frame leaves the pointer past the stack, and it prints no stack.
+func RuntimeFaultStackOverflowRaise(prgrm *CXProgram) {
+	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
+		return
+	}
+	runtimeErrorRecordSet(prgrm, RuntimeStackOverflow{}, prgrm.Stack.Pointer <= opcodetable.StackSize, valuetypes.CXRuntimeStackOverflowError)
+}
+
+// RuntimeFaultRaised is true once a runtime error ended the run of prgrm.
+func (prgrm *CXProgram) RuntimeFaultRaised() bool {
+	return prgrm.RuntimeError.RuntimeErrorRecordRaised
+}
+
+// RuntimeIntegerDivideByZero is the value of an integer division or
+// modulo by zero, which prints as the Go runtime error did.
+type RuntimeIntegerDivideByZero struct{}
+
+func (RuntimeIntegerDivideByZero) Error() string {
+	return "runtime error: integer divide by zero"
+}
+
+// RuntimeAddressInvalid is the value of a str or pointer read outside
+// program memory, which only a damaged state or image can hold.
+type RuntimeAddressInvalid struct{}
+
+func (RuntimeAddressInvalid) Error() string {
+	return "address outside program memory"
+}
+
+// RuntimeTypeUnknown is the value of an operand of a type the opcode does
+// not handle, which only a damaged state or image can hold.
+type RuntimeTypeUnknown struct{}
+
+func (RuntimeTypeUnknown) Error() string {
+	return "type is not known"
+}
+
+// RuntimeStackOverflow is the value of a call that does not fit the stack.
+type RuntimeStackOverflow struct{}
+
+func (RuntimeStackOverflow) Error() string {
+	return opcodetable.StackOverflowError
 }

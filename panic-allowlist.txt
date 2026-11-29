@@ -2,17 +2,13 @@ t0-cx-core-valuetypes/types.go:1 runtime: panicIf of the cast helpers unwinds th
 t10-cx-tools-programgenerator/program_generator.go:2 tools: developer program generator, not on a run or chain path
 t11-cx-command-cx/helpers.go:1 command: lookup of a package the compiler has just added
 t3-cx-core-ast/ast_cxargument.go:2 compiler: struct parameter of a package the compiler has just added
-t3-cx-core-ast/ast_cxcall.go:3 runtime: old loop stack overflow, unlinked opcode and unknown type unwind to the run boundary
 t3-cx-core-ast/ast_cxexpression.go:4 runtime: expression table lookups, reachable from a malformed state
 t3-cx-core-ast/ast_cxfunction.go:2 runtime: expression table lookups, reachable from a malformed state
 t3-cx-core-ast/ast_cxpackage.go:1 runtime: import table lookup, reachable from a malformed state
 t3-cx-core-ast/ast_cxprogram.go:7 runtime: program table getters panic with CXProgramLookupError (#412)
 t3-cx-core-ast/ast_cxtype_signature.go:2 runtime: unknown type code
-t3-cx-core-ast/ast_memory.go:2 runtime: heap exhaustion and released memory unwind to the run boundary
+t3-cx-core-ast/ast_memory.go:1 host: a run of a program whose memory the host released, a host bug
 t3-cx-core-ast/gc_type.go:2 runtime: package table lookups of the collector, reachable from a malformed state
-t3-cx-core-ast/libraries.go:2 runtime: disabled library and unlinked opcode unwind to the run boundary
-t3-cx-core-ast/mem_offset.go:1 runtime: slice index out of range unwinds to the run boundary
-t3-cx-core-ast/mem_slice.go:3 runtime: slice index out of range and unknown type unwind to the run boundary
 t3-cx-core-ast/print_value.go:1 runtime: unknown type code in a printed value
 t3-cx-core-ast/tostring.go:5 compiler: program tables of the AST printer
 t4-cx-compiler-astbuild/assignment.go:32 compiler: bad source still panics instead of a compile error
@@ -28,22 +24,11 @@ t4-cx-compiler-astbuild/scope_globals.go:1 compiler: bad source still panics ins
 t4-cx-compiler-astbuild/scope_imports.go:2 compiler: bad source still panics instead of a compile error
 t4-cx-compiler-astbuild/structs.go:2 compiler: bad source still panics instead of a compile error
 t4-cx-compiler-astbuild/variables.go:10 compiler: bad source still panics instead of a compile error
-t4-cx-library-cipher/op_cipher_noise.go:1 runtime: ML-KEM key generation failure of crypto/rand
 t4-cx-library-cxiropcodes/init.go:1 compiler: lookup of the cxir package the setup has just added
-t4-cx-library-regexp/op_regexp.go:2 runtime: regexp compile error unwinds to the run boundary
-t4-cx-runtime-interpreter/execute.go:1 runtime: old loop stack overflow unwinds to the run boundary
-t4-cx-runtime-opcodes/op_i32.go:8 runtime: expression table lookups of the meta opcodes
-t4-cx-runtime-opcodes/op_misc.go:6 runtime: expression table lookups and unknown type of the meta opcodes
-t4-cx-runtime-opcodes/op_serialize.go:2 runtime: invalid argument unwinds to the run boundary
-t4-cx-runtime-opcodes/op_slice.go:20 runtime: slice opcode faults unwind to the run boundary
-t4-cx-runtime-opcodes/op_stdin.go:1 runtime: stdin read failure unwinds to the run boundary
-t4-cx-runtime-opcodes/op_str.go:11 runtime: str opcode faults unwind to the run boundary
-t4-cx-runtime-opcodes/op_testing.go:3 runtime: CX assert and unknown type unwind to the run boundary
 t4-cx-runtime-printer/stack.go:3 runtime: table lookups while printing a runtime error
 t5-cx-compiler-partialparsing/cxpartialparsing.go:3 compiler: goyacc generated parser
 t5-cx-compiler-partialparsing/helpers.go:1 compiler: bad source still panics instead of a compile error
 t5-cx-compiler-partialparsing/lex.go:3 compiler: lexer failures still panic instead of a compile error
-t5-cx-library-fileopcodes/op_os.go:3 runtime: file opcode argument faults unwind to the run boundary
 t5-cx-runtime-core/executor.go:1 runtime: run error of the embedded core executor
 t6-cx-library-graphics/cxgl_desktop.go:14 graphics: GL loader failures of the cxfx build, never in a chain
 t6-cx-library-graphics/op_glfw_desktop.go:1 graphics: GLFW failures of the cxfx build, never in a chain

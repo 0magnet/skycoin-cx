@@ -78,8 +78,29 @@ func (value *CXValue) StrGet(prgrm *CXProgram) string {
 // StrBytesGet returns the bytes of the str value, a view into prgrm.Memory
 // without a copy. An allocation may give prgrm a new Memory, and the view then
 // still holds the bytes it had.
+// StrBytesGet returns the bytes of the str value names, nil for a null str. A
+// str outside program memory raises RuntimeAddressInvalid and returns nil.
 func (value *CXValue) StrBytesGet(prgrm *CXProgram) []byte {
-	return valuetypes.StrBytesRead(prgrm.Memory, value.Offset)
+	memory := prgrm.Memory
+	length := uint64(len(memory))
+	if uint64(value.Offset)+uint64(valuetypes.PointerSize) > length {
+		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
+		return nil
+	}
+	object := valuetypes.PtrRead(memory, value.Offset)
+	if object == 0 || !object.Valid() {
+		return nil
+	}
+	if uint64(object)+uint64(valuetypes.ObjectHeaderSize) > length {
+		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
+		return nil
+	}
+	size := valuetypes.ObjectSizeRead(memory, object)
+	if size < valuetypes.ObjectHeaderSize || uint64(object)+uint64(size) > length {
+		RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
+		return nil
+	}
+	return memory[object+valuetypes.ObjectHeaderSize : object+size]
 }
 
 func (value *CXValue) SliceI8Get(prgrm *CXProgram) []int8 {

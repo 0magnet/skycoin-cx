@@ -64,10 +64,12 @@ func OpSliceLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 				sliceLen = fld.Lengths[len(fld.Indexes)]
 			}
 		} else {
-			panic("struct has no fields")
+			ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+			return
 		}
 	} else {
-		panic("type is not known\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	outputs[0].I32Set(prgrm, valuetypes.PtrToI32Cast(sliceLen)) // TODO:PTR remove hardcode i32, should use ptr alias.
@@ -116,7 +118,8 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 			}
 		}
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	if inputs[1].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
@@ -171,14 +174,16 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 			}
 		}
 	} else {
-		panic("type is not known")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	sliceInputs := inputs[1:]
 	sliceInputsLen := valuetypes.IntToPtrCast(len(sliceInputs))
 
 	if inp0Type != inp1Type || inp0Type != out0Type || !input0IsSlice || !outputIsSlice {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 
 	var inputSliceLen valuetypes.Pointer
@@ -190,6 +195,9 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	// Preparing slice in case more memory is needed for the new element.
 	eltSize := ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature)
 	outputSliceOffset := ast.SliceAppendResize(prgrm, inputs[0].FramePointer, outputs[0].TypeSignature, inputs[0].TypeSignature, eltSize, sliceInputsLen)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 
 	// We need to update the address of the output and input, as the final offsets
 	// could be on the heap and they could have been moved by the GC.
@@ -210,7 +218,8 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		}
 
 		if inp0Type != inpType {
-			panic(valuetypes.CXRuntimeInvalidArgument)
+			ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+			return
 		}
 		if ast.CXTypeSignaturePassBy(prgrm, input.TypeSignature) == opcodetable.PassByReference {
 			// append(ps, &x) appends the address of x.
@@ -251,7 +260,8 @@ func OpSliceResize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		inpType = valuetypes.Code(sliceDetails.Meta)
 		inpIsSlice = true
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
@@ -268,16 +278,25 @@ func OpSliceResize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		outType = valuetypes.Code(sliceDetails.Meta)
 		outIsSlice = true
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	fp := inputs[0].FramePointer
 
 	if inpType != outType || !inpIsSlice || !outIsSlice {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 
-	outputSliceOffset := ast.SliceResize(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, valuetypes.I32ToPtrCast(inputs[1].I32Get(prgrm)), ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
+	length, valid := opcodeIndexRead(prgrm, inputs[1])
+	if !valid {
+		return
+	}
+	outputSliceOffset := ast.SliceResize(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, length, ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 
 	outputs[0].PtrSet(prgrm, outputSliceOffset)
 }
@@ -309,7 +328,8 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 		inp0Type = valuetypes.Code(sliceDetails.Meta)
 		inpIsSlice = true
 	} else {
-		panic("type is not known")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	if inputs[2].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
@@ -348,16 +368,21 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 		out0Type = valuetypes.Code(sliceDetails.Meta)
 		outIsSlice = true
 	} else {
-		panic("type is not known")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	fp := inputs[0].FramePointer
 
 	if inp0Type != inp2Type || inp0Type != out0Type || !inpIsSlice || !outIsSlice {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 
-	index := valuetypes.I32ToPtrCast(inputs[1].I32Get(prgrm))
+	index, valid := opcodeIndexRead(prgrm, inputs[1])
+	if !valid {
+		return
+	}
 
 	var outputSliceOffset valuetypes.Pointer
 	if inp2Type == valuetypes.STR {
@@ -367,6 +392,9 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	} else {
 		obj := inputs[2].BytesGet(prgrm)
 		outputSliceOffset = ast.SliceInsert(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, index, obj)
+	}
+	if prgrm.RuntimeFaultRaised() {
+		return
 	}
 
 	outputs[0].PtrSet(prgrm, outputSliceOffset)
@@ -392,7 +420,8 @@ func OpSliceRemoveElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 		inpType = valuetypes.Code(sliceDetails.Meta)
 		inpIsSlice = true
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
@@ -410,16 +439,25 @@ func OpSliceRemoveElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 		outType = valuetypes.Code(sliceDetails.Meta)
 		outIsSlice = true
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	fp := inputs[0].FramePointer
 
 	if inpType != outType || !inpIsSlice || !outIsSlice {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 
-	outputSliceOffset := ast.SliceRemove(prgrm, fp, inputs[0].TypeSignature, valuetypes.I32ToPtrCast(inputs[1].I32Get(prgrm)), ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
+	index, valid := opcodeIndexRead(prgrm, inputs[1])
+	if !valid {
+		return
+	}
+	outputSliceOffset := ast.SliceRemove(prgrm, fp, inputs[0].TypeSignature, index, ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 
 	outputs[0].PtrSet(prgrm, outputSliceOffset)
 }
@@ -446,7 +484,8 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		dstSize = valuetypes.Code(sliceDetails.Meta).Size()
 		dstIsSlice = true
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	var srcType valuetypes.Code
@@ -470,16 +509,21 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		srcSize = valuetypes.Code(sliceDetails.Meta).Size()
 		srcIsSlice = true
 	} else {
-		panic("type is not type cx argument deprecate\n\n")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 
 	fp := inputs[0].FramePointer
 
 	dstOffset := ast.SliceOffsetGet(prgrm, fp, inputs[0].TypeSignature)
 	srcOffset := ast.SliceOffsetGet(prgrm, fp, inputs[1].TypeSignature)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 
 	if dstType != srcType || !dstIsSlice || !srcIsSlice || dstSize != srcSize {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 
 	dst := ast.SliceElementsGet(prgrm, dstOffset, dstSize)
@@ -489,11 +533,24 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	if dstType == srcType {
 		count = valuetypes.IntToPtrCast(copy(dst, src))
 		if count%dstSize != 0 {
-			panic(valuetypes.CXRuntimeError)
+			ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+			return
 		}
 	} else {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 
 	outputs[0].I32Set(prgrm, valuetypes.PtrToI32Cast(count/dstSize)) // TODO:PTR use ptr instead of i32
+}
+
+// opcodeIndexRead returns the i32 value as an index or length. A negative
+// value raises CXRuntimeInvalidCast, as the cast to a pointer did, and is false.
+func opcodeIndexRead(prgrm *ast.CXProgram, value ast.CXValue) (valuetypes.Pointer, bool) {
+	index := value.I32Get(prgrm)
+	if index < 0 {
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidCast)
+		return 0, false
+	}
+	return valuetypes.Pointer(index), true
 }

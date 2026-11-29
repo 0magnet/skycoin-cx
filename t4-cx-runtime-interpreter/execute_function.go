@@ -37,6 +37,10 @@ func RunFunctionCall(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][
 	if err := RunCxAst(cxprogram, true, 0, valuetypes.InvalidPointer); err != nil {
 		return err
 	}
+	// The call stack of a runtime error stays for the printer.
+	if cxprogram.RuntimeFaultRaised() {
+		return nil
+	}
 	cxprogram.Terminated = false
 	cxprogram.CallCounter = 0
 	cxprogram.CallStack[0] = ast.CXCall{}

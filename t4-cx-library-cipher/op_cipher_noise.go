@@ -127,7 +127,8 @@ func OpCipherEcdhSharedSecret(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 func OpCipherMlKem768KeyPairGenerate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	dk, err := mlkem.GenerateKey768()
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 	cipherBytesOutput(prgrm, &outputs[0], dk.EncapsulationKey().Bytes())
 	cipherBytesOutput(prgrm, &outputs[1], dk.Bytes())

@@ -17,7 +17,8 @@ import (
 func OpStrToI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 8)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].I8Set(prgrm, int8(outV0))
 }
@@ -25,7 +26,8 @@ func OpStrToI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 func OpStrToI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 16)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].I16Set(prgrm, int16(outV0))
 }
@@ -33,7 +35,8 @@ func OpStrToI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 func OpStrToI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 32)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].I32Set(prgrm, int32(outV0))
 }
@@ -41,7 +44,8 @@ func OpStrToI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 func OpStrToI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalInt(inputs[0].StrBytesGet(prgrm), 64)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].I64Set(prgrm, outV0)
 }
@@ -49,7 +53,8 @@ func OpStrToI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 func OpStrToUI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 8)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].UI8Set(prgrm, uint8(outV0))
 }
@@ -57,7 +62,8 @@ func OpStrToUI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 func OpStrToUI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 16)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].UI16Set(prgrm, uint16(outV0))
 }
@@ -65,7 +71,8 @@ func OpStrToUI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 func OpStrToUI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 32)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].UI32Set(prgrm, uint32(outV0))
 }
@@ -73,7 +80,8 @@ func OpStrToUI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 func OpStrToUI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, ok := parseDecimalUint(inputs[0].StrBytesGet(prgrm), 64)
 	if !ok {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].UI64Set(prgrm, outV0)
 }
@@ -81,7 +89,8 @@ func OpStrToUI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 func OpStrToF32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, result := floatparse.FloatParseBytes(inputs[0].StrBytesGet(prgrm), 32)
 	if result != floatparse.FloatParseResultOK {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].F32Set(prgrm, float32(outV0))
 }
@@ -89,14 +98,19 @@ func OpStrToF32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 func OpStrToF64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outV0, result := floatparse.FloatParseBytes(inputs[0].StrBytesGet(prgrm), 64)
 	if result != floatparse.FloatParseResultOK {
-		panic(valuetypes.CXRuntimeError)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
+		return
 	}
 	outputs[0].F64Set(prgrm, float64(outV0))
 }
 
 // VIOLATION VMALLOC-022: appending grows the format buffer past its size, once, #407.
 func OpStrPrint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	printFormattedLine(prgrm, append(formatBuffer(prgrm), inputs[0].StrBytesGet(prgrm)...))
+	text := inputs[0].StrBytesGet(prgrm)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
+	printFormattedLine(prgrm, append(formatBuffer(prgrm), text...))
 }
 
 func OpStrConcat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -108,7 +122,8 @@ func OpStrSubstr(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	begin := inputs[1].I32Get(prgrm)
 	end := inputs[2].I32Get(prgrm)
 	if begin < 0 || end < begin || int(end) > len(str) {
-		panic(valuetypes.CXRuntimeSliceIndexOutOfRange)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
+		return
 	}
 	outputs[0].StrBytesSet(prgrm, str[begin:end])
 }
@@ -154,8 +169,12 @@ func OpStrBytesOfString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	}
 	if count > ast.SliceElementLimit(prgrm, 1) {
 		ast.HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize)+uint64(count))
+		return
 	}
 	slice := ast.SliceResizeEx(prgrm, 0, count, 1)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 	copy(ast.SliceElementsGet(prgrm, slice, 1), str)
 	outputs[0].PtrSet(prgrm, slice)
 }
