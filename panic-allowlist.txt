@@ -13,9 +13,7 @@ t3-cx-core-ast/print_value.go:1 runtime: unknown type code in a printed value
 t3-cx-core-ast/tostring.go:5 compiler: program tables of the AST printer
 t4-cx-library-cxiropcodes/init.go:1 compiler: lookup of the cxir package the setup has just added
 t4-cx-runtime-printer/stack.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
-t5-cx-compiler-partialparsing/cxpartialparsing.go:3 compiler: goyacc generated parser
-t5-cx-compiler-partialparsing/helpers.go:1 compiler: bad source still panics instead of a compile error
-t5-cx-compiler-partialparsing/lex.go:3 compiler: lexer failures still panic instead of a compile error
+t5-cx-compiler-partialparsing/helpers.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
 t6-cx-library-graphics/cxgl_desktop.go:14 graphics: GL loader failures of the cxfx build, never in a chain
 t6-cx-library-graphics/op_glfw_desktop.go:1 graphics: GLFW failures of the cxfx build, never in a chain
 t6-cx-library-graphics/op_gltext.go:1 graphics: font failures of the cxfx build, never in a chain
@@ -23,10 +21,7 @@ t6-cx-library-graphics/op_openal.go:2 graphics: OpenAL failures of the cxfx buil
 t6-cx-library-graphics/op_openal_desktop.go:1 graphics: OpenAL failures of the cxfx build, never in a chain
 t6-cx-library-graphics/op_opengl.go:2 graphics: GL failures of the cxfx build, never in a chain
 t6-cx-library-graphics/state.go:5 graphics: handle table failures of the cxfx build, never in a chain
-t8-cx-compiler-fullparsing/helpers.go:1 compiler: bad source still panics instead of a compile error
-t8-cx-compiler-fullparsing/lex.go:3 compiler: lexer failures still panic instead of a compile error
-t8-cx-compiler-fullparsing/parseraction.go:6 compiler: bad source still panics instead of a compile error
-t8-cx-compiler-fullparsing/parsingcompletor.go:2 compiler: goyacc generated parser
+t8-cx-compiler-fullparsing/helpers.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
 t9-cx-core-astapi/arguments.go:7 compiler: AST API used by the compiler opcodes and tools
 t9-cx-core-astapi/expressions.go:2 compiler: AST API used by the compiler opcodes and tools
 t9-cx-core-astapi/packages.go:1 compiler: AST API used by the compiler opcodes and tools

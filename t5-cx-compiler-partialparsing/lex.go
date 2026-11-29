@@ -71,7 +71,8 @@ func (s *Lexer) errorf(msg string) {
 func (s *Lexer) rewind() {
 	// ok to verify precondition - rewind is rarely called
 	if s.bufferBegin < 0 {
-		panic("no active segment")
+		s.errorf("lexer rewind without an active segment")
+		return
 	}
 	s.column -= s.bufferRead - s.bufferBegin
 	s.bufferRead = s.bufferBegin
@@ -152,7 +153,8 @@ func (s *Lexer) fill() {
 		var n int
 		n, s.ioerr = s.scan.Read(s.buf[s.bufferEnd : len(s.buf)-1])
 		if n < 0 {
-			panic("negative read!") //invalid io.Reader
+			// An io.Reader that breaks its contract ends the input.
+			n, s.ioerr = 0, io.ErrNoProgress
 		}
 		if n > 0 || s.ioerr != nil {
 			s.bufferEnd += n
@@ -751,7 +753,7 @@ func baseName(base int) string {
 	case 16:
 		return "hexadecimal"
 	}
-	panic("invalid base")
+	return "base " + strconv.Itoa(base)
 }
 
 // fullComment reads a /* */ comment and reports whether it holds a newline.

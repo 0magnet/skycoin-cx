@@ -35,6 +35,10 @@
 	}
 
 	func PreFunctionDeclaration (fnIdx ast.CXFunctionGid, inputs []*ast.CXArgument, outputs []*ast.CXArgument) {
+		// A header without a package has its error already.
+		if fnIdx == ast.CXFunctionGidNil {
+			return
+		}
                 fn:=astbuild.AST.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
 		// adding inputs, outputs
 		for _, inp := range inputs {
@@ -316,7 +320,8 @@ function_header:
 
                                 $$ = fnIdx
 			} else {
-				panic(err)
+				astbuild.CompileErrorStatementAdd(Program, err.Error())
+				$$ = ast.CXFunctionGidNil
 			}
                 }
         |       FUNC LPAREN parameter_type_list RPAREN IDENTIFIER
@@ -337,7 +342,8 @@ function_header:
 
                                 $$ = fnIdx
 			} else {
-				panic(err)
+				astbuild.CompileErrorStatementAdd(Program, err.Error())
+				$$ = ast.CXFunctionGidNil
 			}
                 }
         ;
@@ -428,15 +434,14 @@ declarator:     direct_declarator
 direct_declarator:
                 IDENTIFIER
                 {
-			if pkg, err := Program.CurrentPackageGet(); err == nil {
-				_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
-				arg.TypeSet(valuetypes.UNDEFINED)
-				arg.Name = Program.CXProgramNameIntern($1)
-				arg.Package = ast.CXPackageIndex(pkg.Index)
-				$$ = arg
-			} else {
-				panic(err)
+			if _, err := Program.CurrentPackageGet(); err != nil {
+				astbuild.CompileErrorStatementAdd(Program, err.Error())
 			}
+			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
+			arg.TypeSet(valuetypes.UNDEFINED)
+			arg.Name = Program.CXProgramNameIntern($1)
+			arg.Package = Program.CurrentPackage
+			$$ = arg
                 }
 	|       LPAREN declarator RPAREN
                 { $$ = $2 }
