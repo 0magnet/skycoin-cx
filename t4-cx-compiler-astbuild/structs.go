@@ -25,7 +25,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 
@@ -33,7 +33,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName string, structFields []*ast.
 	strct, err := prgrm.StructGet(prgrm.CXProgramNameIntern(structName), pkg.Name)
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 

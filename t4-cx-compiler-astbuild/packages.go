@@ -27,7 +27,7 @@ func PackageDeclare(prgrm *ast.CXProgram, pkgName string) {
 
 	_, err := prgrm.SelectPackage(pkgNameGid)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 }
@@ -51,7 +51,7 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 
@@ -113,7 +113,7 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName string, currentFile ast.Sourc
 		// Now an arena getter, site S1092.
 		newImp, err := prgrm.PackageFromArrayGet(impIdx)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return
 		}
 		pkg.ImportAdd(prgrm, newImp)

@@ -169,7 +169,8 @@ func globalsCycleText(names []string) string {
 func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, text string, failed bool) {
 	pkg, err := prgrm.PackageFromArrayGet(deferred.GlobalDeferredPackage)
 	if err != nil {
-		panic(err)
+		astbuild.CompileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 	declarator := prgrm.CXArgGet(deferred.GlobalDeferredDeclarator)
 	var spec *ast.CXArgument
@@ -528,7 +529,8 @@ func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializ
 	}
 	pkg, err := prgrm.PackageFromArrayGet(run[0].GlobalInitializerPackage)
 	if err != nil {
-		panic(err)
+		astbuild.CompileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 	dependencies := make([][]globalsInitializerReference, len(run))
 	for i, initializer := range run {
@@ -631,7 +633,8 @@ func globalsInitializersCycleReport(prgrm *ast.CXProgram, pkg *ast.CXPackage, ru
 	name := run[path[0]].GlobalInitializerName
 	glbl, err := pkg.GlobalGet(prgrm, name)
 	if err != nil {
-		panic(err)
+		astbuild.CompileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, globalsArgDetails(prgrm, glbl))
 	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(name), prgrm.CXProgramCompileErrorText(text)})
@@ -808,7 +811,8 @@ func globalsMethodResultsDeclare(prgrm *ast.CXProgram, fn *ast.CXFunction) {
 			name := prgrm.CXTypeSignatureFromArrayGet(output).Name
 			if strings.HasPrefix(prgrm.CXProgramNameText(name), opcodetable.MethodResultPrefix) && !fn.LocalVariableDeclared(name) {
 				if err := fn.LocalVariableNameAdd(name); err != nil {
-					panic(err)
+					astbuild.CompileErrorStatementAdd(prgrm, err.Error())
+					return
 				}
 			}
 		}

@@ -54,7 +54,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 
@@ -90,7 +90,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 		// Now an arena getter, site S0984.
 		exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return nil
 		}
 		exprAtomicOpOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(exprAtomicOp.Operator)
@@ -196,7 +196,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 					out.Package = ast.CXPackageIndex(pkg.Index)
 					outTypeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 				} else {
-					compileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(prgrm, "type is not known")
 					return nil
 				}
 
@@ -205,7 +205,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 				// Now an arena getter, site S0999.
 				exprAtomicOp, err = prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					compileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementAdd(prgrm, err.Error())
 					return nil
 				}
 
@@ -250,7 +250,7 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 	// Now an arena getter, site S1006.
 	symExprAtomicOp, err := prgrm.CXAtomicOpGet(symExpr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 
@@ -323,7 +323,7 @@ func sliceLiteralStructElement(prgrm *ast.CXProgram, strct *ast.CXStruct, elemen
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 	elementName := temporaryVariableNameGenerate(prgrm, prefix)
@@ -392,7 +392,7 @@ func PrimaryStructLiteral(prgrm *ast.CXProgram, structName string, line int, col
 	if len(prgrm.ImportScoped) > 0 {
 		pkg, err := prgrm.CurrentPackageGet()
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return nil
 		}
 		structNameGid := prgrm.CXProgramNameIntern(structName)
@@ -441,7 +441,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 				// Now an arena getter, site S1009.
 				cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					compileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementAdd(prgrm, err.Error())
 					return nil, nil
 				}
 
@@ -551,7 +551,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 					cxAtomicOpOutputTypeSig.Type = ast.TypeCXArgumentDeprecate
 					cxAtomicOpOutputTypeSig.Meta = int(newCXArgIdx)
 				} else {
-					compileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(prgrm, "type is not known")
 					return nil, nil
 				}
 
@@ -562,7 +562,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName string, line in
 			structLiteralMissing(prgrm, line, column, err)
 		}
 	} else {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil, nil
 	}
 
@@ -605,7 +605,7 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName string,
 					// Now an arena getter, site S1023.
 					cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 					if err != nil {
-						compileErrorStatementAdd(prgrm, err.Error())
+						CompileErrorStatementAdd(prgrm, err.Error())
 						return nil, nil
 					}
 
@@ -645,10 +645,10 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName string,
 						// Now an arena getter, site S1755.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Fields = append(prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Fields, fieldIdx)
 					} else if cxAtomicOpOutputTypeSig.Type == ast.TypeAtomic || cxAtomicOpOutputTypeSig.Type == ast.TypePointerAtomic {
-						compileErrorStatementAdd(prgrm, "type signature is type atomic")
+						CompileErrorStatementAdd(prgrm, "type signature is type atomic")
 						return nil, nil
 					} else {
-						compileErrorStatementAdd(prgrm, "type is not known")
+						CompileErrorStatementAdd(prgrm, "type is not known")
 						return nil, nil
 					}
 
@@ -663,7 +663,7 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName string,
 			structLiteralMissing(prgrm, line, column, err)
 		}
 	} else {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil, nil
 	}
 
@@ -705,7 +705,7 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 
@@ -745,7 +745,7 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 		// Now an arena getter, site S1031.
 		expression, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return nil
 		}
 		expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -814,7 +814,7 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 				// Now an arena getter, site S1041.
 				expression, err = prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					compileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementAdd(prgrm, err.Error())
 					return nil
 				}
 				expression.OutputAdd(prgrm, typeSigIdx)
@@ -883,7 +883,7 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 func StructLiteralFields(prgrm *ast.CXProgram, structName string, line int, column int) ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return ast.CXExpression{}
 	}
 
@@ -902,7 +902,7 @@ func StructLiteralFields(prgrm *ast.CXProgram, structName string, line int, colu
 	// Now an arena getter, site S1050.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return ast.CXExpression{}
 	}
 
@@ -968,7 +968,7 @@ func structLiteralReference(value []ast.CXExpression) bool {
 func structLiteralVariable(prgrm *ast.CXProgram, strct *ast.CXStruct, name stringpool.StringGid, declaration bool) ast.CXTypeSignatureIndex {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return 0
 	}
 	_, arg := ast.ArgumentMake(prgrm, name, CurrentFile, LineNo)
@@ -984,7 +984,7 @@ func structLiteralVariable(prgrm *ast.CXProgram, strct *ast.CXStruct, name strin
 func structLiteralValue(prgrm *ast.CXProgram, strct *ast.CXStruct, name stringpool.StringGid, writes []ast.CXExpression) []ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 	declCXLine := CXLineExpressionCurrentMake(prgrm)
@@ -1049,7 +1049,7 @@ func sliceLiteralStructInner(prgrm *ast.CXProgram, element []ast.CXExpression) b
 func PrimaryStructLiteralExternalOf(prgrm *ast.CXProgram, pkgExprs []ast.CXExpression, structName string, line int, column int, structFields []ast.CXExpression) []ast.CXExpression {
 	cxAtomicOp, err := prgrm.CXAtomicOpFromExpressionsGet(pkgExprs, 0)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -1063,7 +1063,7 @@ func PrimaryStructLiteralExternalOf(prgrm *ast.CXProgram, pkgExprs []ast.CXExpre
 func structLiteralInvalid(prgrm *ast.CXProgram) []ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 	name := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)

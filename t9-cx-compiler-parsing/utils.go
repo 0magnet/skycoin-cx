@@ -106,7 +106,8 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 						// Now an arena getter, site S1622.
 						newPkg, err = partialparsing.Program.PackageFromArrayGet(pkgIdx)
 						if err != nil {
-							panic(err)
+							astbuild.CompileErrorStatementAdd(partialparsing.Program, err.Error())
+							return 1, packages
 						}
 						prePkg = newPkg
 					} else {
@@ -127,8 +128,8 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 					continue
 				}
 
-				if match := reStrctName.FindStringSubmatch(string(line)); match != nil {
-					// sourcesWithPackageClause dropped every file without a package clause.
+				if match := reStrctName.FindStringSubmatch(string(line)); match != nil && prePkg != nil {
+					// prePkg is nil before a package clause the pattern does not match, which the parser reports.
 					if _, err := partialparsing.Program.StructGet(partialparsing.Program.CXProgramNameIntern(match[len(match)-1]), prePkg.Name); err != nil {
 						// then it hasn't been added
 						// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
@@ -227,7 +228,8 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 						// Now an arena getter, site S1626.
 						prePkg, err = partialparsing.Program.PackageFromArrayGet(pkgIdx)
 						if err != nil {
-							panic(err)
+							astbuild.CompileErrorStatementAdd(partialparsing.Program, err.Error())
+							return 1, packages
 						}
 					} else {
 						prePkg = pkg
@@ -277,12 +279,8 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 				}
 
 				if match := rePkgName.FindStringSubmatch(string(line)); match != nil {
-					if pkg, err := partialparsing.Program.PackageGet(partialparsing.Program.CXProgramNameIntern(match[len(match)-1])); err != nil {
-						// it should be already present
-						panic(err)
-					} else {
-						prePkg = pkg
-					}
+					// The first pass added the package, and nil skips the lines of one it did not.
+					prePkg, _ = partialparsing.Program.PackageGet(partialparsing.Program.CXProgramNameIntern(match[len(match)-1]))
 				}
 			}
 
@@ -295,7 +293,7 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 					// then it's commented out or inside a block
 					continue
 				}
-				if match := reGlblName.FindStringSubmatch(string(line)); match != nil {
+				if match := reGlblName.FindStringSubmatch(string(line)); match != nil && prePkg != nil {
 					if _, err := prePkg.GlobalGet(astbuild.AST, astbuild.AST.CXProgramNameIntern(match[len(match)-1])); err != nil {
 						// then it hasn't been added
 						_, arg := ast.ArgumentMake(astbuild.AST, astbuild.AST.CXProgramNameIntern(match[len(match)-1]), ast.SourceFileGidNil, 0)
@@ -382,7 +380,9 @@ func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File,
 		text, err := io.ReadAll(file)
 		file.Close()
 		if err != nil {
-			panic(err)
+			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeImportFailed, astbuild.CurrentFile, astbuild.LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(path), prgrm.CXProgramCompileErrorText(err.Error())})
+			prgrm.CXProgramImportFailedAdd(preliminaryImportIdent(prgrm, path))
+			return
 		}
 		sources[index] = string(text)
 	}

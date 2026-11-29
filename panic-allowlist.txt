@@ -27,8 +27,6 @@ t8-cx-compiler-fullparsing/helpers.go:1 compiler: bad source still panics instea
 t8-cx-compiler-fullparsing/lex.go:3 compiler: lexer failures still panic instead of a compile error
 t8-cx-compiler-fullparsing/parseraction.go:6 compiler: bad source still panics instead of a compile error
 t8-cx-compiler-fullparsing/parsingcompletor.go:2 compiler: goyacc generated parser
-t9-cx-compiler-parsing/globals.go:4 compiler: bad source still panics instead of a compile error
-t9-cx-compiler-parsing/utils.go:4 compiler: bad source still panics instead of a compile error
 t9-cx-core-astapi/arguments.go:7 compiler: AST API used by the compiler opcodes and tools
 t9-cx-core-astapi/expressions.go:2 compiler: AST API used by the compiler opcodes and tools
 t9-cx-core-astapi/packages.go:1 compiler: AST API used by the compiler opcodes and tools

@@ -91,7 +91,7 @@ func ImportScopedDeclare(prgrm *ast.CXProgram, path string, scope string, scopeL
 	ImportDeclareAt(prgrm, path, currentFile, line, column)
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	source := prgrm.CXProgramNameIntern(path[strings.LastIndexByte(path, '/')+1:])
@@ -274,7 +274,7 @@ func importScopedIdentifier(prgrm *ast.CXProgram, name stringpool.StringGid) []a
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 	source := importScopedSource(prgrm, pkg, CurrentFile, name)
