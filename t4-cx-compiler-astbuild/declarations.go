@@ -74,7 +74,8 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident string, pkgName str
 	external bool, currentFile ast.SourceFileGid, lineNo int, column int) *ast.CXArgument {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 	if column == 0 {
 		column = prgrm.CXProgramCompileErrorColumn(currentFile, lineNo)

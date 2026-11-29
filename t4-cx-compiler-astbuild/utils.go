@@ -3,6 +3,7 @@ package astbuild
 import (
 	"bytes"
 
+	"github.com/skycoin/skycoin-cx/t2-cx-core-environment" // thin: only FoundCompileErrors; core globals, keep
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
@@ -17,4 +18,16 @@ func StripNameNumber(prgrm *ast.CXProgram, name stringpool.StringGid) stringpool
 	}
 
 	return prgrm.CxIrState.StringPool.StringPoolIntern(text[index+1:])
+}
+
+// compileErrorStatementAdd records a compile error at the line the compiler is
+// at, for source it cannot build the AST of. These places used to panic. An
+// error already recorded on the line is the cause, so no second one is added.
+func compileErrorStatementAdd(prgrm *ast.CXProgram, reason string) {
+	records := prgrm.CxIrState.CompileErrorList.CompileErrorListRecords
+	if last := len(records) - 1; last >= 0 && records[last].CompileErrorRecordFile == CurrentFile && records[last].CompileErrorRecordLine == LineNo && !ast.CompileErrorCodeWarning(records[last].CompileErrorRecordCode) {
+		environment.FoundCompileErrors = true
+		return
+	}
+	prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeMessage, CurrentFile, LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText("cannot compile this statement: " + reason)})
 }

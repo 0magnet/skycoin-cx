@@ -79,7 +79,8 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		var err error
 		pkg, err = prgrm.CurrentPackageGet()
 		if err != nil {
-			panic(err)
+			compileErrorStatementAdd(prgrm, err.Error())
+			return
 		}
 	}
 	declaration_specifiers.Package = ast.CXPackageIndex(pkg.Index)
@@ -213,7 +214,8 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 				// Now an arena getter, site S1225.
 				glblCXArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(glblIdx))
 			} else {
-				panic("type is not type cx argument deprecate\n\n")
+				compileErrorStatementAdd(prgrm, "type is not type cx argument deprecate")
+				return
 			}
 
 			if glblCXArg.Size == 0 || totalSize == 0 {
@@ -304,7 +306,8 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initializer *[]ast.CXExpression, localVarIdx ast.CXTypeSignatureIndex, declSpecIdx ast.CXArgumentIndex) {
 	initializerExpression, err := prgrm.CXAtomicOpFromExpressionsGet(*initializer, len(*initializer)-1)
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 
 	initializerExpressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(initializerExpression.Operator)
@@ -350,7 +353,8 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 			// A slice result read whole or by index, as in var c ui8 = f()[1].
 			initOutTypeSigIdx = initializerExpression.OutputsGet(prgrm)[0]
 		} else {
-			panic("type is not known")
+			compileErrorStatementAdd(prgrm, "type is not known")
+			return
 		}
 
 		prgrm.CXAtomicOps[cxExprAtomicOpIdx].OutputAdd(prgrm, localVarIdx)
@@ -369,7 +373,8 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 		// Now an arena getter, site S1237.
 		cxExprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			panic(err)
+			compileErrorStatementAdd(prgrm, err.Error())
+			return
 		}
 
 		// THEN the expression has outputs created from the result of
@@ -407,16 +412,19 @@ func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationS
 	currFn, err := prgrm.CurrentFunctionGet()
 	if err != nil {
 		// TODO: improve error handling
-		panic("error getting current function")
+		compileErrorStatementAdd(prgrm, "error getting current function")
+		return nil
 	}
 	err = currFn.LocalVariableNameAdd(declarator.Name)
 	if err != nil {
-		panic("error adding local variable")
+		compileErrorStatementAdd(prgrm, "error adding local variable")
+		return nil
 	}
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
@@ -610,7 +618,8 @@ func globalsDeclareResults(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 	var globalIdxs []ast.CXTypeSignatureIndex
 	var others []stringpool.StringGid
@@ -655,7 +664,8 @@ func globalsDeclareResults(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *
 func globalDeferredAdd(prgrm *ast.CXProgram, name *ast.CXArgument, value GlobalValue, result int, results int) {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return
 	}
 	file, _, _ := ast.CXArgumentDebugPosition(prgrm, name.ArgDetails)
 	prgrm.CXProgramGlobalDeferredAdd(ast.GlobalDeferred{

@@ -35,7 +35,8 @@ func derefOpFound(arg *ast.CXArgument, spec int) bool {
 func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, storage bool) *ast.CXArgument {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 
 	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, CurrentFile, LineNo)
@@ -85,7 +86,8 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 func PrimaryExpressionsWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, sliceTyped bool) []ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 
 	arg := PrimaryWrite(prgrm, typeCode, byts, sliceTyped)
@@ -116,7 +118,8 @@ func PrimaryIdentifier(prgrm *ast.CXProgram, ident string) []ast.CXExpression {
 func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.StringGid) []ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 
 	_, arg := ast.ArgumentMake(prgrm, identGid, CurrentFile, LineNo) // fix: line numbers in errors sometimes report +1 or -1. Issue #195
@@ -130,7 +133,8 @@ func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.Stri
 	// Now an arena getter, site S1081.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return nil
 	}
 
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, arg)
@@ -147,7 +151,8 @@ func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 	// Now an arena getter, site S1084.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		compileErrorStatementAdd(prgrm, err.Error())
+		return false
 	}
 
 	for _, inputIdx := range expression.InputsGet(prgrm) {
