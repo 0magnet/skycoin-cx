@@ -2,6 +2,7 @@ package chain
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
@@ -57,6 +58,9 @@ func SpecRead(content []byte) (Spec, *Refusal) {
 				return spec, refusalNew(RefusalCodeSpec, "chain spec line %d: %s is given twice", entry.TextSectionEntryLine, fields[0])
 			}
 			seen[fields[0]] = true
+			if fields[0] != chainSpecKeyLanguageVersion && value > math.MaxInt32 {
+				return spec, refusalNew(RefusalCodeSpec, "chain spec line %d: %s is above %d", entry.TextSectionEntryLine, fields[0], math.MaxInt32)
+			}
 			switch fields[0] {
 			case chainSpecKeyLanguageVersion:
 				spec.SpecLanguageVersion = value
