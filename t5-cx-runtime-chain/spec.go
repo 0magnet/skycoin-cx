@@ -65,11 +65,11 @@ func SpecRead(content []byte) (Spec, *Refusal) {
 			case chainSpecKeyLanguageVersion:
 				spec.SpecLanguageVersion = value
 			case chainSpecKeyHeapInitial:
-				spec.SpecHeapInitial = valuetypes.I64ToPtrCast(value)
+				spec.SpecHeapInitial = specMemorySize(value)
 			case chainSpecKeyHeapMax:
-				spec.SpecHeapMax = valuetypes.I64ToPtrCast(value)
+				spec.SpecHeapMax = specMemorySize(value)
 			case chainSpecKeyStackSize:
-				spec.SpecStackSize = valuetypes.I64ToPtrCast(value)
+				spec.SpecStackSize = specMemorySize(value)
 			default:
 				return spec, refusalNew(RefusalCodeSpec, "chain spec line %d: unknown key %s", entry.TextSectionEntryLine, fields[0])
 			}
@@ -81,6 +81,15 @@ func SpecRead(content []byte) (Spec, *Refusal) {
 		}
 	}
 	return spec, SpecCheck(spec)
+}
+
+// specMemorySize returns a memory size of a spec, which SpecRead has
+// checked to be at most math.MaxInt32, as a Pointer.
+func specMemorySize(value int64) valuetypes.Pointer {
+	if value < 0 || value > math.MaxInt32 {
+		return 0
+	}
+	return valuetypes.Pointer(value)
 }
 
 // SpecWrite returns spec in the form SpecRead reads.
