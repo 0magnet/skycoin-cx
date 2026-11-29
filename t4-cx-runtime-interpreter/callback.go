@@ -47,6 +47,10 @@ func Callback(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) 
 	if err != nil {
 		os.Exit(valuetypes.CXInternalError)
 	}
+	// The frames of a runtime error stay for the printer.
+	if cxprogram.RuntimeFaultRaised() {
+		return
+	}
 
 	cxprogram.CallCounter = previousCall
 	cxprogram.CallStack[cxprogram.CallCounter].Line = line

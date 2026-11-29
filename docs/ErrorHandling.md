@@ -353,8 +353,7 @@ the same way. It prints `CX_RUNTIME_LIBRARY_DISABLED` with the message
 `CX_RUNTIME_LIBRARY_DISABLED` (12). A program that uses an operation of the
 file, net or cipher library that the run does not enable is refused before
 it runs, with no source position (D119). For `osproc.Run` the sandbox check of
-the old loop panics with an `ast.RuntimeLibraryDisabled`, which
-`RuntimeError` records. See the System libraries section of
+the old loop raises an `ast.RuntimeLibraryDisabled`. See the System libraries section of
 [LanguageGuide.md](../LanguageGuide.md#system-libraries).
 
 A compile error is data too. The compiler appends a `CompileErrorRecord`, a
@@ -383,8 +382,13 @@ A runtime error is data until the run has returned. The old loop records the
 exit code, the panic value and the call stack position in a
 `RuntimeErrorRecord` in `CXProgram.RuntimeError`, and vm returns a `Stop`. Package
 `t4-cx-runtime-printer` then prints the text and the caller exits with the
-code, see #413. The old loop still unwinds by panic to the one recover at
-the run boundary, which the phases of #196 remove.
+code, see #413. The old loop raises a runtime error with
+`ast.RuntimeFaultRaise`, which records it, and the opcode returns. The loop
+checks the record after every step and returns, so a fault never unwinds by
+panic. The one recover, `ast.RuntimeError` at the run boundary, is a last
+resort backstop: a Go panic that reaches it is a bug, and it is recorded
+with `RuntimeErrorRecordBackstop` set so that a chain node keeps running.
+`TestRuntimeFaultRaised` checks that no fault class reaches it.
 
 Class A failures in a CX program are returned to it. A CX library call that
 touches a file, a path or the network, such as `os.Open`, `os.ReadStr`,

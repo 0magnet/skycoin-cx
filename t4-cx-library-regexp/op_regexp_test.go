@@ -82,14 +82,12 @@ func TestRegexpFindAfterFailedCompile(t *testing.T) {
 		t.Error("failed Compile stored a Regexp")
 	}
 
-	defer func() {
-		if r := recover(); r != valuetypes.CXRuntimeError {
-			t.Errorf("Find on a failed Regexp panicked with %v, want CX_RUNTIME_ERROR", r)
-		}
-	}()
 	in := strValue(prgrm, 200, "abc")
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAlloc(), phase 4 #331.
 	// Now a heap literal, site S1426.
 	out := ast.CXValue{Offset: 300, TypeSignature: &ast.CXTypeSignature{Offset: 300}}
 	OpRegexpFind(prgrm, []ast.CXValue{reg, in}, []ast.CXValue{out})
+	if record := prgrm.RuntimeError; !record.RuntimeErrorRecordRaised || record.RuntimeErrorRecordCode != valuetypes.CXRuntimeError {
+		t.Errorf("Find on a failed Regexp raised %+v, want CX_RUNTIME_ERROR", record)
+	}
 }

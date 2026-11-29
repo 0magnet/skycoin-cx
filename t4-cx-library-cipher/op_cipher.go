@@ -52,6 +52,9 @@ func cipherBytesView(prgrm *ast.CXProgram, value *ast.CXValue) []byte {
 // see docs/GarbageCollector.md.
 func cipherBytesOutput(prgrm *ast.CXProgram, output *ast.CXValue, content []byte) {
 	slice := ast.SliceResizeEx(prgrm, 0, valuetypes.IntToPtrCast(len(content)), 1)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 	copy(ast.SliceElementsGet(prgrm, slice, 1), content)
 	output.PtrSet(prgrm, slice)
 }

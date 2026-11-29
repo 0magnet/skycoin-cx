@@ -100,7 +100,12 @@ func OpI64Mul(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 // The built-in div function returns the quotient of the two operands.
 func OpI64Div(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I64Get(prgrm) / inputs[1].I64Get(prgrm)
+	divisor := inputs[1].I64Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I64Get(prgrm) / divisor
 	outputs[0].I64Set(prgrm, outV0)
 }
 
@@ -152,7 +157,12 @@ func OpI64Uneq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 
 // The built-in mod function returns the remainder of operand 1 divided by operand 2.
 func OpI64Mod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I64Get(prgrm) % inputs[1].I64Get(prgrm)
+	divisor := inputs[1].I64Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I64Get(prgrm) % divisor
 	outputs[0].I64Set(prgrm, outV0)
 }
 

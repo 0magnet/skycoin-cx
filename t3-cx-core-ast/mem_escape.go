@@ -55,6 +55,9 @@ func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.Pointer, argTypeS
 func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, size valuetypes.Pointer) {
 	objectSize := valuetypes.ObjectHeaderSize + size
 	object := SequenceAllocate(prgrm, objectSize)
+	if object == 0 {
+		return
+	}
 	header := valuetypes.ObjectHeaderGet(prgrm.Memory, object)
 	for c := range header {
 		header[c] = 0

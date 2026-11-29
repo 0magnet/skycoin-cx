@@ -100,7 +100,12 @@ func OpI32Mul(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 // The built-in div function returns the quotient of two i32 numbers.
 func OpI32Div(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I32Get(prgrm) / inputs[1].I32Get(prgrm)
+	divisor := inputs[1].I32Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I32Get(prgrm) / divisor
 	outputs[0].I32Set(prgrm, outV0)
 }
 
@@ -152,7 +157,12 @@ func OpI32Uneq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 
 // The built-in mod function returns the remainder of operand 1 divided by operand 2.
 func OpI32Mod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I32Get(prgrm) % inputs[1].I32Get(prgrm)
+	divisor := inputs[1].I32Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I32Get(prgrm) % divisor
 	outputs[0].I32Set(prgrm, outV0)
 }
 
@@ -230,7 +240,8 @@ func OpI32JmpEq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	// Now an arena getter, site S1294.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) == inputs[1].I32Get(prgrm)
@@ -249,7 +260,8 @@ func OpI32JmpUnEq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	// Now an arena getter, site S1295.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) != inputs[1].I32Get(prgrm)
@@ -268,7 +280,8 @@ func OpI32JmpGt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	// Now an arena getter, site S1296.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) > inputs[1].I32Get(prgrm)
@@ -287,7 +300,8 @@ func OpI32JmpGtEq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	// Now an arena getter, site S1297.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) >= inputs[1].I32Get(prgrm)
@@ -306,7 +320,8 @@ func OpI32JmpLt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	// Now an arena getter, site S1298.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) < inputs[1].I32Get(prgrm)
@@ -325,7 +340,8 @@ func OpI32JmpLtEq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	// Now an arena getter, site S1299.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) <= inputs[1].I32Get(prgrm)
@@ -344,7 +360,8 @@ func OpI32JmpZero(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	// Now an arena getter, site S1300.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) == 0
@@ -363,7 +380,8 @@ func OpI32JmpNotZero(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 	// Now an arena getter, site S1301.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	res := inputs[0].I32Get(prgrm) != 0

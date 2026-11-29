@@ -100,7 +100,12 @@ func OpI8Mul(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) 
 
 // The built-in div function returns the quotient of two i8 numbers.
 func OpI8Div(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I8Get(prgrm) / inputs[1].I8Get(prgrm)
+	divisor := inputs[1].I8Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I8Get(prgrm) / divisor
 	outputs[0].I8Set(prgrm, outV0)
 }
 
@@ -152,7 +157,12 @@ func OpI8Uneq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 // The built-in mod function returns the remainder of operand 1 / operand 2.
 func OpI8Mod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := inputs[0].I8Get(prgrm) % inputs[1].I8Get(prgrm)
+	divisor := inputs[1].I8Get(prgrm)
+	if divisor == 0 {
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeIntegerDivideByZero{})
+		return
+	}
+	outV0 := inputs[0].I8Get(prgrm) % divisor
 	outputs[0].I8Set(prgrm, outV0)
 }
 

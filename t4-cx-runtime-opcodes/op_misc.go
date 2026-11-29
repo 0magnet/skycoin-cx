@@ -68,7 +68,8 @@ func OpIdentity(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 			outputs[0].BytesSet(prgrm, inputs[0].BytesGet(prgrm))
 		}
 	} else {
-		panic("type is not known")
+		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
+		return
 	}
 }
 
@@ -80,7 +81,8 @@ func OpGoto(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	// Now an arena getter, site S1304.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	call.Line = call.Line + cxAtomicOp.ThenLines
@@ -94,7 +96,8 @@ func OpJmp(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	// Now an arena getter, site S1305.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	if inputs[0].BoolGet(prgrm) {
@@ -112,7 +115,8 @@ func OpAbsJmp(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	// Now an arena getter, site S1306.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	if inputs[0].BoolGet(prgrm) {
@@ -130,7 +134,8 @@ func OpBreak(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) 
 	// Now an arena getter, site S1307.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	call.Line = call.Line + cxAtomicOp.ThenLines
@@ -144,7 +149,8 @@ func OpContinue(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	// Now an arena getter, site S1308.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		ast.RuntimeFaultRaise(prgrm, err)
+		return
 	}
 
 	call.Line = call.Line + cxAtomicOp.ThenLines

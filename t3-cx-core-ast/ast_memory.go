@@ -159,7 +159,8 @@ func MemoryResize(prgrm *CXProgram, newMemSize valuetypes.Pointer, expand bool) 
 
 // SequenceAllocate allocates size bytes on the heap and returns their address.
 // It never collects. When the heap is full it grows it, up to the heap
-// cap, and past that panics with RuntimeOutOfMemory. The bytes count toward
+// cap, and past that raises RuntimeOutOfMemory and returns 0, and the
+// caller writes nothing. The bytes count toward
 // Heap.Pressure, which the next GarbageCollectorCheck reads.
 // GCREACH: grows the heap and adds to the GC pressure,
 // see docs/GarbageCollector.md.
@@ -169,6 +170,7 @@ func SequenceAllocate(prgrm *CXProgram, size valuetypes.Pointer) valuetypes.Poin
 	if free > prgrm.Heap.Size {
 		if free > HeapCap(prgrm) || free < address {
 			HeapOutOfMemory(prgrm, uint64(size))
+			return 0
 		}
 		// Growing to leave MinHeapFreeRatio free keeps the next
 		// allocations from growing it again before the next collection.
@@ -180,10 +182,10 @@ func SequenceAllocate(prgrm *CXProgram, size valuetypes.Pointer) valuetypes.Poin
 	return address + prgrm.Heap.StartsAt
 }
 
-// HeapOutOfMemory stops the run with an out of memory error for an
-// allocation of request bytes that does not fit the heap cap.
+// HeapOutOfMemory raises the out of memory error of an allocation of
+// request bytes that does not fit the heap cap.
 func HeapOutOfMemory(prgrm *CXProgram, request uint64) {
-	panic(RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: request, RuntimeOutOfMemoryTaken: prgrm.Heap.Pointer, RuntimeOutOfMemoryCap: HeapCap(prgrm)})
+	RuntimeFaultRaise(prgrm, RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: request, RuntimeOutOfMemoryTaken: prgrm.Heap.Pointer, RuntimeOutOfMemoryCap: HeapCap(prgrm)})
 }
 
 // StrAllocate returns a new str object holding data. It writes the object
@@ -194,6 +196,9 @@ func HeapOutOfMemory(prgrm *CXProgram, request uint64) {
 func StrAllocate(prgrm *CXProgram, text string) valuetypes.Pointer {
 	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(text))
 	object := SequenceAllocate(prgrm, size)
+	if object == 0 {
+		return 0
+	}
 	valuetypes.ObjectSizeWrite(prgrm.Memory, object, size)
 	copy(prgrm.Memory[object+valuetypes.ObjectHeaderSize:object+size], text)
 	return object
@@ -205,7 +210,9 @@ func StrAllocate(prgrm *CXProgram, text string) valuetypes.Pointer {
 // see docs/GarbageCollector.md.
 // VIOLATION STRHOT-282: B, only the boundary opcodes use Go strings, #412.
 func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text string) {
-	valuetypes.PtrWrite(prgrm.Memory, address, StrAllocate(prgrm, text))
+	if object := StrAllocate(prgrm, text); object != 0 || len(text) == 0 {
+		valuetypes.PtrWrite(prgrm.Memory, address, object)
+	}
 }
 
 // StrBytesAllocateAt writes a new str object holding first followed by second
@@ -216,6 +223,9 @@ func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text string) {
 func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, first []byte, second []byte) {
 	size := valuetypes.ObjectHeaderSize + valuetypes.IntToPtrCast(len(first)+len(second))
 	object := SequenceAllocate(prgrm, size)
+	if object == 0 {
+		return
+	}
 	valuetypes.ObjectSizeWrite(prgrm.Memory, object, size)
 	payload := prgrm.Memory[object+valuetypes.ObjectHeaderSize : object+size]
 	copy(payload[copy(payload, first):], second)

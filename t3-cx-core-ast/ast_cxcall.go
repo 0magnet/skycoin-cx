@@ -87,7 +87,8 @@ func wipeDeclarationMemory(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error
 	} else if cxAtomicOutputTypeSig.Type == TypePointerStruct {
 		offset = cxAtomicOutputTypeSig.Offset
 	} else {
-		panic("type is not known")
+		RuntimeFaultRaise(prgrm, RuntimeTypeUnknown{})
+		return nil
 	}
 
 	if OffsetEscaped(offset) {
@@ -180,10 +181,14 @@ func builtInOperatorRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtom
 		argIndex++
 	}
 
+	// A bad index of an operand is a runtime error, and the opcode does not run.
+	if prgrm.RuntimeFaultRaised() {
+		return nil
+	}
 	if cxAtomicOpOperator.AtomicOPCode == opcodetable.OpLibraryCall {
 		libraryCall(prgrm, cxAtomicOpOperator, inputValues, outputValues)
 	} else if !OpcodeDispatch(prgrm, cxAtomicOpOperator.AtomicOPCode, inputValues, outputValues) {
-		panic(RuntimeOpcodeUnlinked(cxAtomicOpOperator.AtomicOPCode))
+		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(cxAtomicOpOperator.AtomicOPCode))
 	}
 
 	// Expr points into fn.Expressions and is valid for this step only.
@@ -204,7 +209,9 @@ func nonAtomicOperatorRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, cxAtom
 	   with the current expression's operator
 	*/
 	newFP := prgrm.Stack.Pointer
-	callPushCheck(prgrm, cxAtomicOpOperator)
+	if !callPushCheck(prgrm, cxAtomicOpOperator) {
+		return nil
+	}
 
 	// The inputs are copied before the push, so an error in one stops the
 	// caller, as it does on vm.
@@ -239,6 +246,9 @@ func nonAtomicOperatorRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, cxAtom
 			byts = prgrm.Memory[finalOffset : finalOffset+size]
 		}
 
+		if prgrm.RuntimeFaultRaised() {
+			return nil
+		}
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 		// Now an arena getter, site S0115.
 		newCallOperatorInputTypeSignature := prgrm.CXTypeSignatureFromArrayGet(newCallOperatorInputs[i])
@@ -249,22 +259,29 @@ func nonAtomicOperatorRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, cxAtom
 			byts)
 	}
 
+	if prgrm.RuntimeFaultRaised() {
+		return nil
+	}
 	callPush(prgrm, cxAtomicOp.Operator, cxAtomicOpOperator)
 	return nil
 }
 
-// callPushCheck panics with StackOverflowError when a call of operator
-// does not fit in the call stack or the stack. The caller stays the current call.
-func callPushCheck(prgrm *CXProgram, operator *CXFunction) {
+// callPushCheck is false, with a stack overflow raised, when a call of
+// operator does not fit in the call stack or the stack. The caller stays the current call.
+func callPushCheck(prgrm *CXProgram, operator *CXFunction) bool {
 	if prgrm.CallCounter+1 >= opcodetable.CallStackSize || prgrm.Stack.Pointer+operator.Size > opcodetable.StackSize {
-		panic(opcodetable.StackOverflowError)
+		RuntimeFaultStackOverflowRaise(prgrm)
+		return false
 	}
+	return true
 }
 
 // callPush makes operator, the function gid names, the current call, with its
 // frame at the stack pointer, after callPushCheck.
 func callPush(prgrm *CXProgram, gid CXFunctionGid, operator *CXFunction) {
-	callPushCheck(prgrm, operator)
+	if !callPushCheck(prgrm, operator) {
+		return
+	}
 	prgrm.CallCounter++
 	newCall := &prgrm.CallStack[prgrm.CallCounter]
 	newCall.Operator = gid
@@ -321,6 +338,9 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, globalInputs *[]CXVal
 		if err != nil {
 			return err
 		}
+		if prgrm.RuntimeFaultRaised() {
+			return nil
+		}
 
 		call.Line++
 	} else if cxAtomicOpOperator.BuiltIn() {
@@ -328,6 +348,9 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, globalInputs *[]CXVal
 		err := builtInOperatorRun(prgrm, expr, cxAtomicOp, cxAtomicOpOperator, globalInputs, globalOutputs, fp)
 		if err != nil {
 			return err
+		}
+		if prgrm.RuntimeFaultRaised() {
+			return nil
 		}
 
 		call.Line++

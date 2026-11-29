@@ -39,7 +39,8 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 
 		// checking if enough memory in stack
 		if cxprogram.Stack.Pointer > opcodetable.StackSize {
-			panic(opcodetable.StackOverflowError)
+			ast.RuntimeFaultStackOverflowRaise(cxprogram)
+			return nil
 		}
 
 		opCount++
@@ -47,6 +48,9 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 		err := call.Call(cxprogram, fn, inputs, outputs)
 		if err != nil {
 			return err
+		}
+		if cxprogram.RuntimeFaultRaised() {
+			return nil
 		}
 		if gcTick && ast.GarbageCollectorCheck(cxprogram) {
 			ast.GarbageCollectorTrigger(cxprogram)
@@ -78,6 +82,9 @@ func runSysInitFunc(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 		err = call.Call(cxprogram, cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(call.Operator), &cxprogram.ProgramInputValues, &cxprogram.ProgramOutputValues)
 		if err != nil {
 			return err
+		}
+		if cxprogram.RuntimeFaultRaised() {
+			return nil
 		}
 		if ast.GarbageCollectorCheck(cxprogram) {
 			ast.GarbageCollectorTrigger(cxprogram)

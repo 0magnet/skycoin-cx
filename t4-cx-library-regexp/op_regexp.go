@@ -96,16 +96,16 @@ func OpRegexpMustCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 	err := regexpCompile(prgrm, inputs, outputs)
 
 	if err != nil {
-		regexpMustCompileFailureReport(err)
+		regexpMustCompileFailureReport(prgrm, err)
 	}
 }
 
 // regexpMustCompileFailureReport writes the error of a failed MustCompile to
-// standard error and stops the program with CXRuntimeError.
+// standard error and raises CXRuntimeError.
 // STRHOT REPORTER: builds the text of the Go regexp error, #412.
-func regexpMustCompileFailureReport(err error) {
+func regexpMustCompileFailureReport(prgrm *ast.CXProgram, err error) {
 	fmt.Fprintln(os.Stderr, err.Error())
-	panic(valuetypes.CXRuntimeError)
+	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 }
 
 // OpRegexpCompile is a wrapper for golang's `regexp`'s `Compile`. Its second
@@ -129,15 +129,16 @@ func OpRegexpFind(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	expression, found := Library.LibraryPool.StringPoolFind(exp)
 	r := Library.LibraryCompiledMng.CompiledGet(expression)
 	if !found || r == nil {
-		regexpFindFailureReport(exp)
+		regexpFindFailureReport(prgrm, exp)
+		return
 	}
 	outputs[0].StrBytesSet(prgrm, r.Find(inputs[1].StrBytesGet(prgrm)))
 }
 
 // regexpFindFailureReport writes that Find ran on a Regexp whose expression
-// exp did not compile and stops the program with CXRuntimeError.
+// exp did not compile and raises CXRuntimeError.
 // STRHOT REPORTER: builds the text from the expression bytes, #412.
-func regexpFindFailureReport(exp []byte) {
+func regexpFindFailureReport(prgrm *ast.CXProgram, exp []byte) {
 	fmt.Fprintln(os.Stderr, "regexp: Find on a Regexp that did not compile: "+string(exp))
-	panic(valuetypes.CXRuntimeError)
+	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 }

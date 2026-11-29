@@ -76,10 +76,11 @@ func RuntimeLibraryDisabledMessage(library int) string {
 // after the sandbox check, one indexed load and compare.
 func libraryCall(prgrm *CXProgram, fn *CXFunction, inputs []CXValue, outputs []CXValue) {
 	if !prgrm.ProgramLibrariesEnabled[fn.LibraryNumber] {
-		panic(RuntimeLibraryDisabled{fn.LibraryNumber})
+		RuntimeFaultRaise(prgrm, RuntimeLibraryDisabled{fn.LibraryNumber})
+		return
 	}
 	dispatch := LibraryDispatches[fn.LibraryNumber]
 	if dispatch == nil || !dispatch(prgrm, fn.LibraryFunctionNumber, inputs, outputs) {
-		panic(RuntimeOpcodeUnlinked(opcodetable.OpLibraryCall))
+		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(opcodetable.OpLibraryCall))
 	}
 }

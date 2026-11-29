@@ -19,7 +19,8 @@ import (
 func OpSerialize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	byts, ok := ast.AffordanceSerialize(prgrm, ast.AffordanceValueRead(prgrm.Memory, inputs[0].Offset))
 	if !ok {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 	count := valuetypes.IntToPtrCast(len(byts))
 	if count == 0 {
@@ -28,8 +29,12 @@ func OpSerialize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	}
 	if count > ast.SliceElementLimit(prgrm, 1) {
 		ast.HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSize+opcodetable.SliceHeaderSize)+uint64(count))
+		return
 	}
 	slice := ast.SliceResizeEx(prgrm, 0, count, 1)
+	if prgrm.RuntimeFaultRaised() {
+		return
+	}
 	copy(ast.SliceElementsGet(prgrm, slice, 1), byts)
 	outputs[0].PtrSet(prgrm, slice)
 }
@@ -43,6 +48,7 @@ func OpDeserialize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Now a constructor call, site S1309.
 	if _, err := ast.Deserialize(byts, nil); err != nil {
-		panic(valuetypes.CXRuntimeInvalidArgument)
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)
+		return
 	}
 }

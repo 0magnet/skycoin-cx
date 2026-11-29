@@ -79,11 +79,11 @@ That call keeps its VIOLATION comment and its code has the status
 
 A failure branch hands the integers, Gids and byte views of the failure to
 a reporter, a function whose doc comment says `STRHOT REPORTER`. The
-reporter builds the text and ends the process, so the text is built only
-after the run has failed. The walk does not enter a reporter. The check
+reporter builds the text and ends the process, or the run with
+`ast.RuntimeFaultRaise`, so the text is built only after the run has failed. The walk does not enter a reporter. The check
 fails on a reporter that takes a string parameter, so its callers pass no
 text, and on one whose last statement is not a failed assert of `false`,
-`assert.Unreachable`, `panic` or `os.Exit`.
+`assert.Unreachable`, `panic`, `os.Exit` or `ast.RuntimeFaultRaise`.
 
 ```go
 if manager.CXLineMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
