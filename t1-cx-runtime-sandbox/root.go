@@ -39,6 +39,9 @@ func rootDirectoryEntriesRead(root *Root, name string) ([]os.DirEntry, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer directory.Close()
-	return directory.ReadDir(-1)
+	entries, readError := directory.ReadDir(-1)
+	if closeError := directory.Close(); readError == nil {
+		readError = closeError
+	}
+	return entries, readError
 }

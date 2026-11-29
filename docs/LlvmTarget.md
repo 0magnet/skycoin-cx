@@ -94,7 +94,8 @@ cache and links the object with each program.
   `cx build: cannot run on vm: opcode outside subset append in main`.
 * A program that calls `os.Run` of the process library, which is still
   called through `LibraryCall` (795). It never lowers, as it takes and
-  returns a `str`, so vm refuses it first.
+  returns a `str`, so vm refuses it first. The process opcodes 978 to 983
+  take or return a `str` too and never lower either.
 
 ## System libraries
 

@@ -79,4 +79,5 @@ var Table = []Tag{
 	{"MetaPackage", 0x42, VariantInterned, RangeReflect, "t2-cx-library-reflecttable"},
 	{"CxirImage", 0x43, VariantLibraryResource, RangeReflect, "t2-cx-runtime-ir"},
 	{"CompilerAst", 0x44, VariantLibraryResource, RangeReflect, "t4-cx-library-compileropcodes"},
+	{"CommandRun", 0x20, VariantLibraryResource, RangeSystemLibrary, "t5-cx-library-fileopcodes"},
 }

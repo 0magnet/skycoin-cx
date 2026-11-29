@@ -381,3 +381,5 @@ STRHOT-364 B boundary t1-cx-runtime-sandbox/root.go rootDirectoryEntriesRead os.
 STRHOT-365 B boundary t1-cx-runtime-sandbox/path.go DirectoryCreate os.Root.MkdirAll takes a string, the path is a view of pool bytes, D139
 STRHOT-366 B boundary t1-cx-runtime-sandbox/path.go DirectoryRemove os.Root.RemoveAll takes a string, the path is a view of pool bytes, D139
 STRHOT-367 B boundary t1-cx-runtime-sandbox/path.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139
+STRHOT-368 B boundary t5-cx-library-fileopcodes/op_command_run.go commandRunMake exec.Command takes the command words and the directory as Go strings, copied so a started process outlives the call pool, D139
+STRHOT-369 B boundary t5-cx-library-fileopcodes/op_command_run.go OpOsEnvironmentVariableRead os.LookupEnv takes the name as a view of program bytes and gives the value as a Go string, D139

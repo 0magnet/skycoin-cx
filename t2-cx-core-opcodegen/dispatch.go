@@ -30,6 +30,7 @@ var dispatchGroups = []dispatchGroup{
 	{opcodetable.OpcodeGroupCipher, "t4-cx-library-cipher/cipher_dispatch", "cipher", "CipherOpcodeDispatch", "!nocipher", "nocipher", "", ""},
 	{opcodetable.OpcodeGroupNet, "t4-cx-library-netopcodes/net_dispatch", "netopcodes", "NetOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupFile, "t5-cx-library-fileopcodes/file_dispatch", "fileopcodes", "FileOpcodeDispatch", "!nocxos", "nocxos", "", ""},
+	{opcodetable.OpcodeGroupCommandRun, "t5-cx-library-fileopcodes/command_run_dispatch", "fileopcodes", "CommandRunOpcodeDispatch", "!nocxos", "nocxos", "", ""},
 	{opcodetable.OpcodeGroupReflect, "t4-cx-library-reflectopcodes/reflect_dispatch", "reflectopcodes", "ReflectOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupSerialize, "t4-cx-library-serializeopcodes/serialize_dispatch", "serializeopcodes", "SerializeOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupMeta, "t4-cx-library-metaopcodes/meta_dispatch", "metaopcodes", "MetaOpcodeDispatch", "", "", "", ""},
@@ -85,8 +86,7 @@ func (gen *generated) dispatchFiles() map[string][]byte {
 func (gen *generated) groupNumbers(group opcodetable.OpcodeGroup) []string {
 	var numbers []string
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		pkg, _, _ := strings.Cut(row.GoFunction, ".")
-		if row.GoFunction != "" && goFunctionPackages[pkg] == group {
+		if rowGroup, _ := definitionGroup(row); row.GoFunction != "" && rowGroup == group {
 			numbers = append(numbers, fmt.Sprint(row.Number))
 		}
 	}
@@ -97,8 +97,8 @@ func (gen *generated) dispatchGroupFile(group dispatchGroup) []byte {
 	var cases bytes.Buffer
 	used := map[string]bool{}
 	for _, row := range opcodetable.OpcodeDefinitionTable {
-		pkg, function, _ := strings.Cut(row.GoFunction, ".")
-		if row.GoFunction == "" || goFunctionPackages[pkg] != group.group {
+		_, function, _ := strings.Cut(row.GoFunction, ".")
+		if rowGroup, _ := definitionGroup(row); row.GoFunction == "" || rowGroup != group.group {
 			continue
 		}
 		if goFunctionInline(function) {

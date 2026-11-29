@@ -31,6 +31,10 @@ const (
 	CONST_OS_SEEK_SET
 	CONST_OS_SEEK_CUR
 	CONST_OS_SEEK_END
+
+	OsRunConstantCodeGidInvalid
+	OsRunConstantCodeUnsupported
+	OsRunConstantCodeTableFull
 )
 
 const (
@@ -40,6 +44,9 @@ const (
 	OsRunStartFailed
 	OsRunWaitFailed
 	OsRunTimeout
+	OsRunGidInvalid
+	OsRunUnsupported
+	OsRunTableFull
 )
 
 // ConstantsInit registers the os.* constants through constantAdd,
@@ -74,5 +81,8 @@ func ConstantsInit(constantAdd func(code int, name string, value int32)) {
 	constantAdd(CONST_OS_SEEK_SET, "os.SEEK_SET", OsSeekSet)
 	constantAdd(CONST_OS_SEEK_CUR, "os.SEEK_CUR", OsSeekCurrent)
 	constantAdd(CONST_OS_SEEK_END, "os.SEEK_END", OsSeekEnd)
+	constantAdd(OsRunConstantCodeGidInvalid, "os.RUN_HANDLE_INVALID", OsRunGidInvalid)
+	constantAdd(OsRunConstantCodeUnsupported, "os.RUN_UNSUPPORTED", OsRunUnsupported)
+	constantAdd(OsRunConstantCodeTableFull, "os.RUN_HANDLE_TABLE_FULL", OsRunTableFull)
 
 }

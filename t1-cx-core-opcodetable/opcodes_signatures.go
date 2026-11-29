@@ -47,6 +47,9 @@ const (
 	// OpcodeGroupCompiler is the compiler library in t4-cx-library-compileropcodes,
 	// in every build of cx and in no core, as it drives the Go compiler (decision D152).
 	OpcodeGroupCompiler
+	// OpcodeGroupCommandRun is the opcodes of the process library, whose handlers
+	// are in t5-cx-library-fileopcodes, left out by the nocxos tag (decision D119).
+	OpcodeGroupCommandRun
 	OpcodeGroupCount
 )
 
@@ -173,33 +176,35 @@ func LibraryFunctionKeyParts(key int) (library int, function int) {
 
 // opcodeGroupLinked says which groups this build links, by its build tags.
 var opcodeGroupLinked = [OpcodeGroupCount]bool{
-	OpcodeGroupCore:      true,
-	OpcodeGroupOsCore:    opcodeGroupOsCoreLinked,
-	OpcodeGroupRegexp:    opcodeGroupRegexpLinked,
-	OpcodeGroupCxfx:      opcodeGroupCxfxLinked,
-	OpcodeGroupCipher:    opcodeGroupCipherLinked,
-	OpcodeGroupNet:       true,
-	OpcodeGroupFile:      opcodeGroupFileLinked,
-	OpcodeGroupTerminal:  true,
-	OpcodeGroupReflect:   true,
-	OpcodeGroupSerialize: true,
-	OpcodeGroupMeta:      true,
-	OpcodeGroupCxir:      true,
-	OpcodeGroupCompiler:  true,
+	OpcodeGroupCore:       true,
+	OpcodeGroupOsCore:     opcodeGroupOsCoreLinked,
+	OpcodeGroupRegexp:     opcodeGroupRegexpLinked,
+	OpcodeGroupCxfx:       opcodeGroupCxfxLinked,
+	OpcodeGroupCipher:     opcodeGroupCipherLinked,
+	OpcodeGroupNet:        true,
+	OpcodeGroupFile:       opcodeGroupFileLinked,
+	OpcodeGroupTerminal:   true,
+	OpcodeGroupReflect:    true,
+	OpcodeGroupSerialize:  true,
+	OpcodeGroupMeta:       true,
+	OpcodeGroupCxir:       true,
+	OpcodeGroupCompiler:   true,
+	OpcodeGroupCommandRun: opcodeGroupFileLinked,
 }
 
 // opcodeGroupLibrary is the system library of each group whose opcodes are
 // the functions of a library, 0 for the other groups.
 var opcodeGroupLibrary = [OpcodeGroupCount]int{
-	OpcodeGroupCipher:    LibraryNumberCipher,
-	OpcodeGroupNet:       LibraryNumberNet,
-	OpcodeGroupFile:      LibraryNumberFile,
-	OpcodeGroupTerminal:  LibraryNumberTerminal,
-	OpcodeGroupReflect:   LibraryNumberReflect,
-	OpcodeGroupSerialize: LibraryNumberSerialize,
-	OpcodeGroupMeta:      LibraryNumberMeta,
-	OpcodeGroupCxir:      LibraryNumberCxir,
-	OpcodeGroupCompiler:  LibraryNumberCompiler,
+	OpcodeGroupCipher:     LibraryNumberCipher,
+	OpcodeGroupNet:        LibraryNumberNet,
+	OpcodeGroupFile:       LibraryNumberFile,
+	OpcodeGroupTerminal:   LibraryNumberTerminal,
+	OpcodeGroupReflect:    LibraryNumberReflect,
+	OpcodeGroupSerialize:  LibraryNumberSerialize,
+	OpcodeGroupMeta:       LibraryNumberMeta,
+	OpcodeGroupCxir:       LibraryNumberCxir,
+	OpcodeGroupCompiler:   LibraryNumberCompiler,
+	OpcodeGroupCommandRun: LibraryNumberProcess,
 }
 
 // OpcodeLibraryOf returns the system library whose function opcode code is,
@@ -235,4 +240,10 @@ func OpcodeLinked(code int) bool {
 // calls. The compiler replaces the opcodes without one.
 func OpcodeHandled(code int) bool {
 	return OpcodeSignatureOf(code).OpcodeSignatureHandled
+}
+
+// OpcodeCommandRunOf reports whether opcode code is an opcode of the process
+// library, which shares its handler package with the file library.
+func OpcodeCommandRunOf(code int) bool {
+	return code >= OpcodeOsRunOutputSplit && code <= OpcodeOsEnvironmentVariableRead
 }

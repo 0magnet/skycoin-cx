@@ -247,6 +247,10 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 		}
 		if code, found := opcodetable.LibraryOperationByName(name); found {
 			library := opcodetable.OpcodeLibraryOf(code)
+			if enabled[library] && opcodetable.LibraryFunctionCallDefined(library) {
+				// os.Run is a library call, which runs only while the whole library is enabled.
+				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as os.Run needs all of it, so name the operations it needs in --enable instead", name, opcodetable.LibraryNameOf(library))
+			}
 			if enabled[library] {
 				enabled[library] = false
 				operations.OpcodeSetLibraryAdd(library)
