@@ -35,6 +35,7 @@ const (
 	serializeFailureHeaderFormat
 	serializeFailureHeaderPointerSize
 	serializeFailureHeaderLanguageVersion
+	serializeFailureReference
 )
 
 var serializeFailureFormats = [...]string{
@@ -65,6 +66,7 @@ var serializeFailureFormats = [...]string{
 	serializeFailureHeaderFormat:          "serialized program has format %d, this cx reads format %d, recompile it from source",
 	serializeFailureHeaderPointerSize:     "serialized program was compiled with %d byte pointers, this cx uses %d byte pointers, load it with a cx built to match (the ptr64 build tag gives 8)",
 	serializeFailureHeaderLanguageVersion: "serialized program is language version %d, this CX implements version %d, recompile it from source",
+	serializeFailureReference:             "%s %d is not in the program, which has %d",
 }
 
 // serializeName names a section, a manager or a value in the text of a
@@ -91,28 +93,50 @@ const (
 	serializeNameCXTypeSignatureMng
 	serializeNameCXTypeSignatureArrayMng
 	serializeNameCXTypeSignatureStructMng
+	serializeNameReferencePackage
+	serializeNameReferenceStruct
+	serializeNameReferenceFunction
+	serializeNameReferenceTypeSignature
+	serializeNameReferenceTypeSignatureArray
+	serializeNameReferenceTypeSignatureStruct
+	serializeNameReferenceArgument
+	serializeNameReferenceAtomicOperator
+	serializeNameReferenceGlobals
+	serializeNameReferenceLineCount
+	serializeNameReferenceTypeSignatureKind
 )
 
 var serializeNameTexts = [...]string{
-	serializeNameNone:                     "",
-	serializeNameInteger:                  "integer",
-	serializeNameStructReference:          "struct reference",
-	serializeNameSectionProgram:           "program",
-	serializeNameSectionStrings:           "strings",
-	serializeNameSectionPackages:          "packages",
-	serializeNameSectionStructs:           "structs",
-	serializeNameSectionFunctions:         "functions",
-	serializeNameSectionExpressions:       "expressions",
-	serializeNameSectionArguments:         "arguments",
-	serializeNameSectionTypeSignatures:    "type signatures",
-	serializeNameSectionMemory:            "memory",
-	serializeNameCXFunctionMng:            "CXFunctionMng",
-	serializeNameCXLineMng:                "CXLineMng",
-	serializeNameCXArgumentMng:            "CXArgumentMng",
-	serializeNameCXArgumentDebugMng:       "CXArgumentDebugMng",
-	serializeNameCXTypeSignatureMng:       "CXTypeSignatureMng",
-	serializeNameCXTypeSignatureArrayMng:  "CXTypeSignature_ArrayMng",
-	serializeNameCXTypeSignatureStructMng: "CXTypeSignature_StructMng",
+	serializeNameNone:                         "",
+	serializeNameInteger:                      "integer",
+	serializeNameStructReference:              "struct reference",
+	serializeNameSectionProgram:               "program",
+	serializeNameSectionStrings:               "strings",
+	serializeNameSectionPackages:              "packages",
+	serializeNameSectionStructs:               "structs",
+	serializeNameSectionFunctions:             "functions",
+	serializeNameSectionExpressions:           "expressions",
+	serializeNameSectionArguments:             "arguments",
+	serializeNameSectionTypeSignatures:        "type signatures",
+	serializeNameSectionMemory:                "memory",
+	serializeNameCXFunctionMng:                "CXFunctionMng",
+	serializeNameCXLineMng:                    "CXLineMng",
+	serializeNameCXArgumentMng:                "CXArgumentMng",
+	serializeNameCXArgumentDebugMng:           "CXArgumentDebugMng",
+	serializeNameCXTypeSignatureMng:           "CXTypeSignatureMng",
+	serializeNameCXTypeSignatureArrayMng:      "CXTypeSignature_ArrayMng",
+	serializeNameCXTypeSignatureStructMng:     "CXTypeSignature_StructMng",
+	serializeNameReferencePackage:             "package",
+	serializeNameReferenceStruct:              "struct",
+	serializeNameReferenceFunction:            "function",
+	serializeNameReferenceTypeSignature:       "type signature",
+	serializeNameReferenceTypeSignatureArray:  "array type signature",
+	serializeNameReferenceTypeSignatureStruct: "struct type signature",
+	serializeNameReferenceArgument:            "argument",
+	serializeNameReferenceAtomicOperator:      "atomic operator",
+	serializeNameReferenceGlobals:             "globals of package",
+	serializeNameReferenceLineCount:           "line count",
+	serializeNameReferenceTypeSignatureKind:   "type signature kind",
 }
 
 // serializeMalformedError is a malformed serialized program, a failure with
