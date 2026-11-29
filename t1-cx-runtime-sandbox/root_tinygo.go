@@ -93,3 +93,32 @@ func (root *Root) Remove(name string) error {
 	}
 	return os.Remove(path)
 }
+
+// rootDirectoryTreeCreate creates the directory name in root and every
+// missing directory above it, as os.MkdirAll does.
+func rootDirectoryTreeCreate(root *Root, name string) error {
+	path, err := root.pathResolve("mkdirat", name, false)
+	if err != nil {
+		return err
+	}
+	return os.MkdirAll(path, 0o777)
+}
+
+// rootDirectoryTreeRemove removes name in root and everything below it, as
+// os.RemoveAll does. A symlink is removed itself, never what it points to.
+func rootDirectoryTreeRemove(root *Root, name string) error {
+	path, err := root.pathResolve("removeat", name, true)
+	if err != nil {
+		return err
+	}
+	return os.RemoveAll(path)
+}
+
+// rootDirectoryEntriesRead returns the entries of the directory name in root.
+func rootDirectoryEntriesRead(root *Root, name string) ([]os.DirEntry, error) {
+	path, err := root.pathResolve("openat", name, false)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadDir(path)
+}

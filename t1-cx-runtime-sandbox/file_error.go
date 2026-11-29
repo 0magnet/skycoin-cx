@@ -31,6 +31,9 @@ const (
 	FileOperationWrite           FileOperationCode = 1506
 	FileOperationOpenReadWrite   FileOperationCode = 1507
 	FileOperationRemove          FileOperationCode = 1508
+	FileOperationDirectoryCreate FileOperationCode = 1509
+	FileOperationDirectoryRemove FileOperationCode = 1510
+	FileOperationDirectoryList   FileOperationCode = 1511
 )
 
 // FilePathReason says why a program path was refused, with the text
@@ -47,6 +50,7 @@ const (
 	FilePathReasonVolume
 	FilePathReasonLeavesSandbox
 	FilePathReasonRootMissing
+	FilePathReasonSandboxRoot
 )
 
 // FileError is a class A failure of a file operation, nil on success. A
@@ -80,6 +84,7 @@ var filePathReasonText = [...]string{
 	FilePathReasonAbsolute:      "absolute",
 	FilePathReasonVolume:        "has a volume name",
 	FilePathReasonLeavesSandbox: "leaves the sandbox",
+	FilePathReasonSandboxRoot:   "is the sandbox root",
 }
 
 // fileSystemPathEscapeMessage is the text of os.errPathEscapes, which os.Root

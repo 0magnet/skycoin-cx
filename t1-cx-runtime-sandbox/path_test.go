@@ -330,3 +330,49 @@ func TestPathCleanAppendMatchesPathClean(t *testing.T) {
 		}
 	}
 }
+
+func TestProgramSandboxDirectoryOperations(t *testing.T) {
+	root, sandbox, outside := programSandboxFixture(t)
+	if fileError := DirectoryCreate(root, programPathMust(t, "a/b/c")); fileError != nil {
+		t.Fatal(fileError.FileErrorTextOf(nil))
+	}
+	if err := os.WriteFile(filepath.Join(sandbox, "a", "z.txt"), []byte("z"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	text, fileError := DirectoryList([]byte("kept\n"), root, programPathMust(t, "a"))
+	if fileError != nil || string(text) != "kept\nb/\nz.txt\n" {
+		t.Errorf("list a gave %q, %+v", text, fileError)
+	}
+	if fileError := DirectoryRemove(root, programPathMust(t, ".")); fileError == nil || fileError.FileErrorReason != FilePathReasonSandboxRoot {
+		t.Errorf("remove the root gave %+v", fileError)
+	}
+	if fileError := DirectoryRemove(root, programPathMust(t, "a")); fileError != nil {
+		t.Fatal(fileError.FileErrorTextOf(nil))
+	}
+	if _, err := os.Stat(filepath.Join(sandbox, "a")); !os.IsNotExist(err) {
+		t.Errorf("a is still there: %v", err)
+	}
+	programSandboxOutsideCheck(t, outside)
+}
+
+func TestProgramSandboxDirectorySymlinkOut(t *testing.T) {
+	root, sandbox, outside := programSandboxFixture(t)
+	programSandboxSymlink(t, outside, filepath.Join(sandbox, "linkdir"))
+	if _, fileError := DirectoryList(nil, root, programPathMust(t, "linkdir")); fileError == nil || fileError.FileErrorCode != FileErrorCodePathOutsideSandbox {
+		t.Errorf("list linkdir gave %+v", fileError)
+	}
+	if fileError := DirectoryCreate(root, programPathMust(t, "linkdir/new")); fileError == nil || fileError.FileErrorCode != FileErrorCodePathOutsideSandbox {
+		t.Errorf("create linkdir/new gave %+v", fileError)
+	}
+	if fileError := DirectoryRemove(root, programPathMust(t, "linkdir/secret.txt")); fileError == nil || fileError.FileErrorCode != FileErrorCodePathOutsideSandbox {
+		t.Errorf("remove linkdir/secret.txt gave %+v", fileError)
+	}
+	if err := os.Mkdir(filepath.Join(sandbox, "holder"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	programSandboxSymlink(t, outside, filepath.Join(sandbox, "holder", "link"))
+	if fileError := DirectoryRemove(root, programPathMust(t, "holder")); fileError != nil {
+		t.Errorf("remove holder: %s", fileError.FileErrorTextOf(nil))
+	}
+	programSandboxOutsideCheck(t, outside)
+}

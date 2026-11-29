@@ -1,0 +1,50 @@
+// os.DirectoryCreate, os.DirectoryList and os.DirectoryRemove inside the
+// sandbox, run in a sandbox directory of its own.
+
+package main
+
+import "sys/os"
+
+func fileWrite(path str) (written bool) {
+	var file i32 = os.Create(path)
+	written = file >= 0 && os.WriteUI8(file, 7UB) && os.Close(file)
+}
+
+func main() {
+	var names str
+	var listed bool
+	test(os.DirectoryCreate("tree/a/b"), true, "create a directory and its parents")
+	test(os.DirectoryCreate("tree/a/b"), true, "an existing directory is created")
+	test(fileWrite("tree/a/file.txt"), true, "a file in the new directory")
+	test(fileWrite("tree/top.txt"), true, "a file at the top")
+
+	names, listed = os.DirectoryList("tree/a")
+	test(listed, true, "list a directory")
+	printf("tree/a:\n%s", names)
+	names, listed = os.DirectoryList("tree")
+	printf("tree:\n%s", names)
+	names, listed = os.DirectoryList("tree/a/b")
+	test(listed, true, "list an empty directory")
+	test(len(names), 0, "an empty directory has no names")
+
+	names, listed = os.DirectoryList("missing")
+	test(listed, false, "a missing directory is not listed")
+	names, listed = os.DirectoryList("tree/top.txt")
+	test(listed, false, "a file is not listed")
+	names, listed = os.DirectoryList("../outside")
+	test(listed, false, "a path that leaves the sandbox is not listed")
+
+	test(os.DirectoryCreate("tree/top.txt"), false, "a file is no directory")
+	test(os.DirectoryCreate("../outside"), false, "a directory outside the sandbox is not created")
+	test(os.DirectoryRemove("."), false, "the sandbox root is not removed")
+	test(os.DirectoryRemove("../outside"), false, "a path that leaves the sandbox is not removed")
+
+	test(os.DirectoryRemove("tree/a"), true, "remove a directory with files and directories")
+	test(os.Open("tree/a/file.txt"), -1, "the files below are gone")
+	names, listed = os.DirectoryList("tree")
+	printf("tree after remove:\n%s", names)
+	test(os.DirectoryRemove("tree"), true, "remove the rest")
+	test(os.DirectoryRemove("tree"), true, "a missing path is removed")
+	names, listed = os.DirectoryList(".")
+	test(listed, true, "list the sandbox root")
+}

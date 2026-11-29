@@ -375,3 +375,9 @@ STRHOT-358 B boundary t1-cx-runtime-sandbox/file_error.go *FileError.FileErrorTe
 STRHOT-359 B boundary t5-cx-library-fileopcodes/op_profile.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
 STRHOT-360 B boundary t1-cx-library-networkbatch/socket_open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
 STRHOT-361 B boundary t1-cx-library-networkbatch/socket_open.go netTCPStreamOpen net.Dialer.Dial takes the address as a string, the view netTCPDialRun passes, D139
+STRHOT-362 B boundary t1-cx-runtime-sandbox/root.go rootDirectoryTreeCreate os.Root.MkdirAll takes a string, D139
+STRHOT-363 B boundary t1-cx-runtime-sandbox/root.go rootDirectoryTreeRemove os.Root.RemoveAll takes a string, D139
+STRHOT-364 B boundary t1-cx-runtime-sandbox/root.go rootDirectoryEntriesRead os.Root.Open takes a string, D139
+STRHOT-365 B boundary t1-cx-runtime-sandbox/path.go DirectoryCreate os.Root.MkdirAll takes a string, the path is a view of pool bytes, D139
+STRHOT-366 B boundary t1-cx-runtime-sandbox/path.go DirectoryRemove os.Root.RemoveAll takes a string, the path is a view of pool bytes, D139
+STRHOT-367 B boundary t1-cx-runtime-sandbox/path.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139

@@ -75,3 +75,36 @@ func ProgramSandboxFileRemove(prgrm *CXProgram, value *CXValue, pool *stringpool
 	}
 	return sandbox.FileRemove(prgrm.ProgramSandboxRoot, programPath)
 }
+
+// ProgramSandboxDirectoryCreate creates the directory at the program path in
+// value and the missing directories above it inside the program's sandbox
+// root, cleaning the path into pool.
+func ProgramSandboxDirectoryCreate(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) *sandbox.FileError {
+	programPath, _, fileError := ProgramFileSystemPathRead(prgrm, value, pool)
+	if fileError != nil {
+		return fileError
+	}
+	return sandbox.DirectoryCreate(prgrm.ProgramSandboxRoot, programPath)
+}
+
+// ProgramSandboxDirectoryRemove removes the program path in value and
+// everything below it inside the program's sandbox root, cleaning the path
+// into pool.
+func ProgramSandboxDirectoryRemove(prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) *sandbox.FileError {
+	programPath, _, fileError := ProgramFileSystemPathRead(prgrm, value, pool)
+	if fileError != nil {
+		return fileError
+	}
+	return sandbox.DirectoryRemove(prgrm.ProgramSandboxRoot, programPath)
+}
+
+// ProgramSandboxDirectoryList appends the entry names of the directory at the
+// program path in value inside the program's sandbox root to dst, as
+// sandbox.DirectoryList writes them, cleaning the path into pool.
+func ProgramSandboxDirectoryList(dst []byte, prgrm *CXProgram, value *CXValue, pool *stringpool.StringPool) ([]byte, *sandbox.FileError) {
+	programPath, _, fileError := ProgramFileSystemPathRead(prgrm, value, pool)
+	if fileError != nil {
+		return dst, fileError
+	}
+	return sandbox.DirectoryList(dst, prgrm.ProgramSandboxRoot, programPath)
+}

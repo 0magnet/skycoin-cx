@@ -83,6 +83,35 @@ func OpOsRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	outputs[0].BoolSet(prgrm, ast.ProgramSandboxFileRemove(prgrm, &inputs[0], OsLibrary.OsLibraryCallPoolReset()) == nil)
 }
 
+// OpOsDirectoryCreate is os.DirectoryCreate(path str) (created bool): creates
+// the directory at path and the missing directories above it inside the
+// sandbox, true as well when it exists.
+// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+func OpOsDirectoryCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].BoolSet(prgrm, ast.ProgramSandboxDirectoryCreate(prgrm, &inputs[0], OsLibrary.OsLibraryCallPoolReset()) == nil)
+}
+
+// OpOsDirectoryRemove is os.DirectoryRemove(path str) (removed bool): removes
+// the file or directory at path and everything below it inside the sandbox.
+// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+func OpOsDirectoryRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].BoolSet(prgrm, ast.ProgramSandboxDirectoryRemove(prgrm, &inputs[0], OsLibrary.OsLibraryCallPoolReset()) == nil)
+}
+
+// OpOsDirectoryList is os.DirectoryList(path str) (names str, listed bool):
+// the entry names of the directory at path inside the sandbox, sorted, each
+// on its own line, with '/' after the name of a directory.
+// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+func OpOsDirectoryList(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	text, fileError := ast.ProgramSandboxDirectoryList(OsLibrary.OsLibraryDirectoryListText[:0], prgrm, &inputs[0], OsLibrary.OsLibraryCallPoolReset())
+	OsLibrary.OsLibraryDirectoryListText = text
+	if fileError != nil {
+		text = nil
+	}
+	outputs[0].StrBytesSet(prgrm, text)
+	outputs[1].BoolSet(prgrm, fileError == nil)
+}
+
 func OpOsClose(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, filetable.FileHandleClose(inputs[0].I32Get(prgrm)))
 }

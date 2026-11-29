@@ -18,6 +18,9 @@ type OsLibraryState struct {
 	// OsLibraryCommandWords holds the Gids of the words of the os.Run command
 	// in OsLibraryCallPool.
 	OsLibraryCommandWords []stringpool.StringGid
+	// OsLibraryDirectoryListText holds the entry names os.DirectoryList
+	// writes, reused from call to call.
+	OsLibraryDirectoryListText []byte
 }
 
 // OsLibrary is the state of the os library. The run loop calls the os

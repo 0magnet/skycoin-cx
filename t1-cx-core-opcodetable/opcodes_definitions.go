@@ -824,6 +824,9 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{972, "compiler.CxAstPackageGlobalCountGet", "compileropcodes.OpCxAstPackageGlobalCountGet", "i64 i32", "i32", ""},
 	{973, "compiler.CxAstPackageGlobalNameGet", "compileropcodes.OpCxAstPackageGlobalNameGet", "i64 i32 i32", "i64", ""},
 	{974, "compiler.CxCompilerAstRelease", "compileropcodes.OpCxCompilerAstRelease", "i64", "i32", ""},
+	{975, "os.DirectoryCreate", "fileopcodes.OpOsDirectoryCreate", "str", "bool", ""},
+	{976, "os.DirectoryRemove", "fileopcodes.OpOsDirectoryRemove", "str", "bool", ""},
+	{977, "os.DirectoryList", "fileopcodes.OpOsDirectoryList", "str", "str bool", ""},
 }
 
 // OpcodeDefinition is one row of OpcodeDefinitionTable.

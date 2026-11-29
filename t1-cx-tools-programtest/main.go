@@ -188,6 +188,9 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("test-pointer-equality.cx", valuetypes.CXSuccess, "pointer == and != compare addresses (skycoin-cx#183)")
 	t.Run("--enable=file test-os-getwd.cx", valuetypes.CXSuccess, "os.GetWorkingDirectory (skycoin-cx#117)")
 	t.Run("--enable=file test-os-sandbox.cx", valuetypes.CXSuccess, "program paths stay inside the sandbox (skycoin-cx#433)")
+	t.RunWant("test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are the file library", "library file is not enabled, enable it with --enable=file")
+	t.RunWant("--enable=file.DirectoryCreate,file.DirectoryList,file.DirectoryRemove test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.Open is not enabled, enable it with --enable=file.Open")
+	t.RunWant("--enable=file --executor=vm test-os-directory.cx", valuetypes.CXRuntimeNotImplemented, "the directory functions take a str path, which vm does not run", "cannot run on vm: opcode outside subset os.Create in fileWrite")
 	t.Run("--enable=process test-os-run-empty.cx", valuetypes.CXSuccess, "os.Run with an empty command returns OS_RUN_EMPTY_CMD")
 	t.Run("test-cx-constants.cx", valuetypes.CXSuccess, "cx package constants (skycoin-cx#84)")
 	t.RunWant("--enable=net --executor=old test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on the old loop (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
@@ -1317,6 +1320,7 @@ func runFileWriteTests(t *testrunner.TestRunner, workingDir string) {
 	sandbox := "--enable=file --sandbox=" + filepath.Base(sandboxDir) + " "
 	t.RunWant(sandbox+"test-os-write-slice-size.cx", valuetypes.CXSuccess, "os.Write*Slice writes len(s) elements of the slice type", "size 31\n", "1 2 3 -4 5 6 7 0.5 1.5\n")
 	t.RunWant(sandbox+"test-os-read-write-sync-remove.cx", valuetypes.CXSuccess, "os.OpenReadWrite keeps and overwrites, os.Sync and os.Remove (skycoin-cx D19)", "first 10\n", "second 21\nthird 30\n")
+	t.RunWant(sandbox+"test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreate, os.DirectoryList and os.DirectoryRemove inside the sandbox", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
 }
 
 // compilerSquaresSource is the program test-compiler-compile.cx compiles
