@@ -49,7 +49,10 @@ func CallParse(text string) (Call, *Refusal) {
 		if err != nil {
 			return call, refusalNew(RefusalCodeCall, "call %q: an argument with a bad quote", text)
 		}
-		argument, _ := strconv.Unquote(quoted)
+		argument, err := strconv.Unquote(quoted)
+		if err != nil {
+			return call, refusalNew(RefusalCodeCall, "call %q: an argument with a bad quote", text)
+		}
 		call.CallArguments = append(call.CallArguments, argument)
 		rest = rest[len(quoted):]
 	}

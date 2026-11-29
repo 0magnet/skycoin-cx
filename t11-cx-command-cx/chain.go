@@ -53,7 +53,9 @@ func chainRun(args []string) int {
 	case "apply":
 		return chainApplyRun(options)
 	case "spec":
-		os.Stdout.Write(chain.SpecWrite(chainSpecDefault()))
+		if _, err := os.Stdout.Write(chain.SpecWrite(chainSpecDefault())); err != nil {
+			return chainFail(err.Error())
+		}
 		return valuetypes.CXSuccess
 	case "help", "-h", "--help":
 		chainUsagePrint()
