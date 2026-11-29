@@ -2,7 +2,6 @@ package opcodes
 
 import (
 	"math"
-	"math/rand"
 	"strconv"
 
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. This file allocates strs, which
@@ -146,7 +145,7 @@ func OpUI16Mod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 
 // The built-in rand function returns a pseudo-random number.
 func OpUI16Rand(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := uint16(rand.Int31n(int32(math.MaxUint16)))
+	outV0 := uint16(randomBelow(prgrm, math.MaxUint16))
 	outputs[0].UI16Set(prgrm, outV0)
 }
 

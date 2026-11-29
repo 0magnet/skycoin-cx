@@ -1,7 +1,6 @@
 package opcodes
 
 import (
-	"math/rand"
 	"strconv"
 
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. This file allocates strs, which
@@ -145,7 +144,7 @@ func OpUI32Mod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 
 // The built-in rand function returns a pseudo-random number.
 func OpUI32Rand(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outV0 := rand.Uint32()
+	outV0 := uint32(randomUint64(prgrm) >> 32)
 	outputs[0].UI32Set(prgrm, outV0)
 }
 

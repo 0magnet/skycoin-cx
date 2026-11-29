@@ -2,6 +2,7 @@ package ast
 
 import (
 	"bufio"
+	"math/rand/v2"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
@@ -82,6 +83,11 @@ type CXProgram struct {
 	// ProgramStdin is the one reader read() takes lines from for the whole run,
 	// set by ProgramStdinInit, see skycoin/cx#110. Nil reads as end of input.
 	ProgramStdin *bufio.Reader
+
+	// ProgramRandomSource is the source of the rand opcodes, seeded by a chain
+	// from the hash of the state a step starts from, see docs/Chain.md. Nil
+	// takes the global source of math/rand.
+	ProgramRandomSource *rand.ChaCha8
 
 	// Used by the REPL and cxgo
 	CurrentPackage CXPackageIndex // Represents the currently active package in the REPL or when parsing a CX file.

@@ -2,7 +2,6 @@ package opcodes
 
 import (
 	"math"
-	"math/rand"
 	"strconv"
 
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. This file allocates strs, which
@@ -168,9 +167,9 @@ func OpF64Uneq(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 	outputs[0].BoolSet(prgrm, outV0)
 }
 
-// The built-in rand function returns a pseudo-random number in [0.0,1.0) from the default Source.
+// The built-in rand function returns a pseudo-random number in [0.0,1.0) from the seeded source of a chain or the default Source.
 func OpF64Rand(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].F64Set(prgrm, rand.Float64())
+	outputs[0].F64Set(prgrm, float64(randomUint64(prgrm)>>11)/(1<<53))
 }
 
 // The built-in acos function returns the arc cosine of the operand.

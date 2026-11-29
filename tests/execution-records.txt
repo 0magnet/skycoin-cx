@@ -617,6 +617,7 @@ compile examples/buggy-examples/program-halt.cx
 compile examples/buggy-examples/robot-simulator.cx
 compile examples/buggy-examples/serialize.cx
 random examples/buggy-examples/text-based-adventure.cx
+random examples/chain/genetic.cx
 path examples/cipher.cx
 path examples/errors.cx
 clock examples/factorial.cx
