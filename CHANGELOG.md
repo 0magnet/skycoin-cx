@@ -205,6 +205,7 @@
 
 #### Fixed
 
+- A run error of the old loop in `core.ExecutorRun`, which cx, the cores and the image runner share, was a Go panic, and a runtime error inside a graphics callback ended the process with `os.Exit`. The first prints the error and returns `CX_INTERNAL_ERROR` (3), and the second is a runtime error the caller prints
 - A damaged state or serialized program crashed `cx chain apply` and `deserialize` with a Go panic or an assert when it named a package, function, operator, type signature or argument the program does not have. `ast.Deserialize` now checks every reference between the tables and returns an error, so the state is refused
 - A chain call that ended with a runtime error, such as a division by zero, crashed `cx chain apply` with an assert while it printed the error, as `interpreter.RunFunctionCall` cleared the call stack first. The call is now refused with exit code 1 and the state is unchanged
 - The old loop raises runtime errors instead of panicking (#196). Division and modulo by zero, a bad index, stack overflow, heap exhaustion, a failed assert, a disabled library and the faults of the str, slice, regexp, file and serialize opcodes are recorded with `ast.RuntimeFaultRaise` and the loop returns, with the same output and exit code as before. A str outside program memory, which only a damaged state can hold, is the new `ast.RuntimeAddressInvalid` instead of a Go panic. The recover at the run boundary is only a backstop for bugs and sets `RuntimeErrorRecordBackstop`. `panic-allowlist.txt` drops from 364 to 296 calls
