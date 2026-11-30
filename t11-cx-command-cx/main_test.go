@@ -22,6 +22,9 @@ func TestMain(m *testing.M) {
 	}
 	// The children of TestExecutionRecords run outside the test framework,
 	// as cx runs.
+	if path := os.Getenv(compileDamagedEnv); path != "" {
+		compileDamagedChild(path)
+	}
 	if args := os.Getenv(executionRecordsImageEnv); args != "" {
 		executionRecordsImageChild(executionRecordsChildArguments(args))
 	}

@@ -88,6 +88,7 @@
 
 #### Added
 
+- Bad source is a compile error with its file and line instead of a Go panic or a failed assert of the compiler. The astbuild, parser, lexer, AST API and AST printer panics record a compile error, and the panic allowlist drops from 295 to 54 calls and the assert allowlist from 130 to 124. `TestCompileDamagedSource` compiles 300 randomly damaged copies of the sources of tests/ in child processes and fails on a panic or an assert. `CX_COMPILE_DAMAGED_COUNT`, `CX_COMPILE_DAMAGED_SEED` and `CX_COMPILE_DAMAGED_KEEP` run more of them, with another seed, and keep the sources that crash
 - `make check-assert`, part of `make check`, fails on a new assert call outside tests, vendor directories and the assert package. `assert-allowlist.txt` holds the 130 calls left in 30 files with the reason each remains, and only shrinks
 - `make check-panic`, part of `make check`, fails on a new `panic(` call outside tests and vendor directories. `panic-allowlist.txt` holds the 364 calls left in 64 files with the reason each remains, and only shrinks
 - `cx chain genesis` and `cx chain apply` run a CX program as the state of a chain (#645). Genesis runs the program once, and a call runs a function already in the state, `interpreter.RunFunctionCall`, without adding code. The chain spec pins the language version and the memory sizes, and the state hash is the sha256 of the canonical image. Slices and strs on the heap survive every call. See docs/Chain.md
