@@ -3,7 +3,6 @@ package astbuild
 import (
 	"math"
 
-	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -22,8 +21,10 @@ func DefineNewScope(exprs []ast.CXExpression) {
 	if first < 0 {
 		return
 	}
-	assert.InvariantTrue(exprs[first].ExpressionScopeOpenCount < math.MaxUint8, "DefineNewScope: too many scopes open at one expression")
-	assert.InvariantTrue(exprs[last].ExpressionScopeCloseCount < math.MaxUint8, "DefineNewScope: too many scopes close at one expression")
+	if exprs[first].ExpressionScopeOpenCount == math.MaxUint8 || exprs[last].ExpressionScopeCloseCount == math.MaxUint8 {
+		CompileErrorStatementAdd(AST, "more than 255 blocks open at one statement")
+		return
+	}
 	exprs[first].ExpressionScopeOpenCount++
 	exprs[last].ExpressionScopeCloseCount++
 }

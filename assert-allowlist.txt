@@ -20,8 +20,6 @@ t3-cx-core-ast/cxtypesignaturearray_mng.go:6 objmodel: slot and generation check
 t3-cx-core-ast/cxtypesignaturestruct_mng.go:6 objmodel: slot and generation checks of a manager, a stale Gid is a cx bug, and Deserialize checks the references of a state (#650)
 t3-cx-core-ast/sourcefilemng.go:1 compiler: more source files than a Gid can index
 t3-cx-runtime-vm/vm_net.go:1 runtime: a net replay record that does not match the program still ends the process
-t4-cx-compiler-astbuild/functions.go:4 compiler: bad source still ends the process instead of a compile error
-t4-cx-compiler-astbuild/scope.go:2 compiler: bad source still ends the process instead of a compile error
 t4-cx-compiler-lower/lower.go:8 compiler: lowering checks of a program the compiler accepted, a cx bug
 t4-cx-compiler-lower/lower_table.go:2 compiler: the opcode table of the lowering, checked at setup
 t4-cx-library-netopcodes/op_net.go:2 runtime: a net replay record that does not match, or a net buffer that is not a ui8 array, still ends the process
