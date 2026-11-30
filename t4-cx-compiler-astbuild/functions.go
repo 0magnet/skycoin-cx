@@ -77,7 +77,7 @@ func FunctionHeader(prgrm *ast.CXProgram, fnName string, receiver []*ast.CXArgum
 				return fnIdx
 			}
 		} else {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return ast.CXFunctionGidNil
 		}
 	} else {
@@ -95,7 +95,7 @@ func FunctionHeader(prgrm *ast.CXProgram, fnName string, receiver []*ast.CXArgum
 				return fnIdx
 			}
 		} else {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return ast.CXFunctionGidNil
 		}
 	}
@@ -213,7 +213,7 @@ func parseOperator(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 	// Now an arena getter, site S0728.
 	exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return false
 	}
 	exprAtomicOpOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(exprAtomicOp.Operator)
@@ -311,7 +311,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 
@@ -337,7 +337,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 		// Now an arena getter, site S0736.
 		exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return
 		}
 
@@ -416,7 +416,7 @@ func TypedOperatorResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIn
 	// Now an arena getter, site S0737.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 
@@ -520,7 +520,7 @@ var operatorSymbols = map[int]string{
 func checkOperatorOperands(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -570,7 +570,7 @@ func checkOperatorOperands(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 func checkOperatorResultType(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -624,7 +624,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 	// Now an arena getter, site S0743.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -647,7 +647,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 		// Now an arena getter, site S0749.
 		opPkg, err := prgrm.PackageFromArrayGet(opPkgIdx)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return nil
 		}
 
@@ -693,7 +693,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 		// Now an arena getter, site S0750.
 		inpExprAtomicOp, err := prgrm.CXAtomicOpGet(inpExpr.Index)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return nil
 		}
 		inpExprAtomicOpOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(inpExprAtomicOp.Operator)
@@ -830,7 +830,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 
 							typeSigIdx = outTypeSig.Index
 						} else {
-							compileErrorStatementAdd(prgrm, "type is not known")
+							CompileErrorStatementAdd(prgrm, "type is not known")
 							return nil
 						}
 
@@ -844,7 +844,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 							// Now an arena getter, site S0768.
 							inpExprPkg, err := prgrm.PackageFromArrayGet(inpExprAtomicOp.Package)
 							if err != nil {
-								compileErrorStatementAdd(prgrm, err.Error())
+								CompileErrorStatementAdd(prgrm, err.Error())
 								return nil
 							}
 							if strct, err := inpExprPkg.StructGet(prgrm, inpExprAtomicOpOperatorOutputArg.StructType.Name); err == nil {
@@ -893,7 +893,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 					inpExprAtomicOp.OutputAdd(prgrm, newTypeSigIdx)
 					expression.InputAdd(prgrm, newTypeSigIdx)
 				} else {
-					compileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(prgrm, "type is not known")
 					return nil
 				}
 
@@ -917,7 +917,7 @@ func checkSameNativeType(prgrm *ast.CXProgram, expr *ast.CXExpression) error {
 	// Now an arena getter, site S0776.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
 
@@ -978,7 +978,7 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 	// Now an arena getter, site S0781.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -1021,7 +1021,7 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 			} else if output.Type == ast.TypeStruct {
 				continue
 			} else {
-				compileErrorStatementAdd(prgrm, "type is not known")
+				CompileErrorStatementAdd(prgrm, "type is not known")
 				return
 			}
 		}
@@ -1074,7 +1074,7 @@ func PointerStructsResolve(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0788.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 
@@ -1113,7 +1113,7 @@ func PointerStructsResolve(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 			}
 			continue
 		} else {
-			compileErrorStatementAdd(prgrm, "type is not known")
+			CompileErrorStatementAdd(prgrm, "type is not known")
 			return
 		}
 
@@ -1160,7 +1160,7 @@ func testExpressionResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 	// Now an arena getter, site S0795.
 	expression, err := prgrm.CXAtomicOpGet(exprs[currIndex].Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 
@@ -1427,7 +1427,7 @@ func RedeclaredCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, expr *ast.C
 	// Now an arena getter, site S0811.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -1440,7 +1440,7 @@ func RedeclaredCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, expr *ast.C
 		// Now an arena getter, site S0813.
 		symPkg, err := prgrm.PackageFromArrayGet(typeSig.Package)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return
 		}
 
@@ -1477,7 +1477,7 @@ func GoTosResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression) {
 	for i, expr := range exprs {
 		expression, _, err := prgrm.OperationGet(&expr)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return
 		}
 		expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -1495,7 +1495,7 @@ func GoTosResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression) {
 			for j, e := range exprs {
 				expressionToGoTo, _, err := prgrm.OperationGet(&e)
 				if err != nil {
-					compileErrorStatementAdd(prgrm, err.Error())
+					CompileErrorStatementAdd(prgrm, err.Error())
 					return
 				}
 
@@ -1536,7 +1536,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 	// Now an arena getter, site S0816.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -1701,7 +1701,7 @@ func expressionOutputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOp
 func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) bool {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return false
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -1805,7 +1805,7 @@ func StringAssignmentPassBySet(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0836.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -1884,7 +1884,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 	// Now an arena getter, site S0842.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 
@@ -1944,7 +1944,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				argType = valuetypes.Code(expressionOperatorOutputTypeSig.Meta)
 				argSize = valuetypes.Code(expressionOperatorOutputTypeSig.Meta).Size()
 			} else {
-				compileErrorStatementAdd(prgrm, "type is not known")
+				CompileErrorStatementAdd(prgrm, "type is not known")
 				return
 			}
 		} else {
@@ -1989,7 +1989,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			} else if expressionInputTypeSig.Type == ast.TypeStruct || expressionInputTypeSig.Type == ast.TypePointerStruct {
 				argType, argPointerTargetType, argSize, argStructType = shortDeclarationStructValue(prgrm, expressionInputTypeSig)
 			} else {
-				compileErrorStatementAdd(prgrm, "type is not known")
+				CompileErrorStatementAdd(prgrm, "type is not known")
 				return
 			}
 		}
@@ -2044,7 +2044,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			sliceDetails.Meta = int(argType)
 
 		} else {
-			compileErrorStatementAdd(prgrm, "type is not known")
+			CompileErrorStatementAdd(prgrm, "type is not known")
 			return
 		}
 
@@ -2086,7 +2086,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionOutputTypeSig.Meta)
 			sliceDetails.Meta = int(argType)
 		} else {
-			compileErrorStatementAdd(prgrm, "type is not known")
+			CompileErrorStatementAdd(prgrm, "type is not known")
 			return
 		}
 	}
@@ -2129,7 +2129,7 @@ func SliceAssignmentComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0861.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -2272,13 +2272,13 @@ func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigI
 		// Now an arena getter, site S0879.
 		typeSigPkg, err := prgrm.PackageFromArrayGet(typeSig.Package)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return
 		}
 
 		currFn, err := prgrm.CurrentFunctionGet()
 		if err != nil {
-			compileErrorStatementAdd(prgrm, "error getting current function")
+			CompileErrorStatementAdd(prgrm, "error getting current function")
 			return
 		}
 
@@ -2309,7 +2309,7 @@ func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigI
 			// We remove it from local var array since it is already added to the symbols
 			err := currFn.LocalVariableFromArrayRemove(typeSig.Name)
 			if err != nil {
-				compileErrorStatementAdd(prgrm, err.Error())
+				CompileErrorStatementAdd(prgrm, err.Error())
 				return
 			}
 
@@ -2361,7 +2361,7 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 	receiver := prgrm.CXArgGet(ast.CXArgumentIndex(receiverTypeSig.Meta))
 	receiverPkg, err := prgrm.PackageFromArrayGet(receiver.Package)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return false
 	}
 
@@ -2407,7 +2407,7 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 
 	strctPkg, err := prgrm.PackageFromArrayGet(strct.Package)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return false
 	}
 	method := prgrm.CXArgFromArrayGet(methodIdx)
@@ -2536,14 +2536,14 @@ func GiveOffset(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigIdx ast.C
 		// Now an arena getter, site S0926.
 		symPkg, err := prgrm.PackageFromArrayGet(symTypeSig.Package)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return
 		}
 
 		currFn, err := prgrm.CurrentFunctionGet()
 		if err != nil {
 			// TODO: improve error handling
-			compileErrorStatementAdd(prgrm, "error getting current function")
+			CompileErrorStatementAdd(prgrm, "error getting current function")
 			return
 		}
 
@@ -2568,7 +2568,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	// Now an arena getter, site S0927.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -2646,7 +2646,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 					// Now an arena getter, site S1739.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Size = expressionInputTypeSig.SizeGet(prgrm, false)
 				} else {
-					compileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(prgrm, "type is not known")
 					return
 				}
 
@@ -2669,7 +2669,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 					sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 					outputTypeSig.Meta = sliceDetails.Meta
 				} else {
-					compileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(prgrm, "type is not known")
 					return
 				}
 			} else if outputTypeSig.Type == ast.TypeArrayAtomic {
@@ -2694,12 +2694,12 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 					arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 					outputArrDetails.Meta = arrDetails.Meta
 				} else {
-					compileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(prgrm, "type is not known")
 					return
 				}
 			} else if outputTypeSig.Type != ast.TypeSliceAtomic {
 				// The value of a slice literal is typed already.
-				compileErrorStatementAdd(prgrm, "type is not known")
+				CompileErrorStatementAdd(prgrm, "type is not known")
 				return
 			}
 		}
@@ -3222,7 +3222,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 		// Now an arena getter, site S0967.
 		strctPkg, err := prgrm.PackageFromArrayGet(strct.Package)
 		if err != nil {
-			compileErrorStatementAdd(prgrm, err.Error())
+			CompileErrorStatementAdd(prgrm, err.Error())
 			return
 		}
 
@@ -3517,7 +3517,7 @@ func symbolFieldAccessPrimitiveCheck(prgrm *ast.CXProgram, symTypeSignature, arg
 func checkSliceBuiltinTypes(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
 	expression, err := prgrm.CXAtomicOpFromExpressionsGet(exprs, currIndex)
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
@@ -3662,13 +3662,13 @@ func shortDeclarationStructValue(prgrm *ast.CXProgram, sig *ast.CXTypeSignature)
 	if len(details.Fields) > 0 {
 		field := prgrm.CXArgGet(details.Fields[len(details.Fields)-1]).AssignmentElementGet(prgrm)
 		if len(field.Lengths) > len(field.Indexes) {
-			compileErrorStatementAdd(prgrm, "type is not known")
+			CompileErrorStatementAdd(prgrm, "type is not known")
 			return 0, 0, 0, nil
 		}
 		return field.Type, field.PointerTargetType, ast.ArgSizeGet(prgrm, field), field.StructType
 	}
 	if sig.Type == ast.TypePointerStruct && !sig.Deref {
-		compileErrorStatementAdd(prgrm, "type is not known")
+		CompileErrorStatementAdd(prgrm, "type is not known")
 		return 0, 0, 0, nil
 	}
 	return valuetypes.STRUCT, 0, details.StructType.StructSizeGet(prgrm), details.StructType
@@ -3981,7 +3981,7 @@ func shortDeclarationCollectionSet(prgrm *ast.CXProgram, decl, assign *ast.CXAto
 
 	fn, err := prgrm.CurrentFunctionGet()
 	if err != nil {
-		compileErrorStatementAdd(prgrm, err.Error())
+		CompileErrorStatementAdd(prgrm, err.Error())
 		return false
 	}
 	var sym *ast.CXArgument

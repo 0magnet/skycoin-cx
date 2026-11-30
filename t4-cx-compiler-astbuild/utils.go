@@ -20,10 +20,10 @@ func StripNameNumber(prgrm *ast.CXProgram, name stringpool.StringGid) stringpool
 	return prgrm.CxIrState.StringPool.StringPoolIntern(text[index+1:])
 }
 
-// compileErrorStatementAdd records a compile error at the line the compiler is
+// CompileErrorStatementAdd records a compile error at the line the compiler is
 // at, for source it cannot build the AST of. These places used to panic. An
 // error already recorded on the line is the cause, so no second one is added.
-func compileErrorStatementAdd(prgrm *ast.CXProgram, reason string) {
+func CompileErrorStatementAdd(prgrm *ast.CXProgram, reason string) {
 	records := prgrm.CxIrState.CompileErrorList.CompileErrorListRecords
 	if last := len(records) - 1; last >= 0 && records[last].CompileErrorRecordFile == CurrentFile && records[last].CompileErrorRecordLine == LineNo && !ast.CompileErrorCodeWarning(records[last].CompileErrorRecordCode) {
 		environment.FoundCompileErrors = true
