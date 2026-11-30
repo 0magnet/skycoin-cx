@@ -288,12 +288,13 @@ func SliceLiteralElement(prgrm *ast.CXProgram, element []ast.CXExpression, line 
 }
 
 // SliceLiteralStructExpression handles a slice literal of the struct
-// structName, `[]T{T{x: 1}, t}`, as SliceLiteralExpression does for []i32.
-func SliceLiteralStructExpression(prgrm *ast.CXProgram, structName string, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
+// structName, `[]T{T{x: 1}, t}`, as SliceLiteralExpression does for []i32. A
+// structPackage other than "" names the import of a struct of another package.
+func SliceLiteralStructExpression(prgrm *ast.CXProgram, structPackage string, structName string, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
 	if column == 0 {
 		line = LineNo
 	}
-	elt := DeclarationSpecifiersStruct(prgrm, structName, "", false, CurrentFile, line, column)
+	elt := DeclarationSpecifiersStruct(prgrm, structName, structPackage, structPackage != "", CurrentFile, line, column)
 	if elt.StructType == nil {
 		return structLiteralInvalid(prgrm)
 	}

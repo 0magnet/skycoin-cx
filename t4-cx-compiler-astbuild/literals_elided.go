@@ -27,6 +27,8 @@ type LiteralType struct {
 	Slice      bool
 	TypeCode   valuetypes.Code
 	StructName string
+	// StructPackage is the import a struct of another package is named by, or "".
+	StructPackage string
 	// Line and Column are where the literal starts, where a missing struct
 	// is reported, or 0 for the token the parser is at.
 	Line   int
@@ -40,7 +42,7 @@ func LiteralElementsFlatten(prgrm *ast.CXProgram, typ LiteralType, elems []Liter
 	for _, elem := range elems {
 		exprs := elem.Expressions
 		if elem.Elided {
-			exprs = literalElementElidedBuild(prgrm, LiteralType{Lengths: typ.Lengths[1:], Slice: typ.Slice, TypeCode: typ.TypeCode, StructName: typ.StructName}, elem)
+			exprs = literalElementElidedBuild(prgrm, LiteralType{Lengths: typ.Lengths[1:], Slice: typ.Slice, TypeCode: typ.TypeCode, StructName: typ.StructName, StructPackage: typ.StructPackage}, elem)
 			if exprs == nil {
 				// The element is a compile error, already recorded.
 				continue
@@ -69,6 +71,9 @@ func literalElementElidedBuild(prgrm *ast.CXProgram, typ LiteralType, elem Liter
 			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeStructLiteralFieldNames, CurrentFile, elem.Line, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(typ.StructName)})
 			return nil
 		}
+		if typ.StructPackage != "" {
+			return PrimaryStructLiteralExternal(prgrm, typ.StructPackage, typ.StructName, elem.Line, 0, elem.Fields)
+		}
 		return PrimaryStructLiteral(prgrm, typ.StructName, elem.Line, 0, elem.Fields)
 	}
 	if elem.Keyed && len(elem.Fields) > 0 {
@@ -90,7 +95,7 @@ func literalElementElidedBuild(prgrm *ast.CXProgram, typ LiteralType, elem Liter
 func LiteralSlice(prgrm *ast.CXProgram, typ LiteralType, exprs []ast.CXExpression) []ast.CXExpression {
 	var result []ast.CXExpression
 	if typ.StructName != "" {
-		result = SliceLiteralStructExpression(prgrm, typ.StructName, typ.Line, typ.Column, exprs)
+		result = SliceLiteralStructExpression(prgrm, typ.StructPackage, typ.StructName, typ.Line, typ.Column, exprs)
 		if literalValueInvalid(prgrm, result) {
 			// The struct does not exist, and its error is recorded.
 			return result
@@ -110,6 +115,9 @@ func LiteralSlice(prgrm *ast.CXProgram, typ LiteralType, exprs []ast.CXExpressio
 // literalTypeName is the name of typ as written in CX, such as [2][]i32.
 func literalTypeName(typ LiteralType) string {
 	name := typ.StructName
+	if typ.StructPackage != "" {
+		name = typ.StructPackage + "." + name
+	}
 	if name == "" {
 		name = typ.TypeCode.Name()
 	}

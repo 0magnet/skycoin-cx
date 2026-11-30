@@ -732,6 +732,15 @@ slice_literal_expression:
                 {
 			$$ = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: $2, Line: $<line>1, Column: $<column>1}, nil)
                 }
+        |       indexing_slice_literal IDENTIFIER PERIOD IDENTIFIER LBRACE literal_element_list list_end
+                {
+			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: $4, StructPackage: $2, Line: $<line>1, Column: $<column>1}
+			$$ = astbuild.LiteralSlice(astbuild.AST, typ, astbuild.LiteralElementsFlatten(astbuild.AST, typ, $6))
+                }
+        |       indexing_slice_literal IDENTIFIER PERIOD IDENTIFIER LBRACE RBRACE
+                {
+			$$ = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: $4, StructPackage: $2, Line: $<line>1, Column: $<column>1}, nil)
+                }
         |       indexing_slice_literal type_specifier LBRACE literal_element_list list_end
                 {
 			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.Code($2)}
