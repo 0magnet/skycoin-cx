@@ -103,6 +103,10 @@ func assignStructLiteralFields(prgrm *ast.CXProgram, toExprs []ast.CXExpression,
 //	fromExprs - fromExprs are the array of expressions that will contain the
 //				series of struct field assignments.
 func StructLiteralAssignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExprs []ast.CXExpression) []ast.CXExpression {
+	if len(toExprs) == 0 || len(fromExprs) == 0 {
+		CompileErrorStatementAdd(prgrm, "assignment without a target or a value")
+		return nil
+	}
 	lastFromExpr := fromExprs[len(fromExprs)-1]
 
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
@@ -257,6 +261,10 @@ func ArrayLiteralAssignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fr
 //	fromExprs - Contains the output cx arg to be added to the expression.
 //	pkg - the package the expression belongs.
 func ShortAssignment(prgrm *ast.CXProgram, expr *ast.CXExpression, exprCXLine *ast.CXExpression, toExprs []ast.CXExpression, fromExprs []ast.CXExpression, pkg *ast.CXPackage) []ast.CXExpression {
+	if len(toExprs) == 0 || len(fromExprs) == 0 {
+		CompileErrorStatementAdd(prgrm, "assignment without a target or a value")
+		return nil
+	}
 	expressionIdx := expr.Index
 
 	toExpression, err := prgrm.CXAtomicOpFromExpressionsGet(toExprs, 0)
@@ -1091,6 +1099,10 @@ func shortDeclarationAfterMethodCalls(exprs []ast.CXExpression, declarationCount
 // AssignmentStatement is Assignment for an assignment statement. A method
 // call assigned with = writes its result to the target, with no copy.
 func AssignmentStatement(prgrm *ast.CXProgram, toExprs []ast.CXExpression, assignOp string, fromExprs []ast.CXExpression) []ast.CXExpression {
+	if len(toExprs) == 0 || len(fromExprs) == 0 {
+		CompileErrorStatementAdd(prgrm, "assignment without a target or a value")
+		return nil
+	}
 	if assignOp == "=" {
 		if callExprs := MethodCallStatement(prgrm, fromExprs); len(callExprs) < len(fromExprs) {
 			toLastExpr, err := prgrm.CXAtomicOpFromExpressionsGet(toExprs, len(toExprs)-1)
@@ -1119,6 +1131,10 @@ func MultipleValueRead(prgrm *ast.CXProgram, name stringpool.StringGid) []ast.CX
 // MultipleAssignmentCall assigns the outputs of the call that ends value to
 // targets, as in a, b = f() and a, b := f().
 func MultipleAssignmentCall(prgrm *ast.CXProgram, targets [][]ast.CXExpression, assignOp string, value []ast.CXExpression) []ast.CXExpression {
+	if len(value) == 0 || len(targets) == 0 {
+		CompileErrorStatementAdd(prgrm, "assignment without a target or a value")
+		return nil
+	}
 	if value[len(value)-1].Type != ast.CXOperationTypeLine && len(value) >= 2 && value[len(value)-2].TypeMethodCall() {
 		return multipleAssignmentMethodCall(prgrm, targets, assignOp, value)
 	}
@@ -1148,6 +1164,9 @@ func MultipleAssignmentCall(prgrm *ast.CXProgram, targets [][]ast.CXExpression, 
 	for i, target := range targets {
 		if assignOp == ":=" {
 			declExprs := shortDeclarationAssignment(prgrm, pkg, target, value, i)
+			if len(declExprs) == 0 {
+				return nil
+			}
 			result = append(result, declExprs[0])
 		} else {
 			result = append(result, target[:len(target)-1]...)
@@ -1171,6 +1190,10 @@ func MultipleAssignmentCall(prgrm *ast.CXProgram, targets [][]ast.CXExpression, 
 func multipleAssignmentMethodCall(prgrm *ast.CXProgram, targets [][]ast.CXExpression, assignOp string, value []ast.CXExpression) []ast.CXExpression {
 	callOp := &prgrm.CXAtomicOps[value[len(value)-2].Index]
 	readOp := &prgrm.CXAtomicOps[value[len(value)-1].Index]
+	if len(readOp.OutputsGet(prgrm)) == 0 {
+		CompileErrorStatementAdd(prgrm, "a method call without a result")
+		return nil
+	}
 	names := []stringpool.StringGid{prgrm.CXTypeSignatureFromArrayGet(readOp.OutputsGet(prgrm)[0]).Name}
 	for len(names) < len(targets) {
 		names = append(names, methodCallResultAdd(prgrm, callOp))

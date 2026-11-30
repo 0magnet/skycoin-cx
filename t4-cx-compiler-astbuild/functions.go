@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
@@ -399,8 +398,13 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 
 // symbolsScopeClose closes the scopes that expr ends.
 func symbolsScopeClose(symbolTable *SymbolTable, expr ast.CXExpression) {
-	assert.InvariantTrue(len(symbolTable.symbolsIndex) > int(expr.ExpressionScopeCloseCount), "FunctionDeclaration: scope close without a matching open")
-	symbolTable.symbolsIndex = symbolTable.symbolsIndex[:len(symbolTable.symbolsIndex)-int(expr.ExpressionScopeCloseCount)]
+	closeCount := int(expr.ExpressionScopeCloseCount)
+	if closeCount >= len(symbolTable.symbolsIndex) {
+		// The function scope stays open.
+		CompileErrorStatementAdd(AST, "a block closes that is not open")
+		closeCount = max(len(symbolTable.symbolsIndex)-1, 0)
+	}
+	symbolTable.symbolsIndex = symbolTable.symbolsIndex[:len(symbolTable.symbolsIndex)-closeCount]
 }
 
 // TypedOperatorResolve gets the proper typed operator for the expression.
@@ -618,6 +622,10 @@ func checkOperatorResultType(prgrm *ast.CXProgram, exprs []ast.CXExpression, cur
 //		exprs - the array of expressions.
 //	 arguments - the expressions of each input argument of the function.
 func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]ast.CXExpression) []ast.CXExpression {
+	if len(exprs) == 0 {
+		CompileErrorStatementAdd(prgrm, "call of an expression without a value")
+		return nil
+	}
 	expr := exprs[len(exprs)-1]
 
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
@@ -1433,7 +1441,10 @@ func RedeclaredCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, expr *ast.C
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Operator)
 
 	if expressionOperator == nil && len(expression.OutputsGet(prgrm)) > 0 && len(expression.InputsGet(prgrm)) == 0 {
-		assert.InvariantTrue(len(symbolTable.symbolsIndex) > 0, "CheckRedeclared: symbol scope stack is empty")
+		if len(symbolTable.symbolsIndex) == 0 {
+			CompileErrorStatementAdd(prgrm, "a declaration outside every block")
+			return
+		}
 		lastIdx := len(symbolTable.symbolsIndex) - 1
 
 		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
@@ -2286,7 +2297,10 @@ func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigI
 			GlobalSymbolGet(prgrm, symbolTable, typeSigPkg, typeSig.Name, typeSig.ArgDetails)
 		}
 
-		assert.InvariantTrue(len(symbolTable.symbolsIndex) > 0, "UpdateSymbolsTable: symbol scope stack is empty")
+		if len(symbolTable.symbolsIndex) == 0 {
+			CompileErrorStatementAdd(prgrm, "a declaration outside every block")
+			return
+		}
 		lastIdx := len(symbolTable.symbolsIndex) - 1
 		fullName := SymbolTableKey{SymbolTableKeyPackage: typeSigPkg.Name, SymbolTableKeyName: StripNameNumber(prgrm, typeSig.Name)}
 
@@ -2357,7 +2371,10 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 	}
 	expression := &prgrm.CXAtomicOps[expr.Index]
 	receiverTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
-	assert.InvariantTrue(receiverTypeSig.Type == ast.TypeCXArgumentDeprecate, "ProcessMethodCall: receiver is not an argument")
+	if receiverTypeSig.Type != ast.TypeCXArgumentDeprecate {
+		CompileErrorStatementAdd(prgrm, "a method call on a value that is not a variable")
+		return false
+	}
 	receiver := prgrm.CXArgGet(ast.CXArgumentIndex(receiverTypeSig.Meta))
 	receiverPkg, err := prgrm.PackageFromArrayGet(receiver.Package)
 	if err != nil {

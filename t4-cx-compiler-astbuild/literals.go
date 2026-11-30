@@ -1052,6 +1052,10 @@ func PrimaryStructLiteralExternalOf(prgrm *ast.CXProgram, pkgExprs []ast.CXExpre
 		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil
 	}
+	if len(cxAtomicOp.OutputsGet(prgrm)) == 0 {
+		CompileErrorStatementAdd(prgrm, "a struct literal of a package that is not imported")
+		return nil
+	}
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 	// Now an arena getter, site S1492.
 	importName := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(prgrm)[0]).Name
