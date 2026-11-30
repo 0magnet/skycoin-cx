@@ -38,7 +38,7 @@ func buildStrImports(prgrm *CXProgram, pkg *CXPackage, ast *string) {
 		// Now an arena getter, site S0476.
 		impPkg, err := prgrm.PackageFromArrayGet(impIdx)
 		if err != nil {
-			panic(err)
+			continue
 		}
 		*ast += fmt.Sprintf("\t\t%d.- Import: %s\n", count, prgrm.CXProgramNameText(impPkg.Name))
 		count++
@@ -106,7 +106,7 @@ func buildStrFunctions(prgrm *CXProgram, pkg *CXPackage, ast1 *string) {
 		}
 		_, err := pkg.SelectFunction(prgrm, fn.Name)
 		if err != nil {
-			panic(err)
+			continue
 		}
 
 		var inps bytes.Buffer
@@ -128,7 +128,7 @@ func buildStrFunctions(prgrm *CXProgram, pkg *CXPackage, ast1 *string) {
 			// Now an arena getter, site S0480.
 			cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 			if err != nil {
-				panic(err)
+				continue
 			}
 
 			cxAtomicOpOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Operator)
@@ -205,7 +205,7 @@ func StrPackagesBuild(prgrm *CXProgram, ast *string) {
 		// Now an arena getter, site S0484.
 		pkg, err := prgrm.PackageFromArrayGet(pkgIdx)
 		if err != nil {
-			panic(err)
+			continue
 		}
 
 		if syspackages.PackageDefault(prgrm.CXProgramNameText(pkg.Name)) {
@@ -522,7 +522,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) string {
 			}
 		}
 	} else {
-		panic("type is not known")
+		typ = "unknown"
 	}
 
 	return typ

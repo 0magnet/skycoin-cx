@@ -810,10 +810,7 @@ func globalsMethodResultsDeclare(prgrm *ast.CXProgram, fn *ast.CXFunction) {
 		for _, output := range prgrm.CXAtomicOps[expr.Index].OutputsGet(prgrm) {
 			name := prgrm.CXTypeSignatureFromArrayGet(output).Name
 			if strings.HasPrefix(prgrm.CXProgramNameText(name), opcodetable.MethodResultPrefix) && !fn.LocalVariableDeclared(name) {
-				if err := fn.LocalVariableNameAdd(name); err != nil {
-					astbuild.CompileErrorStatementAdd(prgrm, err.Error())
-					return
-				}
+				fn.LocalVariableNameAdd(name)
 			}
 		}
 	}

@@ -411,11 +411,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 	}
 
 	// Add name in fn.LocalVariables since its a new local declaration
-	err = fn.LocalVariableNameAdd(toExpressionOutputTypeSig.Name)
-	if err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
-		return nil
-	}
+	fn.LocalVariableNameAdd(toExpressionOutputTypeSig.Name)
 
 	var typeSigIdx ast.CXTypeSignatureIndex
 	if fromExpressionOperator == nil {

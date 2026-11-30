@@ -256,10 +256,8 @@ func (fn *CXFunction) ExpressionRemove(line int) {
 	}
 }
 
-func (fn *CXFunction) LocalVariableNameAdd(name stringpool.StringGid) error {
+func (fn *CXFunction) LocalVariableNameAdd(name stringpool.StringGid) {
 	fn.LocalVariables = append(fn.LocalVariables, name)
-
-	return nil
 }
 
 func (fn *CXFunction) LocalVariableDeclared(name stringpool.StringGid) bool {

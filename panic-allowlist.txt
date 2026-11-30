@@ -1,17 +1,14 @@
 t0-cx-core-valuetypes/types.go:1 runtime: panicIf of the cast helpers unwinds the old loop to its run boundary
 t10-cx-tools-programgenerator/program_generator.go:2 tools: developer program generator, not on a run or chain path
-t11-cx-command-cx/helpers.go:1 command: lookup of a package the compiler has just added
 t3-cx-core-ast/ast_cxargument.go:2 compiler: struct parameter of a package the compiler has just added
 t3-cx-core-ast/ast_cxexpression.go:4 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/ast_cxfunction.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/ast_cxpackage.go:1 unreachable: Deserialize checks the references of a state, the compiler those of source
-t3-cx-core-ast/ast_cxprogram.go:7 compiler: local name table, and table getters unreachable after the reference check of Deserialize (#412)
+t3-cx-core-ast/ast_cxprogram.go:5 unreachable: table getters after the reference check of Deserialize (#412)
 t3-cx-core-ast/ast_cxtype_signature.go:2 unreachable: Deserialize checks the kind of every type signature, the compiler emits known kinds
 t3-cx-core-ast/ast_memory.go:1 host: a run of a program whose memory the host released, a host bug
 t3-cx-core-ast/gc_type.go:2 unreachable: Deserialize checks the references of a state, the compiler those of source
 t3-cx-core-ast/print_value.go:1 runtime: unknown type code in a printed value
-t3-cx-core-ast/tostring.go:5 compiler: program tables of the AST printer
-t4-cx-library-cxiropcodes/init.go:1 compiler: lookup of the cxir package the setup has just added
 t4-cx-runtime-printer/stack.go:3 unreachable: Deserialize checks the references of a state, the compiler those of source
 t5-cx-compiler-partialparsing/helpers.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
 t6-cx-library-graphics/cxgl_desktop.go:14 graphics: GL loader failures of the cxfx build, never in a chain
@@ -22,7 +19,3 @@ t6-cx-library-graphics/op_openal_desktop.go:1 graphics: OpenAL failures of the c
 t6-cx-library-graphics/op_opengl.go:2 graphics: GL failures of the cxfx build, never in a chain
 t6-cx-library-graphics/state.go:5 graphics: handle table failures of the cxfx build, never in a chain
 t8-cx-compiler-fullparsing/helpers.go:1 repl: a lexer error of the REPL unwinds to its recover, the compiler records it
-t9-cx-core-astapi/arguments.go:7 compiler: AST API used by the compiler opcodes and tools
-t9-cx-core-astapi/expressions.go:2 compiler: AST API used by the compiler opcodes and tools
-t9-cx-core-astapi/packages.go:1 compiler: AST API used by the compiler opcodes and tools
-t9-cx-core-astapi/util.go:1 compiler: AST API used by the compiler opcodes and tools

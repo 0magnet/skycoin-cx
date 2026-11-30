@@ -415,11 +415,7 @@ func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationS
 		CompileErrorStatementAdd(prgrm, "error getting current function")
 		return nil
 	}
-	err = currFn.LocalVariableNameAdd(declarator.Name)
-	if err != nil {
-		CompileErrorStatementAdd(prgrm, "error adding local variable")
-		return nil
-	}
+	currFn.LocalVariableNameAdd(declarator.Name)
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {

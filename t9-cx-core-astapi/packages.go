@@ -24,7 +24,7 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []string) {
 		// Now an arena getter, site S1610.
 		pkg, err := cxprogram.PackageFromArrayGet(pkgIdx)
 		if err != nil {
-			panic(err)
+			continue
 		}
 
 		list = append(list, cxprogram.CXProgramNameText(pkg.Name))

@@ -39,7 +39,7 @@ func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName string, 
 
 	cxAtomicOp, _, err := cxprogram.OperationGet(exp)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	cxAtomicOpOperator := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Operator)
@@ -129,7 +129,7 @@ func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName st
 
 	cxAtomicOp, _, err := cxprogram.OperationGet(exp)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	cxAtomicOpOperator := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Operator)

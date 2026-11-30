@@ -209,11 +209,7 @@ func (cxprogram *CXProgram) NativeFunctionInArrayAdd(fn *CXNativeFunction) CXFun
 
 	// Add inputs to cx arg array
 	for _, argIn := range fn.Inputs {
-		err := fnNative.LocalVariableNameAdd(argIn.Name)
-		if err != nil {
-			// TODO: improve error handling
-			panic("error adding local variable name")
-		}
+		fnNative.LocalVariableNameAdd(argIn.Name)
 
 		// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
 		// Now a constructor call, site S0197.
@@ -227,11 +223,7 @@ func (cxprogram *CXProgram) NativeFunctionInArrayAdd(fn *CXNativeFunction) CXFun
 
 	// Add outputs to cx arg array
 	for _, argOut := range fn.Outputs {
-		err := fnNative.LocalVariableNameAdd(argOut.Name)
-		if err != nil {
-			// TODO: improve error handling
-			panic("error adding local variable name")
-		}
+		fnNative.LocalVariableNameAdd(argOut.Name)
 
 		// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
 		// Now a constructor call, site S0199.

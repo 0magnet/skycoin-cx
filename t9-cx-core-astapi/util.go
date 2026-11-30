@@ -32,7 +32,7 @@ func FunctionFind(cxprogram *ast.CXProgram, functionName string) (*ast.CXFunctio
 		// Now an arena getter, site S1616.
 		pkg, err := cxprogram.PackageFromArrayGet(pkgIdx)
 		if err != nil {
-			panic(err)
+			return nil, err
 		}
 
 		if fnIdx, ok := pkg.Functions[functionNameGid]; ok {

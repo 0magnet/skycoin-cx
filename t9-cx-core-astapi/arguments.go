@@ -60,7 +60,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 	// Now an arena getter, site S1563.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
@@ -166,7 +166,7 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 	// Now an arena getter, site S1568.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
@@ -265,7 +265,7 @@ func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName string, l
 	// Now an arena getter, site S1571.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -322,7 +322,7 @@ func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName string, 
 	// Now an arena getter, site S1574.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -378,7 +378,7 @@ func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationNa
 		// Now an arena getter, site S1578.
 		imp, err := cxprogram.PackageFromArrayGet(impIdx)
 		if err != nil {
-			panic(err)
+			return nil, err
 		}
 		for _, glblFldIdx := range imp.Globals.Fields {
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -396,7 +396,7 @@ func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationNa
 	for _, expr := range fn.Expressions {
 		cxAtomicOp, _, err := cxprogram.OperationGet(&expr)
 		if err != nil {
-			panic(err)
+			return nil, err
 		}
 		for _, inputArgIdx := range cxAtomicOp.InputsGet(cxprogram) {
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -454,7 +454,7 @@ func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 
 	cxAtomicOp2, _, err := cxprogram.OperationGet(expr)
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	litArg.Package = ast.CXPackageIndex(pkg.Index)
