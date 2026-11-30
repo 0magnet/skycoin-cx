@@ -1,0 +1,22 @@
+package main
+
+import "shapes"
+
+// A slice literal of a struct of an imported package, []shapes.Point{...},
+// empty, with explicit elements and with elided ones.
+
+func main() {
+	empty := []shapes.Point{}
+	i32.print(len(empty))
+	empty = append(empty, shapes.Point{X: 1, Y: 2})
+	i32.print(len(empty))
+
+	var points []shapes.Point
+	points = []shapes.Point{shapes.Point{X: 3, Y: 4}, {X: 5, Y: 6}}
+	i32.print(len(points))
+	i32.print(points[0].X + points[1].Y)
+
+	var grid [][]shapes.Point
+	grid = append(grid, []shapes.Point{{X: 7, Y: 8}})
+	i32.print(grid[0][0].Y)
+}

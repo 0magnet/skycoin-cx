@@ -1,0 +1,7 @@
+package shapes
+
+// Point is the struct test-slice-literal-imported.cx makes slice literals of.
+type Point struct {
+	X i32
+	Y i32
+}

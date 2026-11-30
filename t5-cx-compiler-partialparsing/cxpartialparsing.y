@@ -658,6 +658,8 @@ array_literal_expression:
 slice_literal_expression:
                 indexing_slice_literal IDENTIFIER LBRACE literal_element_list list_end
         |       indexing_slice_literal IDENTIFIER LBRACE RBRACE
+        |       indexing_slice_literal IDENTIFIER PERIOD IDENTIFIER LBRACE literal_element_list list_end
+        |       indexing_slice_literal IDENTIFIER PERIOD IDENTIFIER LBRACE RBRACE
         |       indexing_slice_literal type_specifier LBRACE literal_element_list list_end
         |       indexing_slice_literal type_specifier LBRACE RBRACE
                 ;
