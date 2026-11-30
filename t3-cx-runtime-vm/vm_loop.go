@@ -713,6 +713,10 @@ func (machine *Machine) loop() Stop {
 			wI32(mem, c, ^rI32(mem, a))
 		case ir.OpcodeI64BitNot, ir.OpcodeUI64BitNot:
 			wI64(mem, c, ^rI64(mem, a))
+		case ir.OpcodeF64Bits, ir.OpcodeF64OfBits:
+			wUI64(mem, c, rUI64(mem, a))
+		case ir.OpcodeF32Bits, ir.OpcodeF32OfBits:
+			wUI32(mem, c, rUI32(mem, a))
 		default:
 			return machine.stopAt(stopSlow, pc, fp, sp)
 		}

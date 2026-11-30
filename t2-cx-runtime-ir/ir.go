@@ -702,6 +702,13 @@ const (
 	OpcodeUI32BitNot
 	OpcodeUI64BitNot
 
+	// The IEEE 754 bit casts of math.Float64bits and the like, language version
+	// 2611300003.
+	OpcodeF64Bits
+	OpcodeF64OfBits
+	OpcodeF32Bits
+	OpcodeF32OfBits
+
 	// OpcodeCount is one past the last opcode.
 	OpcodeCount
 )

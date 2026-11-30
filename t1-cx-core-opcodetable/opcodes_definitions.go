@@ -853,6 +853,10 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1000, "ui16.bitnot", "opcodes.OpUI16Bitnot", "ui16", "ui16", "ui16 bitnot"},
 	{1001, "ui32.bitnot", "opcodes.OpUI32Bitnot", "ui32", "ui32", "ui32 bitnot"},
 	{1002, "ui64.bitnot", "opcodes.OpUI64Bitnot", "ui64", "ui64", "ui64 bitnot"},
+	{1003, "f64.Bits", "opcodes.OpF64Bits", "f64", "ui64", ""},
+	{1004, "f64.OfBits", "opcodes.OpF64OfBits", "ui64", "f64", ""},
+	{1005, "f32.Bits", "opcodes.OpF32Bits", "f32", "ui32", ""},
+	{1006, "f32.OfBits", "opcodes.OpF32OfBits", "ui32", "f32", ""},
 }
 
 // OpcodeDefinition is one row of OpcodeDefinitionTable.

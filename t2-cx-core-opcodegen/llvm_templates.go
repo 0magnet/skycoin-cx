@@ -17,6 +17,9 @@ import (
 // where LLVM leaves a case undefined or poison.
 func llvmTemplate(row llvmRow) string {
 	operand, operation := row.operand, row.operation
+	if operation == "Bits" || operation == "OfBits" {
+		return "{r} = bitcast {T} {a} to {R}"
+	}
 	if row.conversion {
 		return llvmConversionTemplate(operand, row.result)
 	}

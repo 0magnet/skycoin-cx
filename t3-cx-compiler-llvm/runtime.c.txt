@@ -638,6 +638,14 @@ static double goMin(double x, double y) {
 CX_FLOAT(f32, float, 32)
 CX_FLOAT(f64, double, 64)
 
+// The IEEE 754 bit casts, math.Float64bits and the like of Go.
+#define CX_FLOAT_BITS(N, T, U)                                                              \
+	U cx_rt_##N##_Bits(T a) { U bits; memcpy(&bits, &a, sizeof bits); return bits; }        \
+	T cx_rt_##N##_OfBits(U a) { T value; memcpy(&value, &a, sizeof value); return value; }
+
+CX_FLOAT_BITS(f32, float, uint32_t)
+CX_FLOAT_BITS(f64, double, uint64_t)
+
 // The conversions. A float out of the range of an integer type is
 // implementation defined in Go and undefined in C, and both give some value.
 #define CX_CONVERT(FROM, F, TO, T) \

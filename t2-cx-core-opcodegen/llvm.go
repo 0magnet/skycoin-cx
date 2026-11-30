@@ -26,6 +26,7 @@ var llvmOperationIdents = map[string]string{
 	"max": "Max", "min": "Min", "eq": "Eq", "uneq": "Uneq", "lt": "Lt", "lteq": "Lteq", "gt": "Gt",
 	"gteq": "Gteq", "bitand": "BitAnd", "bitor": "BitOr", "bitxor": "BitXor", "bitclear": "BitClear",
 	"bitshl": "BitShl", "bitshr": "BitShr", "bitnot": "BitNot", "print": "Print", "not": "Not", "and": "And", "or": "Or",
+	"Bits": "Bits", "OfBits": "OfBits",
 }
 
 // llvmRow is one scalar image opcode and the definition row it lowers from.
@@ -62,6 +63,11 @@ func llvmRows() ([]llvmRow, error) {
 		}
 		inputs := strings.Fields(row.Inputs)
 		outputs := strings.Fields(row.Outputs)
+		// OfBits takes the bits of the float, an unsigned integer of its width.
+		if operation == "OfBits" && len(inputs) == 1 {
+			operand = codes[inputs[0]]
+			typeName = inputs[0]
+		}
 		if len(inputs) < 1 || len(inputs) > 2 || len(outputs) > 1 || inputs[0] != typeName {
 			return nil, fmt.Errorf("definition %q: a scalar image opcode takes one or two %s inputs and gives at most one output", row.Name, typeName)
 		}

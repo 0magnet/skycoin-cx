@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1003
+const OpcodeSignatureTableSize = 1007
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2188,6 +2188,14 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.UI32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.UI64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.UI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.UI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.UI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.UI32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.UI32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3029,6 +3037,10 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1000: {OpcodeGroupCore, true, 2171, 1, 1},
 	1001: {OpcodeGroupCore, true, 2173, 1, 1},
 	1002: {OpcodeGroupCore, true, 2175, 1, 1},
+	1003: {OpcodeGroupCore, true, 2177, 1, 1},
+	1004: {OpcodeGroupCore, true, 2179, 1, 1},
+	1005: {OpcodeGroupCore, true, 2181, 1, 1},
+	1006: {OpcodeGroupCore, true, 2183, 1, 1},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4072,6 +4084,10 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1000: 911,
 	1001: 912,
 	1002: 913,
+	1003: 914,
+	1004: 915,
+	1005: 916,
+	1006: 917,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4198,6 +4214,8 @@ var NativeNameTable = [...]NativeName{
 	{"deserialize", 18},
 	{"div", 80},
 	{"eq", 39},
+	{"f32.Bits", 1005},
+	{"f32.OfBits", 1006},
 	{"f32.abs", 519},
 	{"f32.acos", 521},
 	{"f32.add", 507},
@@ -4235,6 +4253,8 @@ var NativeNameTable = [...]NativeName{
 	{"f32.ui64", 309},
 	{"f32.ui8", 306},
 	{"f32.uneq", 506},
+	{"f64.Bits", 1003},
+	{"f64.OfBits", 1004},
 	{"f64.abs", 546},
 	{"f64.acos", 548},
 	{"f64.add", 534},

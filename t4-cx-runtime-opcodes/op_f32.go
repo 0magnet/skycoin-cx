@@ -231,3 +231,13 @@ func OpF32Min(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	outV0 := float32(math.Min(float64(inputs[0].F32Get(prgrm)), float64(inputs[1].F32Get(prgrm))))
 	outputs[0].F32Set(prgrm, outV0)
 }
+
+// OpF32Bits returns the IEEE 754 bits of a f32, math.Float32bits of Go.
+func OpF32Bits(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].UI32Set(prgrm, math.Float32bits(inputs[0].F32Get(prgrm)))
+}
+
+// OpF32OfBits returns the f32 of IEEE 754 bits, math.Float32frombits of Go.
+func OpF32OfBits(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].F32Set(prgrm, math.Float32frombits(inputs[0].UI32Get(prgrm)))
+}

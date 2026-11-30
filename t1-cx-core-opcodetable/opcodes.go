@@ -953,6 +953,10 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1000, "ui16.bitnot", 2611300002, 0, 0},
 	{1001, "ui32.bitnot", 2611300002, 0, 0},
 	{1002, "ui64.bitnot", 2611300002, 0, 0},
+	{1003, "f64.Bits", 2611300003, 0, 0},
+	{1004, "f64.OfBits", 2611300003, 0, 0},
+	{1005, "f32.Bits", 2611300003, 0, 0},
+	{1006, "f32.OfBits", 2611300003, 0, 0},
 }
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.

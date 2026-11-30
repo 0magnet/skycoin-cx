@@ -328,6 +328,10 @@ package opcodetable
 // 2611300002  assigned      997 i32.bitnot
 // 2611300002  assigned      998 i64.bitnot
 // 2611300002  assigned      999 ui8.bitnot
+// 2611300003  assigned     1003 f64.Bits
+// 2611300003  assigned     1004 f64.OfBits
+// 2611300003  assigned     1005 f32.Bits
+// 2611300003  assigned     1006 f32.OfBits
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt
