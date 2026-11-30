@@ -41,6 +41,10 @@ func Parse(code string) int {
 }
 
 func PreFunctionDeclaration(fnIdx ast.CXFunctionGid, inputs []*ast.CXArgument, outputs []*ast.CXArgument) {
+	// A header without a package has its error already.
+	if fnIdx == ast.CXFunctionGidNil {
+		return
+	}
 	fn := astbuild.AST.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
 	// adding inputs, outputs
 	for _, inp := range inputs {
@@ -51,7 +55,7 @@ func PreFunctionDeclaration(fnIdx ast.CXFunctionGid, inputs []*ast.CXArgument, o
 	}
 }
 
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:50
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:54
 type yySymType struct {
 	yys     int
 	i       int
@@ -387,7 +391,7 @@ const yyEofCode = 1
 const yyErrCode = 2
 const yyInitialStackSize = 16
 
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:1031
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:1036
 
 //line yacctab:1
 var yyExca = [...]int16{
@@ -1273,73 +1277,73 @@ yydefault:
 
 	case 14:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:198
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:202
 		{
 			astbuild.GlobalsDeclare(Program, yyDollar[1].arguments, yyDollar[2].argument, nil, nil, false)
 		}
 	case 15:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:202
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:206
 		{
 			astbuild.GlobalsDeclare(Program, yyDollar[1].arguments, yyDollar[2].argument, nil, varValues(yylex, yyDollar[4].ints), true)
 		}
 	case 16:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:206
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:210
 		{
 			astbuild.GlobalsDeclare(Program, yyDollar[1].arguments, nil, nil, varValues(yylex, yyDollar[3].ints), true)
 		}
 	case 17:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:213
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:217
 		{
 			yyVAL.arguments = []*ast.CXArgument{yyDollar[1].argument}
 		}
 	case 18:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:217
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:221
 		{
 			yyVAL.arguments = append(yyDollar[1].arguments, yyDollar[3].argument)
 		}
 	case 19:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:226
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:230
 		{
 			yyVAL.ints = []int{varValueRead(yylex, yyDollar[1].line, yyDollar[1].column)}
 		}
 	case 20:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:230
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:234
 		{
 			yyVAL.ints = append(yyDollar[1].ints, varValueRead(yylex, yyDollar[3].line, yyDollar[3].column))
 		}
 	case 21:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:237
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:241
 		{
 			astbuild.StructDeclare(Program, yyDollar[2].tok, yyDollar[4].arguments, CurrentFile, yyDollar[2].line, yyDollar[2].column)
 		}
 	case 22:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:245
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:249
 		{
 			yyVAL.arguments = nil
 		}
 	case 23:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:247
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:251
 		{
 			yyVAL.arguments = yyDollar[2].arguments
 		}
 	case 24:
 		yyDollar = yyS[yypt-5 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:249
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:253
 		{
 			yyVAL.arguments = yyDollar[2].arguments
 		}
 	case 25:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:253
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:257
 		{
 			// OBJMODEL: state.CXArgumentMng (manager storage) or []CXArgumentGid, phase 4 #326.
 			// Now a slice of objects, site S1399.
@@ -1347,62 +1351,62 @@ yydefault:
 		}
 	case 26:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:259
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:263
 		{
 			yyVAL.arguments = append(yyDollar[1].arguments, yyDollar[3].argument)
 		}
 	case 27:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:266
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:270
 		{
 			astbuild.PackageDeclare(Program, yyDollar[2].tok)
 		}
 	case 28:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:273
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:277
 		{
 			astbuild.ImportDeclareAt(Program, yyDollar[2].tok, CurrentFile, lineNo, yyDollar[2].column)
 		}
 	case 29:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:279
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:283
 		{
 			astbuild.ImportScopedDeclare(Program, yyDollar[3].tok, "", 0, 0, nil, CurrentFile, yyDollar[3].line, yyDollar[3].column)
 		}
 	case 30:
 		yyDollar = yyS[yypt-5 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:283
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:287
 		{
 			astbuild.ImportScopedDeclare(Program, yyDollar[4].tok, yyDollar[2].tok, yyDollar[2].line, yyDollar[2].column, nil, CurrentFile, yyDollar[4].line, yyDollar[4].column)
 		}
 	case 31:
 		yyDollar = yyS[yypt-6 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:287
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:291
 		{
 			astbuild.ImportScopedDeclare(Program, yyDollar[5].tok, "", 0, 0, astbuild.ImportScopedNamesTake(), CurrentFile, yyDollar[5].line, yyDollar[5].column)
 		}
 	case 32:
 		yyDollar = yyS[yypt-7 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:291
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:295
 		{
 			astbuild.ImportScopedDeclare(Program, yyDollar[6].tok, yyDollar[2].tok, yyDollar[2].line, yyDollar[2].column, astbuild.ImportScopedNamesTake(), CurrentFile, yyDollar[6].line, yyDollar[6].column)
 		}
 	case 33:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:298
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:302
 		{
 			astbuild.ImportScopedNamesTake()
 			astbuild.ImportScopedNamesAdd(yyDollar[1].tok, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 34:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:303
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:307
 		{
 			astbuild.ImportScopedNamesAdd(yyDollar[3].tok, yyDollar[3].line, yyDollar[3].column)
 		}
 	case 35:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:310
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:314
 		{
 			if pkg, err := Program.CurrentPackageGet(); err == nil {
 				_, fn := ast.FunctionMake(Program, Program.CXProgramNameIntern(yyDollar[2].tok), CurrentFile, yyDollar[2].line)
@@ -1412,12 +1416,13 @@ yydefault:
 
 				yyVAL.functionIndex = fnIdx
 			} else {
-				panic(err)
+				astbuild.CompileErrorStatementAdd(Program, err.Error())
+				yyVAL.functionIndex = ast.CXFunctionGidNil
 			}
 		}
 	case 36:
 		yyDollar = yyS[yypt-5 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:323
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:328
 		{
 			receiver := astbuild.MethodReceiver(Program, yyDollar[3].arguments)
 
@@ -1435,66 +1440,67 @@ yydefault:
 
 				yyVAL.functionIndex = fnIdx
 			} else {
-				panic(err)
+				astbuild.CompileErrorStatementAdd(Program, err.Error())
+				yyVAL.functionIndex = ast.CXFunctionGidNil
 			}
 		}
 	case 37:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:347
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:353
 		{
 			yyVAL.arguments = nil
 		}
 	case 38:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:349
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:355
 		{
 			yyVAL.arguments = yyDollar[2].arguments
 		}
 	case 40:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:357
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:363
 		{
 			yyVAL.arguments = astbuild.FunctionResultsUnnamed(Program, yyDollar[2].arguments)
 		}
 	case 41:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:361
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:367
 		{
 			yyVAL.arguments = astbuild.FunctionResultsUnnamed(Program, yyDollar[2].arguments)
 		}
 	case 42:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:368
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:374
 		{
 			yyVAL.arguments = []*ast.CXArgument{yyDollar[1].argument}
 		}
 	case 43:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:372
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:378
 		{
 			yyVAL.arguments = append(yyDollar[1].arguments, yyDollar[3].argument)
 		}
 	case 44:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:379
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:385
 		{
 			PreFunctionDeclaration(yyDollar[1].functionIndex, yyDollar[2].arguments, nil)
 		}
 	case 45:
 		yyDollar = yyS[yypt-5 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:383
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:389
 		{
 			PreFunctionDeclaration(yyDollar[1].functionIndex, yyDollar[2].arguments, yyDollar[3].arguments)
 		}
 	case 46:
 		yyDollar = yyS[yypt-5 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:387
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:393
 		{
 			PreFunctionDeclaration(yyDollar[1].functionIndex, yyDollar[2].arguments, astbuild.FunctionResultUnnamed(Program, yyDollar[3].argument))
 		}
 	case 49:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:400
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:406
 		{
 			// OBJMODEL: state.CXArgumentMng (manager storage) or []CXArgumentGid, phase 4 #326.
 			// Now a slice of objects, site S1403.
@@ -1502,13 +1508,13 @@ yydefault:
 		}
 	case 50:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:406
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:412
 		{
 			yyVAL.arguments = append(yyDollar[1].arguments, yyDollar[3].argument)
 		}
 	case 51:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:413
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:419
 		{
 			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(yyDollar[2].argument.ArgDetails)
 			// The parameter is at its name.
@@ -1521,27 +1527,26 @@ yydefault:
 		}
 	case 53:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:430
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:436
 		{
-			if pkg, err := Program.CurrentPackageGet(); err == nil {
-				_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
-				arg.TypeSet(valuetypes.UNDEFINED)
-				arg.Name = Program.CXProgramNameIntern(yyDollar[1].tok)
-				arg.Package = ast.CXPackageIndex(pkg.Index)
-				yyVAL.argument = arg
-			} else {
-				panic(err)
+			if _, err := Program.CurrentPackageGet(); err != nil {
+				astbuild.CompileErrorStatementAdd(Program, err.Error())
 			}
+			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
+			arg.TypeSet(valuetypes.UNDEFINED)
+			arg.Name = Program.CXProgramNameIntern(yyDollar[1].tok)
+			arg.Package = Program.CurrentPackage
+			yyVAL.argument = arg
 		}
 	case 54:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:442
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:447
 		{
 			yyVAL.argument = yyDollar[2].argument
 		}
 	case 55:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:446
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:451
 		{
 			arg := astbuild.DeclarationSpecifiersStruct(Program, yyDollar[1].tok, "", false, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 			// OBJMODEL: state.CXArgumentMng (manager storage) or []CXArgumentGid, phase 4 #326.
@@ -1550,7 +1555,7 @@ yydefault:
 		}
 	case 56:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:453
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:458
 		{
 			arg := astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code(yyDollar[1].i))
 			// OBJMODEL: state.CXArgumentMng (manager storage) or []CXArgumentGid, phase 4 #326.
@@ -1559,39 +1564,39 @@ yydefault:
 		}
 	case 57:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:460
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:465
 		{
 			arg := astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, "", false, CurrentFile, yyDollar[3].line, yyDollar[3].column)
 			yyVAL.arguments = append(yyDollar[1].arguments, arg)
 		}
 	case 58:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:465
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:470
 		{
 			arg := astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code(yyDollar[3].i))
 			yyVAL.arguments = append(yyDollar[1].arguments, arg)
 		}
 	case 59:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:473
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:478
 		{
 			yyVAL.arguments = yyDollar[2].arguments
 		}
 	case 60:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:477
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:482
 		{
 			yyVAL.arguments = nil
 		}
 	case 62:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:485
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:490
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, valuetypes.SintToSptrCast(yyDollar[1].ints), opcodetable.DeclarationArray)
 		}
 	case 63:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:492
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:497
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.FUNC)
@@ -1605,195 +1610,195 @@ yydefault:
 		}
 	case 64:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:504
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:509
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
 		}
 	case 65:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:508
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:513
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
 		}
 	case 66:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:512
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:517
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code(yyDollar[1].i))
 		}
 	case 67:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:516
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:521
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[1].tok, "", false, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 68:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:520
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:525
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, yyDollar[1].tok, true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 69:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:524
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:529
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).Name(), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 70:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:533
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:538
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code(yyDollar[1].i))
 		}
 	case 71:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:537
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:542
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[1].tok, "", false, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 72:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:541
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:546
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, yyDollar[1].tok, true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 73:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:545
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:550
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].tok, valuetypes.Code(yyDollar[1].i).Name(), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 74:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:549
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:554
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
 		}
 	case 75:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:553
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:558
 		{
 			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
 		}
 	case 76:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:560
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:565
 		{
 			yyVAL.i = int(valuetypes.AFF)
 		}
 	case 77:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:562
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:567
 		{
 			yyVAL.i = int(valuetypes.BOOL)
 		}
 	case 78:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:564
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:569
 		{
 			yyVAL.i = int(valuetypes.STR)
 		}
 	case 79:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:566
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:571
 		{
 			yyVAL.i = int(valuetypes.F32)
 		}
 	case 80:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:568
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:573
 		{
 			yyVAL.i = int(valuetypes.F64)
 		}
 	case 81:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:570
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:575
 		{
 			yyVAL.i = int(valuetypes.I8)
 		}
 	case 82:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:572
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:577
 		{
 			yyVAL.i = int(valuetypes.I16)
 		}
 	case 83:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:574
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:579
 		{
 			yyVAL.i = int(valuetypes.I32)
 		}
 	case 84:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:576
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:581
 		{
 			yyVAL.i = int(valuetypes.I64)
 		}
 	case 85:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:578
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:583
 		{
 			yyVAL.i = int(valuetypes.UI8)
 		}
 	case 86:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:580
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:585
 		{
 			yyVAL.i = int(valuetypes.UI16)
 		}
 	case 87:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:582
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:587
 		{
 			yyVAL.i = int(valuetypes.UI32)
 		}
 	case 88:
 		yyDollar = yyS[yypt-1 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:584
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:589
 		{
 			yyVAL.i = int(valuetypes.UI64)
 		}
 	case 99:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:625
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:630
 		{
 			yyVAL.ints = []int{int(yyDollar[2].i32)}
 		}
 	case 100:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:629
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:634
 		{
 			yyVAL.ints = append(yyDollar[1].ints, int(yyDollar[3].i32))
 		}
 	case 101:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:636
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:641
 		{
 			yyVAL.ints = []int{0}
 		}
 	case 102:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:640
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:645
 		{
 			yyVAL.ints = append(yyDollar[1].ints, 0)
 		}
 	case 252:
 		yyDollar = yyS[yypt-2 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:903
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:908
 		{
 			varNamesRelease(yyDollar[1].arguments)
 			Program.CXArgBuilderRelease(yyDollar[2].argument)
 		}
 	case 253:
 		yyDollar = yyS[yypt-4 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:908
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:913
 		{
 			varNamesRelease(yyDollar[1].arguments)
 			Program.CXArgBuilderRelease(yyDollar[2].argument)
 		}
 	case 254:
 		yyDollar = yyS[yypt-3 : yypt+1]
-//line t5-cx-compiler-partialparsing/cxpartialparsing.y:913
+//line t5-cx-compiler-partialparsing/cxpartialparsing.y:918
 		{
 			varNamesRelease(yyDollar[1].arguments)
 		}

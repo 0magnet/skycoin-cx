@@ -465,16 +465,15 @@ declarator:     direct_declarator
 direct_declarator:
                 IDENTIFIER
                 {
-			if pkg, err := astbuild.AST.CurrentPackageGet(); err == nil {
-				_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-				arg.TypeSet(valuetypes.UNDEFINED)
-				arg.Name = astbuild.AST.CXProgramNameIntern($1)
-				astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails).FileColumn = $<column>1
-				arg.Package = ast.CXPackageIndex(pkg.Index)
-				$$ = arg
-			} else {
-				panic(err)
+			if _, err := astbuild.AST.CurrentPackageGet(); err != nil {
+				astbuild.CompileErrorStatementAdd(astbuild.AST, err.Error())
 			}
+			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
+			arg.TypeSet(valuetypes.UNDEFINED)
+			arg.Name = astbuild.AST.CXProgramNameIntern($1)
+			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails).FileColumn = $<column>1
+			arg.Package = astbuild.AST.CurrentPackage
+			$$ = arg
                 }
 	|       LPAREN declarator RPAREN
                 { $$ = $2 }
@@ -1649,11 +1648,10 @@ return_expression:
 
 jump_statement: GOTO IDENTIFIER
                 {
-			pkg, err := astbuild.AST.CurrentPackageGet()
-                        if err!=nil{
-                                panic(err)
-                        }
-                        
+			if _, err := astbuild.AST.CurrentPackageGet(); err != nil {
+				astbuild.CompileErrorStatementAdd(astbuild.AST, err.Error())
+			}
+
                         // OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
                         // Now a constructor call, site S1502.
                         exprCXLine := astbuild.CXLineExpressionCurrentMake(astbuild.AST)
@@ -1661,7 +1659,7 @@ jump_statement: GOTO IDENTIFIER
                         // Now a constructor call, site S1503.
                         expr := ast.AtomicOperatorExpressionMake(astbuild.AST,ast.NativeFunctionOf(astbuild.AST, opcodetable.OpGoto))
                         expressionIdx :=expr.Index
-                        astbuild.AST.CXAtomicOps[expressionIdx].Package = ast.CXPackageIndex(pkg.Index)
+                        astbuild.AST.CXAtomicOps[expressionIdx].Package = astbuild.AST.CurrentPackage
                         astbuild.AST.CXAtomicOps[expressionIdx].Label = astbuild.AST.CXProgramNameIntern($2)
                         // OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
                         // Now a slice of objects, site S1504.

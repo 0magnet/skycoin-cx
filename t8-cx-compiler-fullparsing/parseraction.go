@@ -23,7 +23,8 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 			if right[i].Type != ast.CXOperationTypeLine {
 				if right[i].TypeArrayLiteral() {
 					if operator != "=" && operator != ":=" {
-						panic("")
+						astbuild.CompileErrorStatementAdd(astbuild.AST, "only = and := assign an array or struct literal")
+						return nil
 					}
 					if operator == ":=" {
 						for _, from := range right {
@@ -35,7 +36,8 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 							// Now an arena getter, site S1493.
 							fromExpression, err := astbuild.AST.CXAtomicOpGet(from.Index)
 							if err != nil {
-								panic(err)
+								astbuild.CompileErrorStatementAdd(astbuild.AST, err.Error())
+								return nil
 							}
 
 							// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -50,7 +52,8 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 					result = astbuild.ArrayLiteralAssignment(astbuild.AST, left, right)
 				} else if right[len(right)-1].TypeStructLiteral() {
 					if operator != "=" && operator != ":=" {
-						panic("")
+						astbuild.CompileErrorStatementAdd(astbuild.AST, "only = and := assign an array or struct literal")
+						return nil
 					}
 					if operator == ":=" {
 						for _, from := range right {
@@ -62,7 +65,8 @@ func ParserActionAssignmentExpression(left []ast.CXExpression, operator string, 
 							// Now an arena getter, site S1495.
 							fromExpression, err := astbuild.AST.CXAtomicOpGet(from.Index)
 							if err != nil {
-								panic(err)
+								astbuild.CompileErrorStatementAdd(astbuild.AST, err.Error())
+								return nil
 							}
 
 							// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -99,7 +103,8 @@ func ParserActionExpressionStatement(exprs []ast.CXExpression) []ast.CXExpressio
 	if len(exprs) > 0 {
 		lastFirstAtomicOp, err = astbuild.AST.CXAtomicOpFromExpressionsGet(exprs, len(exprs)-1)
 		if err != nil {
-			panic(err)
+			astbuild.CompileErrorStatementAdd(astbuild.AST, err.Error())
+			return nil
 		}
 	}
 	lastFirstAtomicOpOperator := astbuild.AST.CxIrState.CxIrStateFunctionGetOrNil(lastFirstAtomicOp.Operator)
@@ -133,7 +138,8 @@ func ParserActionLoopCondition(exprs []ast.CXExpression) []ast.CXExpression {
 	if len(exprs) > 0 && exprs[len(exprs)-1].Type != ast.CXOperationTypeLine && !exprs[len(exprs)-1].TypeMethodCall() {
 		cxAtomicOp, err := astbuild.AST.CXAtomicOpFromExpressionsGet(exprs, len(exprs)-1)
 		if err != nil {
-			panic(err)
+			astbuild.CompileErrorStatementAdd(astbuild.AST, err.Error())
+			return nil
 		}
 		if astbuild.AST.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Operator) == nil {
 			return exprs
