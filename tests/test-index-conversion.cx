@@ -1,0 +1,45 @@
+package main
+
+// An index computed in another integer type and converted inside the
+// brackets, as a bit set indexes its words, a[ui64.i32(x / 64UL)].
+
+type BitSet struct {
+	words []ui64
+}
+
+var globalWords [4]ui64
+
+func bitSetAdd(set BitSet, x ui64) (r BitSet) {
+	r = set
+	r.words[ui64.i32(x / 64UL)] = r.words[ui64.i32(x / 64UL)] | 1UL << (x % 64UL)
+}
+
+func bitSetHas(set BitSet, x ui64) (has bool) {
+	has = set.words[ui64.i32(x / 64UL)] & (1UL << (x % 64UL)) != 0UL
+}
+
+func main() {
+	global globalWords
+	var x ui64
+	x = 130UL
+
+	var local [4]i32
+	local[ui64.i32(x / 64UL)] = 7
+	i32.print(local[ui64.i32(x / 64UL)])
+
+	var values []i32
+	values = append(values, 1, 2, 3)
+	i32.print(values[ui64.i32(x / 64UL)])
+
+	globalWords[ui64.i32(x / 64UL)] = 9UL
+	ui64.print(globalWords[ui64.i32(x / 64UL)])
+
+	var set BitSet
+	set.words = append(set.words, 0UL, 0UL, 0UL)
+	set = bitSetAdd(set, 3UL)
+	set = bitSetAdd(set, 130UL)
+	ui64.print(set.words[0])
+	ui64.print(set.words[ui64.i32(x / 64UL)])
+	bool.print(bitSetHas(set, 130UL))
+	bool.print(bitSetHas(set, 131UL))
+}
