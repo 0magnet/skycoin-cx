@@ -938,10 +938,7 @@ func methodCallResultAdd(prgrm *ast.CXProgram, callOp *ast.CXAtomicOperator) str
 		CompileErrorStatementAdd(prgrm, err.Error())
 		return 0
 	}
-	if err := fn.LocalVariableNameAdd(resultName); err != nil {
-		CompileErrorStatementAdd(prgrm, err.Error())
-		return 0
-	}
+	fn.LocalVariableNameAdd(resultName)
 	_, result := ast.ArgumentMake(prgrm, resultName, CurrentFile, LineNo)
 	result.Type = valuetypes.UNDEFINED
 	result.Package = ast.CXPackageIndex(pkg.Index)

@@ -36,10 +36,8 @@ var structDeclarations = [...]struct {
 func PackageRegister(prgrm *ast.CXProgram) {
 	cxirPkg := ast.PackageMake(prgrm.CXProgramNameIntern("cxir"))
 	pkgIdx := prgrm.PackageAdd(cxirPkg)
-	cxirPkg, err := prgrm.PackageFromArrayGet(pkgIdx)
-	if err != nil {
-		panic(err)
-	}
+	// PackageAdd returns the index of the package in the arena.
+	cxirPkg = &prgrm.CXPackages[pkgIdx]
 	for _, declaration := range structDeclarations {
 		strct := ast.StructMake(prgrm.CXProgramNameIntern(declaration.structDeclarationName))
 		for _, field := range declaration.structDeclarationFields {

@@ -116,10 +116,8 @@ func initMainPkg(prgrm *ast.CXProgram) {
 	modIdx := prgrm.PackageAdd(mod)
 	// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
 	// Now an arena getter, site S0060.
-	modPkg, err := prgrm.PackageFromArrayGet(modIdx)
-	if err != nil {
-		panic(err)
-	}
+	// PackageAdd returns the index of the package in the arena.
+	modPkg := &prgrm.CXPackages[modIdx]
 	_, fn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameMain, astbuild.CurrentFile, astbuild.LineNo)
 	modPkg.FunctionAdd(prgrm, fn)
 }
