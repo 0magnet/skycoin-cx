@@ -205,22 +205,23 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
 			// Now an arena getter, site S1124.
 			postExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(postExpressionOperatorOutputs[0])
-			var postExpressionOperatorOutputArg *ast.CXArgument
-			if postExpressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
+			var typeSigIdx ast.CXTypeSignatureIndex
+			switch postExpressionOperatorOutputTypeSig.Type {
+			case ast.TypeCXArgumentDeprecate:
 				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 				// Now an arena getter, site S1126.
-				postExpressionOperatorOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(postExpressionOperatorOutputTypeSig.Meta))
-			} else {
-				CompileErrorStatementAdd(prgrm, "type is not cx argument deprecate")
+				postExpressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(postExpressionOperatorOutputTypeSig.Meta))
+				_, sym := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
+				sym.TypeSet(postExpressionOperatorOutputArg.Type)
+				sym.Package = prgrm.CXAtomicOps[postExpressionIdx].Package
+				sym.PreviouslyDeclared = true
+				typeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, sym)
+			case ast.TypeAtomic, ast.TypePointerAtomic:
+				typeSigIdx = postfixIndexTemporaryOfAtomic(prgrm, postExpressionIdx, postExpressionOperatorOutputTypeSig)
+			default:
+				CompileErrorStatementAdd(prgrm, "type is not known")
 				return nil
 			}
-
-			_, sym := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
-			sym.TypeSet(postExpressionOperatorOutputArg.Type)
-			sym.Package = prgrm.CXAtomicOps[postExpressionIdx].Package
-			sym.PreviouslyDeclared = true
-
-			typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, sym)
 			prgrm.CXAtomicOps[postExpressionIdx].OutputAdd(prgrm, typeSigIdx)
 
 			prevExprs = append(postExprs, prevExprs...)
@@ -250,34 +251,8 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				idxSym.PreviouslyDeclared = true
 
 				typeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, idxSym)
-			} else if postExpressionOperatorOutputTypeSig.Type == ast.TypeAtomic {
-				argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-				argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
-				argDetails.FileName = CurrentFile
-				argDetails.FileLine = LineNo
-				argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-				_, newTypeSig := prgrm.CXTypeSignatureAlloc()
-				newTypeSig.ArgDetails = argDetailsGid
-				newTypeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
-				newTypeSig.Package = prgrm.CXAtomicOps[postExpressionIdx].Package
-				newTypeSig.Type = postExpressionOperatorOutputTypeSig.Type
-				newTypeSig.Meta = postExpressionOperatorOutputTypeSig.Meta
-				newTypeSig.Offset = postExpressionOperatorOutputTypeSig.Offset
-				typeSigIdx = newTypeSig.Index
-			} else if postExpressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
-				argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-				argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
-				argDetails.FileName = CurrentFile
-				argDetails.FileLine = LineNo
-				argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-				_, newTypeSig := prgrm.CXTypeSignatureAlloc()
-				newTypeSig.ArgDetails = argDetailsGid
-				newTypeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
-				newTypeSig.Package = prgrm.CXAtomicOps[postExpressionIdx].Package
-				newTypeSig.Type = postExpressionOperatorOutputTypeSig.Type
-				newTypeSig.Meta = postExpressionOperatorOutputTypeSig.Meta
-				newTypeSig.Offset = postExpressionOperatorOutputTypeSig.Offset
-				typeSigIdx = newTypeSig.Index
+			} else if postExpressionOperatorOutputTypeSig.Type == ast.TypeAtomic || postExpressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
+				typeSigIdx = postfixIndexTemporaryOfAtomic(prgrm, postExpressionIdx, postExpressionOperatorOutputTypeSig)
 			} else {
 				CompileErrorStatementAdd(prgrm, "type is not known")
 				return nil
@@ -1076,4 +1051,22 @@ func postfixFieldInvalidate(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 	expression.Inputs = nil
 	expression.Operator = invalidFunctionIndex(prgrm, expression.Package, prgrm.CXProgramNameIntern(name))
 	return prevExprs
+}
+
+// postfixIndexTemporaryOfAtomic returns a new temporary that holds the atomic
+// output of the index expression postExpressionIdx.
+func postfixIndexTemporaryOfAtomic(prgrm *ast.CXProgram, postExpressionIdx int, outputTypeSig *ast.CXTypeSignature) ast.CXTypeSignatureIndex {
+	argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
+	argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
+	argDetails.FileName = CurrentFile
+	argDetails.FileLine = LineNo
+	argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
+	_, newTypeSig := prgrm.CXTypeSignatureAlloc()
+	newTypeSig.ArgDetails = argDetailsGid
+	newTypeSig.Name = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+	newTypeSig.Package = prgrm.CXAtomicOps[postExpressionIdx].Package
+	newTypeSig.Type = outputTypeSig.Type
+	newTypeSig.Meta = outputTypeSig.Meta
+	newTypeSig.Offset = outputTypeSig.Offset
+	return newTypeSig.Index
 }
