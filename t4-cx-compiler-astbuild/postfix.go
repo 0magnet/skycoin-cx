@@ -20,6 +20,10 @@ import (
 //	 postExprs - the array expressions.
 func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, postExprs []ast.CXExpression) []ast.CXExpression {
 	prevExprs = MethodCallValue(prgrm, prevExprs)
+	if len(prevExprs) == 0 || len(postExprs) == 0 {
+		CompileErrorStatementAdd(prgrm, "index of an expression without a value")
+		return nil
+	}
 	var elt *ast.CXArgument
 
 	prevExpressionIdx := prevExprs[len(prevExprs)-1].Index
@@ -584,6 +588,10 @@ func PostfixExpressionIncDec(prgrm *ast.CXProgram, prevExprs []ast.CXExpression,
 //	 ident - field name or the identifier after the dot notation.
 func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, ident string) []ast.CXExpression {
 	prevExprs = MethodCallValue(prgrm, prevExprs)
+	if len(prevExprs) == 0 {
+		CompileErrorStatementAdd(prgrm, "field of an expression without a value")
+		return nil
+	}
 	lastExpr := prevExprs[len(prevExprs)-1]
 
 	lastExpressionIdx := lastExpr.Index

@@ -489,6 +489,10 @@ func OperatorExpression(prgrm *ast.CXProgram, leftExprs []ast.CXExpression, righ
 	if len(prgrm.CXAtomicOps[lastRightExpressionIdx].OutputsGet(prgrm)) < 1 {
 		operandResultOutputAdd(prgrm, pkg, rightExprs, lastRightExpressionOperator)
 	}
+	if len(prgrm.CXAtomicOps[lastLeftExpressionIdx].OutputsGet(prgrm)) < 1 || len(prgrm.CXAtomicOps[lastRightExpressionIdx].OutputsGet(prgrm)) < 1 {
+		CompileErrorStatementAdd(prgrm, "operand without a value")
+		return nil
+	}
 
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 	// Now a constructor call, site S0670.

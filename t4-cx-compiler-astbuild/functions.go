@@ -618,6 +618,10 @@ func checkOperatorResultType(prgrm *ast.CXProgram, exprs []ast.CXExpression, cur
 //		exprs - the array of expressions.
 //	 arguments - the expressions of each input argument of the function.
 func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]ast.CXExpression) []ast.CXExpression {
+	if len(exprs) == 0 {
+		CompileErrorStatementAdd(prgrm, "call of an expression without a value")
+		return nil
+	}
 	expr := exprs[len(exprs)-1]
 
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
