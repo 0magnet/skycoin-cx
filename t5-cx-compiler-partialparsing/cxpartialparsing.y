@@ -754,6 +754,7 @@ unary_operator:
 	|       ADD_OP
 	|       SUB_OP
 	|       NEG_OP
+	|       BITXOR_OP
                 ;
 
 // Binary operator precedence follows https://go.dev/ref/spec#Operator_precedence

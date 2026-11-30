@@ -803,6 +803,22 @@ func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		opcodes.OpStrStringOfBytes(prgrm, inputs, outputs)
 	case 879:
 		opcodes.OpOsOutputFlush(prgrm, inputs, outputs)
+	case 995:
+		opcodes.OpI8Bitnot(prgrm, inputs, outputs)
+	case 996:
+		opcodes.OpI16Bitnot(prgrm, inputs, outputs)
+	case 997:
+		opcodes.OpI32Bitnot(prgrm, inputs, outputs)
+	case 998:
+		opcodes.OpI64Bitnot(prgrm, inputs, outputs)
+	case 999:
+		opcodes.OpUI8Bitnot(prgrm, inputs, outputs)
+	case 1000:
+		opcodes.OpUI16Bitnot(prgrm, inputs, outputs)
+	case 1001:
+		opcodes.OpUI32Bitnot(prgrm, inputs, outputs)
+	case 1002:
+		opcodes.OpUI64Bitnot(prgrm, inputs, outputs)
 	case 135, 136, 137, 190:
 		return coreOpcodeDispatchOsCore(prgrm, code, inputs, outputs)
 	case 203, 204, 205:

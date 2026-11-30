@@ -306,4 +306,12 @@ var opcodeFacts = [ir.OpcodeCount]OpcodeFact{
 	ir.OpcodeF64Abs:       {"f64.abs", "abs", valuetypes.F64, 1, valuetypes.F64, "{r} = call {T} @llvm.fabs.{F}({T} {a})"},
 	ir.OpcodeF64Max:       {"f64.max", "max", valuetypes.F64, 2, valuetypes.F64, ""},
 	ir.OpcodeF64Min:       {"f64.min", "min", valuetypes.F64, 2, valuetypes.F64, ""},
+	ir.OpcodeI8BitNot:     {"i8.bitnot", "bitnot", valuetypes.I8, 1, valuetypes.I8, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeI16BitNot:    {"i16.bitnot", "bitnot", valuetypes.I16, 1, valuetypes.I16, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeI32BitNot:    {"i32.bitnot", "bitnot", valuetypes.I32, 1, valuetypes.I32, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeI64BitNot:    {"i64.bitnot", "bitnot", valuetypes.I64, 1, valuetypes.I64, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeUI8BitNot:    {"ui8.bitnot", "bitnot", valuetypes.UI8, 1, valuetypes.UI8, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeUI16BitNot:   {"ui16.bitnot", "bitnot", valuetypes.UI16, 1, valuetypes.UI16, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeUI32BitNot:   {"ui32.bitnot", "bitnot", valuetypes.UI32, 1, valuetypes.UI32, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeUI64BitNot:   {"ui64.bitnot", "bitnot", valuetypes.UI64, 1, valuetypes.UI64, "{r} = xor {T} {a}, -1"},
 }

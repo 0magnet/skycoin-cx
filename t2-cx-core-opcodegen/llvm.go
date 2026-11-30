@@ -25,7 +25,7 @@ var llvmOperationIdents = map[string]string{
 	"add": "Add", "sub": "Sub", "mul": "Mul", "div": "Div", "mod": "Mod", "neg": "Neg", "abs": "Abs",
 	"max": "Max", "min": "Min", "eq": "Eq", "uneq": "Uneq", "lt": "Lt", "lteq": "Lteq", "gt": "Gt",
 	"gteq": "Gteq", "bitand": "BitAnd", "bitor": "BitOr", "bitxor": "BitXor", "bitclear": "BitClear",
-	"bitshl": "BitShl", "bitshr": "BitShr", "print": "Print", "not": "Not", "and": "And", "or": "Or",
+	"bitshl": "BitShl", "bitshr": "BitShr", "bitnot": "BitNot", "print": "Print", "not": "Not", "and": "And", "or": "Or",
 }
 
 // llvmRow is one scalar image opcode and the definition row it lowers from.

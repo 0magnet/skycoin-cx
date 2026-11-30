@@ -391,3 +391,8 @@ func OpI32JmpNotZero(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 		call.Line = call.Line + cxAtomicOp.ElseLines
 	}
 }
+
+// OpI32Bitnot returns the bitwise complement of a i32, the unary ^ of Go.
+func OpI32Bitnot(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, ^inputs[0].I32Get(prgrm))
+}

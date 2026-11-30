@@ -231,3 +231,8 @@ func OpI16Min(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	}
 	outputs[0].I16Set(prgrm, inpV0)
 }
+
+// OpI16Bitnot returns the bitwise complement of a i16, the unary ^ of Go.
+func OpI16Bitnot(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I16Set(prgrm, ^inputs[0].I16Get(prgrm))
+}

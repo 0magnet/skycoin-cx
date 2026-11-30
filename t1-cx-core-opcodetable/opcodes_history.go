@@ -319,6 +319,15 @@ package opcodetable
 // 2611290004  assigned      992 cipher.MlKem768Encapsulate
 // 2611290004  assigned      993 cipher.MlKem768EncapsulateDerandomized
 // 2611290004  assigned      994 cipher.MlKem768Decapsulate
+// 2611300002  assigned     1000 ui16.bitnot
+// 2611300002  assigned     1001 ui32.bitnot
+// 2611300002  assigned     1002 ui64.bitnot
+// 2611300002  assigned       85 bitnot
+// 2611300002  assigned      995 i8.bitnot
+// 2611300002  assigned      996 i16.bitnot
+// 2611300002  assigned      997 i32.bitnot
+// 2611300002  assigned      998 i64.bitnot
+// 2611300002  assigned      999 ui8.bitnot
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

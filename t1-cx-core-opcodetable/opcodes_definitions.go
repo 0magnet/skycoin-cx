@@ -57,6 +57,7 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{82, "add", "", "und und", "und", ""},
 	{83, "sub", "", "und und", "und", ""},
 	{84, "neg", "", "und", "und", ""},
+	{85, "bitnot", "", "und", "und", ""},
 	{127, "assert", "opcodes.OpAssertValue", "und und str", "bool", ""},
 	{128, "test", "opcodes.OpTest", "und und str", "", ""},
 	{129, "panic", "opcodes.OpPanic", "und und str", "", ""},
@@ -844,6 +845,14 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{992, "cipher.MlKem768Encapsulate", "cipher.OpCipherMlKem768Encapsulate", "[]ui8", "[]ui8 []ui8 bool", ""},
 	{993, "cipher.MlKem768EncapsulateDerandomized", "cipher.OpCipherMlKem768EncapsulateDerandomized", "[]ui8 []ui8", "[]ui8 []ui8 bool", ""},
 	{994, "cipher.MlKem768Decapsulate", "cipher.OpCipherMlKem768Decapsulate", "[]ui8 []ui8", "[]ui8 bool", ""},
+	{995, "i8.bitnot", "opcodes.OpI8Bitnot", "i8", "i8", "i8 bitnot"},
+	{996, "i16.bitnot", "opcodes.OpI16Bitnot", "i16", "i16", "i16 bitnot"},
+	{997, "i32.bitnot", "opcodes.OpI32Bitnot", "i32", "i32", "i32 bitnot"},
+	{998, "i64.bitnot", "opcodes.OpI64Bitnot", "i64", "i64", "i64 bitnot"},
+	{999, "ui8.bitnot", "opcodes.OpUI8Bitnot", "ui8", "ui8", "ui8 bitnot"},
+	{1000, "ui16.bitnot", "opcodes.OpUI16Bitnot", "ui16", "ui16", "ui16 bitnot"},
+	{1001, "ui32.bitnot", "opcodes.OpUI32Bitnot", "ui32", "ui32", "ui32 bitnot"},
+	{1002, "ui64.bitnot", "opcodes.OpUI64Bitnot", "ui64", "ui64", "ui64 bitnot"},
 }
 
 // OpcodeDefinition is one row of OpcodeDefinitionTable.

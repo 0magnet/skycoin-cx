@@ -1,0 +1,38 @@
+package main
+
+// The unary ^ is the bitwise complement of Go on every integer type.
+
+func complementOfResult(x ui64) (r ui64) {
+	r = x
+}
+
+func main() {
+	var a i8
+	a = 5B
+	i8.print(^a)
+	var b i16
+	b = -1H
+	i16.print(^b)
+	var c i32
+	c = 0
+	i32.print(^c)
+	var d i64
+	d = 41L
+	i64.print(^d)
+	var e ui8
+	e = 15UB
+	ui8.print(^e)
+	var f ui16
+	f = 1UH
+	ui16.print(^f)
+	var g ui32
+	g = 0U
+	ui32.print(^g)
+	var h ui64
+	h = 1UL
+	ui64.print(^h)
+	ui64.print(^complementOfResult(2UL))
+	ui64.print(^h & 255UL)
+	i32.print(-^c)
+	i32.print(^^c)
+}

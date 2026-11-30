@@ -825,7 +825,7 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 		return nil
 	}
 
-	if op == "-" || op == "!" {
+	if op == "-" || op == "!" || op == "^" {
 		if exprs, ok := unaryOperatorOnValue(prgrm, op, prevExprs); ok {
 			return exprs
 		}
@@ -885,11 +885,11 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				CompileErrorStatementAdd(prgrm, err.Error())
 				return nil
 			}
-		case "-":
+		case "-", "^":
 			if pkg, err := prgrm.CurrentPackageGet(); err == nil {
 				// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 				// Now a constructor call, site S0688.
-				expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpNeg))
+				expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, unaryArithmeticOpcode(op)))
 				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
 				// Now an arena getter, site S0689.
 				expression, err := prgrm.CXAtomicOpGet(expr.Index)
@@ -944,11 +944,11 @@ func UnaryExpression(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExpressi
 				CompileErrorStatementAdd(prgrm, err.Error())
 				return nil
 			}
-		case "-":
+		case "-", "^":
 			if pkg, err := prgrm.CurrentPackageGet(); err == nil {
 				// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 				// Now a constructor call, site S0696.
-				expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpNeg))
+				expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, unaryArithmeticOpcode(op)))
 				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
 				// Now an arena getter, site S0697.
 				expression, err := prgrm.CXAtomicOpGet(expr.Index)
@@ -1294,7 +1294,7 @@ func unaryOperatorOnValue(prgrm *ast.CXProgram, op string, prevExprs []ast.CXExp
 		CompileErrorStatementAdd(prgrm, err.Error())
 		return nil, false
 	}
-	opcode := opcodetable.OpNeg
+	opcode := unaryArithmeticOpcode(op)
 	if op == "!" {
 		opcode = opcodetable.OpBoolNot
 	}
@@ -1312,4 +1312,13 @@ func invalidPlaceholderTypeSignature(prgrm *ast.CXProgram, pkgIdx ast.CXPackageI
 	placeholder.Package = pkgIdx
 	placeholder.PreviouslyDeclared = true
 	return ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, placeholder)
+}
+
+// unaryArithmeticOpcode is the untyped opcode of the unary operator op, - or
+// ^, which the type checker makes typed.
+func unaryArithmeticOpcode(op string) int {
+	if op == "^" {
+		return opcodetable.OpBitnot
+	}
+	return opcodetable.OpNeg
 }

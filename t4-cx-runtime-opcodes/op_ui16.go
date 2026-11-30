@@ -216,3 +216,8 @@ func OpUI16Min(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 	}
 	outputs[0].UI16Set(prgrm, inpV0)
 }
+
+// OpUI16Bitnot returns the bitwise complement of a ui16, the unary ^ of Go.
+func OpUI16Bitnot(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].UI16Set(prgrm, ^inputs[0].UI16Get(prgrm))
+}
