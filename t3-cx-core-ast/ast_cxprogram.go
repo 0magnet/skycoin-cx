@@ -146,7 +146,7 @@ func (cxprogram *CXProgram) CXProgramFunctionSlotLive(index int) *CXFunction {
 	if !functionMng.CXFunctionMngLive[index] {
 		return nil
 	}
-	return &functionMng.CXFunctionMngObjects[index]
+	return functionMng.CXFunctionMngSlot(uint32(index))
 }
 
 // CXProgramFunctionSlotGid returns the Gid of the live function in slot
@@ -503,8 +503,8 @@ func (cxprogram *CXProgram) cxArgumentManaged(cxArg *CXArgument) bool {
 	if cxArg == nil {
 		return false
 	}
-	objects := cxprogram.CxIrState.CXArgumentMng.CXArgumentMngObjects
-	return cxArg.Index >= 0 && cxArg.Index < len(objects) && &objects[cxArg.Index] == cxArg
+	arguments := &cxprogram.CxIrState.CXArgumentMng
+	return cxArg.Index >= 0 && cxArg.Index < arguments.CXArgumentCap() && arguments.CXArgumentMngSlot(uint32(cxArg.Index)) == cxArg
 }
 
 // cxArgumentSlot returns the slot that a type signature names cxArg by. A

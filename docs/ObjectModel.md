@@ -230,19 +230,22 @@ or a stale generation. No string is passed on this path.
 ## Mng, the manager
 
 `<obj>_mng.go` holds the manager, the only place where objects of that type
-are allocated and released. A manager is a linear array of slots.
+are allocated and released. A manager is a linear array of slots,
+plus overflow pages between two grow boundaries.
 
 ```go
 // cxargument_mng.go
 type CXArgumentMng struct {
-	CXArgumentMngObjects     []CXArgument // one per slot, len is the Cap
-	CXArgumentMngGenerations []uint32     // generation of each slot, 0 while never used
+	CXArgumentMngObjects          []CXArgument   // the slots below its len
+	CXArgumentMngOverflow         [][]CXArgument // pages Alloc adds when every slot is used
+	CXArgumentMngOverflowPageSize int            // slots in each overflow page
+	CXArgumentMngGenerations      []uint32       // generation of each slot, len is the Cap
 	CXArgumentMngLive        []bool       // slot holds a live object
 	CXArgumentMngFree        []uint32     // released slots that can be reused
 	CXArgumentMngNext        uint32       // first slot never used
 	CXArgumentMngRetired     uint32       // slots retired at GidGenerationLast
 	CXArgumentMngLen         int          // live objects
-	CXArgumentMngGrowable    bool         // the grow boundary may grow it
+	CXArgumentMngGrowable    bool         // Alloc may add pages, the grow boundary may grow it
 }
 
 func (manager *CXArgumentMng) CXArgumentMngInit(capacity int, growable bool)
@@ -259,7 +262,8 @@ func (manager *CXArgumentMng) CXArgumentMngTeardown()
   only after Init, and Init on a manager that holds objects is an assert.
 * `Alloc` takes a free slot, or the next never used one, sets its object to
   the zero value, marks it live, raises Len by one and returns its Gid. It never
-  moves the array. When every slot is used it asserts, see [Growth](#growth).
+  moves an object. When every slot is used it adds an overflow page, see
+  [Growth](#growth).
 * `Release` checks the Gid, sets the object to the zero value so its slices
   and strings can be collected, marks the slot free, raises its generation
   and lowers Len by one. It puts the slot on the free list unless its
@@ -280,21 +284,23 @@ takes field values.
 
 ### Growth
 
-Alloc never moves the array, so a pointer from Get stays valid across later
-Allocs until the next grow boundary. The array grows only at a grow
-boundary, `CxIrStateManagerGrowBoundary`, which runs where no Get pointer is
-held.
+Alloc never moves an object, so a pointer from Get stays valid across later
+Allocs until the next grow boundary. When every slot of a growable manager is
+used, Alloc adds an overflow page, a new array of slots after the existing
+ones, and nothing that is already allocated moves. A grow boundary,
+`CxIrStateManagerGrowBoundary`, runs where no Get pointer is held and merges
+the pages back into one array.
 
 * At a boundary, every growable manager whose free slots, never used or
   released, are under half of its Cap grows to the next power of two above
-  its Cap, and a warning with the manager's name and its old and new Cap is
-  printed to stderr.
-* Alloc on a full manager between two boundaries asserts. This is an
-  unhandled case for now. The initial Caps in `CxIrStateInit` and the
-  boundaries are set so that compiling every program in `tests/` and
-  `examples/` never reaches it, see [Capacity trace](#capacity-trace).
-* Storage stays one array per manager, so Get is one index. Chunked storage
-  would keep pointers valid across growth but lose that.
+  its Cap, the overflow pages are copied into the new array, and a warning
+  with the manager's name and its old and new array size is printed to
+  stderr.
+* Alloc on a full fixed manager, or on one at `GidCapMax`, asserts.
+* Between two boundaries Get is one index into the array, plus one compare
+  that sends a slot in an overflow page to the page. After a boundary there
+  are no pages. A large source file used to fill a manager between two
+  boundaries and end cx with an assert (#660).
 
 The boundaries are
 
@@ -631,7 +637,7 @@ Every object model failure is a programming error, class B in
 | Gid is nil, negative, has another type's tag, or an index at or above Cap | `PreconditionTrue` in Get and Release |
 | Gid's generation is not its slot's generation, a stale Gid | `PreconditionTrue` in Get and Release |
 | Release of a slot that is not live, a double release | `PreconditionTrue` in Release |
-| Alloc on a full manager, between two grow boundaries | `PreconditionTrue` in Alloc |
+| Alloc on a full fixed manager, or at `GidCapMax` | `PreconditionTrue` in Alloc |
 | Init on a manager that holds objects | `PreconditionTrue` in Init |
 | Len is not 0 at teardown | `InvariantTrue` in `MngTeardown` and the teardown test |
 | Len is not `Next - len(Free) - Retired`, the live slot count | `InvariantTrue` in Alloc and Release |

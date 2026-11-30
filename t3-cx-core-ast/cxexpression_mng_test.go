@@ -100,6 +100,34 @@ func TestCXExpressionMngGrowth(t *testing.T) {
 	fixed.CXExpressionMngTeardown()
 }
 
+func TestCXExpressionMngOverflow(t *testing.T) {
+	var manager CXExpressionMng
+	manager.CXExpressionMngInit(2, true)
+	gids := make([]CXExpressionGid, 0, 40)
+	gids = append(gids, manager.CXExpressionAlloc())
+	manager.CXExpressionGet(gids[0]).Index = 1
+	held := manager.CXExpressionGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXExpressionAlloc())
+		manager.CXExpressionGet(gids[i]).Index = i + 1
+	}
+	CXExpressionMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXExpressionGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXExpressionMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXExpressionMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if manager.CXExpressionGet(gid).Index != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXExpressionRelease(gid)
+	}
+	manager.CXExpressionMngTeardown()
+}
+
 func TestCXExpressionMngRetirement(t *testing.T) {
 	var manager CXExpressionMng
 	manager.CXExpressionMngInit(2, false)
@@ -161,11 +189,6 @@ var CXExpressionMngTestAsserts = map[string]struct {
 		manager.CXExpressionAlloc()
 		manager.CXExpressionAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXExpressionMng) {
-		manager.CXExpressionMngInit(1, true)
-		manager.CXExpressionAlloc()
-		manager.CXExpressionAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXExpressionMng) {
 		manager.CXExpressionAlloc()
 		manager.CXExpressionMngGenerations[0] = objmodel.GidGenerationLast - 1

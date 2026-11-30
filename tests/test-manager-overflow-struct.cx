@@ -1,0 +1,1427 @@
+package main
+
+// A decoder keeps its state in a struct that every step takes and returns,
+// as the gob decoder of skywire-cx does. Each use of a struct typed argument
+// allocates a struct type signature, and this one file used to fill
+// CXTypeSignature_StructMng and end cx with an assert (skycoin-cx#660).
+
+type Decoder struct {
+	buf []ui8
+	pos i32
+	sum i64
+}
+
+func decoderByte(d Decoder) (r Decoder, b ui8) {
+	r = d
+	b = d.buf[d.pos]
+	r.pos = d.pos + 1
+}
+
+func decodeField1(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 1L
+}
+
+func decodeField2(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 2L
+}
+
+func decodeField3(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 3L
+}
+
+func decodeField4(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 4L
+}
+
+func decodeField5(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 5L
+}
+
+func decodeField6(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 6L
+}
+
+func decodeField7(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 7L
+}
+
+func decodeField8(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 8L
+}
+
+func decodeField9(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 9L
+}
+
+func decodeField10(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 10L
+}
+
+func decodeField11(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 11L
+}
+
+func decodeField12(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 12L
+}
+
+func decodeField13(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 13L
+}
+
+func decodeField14(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 14L
+}
+
+func decodeField15(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 15L
+}
+
+func decodeField16(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 16L
+}
+
+func decodeField17(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 17L
+}
+
+func decodeField18(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 18L
+}
+
+func decodeField19(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 19L
+}
+
+func decodeField20(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 20L
+}
+
+func decodeField21(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 21L
+}
+
+func decodeField22(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 22L
+}
+
+func decodeField23(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 23L
+}
+
+func decodeField24(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 24L
+}
+
+func decodeField25(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 25L
+}
+
+func decodeField26(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 26L
+}
+
+func decodeField27(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 27L
+}
+
+func decodeField28(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 28L
+}
+
+func decodeField29(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 29L
+}
+
+func decodeField30(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 30L
+}
+
+func decodeField31(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 31L
+}
+
+func decodeField32(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 32L
+}
+
+func decodeField33(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 33L
+}
+
+func decodeField34(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 34L
+}
+
+func decodeField35(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 35L
+}
+
+func decodeField36(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 36L
+}
+
+func decodeField37(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 37L
+}
+
+func decodeField38(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 38L
+}
+
+func decodeField39(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 39L
+}
+
+func decodeField40(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 40L
+}
+
+func decodeField41(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 41L
+}
+
+func decodeField42(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 42L
+}
+
+func decodeField43(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 43L
+}
+
+func decodeField44(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 44L
+}
+
+func decodeField45(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 45L
+}
+
+func decodeField46(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 46L
+}
+
+func decodeField47(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 47L
+}
+
+func decodeField48(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 48L
+}
+
+func decodeField49(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 49L
+}
+
+func decodeField50(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 50L
+}
+
+func decodeField51(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 51L
+}
+
+func decodeField52(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 52L
+}
+
+func decodeField53(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 53L
+}
+
+func decodeField54(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 54L
+}
+
+func decodeField55(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 55L
+}
+
+func decodeField56(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 56L
+}
+
+func decodeField57(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 57L
+}
+
+func decodeField58(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 58L
+}
+
+func decodeField59(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 59L
+}
+
+func decodeField60(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 60L
+}
+
+func decodeField61(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 61L
+}
+
+func decodeField62(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 62L
+}
+
+func decodeField63(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 63L
+}
+
+func decodeField64(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 64L
+}
+
+func decodeField65(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 65L
+}
+
+func decodeField66(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 66L
+}
+
+func decodeField67(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 67L
+}
+
+func decodeField68(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 68L
+}
+
+func decodeField69(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 69L
+}
+
+func decodeField70(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 70L
+}
+
+func decodeField71(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 71L
+}
+
+func decodeField72(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 72L
+}
+
+func decodeField73(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 73L
+}
+
+func decodeField74(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 74L
+}
+
+func decodeField75(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 75L
+}
+
+func decodeField76(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 76L
+}
+
+func decodeField77(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 77L
+}
+
+func decodeField78(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 78L
+}
+
+func decodeField79(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 79L
+}
+
+func decodeField80(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 80L
+}
+
+func decodeField81(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 81L
+}
+
+func decodeField82(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 82L
+}
+
+func decodeField83(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 83L
+}
+
+func decodeField84(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 84L
+}
+
+func decodeField85(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 85L
+}
+
+func decodeField86(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 86L
+}
+
+func decodeField87(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 87L
+}
+
+func decodeField88(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 88L
+}
+
+func decodeField89(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 89L
+}
+
+func decodeField90(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 90L
+}
+
+func decodeField91(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 91L
+}
+
+func decodeField92(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 92L
+}
+
+func decodeField93(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 93L
+}
+
+func decodeField94(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 94L
+}
+
+func decodeField95(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 95L
+}
+
+func decodeField96(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 96L
+}
+
+func decodeField97(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 97L
+}
+
+func decodeField98(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 98L
+}
+
+func decodeField99(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 99L
+}
+
+func decodeField100(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 100L
+}
+
+func decodeField101(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 101L
+}
+
+func decodeField102(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 102L
+}
+
+func decodeField103(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 103L
+}
+
+func decodeField104(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 104L
+}
+
+func decodeField105(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 105L
+}
+
+func decodeField106(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 106L
+}
+
+func decodeField107(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 107L
+}
+
+func decodeField108(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 108L
+}
+
+func decodeField109(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 109L
+}
+
+func decodeField110(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 110L
+}
+
+func decodeField111(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 111L
+}
+
+func decodeField112(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 112L
+}
+
+func decodeField113(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 113L
+}
+
+func decodeField114(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 114L
+}
+
+func decodeField115(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 115L
+}
+
+func decodeField116(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 116L
+}
+
+func decodeField117(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 117L
+}
+
+func decodeField118(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 118L
+}
+
+func decodeField119(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 119L
+}
+
+func decodeField120(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 120L
+}
+
+func decodeField121(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 121L
+}
+
+func decodeField122(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 122L
+}
+
+func decodeField123(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 123L
+}
+
+func decodeField124(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 124L
+}
+
+func decodeField125(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 125L
+}
+
+func decodeField126(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 126L
+}
+
+func decodeField127(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 127L
+}
+
+func decodeField128(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 128L
+}
+
+func decodeField129(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 129L
+}
+
+func decodeField130(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 130L
+}
+
+func decodeField131(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 131L
+}
+
+func decodeField132(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 132L
+}
+
+func decodeField133(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 133L
+}
+
+func decodeField134(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 134L
+}
+
+func decodeField135(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 135L
+}
+
+func decodeField136(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 136L
+}
+
+func decodeField137(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 137L
+}
+
+func decodeField138(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 138L
+}
+
+func decodeField139(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 139L
+}
+
+func decodeField140(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 140L
+}
+
+func decodeField141(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 141L
+}
+
+func decodeField142(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 142L
+}
+
+func decodeField143(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 143L
+}
+
+func decodeField144(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 144L
+}
+
+func decodeField145(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 145L
+}
+
+func decodeField146(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 146L
+}
+
+func decodeField147(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 147L
+}
+
+func decodeField148(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 148L
+}
+
+func decodeField149(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 149L
+}
+
+func decodeField150(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 150L
+}
+
+func decodeField151(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 151L
+}
+
+func decodeField152(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 152L
+}
+
+func decodeField153(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 153L
+}
+
+func decodeField154(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 154L
+}
+
+func decodeField155(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 155L
+}
+
+func decodeField156(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 156L
+}
+
+func decodeField157(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 157L
+}
+
+func decodeField158(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 158L
+}
+
+func decodeField159(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 159L
+}
+
+func decodeField160(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 160L
+}
+
+func decodeField161(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 161L
+}
+
+func decodeField162(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 162L
+}
+
+func decodeField163(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 163L
+}
+
+func decodeField164(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 164L
+}
+
+func decodeField165(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 165L
+}
+
+func decodeField166(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 166L
+}
+
+func decodeField167(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 167L
+}
+
+func decodeField168(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 168L
+}
+
+func decodeField169(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 169L
+}
+
+func decodeField170(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 170L
+}
+
+func decodeField171(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 171L
+}
+
+func decodeField172(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 172L
+}
+
+func decodeField173(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 173L
+}
+
+func decodeField174(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 174L
+}
+
+func decodeField175(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 175L
+}
+
+func decodeField176(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 176L
+}
+
+func decodeField177(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 177L
+}
+
+func decodeField178(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 178L
+}
+
+func decodeField179(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 179L
+}
+
+func decodeField180(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 180L
+}
+
+func decodeField181(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 181L
+}
+
+func decodeField182(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 182L
+}
+
+func decodeField183(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 183L
+}
+
+func decodeField184(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 184L
+}
+
+func decodeField185(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 185L
+}
+
+func decodeField186(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 186L
+}
+
+func decodeField187(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 187L
+}
+
+func decodeField188(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 188L
+}
+
+func decodeField189(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 189L
+}
+
+func decodeField190(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 190L
+}
+
+func decodeField191(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 191L
+}
+
+func decodeField192(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 192L
+}
+
+func decodeField193(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 193L
+}
+
+func decodeField194(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 194L
+}
+
+func decodeField195(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 195L
+}
+
+func decodeField196(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 196L
+}
+
+func decodeField197(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 197L
+}
+
+func decodeField198(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 198L
+}
+
+func decodeField199(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 199L
+}
+
+func decodeField200(d Decoder) (r Decoder) {
+	var b ui8
+	r, b = decoderByte(d)
+	r.sum = r.sum + ui8.i64(b) * 200L
+}
+
+func main() {
+	var d Decoder
+	for i := 0; i < 200; i++ {
+		d.buf = append(d.buf, i32.ui8(i % 7))
+	}
+	d = decodeField1(d)
+	d = decodeField2(d)
+	d = decodeField3(d)
+	d = decodeField4(d)
+	d = decodeField5(d)
+	d = decodeField6(d)
+	d = decodeField7(d)
+	d = decodeField8(d)
+	d = decodeField9(d)
+	d = decodeField10(d)
+	d = decodeField11(d)
+	d = decodeField12(d)
+	d = decodeField13(d)
+	d = decodeField14(d)
+	d = decodeField15(d)
+	d = decodeField16(d)
+	d = decodeField17(d)
+	d = decodeField18(d)
+	d = decodeField19(d)
+	d = decodeField20(d)
+	d = decodeField21(d)
+	d = decodeField22(d)
+	d = decodeField23(d)
+	d = decodeField24(d)
+	d = decodeField25(d)
+	d = decodeField26(d)
+	d = decodeField27(d)
+	d = decodeField28(d)
+	d = decodeField29(d)
+	d = decodeField30(d)
+	d = decodeField31(d)
+	d = decodeField32(d)
+	d = decodeField33(d)
+	d = decodeField34(d)
+	d = decodeField35(d)
+	d = decodeField36(d)
+	d = decodeField37(d)
+	d = decodeField38(d)
+	d = decodeField39(d)
+	d = decodeField40(d)
+	d = decodeField41(d)
+	d = decodeField42(d)
+	d = decodeField43(d)
+	d = decodeField44(d)
+	d = decodeField45(d)
+	d = decodeField46(d)
+	d = decodeField47(d)
+	d = decodeField48(d)
+	d = decodeField49(d)
+	d = decodeField50(d)
+	d = decodeField51(d)
+	d = decodeField52(d)
+	d = decodeField53(d)
+	d = decodeField54(d)
+	d = decodeField55(d)
+	d = decodeField56(d)
+	d = decodeField57(d)
+	d = decodeField58(d)
+	d = decodeField59(d)
+	d = decodeField60(d)
+	d = decodeField61(d)
+	d = decodeField62(d)
+	d = decodeField63(d)
+	d = decodeField64(d)
+	d = decodeField65(d)
+	d = decodeField66(d)
+	d = decodeField67(d)
+	d = decodeField68(d)
+	d = decodeField69(d)
+	d = decodeField70(d)
+	d = decodeField71(d)
+	d = decodeField72(d)
+	d = decodeField73(d)
+	d = decodeField74(d)
+	d = decodeField75(d)
+	d = decodeField76(d)
+	d = decodeField77(d)
+	d = decodeField78(d)
+	d = decodeField79(d)
+	d = decodeField80(d)
+	d = decodeField81(d)
+	d = decodeField82(d)
+	d = decodeField83(d)
+	d = decodeField84(d)
+	d = decodeField85(d)
+	d = decodeField86(d)
+	d = decodeField87(d)
+	d = decodeField88(d)
+	d = decodeField89(d)
+	d = decodeField90(d)
+	d = decodeField91(d)
+	d = decodeField92(d)
+	d = decodeField93(d)
+	d = decodeField94(d)
+	d = decodeField95(d)
+	d = decodeField96(d)
+	d = decodeField97(d)
+	d = decodeField98(d)
+	d = decodeField99(d)
+	d = decodeField100(d)
+	d = decodeField101(d)
+	d = decodeField102(d)
+	d = decodeField103(d)
+	d = decodeField104(d)
+	d = decodeField105(d)
+	d = decodeField106(d)
+	d = decodeField107(d)
+	d = decodeField108(d)
+	d = decodeField109(d)
+	d = decodeField110(d)
+	d = decodeField111(d)
+	d = decodeField112(d)
+	d = decodeField113(d)
+	d = decodeField114(d)
+	d = decodeField115(d)
+	d = decodeField116(d)
+	d = decodeField117(d)
+	d = decodeField118(d)
+	d = decodeField119(d)
+	d = decodeField120(d)
+	d = decodeField121(d)
+	d = decodeField122(d)
+	d = decodeField123(d)
+	d = decodeField124(d)
+	d = decodeField125(d)
+	d = decodeField126(d)
+	d = decodeField127(d)
+	d = decodeField128(d)
+	d = decodeField129(d)
+	d = decodeField130(d)
+	d = decodeField131(d)
+	d = decodeField132(d)
+	d = decodeField133(d)
+	d = decodeField134(d)
+	d = decodeField135(d)
+	d = decodeField136(d)
+	d = decodeField137(d)
+	d = decodeField138(d)
+	d = decodeField139(d)
+	d = decodeField140(d)
+	d = decodeField141(d)
+	d = decodeField142(d)
+	d = decodeField143(d)
+	d = decodeField144(d)
+	d = decodeField145(d)
+	d = decodeField146(d)
+	d = decodeField147(d)
+	d = decodeField148(d)
+	d = decodeField149(d)
+	d = decodeField150(d)
+	d = decodeField151(d)
+	d = decodeField152(d)
+	d = decodeField153(d)
+	d = decodeField154(d)
+	d = decodeField155(d)
+	d = decodeField156(d)
+	d = decodeField157(d)
+	d = decodeField158(d)
+	d = decodeField159(d)
+	d = decodeField160(d)
+	d = decodeField161(d)
+	d = decodeField162(d)
+	d = decodeField163(d)
+	d = decodeField164(d)
+	d = decodeField165(d)
+	d = decodeField166(d)
+	d = decodeField167(d)
+	d = decodeField168(d)
+	d = decodeField169(d)
+	d = decodeField170(d)
+	d = decodeField171(d)
+	d = decodeField172(d)
+	d = decodeField173(d)
+	d = decodeField174(d)
+	d = decodeField175(d)
+	d = decodeField176(d)
+	d = decodeField177(d)
+	d = decodeField178(d)
+	d = decodeField179(d)
+	d = decodeField180(d)
+	d = decodeField181(d)
+	d = decodeField182(d)
+	d = decodeField183(d)
+	d = decodeField184(d)
+	d = decodeField185(d)
+	d = decodeField186(d)
+	d = decodeField187(d)
+	d = decodeField188(d)
+	d = decodeField189(d)
+	d = decodeField190(d)
+	d = decodeField191(d)
+	d = decodeField192(d)
+	d = decodeField193(d)
+	d = decodeField194(d)
+	d = decodeField195(d)
+	d = decodeField196(d)
+	d = decodeField197(d)
+	d = decodeField198(d)
+	d = decodeField199(d)
+	d = decodeField200(d)
+	i32.print(d.pos)
+	i64.print(d.sum)
+}

@@ -31,19 +31,22 @@ import (
 )
 
 // {{.Object}}Mng is the only place a {{.Object}} is allocated and released, a
-// linear array of slots, see docs/ObjectModel.md.
+// linear array of slots and, between two grow boundaries, overflow pages,
+// see docs/ObjectModel.md.
 type {{.Object}}Mng struct {
-	{{.Object}}MngObjects     []{{.Object}} // one per slot, len is the Cap
-	{{.Object}}MngGenerations []uint32 // generation of each slot, 0 while never used
+	{{.Object}}MngObjects     []{{.Object}} // the slots below its len, merged with the overflow pages at a grow boundary
+	{{.Object}}MngOverflow    [][]{{.Object}} // pages Alloc adds when every slot is used, the slots from len of Objects on
+	{{.Object}}MngOverflowPageSize int // slots in each overflow page
+	{{.Object}}MngGenerations []uint32 // generation of each slot, 0 while never used, len is the Cap
 	{{.Object}}MngLive        []bool // slot holds a live object
 	{{.Object}}MngFree        []uint32 // released slots that can be reused
 	{{.Object}}MngNext        uint32 // first slot never used
 	{{.Object}}MngRetired     uint32 // slots retired at objmodel.GidGenerationLast
 	{{.Object}}MngLen         int // live objects
-	{{.Object}}MngGrowable    bool // the grow boundary may grow it
+	{{.Object}}MngGrowable    bool // Alloc may add overflow pages and the grow boundary may grow it
 }
 
-// {{.Object}}MngInit sets the Cap and whether the grow boundary may grow it.
+// {{.Object}}MngInit sets the Cap and whether the manager may grow.
 func (manager *{{.Object}}Mng) {{.Object}}MngInit(capacity int, growable bool) {
 	if manager.{{.Object}}MngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport({{.Object}}GidTypeTag, manager.{{.Object}}MngLen, capacity)
@@ -56,23 +59,23 @@ func (manager *{{.Object}}Mng) {{.Object}}MngInit(capacity int, growable bool) {
 	}
 }
 
-// {{.Object}}Alloc returns the Gid of a new zero {{.Object}}. It never moves the
-// array, so a Get pointer stays valid until the next grow boundary. A full
-// manager asserts, an unhandled case for now, see docs/ObjectModel.md.
+// {{.Object}}Alloc returns the Gid of a new zero {{.Object}}. It never moves an
+// object, so a Get pointer stays valid until the next grow boundary. A full
+// growable manager adds an overflow page, a full fixed one asserts.
 func (manager *{{.Object}}Mng) {{.Object}}Alloc() {{.Object}}Gid {
 	var index uint32
 	if free := len(manager.{{.Object}}MngFree); free > 0 {
 		index = manager.{{.Object}}MngFree[free-1]
 		manager.{{.Object}}MngFree = manager.{{.Object}}MngFree[:free-1]
 	} else {
-		if capacity := len(manager.{{.Object}}MngObjects); int(manager.{{.Object}}MngNext) == capacity {
-			assert.PreconditionTrue(false, fmt.Sprintf("{{.Object}}Alloc on a full manager, Cap %d. Growth between grow boundaries is an unhandled case", capacity))
+		if int(manager.{{.Object}}MngNext) == len(manager.{{.Object}}MngGenerations) {
+			manager.{{.Object}}MngOverflowAdd()
 		}
 		index = manager.{{.Object}}MngNext
 		manager.{{.Object}}MngNext++
 		manager.{{.Object}}MngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	manager.{{.Object}}MngObjects[index] = {{.Object}}{}
+	*manager.{{.Object}}MngSlot(index) = {{.Object}}{}
 	manager.{{.Object}}MngLive[index] = true
 	manager.{{.Object}}MngLen++
 	if manager.{{.Object}}MngLen != int(manager.{{.Object}}MngNext)-len(manager.{{.Object}}MngFree)-int(manager.{{.Object}}MngRetired) {
@@ -81,20 +84,53 @@ func (manager *{{.Object}}Mng) {{.Object}}Alloc() {{.Object}}Gid {
 	return {{.Object}}Gid(objmodel.GidCompose({{.Object}}GidTypeTag, manager.{{.Object}}MngGenerations[index], index))
 }
 
+// {{.Object}}MngOverflowAdd adds an overflow page to a full manager. A fixed
+// manager or one at objmodel.GidCapMax asserts.
+func (manager *{{.Object}}Mng) {{.Object}}MngOverflowAdd() {
+	capacity := len(manager.{{.Object}}MngGenerations)
+	if !manager.{{.Object}}MngGrowable || uint64(capacity) >= objmodel.GidCapMax {
+		assert.PreconditionTrue(false, fmt.Sprintf("{{.Object}}Alloc on a full manager, Cap %d", capacity))
+	}
+	if len(manager.{{.Object}}MngOverflow) == 0 {
+		manager.{{.Object}}MngOverflowPageSize = max(len(manager.{{.Object}}MngObjects), 16)
+	}
+	pageSize := manager.{{.Object}}MngOverflowPageSize
+	manager.{{.Object}}MngOverflow = append(manager.{{.Object}}MngOverflow, make([]{{.Object}}, pageSize))
+	slots := int(min(uint64(pageSize), objmodel.GidCapMax-uint64(capacity)))
+	manager.{{.Object}}MngGenerations = append(manager.{{.Object}}MngGenerations, make([]uint32, slots)...)
+	manager.{{.Object}}MngLive = append(manager.{{.Object}}MngLive, make([]bool, slots)...)
+}
+
+// {{.Object}}MngSlot returns the object in slot index, below the Cap, without
+// checking that it is live.
+func (manager *{{.Object}}Mng) {{.Object}}MngSlot(index uint32) *{{.Object}} {
+	if objects := manager.{{.Object}}MngObjects; uint64(index) < uint64(len(objects)) {
+		return &objects[index]
+	}
+	return manager.{{.Object}}MngOverflowSlot(index)
+}
+
+// {{.Object}}MngOverflowSlot returns the object in slot index of an overflow page.
+func (manager *{{.Object}}Mng) {{.Object}}MngOverflowSlot(index uint32) *{{.Object}} {
+	offset := int(index) - len(manager.{{.Object}}MngObjects)
+	pageSize := manager.{{.Object}}MngOverflowPageSize
+	return &manager.{{.Object}}MngOverflow[offset/pageSize][offset%pageSize]
+}
+
 // {{.Object}}Release zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
 func (manager *{{.Object}}Mng) {{.Object}}Release(gid {{.Object}}Gid) {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != {{.Object}}GidTypeTag || uint64(index) >= uint64(len(manager.{{.Object}}MngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != {{.Object}}GidTypeTag || uint64(index) >= uint64(len(manager.{{.Object}}MngLive)) ||
 		!manager.{{.Object}}MngLive[index] || manager.{{.Object}}MngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidAssertFailure(int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngObjects))
+		objmodel.GidAssertFailure(int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngLive))
 		if !manager.{{.Object}}MngLive[index] {
 			assert.PreconditionTrue(false, fmt.Sprintf("{{.Object}}Release of slot %d, which is not live, a double release", index))
 		}
 		assert.PreconditionTrue(false, fmt.Sprintf("{{.Object}}Release of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.{{.Object}}MngGenerations[index]))
 	}
-	manager.{{.Object}}MngObjects[index] = {{.Object}}{}
+	*manager.{{.Object}}MngSlot(index) = {{.Object}}{}
 	manager.{{.Object}}MngLive[index] = false
 	manager.{{.Object}}MngGenerations[index]++
 	if manager.{{.Object}}MngGenerations[index] == objmodel.GidGenerationLast {
@@ -112,11 +148,11 @@ func (manager *{{.Object}}Mng) {{.Object}}Release(gid {{.Object}}Gid) {
 // next grow boundary or a Release of gid.
 func (manager *{{.Object}}Mng) {{.Object}}Get(gid {{.Object}}Gid) *{{.Object}} {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != {{.Object}}GidTypeTag || uint64(index) >= uint64(len(manager.{{.Object}}MngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != {{.Object}}GidTypeTag || uint64(index) >= uint64(len(manager.{{.Object}}MngLive)) ||
 		!manager.{{.Object}}MngLive[index] || manager.{{.Object}}MngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidGetFailureReport(int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngObjects), manager.{{.Object}}MngLive, manager.{{.Object}}MngGenerations)
+		objmodel.GidGetFailureReport(int64(gid), {{.Object}}GidTypeTag, len(manager.{{.Object}}MngLive), manager.{{.Object}}MngLive, manager.{{.Object}}MngGenerations)
 	}
-	return &manager.{{.Object}}MngObjects[index]
+	return manager.{{.Object}}MngSlot(index)
 }
 
 // {{.Object}}Len is the number of live objects.
@@ -124,37 +160,48 @@ func (manager *{{.Object}}Mng) {{.Object}}Len() int {
 	return manager.{{.Object}}MngLen
 }
 
-// {{.Object}}Cap is the number of slots, retired ones included.
+// {{.Object}}Cap is the number of slots, retired ones and overflow pages
+// included.
 func (manager *{{.Object}}Mng) {{.Object}}Cap() int {
-	return len(manager.{{.Object}}MngObjects)
+	return len(manager.{{.Object}}MngGenerations)
 }
 
-// {{.Object}}MngGrowBoundary grows a growable manager whose free slots are under
-// half of its Cap to the next power of two, and returns the old and new Cap.
-// It moves the array, so it runs only where no Get pointer is held.
+// {{.Object}}MngGrowBoundary merges the overflow pages into one array, grows a
+// growable manager whose free slots are under half of its Cap to the next
+// power of two, and returns the old and new len of the array. It moves the
+// array, so it runs only where no Get pointer is held.
 func (manager *{{.Object}}Mng) {{.Object}}MngGrowBoundary() (int, int) {
-	capacity := len(manager.{{.Object}}MngObjects)
+	stored := len(manager.{{.Object}}MngObjects)
+	capacity := len(manager.{{.Object}}MngGenerations)
 	free := capacity - int(manager.{{.Object}}MngNext) + len(manager.{{.Object}}MngFree)
-	if !manager.{{.Object}}MngGrowable || 2*free >= capacity && capacity > 0 || uint64(capacity) >= objmodel.GidCapMax {
-		return capacity, capacity
+	grown := uint64(capacity)
+	if manager.{{.Object}}MngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
+		grown = 1
+		for grown <= uint64(capacity) {
+			grown *= 2
+		}
+		if grown > objmodel.GidCapMax {
+			grown = objmodel.GidCapMax
+		}
 	}
-	grown := uint64(1)
-	for grown <= uint64(capacity) {
-		grown *= 2
-	}
-	if grown > objmodel.GidCapMax {
-		grown = objmodel.GidCapMax
+	if int(grown) == stored {
+		return stored, stored
 	}
 	objects := make([]{{.Object}}, grown)
-	copy(objects, manager.{{.Object}}MngObjects)
+	copied := copy(objects, manager.{{.Object}}MngObjects)
+	for _, page := range manager.{{.Object}}MngOverflow {
+		copied += copy(objects[copied:], page)
+	}
 	manager.{{.Object}}MngObjects = objects
+	manager.{{.Object}}MngOverflow = nil
+	manager.{{.Object}}MngOverflowPageSize = 0
 	generations := make([]uint32, grown)
 	copy(generations, manager.{{.Object}}MngGenerations)
 	manager.{{.Object}}MngGenerations = generations
 	live := make([]bool, grown)
 	copy(live, manager.{{.Object}}MngLive)
 	manager.{{.Object}}MngLive = live
-	return capacity, int(grown)
+	return stored, int(grown)
 }
 
 // {{.Object}}MngTeardown asserts that Len is 0 and drops the arrays, which leaves
@@ -268,6 +315,34 @@ func Test{{.Object}}MngGrowth(t *testing.T) {
 	fixed.{{.Object}}MngTeardown()
 }
 
+func Test{{.Object}}MngOverflow(t *testing.T) {
+	var manager {{.Object}}Mng
+	manager.{{.Object}}MngInit(2, true)
+	gids := make([]{{.Object}}Gid, 0, 40)
+	gids = append(gids, manager.{{.Object}}Alloc())
+	{{call .Set (printf "manager.%sGet(gids[0])" .Object) "1"}}
+	held := manager.{{.Object}}Get(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.{{.Object}}Alloc())
+		{{call .Set (printf "manager.%sGet(gids[i])" .Object) "i + 1"}}
+	}
+	{{.Object}}MngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.{{.Object}}Get(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.{{.Object}}MngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	{{.Object}}MngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if {{call .Get (printf "manager.%sGet(gid)" .Object)}} != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.{{.Object}}Release(gid)
+	}
+	manager.{{.Object}}MngTeardown()
+}
+
 func Test{{.Object}}MngRetirement(t *testing.T) {
 	var manager {{.Object}}Mng
 	manager.{{.Object}}MngInit(2, false)
@@ -329,11 +404,6 @@ var {{.Object}}MngTestAsserts = map[string]struct {
 		manager.{{.Object}}Alloc()
 		manager.{{.Object}}Alloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *{{.Object}}Mng) {
-		manager.{{.Object}}MngInit(1, true)
-		manager.{{.Object}}Alloc()
-		manager.{{.Object}}Alloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *{{.Object}}Mng) {
 		manager.{{.Object}}Alloc()
 		manager.{{.Object}}MngGenerations[0] = objmodel.GidGenerationLast - 1

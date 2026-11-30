@@ -100,6 +100,34 @@ func TestCXAtomicOperatorMngGrowth(t *testing.T) {
 	fixed.CXAtomicOperatorMngTeardown()
 }
 
+func TestCXAtomicOperatorMngOverflow(t *testing.T) {
+	var manager CXAtomicOperatorMng
+	manager.CXAtomicOperatorMngInit(2, true)
+	gids := make([]CXAtomicOperatorGid, 0, 40)
+	gids = append(gids, manager.CXAtomicOperatorAlloc())
+	manager.CXAtomicOperatorGet(gids[0]).ThenLines = 1
+	held := manager.CXAtomicOperatorGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXAtomicOperatorAlloc())
+		manager.CXAtomicOperatorGet(gids[i]).ThenLines = i + 1
+	}
+	CXAtomicOperatorMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXAtomicOperatorGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXAtomicOperatorMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXAtomicOperatorMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if manager.CXAtomicOperatorGet(gid).ThenLines != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXAtomicOperatorRelease(gid)
+	}
+	manager.CXAtomicOperatorMngTeardown()
+}
+
 func TestCXAtomicOperatorMngRetirement(t *testing.T) {
 	var manager CXAtomicOperatorMng
 	manager.CXAtomicOperatorMngInit(2, false)
@@ -161,11 +189,6 @@ var CXAtomicOperatorMngTestAsserts = map[string]struct {
 		manager.CXAtomicOperatorAlloc()
 		manager.CXAtomicOperatorAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXAtomicOperatorMng) {
-		manager.CXAtomicOperatorMngInit(1, true)
-		manager.CXAtomicOperatorAlloc()
-		manager.CXAtomicOperatorAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXAtomicOperatorMng) {
 		manager.CXAtomicOperatorAlloc()
 		manager.CXAtomicOperatorMngGenerations[0] = objmodel.GidGenerationLast - 1

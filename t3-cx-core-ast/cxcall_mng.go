@@ -10,19 +10,22 @@ import (
 )
 
 // CXCallMng is the only place a CXCall is allocated and released, a
-// linear array of slots, see docs/ObjectModel.md.
+// linear array of slots and, between two grow boundaries, overflow pages,
+// see docs/ObjectModel.md.
 type CXCallMng struct {
-	CXCallMngObjects     []CXCall // one per slot, len is the Cap
-	CXCallMngGenerations []uint32 // generation of each slot, 0 while never used
-	CXCallMngLive        []bool   // slot holds a live object
-	CXCallMngFree        []uint32 // released slots that can be reused
-	CXCallMngNext        uint32   // first slot never used
-	CXCallMngRetired     uint32   // slots retired at objmodel.GidGenerationLast
-	CXCallMngLen         int      // live objects
-	CXCallMngGrowable    bool     // the grow boundary may grow it
+	CXCallMngObjects          []CXCall   // the slots below its len, merged with the overflow pages at a grow boundary
+	CXCallMngOverflow         [][]CXCall // pages Alloc adds when every slot is used, the slots from len of Objects on
+	CXCallMngOverflowPageSize int        // slots in each overflow page
+	CXCallMngGenerations      []uint32   // generation of each slot, 0 while never used, len is the Cap
+	CXCallMngLive             []bool     // slot holds a live object
+	CXCallMngFree             []uint32   // released slots that can be reused
+	CXCallMngNext             uint32     // first slot never used
+	CXCallMngRetired          uint32     // slots retired at objmodel.GidGenerationLast
+	CXCallMngLen              int        // live objects
+	CXCallMngGrowable         bool       // Alloc may add overflow pages and the grow boundary may grow it
 }
 
-// CXCallMngInit sets the Cap and whether the grow boundary may grow it.
+// CXCallMngInit sets the Cap and whether the manager may grow.
 func (manager *CXCallMng) CXCallMngInit(capacity int, growable bool) {
 	if manager.CXCallMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(CXCallGidTypeTag, manager.CXCallMngLen, capacity)
@@ -35,23 +38,23 @@ func (manager *CXCallMng) CXCallMngInit(capacity int, growable bool) {
 	}
 }
 
-// CXCallAlloc returns the Gid of a new zero CXCall. It never moves the
-// array, so a Get pointer stays valid until the next grow boundary. A full
-// manager asserts, an unhandled case for now, see docs/ObjectModel.md.
+// CXCallAlloc returns the Gid of a new zero CXCall. It never moves an
+// object, so a Get pointer stays valid until the next grow boundary. A full
+// growable manager adds an overflow page, a full fixed one asserts.
 func (manager *CXCallMng) CXCallAlloc() CXCallGid {
 	var index uint32
 	if free := len(manager.CXCallMngFree); free > 0 {
 		index = manager.CXCallMngFree[free-1]
 		manager.CXCallMngFree = manager.CXCallMngFree[:free-1]
 	} else {
-		if capacity := len(manager.CXCallMngObjects); int(manager.CXCallMngNext) == capacity {
-			assert.PreconditionTrue(false, fmt.Sprintf("CXCallAlloc on a full manager, Cap %d. Growth between grow boundaries is an unhandled case", capacity))
+		if int(manager.CXCallMngNext) == len(manager.CXCallMngGenerations) {
+			manager.CXCallMngOverflowAdd()
 		}
 		index = manager.CXCallMngNext
 		manager.CXCallMngNext++
 		manager.CXCallMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	manager.CXCallMngObjects[index] = CXCall{}
+	*manager.CXCallMngSlot(index) = CXCall{}
 	manager.CXCallMngLive[index] = true
 	manager.CXCallMngLen++
 	if manager.CXCallMngLen != int(manager.CXCallMngNext)-len(manager.CXCallMngFree)-int(manager.CXCallMngRetired) {
@@ -60,20 +63,53 @@ func (manager *CXCallMng) CXCallAlloc() CXCallGid {
 	return CXCallGid(objmodel.GidCompose(CXCallGidTypeTag, manager.CXCallMngGenerations[index], index))
 }
 
+// CXCallMngOverflowAdd adds an overflow page to a full manager. A fixed
+// manager or one at objmodel.GidCapMax asserts.
+func (manager *CXCallMng) CXCallMngOverflowAdd() {
+	capacity := len(manager.CXCallMngGenerations)
+	if !manager.CXCallMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
+		assert.PreconditionTrue(false, fmt.Sprintf("CXCallAlloc on a full manager, Cap %d", capacity))
+	}
+	if len(manager.CXCallMngOverflow) == 0 {
+		manager.CXCallMngOverflowPageSize = max(len(manager.CXCallMngObjects), 16)
+	}
+	pageSize := manager.CXCallMngOverflowPageSize
+	manager.CXCallMngOverflow = append(manager.CXCallMngOverflow, make([]CXCall, pageSize))
+	slots := int(min(uint64(pageSize), objmodel.GidCapMax-uint64(capacity)))
+	manager.CXCallMngGenerations = append(manager.CXCallMngGenerations, make([]uint32, slots)...)
+	manager.CXCallMngLive = append(manager.CXCallMngLive, make([]bool, slots)...)
+}
+
+// CXCallMngSlot returns the object in slot index, below the Cap, without
+// checking that it is live.
+func (manager *CXCallMng) CXCallMngSlot(index uint32) *CXCall {
+	if objects := manager.CXCallMngObjects; uint64(index) < uint64(len(objects)) {
+		return &objects[index]
+	}
+	return manager.CXCallMngOverflowSlot(index)
+}
+
+// CXCallMngOverflowSlot returns the object in slot index of an overflow page.
+func (manager *CXCallMng) CXCallMngOverflowSlot(index uint32) *CXCall {
+	offset := int(index) - len(manager.CXCallMngObjects)
+	pageSize := manager.CXCallMngOverflowPageSize
+	return &manager.CXCallMngOverflow[offset/pageSize][offset%pageSize]
+}
+
 // CXCallRelease zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
 func (manager *CXCallMng) CXCallRelease(gid CXCallGid) {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXCallGidTypeTag || uint64(index) >= uint64(len(manager.CXCallMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXCallGidTypeTag || uint64(index) >= uint64(len(manager.CXCallMngLive)) ||
 		!manager.CXCallMngLive[index] || manager.CXCallMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidAssertFailure(int64(gid), CXCallGidTypeTag, len(manager.CXCallMngObjects))
+		objmodel.GidAssertFailure(int64(gid), CXCallGidTypeTag, len(manager.CXCallMngLive))
 		if !manager.CXCallMngLive[index] {
 			assert.PreconditionTrue(false, fmt.Sprintf("CXCallRelease of slot %d, which is not live, a double release", index))
 		}
 		assert.PreconditionTrue(false, fmt.Sprintf("CXCallRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXCallMngGenerations[index]))
 	}
-	manager.CXCallMngObjects[index] = CXCall{}
+	*manager.CXCallMngSlot(index) = CXCall{}
 	manager.CXCallMngLive[index] = false
 	manager.CXCallMngGenerations[index]++
 	if manager.CXCallMngGenerations[index] == objmodel.GidGenerationLast {
@@ -91,11 +127,11 @@ func (manager *CXCallMng) CXCallRelease(gid CXCallGid) {
 // next grow boundary or a Release of gid.
 func (manager *CXCallMng) CXCallGet(gid CXCallGid) *CXCall {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXCallGidTypeTag || uint64(index) >= uint64(len(manager.CXCallMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXCallGidTypeTag || uint64(index) >= uint64(len(manager.CXCallMngLive)) ||
 		!manager.CXCallMngLive[index] || manager.CXCallMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidGetFailureReport(int64(gid), CXCallGidTypeTag, len(manager.CXCallMngObjects), manager.CXCallMngLive, manager.CXCallMngGenerations)
+		objmodel.GidGetFailureReport(int64(gid), CXCallGidTypeTag, len(manager.CXCallMngLive), manager.CXCallMngLive, manager.CXCallMngGenerations)
 	}
-	return &manager.CXCallMngObjects[index]
+	return manager.CXCallMngSlot(index)
 }
 
 // CXCallLen is the number of live objects.
@@ -103,37 +139,48 @@ func (manager *CXCallMng) CXCallLen() int {
 	return manager.CXCallMngLen
 }
 
-// CXCallCap is the number of slots, retired ones included.
+// CXCallCap is the number of slots, retired ones and overflow pages
+// included.
 func (manager *CXCallMng) CXCallCap() int {
-	return len(manager.CXCallMngObjects)
+	return len(manager.CXCallMngGenerations)
 }
 
-// CXCallMngGrowBoundary grows a growable manager whose free slots are under
-// half of its Cap to the next power of two, and returns the old and new Cap.
-// It moves the array, so it runs only where no Get pointer is held.
+// CXCallMngGrowBoundary merges the overflow pages into one array, grows a
+// growable manager whose free slots are under half of its Cap to the next
+// power of two, and returns the old and new len of the array. It moves the
+// array, so it runs only where no Get pointer is held.
 func (manager *CXCallMng) CXCallMngGrowBoundary() (int, int) {
-	capacity := len(manager.CXCallMngObjects)
+	stored := len(manager.CXCallMngObjects)
+	capacity := len(manager.CXCallMngGenerations)
 	free := capacity - int(manager.CXCallMngNext) + len(manager.CXCallMngFree)
-	if !manager.CXCallMngGrowable || 2*free >= capacity && capacity > 0 || uint64(capacity) >= objmodel.GidCapMax {
-		return capacity, capacity
+	grown := uint64(capacity)
+	if manager.CXCallMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
+		grown = 1
+		for grown <= uint64(capacity) {
+			grown *= 2
+		}
+		if grown > objmodel.GidCapMax {
+			grown = objmodel.GidCapMax
+		}
 	}
-	grown := uint64(1)
-	for grown <= uint64(capacity) {
-		grown *= 2
-	}
-	if grown > objmodel.GidCapMax {
-		grown = objmodel.GidCapMax
+	if int(grown) == stored {
+		return stored, stored
 	}
 	objects := make([]CXCall, grown)
-	copy(objects, manager.CXCallMngObjects)
+	copied := copy(objects, manager.CXCallMngObjects)
+	for _, page := range manager.CXCallMngOverflow {
+		copied += copy(objects[copied:], page)
+	}
 	manager.CXCallMngObjects = objects
+	manager.CXCallMngOverflow = nil
+	manager.CXCallMngOverflowPageSize = 0
 	generations := make([]uint32, grown)
 	copy(generations, manager.CXCallMngGenerations)
 	manager.CXCallMngGenerations = generations
 	live := make([]bool, grown)
 	copy(live, manager.CXCallMngLive)
 	manager.CXCallMngLive = live
-	return capacity, int(grown)
+	return stored, int(grown)
 }
 
 // CXCallMngTeardown asserts that Len is 0 and drops the arrays, which leaves

@@ -100,6 +100,34 @@ func TestCXTypeSignature_ArrayMngGrowth(t *testing.T) {
 	fixed.CXTypeSignature_ArrayMngTeardown()
 }
 
+func TestCXTypeSignature_ArrayMngOverflow(t *testing.T) {
+	var manager CXTypeSignature_ArrayMng
+	manager.CXTypeSignature_ArrayMngInit(2, true)
+	gids := make([]CXTypeSignature_ArrayGid, 0, 40)
+	gids = append(gids, manager.CXTypeSignature_ArrayAlloc())
+	manager.CXTypeSignature_ArrayGet(gids[0]).Meta = 1
+	held := manager.CXTypeSignature_ArrayGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXTypeSignature_ArrayAlloc())
+		manager.CXTypeSignature_ArrayGet(gids[i]).Meta = i + 1
+	}
+	CXTypeSignature_ArrayMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXTypeSignature_ArrayGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXTypeSignature_ArrayMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXTypeSignature_ArrayMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if manager.CXTypeSignature_ArrayGet(gid).Meta != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXTypeSignature_ArrayRelease(gid)
+	}
+	manager.CXTypeSignature_ArrayMngTeardown()
+}
+
 func TestCXTypeSignature_ArrayMngRetirement(t *testing.T) {
 	var manager CXTypeSignature_ArrayMng
 	manager.CXTypeSignature_ArrayMngInit(2, false)
@@ -161,11 +189,6 @@ var CXTypeSignature_ArrayMngTestAsserts = map[string]struct {
 		manager.CXTypeSignature_ArrayAlloc()
 		manager.CXTypeSignature_ArrayAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXTypeSignature_ArrayMng) {
-		manager.CXTypeSignature_ArrayMngInit(1, true)
-		manager.CXTypeSignature_ArrayAlloc()
-		manager.CXTypeSignature_ArrayAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXTypeSignature_ArrayMng) {
 		manager.CXTypeSignature_ArrayAlloc()
 		manager.CXTypeSignature_ArrayMngGenerations[0] = objmodel.GidGenerationLast - 1

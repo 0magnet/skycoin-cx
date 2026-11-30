@@ -308,7 +308,7 @@ type serializeManagerSlots struct {
 
 // serializeManager writes a manager's slots up to Next and its live objects,
 // so that every Gid stays valid after deserializing.
-func serializeManager[Object any](encoder *serializeEncoder, objects []Object, slots serializeManagerSlots, objectEncode func(object *Object) error) error {
+func serializeManager[Object any](encoder *serializeEncoder, objectAt func(index uint32) *Object, slots serializeManagerSlots, objectEncode func(object *Object) error) error {
 	next := int(slots.serializeManagerSlotsNext)
 	encoder.serializeEncoderUint(uint64(slots.serializeManagerSlotsCapacity))
 	encoder.serializeEncoderUint(uint64(next))
@@ -324,7 +324,7 @@ func serializeManager[Object any](encoder *serializeEncoder, objects []Object, s
 		live := slots.serializeManagerSlotsLive[index]
 		encoder.serializeEncoderBool(live)
 		if live {
-			if err := objectEncode(&objects[index]); err != nil {
+			if err := objectEncode(objectAt(uint32(index))); err != nil {
 				return err
 			}
 		}
@@ -737,8 +737,8 @@ func deserializeStructs(prgrm *CXProgram, decoder *serializeDecoder) {
 
 func serializeFunctions(prgrm *CXProgram, encoder *serializeEncoder) error {
 	functionMng := &prgrm.CxIrState.CXFunctionMng
-	return serializeManager(encoder, functionMng.CXFunctionMngObjects, serializeManagerSlots{
-		len(functionMng.CXFunctionMngObjects), functionMng.CXFunctionMngGenerations, functionMng.CXFunctionMngLive, functionMng.CXFunctionMngFree,
+	return serializeManager(encoder, functionMng.CXFunctionMngSlot, serializeManagerSlots{
+		functionMng.CXFunctionCap(), functionMng.CXFunctionMngGenerations, functionMng.CXFunctionMngLive, functionMng.CXFunctionMngFree,
 		functionMng.CXFunctionMngNext, functionMng.CXFunctionMngRetired, functionMng.CXFunctionMngLen, functionMng.CXFunctionMngGrowable,
 	}, func(fn *CXFunction) error {
 		return serializeFunction(prgrm, encoder, fn)
@@ -806,7 +806,7 @@ func deserializeFunctions(prgrm *CXProgram, decoder *serializeDecoder) {
 		return
 	}
 	prgrm.CxIrState.CXFunctionMng = CXFunctionMng{
-		objects, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
+		objects, nil, 0, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
 		slots.serializeManagerSlotsNext, slots.serializeManagerSlotsRetired, slots.serializeManagerSlotsLen, slots.serializeManagerSlotsGrowable,
 	}
 }
@@ -912,8 +912,8 @@ func serializeExpressions(prgrm *CXProgram, encoder *serializeEncoder) error {
 		encoder.serializeEncoderInt(int64(op.ElseLines))
 	}
 	lineMng := &prgrm.CxIrState.CXLineMng
-	return serializeManager(encoder, lineMng.CXLineMngObjects, serializeManagerSlots{
-		len(lineMng.CXLineMngObjects), lineMng.CXLineMngGenerations, lineMng.CXLineMngLive, lineMng.CXLineMngFree,
+	return serializeManager(encoder, lineMng.CXLineMngSlot, serializeManagerSlots{
+		lineMng.CXLineCap(), lineMng.CXLineMngGenerations, lineMng.CXLineMngLive, lineMng.CXLineMngFree,
 		lineMng.CXLineMngNext, lineMng.CXLineMngRetired, lineMng.CXLineMngLen, lineMng.CXLineMngGrowable,
 	}, func(line *CXLine) error {
 		encoder.serializeEncoderInt(int64(line.FileName))
@@ -955,7 +955,7 @@ func deserializeExpressions(prgrm *CXProgram, decoder *serializeDecoder) {
 		return
 	}
 	prgrm.CxIrState.CXLineMng = CXLineMng{
-		objects, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
+		objects, nil, 0, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
 		slots.serializeManagerSlotsNext, slots.serializeManagerSlotsRetired, slots.serializeManagerSlotsLen, slots.serializeManagerSlotsGrowable,
 	}
 }
@@ -1028,16 +1028,16 @@ func deserializeArgument(prgrm *CXProgram, decoder *serializeDecoder, arg *CXArg
 
 func serializeArguments(prgrm *CXProgram, encoder *serializeEncoder) error {
 	arguments := &prgrm.CxIrState.CXArgumentMng
-	err := serializeManager(encoder, arguments.CXArgumentMngObjects, serializeManagerSlots{
-		len(arguments.CXArgumentMngObjects), arguments.CXArgumentMngGenerations, arguments.CXArgumentMngLive, arguments.CXArgumentMngFree,
+	err := serializeManager(encoder, arguments.CXArgumentMngSlot, serializeManagerSlots{
+		arguments.CXArgumentCap(), arguments.CXArgumentMngGenerations, arguments.CXArgumentMngLive, arguments.CXArgumentMngFree,
 		arguments.CXArgumentMngNext, arguments.CXArgumentMngRetired, arguments.CXArgumentMngLen, arguments.CXArgumentMngGrowable,
 	}, func(arg *CXArgument) error { return serializeArgument(prgrm, encoder, arg) })
 	if err != nil {
 		return err
 	}
 	debug := &prgrm.CxIrState.CXArgumentDebugMng
-	return serializeManager(encoder, debug.CXArgumentDebugMngObjects, serializeManagerSlots{
-		len(debug.CXArgumentDebugMngObjects), debug.CXArgumentDebugMngGenerations, debug.CXArgumentDebugMngLive, debug.CXArgumentDebugMngFree,
+	return serializeManager(encoder, debug.CXArgumentDebugMngSlot, serializeManagerSlots{
+		debug.CXArgumentDebugCap(), debug.CXArgumentDebugMngGenerations, debug.CXArgumentDebugMngLive, debug.CXArgumentDebugMngFree,
 		debug.CXArgumentDebugMngNext, debug.CXArgumentDebugMngRetired, debug.CXArgumentDebugMngLen, debug.CXArgumentDebugMngGrowable,
 	}, func(details *CXArgumentDebug) error {
 		encoder.serializeEncoderInt(int64(details.FileName))
@@ -1053,7 +1053,7 @@ func deserializeArguments(prgrm *CXProgram, decoder *serializeDecoder) {
 		return
 	}
 	prgrm.CxIrState.CXArgumentMng = CXArgumentMng{
-		arguments, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
+		arguments, nil, 0, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
 		slots.serializeManagerSlotsNext, slots.serializeManagerSlotsRetired, slots.serializeManagerSlotsLen, slots.serializeManagerSlotsGrowable,
 	}
 	debug, slots := deserializeManager(decoder, serializeNameCXArgumentDebugMng, func(details *CXArgumentDebug) {
@@ -1065,7 +1065,7 @@ func deserializeArguments(prgrm *CXProgram, decoder *serializeDecoder) {
 		return
 	}
 	prgrm.CxIrState.CXArgumentDebugMng = CXArgumentDebugMng{
-		debug, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
+		debug, nil, 0, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
 		slots.serializeManagerSlotsNext, slots.serializeManagerSlotsRetired, slots.serializeManagerSlotsLen, slots.serializeManagerSlotsGrowable,
 	}
 }
@@ -1076,8 +1076,8 @@ func deserializeArguments(prgrm *CXProgram, decoder *serializeDecoder) {
 func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error {
 	state := prgrm.CxIrState
 	signatures := &state.CXTypeSignatureMng
-	err := serializeManager(encoder, signatures.CXTypeSignatureMngObjects, serializeManagerSlots{
-		len(signatures.CXTypeSignatureMngObjects), signatures.CXTypeSignatureMngGenerations, signatures.CXTypeSignatureMngLive, signatures.CXTypeSignatureMngFree,
+	err := serializeManager(encoder, signatures.CXTypeSignatureMngSlot, serializeManagerSlots{
+		signatures.CXTypeSignatureCap(), signatures.CXTypeSignatureMngGenerations, signatures.CXTypeSignatureMngLive, signatures.CXTypeSignatureMngFree,
 		signatures.CXTypeSignatureMngNext, signatures.CXTypeSignatureMngRetired, signatures.CXTypeSignatureMngLen, signatures.CXTypeSignatureMngGrowable,
 	}, func(signature *CXTypeSignature) error {
 		encoder.serializeEncoderInt(int64(signature.Index))
@@ -1095,8 +1095,8 @@ func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error 
 		return err
 	}
 	arrays := &state.CXTypeSignature_ArrayMng
-	err = serializeManager(encoder, arrays.CXTypeSignature_ArrayMngObjects, serializeManagerSlots{
-		len(arrays.CXTypeSignature_ArrayMngObjects), arrays.CXTypeSignature_ArrayMngGenerations, arrays.CXTypeSignature_ArrayMngLive, arrays.CXTypeSignature_ArrayMngFree,
+	err = serializeManager(encoder, arrays.CXTypeSignature_ArrayMngSlot, serializeManagerSlots{
+		arrays.CXTypeSignature_ArrayCap(), arrays.CXTypeSignature_ArrayMngGenerations, arrays.CXTypeSignature_ArrayMngLive, arrays.CXTypeSignature_ArrayMngFree,
 		arrays.CXTypeSignature_ArrayMngNext, arrays.CXTypeSignature_ArrayMngRetired, arrays.CXTypeSignature_ArrayMngLen, arrays.CXTypeSignature_ArrayMngGrowable,
 	}, func(array *CXTypeSignature_Array) error {
 		encoder.serializeEncoderInt(int64(array.Meta))
@@ -1111,8 +1111,8 @@ func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error 
 		return err
 	}
 	structs := &state.CXTypeSignature_StructMng
-	return serializeManager(encoder, structs.CXTypeSignature_StructMngObjects, serializeManagerSlots{
-		len(structs.CXTypeSignature_StructMngObjects), structs.CXTypeSignature_StructMngGenerations, structs.CXTypeSignature_StructMngLive, structs.CXTypeSignature_StructMngFree,
+	return serializeManager(encoder, structs.CXTypeSignature_StructMngSlot, serializeManagerSlots{
+		structs.CXTypeSignature_StructCap(), structs.CXTypeSignature_StructMngGenerations, structs.CXTypeSignature_StructMngLive, structs.CXTypeSignature_StructMngFree,
 		structs.CXTypeSignature_StructMngNext, structs.CXTypeSignature_StructMngRetired, structs.CXTypeSignature_StructMngLen, structs.CXTypeSignature_StructMngGrowable,
 	}, func(signature *CXTypeSignature_Struct) error {
 		encoder.serializeEncoderLength(len(signature.Fields), signature.Fields == nil)
@@ -1142,7 +1142,7 @@ func deserializeTypeSignatures(prgrm *CXProgram, decoder *serializeDecoder) {
 		return
 	}
 	state.CXTypeSignatureMng = CXTypeSignatureMng{
-		signatures, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
+		signatures, nil, 0, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
 		slots.serializeManagerSlotsNext, slots.serializeManagerSlotsRetired, slots.serializeManagerSlotsLen, slots.serializeManagerSlotsGrowable,
 	}
 	arrays, slots := deserializeManager(decoder, serializeNameCXTypeSignatureArrayMng, func(array *CXTypeSignature_Array) {
@@ -1159,7 +1159,7 @@ func deserializeTypeSignatures(prgrm *CXProgram, decoder *serializeDecoder) {
 		return
 	}
 	state.CXTypeSignature_ArrayMng = CXTypeSignature_ArrayMng{
-		arrays, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
+		arrays, nil, 0, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
 		slots.serializeManagerSlotsNext, slots.serializeManagerSlotsRetired, slots.serializeManagerSlotsLen, slots.serializeManagerSlotsGrowable,
 	}
 	structs, slots := deserializeManager(decoder, serializeNameCXTypeSignatureStructMng, func(signature *CXTypeSignature_Struct) {
@@ -1175,7 +1175,7 @@ func deserializeTypeSignatures(prgrm *CXProgram, decoder *serializeDecoder) {
 		return
 	}
 	state.CXTypeSignature_StructMng = CXTypeSignature_StructMng{
-		structs, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
+		structs, nil, 0, slots.serializeManagerSlotsGenerations, slots.serializeManagerSlotsLive, slots.serializeManagerSlotsFree,
 		slots.serializeManagerSlotsNext, slots.serializeManagerSlotsRetired, slots.serializeManagerSlotsLen, slots.serializeManagerSlotsGrowable,
 	}
 }
