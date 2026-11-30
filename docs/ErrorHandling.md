@@ -330,6 +330,12 @@ a panic that reports a class A failure becomes a returned error struct.
 directories. The files that still panic are listed in `panic-allowlist.txt`
 with their count and the reason they remain, and the list only shrinks.
 
+An assert ends the process with `os.Exit`, so a failure that a program, its
+source or a host input can cause is a returned error, a CX runtime error or a
+compile error instead. `make check-assert` fails on an assert call outside
+tests, vendor directories and `t0-cx-core-assert`, with the remaining calls in
+`assert-allowlist.txt`, which only shrinks.
+
 ## CX programs
 
 The same two classes apply to a running CX program.

@@ -21,6 +21,8 @@ document or check script.
    `make check-panic` runs [check-panic.sh](../check-panic.sh) against
    [panic-allowlist.txt](../panic-allowlist.txt), which only shrinks and
    gives the reason each remaining file still panics.
+   `make check-assert` runs [check-assert.sh](../check-assert.sh) against
+   [assert-allowlist.txt](../assert-allowlist.txt) the same way for asserts.
 5. **Two classes of error.** Path, file and network failures return their
    module's error struct, and every other failure is a crashing assert from
    `t0-cx-core-assert`. See [ErrorHandling.md](ErrorHandling.md).
