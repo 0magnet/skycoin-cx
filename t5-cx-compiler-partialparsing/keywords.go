@@ -42,9 +42,6 @@ var KeywordMap map[string]int = map[string]int{
 	":dp":       DPROGRAM,
 	":dProgram": DPROGRAM,
 	":rem":      REM,
-	"def":       DEF,
-	"clauses":   CLAUSES,
-	"field":     FIELD,
 	"true":      BOOLEAN_LITERAL,
 	"false":     BOOLEAN_LITERAL,
 }

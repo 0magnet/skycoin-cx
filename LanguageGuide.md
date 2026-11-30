@@ -178,6 +178,14 @@ element. In other words, an identifier can start with an underscore
 or more underscores or lowercase or uppercase letters, and any number
 from 0 to 9.
 
+These keywords cannot be names: `aff`, `bool`, `break`, `case`, `const`,
+`continue`, `default`, `else`, `enum`, `f32`, `f64`, `false`, `for`, `func`,
+`global`, `goto`, `i8`, `i16`, `i32`, `i64`, `if`, `import`, `new`,
+`package`, `return`, `str`, `struct`, `switch`, `true`, `type`, `ui8`,
+`ui16`, `ui32`, `ui64`, `union` and `var`. `field`, `def` and `clauses`
+were reserved until language version 2611300001, though no statement used
+them, and are names now.
+
 ### [Strict Type System](#table-of-contents)
 
 One of CX's goals is to provide a very strict type system. The purpose

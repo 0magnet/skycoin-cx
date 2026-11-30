@@ -136,8 +136,6 @@ func TokenName(token int) string {
 		return "  CASE"
 	case CASSIGN:
 		return "CASSGN"
-	case CLAUSES:
-		return "CLAUSE"
 	case COLON:
 		return " COLON"
 	case COMMA:
@@ -150,8 +148,6 @@ func TokenName(token int) string {
 		return "CONTNU"
 	case DEC_OP:
 		return " DECOP"
-	case DEF:
-		return "   DEF"
 	case DEFAULT:
 		return "DFAULT"
 	case DIVEQ:
@@ -188,8 +184,6 @@ func TokenName(token int) string {
 		return "   F32"
 	case F64:
 		return "   F64"
-	case FIELD:
-		return " FIELD"
 	case FLOAT_LITERAL:
 		return "FLOATL"
 	case FOR:

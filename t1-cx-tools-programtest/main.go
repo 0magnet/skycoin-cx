@@ -446,6 +446,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-slice-literal-imported-shapes.cx test-slice-literal-imported.cx", valuetypes.CXSuccess, "a slice literal of a struct of an imported package", "0\n1\n2\n9\n8\n")
 	t.RunWant("test-slice-literal-imported-missing.cx", valuetypes.CXCompilationError, "a slice literal of a struct of a package that is not imported",
 		"test-slice-literal-imported-missing.cx:6:7 package 'nope' not imported")
+	t.RunWant("test-name-field.cx", valuetypes.CXSuccess, "field, def and clauses as names of variables, fields and functions", "42\ndef\n")
 	t.RunWant("test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest i32, i64 and i16 as negated literals", "-2147483648 -9223372036854775808 -32768\n")
 	t.RunWant("--executor=vm test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest signed literals on vm", "-2147483648 -9223372036854775808 -32768\n")
 	t.RunWant("test-literal-signed-overflow.cx", valuetypes.CXCompilationError, "the magnitude of the lowest i32 needs a unary minus",

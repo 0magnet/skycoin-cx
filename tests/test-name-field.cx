@@ -1,0 +1,25 @@
+package main
+
+import "sys/string"
+
+// field, def and clauses were reserved words that no rule of the grammar
+// used. They are names now, as gob's field numbers need.
+
+type Entry struct {
+	field i32
+	def   str
+}
+
+func clauses(field i32) (def i32) {
+	def = field * 2
+}
+
+func main() {
+	var field i32
+	field = 21
+	var entry Entry
+	entry.field = clauses(field)
+	entry.def = "def"
+	i32.print(entry.field)
+	string.PrintLine(entry.def)
+}
