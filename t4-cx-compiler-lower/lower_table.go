@@ -322,6 +322,10 @@ var opcodeEntries = [...]opcodeEntry{
 	{"ui16.bitnot", ir.OpcodeUI16BitNot, 1, 1},
 	{"ui32.bitnot", ir.OpcodeUI32BitNot, 1, 1},
 	{"ui64.bitnot", ir.OpcodeUI64BitNot, 1, 1},
+	{"f64.Bits", ir.OpcodeF64Bits, 1, 1},
+	{"f64.OfBits", ir.OpcodeF64OfBits, 1, 1},
+	{"f32.Bits", ir.OpcodeF32Bits, 1, 1},
+	{"f32.OfBits", ir.OpcodeF32OfBits, 1, 1},
 }
 
 // opcodeTable is indexed by language opcode number. A zero entry is outside

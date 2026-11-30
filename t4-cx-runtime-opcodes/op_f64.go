@@ -231,3 +231,13 @@ func OpF64Min(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	outV0 := math.Min(inputs[0].F64Get(prgrm), inputs[1].F64Get(prgrm))
 	outputs[0].F64Set(prgrm, outV0)
 }
+
+// OpF64Bits returns the IEEE 754 bits of a f64, math.Float64bits of Go.
+func OpF64Bits(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].UI64Set(prgrm, math.Float64bits(inputs[0].F64Get(prgrm)))
+}
+
+// OpF64OfBits returns the f64 of IEEE 754 bits, math.Float64frombits of Go.
+func OpF64OfBits(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].F64Set(prgrm, math.Float64frombits(inputs[0].UI64Get(prgrm)))
+}

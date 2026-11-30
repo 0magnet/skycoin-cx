@@ -314,4 +314,8 @@ var opcodeFacts = [ir.OpcodeCount]OpcodeFact{
 	ir.OpcodeUI16BitNot:   {"ui16.bitnot", "bitnot", valuetypes.UI16, 1, valuetypes.UI16, "{r} = xor {T} {a}, -1"},
 	ir.OpcodeUI32BitNot:   {"ui32.bitnot", "bitnot", valuetypes.UI32, 1, valuetypes.UI32, "{r} = xor {T} {a}, -1"},
 	ir.OpcodeUI64BitNot:   {"ui64.bitnot", "bitnot", valuetypes.UI64, 1, valuetypes.UI64, "{r} = xor {T} {a}, -1"},
+	ir.OpcodeF64Bits:      {"f64.Bits", "Bits", valuetypes.F64, 1, valuetypes.UI64, "{r} = bitcast {T} {a} to {R}"},
+	ir.OpcodeF64OfBits:    {"f64.OfBits", "OfBits", valuetypes.UI64, 1, valuetypes.F64, "{r} = bitcast {T} {a} to {R}"},
+	ir.OpcodeF32Bits:      {"f32.Bits", "Bits", valuetypes.F32, 1, valuetypes.UI32, "{r} = bitcast {T} {a} to {R}"},
+	ir.OpcodeF32OfBits:    {"f32.OfBits", "OfBits", valuetypes.UI32, 1, valuetypes.F32, "{r} = bitcast {T} {a} to {R}"},
 }

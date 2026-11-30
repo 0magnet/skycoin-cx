@@ -819,6 +819,14 @@ func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		opcodes.OpUI32Bitnot(prgrm, inputs, outputs)
 	case 1002:
 		opcodes.OpUI64Bitnot(prgrm, inputs, outputs)
+	case 1003:
+		opcodes.OpF64Bits(prgrm, inputs, outputs)
+	case 1004:
+		opcodes.OpF64OfBits(prgrm, inputs, outputs)
+	case 1005:
+		opcodes.OpF32Bits(prgrm, inputs, outputs)
+	case 1006:
+		opcodes.OpF32OfBits(prgrm, inputs, outputs)
 	case 135, 136, 137, 190:
 		return coreOpcodeDispatchOsCore(prgrm, code, inputs, outputs)
 	case 203, 204, 205:

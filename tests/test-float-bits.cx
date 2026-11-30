@@ -1,0 +1,20 @@
+package main
+
+// f64.Bits and f64.OfBits are math.Float64bits and math.Float64frombits of Go,
+// and the f32 pair is math.Float32bits and math.Float32frombits.
+
+func main() {
+	ui64.print(f64.Bits(1.5D))
+	ui64.print(f64.Bits(-0.0D))
+	ui64.print(f64.Bits(-2.25D))
+	f64.print(f64.OfBits(4611686018427387904UL))
+	f64.print(f64.OfBits(f64.Bits(52.5246D)))
+	f64.print(f64.OfBits(9218868437227405312UL))
+	var nan f64
+	nan = f64.OfBits(9221120237041090560UL)
+	bool.print(nan != nan)
+	ui32.print(f32.Bits(1.0))
+	ui32.print(f32.Bits(-1.5))
+	f32.print(f32.OfBits(1069547520U))
+	f32.print(f32.OfBits(f32.Bits(13.4049)))
+}

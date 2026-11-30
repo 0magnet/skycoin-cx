@@ -3886,6 +3886,29 @@ func main () {
 }
 ```
 
+### `f64.Bits`
+### `f64.OfBits`
+### `f32.Bits`
+### `f32.OfBits`
+
+`f64.Bits(value f64) (bits ui64)` gives the IEEE 754 bits of a float and
+`f64.OfBits(bits ui64) (value f64)` the float of the bits, as
+`math.Float64bits` and `math.Float64frombits` of Go. `f32.Bits` and
+`f32.OfBits` do the same with `ui32`. They copy the bits, so a NaN keeps
+its payload. They run on the old loop, on vm and in a native executable.
+
+#### Example
+
+```cx
+package main
+
+func main () {
+	ui64.print(f64.Bits(1.5D)) // 4609434218613702656
+	f64.print(f64.OfBits(4611686018427387904UL)) // 2
+	ui32.print(f32.Bits(1.0)) // 1065353216
+}
+```
+
 ### `string.ParseDecimalUI8`
 ### `string.ParseDecimalI32`
 ### `string.ParseDecimalI64`

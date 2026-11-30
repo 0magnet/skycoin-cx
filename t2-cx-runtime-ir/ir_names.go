@@ -451,4 +451,8 @@ var OpcodeNameTable = [OpcodeCount]string{
 	"UI16BitNot",
 	"UI32BitNot",
 	"UI64BitNot",
+	"F64Bits",
+	"F64OfBits",
+	"F32Bits",
+	"F32OfBits",
 }
