@@ -88,6 +88,7 @@
 
 #### Added
 
+- `make check-assert`, part of `make check`, fails on a new assert call outside tests, vendor directories and the assert package. `assert-allowlist.txt` holds the 130 calls left in 30 files with the reason each remains, and only shrinks
 - `make check-panic`, part of `make check`, fails on a new `panic(` call outside tests and vendor directories. `panic-allowlist.txt` holds the 364 calls left in 64 files with the reason each remains, and only shrinks
 - `cx chain genesis` and `cx chain apply` run a CX program as the state of a chain (#645). Genesis runs the program once, and a call runs a function already in the state, `interpreter.RunFunctionCall`, without adding code. The chain spec pins the language version and the memory sizes, and the state hash is the sha256 of the canonical image. Slices and strs on the heap survive every call. See docs/Chain.md
 - Chain mode for `cx chain` (#646). A chain program that uses a system library, `sys/os` such as `sys/time`, or a float function whose result depends on the host is refused. The rand functions draw from ChaCha8 seeded with the hash of the state a step starts from, through the new `CXProgram.ProgramRandomSource`, so genetic gives the same hashes native, on 386 and on js/wasm. Outside a chain the rand functions keep the global source of math/rand, and `i8.rand` and `i16.rand` no longer overflow on a wide range
