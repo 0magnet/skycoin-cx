@@ -33,8 +33,8 @@ func TestSerializeFieldCounts(t *testing.T) {
 		{CXTypeSignature_Array{}, 3},
 		{CXTypeSignature_Struct{}, 2},
 		{CXCall{}, 3},
-		{CXLineMng{}, 8},
-		{CXFunctionMng{}, 8},
+		{CXLineMng{}, 10},
+		{CXFunctionMng{}, 10},
 	}
 	for _, count := range counts {
 		if got := reflect.TypeOf(count.value).NumField(); got != count.fields {

@@ -100,6 +100,34 @@ func TestCXStructMngGrowth(t *testing.T) {
 	fixed.CXStructMngTeardown()
 }
 
+func TestCXStructMngOverflow(t *testing.T) {
+	var manager CXStructMng
+	manager.CXStructMngInit(2, true)
+	gids := make([]CXStructGid, 0, 40)
+	gids = append(gids, manager.CXStructAlloc())
+	manager.CXStructGet(gids[0]).Index = 1
+	held := manager.CXStructGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXStructAlloc())
+		manager.CXStructGet(gids[i]).Index = i + 1
+	}
+	CXStructMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXStructGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXStructMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXStructMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if manager.CXStructGet(gid).Index != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXStructRelease(gid)
+	}
+	manager.CXStructMngTeardown()
+}
+
 func TestCXStructMngRetirement(t *testing.T) {
 	var manager CXStructMng
 	manager.CXStructMngInit(2, false)
@@ -161,11 +189,6 @@ var CXStructMngTestAsserts = map[string]struct {
 		manager.CXStructAlloc()
 		manager.CXStructAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXStructMng) {
-		manager.CXStructMngInit(1, true)
-		manager.CXStructAlloc()
-		manager.CXStructAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXStructMng) {
 		manager.CXStructAlloc()
 		manager.CXStructMngGenerations[0] = objmodel.GidGenerationLast - 1

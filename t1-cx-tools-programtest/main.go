@@ -440,6 +440,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-result-unnamed-type.cx", valuetypes.CXCompilationError, "a value of the wrong type returned as an unnamed result",
 		"test-result-unnamed-type.cx:3:23 cannot use value of type 'bool' as type 'i32' in return statement")
 	t.RunWant("test-slice-literal-call-argument.cx", valuetypes.CXSuccess, "a slice literal in a call inside another slice literal", "bc xyz 3 7 4 qr\n")
+	t.RunWant("test-manager-overflow-functions.cx", valuetypes.CXSuccess, "1500 functions in one file, which filled a manager inside a pass (skycoin-cx#660)", "2\n751\n2999\n")
+	t.RunWant("test-manager-overflow-struct.cx", valuetypes.CXSuccess, "200 functions that take and return a struct in one file (skycoin-cx#660)", "200\n59898\n")
 	t.RunWant("test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest i32, i64 and i16 as negated literals", "-2147483648 -9223372036854775808 -32768\n")
 	t.RunWant("--executor=vm test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest signed literals on vm", "-2147483648 -9223372036854775808 -32768\n")
 	t.RunWant("test-literal-signed-overflow.cx", valuetypes.CXCompilationError, "the magnitude of the lowest i32 needs a unary minus",

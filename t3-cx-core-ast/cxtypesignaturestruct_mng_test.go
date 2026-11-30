@@ -100,6 +100,34 @@ func TestCXTypeSignature_StructMngGrowth(t *testing.T) {
 	fixed.CXTypeSignature_StructMngTeardown()
 }
 
+func TestCXTypeSignature_StructMngOverflow(t *testing.T) {
+	var manager CXTypeSignature_StructMng
+	manager.CXTypeSignature_StructMngInit(2, true)
+	gids := make([]CXTypeSignature_StructGid, 0, 40)
+	gids = append(gids, manager.CXTypeSignature_StructAlloc())
+	manager.CXTypeSignature_StructGet(gids[0]).Fields = make([]CXArgumentIndex, 1)
+	held := manager.CXTypeSignature_StructGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXTypeSignature_StructAlloc())
+		manager.CXTypeSignature_StructGet(gids[i]).Fields = make([]CXArgumentIndex, i+1)
+	}
+	CXTypeSignature_StructMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXTypeSignature_StructGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXTypeSignature_StructMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXTypeSignature_StructMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if len(manager.CXTypeSignature_StructGet(gid).Fields) != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXTypeSignature_StructRelease(gid)
+	}
+	manager.CXTypeSignature_StructMngTeardown()
+}
+
 func TestCXTypeSignature_StructMngRetirement(t *testing.T) {
 	var manager CXTypeSignature_StructMng
 	manager.CXTypeSignature_StructMngInit(2, false)
@@ -163,11 +191,6 @@ var CXTypeSignature_StructMngTestAsserts = map[string]struct {
 		manager.CXTypeSignature_StructAlloc()
 		manager.CXTypeSignature_StructAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXTypeSignature_StructMng) {
-		manager.CXTypeSignature_StructMngInit(1, true)
-		manager.CXTypeSignature_StructAlloc()
-		manager.CXTypeSignature_StructAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXTypeSignature_StructMng) {
 		manager.CXTypeSignature_StructAlloc()
 		manager.CXTypeSignature_StructMngGenerations[0] = objmodel.GidGenerationLast - 1

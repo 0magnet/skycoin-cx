@@ -100,6 +100,34 @@ func TestCXArgumentMngGrowth(t *testing.T) {
 	fixed.CXArgumentMngTeardown()
 }
 
+func TestCXArgumentMngOverflow(t *testing.T) {
+	var manager CXArgumentMng
+	manager.CXArgumentMngInit(2, true)
+	gids := make([]CXArgumentGid, 0, 40)
+	gids = append(gids, manager.CXArgumentAlloc())
+	manager.CXArgumentGet(gids[0]).PassBy = 1
+	held := manager.CXArgumentGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXArgumentAlloc())
+		manager.CXArgumentGet(gids[i]).PassBy = i + 1
+	}
+	CXArgumentMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXArgumentGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXArgumentMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXArgumentMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if manager.CXArgumentGet(gid).PassBy != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXArgumentRelease(gid)
+	}
+	manager.CXArgumentMngTeardown()
+}
+
 func TestCXArgumentMngRetirement(t *testing.T) {
 	var manager CXArgumentMng
 	manager.CXArgumentMngInit(2, false)
@@ -161,11 +189,6 @@ var CXArgumentMngTestAsserts = map[string]struct {
 		manager.CXArgumentAlloc()
 		manager.CXArgumentAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXArgumentMng) {
-		manager.CXArgumentMngInit(1, true)
-		manager.CXArgumentAlloc()
-		manager.CXArgumentAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXArgumentMng) {
 		manager.CXArgumentAlloc()
 		manager.CXArgumentMngGenerations[0] = objmodel.GidGenerationLast - 1

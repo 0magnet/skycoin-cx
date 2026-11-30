@@ -21,7 +21,7 @@ func deserializeReferencesCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 	functionMng := &prgrm.CxIrState.CXFunctionMng
 	for slot := uint32(0); slot < functionMng.CXFunctionMngNext; slot++ {
 		if functionMng.CXFunctionMngLive[slot] {
-			check.functionCheck(&functionMng.CXFunctionMngObjects[slot])
+			check.functionCheck(functionMng.CXFunctionMngSlot(slot))
 		}
 	}
 	for i := range prgrm.CXAtomicOps {
@@ -33,25 +33,25 @@ func deserializeReferencesCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 	typeSignatureMng := &prgrm.CxIrState.CXTypeSignatureMng
 	for slot := uint32(0); slot < typeSignatureMng.CXTypeSignatureMngNext; slot++ {
 		if typeSignatureMng.CXTypeSignatureMngLive[slot] {
-			check.typeSignatureCheck(&typeSignatureMng.CXTypeSignatureMngObjects[slot])
+			check.typeSignatureCheck(typeSignatureMng.CXTypeSignatureMngSlot(slot))
 		}
 	}
 	argumentMng := &prgrm.CxIrState.CXArgumentMng
 	for slot := uint32(0); slot < argumentMng.CXArgumentMngNext; slot++ {
 		if argumentMng.CXArgumentMngLive[slot] {
-			check.argumentCheck(&argumentMng.CXArgumentMngObjects[slot])
+			check.argumentCheck(argumentMng.CXArgumentMngSlot(slot))
 		}
 	}
 	arrayMng := &prgrm.CxIrState.CXTypeSignature_ArrayMng
 	for slot := uint32(0); slot < arrayMng.CXTypeSignature_ArrayMngNext; slot++ {
 		if arrayMng.CXTypeSignature_ArrayMngLive[slot] {
-			check.typeSignatureIndexes(arrayMng.CXTypeSignature_ArrayMngObjects[slot].Indexes)
+			check.typeSignatureIndexes(arrayMng.CXTypeSignature_ArrayMngSlot(slot).Indexes)
 		}
 	}
 	structMng := &prgrm.CxIrState.CXTypeSignature_StructMng
 	for slot := uint32(0); slot < structMng.CXTypeSignature_StructMngNext; slot++ {
 		if structMng.CXTypeSignature_StructMngLive[slot] {
-			check.argumentIndexes(structMng.CXTypeSignature_StructMngObjects[slot].Fields)
+			check.argumentIndexes(structMng.CXTypeSignature_StructMngSlot(slot).Fields)
 		}
 	}
 }

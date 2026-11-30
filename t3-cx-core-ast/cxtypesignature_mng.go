@@ -10,19 +10,22 @@ import (
 )
 
 // CXTypeSignatureMng is the only place a CXTypeSignature is allocated and released, a
-// linear array of slots, see docs/ObjectModel.md.
+// linear array of slots and, between two grow boundaries, overflow pages,
+// see docs/ObjectModel.md.
 type CXTypeSignatureMng struct {
-	CXTypeSignatureMngObjects     []CXTypeSignature // one per slot, len is the Cap
-	CXTypeSignatureMngGenerations []uint32          // generation of each slot, 0 while never used
-	CXTypeSignatureMngLive        []bool            // slot holds a live object
-	CXTypeSignatureMngFree        []uint32          // released slots that can be reused
-	CXTypeSignatureMngNext        uint32            // first slot never used
-	CXTypeSignatureMngRetired     uint32            // slots retired at objmodel.GidGenerationLast
-	CXTypeSignatureMngLen         int               // live objects
-	CXTypeSignatureMngGrowable    bool              // the grow boundary may grow it
+	CXTypeSignatureMngObjects          []CXTypeSignature   // the slots below its len, merged with the overflow pages at a grow boundary
+	CXTypeSignatureMngOverflow         [][]CXTypeSignature // pages Alloc adds when every slot is used, the slots from len of Objects on
+	CXTypeSignatureMngOverflowPageSize int                 // slots in each overflow page
+	CXTypeSignatureMngGenerations      []uint32            // generation of each slot, 0 while never used, len is the Cap
+	CXTypeSignatureMngLive             []bool              // slot holds a live object
+	CXTypeSignatureMngFree             []uint32            // released slots that can be reused
+	CXTypeSignatureMngNext             uint32              // first slot never used
+	CXTypeSignatureMngRetired          uint32              // slots retired at objmodel.GidGenerationLast
+	CXTypeSignatureMngLen              int                 // live objects
+	CXTypeSignatureMngGrowable         bool                // Alloc may add overflow pages and the grow boundary may grow it
 }
 
-// CXTypeSignatureMngInit sets the Cap and whether the grow boundary may grow it.
+// CXTypeSignatureMngInit sets the Cap and whether the manager may grow.
 func (manager *CXTypeSignatureMng) CXTypeSignatureMngInit(capacity int, growable bool) {
 	if manager.CXTypeSignatureMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(CXTypeSignatureGidTypeTag, manager.CXTypeSignatureMngLen, capacity)
@@ -35,23 +38,23 @@ func (manager *CXTypeSignatureMng) CXTypeSignatureMngInit(capacity int, growable
 	}
 }
 
-// CXTypeSignatureAlloc returns the Gid of a new zero CXTypeSignature. It never moves the
-// array, so a Get pointer stays valid until the next grow boundary. A full
-// manager asserts, an unhandled case for now, see docs/ObjectModel.md.
+// CXTypeSignatureAlloc returns the Gid of a new zero CXTypeSignature. It never moves an
+// object, so a Get pointer stays valid until the next grow boundary. A full
+// growable manager adds an overflow page, a full fixed one asserts.
 func (manager *CXTypeSignatureMng) CXTypeSignatureAlloc() CXTypeSignatureGid {
 	var index uint32
 	if free := len(manager.CXTypeSignatureMngFree); free > 0 {
 		index = manager.CXTypeSignatureMngFree[free-1]
 		manager.CXTypeSignatureMngFree = manager.CXTypeSignatureMngFree[:free-1]
 	} else {
-		if capacity := len(manager.CXTypeSignatureMngObjects); int(manager.CXTypeSignatureMngNext) == capacity {
-			assert.PreconditionTrue(false, fmt.Sprintf("CXTypeSignatureAlloc on a full manager, Cap %d. Growth between grow boundaries is an unhandled case", capacity))
+		if int(manager.CXTypeSignatureMngNext) == len(manager.CXTypeSignatureMngGenerations) {
+			manager.CXTypeSignatureMngOverflowAdd()
 		}
 		index = manager.CXTypeSignatureMngNext
 		manager.CXTypeSignatureMngNext++
 		manager.CXTypeSignatureMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	manager.CXTypeSignatureMngObjects[index] = CXTypeSignature{}
+	*manager.CXTypeSignatureMngSlot(index) = CXTypeSignature{}
 	manager.CXTypeSignatureMngLive[index] = true
 	manager.CXTypeSignatureMngLen++
 	if manager.CXTypeSignatureMngLen != int(manager.CXTypeSignatureMngNext)-len(manager.CXTypeSignatureMngFree)-int(manager.CXTypeSignatureMngRetired) {
@@ -60,20 +63,53 @@ func (manager *CXTypeSignatureMng) CXTypeSignatureAlloc() CXTypeSignatureGid {
 	return CXTypeSignatureGid(objmodel.GidCompose(CXTypeSignatureGidTypeTag, manager.CXTypeSignatureMngGenerations[index], index))
 }
 
+// CXTypeSignatureMngOverflowAdd adds an overflow page to a full manager. A fixed
+// manager or one at objmodel.GidCapMax asserts.
+func (manager *CXTypeSignatureMng) CXTypeSignatureMngOverflowAdd() {
+	capacity := len(manager.CXTypeSignatureMngGenerations)
+	if !manager.CXTypeSignatureMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
+		assert.PreconditionTrue(false, fmt.Sprintf("CXTypeSignatureAlloc on a full manager, Cap %d", capacity))
+	}
+	if len(manager.CXTypeSignatureMngOverflow) == 0 {
+		manager.CXTypeSignatureMngOverflowPageSize = max(len(manager.CXTypeSignatureMngObjects), 16)
+	}
+	pageSize := manager.CXTypeSignatureMngOverflowPageSize
+	manager.CXTypeSignatureMngOverflow = append(manager.CXTypeSignatureMngOverflow, make([]CXTypeSignature, pageSize))
+	slots := int(min(uint64(pageSize), objmodel.GidCapMax-uint64(capacity)))
+	manager.CXTypeSignatureMngGenerations = append(manager.CXTypeSignatureMngGenerations, make([]uint32, slots)...)
+	manager.CXTypeSignatureMngLive = append(manager.CXTypeSignatureMngLive, make([]bool, slots)...)
+}
+
+// CXTypeSignatureMngSlot returns the object in slot index, below the Cap, without
+// checking that it is live.
+func (manager *CXTypeSignatureMng) CXTypeSignatureMngSlot(index uint32) *CXTypeSignature {
+	if objects := manager.CXTypeSignatureMngObjects; uint64(index) < uint64(len(objects)) {
+		return &objects[index]
+	}
+	return manager.CXTypeSignatureMngOverflowSlot(index)
+}
+
+// CXTypeSignatureMngOverflowSlot returns the object in slot index of an overflow page.
+func (manager *CXTypeSignatureMng) CXTypeSignatureMngOverflowSlot(index uint32) *CXTypeSignature {
+	offset := int(index) - len(manager.CXTypeSignatureMngObjects)
+	pageSize := manager.CXTypeSignatureMngOverflowPageSize
+	return &manager.CXTypeSignatureMngOverflow[offset/pageSize][offset%pageSize]
+}
+
 // CXTypeSignatureRelease zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
 func (manager *CXTypeSignatureMng) CXTypeSignatureRelease(gid CXTypeSignatureGid) {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXTypeSignatureGidTypeTag || uint64(index) >= uint64(len(manager.CXTypeSignatureMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXTypeSignatureGidTypeTag || uint64(index) >= uint64(len(manager.CXTypeSignatureMngLive)) ||
 		!manager.CXTypeSignatureMngLive[index] || manager.CXTypeSignatureMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidAssertFailure(int64(gid), CXTypeSignatureGidTypeTag, len(manager.CXTypeSignatureMngObjects))
+		objmodel.GidAssertFailure(int64(gid), CXTypeSignatureGidTypeTag, len(manager.CXTypeSignatureMngLive))
 		if !manager.CXTypeSignatureMngLive[index] {
 			assert.PreconditionTrue(false, fmt.Sprintf("CXTypeSignatureRelease of slot %d, which is not live, a double release", index))
 		}
 		assert.PreconditionTrue(false, fmt.Sprintf("CXTypeSignatureRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXTypeSignatureMngGenerations[index]))
 	}
-	manager.CXTypeSignatureMngObjects[index] = CXTypeSignature{}
+	*manager.CXTypeSignatureMngSlot(index) = CXTypeSignature{}
 	manager.CXTypeSignatureMngLive[index] = false
 	manager.CXTypeSignatureMngGenerations[index]++
 	if manager.CXTypeSignatureMngGenerations[index] == objmodel.GidGenerationLast {
@@ -91,11 +127,11 @@ func (manager *CXTypeSignatureMng) CXTypeSignatureRelease(gid CXTypeSignatureGid
 // next grow boundary or a Release of gid.
 func (manager *CXTypeSignatureMng) CXTypeSignatureGet(gid CXTypeSignatureGid) *CXTypeSignature {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXTypeSignatureGidTypeTag || uint64(index) >= uint64(len(manager.CXTypeSignatureMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXTypeSignatureGidTypeTag || uint64(index) >= uint64(len(manager.CXTypeSignatureMngLive)) ||
 		!manager.CXTypeSignatureMngLive[index] || manager.CXTypeSignatureMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidGetFailureReport(int64(gid), CXTypeSignatureGidTypeTag, len(manager.CXTypeSignatureMngObjects), manager.CXTypeSignatureMngLive, manager.CXTypeSignatureMngGenerations)
+		objmodel.GidGetFailureReport(int64(gid), CXTypeSignatureGidTypeTag, len(manager.CXTypeSignatureMngLive), manager.CXTypeSignatureMngLive, manager.CXTypeSignatureMngGenerations)
 	}
-	return &manager.CXTypeSignatureMngObjects[index]
+	return manager.CXTypeSignatureMngSlot(index)
 }
 
 // CXTypeSignatureLen is the number of live objects.
@@ -103,37 +139,48 @@ func (manager *CXTypeSignatureMng) CXTypeSignatureLen() int {
 	return manager.CXTypeSignatureMngLen
 }
 
-// CXTypeSignatureCap is the number of slots, retired ones included.
+// CXTypeSignatureCap is the number of slots, retired ones and overflow pages
+// included.
 func (manager *CXTypeSignatureMng) CXTypeSignatureCap() int {
-	return len(manager.CXTypeSignatureMngObjects)
+	return len(manager.CXTypeSignatureMngGenerations)
 }
 
-// CXTypeSignatureMngGrowBoundary grows a growable manager whose free slots are under
-// half of its Cap to the next power of two, and returns the old and new Cap.
-// It moves the array, so it runs only where no Get pointer is held.
+// CXTypeSignatureMngGrowBoundary merges the overflow pages into one array, grows a
+// growable manager whose free slots are under half of its Cap to the next
+// power of two, and returns the old and new len of the array. It moves the
+// array, so it runs only where no Get pointer is held.
 func (manager *CXTypeSignatureMng) CXTypeSignatureMngGrowBoundary() (int, int) {
-	capacity := len(manager.CXTypeSignatureMngObjects)
+	stored := len(manager.CXTypeSignatureMngObjects)
+	capacity := len(manager.CXTypeSignatureMngGenerations)
 	free := capacity - int(manager.CXTypeSignatureMngNext) + len(manager.CXTypeSignatureMngFree)
-	if !manager.CXTypeSignatureMngGrowable || 2*free >= capacity && capacity > 0 || uint64(capacity) >= objmodel.GidCapMax {
-		return capacity, capacity
+	grown := uint64(capacity)
+	if manager.CXTypeSignatureMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
+		grown = 1
+		for grown <= uint64(capacity) {
+			grown *= 2
+		}
+		if grown > objmodel.GidCapMax {
+			grown = objmodel.GidCapMax
+		}
 	}
-	grown := uint64(1)
-	for grown <= uint64(capacity) {
-		grown *= 2
-	}
-	if grown > objmodel.GidCapMax {
-		grown = objmodel.GidCapMax
+	if int(grown) == stored {
+		return stored, stored
 	}
 	objects := make([]CXTypeSignature, grown)
-	copy(objects, manager.CXTypeSignatureMngObjects)
+	copied := copy(objects, manager.CXTypeSignatureMngObjects)
+	for _, page := range manager.CXTypeSignatureMngOverflow {
+		copied += copy(objects[copied:], page)
+	}
 	manager.CXTypeSignatureMngObjects = objects
+	manager.CXTypeSignatureMngOverflow = nil
+	manager.CXTypeSignatureMngOverflowPageSize = 0
 	generations := make([]uint32, grown)
 	copy(generations, manager.CXTypeSignatureMngGenerations)
 	manager.CXTypeSignatureMngGenerations = generations
 	live := make([]bool, grown)
 	copy(live, manager.CXTypeSignatureMngLive)
 	manager.CXTypeSignatureMngLive = live
-	return capacity, int(grown)
+	return stored, int(grown)
 }
 
 // CXTypeSignatureMngTeardown asserts that Len is 0 and drops the arrays, which leaves

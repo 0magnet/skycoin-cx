@@ -10,19 +10,22 @@ import (
 )
 
 // CXExpressionMng is the only place a CXExpression is allocated and released, a
-// linear array of slots, see docs/ObjectModel.md.
+// linear array of slots and, between two grow boundaries, overflow pages,
+// see docs/ObjectModel.md.
 type CXExpressionMng struct {
-	CXExpressionMngObjects     []CXExpression // one per slot, len is the Cap
-	CXExpressionMngGenerations []uint32       // generation of each slot, 0 while never used
-	CXExpressionMngLive        []bool         // slot holds a live object
-	CXExpressionMngFree        []uint32       // released slots that can be reused
-	CXExpressionMngNext        uint32         // first slot never used
-	CXExpressionMngRetired     uint32         // slots retired at objmodel.GidGenerationLast
-	CXExpressionMngLen         int            // live objects
-	CXExpressionMngGrowable    bool           // the grow boundary may grow it
+	CXExpressionMngObjects          []CXExpression   // the slots below its len, merged with the overflow pages at a grow boundary
+	CXExpressionMngOverflow         [][]CXExpression // pages Alloc adds when every slot is used, the slots from len of Objects on
+	CXExpressionMngOverflowPageSize int              // slots in each overflow page
+	CXExpressionMngGenerations      []uint32         // generation of each slot, 0 while never used, len is the Cap
+	CXExpressionMngLive             []bool           // slot holds a live object
+	CXExpressionMngFree             []uint32         // released slots that can be reused
+	CXExpressionMngNext             uint32           // first slot never used
+	CXExpressionMngRetired          uint32           // slots retired at objmodel.GidGenerationLast
+	CXExpressionMngLen              int              // live objects
+	CXExpressionMngGrowable         bool             // Alloc may add overflow pages and the grow boundary may grow it
 }
 
-// CXExpressionMngInit sets the Cap and whether the grow boundary may grow it.
+// CXExpressionMngInit sets the Cap and whether the manager may grow.
 func (manager *CXExpressionMng) CXExpressionMngInit(capacity int, growable bool) {
 	if manager.CXExpressionMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(CXExpressionGidTypeTag, manager.CXExpressionMngLen, capacity)
@@ -35,23 +38,23 @@ func (manager *CXExpressionMng) CXExpressionMngInit(capacity int, growable bool)
 	}
 }
 
-// CXExpressionAlloc returns the Gid of a new zero CXExpression. It never moves the
-// array, so a Get pointer stays valid until the next grow boundary. A full
-// manager asserts, an unhandled case for now, see docs/ObjectModel.md.
+// CXExpressionAlloc returns the Gid of a new zero CXExpression. It never moves an
+// object, so a Get pointer stays valid until the next grow boundary. A full
+// growable manager adds an overflow page, a full fixed one asserts.
 func (manager *CXExpressionMng) CXExpressionAlloc() CXExpressionGid {
 	var index uint32
 	if free := len(manager.CXExpressionMngFree); free > 0 {
 		index = manager.CXExpressionMngFree[free-1]
 		manager.CXExpressionMngFree = manager.CXExpressionMngFree[:free-1]
 	} else {
-		if capacity := len(manager.CXExpressionMngObjects); int(manager.CXExpressionMngNext) == capacity {
-			assert.PreconditionTrue(false, fmt.Sprintf("CXExpressionAlloc on a full manager, Cap %d. Growth between grow boundaries is an unhandled case", capacity))
+		if int(manager.CXExpressionMngNext) == len(manager.CXExpressionMngGenerations) {
+			manager.CXExpressionMngOverflowAdd()
 		}
 		index = manager.CXExpressionMngNext
 		manager.CXExpressionMngNext++
 		manager.CXExpressionMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	manager.CXExpressionMngObjects[index] = CXExpression{}
+	*manager.CXExpressionMngSlot(index) = CXExpression{}
 	manager.CXExpressionMngLive[index] = true
 	manager.CXExpressionMngLen++
 	if manager.CXExpressionMngLen != int(manager.CXExpressionMngNext)-len(manager.CXExpressionMngFree)-int(manager.CXExpressionMngRetired) {
@@ -60,20 +63,53 @@ func (manager *CXExpressionMng) CXExpressionAlloc() CXExpressionGid {
 	return CXExpressionGid(objmodel.GidCompose(CXExpressionGidTypeTag, manager.CXExpressionMngGenerations[index], index))
 }
 
+// CXExpressionMngOverflowAdd adds an overflow page to a full manager. A fixed
+// manager or one at objmodel.GidCapMax asserts.
+func (manager *CXExpressionMng) CXExpressionMngOverflowAdd() {
+	capacity := len(manager.CXExpressionMngGenerations)
+	if !manager.CXExpressionMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
+		assert.PreconditionTrue(false, fmt.Sprintf("CXExpressionAlloc on a full manager, Cap %d", capacity))
+	}
+	if len(manager.CXExpressionMngOverflow) == 0 {
+		manager.CXExpressionMngOverflowPageSize = max(len(manager.CXExpressionMngObjects), 16)
+	}
+	pageSize := manager.CXExpressionMngOverflowPageSize
+	manager.CXExpressionMngOverflow = append(manager.CXExpressionMngOverflow, make([]CXExpression, pageSize))
+	slots := int(min(uint64(pageSize), objmodel.GidCapMax-uint64(capacity)))
+	manager.CXExpressionMngGenerations = append(manager.CXExpressionMngGenerations, make([]uint32, slots)...)
+	manager.CXExpressionMngLive = append(manager.CXExpressionMngLive, make([]bool, slots)...)
+}
+
+// CXExpressionMngSlot returns the object in slot index, below the Cap, without
+// checking that it is live.
+func (manager *CXExpressionMng) CXExpressionMngSlot(index uint32) *CXExpression {
+	if objects := manager.CXExpressionMngObjects; uint64(index) < uint64(len(objects)) {
+		return &objects[index]
+	}
+	return manager.CXExpressionMngOverflowSlot(index)
+}
+
+// CXExpressionMngOverflowSlot returns the object in slot index of an overflow page.
+func (manager *CXExpressionMng) CXExpressionMngOverflowSlot(index uint32) *CXExpression {
+	offset := int(index) - len(manager.CXExpressionMngObjects)
+	pageSize := manager.CXExpressionMngOverflowPageSize
+	return &manager.CXExpressionMngOverflow[offset/pageSize][offset%pageSize]
+}
+
 // CXExpressionRelease zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
 func (manager *CXExpressionMng) CXExpressionRelease(gid CXExpressionGid) {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXExpressionGidTypeTag || uint64(index) >= uint64(len(manager.CXExpressionMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXExpressionGidTypeTag || uint64(index) >= uint64(len(manager.CXExpressionMngLive)) ||
 		!manager.CXExpressionMngLive[index] || manager.CXExpressionMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidAssertFailure(int64(gid), CXExpressionGidTypeTag, len(manager.CXExpressionMngObjects))
+		objmodel.GidAssertFailure(int64(gid), CXExpressionGidTypeTag, len(manager.CXExpressionMngLive))
 		if !manager.CXExpressionMngLive[index] {
 			assert.PreconditionTrue(false, fmt.Sprintf("CXExpressionRelease of slot %d, which is not live, a double release", index))
 		}
 		assert.PreconditionTrue(false, fmt.Sprintf("CXExpressionRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXExpressionMngGenerations[index]))
 	}
-	manager.CXExpressionMngObjects[index] = CXExpression{}
+	*manager.CXExpressionMngSlot(index) = CXExpression{}
 	manager.CXExpressionMngLive[index] = false
 	manager.CXExpressionMngGenerations[index]++
 	if manager.CXExpressionMngGenerations[index] == objmodel.GidGenerationLast {
@@ -91,11 +127,11 @@ func (manager *CXExpressionMng) CXExpressionRelease(gid CXExpressionGid) {
 // next grow boundary or a Release of gid.
 func (manager *CXExpressionMng) CXExpressionGet(gid CXExpressionGid) *CXExpression {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXExpressionGidTypeTag || uint64(index) >= uint64(len(manager.CXExpressionMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXExpressionGidTypeTag || uint64(index) >= uint64(len(manager.CXExpressionMngLive)) ||
 		!manager.CXExpressionMngLive[index] || manager.CXExpressionMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidGetFailureReport(int64(gid), CXExpressionGidTypeTag, len(manager.CXExpressionMngObjects), manager.CXExpressionMngLive, manager.CXExpressionMngGenerations)
+		objmodel.GidGetFailureReport(int64(gid), CXExpressionGidTypeTag, len(manager.CXExpressionMngLive), manager.CXExpressionMngLive, manager.CXExpressionMngGenerations)
 	}
-	return &manager.CXExpressionMngObjects[index]
+	return manager.CXExpressionMngSlot(index)
 }
 
 // CXExpressionLen is the number of live objects.
@@ -103,37 +139,48 @@ func (manager *CXExpressionMng) CXExpressionLen() int {
 	return manager.CXExpressionMngLen
 }
 
-// CXExpressionCap is the number of slots, retired ones included.
+// CXExpressionCap is the number of slots, retired ones and overflow pages
+// included.
 func (manager *CXExpressionMng) CXExpressionCap() int {
-	return len(manager.CXExpressionMngObjects)
+	return len(manager.CXExpressionMngGenerations)
 }
 
-// CXExpressionMngGrowBoundary grows a growable manager whose free slots are under
-// half of its Cap to the next power of two, and returns the old and new Cap.
-// It moves the array, so it runs only where no Get pointer is held.
+// CXExpressionMngGrowBoundary merges the overflow pages into one array, grows a
+// growable manager whose free slots are under half of its Cap to the next
+// power of two, and returns the old and new len of the array. It moves the
+// array, so it runs only where no Get pointer is held.
 func (manager *CXExpressionMng) CXExpressionMngGrowBoundary() (int, int) {
-	capacity := len(manager.CXExpressionMngObjects)
+	stored := len(manager.CXExpressionMngObjects)
+	capacity := len(manager.CXExpressionMngGenerations)
 	free := capacity - int(manager.CXExpressionMngNext) + len(manager.CXExpressionMngFree)
-	if !manager.CXExpressionMngGrowable || 2*free >= capacity && capacity > 0 || uint64(capacity) >= objmodel.GidCapMax {
-		return capacity, capacity
+	grown := uint64(capacity)
+	if manager.CXExpressionMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
+		grown = 1
+		for grown <= uint64(capacity) {
+			grown *= 2
+		}
+		if grown > objmodel.GidCapMax {
+			grown = objmodel.GidCapMax
+		}
 	}
-	grown := uint64(1)
-	for grown <= uint64(capacity) {
-		grown *= 2
-	}
-	if grown > objmodel.GidCapMax {
-		grown = objmodel.GidCapMax
+	if int(grown) == stored {
+		return stored, stored
 	}
 	objects := make([]CXExpression, grown)
-	copy(objects, manager.CXExpressionMngObjects)
+	copied := copy(objects, manager.CXExpressionMngObjects)
+	for _, page := range manager.CXExpressionMngOverflow {
+		copied += copy(objects[copied:], page)
+	}
 	manager.CXExpressionMngObjects = objects
+	manager.CXExpressionMngOverflow = nil
+	manager.CXExpressionMngOverflowPageSize = 0
 	generations := make([]uint32, grown)
 	copy(generations, manager.CXExpressionMngGenerations)
 	manager.CXExpressionMngGenerations = generations
 	live := make([]bool, grown)
 	copy(live, manager.CXExpressionMngLive)
 	manager.CXExpressionMngLive = live
-	return capacity, int(grown)
+	return stored, int(grown)
 }
 
 // CXExpressionMngTeardown asserts that Len is 0 and drops the arrays, which leaves

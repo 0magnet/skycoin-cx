@@ -10,19 +10,22 @@ import (
 )
 
 // CXPackageMng is the only place a CXPackage is allocated and released, a
-// linear array of slots, see docs/ObjectModel.md.
+// linear array of slots and, between two grow boundaries, overflow pages,
+// see docs/ObjectModel.md.
 type CXPackageMng struct {
-	CXPackageMngObjects     []CXPackage // one per slot, len is the Cap
-	CXPackageMngGenerations []uint32    // generation of each slot, 0 while never used
-	CXPackageMngLive        []bool      // slot holds a live object
-	CXPackageMngFree        []uint32    // released slots that can be reused
-	CXPackageMngNext        uint32      // first slot never used
-	CXPackageMngRetired     uint32      // slots retired at objmodel.GidGenerationLast
-	CXPackageMngLen         int         // live objects
-	CXPackageMngGrowable    bool        // the grow boundary may grow it
+	CXPackageMngObjects          []CXPackage   // the slots below its len, merged with the overflow pages at a grow boundary
+	CXPackageMngOverflow         [][]CXPackage // pages Alloc adds when every slot is used, the slots from len of Objects on
+	CXPackageMngOverflowPageSize int           // slots in each overflow page
+	CXPackageMngGenerations      []uint32      // generation of each slot, 0 while never used, len is the Cap
+	CXPackageMngLive             []bool        // slot holds a live object
+	CXPackageMngFree             []uint32      // released slots that can be reused
+	CXPackageMngNext             uint32        // first slot never used
+	CXPackageMngRetired          uint32        // slots retired at objmodel.GidGenerationLast
+	CXPackageMngLen              int           // live objects
+	CXPackageMngGrowable         bool          // Alloc may add overflow pages and the grow boundary may grow it
 }
 
-// CXPackageMngInit sets the Cap and whether the grow boundary may grow it.
+// CXPackageMngInit sets the Cap and whether the manager may grow.
 func (manager *CXPackageMng) CXPackageMngInit(capacity int, growable bool) {
 	if manager.CXPackageMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(CXPackageGidTypeTag, manager.CXPackageMngLen, capacity)
@@ -35,23 +38,23 @@ func (manager *CXPackageMng) CXPackageMngInit(capacity int, growable bool) {
 	}
 }
 
-// CXPackageAlloc returns the Gid of a new zero CXPackage. It never moves the
-// array, so a Get pointer stays valid until the next grow boundary. A full
-// manager asserts, an unhandled case for now, see docs/ObjectModel.md.
+// CXPackageAlloc returns the Gid of a new zero CXPackage. It never moves an
+// object, so a Get pointer stays valid until the next grow boundary. A full
+// growable manager adds an overflow page, a full fixed one asserts.
 func (manager *CXPackageMng) CXPackageAlloc() CXPackageGid {
 	var index uint32
 	if free := len(manager.CXPackageMngFree); free > 0 {
 		index = manager.CXPackageMngFree[free-1]
 		manager.CXPackageMngFree = manager.CXPackageMngFree[:free-1]
 	} else {
-		if capacity := len(manager.CXPackageMngObjects); int(manager.CXPackageMngNext) == capacity {
-			assert.PreconditionTrue(false, fmt.Sprintf("CXPackageAlloc on a full manager, Cap %d. Growth between grow boundaries is an unhandled case", capacity))
+		if int(manager.CXPackageMngNext) == len(manager.CXPackageMngGenerations) {
+			manager.CXPackageMngOverflowAdd()
 		}
 		index = manager.CXPackageMngNext
 		manager.CXPackageMngNext++
 		manager.CXPackageMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	manager.CXPackageMngObjects[index] = CXPackage{}
+	*manager.CXPackageMngSlot(index) = CXPackage{}
 	manager.CXPackageMngLive[index] = true
 	manager.CXPackageMngLen++
 	if manager.CXPackageMngLen != int(manager.CXPackageMngNext)-len(manager.CXPackageMngFree)-int(manager.CXPackageMngRetired) {
@@ -60,20 +63,53 @@ func (manager *CXPackageMng) CXPackageAlloc() CXPackageGid {
 	return CXPackageGid(objmodel.GidCompose(CXPackageGidTypeTag, manager.CXPackageMngGenerations[index], index))
 }
 
+// CXPackageMngOverflowAdd adds an overflow page to a full manager. A fixed
+// manager or one at objmodel.GidCapMax asserts.
+func (manager *CXPackageMng) CXPackageMngOverflowAdd() {
+	capacity := len(manager.CXPackageMngGenerations)
+	if !manager.CXPackageMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
+		assert.PreconditionTrue(false, fmt.Sprintf("CXPackageAlloc on a full manager, Cap %d", capacity))
+	}
+	if len(manager.CXPackageMngOverflow) == 0 {
+		manager.CXPackageMngOverflowPageSize = max(len(manager.CXPackageMngObjects), 16)
+	}
+	pageSize := manager.CXPackageMngOverflowPageSize
+	manager.CXPackageMngOverflow = append(manager.CXPackageMngOverflow, make([]CXPackage, pageSize))
+	slots := int(min(uint64(pageSize), objmodel.GidCapMax-uint64(capacity)))
+	manager.CXPackageMngGenerations = append(manager.CXPackageMngGenerations, make([]uint32, slots)...)
+	manager.CXPackageMngLive = append(manager.CXPackageMngLive, make([]bool, slots)...)
+}
+
+// CXPackageMngSlot returns the object in slot index, below the Cap, without
+// checking that it is live.
+func (manager *CXPackageMng) CXPackageMngSlot(index uint32) *CXPackage {
+	if objects := manager.CXPackageMngObjects; uint64(index) < uint64(len(objects)) {
+		return &objects[index]
+	}
+	return manager.CXPackageMngOverflowSlot(index)
+}
+
+// CXPackageMngOverflowSlot returns the object in slot index of an overflow page.
+func (manager *CXPackageMng) CXPackageMngOverflowSlot(index uint32) *CXPackage {
+	offset := int(index) - len(manager.CXPackageMngObjects)
+	pageSize := manager.CXPackageMngOverflowPageSize
+	return &manager.CXPackageMngOverflow[offset/pageSize][offset%pageSize]
+}
+
 // CXPackageRelease zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
 func (manager *CXPackageMng) CXPackageRelease(gid CXPackageGid) {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXPackageGidTypeTag || uint64(index) >= uint64(len(manager.CXPackageMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXPackageGidTypeTag || uint64(index) >= uint64(len(manager.CXPackageMngLive)) ||
 		!manager.CXPackageMngLive[index] || manager.CXPackageMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidAssertFailure(int64(gid), CXPackageGidTypeTag, len(manager.CXPackageMngObjects))
+		objmodel.GidAssertFailure(int64(gid), CXPackageGidTypeTag, len(manager.CXPackageMngLive))
 		if !manager.CXPackageMngLive[index] {
 			assert.PreconditionTrue(false, fmt.Sprintf("CXPackageRelease of slot %d, which is not live, a double release", index))
 		}
 		assert.PreconditionTrue(false, fmt.Sprintf("CXPackageRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXPackageMngGenerations[index]))
 	}
-	manager.CXPackageMngObjects[index] = CXPackage{}
+	*manager.CXPackageMngSlot(index) = CXPackage{}
 	manager.CXPackageMngLive[index] = false
 	manager.CXPackageMngGenerations[index]++
 	if manager.CXPackageMngGenerations[index] == objmodel.GidGenerationLast {
@@ -91,11 +127,11 @@ func (manager *CXPackageMng) CXPackageRelease(gid CXPackageGid) {
 // next grow boundary or a Release of gid.
 func (manager *CXPackageMng) CXPackageGet(gid CXPackageGid) *CXPackage {
 	index := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != CXPackageGidTypeTag || uint64(index) >= uint64(len(manager.CXPackageMngObjects)) ||
+	if objmodel.GidTypeTag(int64(gid)) != CXPackageGidTypeTag || uint64(index) >= uint64(len(manager.CXPackageMngLive)) ||
 		!manager.CXPackageMngLive[index] || manager.CXPackageMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
-		objmodel.GidGetFailureReport(int64(gid), CXPackageGidTypeTag, len(manager.CXPackageMngObjects), manager.CXPackageMngLive, manager.CXPackageMngGenerations)
+		objmodel.GidGetFailureReport(int64(gid), CXPackageGidTypeTag, len(manager.CXPackageMngLive), manager.CXPackageMngLive, manager.CXPackageMngGenerations)
 	}
-	return &manager.CXPackageMngObjects[index]
+	return manager.CXPackageMngSlot(index)
 }
 
 // CXPackageLen is the number of live objects.
@@ -103,37 +139,48 @@ func (manager *CXPackageMng) CXPackageLen() int {
 	return manager.CXPackageMngLen
 }
 
-// CXPackageCap is the number of slots, retired ones included.
+// CXPackageCap is the number of slots, retired ones and overflow pages
+// included.
 func (manager *CXPackageMng) CXPackageCap() int {
-	return len(manager.CXPackageMngObjects)
+	return len(manager.CXPackageMngGenerations)
 }
 
-// CXPackageMngGrowBoundary grows a growable manager whose free slots are under
-// half of its Cap to the next power of two, and returns the old and new Cap.
-// It moves the array, so it runs only where no Get pointer is held.
+// CXPackageMngGrowBoundary merges the overflow pages into one array, grows a
+// growable manager whose free slots are under half of its Cap to the next
+// power of two, and returns the old and new len of the array. It moves the
+// array, so it runs only where no Get pointer is held.
 func (manager *CXPackageMng) CXPackageMngGrowBoundary() (int, int) {
-	capacity := len(manager.CXPackageMngObjects)
+	stored := len(manager.CXPackageMngObjects)
+	capacity := len(manager.CXPackageMngGenerations)
 	free := capacity - int(manager.CXPackageMngNext) + len(manager.CXPackageMngFree)
-	if !manager.CXPackageMngGrowable || 2*free >= capacity && capacity > 0 || uint64(capacity) >= objmodel.GidCapMax {
-		return capacity, capacity
+	grown := uint64(capacity)
+	if manager.CXPackageMngGrowable && (2*free < capacity || capacity == 0) && uint64(capacity) < objmodel.GidCapMax {
+		grown = 1
+		for grown <= uint64(capacity) {
+			grown *= 2
+		}
+		if grown > objmodel.GidCapMax {
+			grown = objmodel.GidCapMax
+		}
 	}
-	grown := uint64(1)
-	for grown <= uint64(capacity) {
-		grown *= 2
-	}
-	if grown > objmodel.GidCapMax {
-		grown = objmodel.GidCapMax
+	if int(grown) == stored {
+		return stored, stored
 	}
 	objects := make([]CXPackage, grown)
-	copy(objects, manager.CXPackageMngObjects)
+	copied := copy(objects, manager.CXPackageMngObjects)
+	for _, page := range manager.CXPackageMngOverflow {
+		copied += copy(objects[copied:], page)
+	}
 	manager.CXPackageMngObjects = objects
+	manager.CXPackageMngOverflow = nil
+	manager.CXPackageMngOverflowPageSize = 0
 	generations := make([]uint32, grown)
 	copy(generations, manager.CXPackageMngGenerations)
 	manager.CXPackageMngGenerations = generations
 	live := make([]bool, grown)
 	copy(live, manager.CXPackageMngLive)
 	manager.CXPackageMngLive = live
-	return capacity, int(grown)
+	return stored, int(grown)
 }
 
 // CXPackageMngTeardown asserts that Len is 0 and drops the arrays, which leaves

@@ -100,6 +100,34 @@ func TestCXArgumentDebugMngGrowth(t *testing.T) {
 	fixed.CXArgumentDebugMngTeardown()
 }
 
+func TestCXArgumentDebugMngOverflow(t *testing.T) {
+	var manager CXArgumentDebugMng
+	manager.CXArgumentDebugMngInit(2, true)
+	gids := make([]CXArgumentDebugGid, 0, 40)
+	gids = append(gids, manager.CXArgumentDebugAlloc())
+	manager.CXArgumentDebugGet(gids[0]).FileLine = 1
+	held := manager.CXArgumentDebugGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXArgumentDebugAlloc())
+		manager.CXArgumentDebugGet(gids[i]).FileLine = i + 1
+	}
+	CXArgumentDebugMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXArgumentDebugGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXArgumentDebugMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXArgumentDebugMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if manager.CXArgumentDebugGet(gid).FileLine != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXArgumentDebugRelease(gid)
+	}
+	manager.CXArgumentDebugMngTeardown()
+}
+
 func TestCXArgumentDebugMngRetirement(t *testing.T) {
 	var manager CXArgumentDebugMng
 	manager.CXArgumentDebugMngInit(2, false)
@@ -161,11 +189,6 @@ var CXArgumentDebugMngTestAsserts = map[string]struct {
 		manager.CXArgumentDebugAlloc()
 		manager.CXArgumentDebugAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXArgumentDebugMng) {
-		manager.CXArgumentDebugMngInit(1, true)
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXArgumentDebugMng) {
 		manager.CXArgumentDebugAlloc()
 		manager.CXArgumentDebugMngGenerations[0] = objmodel.GidGenerationLast - 1

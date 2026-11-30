@@ -100,6 +100,34 @@ func TestCXProgramMngGrowth(t *testing.T) {
 	fixed.CXProgramMngTeardown()
 }
 
+func TestCXProgramMngOverflow(t *testing.T) {
+	var manager CXProgramMng
+	manager.CXProgramMngInit(2, true)
+	gids := make([]CXProgramGid, 0, 40)
+	gids = append(gids, manager.CXProgramAlloc())
+	manager.CXProgramGet(gids[0]).Version = int64(1)
+	held := manager.CXProgramGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXProgramAlloc())
+		manager.CXProgramGet(gids[i]).Version = int64(i + 1)
+	}
+	CXProgramMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXProgramGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXProgramMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXProgramMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if int(manager.CXProgramGet(gid).Version) != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXProgramRelease(gid)
+	}
+	manager.CXProgramMngTeardown()
+}
+
 func TestCXProgramMngRetirement(t *testing.T) {
 	var manager CXProgramMng
 	manager.CXProgramMngInit(2, false)
@@ -161,11 +189,6 @@ var CXProgramMngTestAsserts = map[string]struct {
 		manager.CXProgramAlloc()
 		manager.CXProgramAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXProgramMng) {
-		manager.CXProgramMngInit(1, true)
-		manager.CXProgramAlloc()
-		manager.CXProgramAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXProgramMng) {
 		manager.CXProgramAlloc()
 		manager.CXProgramMngGenerations[0] = objmodel.GidGenerationLast - 1

@@ -100,6 +100,34 @@ func TestCXCallMngGrowth(t *testing.T) {
 	fixed.CXCallMngTeardown()
 }
 
+func TestCXCallMngOverflow(t *testing.T) {
+	var manager CXCallMng
+	manager.CXCallMngInit(2, true)
+	gids := make([]CXCallGid, 0, 40)
+	gids = append(gids, manager.CXCallAlloc())
+	manager.CXCallGet(gids[0]).Line = 1
+	held := manager.CXCallGet(gids[0])
+	for i := 1; i < 40; i++ {
+		gids = append(gids, manager.CXCallAlloc())
+		manager.CXCallGet(gids[i]).Line = i + 1
+	}
+	CXCallMngTestCheck(t, &manager, "overflow", 40, 50)
+	if held != manager.CXCallGet(gids[0]) {
+		t.Fatal("an overflow page moved an object")
+	}
+	if oldCap, newCap := manager.CXCallMngGrowBoundary(); oldCap != 2 || newCap != 64 {
+		t.Fatalf("merge: grew from %d to %d, want 2 to 64", oldCap, newCap)
+	}
+	CXCallMngTestCheck(t, &manager, "merged", 40, 64)
+	for i, gid := range gids {
+		if manager.CXCallGet(gid).Line != i+1 {
+			t.Fatalf("object %d lost by the merge", i)
+		}
+		manager.CXCallRelease(gid)
+	}
+	manager.CXCallMngTeardown()
+}
+
 func TestCXCallMngRetirement(t *testing.T) {
 	var manager CXCallMng
 	manager.CXCallMngInit(2, false)
@@ -161,11 +189,6 @@ var CXCallMngTestAsserts = map[string]struct {
 		manager.CXCallAlloc()
 		manager.CXCallAlloc()
 	}, "on a full manager"},
-	"alloc full growable": {func(manager *CXCallMng) {
-		manager.CXCallMngInit(1, true)
-		manager.CXCallAlloc()
-		manager.CXCallAlloc()
-	}, "unhandled case"},
 	"alloc retired full": {func(manager *CXCallMng) {
 		manager.CXCallAlloc()
 		manager.CXCallMngGenerations[0] = objmodel.GidGenerationLast - 1
