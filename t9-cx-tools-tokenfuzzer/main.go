@@ -167,10 +167,7 @@ var tok2ideal map[int]string = map[int]string{
 	BASICTYPE: "",
 	/* Removers */
 	REM:     ":rem",
-	DEF:     "def",
 	EXPR:    "",
-	FIELD:   "field",
-	CLAUSES: "clauses",
 	OBJECT:  "",
 	OBJECTS: "",
 	/* Debugging */

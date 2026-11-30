@@ -220,10 +220,7 @@ var tokenNames = map[int]string{
 	SFUNC:    "SFUNC",
 	// Removers
 	REM:     "REM",
-	DEF:     "DEF",
 	EXPR:    "EXPR",
-	FIELD:   "FIELD",
-	CLAUSES: "CLAUSES",
 	OBJECT:  "OBJECT",
 	OBJECTS: "OBJECTS",
 	// Stepping

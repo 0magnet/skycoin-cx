@@ -129,7 +129,7 @@
                         BASICTYPE
 
                         /* Removers */
-                        REM DEF EXPR FIELD CLAUSES OBJECT OBJECTS
+                        REM EXPR OBJECT OBJECTS
 
                         /* Debugging */
                         DSTACK DPROGRAM DSTATE

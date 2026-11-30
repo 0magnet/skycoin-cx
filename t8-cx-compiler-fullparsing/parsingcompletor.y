@@ -127,7 +127,7 @@ build-parser: ## Generate lexer and parser for CX grammar
                         BASICTYPE
 
                         /* Removers */
-                        REM DEF EXPR FIELD CLAUSES OBJECT OBJECTS
+                        REM EXPR OBJECT OBJECTS
 
                         /* Debugging */
                         DSTACK DPROGRAM DSTATE
