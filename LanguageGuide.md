@@ -2014,6 +2014,11 @@ The unary operators `-` and `!` apply to any operand, such as a call
 `-f(x)`, a method call `!p.done()`, a struct field `-p.x` or a
 parenthesized expression `!(a && b)`.
 
+The unary `^` is the bitwise complement of an integer, as in Go, so
+`^x` is `x ^ -1` for a signed `x` and flips every bit of an unsigned one.
+It compiles to the opcode `bitnot`, which the type of `x` makes
+`i8.bitnot` to `ui64.bitnot`, opcodes 995 to 1002.
+
 Binary operators bind as in Go
 ([Operator precedence](https://go.dev/ref/spec#Operator_precedence)).
 There are five levels, from the tightest to the loosest. Operators of
@@ -3486,6 +3491,7 @@ func main () {
 ### `bitclear`
 ### `bitshl`
 ### `bitshr`
+### `bitnot`
 
 Note: the preceding functions only work with arguments of an integer
 type: *i8*, *i16*, *i32*, *i64*, *ui8*, *ui16*, *ui32* or *ui64*.
@@ -3504,6 +3510,9 @@ func main () {
 
 	i32.print(bitxor(10, 2))
 	i32.print(10 ^ 2) // alternative
+
+	i32.print(bitnot(10))
+	i32.print(^10) // alternative
 
 	i64.print(bitclear(5L, 2L))
 	i64.print(5L &^ 2L) // alternative

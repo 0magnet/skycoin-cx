@@ -215,3 +215,8 @@ func OpUI32Min(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue
 	}
 	outputs[0].UI32Set(prgrm, inpV0)
 }
+
+// OpUI32Bitnot returns the bitwise complement of a ui32, the unary ^ of Go.
+func OpUI32Bitnot(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].UI32Set(prgrm, ^inputs[0].UI32Get(prgrm))
+}

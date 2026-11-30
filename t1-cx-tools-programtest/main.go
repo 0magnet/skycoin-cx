@@ -447,6 +447,9 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-slice-literal-imported-missing.cx", valuetypes.CXCompilationError, "a slice literal of a struct of a package that is not imported",
 		"test-slice-literal-imported-missing.cx:6:7 package 'nope' not imported")
 	t.RunWant("test-name-field.cx", valuetypes.CXSuccess, "field, def and clauses as names of variables, fields and functions", "42\ndef\n")
+	t.RunWant("test-unary-complement.cx", valuetypes.CXSuccess, "the unary ^ on every integer type", "-6\n0\n-1\n-42\n240\n65534\n4294967295\n18446744073709551614\n18446744073709551613\n254\n1\n0\n")
+	t.RunWant("--executor=vm test-unary-complement.cx", valuetypes.CXSuccess, "the unary ^ on vm", "-6\n0\n-1\n-42\n240\n65534\n4294967295\n18446744073709551614\n18446744073709551613\n254\n1\n0\n")
+	t.RunWant("test-unary-complement-float.cx", valuetypes.CXCompilationError, "the unary ^ of a float", "test-unary-complement-float.cx:8 invalid argument types for 'bitnot' operator")
 	t.RunWant("test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest i32, i64 and i16 as negated literals", "-2147483648 -9223372036854775808 -32768\n")
 	t.RunWant("--executor=vm test-literal-signed-minimum.cx", valuetypes.CXSuccess, "the lowest signed literals on vm", "-2147483648 -9223372036854775808 -32768\n")
 	t.RunWant("test-literal-signed-overflow.cx", valuetypes.CXCompilationError, "the magnitude of the lowest i32 needs a unary minus",

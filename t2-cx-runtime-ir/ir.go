@@ -692,6 +692,16 @@ const (
 	OpcodeF64ToUI64
 	OpcodeF64ToF32
 
+	// The bitwise complement, the unary ^ of Go, language version 2611300002.
+	OpcodeI8BitNot
+	OpcodeI16BitNot
+	OpcodeI32BitNot
+	OpcodeI64BitNot
+	OpcodeUI8BitNot
+	OpcodeUI16BitNot
+	OpcodeUI32BitNot
+	OpcodeUI64BitNot
+
 	// OpcodeCount is one past the last opcode.
 	OpcodeCount
 )

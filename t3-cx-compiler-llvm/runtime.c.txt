@@ -534,6 +534,7 @@ int32_t cx_rt_cipher_hash_state_release(uint8_t *mem, uint64_t size, uint32_t pt
 	T cx_rt_##N##_bitor(T a, T b) { return (T)((U)a | (U)b); }                              \
 	T cx_rt_##N##_bitxor(T a, T b) { return (T)((U)a ^ (U)b); }                             \
 	T cx_rt_##N##_bitclear(T a, T b) { return (T)((U)a & ~(U)b); }                          \
+	T cx_rt_##N##_bitnot(T a) { return (T)~(U)a; }                                         \
 	T cx_rt_##N##_bitshl(T a, T b) { return (U)b >= BITS ? 0 : (T)((U)a << (U)b); }         \
 	void cx_rt_##N##_print(T a) { PRINT(a), putc1('\n'); }
 

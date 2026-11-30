@@ -327,6 +327,7 @@ redonext:
 	case '^':
 		s.nextch()
 		s.tok.yys = BITXOR_OP
+		s.tok.tok = "^"
 		if s.ch == '=' {
 			s.nextch()
 			s.tok.tok = "^="

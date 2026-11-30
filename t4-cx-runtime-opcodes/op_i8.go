@@ -231,3 +231,8 @@ func OpI8Min(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) 
 	}
 	outputs[0].I8Set(prgrm, inpV0)
 }
+
+// OpI8Bitnot returns the bitwise complement of a i8, the unary ^ of Go.
+func OpI8Bitnot(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I8Set(prgrm, ^inputs[0].I8Get(prgrm))
+}

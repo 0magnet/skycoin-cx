@@ -1,0 +1,9 @@
+package main
+
+// The unary ^ takes an integer, not a float.
+
+func main() {
+	var x f64
+	x = 1.5D
+	f64.print(^x)
+}

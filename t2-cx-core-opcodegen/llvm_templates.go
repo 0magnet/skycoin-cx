@@ -86,6 +86,8 @@ func llvmTemplate(row llvmRow) string {
 		return "{r} = " + operation[3:] + " {T} {a}, {b}"
 	case "bitclear":
 		return "{t1} = xor {T} {b}, -1\n{r} = and {T} {a}, {t1}"
+	case "bitnot":
+		return "{r} = xor {T} {a}, -1"
 	case "bitshl":
 		// Go shifts by the count as unsigned, and a count of the width or
 		// more gives 0. LLVM makes such a shift poison, so a select picks 0.

@@ -231,3 +231,8 @@ func OpI64Min(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	}
 	outputs[0].I64Set(prgrm, inpV0)
 }
+
+// OpI64Bitnot returns the bitwise complement of a i64, the unary ^ of Go.
+func OpI64Bitnot(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I64Set(prgrm, ^inputs[0].I64Get(prgrm))
+}

@@ -32,8 +32,10 @@ package opcodetable
 // TestOpcodeLifecycleTableMatchesCSV fails when they differ, and
 // CX_UPDATE_OPCODES_CSV=1 rewrites the CSV.
 //
-// Numbers 19 to 38, 45 to 72 and 85 to 126 sit inside the operator range
-// markers below and were never assigned.
+// Numbers 19 to 38, 45 to 72 and 86 to 126 sit inside the operator range
+// markers below and were never assigned. An untyped operator must sit in that
+// range, so a new one takes the lowest free number after its group, as bitnot
+// took 85.
 
 // OpcodeLifecycleTable is every opcode number ever assigned. Read only.
 var OpcodeLifecycleTable = [...]OpcodeLifecycle{
@@ -74,6 +76,7 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{82, "add", 0, 0, 0},
 	{83, "sub", 0, 0, 0},
 	{84, "neg", 0, 0, 0},
+	{85, "bitnot", 2611300002, 0, 0},
 	{127, "assert", 0, 0, 0},
 	{128, "test", 0, 0, 0},
 	{129, "panic", 0, 0, 0},
@@ -942,6 +945,14 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{992, "cipher.MlKem768Encapsulate", 2611290004, 0, 0},
 	{993, "cipher.MlKem768EncapsulateDerandomized", 2611290004, 0, 0},
 	{994, "cipher.MlKem768Decapsulate", 2611290004, 0, 0},
+	{995, "i8.bitnot", 2611300002, 0, 0},
+	{996, "i16.bitnot", 2611300002, 0, 0},
+	{997, "i32.bitnot", 2611300002, 0, 0},
+	{998, "i64.bitnot", 2611300002, 0, 0},
+	{999, "ui8.bitnot", 2611300002, 0, 0},
+	{1000, "ui16.bitnot", 2611300002, 0, 0},
+	{1001, "ui32.bitnot", 2611300002, 0, 0},
+	{1002, "ui64.bitnot", 2611300002, 0, 0},
 }
 
 // OpcodeLifecycle is one row of OpcodeLifecycleTable.
@@ -1094,7 +1105,8 @@ const (
 	OpAdd                      = 82
 	OpSub                      = 83
 	OpNeg                      = 84
-	EndOfArithmeticOperators   = 85
+	OpBitnot                   = 85
+	EndOfArithmeticOperators   = 86
 	EndOfOperators             = 126
 
 	OpAssert          = 127
