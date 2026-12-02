@@ -964,6 +964,12 @@ collect after every expression that allocates.
   element, after the index check of `finalOffsetSliceIndexes`. A negative
   index is `StopIndexNegative` and an index at or past the length
   `StopIndexOutOfRange`, the codes of the old loop.
+* The compiler gives the index of a slice field, as in `t.nodes[i]`, a
+  pointer step and an array step of length 0. The old loop adds the index
+  unchecked and then moves into the slice object and checks it, which is the
+  address and the check of `OpcodeAddressSliceIndex`, so the lowering emits
+  that. A nil slice field differs: the old loop reads memory near address 0
+  with no error, and vm stops with `StopIndexOutOfRange`.
 * `OpcodeSliceLength` reads the length of a slice and `OpcodeStrLength` the
   size of a str. `len` of an array is `OpcodeI32Constant`, as its type gives
   it.
@@ -1036,6 +1042,31 @@ executor tells the str operations apart by image opcode, never by a name.
 * A program that prints a plan gets a heap, so image files and
   `--target=llvm` refuse it, and `--target=llvm` refuses the other str
   opcodes, which have no native form yet.
+
+### Host calls
+
+The calls the micro agents make to the host run on vm on the slow path.
+Each is its own image opcode, and the fast loop does not change.
+
+* `time.UnixNano` and `time.UnixMilli` are `OpcodeTimeUnixNano` and
+  `OpcodeTimeUnixMilli`, which read the host clock as the old loop does.
+  `os.Exit` is `OpcodeOsExit`, which stops with `StopProgramExit`. The host
+  writes the output and ends the run with its code, also from `*init`.
+  These three are the host opcodes, `ir.OpcodeHost`, and
+  `cx build --target=llvm` refuses them.
+* `os.Create`, `os.ReadAllText`, `os.WriteStr`, `os.WriteUI8Slice` and
+  `os.Remove` are library opcodes on the block at sp. They clean the path
+  as the old loop does and run a host command on `MachineHostProvider`.
+  `OpcodeFileReadAllText` writes its str to the heap. A failed read leaves
+  the str output as it was, because the lowering copies the value of the
+  variable into the block before the call.
+* `osproc.Run`, called through `LibraryCall`, is `OpcodeOsprocRun`.
+  `MachineProgramRun` runs it, which the host sets from
+  `CXProgram.ProgramOsprocRun`, the function the old loop runs. It has no
+  language opcode of its own, so an image file or a cxir run refuses it.
+* `os.Args` is filled by `Machine.ArgumentsWrite` after `*init` and before
+  `main`, as `osArgsWrite` fills it, when the image has a heap. An image
+  without one never reads it.
 
 ### Constant size
 
