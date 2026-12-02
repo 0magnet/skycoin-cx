@@ -74,6 +74,9 @@ esac
 for d in llvm-objdump llvm-objdump-20 llvm-objdump-19 llvm-objdump-18 llvm-objdump-17 llvm-objdump-16; do
 	if command -v "$d" >/dev/null; then
 		"$d" -d --no-show-raw-insn "$firmware" | awk '/^[0-9a-f]+ <.*>:$/{name=$0; n=0; next} {n++} n<10 && /sub(\.w)?[ \t]+sp, (sp, )?#/{match($0,/#0x[0-9a-f]+|#[0-9]+/); print substr($0,RSTART+1,RLENGTH-1), name}' | while read -r v rest; do printf "frame %d %s\n" "$v" "$rest"; done | sort -k2 -rn | head -14 >&2
+		"$d" -d --no-show-raw-insn --start-address=0x4040 --stop-address=0x40b0 "$firmware" >&2
+		n="$(echo "$d" | sed s/objdump/nm/)"
+		command -v "$n" >/dev/null && "$n" -n "$firmware" | awk '$1 >= "00003f00" && $1 <= "00004200"' >&2
 		break
 	fi
 done
