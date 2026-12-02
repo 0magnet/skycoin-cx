@@ -65,8 +65,7 @@ func (sink *printPlanSink) write(text []byte) {
 }
 
 func (sink *printPlanSink) writeByte(text byte) {
-	scratch := [1]byte{text}
-	sink.write(scratch[:])
+	sink.write(append(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], text))
 }
 
 // printPlanRun runs OpcodePrintPlan and OpcodeFormatPlan.
@@ -130,8 +129,7 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 		}
 		machine.printPlanPointer(sink, rPointer(mem, uint32(address)))
 	case ir.PrintPlanKindAddress:
-		var scratch [printPlanValueMax]byte
-		sink.write(strconv.AppendUint(append(scratch[:0], '0', 'x'), address, 16))
+		sink.write(strconv.AppendUint(append(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], '0', 'x'), address, 16))
 	case ir.PrintPlanKindAmpersand:
 		sink.writeByte('&')
 		machine.printPlanNode(sink, plan, at+5, address, depth+1)
@@ -250,8 +248,7 @@ func (machine *Machine) printPlanPointer(sink *printPlanSink, pointer uint64) {
 		sink.write(printPlanTextNil)
 		return
 	}
-	var scratch [printPlanValueMax]byte
-	sink.write(strconv.AppendUint(append(scratch[:0], '0', 'x'), pointer, 16))
+	sink.write(strconv.AppendUint(append(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], '0', 'x'), pointer, 16))
 }
 
 // printPlanAtomic is appendAtomic of the old loop.
@@ -267,8 +264,7 @@ func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.Code
 	}
 	mem := machine.MachineMemory
 	if typ != valuetypes.STR {
-		var scratch [printPlanValueMax]byte
-		sink.write(printValue(scratch[:0], mem, uint32(address), typ, 'v'))
+		sink.write(printValue(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], mem, uint32(address), typ, 'v'))
 		return
 	}
 	object := rPointer(mem, uint32(address))

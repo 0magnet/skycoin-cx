@@ -204,6 +204,10 @@ func (block *cxirBlock) i32Write(value int32) {
 
 // cxirOpcodeRun runs the cxir opcode op on the block at offset, decision
 // D153, with the images of store. current is the image the machine runs.
+// Its frame is kilobytes, so it is never inlined into slow, whose stack every
+// run carries and which overflowed the 4 KiB stack of cortex-m-qemu.
+//
+//go:noinline
 func cxirOpcodeRun(op ir.Opcode, memory []byte, offset uint32, store *ir.ImageStore, current *ir.Image) {
 	block := cxirBlock{memory: memory, at: offset}
 	if store == nil {
