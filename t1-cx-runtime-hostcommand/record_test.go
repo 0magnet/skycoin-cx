@@ -146,7 +146,10 @@ func TestRecordReadRoundTrip(t *testing.T) {
 			if problem != nil || signer != publicKey {
 				t.Errorf("RecordSigner = %s, %v, want %s", signer.Hex(), problem, publicKey.Hex())
 			}
-			otherKey, _, _ := cipher.GenerateDeterministicKeyPair([]byte("another signer"))
+			otherKey, _, err := cipher.GenerateDeterministicKeyPair([]byte("another signer"))
+			if err != nil {
+				t.Fatal(err)
+			}
 			if RecordVerify(record, otherKey) == nil {
 				t.Error("RecordVerify accepts the key of another signer")
 			}

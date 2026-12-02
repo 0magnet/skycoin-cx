@@ -118,14 +118,20 @@ func TestCommandDecodeRefusesOtherEncodings(t *testing.T) {
 		"a long length varint":    "6500" + "0000000000000000" + "00" + "8000",
 		"a length past the end":   "6500" + "0000000000000000" + "00" + "0561",
 	} {
-		input, _ := hex.DecodeString(input)
+		input, err := hex.DecodeString(input)
+		if err != nil {
+			t.Fatal(err)
+		}
 		var command Command
 		if _, code := CommandDecode(input, &command); code == RecordErrorCodeNone {
 			t.Errorf("%s: decodes", name)
 		}
 	}
 	var result CommandResult
-	outside, _ := hex.DecodeString("80808080100000000000000000" + "00" + "00")
+	outside, err := hex.DecodeString("80808080100000000000000000" + "00" + "00")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, code := CommandResultDecode(outside, &result); code != RecordErrorCodeResultCode {
 		t.Errorf("a result code outside int32 gives %d", code)
 	}

@@ -59,7 +59,10 @@ func recordRun(args []string) int {
 		fmt.Fprintf(os.Stderr, "cx record print: %s: %s\n", commandLine.Arg(0), problem.RecordErrorMessage)
 		return valuetypes.CXCompilationError
 	}
-	os.Stdout.Write(hostcommand.RecordText(record))
+	if _, err := os.Stdout.Write(hostcommand.RecordText(record)); err != nil {
+		fmt.Fprintf(os.Stderr, "cx record print: %v\n", err)
+		return valuetypes.CXCompilationError
+	}
 	if record.RecordSigned {
 		signer, _ := hostcommand.RecordSigner(record)
 		fmt.Printf("# signed by %s\n", signer.Hex())
