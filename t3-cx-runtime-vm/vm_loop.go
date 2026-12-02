@@ -830,7 +830,10 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeFormatText:
 		machine.formatAppend(machine.MachineImage.ImageText[in.InstrN : in.InstrN+in.InstrM])
 	case ir.OpcodeFormatValue:
-		machine.formatAppend(printValue(machine.machineFormatValue[:0], mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN)))
+		// slow keeps machinePrintMax bytes free in the output, room for one
+		// formatted value, which formatAppend copies to the heap.
+		out := machine.MachineOutput
+		machine.formatAppend(printValue(out[len(out):len(out)], mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN)))
 	case ir.OpcodeFormatStr:
 		str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 		if !valid {

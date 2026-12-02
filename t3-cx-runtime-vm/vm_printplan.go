@@ -26,6 +26,10 @@ var (
 // pointers between structs make as deep as the data.
 const printPlanDepthMax = 1 << 16
 
+// printPlanValueMax is the most bytes one value of a plan prints, a float64 in
+// the %v form, 24 bytes, or a pointer in hexadecimal.
+const printPlanValueMax = 32
+
 // printPlanSink takes the text of a plan. Printed to the output, the first
 // printPlanSinkSkip bytes went out before an earlier StopOutputFull and the
 // text stops when the output is full. Formatted, it goes to the format
@@ -61,8 +65,8 @@ func (sink *printPlanSink) write(text []byte) {
 }
 
 func (sink *printPlanSink) writeByte(text byte) {
-	machine := sink.printPlanSinkMachine
-	sink.write(append(machine.machineFormatValue[:0], text))
+	scratch := [1]byte{text}
+	sink.write(scratch[:])
 }
 
 // printPlanRun runs OpcodePrintPlan and OpcodeFormatPlan.
@@ -126,7 +130,8 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 		}
 		machine.printPlanPointer(sink, rPointer(mem, uint32(address)))
 	case ir.PrintPlanKindAddress:
-		sink.write(strconv.AppendUint(append(machine.machineFormatValue[:0], '0', 'x'), address, 16))
+		var scratch [printPlanValueMax]byte
+		sink.write(strconv.AppendUint(append(scratch[:0], '0', 'x'), address, 16))
 	case ir.PrintPlanKindAmpersand:
 		sink.writeByte('&')
 		machine.printPlanNode(sink, plan, at+5, address, depth+1)
@@ -245,7 +250,8 @@ func (machine *Machine) printPlanPointer(sink *printPlanSink, pointer uint64) {
 		sink.write(printPlanTextNil)
 		return
 	}
-	sink.write(strconv.AppendUint(append(machine.machineFormatValue[:0], '0', 'x'), pointer, 16))
+	var scratch [printPlanValueMax]byte
+	sink.write(strconv.AppendUint(append(scratch[:0], '0', 'x'), pointer, 16))
 }
 
 // printPlanAtomic is appendAtomic of the old loop.
@@ -261,7 +267,8 @@ func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.Code
 	}
 	mem := machine.MachineMemory
 	if typ != valuetypes.STR {
-		sink.write(printValue(machine.machineFormatValue[:0], mem, uint32(address), typ, 'v'))
+		var scratch [printPlanValueMax]byte
+		sink.write(printValue(scratch[:0], mem, uint32(address), typ, 'v'))
 		return
 	}
 	object := rPointer(mem, uint32(address))
