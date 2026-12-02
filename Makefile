@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-strhot-gui test-gui generate-objmodel generate-gidtags check-gidtags names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -239,6 +239,9 @@ check-objmodel: ## Check the object model rules of docs/ObjectModel.md and that 
 check-vmloop: ## Check that the vm loop calls nothing, so the Go inliner inlined its memory accessors
 	./check-vmloop.sh
 
+check-vmsize: ## Check that every open VMSIZE code of vmsize-codes.txt marks a variable size field the old loop reads and that the list only shrinks, see docs/IR.md
+	./check-vmsize.sh
+
 check-gcreach: ## Check that the vm and IR base stay GC free and every other GC reach has a GCREACH comment, see docs/GarbageCollector.md
 	./check-gcreach.sh
 
@@ -270,7 +273,7 @@ check-gidtags: ## Check that t0-cx-core-gidtag/gidtag_gen.go is up to date with 
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
 	go run ./t0-cx-core-objmodelgen -dir t3-cx-core-ast
 
-check: check-tiers llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-tiers llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-opcodes check-gcreach check-vmloop check-vmsize check-strhot vet test-go test test-ptr64 test-386 ## tier, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and STRHOT checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) ./t11-cx-command-cx

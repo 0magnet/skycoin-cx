@@ -8,6 +8,7 @@ package vm
 
 import (
 	"strconv"
+	"unsafe"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-cipherstate"
@@ -106,6 +107,9 @@ type Frame struct {
 	FramePc       uint32
 	FramePointer  uint32
 }
+
+// The build fails here when Frame is not three uint32, 12 bytes (#418).
+var _ = [1]struct{}{}[unsafe.Sizeof(Frame{})-12]
 
 // MachineOutputMin is the smallest output buffer. Every print fits in it.
 const MachineOutputMin = 512
