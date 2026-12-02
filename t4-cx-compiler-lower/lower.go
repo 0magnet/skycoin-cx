@@ -260,9 +260,9 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 		s.localAdd(signatureIndex, lowered.FuncOutputs[i].SlotOffset, lowered.FuncOutputs[i].SlotSize)
 	}
 
-	lineCount := fn.LineCount
+	lineCount := fn.ExpressionCount
 	if lineCount < 0 || lineCount > len(fn.Expressions) {
-		assert.InvariantTrue(false, "lower: LineCount outside the expressions of "+s.stateProgram.CXProgramNameText(fn.Name))
+		assert.InvariantTrue(false, "lower: ExpressionCount outside the expressions of "+s.stateProgram.CXProgramNameText(fn.Name))
 	}
 	expressionPc := make([]uint32, lineCount+1)
 	var code []ir.Instr
@@ -293,7 +293,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 
 		cxAtomicOp, err := s.stateProgram.CXAtomicOpGet(expr.Index)
 		assert.InvariantTrue(err == nil, "lower: atomic operator index out of range")
-		operator := s.stateProgram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Operator)
+		operator := s.stateProgram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Callee)
 
 		switch {
 		case operator == nil:
@@ -305,7 +305,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 			if jump {
 				fixups = append(fixups, fixup)
 			}
-			if reason == ReasonNone && s.stateHandOff && s.opcodePrints(operator.AtomicOPCode) {
+			if reason == ReasonNone && s.stateHandOff && s.opcodePrints(operator.Opcode) {
 				code = append(code, ir.Instr{InstrOpcode: ir.OpcodeOutputHandOff})
 			}
 		default:
@@ -347,7 +347,7 @@ func jumpTarget(target int, lineCount int) int {
 	return target
 }
 
-// declaration zeroes a declared variable, as wipeDeclarationMemory does. It
+// declaration zeroes a declared variable, as stepDeclarationRun does. It
 // always adds the frame pointer, also for an offset outside the stack.
 func (s *state) declaration(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator) ([]ir.Instr, ReasonCode) {
 	outputs := cxAtomicOp.OutputsGet(s.stateProgram)
@@ -386,7 +386,7 @@ func (s *state) declaration(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator) (
 func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOperator, operator *ast.CXFunction) ([]ir.Instr, jumpFixup, bool, ReasonCode, uint32) {
 	inputs := cxAtomicOp.InputsGet(s.stateProgram)
 	outputs := cxAtomicOp.OutputsGet(s.stateProgram)
-	opcode := operator.AtomicOPCode
+	opcode := operator.Opcode
 	noFixup := jumpFixup{}
 
 	switch opcode {
@@ -395,7 +395,7 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 	case opcodetable.OpGoto, opcodetable.OpBreak, opcodetable.OpContinue:
 		pc := uint32(len(code))
 		code = append(code, ir.Instr{InstrOpcode: ir.OpcodeJump})
-		return code, jumpFixup{jumpFixupPc: pc, jumpFixupTrue: line + cxAtomicOp.ThenLines + 1}, true, ReasonNone, 0
+		return code, jumpFixup{jumpFixupPc: pc, jumpFixupTrue: line + cxAtomicOp.ThenDelta + 1}, true, ReasonNone, 0
 	case opcodetable.OpJmp, opcodetable.OpAbsJmp:
 		if len(inputs) != 1 {
 			return code, noFixup, false, ReasonOperandCount, 0
@@ -409,13 +409,13 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		operandSet(&in, 0, condition)
 		fixup := jumpFixup{
 			jumpFixupPc:          pc,
-			jumpFixupTrue:        line + cxAtomicOp.ThenLines + 1,
-			jumpFixupFalse:       line + cxAtomicOp.ElseLines + 1,
+			jumpFixupTrue:        line + cxAtomicOp.ThenDelta + 1,
+			jumpFixupFalse:       line + cxAtomicOp.ElseDelta + 1,
 			jumpFixupConditional: true,
 		}
 		if opcode == opcodetable.OpAbsJmp {
-			fixup.jumpFixupTrue = cxAtomicOp.ThenLines + 1
-			fixup.jumpFixupFalse = cxAtomicOp.ElseLines + 1
+			fixup.jumpFixupTrue = cxAtomicOp.ThenDelta + 1
+			fixup.jumpFixupFalse = cxAtomicOp.ElseDelta + 1
 		}
 		return append(code, in), fixup, true, ReasonNone, 0
 	case opcodetable.OpIdentity:
@@ -608,10 +608,10 @@ func (s *state) test(code []ir.Instr, inputs []ast.CXTypeSignatureIndex) ([]ir.I
 	return append(code, in), ReasonNone
 }
 
-// call lowers a call of a function, as nonAtomicOperatorRun and
-// popStack do: wipe the callee frame, copy the inputs or their addresses,
+// call lowers a call of a function, as stepCallRun and
+// stepReturnRun do: wipe the callee frame, copy the inputs or their addresses,
 // call, then copy the outputs the caller receives. The addresses of the
-// outputs are computed after the call, as popStack computes them.
+// outputs are computed after the call, as stepReturnRun computes them.
 func (s *state) call(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, callee *ast.CXFunction) ([]ir.Instr, ReasonCode) {
 	prgrm := s.stateProgram
 	inputs := cxAtomicOp.InputsGet(prgrm)
@@ -658,7 +658,7 @@ func (s *state) call(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, callee *
 		code = append(code, in)
 	}
 
-	code = append(code, ir.Instr{InstrOpcode: ir.OpcodeCall, InstrM: ast.CXFunctionGidSlot(cxAtomicOp.Operator)})
+	code = append(code, ir.Instr{InstrOpcode: ir.OpcodeCall, InstrM: ast.CXFunctionGidSlot(cxAtomicOp.Callee)})
 	var sources []ir.Slot
 	for i, signatureIndex := range calleeOutputs {
 		if i >= len(outputs) {

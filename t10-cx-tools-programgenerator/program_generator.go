@@ -45,15 +45,15 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 		expr := ast.AtomicOperatorExpressionMake(prgrm, op)
 		cxAtomicOp := getAtomicOp(prgrm, expr.Index)
 		cxAtomicOp.Package = ast.CXPackageIndex(inputPkg.Index)
-		cxAtomicOp.Function = fnIdx
+		cxAtomicOp.EnclosingFunction = fnIdx
 
 		for _, inp := range op.Inputs {
-			inpIdx := randomInputGet(prgrm, fnIdx, op.AtomicOPCode, inp.Type)
+			inpIdx := randomInputGet(prgrm, fnIdx, op.Opcode, inp.Type)
 			getAtomicOp(prgrm, expr.Index).InputAdd(prgrm, inpIdx)
 		}
 
 		// if operator is jmp, add then and else lines
-		if OpcodeOperatorJump(op.AtomicOPCode) {
+		if OpcodeOperatorJump(op.Opcode) {
 			lineNumOptions := numExprs - len(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx).Expressions)
 			if lineNumOptions < 0 {
 				lineNumOptions = (lineNumOptions * -1) - 2
@@ -64,8 +64,8 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 			}
 
 			cxAtomicOp = getAtomicOp(prgrm, expr.Index)
-			cxAtomicOp.ThenLines = 1
-			cxAtomicOp.ElseLines = randThenLineIndex
+			cxAtomicOp.ThenDelta = 1
+			cxAtomicOp.ElseDelta = randThenLineIndex
 		}
 
 		// The expression is added before its outputs are chosen, so its
@@ -86,7 +86,7 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 
 	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
 	fn.Size = functionSizeCalculate(prgrm, fn)
-	fn.LineCount = len(fn.Expressions)
+	fn.ExpressionCount = len(fn.Expressions)
 }
 
 func OpcodeOperatorJump(opCode int) bool {
@@ -149,7 +149,7 @@ func opOutput(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (ast.CXType
 	if expr.Type != ast.CXOperationTypeAtomicOperator {
 		return 0, false
 	}
-	operator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(getAtomicOp(prgrm, expr.Index).Operator)
+	operator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(getAtomicOp(prgrm, expr.Index).Callee)
 	outputs := operator.OutputsGet(prgrm)
 	if len(outputs) == 0 {
 		return 0, false

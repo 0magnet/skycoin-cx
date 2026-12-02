@@ -36,10 +36,10 @@ type CXProgram struct {
 
 	// OBJMODEL: []CXCallGid or CXCallGid, phase 5 #367.
 	// Now objects held by value, site S0186.
-	CallStack   []CXCall           // Collection of function calls. Call stack is not in CX Memory.
-	CallCounter valuetypes.Pointer // What function call is the currently being executed in the CallStack
-	Terminated  bool               // Utility field for the runtime. Indicates if a CX program has already finished or not.
-	Version     int64              // Language version, opcodetable.LanguageVersionCurrent when built.
+	CallStack     []CXCall           // Collection of function calls. Call stack is not in CX Memory.
+	CallStackTop  valuetypes.Pointer // What function call is the currently being executed in the CallStack
+	ProgramHalted bool               // Utility field for the runtime. Indicates if a CX program has already finished or not.
+	Version       int64              // Language version, opcodetable.LanguageVersionCurrent when built.
 
 	// ProgramLibrariesUsed marks, by library number, the system libraries the
 	// program calls. ProgramLibrariesEnabled marks the ones this run may call,

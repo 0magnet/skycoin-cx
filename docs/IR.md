@@ -92,7 +92,7 @@ A function is finished by `actions.FunctionHeader`, which adds the
 * type checks each expression (`TypesCheck`, `checkOperatorOperands`) and
   replaces untyped operators with typed ones in `TypedOperatorResolve`,
   so `+` on `i32` becomes `i32.add`,
-* sets `CXFunction.LineCount = len(fn.Expressions)` and `CXFunction.Size`
+* sets `CXFunction.ExpressionCount = len(fn.Expressions)` and `CXFunction.Size`
   to the frame size.
 
 ## The program
@@ -106,8 +106,8 @@ A function is finished by `actions.FunctionHeader`, which adds the
 | `ProgramInput` | `[]CXArgumentIndex` | OS arguments |
 | `Memory` | `[]byte` | Stack, data and heap segments |
 | `CallStack` | `[]CXCall` | `constants.CALLSTACK_SIZE` (1000) frames, outside `Memory` |
-| `CallCounter` | `types.Pointer` | Index of the running frame in `CallStack` |
-| `Terminated` | `bool` | Set by `popStack` when `main` returns |
+| `CallStackTop` | `types.Pointer` | Index of the running frame in `CallStack` |
+| `ProgramHalted` | `bool` | Set by `stepReturnRun` when `main` returns |
 | `Version` | `int64` | `constants.LanguageVersionCurrent`, see [Serialized form](#serialized-form) |
 | `ProgramLibrariesUsed` | `[constants.LibraryCount]bool` | System libraries the program calls, by library number |
 | `ProgramLibrariesEnabled` | `[constants.LibraryCount]bool` | System libraries the run may call, from `--enable` |
@@ -139,7 +139,7 @@ in the source and becomes a generational index under the object model in
 `CXFunction.ListOfPointers`, `CXAtomicOperator.Inputs`,
 `CXAtomicOperator.Outputs`, `CXArgument.StructType`,
 `CXArgument.ArgDetails`, `CXTypeSignature.ArgDetails`,
-`CXTypeSignature_Struct.StructType` and `CXCall.Operator`.
+`CXTypeSignature_Struct.StructType` and `CXCall.Function`.
 
 ## Packages, functions and structs
 
@@ -152,15 +152,15 @@ in `CXPackages`, and three name maps, `Imports` (to `CXPackageIndex`),
 `ast.CXFunction` (`t3-cx-core-ast/cxfunction_def.go`) has
 
 * `Index`, `Name` and `Package`,
-* `AtomicOPCode`, the opcode number, 0 for a user function.
-  `CXFunction.BuiltIn` is `AtomicOPCode != 0`,
+* `Opcode`, the opcode number, 0 for a user function.
+  `CXFunction.BuiltIn` is `Opcode != 0`,
 * `LibraryNumber` and `LibraryFunctionNumber`, the system library function
-  that an `AtomicOPCode` of `constants.OP_LIBRARY_CALL` (795) calls, 0
+  that an `Opcode` of `constants.OP_LIBRARY_CALL` (795) calls, 0
   otherwise,
 * `Inputs` and `Outputs`, each a `*CXStruct` whose `Fields` are
   `CXTypeSignatureIndex` values for the parameters,
 * `Expressions []CXExpression`, the body,
-* `LineCount`, equal to `len(Expressions)`,
+* `ExpressionCount`, equal to `len(Expressions)`,
 * `Size types.Pointer`, the frame size in bytes, parameters included,
 * `FileName`, `FileLine`, `FileColumn` and `LocalVariables`, used while compiling,
 * `ListOfPointers []*CXArgument` and `ListOfSlots []CXFunctionSlot`, the GC
@@ -172,10 +172,10 @@ in `CXPackages`, and three name maps, `Imports` (to `CXPackageIndex`),
 calls a native operator gets its own copy of the native, made by
 `CXProgram.NativeFunctionInArrayAdd` from `ast.NativeFunctionOf(prgrm, opcode)`,
 which makes it from `constants.OpcodeSignatureTable`. The copy has
-`AtomicOPCode` set and no `Expressions`. A system library function is the
+`Opcode` set and no `Expressions`. A system library function is the
 native `ast.NativeFunctionOf(prgrm, ast.LibraryFunctionKey(library, function))`
 makes from `constants.LibraryFunctionSignatureTable`, a negative key that
-is also its code in `ast.NativeNames`. Its copy has `AtomicOPCode`
+is also its code in `ast.NativeNames`. Its copy has `Opcode`
 `OP_LIBRARY_CALL` and the two library numbers, and adding it marks the
 library in `CXProgram.ProgramLibrariesUsed`.
 
@@ -219,26 +219,26 @@ A `CX_ATOMIC_OPERATOR` expression points at an `ast.CXAtomicOperator`
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `Operator` | `CXFunctionGid` | What runs, see below |
+| `Callee` | `CXFunctionGid` | What runs, see below |
 | `Inputs`, `Outputs` | `*CXStruct` | `Fields` are the `CXTypeSignatureIndex` of each operand. Read them with `InputsGet(prgrm)` and `OutputsGet(prgrm)` |
-| `Function` | `CXFunctionGid` | The function this expression belongs to |
+| `EnclosingFunction` | `CXFunctionGid` | The function this expression belongs to |
 | `Package` | `CXPackageIndex` | The package of that function |
 | `Label` | `string` | `goto` label, empty otherwise |
-| `ThenLines`, `ElseLines` | `int` | Relative jump distances for `jmp`, `goto`, `break` and `continue` |
+| `ThenDelta`, `ElseDelta` | `int` | Relative jump distances for `jmp`, `goto`, `break` and `continue` |
 
-`Operator` takes one of three forms.
+`Callee` takes one of three forms.
 
 * `CXFunctionGidNil`. `CxIrStateFunctionGetOrNil` returns nil and the expression is a
   variable declaration. It has one output and no inputs, and the VM
-  zeroes the output's bytes (`wipeDeclarationMemory`).
-* A `CXFunction` with `AtomicOPCode != 0`. The expression is a native
-  operation and `ast.OpcodeDispatch` runs `AtomicOPCode` through the generated
+  zeroes the output's bytes (`stepDeclarationRun`).
+* A `CXFunction` with `Opcode != 0`. The expression is a native
+  operation and `ast.OpcodeDispatch` runs `Opcode` through the generated
   switch.
   For `OP_LIBRARY_CALL` the loop first checks
   `CXProgram.ProgramLibrariesEnabled[LibraryNumber]`, one indexed load and
   compare, then calls the generated switch of the library,
   `ast.LibraryDispatches[LibraryNumber]`, with `LibraryFunctionNumber`.
-* A `CXFunction` with `AtomicOPCode == 0`. The expression calls that user
+* A `CXFunction` with `Opcode == 0`. The expression calls that user
   function.
 
 Inputs are read and outputs written in order. A call `y = f(a, b)` has
@@ -251,35 +251,35 @@ no outputs, and nested calls get temporaries named `*tmp_<n>`
 All control flow uses four opcodes, each with handlers in
 `t4-cx-runtime-opcodes/op_misc.go`.
 
-| Opcode | Number | Handler | Effect on `CXCall.Line` before the VM adds 1 |
+| Opcode | Number | Handler | Effect on `CXCall.ExpressionIndex` before the VM adds 1 |
 | --- | --- | --- | --- |
-| `jmp` | `OP_JMP` = 2 | `OpJmp` | `+ ThenLines` if input 0 is true, `+ ElseLines` if false |
-| `goto` | `OP_GOTO` = 13 | `OpGoto` | `+ ThenLines` |
-| `break` | `OP_BREAK` = 14 | `OpBreak` | `+ ThenLines` |
-| `continue` | `OP_CONTINUE` = 15 | `OpContinue` | `+ ThenLines` |
+| `jmp` | `OP_JMP` = 2 | `OpJmp` | `+ ThenDelta` if input 0 is true, `+ ElseDelta` if false |
+| `goto` | `OP_GOTO` = 13 | `OpGoto` | `+ ThenDelta` |
+| `break` | `OP_BREAK` = 14 | `OpBreak` | `+ ThenDelta` |
+| `continue` | `OP_CONTINUE` = 15 | `OpContinue` | `+ ThenDelta` |
 
-`CXCall.Call` adds 1 to `Line` after every native, so a jump at index `i`
+`CXCall.Call` adds 1 to `ExpressionIndex` after every native, so a jump at index `i`
 with distance `n` continues at `i + n + 1`. `n = 0` falls through.
 
 * `if` (`actions.SelectionExpressions`) emits the condition, a `jmp` on
-  its result with `ThenLines = 0` and `ElseLines = len(then) + 2`, the
+  its result with `ThenDelta = 0` and `ElseDelta = len(then) + 2`, the
   then block, and a `jmp` on a literal `true` with
-  `ThenLines = len(else)` that skips the else block.
+  `ThenDelta = len(else)` that skips the else block.
 * `for` (`actions.IterationExpressions`) emits a `jmp` at the top that
   leaves the loop when the condition is false, and a `jmp` on `true` at
-  the bottom with a negative `ThenLines` back to the condition.
+  the bottom with a negative `ThenDelta` back to the condition.
   `break` and `continue` get their distances there and become a `jmp` on
   `true`, so an enclosing loop leaves them alone. One that no loop resolved
   is a compile error. A literal or variable condition is read in place.
 * `goto L` is an `OP_GOTO` expression whose `Label` is `L`, and the
   statement labelled `L` has the same `Label` on each expression that has
   none yet. `actions.GoTosResolve`
-  finds that expression at index `j` and sets `ThenLines = j - i - 1`.
+  finds that expression at index `j` and sets `ThenDelta = j - i - 1`.
 * `return` (`actions.ReturnExpressionsJmpAdd`) is an `OP_GOTO` with a
-  generated label `*lbl_<n>` and `ThenLines = types.MAX_INT32`, which
-  moves `Line` past `LineCount` and so returns.
+  generated label `*lbl_<n>` and `ThenDelta = types.MAX_INT32`, which
+  moves `ExpressionIndex` past `ExpressionCount` and so returns.
 
-`OP_ABS_JMP` (3, `OpAbsJmp`) sets `Line` to `ThenLines` or `ElseLines`
+`OP_ABS_JMP` (3, `OpAbsJmp`) sets `ExpressionIndex` to `ThenDelta` or `ElseDelta`
 directly, but the compiler never emits it.
 
 ## Arguments and type signatures
@@ -402,20 +402,20 @@ builds.
 
 ## How the VM runs an expression
 
-`ast.CXCall` (`t3-cx-core-ast/cxcall_def.go`) is a frame with `Operator`
-(`*CXFunction`), `Line` and `FramePointer`. `CXCall.Call` runs
-`Operator.Expressions[Line]`.
+`ast.CXCall` (`t3-cx-core-ast/cxcall_def.go`) is a frame with `Function`
+(`*CXFunction`), `ExpressionIndex` and `FramePointer`. `CXCall.Call` runs
+`Function.Expressions[ExpressionIndex]`.
 
-1. If `Line >= Operator.LineCount`, `popStack` copies the callee's outputs
+1. If `ExpressionIndex >= Function.ExpressionCount`, `stepReturnRun` copies the callee's outputs
    into the caller's output operands, resets `Stack.Pointer` to the
    frame pointer and moves the caller to its next line.
-2. A `CX_LINE` expression only increments `Line`.
-3. A declaration zeroes its output and increments `Line`.
+2. A `CX_LINE` expression only increments `ExpressionIndex`.
+3. A declaration zeroes its output and increments `ExpressionIndex`.
 4. A native fills two `[]CXValue` with the operands' type signature,
-   size, final offset and type in `builtInOperatorRun`, calls
-   `OpcodeDispatch(prgrm, AtomicOPCode, inputs, outputs)`, and increments `Line`.
-5. A user call (`nonAtomicOperatorRun`) increments `CallCounter`,
-   sets the new frame at `Stack.Pointer`, adds `Operator.Size` to
+   size, final offset and type in `stepNativeRun`, calls
+   `OpcodeDispatch(prgrm, Opcode, inputs, outputs)`, and increments `ExpressionIndex`.
+5. A user call (`stepCallRun`) increments `CallStackTop`,
+   sets the new frame at `Stack.Pointer`, adds `Function.Size` to
    `Stack.Pointer`, zeroes the frame and copies the inputs into the
    callee's parameter offsets. A `PASSBY_REFERENCE` input is copied as its
    address.
@@ -477,7 +477,7 @@ segment holds the four literals.
 | 1048584 | `06 00 00 00` | `6` |
 | 1048588 | `01` | `true`, made by `SelectionExpressions` |
 
-`sum` is `CXFunctions[0]`, `Size` 12, `LineCount` 2. Parameters `1:a` at
+`sum` is `CXFunctions[0]`, `Size` 12, `ExpressionCount` 2. Parameters `1:a` at
 frame offset 0 and `2:b` at 4, output `3:c` at 8, all `TYPE_ATOMIC` with
 `Meta` 4 (`i32`).
 
@@ -486,7 +486,7 @@ frame offset 0 and `2:b` at 4, output `3:c` at 8, all `TYPE_ATOMIC` with
 | 0 | `CX_LINE` | `CXLines[0]` | | line 3 | | |
 | 1 | `CX_ATOMIC_OPERATOR` | `CXAtomicOps[3]` | opcode 383 `i32.add` | `1:a` @0, `2:b` @4 | `3:c` @8 | 0, 0 |
 
-`main` is `CXFunctions[1]`, `Size` 5, `LineCount` 11. Local `1:x` (i32)
+`main` is `CXFunctions[1]`, `Size` 5, `ExpressionCount` 11. Local `1:x` (i32)
 is at frame offset 0 and the temporary `*tmp_0` (bool) at 4.
 
 | # | `Type` | Arena index | Operator | Inputs | Outputs | Then, Else |
@@ -506,10 +506,10 @@ is at frame offset 0 and the temporary `*tmp_0` (bool) at 4.
 Every operand here is `TYPE_ATOMIC`. Offsets below 1048576 are frame
 offsets and the others are data addresses.
 
-When `x > 6` is false, the `jmp` at 6 adds `ElseLines` 4 and the VM adds
-1, so `Line` becomes 11, which equals `LineCount`, and `main` returns.
-When it is true, `Line` becomes 7 and the then block runs. The `jmp` at
-10 has an empty else block to skip, so its `ThenLines` is 0.
+When `x > 6` is false, the `jmp` at 6 adds `ElseDelta` 4 and the VM adds
+1, so `ExpressionIndex` becomes 11, which equals `ExpressionCount`, and `main` returns.
+When it is true, `ExpressionIndex` becomes 7 and the then block runs. The `jmp` at
+10 has an empty else block to skip, so its `ThenDelta` is 0.
 
 `sum` and `i32.add` resolve differently although both are called the same
 way. `sum` stays a user function call at index 2, and `+` becomes the
@@ -602,11 +602,11 @@ serializations of the same program are byte for byte equal
 
 | Section | Contents |
 | --- | --- |
-| program | stack, data and heap bounds, the heap cap `Heap.Max`, `Packages`, `CurrentPackage`, `ProgramInput`, the call stack length, `CallCounter` and the entries in use, `Terminated`, `ProgramLibrariesUsed` and `ProgramLibrariesEnabled` as a count and one bool per library, `SysInitExpressions` |
+| program | stack, data and heap bounds, the heap cap `Heap.Max`, `Packages`, `CurrentPackage`, `ProgramInput`, the call stack length, `CallStackTop` and the entries in use, `ProgramHalted`, `ProgramLibrariesUsed` and `ProgramLibrariesEnabled` as a count and one bool per library, `SysInitExpressions` |
 | strings | every string pool slot in order, whether the pool is frozen, the four `CxIrStateName*` Gids and `SourceFileMng` |
 | packages | `CXPackages`, with imports, functions, structs and methods by name Gid, and the globals struct |
 | structs | `CXStructs` |
-| functions | `CXFunctionMng`, its slots and each live function with `AtomicOPCode`, `LibraryNumber`, `LibraryFunctionNumber`, inputs, outputs, expressions, local variables, `ListOfPointers`, `EscapeInputs` and `ListOfSlots` |
+| functions | `CXFunctionMng`, its slots and each live function with `Opcode`, `LibraryNumber`, `LibraryFunctionNumber`, inputs, outputs, expressions, local variables, `ListOfPointers`, `EscapeInputs` and `ListOfSlots` |
 | expressions | `CXAtomicOps` and `CXLineMng` |
 | arguments | `CXArgumentMng` and `CXArgumentDebugMng` |
 | type signatures | `CXTypeSignatureMng`, `CXTypeSignature_ArrayMng` and `CXTypeSignature_StructMng` |
@@ -811,13 +811,13 @@ one loop, and vm fails on a program that does not lower.
   that no instruction writes or takes the address of, which a compiler may
   read as constants.
 * `CX_LINE` expressions become `ir.Line` entries, a pc where a source line
-  starts. A jump target, counted in expressions by `ThenLines` and
-  `ElseLines`, becomes a pc. A target at or past `LineCount` becomes the
+  starts. A jump target, counted in expressions by `ThenDelta` and
+  `ElseDelta`, becomes a pc. A target at or past `ExpressionCount` becomes the
   final `OpcodeReturn`.
 * A call becomes `OpcodeCallFrame` (zero the callee frame at the stack
   pointer), one `OpcodeCallArg` per input, `OpcodeCall`, then one
   `OpcodeCallResult` per output the caller receives, the same copies
-  `nonAtomicOperatorRun` and `popStack` make.
+  `stepCallRun` and `stepReturnRun` make.
 * A call through `LibraryCall`, `osproc.Run` of the osproc library, does not
   lower, `ReasonLibraryFunctionOutsideSubset`. The image has no library call
   opcode (D119).
@@ -875,7 +875,7 @@ the jumps, `test` on non-string values and calls. Anything else gives a
   larger one, from a recursive struct type, run into the data segment.
 * Taking an address, in identity or a call by reference, is
   `OpcodeAddressOf` or `OpcodeAddressPointer`, by the type tests `OpIdentity`
-  and `nonAtomicOperatorRun` make.
+  and `stepCallRun` make.
 * `printf` reads its format at lower time as `buildString` does. Constant text
   goes to `ImageText` and `OpcodePrintText`, each value to
   `OpcodePrintValue` or `OpcodePrintStr`. `%v` on a whole array, struct or
@@ -968,7 +968,7 @@ Every program of `tests/` that lowers passes both.
 
 Two programs behave differently on purpose. At the call depth limit the old
 loop crashes with an index out of range in `ast.RuntimeError`, and a runtime
-error in `*init` crashes it because `runSysInitFunc` has no recover. vm
+error in `*init` crashes it because `sysInitRun` has no recover. vm
 prints a stack overflow or runtime error for both.
 
 ## Known oddities

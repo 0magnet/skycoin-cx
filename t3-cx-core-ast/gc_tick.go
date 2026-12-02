@@ -52,14 +52,14 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 	roots.RootTableGlobals = gcGlobalRoots(prgrm)
 	roots.RootTableStackSize = prgrm.Stack.Size
 	frames := roots.RootTableFrames[:0]
-	// After the last return CallCounter is invalid and no frame is live.
-	for c := valuetypes.Pointer(0); prgrm.CallCounter.Valid() && c <= prgrm.CallCounter; c++ {
+	// After the last return CallStackTop is invalid and no frame is live.
+	for c := valuetypes.Pointer(0); prgrm.CallStackTop.Valid() && c <= prgrm.CallStackTop; c++ {
 		call := &prgrm.CallStack[c]
 		// A callback a native pushes onto CallStack has no operator.
-		if call.Operator == CXFunctionGidNil {
+		if call.Function == CXFunctionGidNil {
 			continue
 		}
-		frames = append(frames, gc.RootFrame{RootFramePointer: call.FramePointer, RootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Operator))})
+		frames = append(frames, gc.RootFrame{RootFramePointer: call.FramePointer, RootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Function))})
 	}
 	roots.RootTableFrames = frames
 	heap.Pointer = gc.GarbageCollectorCollect(prgrm.Memory, heap.StartsAt, heap.Pointer, roots, &heap.Collector)

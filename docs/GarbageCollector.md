@@ -55,7 +55,7 @@ leaving `MIN_HEAP_FREE_RATIO` of it free. Past the heap cap it panics with
 `RuntimeOutOfMemory`, the runtime error `CX_RUNTIME_HEAP_EXHAUSTED_ERROR`.
 
 The old loop ticks after every step, one expression, in `runLoop` and
-`runSysInitFunc` (t4-cx-runtime-interpreter/execute.go). Between two steps every root is in a
+`sysInitRun` (t4-cx-runtime-interpreter/execute.go). Between two steps every root is in a
 global or a frame slot, so no Go code holds a heap address.
 
 - `GarbageCollectorCheck` (t3-cx-core-ast/gc_tick.go) reports `Heap.Pressure >
@@ -163,7 +163,7 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 ### The tick and the collector
 
 - t4-cx-runtime-interpreter/execute.go:46 to :47 the tick in `runLoop`, :78 to :79 in
-  `runSysInitFunc`
+  `sysInitRun`
 - t3-cx-core-ast/gc_tick.go:14 `GarbageCollectorCheck`, :26 and :29
   `GarbageCollectorPrepare` building the roots before the run, :50 to :63
   `GarbageCollectorTrigger` building the root table and calling the
@@ -192,10 +192,10 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
   opcodes, :227 `StrBytesSet` and :235 `StrConcatSet`, the path of every
   other opcode that writes a str
 - t3-cx-core-ast/mem_escape.go:57 `EscapedAllocate`, and its caller
-  t3-cx-core-ast/ast_cxcall.go:96 in `wipeDeclarationMemory`
+  t3-cx-core-ast/ast_cxcall.go:96 in `stepDeclarationRun`
 - t3-cx-core-ast/mem_slice.go:104 `SliceResizeEx`, :152 `SliceResize`, :271
   `SliceWrite`
-- t4-cx-runtime-interpreter/execute.go:97 `feedOSArgs`
+- t4-cx-runtime-interpreter/execute.go:97 `osArgsWrite`
 - t4-cx-runtime-opcodes/op_aff.go, 27 lines in `queryParam`, `QueryExpressions`,
   `getSignatureSlice`, `queryStructsInPackage`, `QueryFunction`,
   `QueryCaller`, `QueryProgram` and `OpAffQuery`
@@ -273,7 +273,7 @@ the collector between steps.
   line 84 when a request does not fit, adds the bytes to `Heap.Pressure` at
   line 87, and panics with `HEAP_EXHAUSTED_ERROR` past `MAX_HEAP_SIZE`.
 - `runLoop` (t4-cx-runtime-interpreter/execute.go:27) calls `GarbageCollectorCheck` after
-  every step at line 46, and `runSysInitFunc` (t4-cx-runtime-interpreter/execute.go:56) does
+  every step at line 46, and `sysInitRun` (t4-cx-runtime-interpreter/execute.go:56) does
   the same at line 78. The loop that `Callback` nests inside a native opcode
   does not tick, because `gcTick` at line 31 is false there.
 - `GarbageCollectorCheck` (t3-cx-core-ast/gc_tick.go:13) compares `Heap.Pressure` with

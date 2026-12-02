@@ -674,8 +674,8 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 3 | local_variable | `IsTypeStruct IsThereDeclSlice` | `declSliceFound` |
 | 3 | function | `IsValidSliceIndex` | `SliceIndexValid` |
 | 3 | function_type | `OpcodeHandler` | `OpcodeGoFunction` |
-| 3 | function | `processBuiltInOperators` | `builtInOperatorRun` |
-| 3 | function | `processNonAtomicOperators` | `nonAtomicOperatorRun` |
+| 3 | function | `processBuiltInOperators` | `builtInOperatorRun`, then `stepNativeRun` (#420) |
+| 3 | function | `processNonAtomicOperators` | `nonAtomicOperatorRun`, then `stepCallRun` (#420) |
 | 3 | parameter | `ResizeMemory isExpand` | `expand` |
 | 3 | struct | `SerializedDataSize` | `SerializedSizes` |
 | 3 | function | `SerializeDebugInfo` | `SerializeSizes` |
