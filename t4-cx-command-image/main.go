@@ -34,7 +34,9 @@ func coreImageRun() int32 {
 		coreImageWrite(os.Stderr, "cx-core-image: "+problem+"\n")
 		return valuetypes.CXCompilationError
 	}
+	coreImageDebugStage("read")
 	image, fileProblem := ir.ImageFileDecode(file)
+	coreImageDebugStage("decoded")
 	if fileProblem != ir.ImageFileProblemNone {
 		coreImageWrite(os.Stderr, "cx-core-image: "+ir.ImageFileProblemMessages[fileProblem]+"\n")
 		return valuetypes.CXCompilationError
@@ -47,6 +49,7 @@ func coreImageRun() int32 {
 		coreImageWrite(os.Stderr, "cx-core-image: "+ir.ImageCheckProblemMessages[checkProblem]+"\n")
 		return valuetypes.CXCompilationError
 	}
+	coreImageDebugStage("checked")
 	terminal.ArgsSet(args)
 	for _, unlinked := range coreImageLibrariesUnlinked {
 		if coreImageOpcodesEnabled(&image.ImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
@@ -54,7 +57,11 @@ func coreImageRun() int32 {
 			return valuetypes.CXRuntimeLibraryDisabled
 		}
 	}
-	return coreImageMachineRun(vm.MachineNew(&image, coreImageOutputSize), output.WriterNew(os.Stdout, image.ImageOutputMode))
+	machine := vm.MachineNew(&image, coreImageOutputSize)
+	coreImageDebugStage("machine")
+	writer := output.WriterNew(os.Stdout, image.ImageOutputMode)
+	coreImageDebugStage("writer")
+	return coreImageMachineRun(machine, writer)
 }
 
 // coreImageMachineRun runs the init entry and then main, as
@@ -82,7 +89,9 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 // An error prints the line a native program prints, with no call stack,
 // as the image holds no variable values to print.
 func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) int32 {
+	coreImageDebugStage("run " + strconv.Itoa(int(entry)))
 	stop, _ := machine.Run(entry, framePointer)
+	coreImageDebugStage("stopped " + strconv.Itoa(int(stop)))
 	for {
 		if stop == vm.StopOutputFull {
 			writer.WriterHandOff(machine.MachineOutput)
