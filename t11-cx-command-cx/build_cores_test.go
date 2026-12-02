@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
 )
 
@@ -180,10 +181,10 @@ func TestCoresRunCheckout(t *testing.T) {
 	if len(buildCoresArchive) > 0 {
 		t.Skip("this cx carries its cores")
 	}
-	if version := moduleVersion(); !moduleVersionDevel(version) {
+	if version := buildversion.ModuleVersion(); !moduleVersionDevel(version) {
 		t.Skipf("the test binary has the version %s", version)
 	}
-	if code := coresRun(nil); code != valuetypes.CXCompilationError {
+	if code := coresRun(commandCores(), nil); code != valuetypes.CXCompilationError {
 		t.Fatalf("cx cores from a checkout gave %d", code)
 	}
 }
