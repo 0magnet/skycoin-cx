@@ -989,6 +989,8 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 		return executionRecordFormOutcome{note: "uses the cxir library, which has no native form"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmCompilerRefusal)):
 		return executionRecordFormOutcome{note: "uses the compiler library, which has no native form"}
+	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHeapRefusal)):
+		return executionRecordFormOutcome{note: "uses the heap or len of a str, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess:
 		return executionRecordFormOutcome{run: build, applicable: true, note: "cx build --target=llvm failed"}
 	}
@@ -1041,6 +1043,8 @@ func (harness executionRecordHarness) imageCore(dir string, index int, runner st
 	switch {
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte("which cx-core-image does not link")):
 		return executionRecordFormOutcome{note: "uses the file, net or compiler library"}
+	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(core.ExecutorImageHeapRefusal)):
+		return executionRecordFormOutcome{note: "uses the heap, which an image file cannot collect yet"}
 	case build.exitCode == valuetypes.CXRuntimeLibraryDisabled:
 		return executionRecordFormOutcome{note: "is refused before it runs"}
 	case build.exitCode != valuetypes.CXSuccess:

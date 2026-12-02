@@ -8,8 +8,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
-	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. ExecutorRun runs vm, which has no
-	// heap, or the old loop, which collects, see docs/GarbageCollector.md.
+	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. ExecutorRun runs vm, whose collector
+	// it gives the roots of the old loop, or the old loop, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 	lower "github.com/skycoin/skycoin-cx/t4-cx-compiler-lower"
@@ -88,6 +88,11 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	image := machine.MachineImage
 	machine.Reset()
 	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
+	if image.ImageHeapSize != 0 && machine.MachineHeapCollector == nil {
+		heapStart := ir.ImageDataEnd(image)
+		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSize), valuetypes.Pointer(heapStart+image.ImageHeapSize))
+		machine.MachineHeapCollector = executorHeapCollector(prgrm)
+	}
 	writer := executorWriter(image.ImageOutputMode)
 	framePointer := uint32(0)
 	if image.ImageEntryInit != ir.ImageFuncNone {
@@ -103,6 +108,26 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 		return valuetypes.CXAssert
 	}
 	return valuetypes.CXSuccess
+}
+
+// executorHeapCollector collects the heap of a vm run of prgrm with the roots
+// the old loop would use: the globals and the frames of the machine.
+func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
+	var machine *vm.Machine
+	frameAt := func(i int) (uint32, uint32) {
+		if uint32(i) < machine.MachineDepth {
+			frame := &machine.MachineFrames[i]
+			return frame.FrameFunction, frame.FramePointer
+		}
+		return machine.MachineFunction, machine.MachineFramePointer
+	}
+	return func(running *vm.Machine) valuetypes.Pointer {
+		machine = running
+		image := running.MachineImage
+		heapStart := ir.ImageDataEnd(image)
+		memory := running.MachineMemory[:heapStart+image.ImageHeapSize]
+		return ast.GarbageCollectorVmCollect(prgrm, memory, valuetypes.Pointer(heapStart), running.MachineHeapPointer, int(running.MachineDepth)+1, frameAt)
+	}
 }
 
 // executorVmRunEntry runs one entry function, serving the resumable stops.
@@ -209,6 +234,10 @@ func ExecutorRun(prgrm *ast.CXProgram, executor string, cxArgs []string) int32 {
 	return valuetypes.CXSuccess
 }
 
+// ExecutorImageHeapRefusal is why a program that uses the heap has no image.
+// An image file holds no root table, which the collector of vm needs.
+const ExecutorImageHeapRefusal = "the program uses the heap, and an image file holds no roots for its collector yet, run it with cx"
+
 // ExecutorImageBuild keeps the enabled libraries prgrm calls and lowers it
 // to the image cx build --target=image writes, which the compiler library
 // builds too (decision D152). When the program has no image it returns why
@@ -229,6 +258,9 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem string, c
 	image, _, outside := ExecutorLower(prgrm)
 	if outside != "" {
 		return image, "cannot run on vm: " + outside, valuetypes.CXRuntimeNotImplemented
+	}
+	if image.ImageHeapSize != 0 {
+		return image, ExecutorImageHeapRefusal, valuetypes.CXRuntimeNotImplemented
 	}
 	return image, "", valuetypes.CXSuccess
 }

@@ -3,8 +3,9 @@
 // conversions, print, string.PrintLine, printf with a literal format,
 // identity, declarations, jumps, test and calls to other functions. An
 // operand may index arrays, select struct fields and dereference pointers
-// into the stack and data segment, as FinalOffsetGet does. Slices and the
-// heap stay outside. A function using anything else is reported as a Failure
+// into the stack, the data segment and the heap, and index slices, as
+// FinalOffsetGet does. append, len and escaped locals use the heap of vm. A
+// function using anything else is reported as a Failure
 // with a reason code, and its ir.Func gets no code.
 package lower
 
@@ -16,8 +17,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
-	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. Lowering rejects heap operands,
-	// so vm code never reaches the GC, see docs/GarbageCollector.md.
+	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. Lowering reads them and emits
+	// the vm heap opcodes, whose collector the host runs, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -71,6 +72,9 @@ const (
 	// ReasonOperationRefused is a program that uses a library opcode its run
 	// does not enable, FailureOpcode names it. Nothing is lowered (D119).
 	ReasonOperationRefused
+	// ReasonOperandOsArgs is a read of os.Args, which the old loop fills from the
+	// arguments of the run before main and vm does not.
+	ReasonOperandOsArgs
 	// ReasonCount is one past the last reason.
 	ReasonCount
 )
@@ -94,6 +98,7 @@ var ReasonNames = [ReasonCount]string{
 	ReasonOperandOutsideFrame:          "operand outside frame",
 	ReasonLibraryFunctionOutsideSubset: "library function outside subset",
 	ReasonOperationRefused:             "operation not enabled",
+	ReasonOperandOsArgs:                "operand os.Args",
 }
 
 // Failure is one function that did not lower. FailureExpression indexes its
@@ -144,6 +149,7 @@ type state struct {
 	stateFrameSize   uint32
 	statePrintf      int
 	statePrintLine   int
+	stateLength      int
 	stateHandOff     bool
 	stateImage       ir.Image
 	stateFiles       map[ast.SourceFileGid]uint32
@@ -155,6 +161,12 @@ type state struct {
 	// each reflect.CxTypeOfValueGet input (decision D150).
 	stateReflectTable uint32
 	stateReflectTypes map[ast.CXTypeSignatureIndex]int32
+	// stateHeapSize is the heap the scratch starts after, 0 until a function
+	// uses the heap. stateHeapUsed is set when one does.
+	stateHeapSize uint32
+	stateHeapUsed bool
+	// stateOsArgs is the address of the global os.Args, 0 without one.
+	stateOsArgs uint32
 }
 
 // jumpFixup is a jump target still in expression indexes.
@@ -167,13 +179,34 @@ type jumpFixup struct {
 
 // Program lowers every function of prgrm that is not a built-in. Functions
 // that do not lower are listed in the failures and have no code. prgrm must
-// be compiled and not yet run.
+// be compiled and not yet run. A program that uses the heap is lowered a
+// second time with the scratch after a heap of the heap cap.
 func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
 	if code := prgrm.CXProgramOperationRefused(); code != 0 {
 		return ir.Image{}, []Failure{{FailureReason: ReasonOperationRefused, FailureOpcode: uint32(code)}}
 	}
+	image, failures, heapFunction := programLower(prgrm, 0)
+	if heapFunction >= 0 && (ast.ReflectTableUsed(prgrm) || prgrm.Heap.StartsAt != prgrm.Data.StartsAt+prgrm.Data.Size) {
+		// The type table of reflect lies where the heap of the old loop starts.
+		// A program without data has its heap at 0, inside the stack, as
+		// only PrimaryWrite sets Heap.StartsAt.
+		return image, append(failures, Failure{FailureFunction: uint32(heapFunction), FailureReason: ReasonOperandHeap})
+	}
+	if heapFunction >= 0 {
+		heapCap := pointerToUint32(min(ast.HeapCap(prgrm), opcodetable.EscapeOffsetFlag/2))
+		image, failures, _ = programLower(prgrm, heapCap)
+		image.ImageHeapSize = heapCap
+		image.ImageHeapSizeInit = pointerToUint32(min(opcodetable.HeapSizeInit, opcodetable.EscapeOffsetFlag/2))
+	}
+	return image, failures
+}
+
+// programLower is Program with the scratch heapSize bytes after the data
+// segment. It returns the first function that uses the heap, or -1.
+func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, int) {
 	s := &state{
 		stateProgram:    prgrm,
+		stateHeapSize:   heapSize,
 		stateStackSize:  pointerToUint32(prgrm.Stack.Size),
 		stateDataStart:  pointerToUint32(prgrm.Data.StartsAt),
 		stateFiles:      map[ast.SourceFileGid]uint32{},
@@ -183,6 +216,8 @@ func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
 	opcodeTableBuild(&s.stateTable)
 	s.statePrintf = opcodeNumber("printf")
 	s.statePrintLine = opcodeNumber("string.PrintLine")
+	s.stateLength = opcodeNumber("len")
+	s.stateOsArgs = osArgsAddress(prgrm)
 
 	image := &s.stateImage
 	image.ImageStackSize = s.stateStackSize
@@ -212,6 +247,7 @@ func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
 		}
 	}
 
+	heapFunction := -1
 	var failures []Failure
 	for functionIndex := 0; functionIndex < functions; functionIndex++ {
 		fn := prgrm.CXProgramFunctionSlotLive(functionIndex)
@@ -225,9 +261,12 @@ func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
 		if failure, failed := s.function(uint32(functionIndex), fn); failed {
 			failures = append(failures, failure)
 		}
+		if s.stateHeapUsed && heapFunction < 0 {
+			heapFunction = functionIndex
+		}
 	}
 	s.readOnlyEnd()
-	return s.stateImage, failures
+	return s.stateImage, failures, heapFunction
 }
 
 // opcodeNumber returns the language number of a live opcode name.
@@ -366,7 +405,16 @@ func (s *state) declaration(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator) (
 		return code, ReasonDeclarationType
 	}
 	if ast.OffsetEscaped(offset) {
-		return code, ReasonOperandHeap
+		// escapedSize of the old loop gives the object the size its frame slot
+		// would have had.
+		objectSize := signature.SizeGet(s.stateProgram, true)
+		if signature.Type == ast.TypeCXArgumentDeprecate {
+			objectSize = ast.ArgSizeGet(s.stateProgram, s.stateProgram.CXArgGet(ast.CXArgumentIndex(signature.Meta)))
+		}
+		s.stateHeapUsed = true
+		return append(code,
+			ir.Instr{InstrOpcode: ir.OpcodeHeapEscapedAllocate, InstrMode: ir.InstrModeFrameA, InstrA: pointerToUint32(ast.OffsetEscapedSlot(offset)), InstrN: pointerToUint32(objectSize)},
+			ir.Instr{InstrOpcode: ir.OpcodeHeapCollect}), ReasonNone
 	}
 	size := pointerToUint32(signature.SizeGet(s.stateProgram, false))
 	if uint64(offset)+uint64(size) <= uint64(s.stateFrameSize) {
@@ -439,6 +487,12 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		return append(code, ir.Instr{InstrOpcode: ir.OpcodeOutputFlush}), noFixup, false, ReasonNone, 0
 	case s.statePrintf:
 		code, reason := s.printf(code, inputs, outputs)
+		return code, noFixup, false, reason, 0
+	case s.stateLength:
+		code, reason := s.sliceLength(code, inputs, outputs)
+		return code, noFixup, false, reason, 0
+	case opcodetable.OpAppend:
+		code, reason := s.sliceAppend(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
 	case opcodetable.OpLibraryCall:
 		// osproc.Run of the osproc library, the one function still called
@@ -524,7 +578,7 @@ func (s *state) identity(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, out
 		return code, reason
 	}
 	if address {
-		code, in, reason := s.addressOf(code, source)
+		code, in, reason := s.addressOf(code, source, true)
 		if reason != ReasonNone {
 			return code, reason
 		}
@@ -553,10 +607,15 @@ func (s *state) identity(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, out
 const machinePointerSize = uint32(valuetypes.PointerSize)
 
 // addressOf returns an instruction that writes the address of p as a
-// pointer, its output operand still to set.
-func (s *state) addressOf(code []ir.Instr, p place) ([]ir.Instr, ir.Instr, ReasonCode) {
+// pointer, its output operand still to set. A pointer value of the program
+// to a heap object points to its header, as PointerOfAddress makes it.
+func (s *state) addressOf(code []ir.Instr, p place, pointer bool) ([]ir.Instr, ir.Instr, ReasonCode) {
 	if p.placeComputed {
-		return code, ir.Instr{InstrOpcode: ir.OpcodeAddressPointer, InstrA: p.placeOffset, InstrM: p.placeConstant}, ReasonNone
+		in := ir.Instr{InstrOpcode: ir.OpcodeAddressPointer, InstrA: p.placeOffset, InstrM: p.placeConstant}
+		if pointer {
+			in.InstrN = 1
+		}
+		return code, in, ReasonNone
 	}
 	lowered, reason := s.placeStatic(p)
 	if reason != ReasonNone {
@@ -644,7 +703,7 @@ func (s *state) call(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, callee *
 				return code, ReasonOperandByReference
 			}
 			var in ir.Instr
-			if code, in, reason = s.addressOf(code, source); reason != ReasonNone {
+			if code, in, reason = s.addressOf(code, source, true); reason != ReasonNone {
 				return code, reason
 			}
 			value = operand{operandOffset: s.scratch(machinePointerSize), operandSize: machinePointerSize}
@@ -801,7 +860,7 @@ func writeEnd(code []ir.Instr, store pendingStore) []ir.Instr {
 // scratch reserves size bytes of scratch for the current expression and
 // returns their absolute address.
 func (s *state) scratch(size uint32) uint32 {
-	address := s.stateDataEnd + s.stateScratchUsed
+	address := s.stateDataEnd + s.stateHeapSize + s.stateScratchUsed
 	s.stateScratchUsed += size
 	if s.stateScratchUsed > s.stateImage.ImageScratchSize {
 		s.stateImage.ImageScratchSize = s.stateScratchUsed
@@ -841,21 +900,20 @@ func (s *state) placeOfSignature(code []ir.Instr, signatureIndex ast.CXTypeSigna
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	size := pointerToUint32(signature.SizeGet(prgrm, false))
-	if ast.OffsetEscaped(signature.OffsetGet(prgrm)) {
-		return code, place{}, ReasonOperandHeap
-	}
+	var p place
 	var reason ReasonCode
 	switch signature.Type {
 	case ast.TypeAtomic:
-		p := s.placeBase(signature.Offset, size)
-		return code, p, ReasonNone
+		return s.placeBase(code, signature.Offset, size)
 	case ast.TypePointerAtomic:
 		if signature.Deref {
 			return code, place{}, ReasonOperandIndexed
 		}
-		return code, s.placeBase(signature.Offset, size), ReasonNone
+		return s.placeBase(code, signature.Offset, size)
 	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic:
-		p := s.placeBase(signature.Offset, size)
+		if code, p, reason = s.placeBase(code, signature.Offset, size); reason != ReasonNone {
+			return code, p, reason
+		}
 		if signature.Type == ast.TypePointerArrayAtomic {
 			if !signature.Deref {
 				return code, p, ReasonNone
@@ -876,18 +934,37 @@ func (s *state) placeOfSignature(code []ir.Instr, signatureIndex ast.CXTypeSigna
 			}
 		}
 		return code, p, ReasonNone
-	case ast.TypeSliceAtomic:
-		if len(prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta).Indexes) > 0 {
-			return code, place{}, ReasonOperandHeap
+	case ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
+		if code, p, reason = s.placeBase(code, signature.Offset, size); reason != ReasonNone {
+			return code, p, reason
 		}
-		return code, s.placeBase(signature.Offset, size), ReasonNone
-	case ast.TypePointerSliceAtomic:
-		if signature.Deref {
-			return code, place{}, ReasonOperandHeap
+		details := prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta)
+		if signature.Type == ast.TypePointerSliceAtomic {
+			if !signature.Deref {
+				return code, p, ReasonNone
+			}
+			// (*p)[i] indexes the slice p points to.
+			if code, reason = s.placeDeref(code, &p); reason != ReasonNone || len(details.Indexes) == 0 {
+				return code, p, reason
+			}
 		}
-		return code, s.placeBase(signature.Offset, size), ReasonNone
+		// The elements of an outer slice are pointers to the inner slices,
+		// as finalOffsetSliceIndexes reads them.
+		elementSize := pointerToUint32(valuetypes.Code(details.Meta).Size())
+		for i, indexSignature := range details.Indexes {
+			stride := elementSize
+			if i+1 < len(details.Lengths) {
+				stride = machinePointerSize
+			}
+			if code, reason = s.placeSliceIndex(code, &p, indexSignature, stride); reason != ReasonNone {
+				return code, p, reason
+			}
+		}
+		return code, p, ReasonNone
 	case ast.TypeStruct, ast.TypePointerStruct:
-		p := s.placeBase(signature.Offset, size)
+		if code, p, reason = s.placeBase(code, signature.Offset, size); reason != ReasonNone {
+			return code, p, reason
+		}
 		if signature.Type == ast.TypePointerStruct && signature.Deref {
 			if code, reason = s.placeDeref(code, &p); reason != ReasonNone {
 				return code, p, reason
@@ -903,7 +980,9 @@ func (s *state) placeOfSignature(code []ir.Instr, signatureIndex ast.CXTypeSigna
 		return code, p, ReasonNone
 	case ast.TypeCXArgumentDeprecate:
 		arg := prgrm.CXArgGet(ast.CXArgumentIndex(signature.Meta))
-		p := s.placeBase(arg.Offset, size)
+		if code, p, reason = s.placeBase(code, arg.Offset, size); reason != ReasonNone {
+			return code, p, reason
+		}
 		if code, reason = s.placeDereferences(code, &p, arg); reason != ReasonNone {
 			return code, p, reason
 		}
@@ -920,10 +999,59 @@ func (s *state) placeOfSignature(code []ir.Instr, signatureIndex ast.CXTypeSigna
 }
 
 // placeBase is a static place at offset, relative to the frame when offset
-// is inside the stack.
-func (s *state) placeBase(offset valuetypes.Pointer, size uint32) place {
+// is inside the stack. An escaped local lives in a heap object whose pointer
+// is in its frame slot, so its place is computed, as frameAddress reads it.
+func (s *state) placeBase(code []ir.Instr, offset valuetypes.Pointer, size uint32) ([]ir.Instr, place, ReasonCode) {
+	if ast.OffsetEscaped(offset) {
+		s.stateHeapUsed = true
+		p := place{placeOffset: pointerToUint32(ast.OffsetEscapedSlot(offset)), placeFrame: true, placeSize: size}
+		code, reason := s.placeDeref(code, &p)
+		return code, p, reason
+	}
 	base := pointerToUint32(offset)
-	return place{placeOffset: base, placeFrame: base < s.stateStackSize, placeSize: size}
+	if base == s.stateOsArgs && base != 0 {
+		return code, place{}, ReasonOperandOsArgs
+	}
+	return code, place{placeOffset: base, placeFrame: base < s.stateStackSize, placeSize: size}, ReasonNone
+}
+
+// placeSliceIndex replaces p, the place of a slice variable, by the place of
+// its element at the i32 at indexSignature, of stride bytes, as
+// DereferenceSliceCalculate and finalOffsetSliceIndexes compute it. The
+// index is checked against the length of the slice, which the language
+// requires (docs/RuntimeChecks.md).
+func (s *state) placeSliceIndex(code []ir.Instr, p *place, indexSignature ast.CXTypeSignatureIndex, stride uint32) ([]ir.Instr, ReasonCode) {
+	if stride == 0 {
+		return code, ReasonOperandIndexed
+	}
+	s.stateHeapUsed = true
+	code, indexPlace, reason := s.placeOf(code, indexSignature)
+	if reason != ReasonNone {
+		return code, reason
+	}
+	indexPlace.placeSize = 4
+	code, index, reason := s.placeRead(code, indexPlace)
+	if reason != ReasonNone {
+		return code, reason
+	}
+	in := ir.Instr{InstrN: stride}
+	operandSet(&in, 1, index)
+	if p.placeComputed {
+		in.InstrOpcode = ir.OpcodeAddressSliceIndex
+		in.InstrA = p.placeOffset
+		in.InstrM = p.placeConstant
+		in.InstrC = p.placeOffset
+	} else {
+		slot, reason := s.placeStatic(place{placeOffset: p.placeOffset, placeFrame: p.placeFrame, placeSize: machinePointerSize})
+		if reason != ReasonNone {
+			return code, reason
+		}
+		in.InstrOpcode = ir.OpcodeAddressSliceIndexStatic
+		operandSet(&in, 0, slot)
+		in.InstrC = s.scratch(4)
+	}
+	*p = place{placeOffset: in.InstrC, placeComputed: true, placeSize: p.placeSize}
+	return append(code, in), ReasonNone
 }
 
 // placeAdd adds a field offset to p.
@@ -941,6 +1069,7 @@ func placeAdd(p *place, offset uint32) {
 func (s *state) placeDereferences(code []ir.Instr, p *place, arg *ast.CXArgument) ([]ir.Instr, ReasonCode) {
 	indexCount := 0
 	derefPointer := false
+	pointerFollowed, sliceIndexed := false, false
 	var reason ReasonCode
 	for _, operation := range arg.DereferenceOperations {
 		if len(arg.Indexes) == 0 && operation != opcodetable.DerefPointer {
@@ -948,20 +1077,36 @@ func (s *state) placeDereferences(code []ir.Instr, p *place, arg *ast.CXArgument
 		}
 		switch operation {
 		case opcodetable.DerefSlice:
-			return code, ReasonOperandHeap
+			if indexCount >= len(arg.Indexes) {
+				return code, ReasonOperandIndexed
+			}
+			stride := pointerToUint32(ast.DerefSizeGet(s.stateProgram, arg, indexCount, derefPointer, false))
+			derefPointer = false
+			if code, reason = s.placeSliceIndex(code, p, arg.Indexes[indexCount], stride); reason != ReasonNone {
+				return code, reason
+			}
+			sliceIndexed = true
+			indexCount++
 		case opcodetable.DerefArray:
 			if indexCount >= len(arg.Indexes) || indexCount >= len(arg.Lengths) {
 				return code, ReasonOperandIndexed
 			}
+			// The stride of DereferenceArrayCalculate: the lengths after this
+			// one up to a slice dimension, whose elements are slice pointers.
 			elementSize := ast.DerefSizeGet(s.stateProgram, arg, indexCount, derefPointer, true)
 			lengths := arg.Lengths[indexCount+1:]
 			if direct, behind := arg.DirectDimensions(); behind && indexCount < direct {
 				lengths = arg.Lengths[indexCount+1 : direct]
-			} else if dims := arg.ArraySliceDimensions(); dims > indexCount {
-				// The elements of [N][]T are slice headers.
-				elementSize, lengths = valuetypes.PointerSize, arg.Lengths[indexCount+1:dims]
 			}
-			stride := pointerToUint32(valuetypes.TotalLength(lengths) * elementSize)
+			elements := valuetypes.Pointer(1)
+			for _, length := range lengths {
+				if length == 0 {
+					elementSize = valuetypes.PointerSize
+					break
+				}
+				elements *= length
+			}
+			stride := pointerToUint32(elements * elementSize)
 			derefPointer = false
 			if code, reason = s.placeIndex(code, p, arg.Indexes[indexCount], stride, pointerToUint32(arg.Lengths[indexCount])); reason != ReasonNone {
 				return code, reason
@@ -971,8 +1116,13 @@ func (s *state) placeDereferences(code []ir.Instr, p *place, arg *ast.CXArgument
 			if code, reason = s.placeDeref(code, p); reason != ReasonNone {
 				return code, reason
 			}
-			derefPointer = true
+			derefPointer, pointerFollowed = true, true
 		}
+	}
+	if pointerFollowed && !sliceIndexed && arg.SliceTyped() && len(arg.Fields) == 0 {
+		// calculateDereferencesCompute moves such a place into the slice
+		// object when the pointer is on the heap, which is not lowered.
+		return code, ReasonOperandHeap
 	}
 	return code, ReasonNone
 }
@@ -1102,7 +1252,7 @@ func (s *state) libraryBuffer(code []ir.Instr, signatureIndex ast.CXTypeSignatur
 	if reason != ReasonNone {
 		return code, reason
 	}
-	code, address, reason := s.addressOf(code, p)
+	code, address, reason := s.addressOf(code, p, false)
 	if reason != ReasonNone {
 		return code, reason
 	}
@@ -1212,4 +1362,22 @@ func (s *state) opcodePrints(opcode int) bool {
 		return true
 	}
 	return false
+}
+
+// osArgsAddress returns the address of the global os.Args, which osArgsWrite
+// fills before main runs on the old loop, or 0 when os is not imported.
+func osArgsAddress(prgrm *ast.CXProgram) uint32 {
+	packageIndex, imported := prgrm.Packages[prgrm.CxIrState.CxIrStateNameOs]
+	if !imported {
+		return 0
+	}
+	osPackage, err := prgrm.PackageFromArrayGet(packageIndex)
+	if err != nil {
+		return 0
+	}
+	global, err := osPackage.GlobalGet(prgrm, prgrm.CxIrState.CxIrStateNameOsArgs)
+	if err != nil {
+		return 0
+	}
+	return pointerToUint32(global.OffsetGet(prgrm))
 }

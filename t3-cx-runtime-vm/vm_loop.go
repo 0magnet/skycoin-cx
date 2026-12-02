@@ -132,7 +132,7 @@ func (machine *Machine) loop() Stop {
 				source = c
 			}
 			address := uint64(rUI32(mem, source)) + uint64(in.InstrM)
-			if in.InstrN != 4 || address+4 > uint64(machine.machineDataEnd) {
+			if in.InstrN != 4 || address+4 > uint64(machine.machineHeapEnd) {
 				return machine.stopAt(stopSlow, pc, fp, sp)
 			}
 			if source = uint32(address); store {
@@ -760,29 +760,63 @@ func (machine *Machine) slow() Stop {
 		}
 		copy(mem[destination:destination+in.InstrN], mem[a:a+in.InstrN])
 	case ir.OpcodeAddressDerefStatic:
-		pointer := rPointer(mem, a)
-		if pointer >= uint64(machine.machineDataEnd) {
+		pointer, valid := machine.pointerAddress(rPointer(mem, a))
+		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		wUI32(mem, c, uint32(pointer))
+		wUI32(mem, c, pointer)
 	case ir.OpcodeAddressDeref:
 		address, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSize)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		pointer := rPointer(mem, address)
-		if pointer >= uint64(machine.machineDataEnd) {
+		pointer, valid := machine.pointerAddress(rPointer(mem, address))
+		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
-		wUI32(mem, c, uint32(pointer))
+		wUI32(mem, c, pointer)
+	case ir.OpcodeAddressSliceIndexStatic:
+		return machine.sliceIndex(a, b, c, in.InstrN)
+	case ir.OpcodeAddressSliceIndex:
+		slot, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSize)
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		return machine.sliceIndex(slot, b, c, in.InstrN)
+	case ir.OpcodeSliceLength:
+		length, valid := machine.sliceLength(rPointer(mem, a))
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		wI32(mem, c, int32(length))
+	case ir.OpcodeStrLength:
+		length, valid := machine.stringLength(a)
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		wI32(mem, c, length)
+	case ir.OpcodeI32Constant:
+		wUI32(mem, c, in.InstrM)
+	case ir.OpcodeSliceAppend:
+		return machine.sliceAppend(in, a, b, c)
+	case ir.OpcodeHeapEscapedAllocate:
+		return machine.escapedAllocate(a, in.InstrN)
+	case ir.OpcodeHeapCollect:
+		machine.heapCollect()
 	case ir.OpcodeAddressOf:
 		wPointer(mem, c, a)
 	case ir.OpcodeAddressPointer:
-		wPointer(mem, c, rUI32(mem, a)+in.InstrM)
+		address := rUI32(mem, a) + in.InstrM
+		if in.InstrN != 0 && address >= machine.machineDataEnd+uint32(valuetypes.ObjectHeaderSize) && address < machine.machineHeapEnd {
+			// A pointer into a heap object is the address less the header, as
+			// PointerOfAddress makes it.
+			address -= uint32(valuetypes.ObjectHeaderSize)
+		}
+		wPointer(mem, c, address)
 	case ir.OpcodePrintText:
 		return machine.printBytes(machine.MachineImage.ImageText[in.InstrN:in.InstrN+in.InstrM], ir.PrintStrModeRaw)
 	case ir.OpcodePrintStr:
-		str, valid := memoryStrRead(mem, a, machine.machineDataEnd)
+		str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 		if !valid {
 			return machine.slowStop(StopAddressInvalid)
 		}
@@ -973,10 +1007,10 @@ func printValue(out []byte, mem []byte, a uint32, typ valuetypes.Code, verb byte
 }
 
 // address returns base plus offset when size bytes from there are inside
-// the stack and data segment.
+// the stack and data segment or the heap.
 func (machine *Machine) address(base uint32, offset uint32, size uint32) (uint32, bool) {
 	address := uint64(base) + uint64(offset)
-	if address+uint64(size) > uint64(machine.machineDataEnd) {
+	if address+uint64(size) > uint64(machine.machineHeapEnd) {
 		return 0, false
 	}
 	return uint32(address), true
@@ -986,4 +1020,18 @@ func (machine *Machine) address(base uint32, offset uint32, size uint32) (uint32
 func (machine *Machine) slowStop(stop Stop) Stop {
 	machine.machineResumePc = machine.MachinePc
 	return stop
+}
+
+// pointerAddress returns the address a dereference of pointer reads. A
+// pointer to a heap object points to its header, so the value starts
+// ObjectHeaderSize bytes on, as DereferencePointerCalculate adds. A pointer
+// past the heap is not valid.
+func (machine *Machine) pointerAddress(pointer uint64) (uint32, bool) {
+	if pointer >= uint64(machine.machineHeapEnd) {
+		return 0, false
+	}
+	if pointer >= uint64(machine.machineDataEnd) {
+		pointer += uint64(valuetypes.ObjectHeaderSize)
+	}
+	return uint32(pointer), true
 }

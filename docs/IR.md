@@ -870,9 +870,11 @@ the jumps, `test` on non-string values and calls. Anything else gives a
   `OpcodeAddressDeref` code that writes the address to a scratch slot, and
   `OpcodeAddressLoad` or `OpcodeAddressStore` moves the value. The
   addresses are computed before a built-in runs and after a call returns, as
-  in the old loop. A slice or the heap stays outside the subset.
-* The scratch is `ImageScratchSize` bytes after the data segment, used by one
-  expression at a time. The old loop has no scratch, so it is not compared.
+  in the old loop. Slice indexes and the heap are in the subset, see
+  [Heap](#heap).
+* The scratch is `ImageScratchSize` bytes after the heap, or after the data
+  segment for an image without a heap, used by one expression at a time.
+  The old loop has no scratch, so it is not compared.
 * A stack operand must fit the frame of its function. The old loop lets a
   larger one, from a recursive struct type, run into the data segment.
 * Taking an address, in identity or a call by reference, is
@@ -887,7 +889,7 @@ after the old loop and vm. `TestExecutionRecords` checks stdout and the exit
 code of both against the execution records, see
 [ExecutionRecords.md](ExecutionRecords.md).
 
-`vm.Machine` holds the memory (stack, data segment, then scratch), a fixed array
+`vm.Machine` holds the memory (stack, data segment, heap, then scratch), a fixed array
 of `ir.ImageCallDepthMax` frames and an output buffer, all sized before the
 run. `Run` runs one entry function and returns a `vm.Stop` code and a pc,
 never a string. The caller runs `*init`, then `main` in the frame after it,
@@ -909,7 +911,7 @@ as `execute.RunCompiled` does.
   index, `CX_RUNTIME_INVALID_CAST` as in `types.I32ToPtrCast`, and
   `StopIndexOutOfRange` an index at or past the length,
   `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` as for a slice. `StopAddressInvalid` is a computed address or str
-  outside the stack and data segment, where the old loop would read the heap.
+  outside the stack, the data segment and the heap.
 * `StopDivideByZero` and `StopStackOverflow` end the run. `printer.VmErrorPrint` prints them as
   the old loop does, the line from `ir.LineAt` and the call stack by copying
   the memory and frames into the program for `StackPrint`. `vm.StopExitCodes` gives the exit code.
@@ -937,6 +939,56 @@ as `execute.RunCompiled` does.
   Gid takes the next generation.
 * The memory of a machine ends with `ir.ImageCheckTailSize` zero bytes
   after the scratch, which no instruction of a lowered program reaches.
+
+### Heap
+
+A program that uses `append`, `len` of a slice, a slice index or an escaped
+local gets a heap, `ImageHeapSize` bytes after the data segment, the heap
+cap. It sits where the old loop puts its heap, `Heap.StartsAt`, so every
+address and every byte the two loops write are the same. `TestLowerCompare`
+compares the stack, the data segment and the heap up to the heap pointer,
+once with the default heap and once with `-heap-initial 0`, where both loops
+collect after every expression that allocates.
+
+* `lower.Program` lowers the program once without a heap. When a function
+  used the heap it lowers it again with the scratch after `ImageHeapSize`
+  bytes, so a program without a heap keeps its small memory, as on a
+  microcontroller.
+* `OpcodeAddressSliceIndexStatic` and `OpcodeAddressSliceIndex` read the
+  slice object a slice variable points to and write the address of an
+  element, after the index check of `finalOffsetSliceIndexes`. A negative
+  index is `StopIndexNegative` and an index at or past the length
+  `StopIndexOutOfRange`, the codes of the old loop.
+* `OpcodeSliceLength` reads the length of a slice and `OpcodeStrLength` the
+  size of a str. `len` of an array is `OpcodeI32Constant`, as its type gives
+  it.
+* `OpcodeSliceAppend` is `OpSliceAppend`, with the same capacity growth,
+  object layout and copy. The type checks `OpSliceAppend` makes on every
+  call are made by the lowering, and a program that fails them stays on the
+  old loop. Several elements are copied to one scratch block first.
+* `OpcodeHeapEscapedAllocate` is `EscapedAllocate`. The operand of an
+  escaped local is a dereference of its frame slot.
+* A dereference of a pointer into the heap adds `ObjectHeaderSize`, and
+  taking the address of a value in a heap object takes the header off, as
+  `PointerOfAddress` does. `OpcodeAddressPointer` does that when its `N` is
+  set.
+* `OpcodeHeapCollect` follows every expression that allocates. Past the
+  pressure limit it collects and resizes the heap as `GarbageCollectorTrigger`
+  does. The old loop ticks after every expression, but the pressure only
+  grows at an allocation, so the two collect at the same expressions. The
+  collector is the `vm.HeapCollector` the host gives the machine, which
+  builds the root table from its frames, see
+  [GarbageCollector.md](GarbageCollector.md#the-vm).
+* An allocation past the heap cap is `StopHeapExhausted`, printed with the
+  message of the out of memory error of the old loop.
+* A program whose data segment holds the type table of reflect, or that has
+  no data segment, keeps its heap on the old loop, `ReasonOperandHeap`. The
+  old loop starts the heap of a program without data at 0, inside the stack,
+  because only `PrimaryWrite` sets `Heap.StartsAt`.
+* An image file holds no root table, so `cx build --target=image` refuses a
+  program with a heap, and `ImageCheck` refuses a heap opcode in an image
+  without one. `cx build --target=llvm` refuses it too, as the C runtime has
+  no heap yet.
 
 ### Constant size
 
