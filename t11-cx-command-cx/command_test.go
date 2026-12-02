@@ -160,3 +160,24 @@ func TestRootCommandMounts(t *testing.T) {
 		t.Fatalf("help of the mounted cx build:\n%s", help.String())
 	}
 }
+
+// skywire cx --help and skywire cx version --help print the help of the
+// mounted root, whose usage starts with skywire, not that of a new cx root.
+func TestRootCommandMountedHelpFlag(t *testing.T) {
+	t.Cleanup(func() { commandRootRunning = nil })
+	parent := &cobra.Command{Use: "skywire"}
+	parent.AddCommand(RootCommand())
+	for _, args := range [][]string{{"cx"}, {"cx", "version"}, {"cx", "build"}} {
+		command, _, err := parent.Find(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		commandRootRunning = commandRootOf(command)
+		var help bytes.Buffer
+		commandRootRunning.SetOut(&help)
+		commandHelpPrint()
+		if !strings.Contains(help.String(), "skywire cx [flags] [source-files]") {
+			t.Errorf("help of skywire %s --help:\n%s", strings.Join(args, " "), help.String())
+		}
+	}
+}
