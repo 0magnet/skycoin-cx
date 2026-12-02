@@ -380,6 +380,8 @@ run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
 * Data. `actions.PrimaryWrite` (`t4-cx-compiler-astbuild/misc.go`) appends every
   literal and global to the data segment at compile time, grows
   `Data.Size` and moves `Heap.StartsAt` to `Data.StartsAt + Data.Size`.
+  `libraries.ProgramMake` starts both at the stack size, so a program
+  without data has its heap right after the stack.
   A literal's `Offset` is absolute.
 * Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/ast_memory.go`) allocates objects.
   `Heap.Pointer` is relative to `Heap.StartsAt`, and the first
@@ -981,10 +983,8 @@ collect after every expression that allocates.
   [GarbageCollector.md](GarbageCollector.md#the-vm).
 * An allocation past the heap cap is `StopHeapExhausted`, printed with the
   message of the out of memory error of the old loop.
-* A program whose data segment holds the type table of reflect, or that has
-  no data segment, keeps its heap on the old loop, `ReasonOperandHeap`. The
-  old loop starts the heap of a program without data at 0, inside the stack,
-  because only `PrimaryWrite` sets `Heap.StartsAt`.
+* A program whose data segment holds the type table of reflect keeps its
+  heap on the old loop, `ReasonOperandHeap`.
 * An image file holds no root table, so `cx build --target=image` refuses a
   program with a heap, and `ImageCheck` refuses a heap opcode in an image
   without one. `cx build --target=llvm` refuses it too, as the C runtime has
