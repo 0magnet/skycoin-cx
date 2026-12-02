@@ -21,6 +21,7 @@ const coreImageOutputSize = 1024
 
 func main() {
 	coreImageMarkerBegin()
+	coreImageDebugStage("main")
 	code := coreImageRun()
 	coreImageMarkerExit(code)
 	os.Exit(int(code))

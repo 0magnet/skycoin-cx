@@ -13,5 +13,5 @@ import (
 func coreImageDebugStage(stage string) {
 	var stats runtime.MemStats
 	runtime.ReadMemStats(&stats)
-	coreImageWrite(os.Stderr, "stage "+stage+" machine="+strconv.Itoa(int(unsafe.Sizeof(vm.Machine{})))+" heapinuse="+strconv.FormatUint(stats.HeapInuse, 10)+" heapsys="+strconv.FormatUint(stats.HeapSys, 10)+"\n")
+	coreImageWrite(os.Stderr, "stage "+stage+" machine="+strconv.Itoa(int(unsafe.Sizeof(vm.Machine{})))+" heapinuse="+strconv.FormatUint(stats.HeapInuse, 10)+" heapsys="+strconv.FormatUint(stats.HeapSys, 10)+" sp="+strconv.FormatUint(uint64(uintptr(unsafe.Pointer(&stats))), 16)+"\n")
 }
