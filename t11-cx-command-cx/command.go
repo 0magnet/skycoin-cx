@@ -34,6 +34,7 @@ func RootCommand() *cobra.Command {
 		DisableSuggestions:    true,
 		SilenceErrors:         true,
 		SilenceUsage:          true,
+		Annotations:           map[string]string{commandRootAnnotation: "true"},
 		Run:                   commandRootRun,
 	}
 	root.Flags().AddFlagSet(commandRootFlags())
@@ -113,8 +114,25 @@ func commandRun(root *cobra.Command, args []string) {
 	root.Run(root, args)
 }
 
+// commandRootAnnotation marks the root of the cx command tree, which another
+// program may have added under its own root.
+const commandRootAnnotation = "cx-root"
+
+// commandRootRunning is the cx root of the command that runs, for the help
+// that the flags of runStart print. Mounted, its path starts with the parent.
+var commandRootRunning *cobra.Command
+
+// commandRootOf returns the cx root of command.
+func commandRootOf(command *cobra.Command) *cobra.Command {
+	for command.Annotations[commandRootAnnotation] == "" && command.HasParent() {
+		command = command.Parent()
+	}
+	return command
+}
+
 // commandRootRun compiles and runs the source files of args.
-func commandRootRun(_ *cobra.Command, args []string) {
+func commandRootRun(command *cobra.Command, args []string) {
+	commandRootRunning = commandRootOf(command)
 	defer operationCountPrint()
 	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
 	runMain(args)
@@ -138,6 +156,7 @@ func commandRootAlias(name, short string) *cobra.Command {
 // with the exit code it returns.
 func commandExitRun(run func(*cobra.Command, []string) int) func(*cobra.Command, []string) {
 	return func(command *cobra.Command, args []string) {
+		commandRootRunning = commandRootOf(command)
 		compileropcodes.LibraryCompilerSet(embedding.Compiler{})
 		os.Exit(run(command, args))
 	}
@@ -157,16 +176,25 @@ func commandUsageOf(command *cobra.Command) {
 	}
 }
 
+// commandRootPrinted returns the cx root whose help runStart prints, the
+// running one, or a new one when no command of the tree runs.
+func commandRootPrinted() *cobra.Command {
+	if commandRootRunning != nil {
+		return commandRootRunning
+	}
+	return RootCommand()
+}
+
 // commandHelpPrint prints the help of the cx root to stdout, for the help
 // words and flags runStart reads.
 func commandHelpPrint() {
-	commandHelpOf(RootCommand())
+	commandHelpOf(commandRootPrinted())
 }
 
 // commandUsagePrint prints the usage of the cx root to stderr, after a
 // usage error of the flags runStart reads.
 func commandUsagePrint() {
-	commandUsageOf(RootCommand())
+	commandUsageOf(commandRootPrinted())
 }
 
 // commandRootFlags returns the flags of cx for its help, made from the flag
