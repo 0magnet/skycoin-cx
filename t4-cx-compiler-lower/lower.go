@@ -186,10 +186,8 @@ func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
 		return ir.Image{}, []Failure{{FailureReason: ReasonOperationRefused, FailureOpcode: uint32(code)}}
 	}
 	image, failures, heapFunction := programLower(prgrm, 0)
-	if heapFunction >= 0 && (ast.ReflectTableUsed(prgrm) || prgrm.Heap.StartsAt != prgrm.Data.StartsAt+prgrm.Data.Size) {
+	if heapFunction >= 0 && ast.ReflectTableUsed(prgrm) {
 		// The type table of reflect lies where the heap of the old loop starts.
-		// A program without data has its heap at 0, inside the stack, as
-		// only PrimaryWrite sets Heap.StartsAt.
 		return image, append(failures, Failure{FailureFunction: uint32(heapFunction), FailureReason: ReasonOperandHeap})
 	}
 	if heapFunction >= 0 {
