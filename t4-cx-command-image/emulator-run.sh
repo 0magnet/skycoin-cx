@@ -70,6 +70,14 @@ esp32c3)
 	;;
 esac
 
+# TEMPORARY: the largest stack frames of the firmware, for the #715 crash.
+for d in llvm-objdump llvm-objdump-20 llvm-objdump-19 llvm-objdump-18 llvm-objdump-17 llvm-objdump-16; do
+	if command -v "$d" >/dev/null; then
+		"$d" -d --no-show-raw-insn "$firmware" | awk '/^[0-9a-f]+ <.*>:$/{name=$0; n=0; next} {n++} n<10 && /sub(\.w)?[ \t]+sp, (sp, )?#/{match($0,/#0x[0-9a-f]+|#[0-9]+/); print substr($0,RSTART+1,RLENGTH-1), name}' | while read -r v rest; do printf "frame %d %s\n" "$v" "$rest"; done | sort -k2 -rn | head -14 >&2
+		break
+	fi
+done
+
 # CX_MCU_FIRMWARE names a file to keep the firmware in, to measure it.
 [ -n "${CX_MCU_FIRMWARE:-}" ] && cp "$firmware" "$CX_MCU_FIRMWARE"
 
