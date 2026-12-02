@@ -43,3 +43,7 @@ The gain is in call heavy code without recursion, primes most. The
 recursive benchmarks keep their check, their few percent come from the
 calls around the recursion and from noise, the desktop ran a browser.
 ackermann's loop version (cx-bench D145) was not measured here.
+
+Superseded on the LLVM target by D143: no function takes the depth, the
+functions in or reaching a cycle check the native stack pointer at entry,
+see docs/LlvmTarget.md.

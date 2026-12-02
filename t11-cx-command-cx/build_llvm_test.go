@@ -410,19 +410,19 @@ func main() {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	small := image
-	small.ImageStackSize = 4096
+	small.ImageStackSize = 64
 	for _, c := range []struct {
 		image *ir.Image
 		want  []string
 	}{
 		{&image, []string{
-			`define internal i32 @"cx\.\d+\.[^"]*fib"\(i32 %depth, i32 %in0\)`,
+			`define internal i32 @"cx\.\d+\.[^"]*fib"\(i32 %in0\)`,
 			`define internal \{ i32, i64 \} @"cx\.\d+\.[^"]*pair"\(i32 %in0\)`,
 			`define internal i32 @"cx\.\d+\.[^"]*addressed"\(i32 %fp, i32 %in0\)`,
 		}},
 		{&small, []string{
-			`define internal i32 @"cx\.\d+\.[^"]*fib"\(i32 %fp, i32 %depth, i32 %in0\)`,
-			`icmp ugt i64 %t\d+, 4096`,
+			`define internal i32 @"cx\.\d+\.[^"]*fib"\(i32 %fp, i32 %in0\)`,
+			`icmp ugt i64 %t\d+, 64`,
 		}},
 	} {
 		module, _, err := llvm.Emit(c.image, buildLlvmOptions())
@@ -436,10 +436,8 @@ func main() {
 		}
 	}
 	cc := llvmTestClang(t)
-	for _, run := range []*ir.Image{&image, &small} {
-		if got, want := llvmTestNative(t, cc, run, buildLlvmOptions()), llvmTestVm(t, run); !bytes.Equal(got, want) {
-			t.Errorf("stack %d: native prints %q, vm %q", run.ImageStackSize, got, want)
-		}
+	if got, want := llvmTestNative(t, cc, &image, buildLlvmOptions()), llvmTestVm(t, &image); !bytes.Equal(got, want) {
+		t.Errorf("native prints %q, vm %q", got, want)
 	}
 }
 
@@ -512,11 +510,13 @@ func main() {
 	}
 }
 
-// TestLlvmCallDepth checks that only a function in a cycle of calls, or one
-// that calls into a cycle, takes the call depth (optimization 0004).
-func TestLlvmCallDepth(t *testing.T) {
+// TestLlvmStackGuard checks that only a function in a cycle of calls, or one
+// that calls into a cycle, checks the native stack pointer, that no function
+// takes a call depth, and that a function that cannot return without
+// recursing keeps its calls off the tail (decision D143).
+func TestLlvmStackGuard(t *testing.T) {
 	initProgram()
-	compileRunSources(t, []string{"calldepth.cx"}, []string{`package main
+	compileRunSources(t, []string{"stackguard.cx"}, []string{`package main
 
 func twice(n i32) (out i32) {
 	out = n * 2
@@ -542,9 +542,16 @@ func parity(n i32) (out bool) {
 	out = even(n)
 }
 
+func endless(n i32) {
+	endless(n + 1)
+}
+
 func main() {
 	bool.print(parity(7))
 	i32.print(twice(4))
+	if twice(1) == 3 {
+		endless(0)
+	}
 }
 `})
 	image, failures := lower.Program(astbuild.AST)
@@ -557,16 +564,173 @@ func main() {
 	}
 	for _, want := range []string{
 		`define internal i32 @"cx\.\d+\.[^"]*twice"\(i32 %in0\)`,
-		`define internal i8 @"cx\.\d+\.[^"]*even"\(i32 %depth, i32 %in0\)`,
-		`define internal i8 @"cx\.\d+\.[^"]*odd"\(i32 %depth, i32 %in0\)`,
-		`define internal i8 @"cx\.\d+\.[^"]*parity"\(i32 %depth, i32 %in0\)`,
+		`define internal i8 @"cx\.\d+\.[^"]*even"\(i32 %in0\)`,
+		`define internal i8 @"cx\.\d+\.[^"]*odd"\(i32 %in0\)`,
+		`define internal i8 @"cx\.\d+\.[^"]*parity"\(i32 %in0\)`,
+		`notail call void @"cx\.\d+\.[^"]*endless"`,
+		`call void @cx_rt_stack_start\(ptr %stack_base, i64 0\)`,
 	} {
 		if !regexp.MustCompile(want).Match(module) {
 			t.Errorf("module has no %s", want)
 		}
 	}
+	// even, odd, parity, endless and main check, twice does not.
+	if guards := bytes.Count(module, []byte("%stack_over = icmp")); guards != 5 {
+		t.Errorf("%d stack checks, want 5", guards)
+	}
+	if bytes.Contains(module, []byte("%depth")) || regexp.MustCompile(`notail call i8`).Match(module) {
+		t.Errorf("module counts the call depth or keeps a call of even or odd off the tail")
+	}
 	cc := llvmTestClang(t)
 	if got, want := llvmTestNative(t, cc, &image, buildLlvmOptions()), llvmTestVm(t, &image); !bytes.Equal(got, want) {
 		t.Errorf("native prints %q, vm %q", got, want)
+	}
+}
+
+// llvmTestAckermann is the recursive Ackermann function of the ackermann
+// benchmark and the loop with an explicit stack that gives the same value.
+const llvmTestAckermann = `package main
+
+func ackermann(m i32, n i32) (out i32) {
+	if m == 0 {
+		out = n + 1
+	} else {
+		if n == 0 {
+			out = ackermann(m-1, 1)
+		} else {
+			out = ackermann(m-1, ackermann(m, n-1))
+		}
+	}
+}
+
+func ackermannLoop(m i32, n i32) (out i32) {
+	var stack [8192]i32
+	var top i32
+	stack[0] = m
+	top = 1
+	for top > 0 {
+		top = top - 1
+		m = stack[top]
+		if m == 0 {
+			n = n + 1
+		} else {
+			if n == 0 {
+				stack[top] = m - 1
+				top = top + 1
+				n = 1
+			} else {
+				stack[top] = m - 1
+				stack[top+1] = m
+				top = top + 2
+				n = n - 1
+			}
+		}
+	}
+	out = n
+}
+`
+
+// TestLlvmStackGuardAckermann checks that the native recursive Ackermann(3,
+// 8), whose calls nest about 2047 deep, past the 1000 frames of vm, gives the
+// value vm gives with the loop, while vm stops the recursion with a stack
+// overflow (decision D143).
+func TestLlvmStackGuardAckermann(t *testing.T) {
+	cc := llvmTestClang(t)
+	initProgram()
+	compileRunSources(t, []string{"ackermannloop.cx"}, []string{llvmTestAckermann + `
+func main() {
+	i32.print(ackermannLoop(3, 8))
+}
+`})
+	loop, failures := lower.Program(astbuild.AST)
+	if len(failures) > 0 {
+		t.Fatalf("does not lower: %+v", failures)
+	}
+	want := llvmTestVm(t, &loop)
+	if string(want) != "2045\n" {
+		t.Fatalf("vm loop prints %q, want 2045", want)
+	}
+	initProgram()
+	compileRunSources(t, []string{"ackermann.cx"}, []string{llvmTestAckermann + `
+func main() {
+	i32.print(ackermann(3, 8))
+}
+`})
+	recursive, failures := lower.Program(astbuild.AST)
+	if len(failures) > 0 {
+		t.Fatalf("does not lower: %+v", failures)
+	}
+	if got := llvmTestNative(t, cc, &recursive, buildLlvmOptions()); !bytes.Equal(got, want) {
+		t.Errorf("native recursion prints %q, the vm loop %q", got, want)
+	}
+	machine := vm.MachineNew(&recursive, 1<<20)
+	if stop, _ := machine.Run(recursive.ImageEntryMain, 0); stop != vm.StopStackOverflow {
+		t.Errorf("vm recursion stopped with %d, want the stack overflow %d", stop, vm.StopStackOverflow)
+	}
+}
+
+// TestLlvmStackGuardRunaway builds runaway recursion, a call in tail position
+// that never returns and a call that is not, and checks that each stops at
+// the native stack guard with the stack overflow exit code and the byte limit
+// of --llvm-stack-bytes, instead of a crash or an endless loop.
+func TestLlvmStackGuardRunaway(t *testing.T) {
+	llvmTestClang(t)
+	dir := t.TempDir()
+	sources := map[string]string{
+		"tail.cx": `package main
+
+func recur(n i32) {
+	recur(n + 1)
+}
+
+func main() {
+	i32.print(1)
+	recur(1)
+}
+`,
+		"nottail.cx": `package main
+
+func down(n i32) (out i32) {
+	if n == 0 {
+		out = 0
+	} else {
+		out = down(n+1)*3 + 1
+	}
+}
+
+func main() {
+	i32.print(1)
+	i32.print(down(1))
+}
+`,
+	}
+	harness := executionRecordHarnessNew(t)
+	for name, source := range sources {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(source), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		for _, stackBytes := range []string{"", "262144"} {
+			output := filepath.Join(dir, strings.TrimSuffix(name, ".cx")+stackBytes)
+			if goruntime.GOOS == "windows" {
+				output += ".exe"
+			}
+			args := []string{buildCommand, "--target=" + buildTargetLlvm, name, "-o", output}
+			if stackBytes != "" {
+				args = append(args, "--llvm-stack-bytes="+stackBytes)
+			}
+			build := executionRecordProcess(t, harness.executable, []string{"CX_TEST_RUN_MAIN=1"}, dir, "", args...)
+			if build.exitCode != 0 {
+				t.Fatalf("%s: cx build exit code %d: %s", name, build.exitCode, build.stderr)
+			}
+			run := executionRecordProcess(t, output, nil, dir, "")
+			limit := regexp.MustCompile(`^1\nerror: ` + regexp.QuoteMeta(name) + `:\d+, CX_RUNTIME_STACK_OVERFLOW_ERROR, stack overflow, native stack limit (\d+) bytes\n$`).FindSubmatch(run.stdout)
+			if run.timedOut || run.exitCode != valuetypes.CXRuntimeStackOverflowError || limit == nil {
+				t.Errorf("%s %s: exit code %d, timed out %v, output %q", name, stackBytes, run.exitCode, run.timedOut, run.stdout)
+				continue
+			}
+			if stackBytes != "" && string(limit[1]) != stackBytes {
+				t.Errorf("%s: limit %s bytes, want %s", name, limit[1], stackBytes)
+			}
+		}
 	}
 }

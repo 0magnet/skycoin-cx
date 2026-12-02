@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
@@ -66,6 +67,13 @@ func buildLlvm(options buildOptions) int {
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	llvmOptions := buildLlvmOptions()
 	llvmOptions.Debug = options.buildOptionsDebug
+	if options.buildOptionsLlvmStackBytes != "" {
+		stackBytes, err := strconv.ParseUint(options.buildOptionsLlvmStackBytes, 10, 64)
+		if err != nil || stackBytes == 0 {
+			return buildFail(fmt.Sprintf("--llvm-stack-bytes %q is not a positive number of bytes", options.buildOptionsLlvmStackBytes))
+		}
+		llvmOptions.StackBytes = stackBytes
+	}
 	linker, problem := buildLlvmLinkerChoose(options)
 	if problem != "" {
 		return buildFail(problem)

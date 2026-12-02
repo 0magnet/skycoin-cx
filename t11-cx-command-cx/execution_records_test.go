@@ -95,6 +95,23 @@ var executionRecordForms = []executionRecordForm{executionRecordFormOld, executi
 // output is checked against the recorded output cut there.
 var executionRecordCallStack = []byte("\n===Callstack===\n")
 
+// executionRecordStackOverflow matches the last line of a stack overflow.
+// A native program stops at its own stack limit, not at the 1000 frames of
+// vm, so its line may name another place and adds the limit (D143).
+var executionRecordStackOverflow = regexp.MustCompile(`(?m)^error: [^\n]*:\d+, CX_RUNTIME_STACK_OVERFLOW_ERROR, stack overflow(, native stack limit \d+ bytes)?\n\z`)
+
+// executionRecordNativeMatches reports whether the stdout of a native run
+// is the recorded stdout cut at the call stack, the stack overflow line
+// aside.
+func executionRecordNativeMatches(native []byte, recorded []byte) bool {
+	if bytes.Equal(native, recorded) {
+		return true
+	}
+	nativeAt := executionRecordStackOverflow.FindIndex(native)
+	recordedAt := executionRecordStackOverflow.FindIndex(recorded)
+	return nativeAt != nil && recordedAt != nil && bytes.Equal(native[:nativeAt[0]], recorded[:recordedAt[0]])
+}
+
 // executionRecord is one line of the records section.
 type executionRecord struct {
 	recordHash  string
@@ -723,7 +740,7 @@ func TestExecutionRecords(t *testing.T) {
 				return false
 			}
 			if cut := bytes.Index(recorded, executionRecordCallStack); (form == executionRecordFormNative || form == executionRecordFormImageCore) && cut >= 0 {
-				return bytes.Equal(run.stdout, append(recorded[:cut:cut], '\n'))
+				return executionRecordNativeMatches(run.stdout, append(recorded[:cut:cut], '\n'))
 			}
 			return executionRecordHash(run.stdout) == record.outputHash
 		}

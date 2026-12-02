@@ -36,6 +36,7 @@ type buildOptions struct {
 	buildOptionsDepthQuiet       bool
 	buildOptionsLlvmLinker       string
 	buildOptionsLlvmTinygoTarget string
+	buildOptionsLlvmStackBytes   string
 	buildOptionsCompile          []string
 }
 
@@ -177,6 +178,8 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 			target = &options.buildOptionsLlvmLinker
 		case "llvm-tinygo-target":
 			target = &options.buildOptionsLlvmTinygoTarget
+		case "llvm-stack-bytes":
+			target = &options.buildOptionsLlvmStackBytes
 		case "target":
 			target = &options.buildOptionsTarget
 		case "llvm-stats":
@@ -351,6 +354,11 @@ and passes its own command line arguments to it as os.Args.
 --llvm-tinygo-target name
                     With --target=llvm, cross compile for this TinyGo
                     target, such as pico, with tinygo.
+--llvm-stack-bytes n
+                    With --target=llvm, the native stack in bytes that a
+                    recursive program may use before it stops with a
+                    stack overflow. By default 7/8 of the stack of the
+                    main thread, see docs/LlvmTarget.md.
 
 The core has no parser. It links a system library only when the program
 calls it and --enable enables it, and only the cipher library brings a
