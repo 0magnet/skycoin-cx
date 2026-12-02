@@ -6,14 +6,8 @@ github.com/0magnet/afero/mem
 # github.com/0magnet/bottle v0.0.1-0.20261128194400-933074d2002b
 ## explicit; go 1.24
 github.com/0magnet/bottle/proc
-# github.com/0magnet/coloredcobra v1.0.4-0.20261012213101-faa6bd8f94c5
-## explicit; go 1.26.0
-github.com/0magnet/coloredcobra
-# github.com/0magnet/u-root v0.16.1-0.20261003214924-44e47b732754
-## explicit; go 1.26.6
-github.com/0magnet/u-root/pkg/ls
-# github.com/0magnet/websh v0.0.1-0.20261202193304-984105f67b56
-## explicit; go 1.26.6
+# github.com/0magnet/websh v0.0.1-0.20261202210137-407db2a23c45
+## explicit; go 1.27.0
 github.com/0magnet/websh/progressive
 github.com/0magnet/websh/shell
 github.com/0magnet/websh/shell/backingfs
@@ -63,6 +57,9 @@ github.com/itchyny/gojq
 # github.com/itchyny/timefmt-go v0.1.9
 ## explicit; go 1.24
 github.com/itchyny/timefmt-go
+# github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67
+## explicit; go 1.15
+github.com/ivanpirog/coloredcobra
 # github.com/klauspost/compress v1.20.5
 ## explicit; go 1.25
 github.com/klauspost/compress
@@ -99,8 +96,8 @@ github.com/pierrec/lz4/v4/internal/xxh32
 # github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 ## explicit
 github.com/skycoin/gltext
-# github.com/skycoin/skycoin v0.28.9-0.20261130032753-b1d88e4d3789
-## explicit; go 1.27.3
+# github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5
+## explicit; go 1.27.4
 github.com/skycoin/skycoin/src/cipher
 github.com/skycoin/skycoin/src/cipher/base58
 github.com/skycoin/skycoin/src/cipher/bech32
@@ -115,6 +112,9 @@ github.com/spf13/cobra
 # github.com/spf13/pflag v1.1.0
 ## explicit; go 1.12
 github.com/spf13/pflag
+# github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6
+## explicit; go 1.27.0
+github.com/u-root/u-root/pkg/ls
 # github.com/urfave/cli/v3 v3.14.0
 ## explicit; go 1.22
 github.com/urfave/cli/v3

@@ -18,7 +18,7 @@ go.etcd.io/bbolt the program store of t0-cx-tools-packagestore
 github.com/urfave/cli/v3 the command line of t1-cx-tools-programtest
 github.com/pierrec/lz4/v4 LZ4 compression of stored programs in t1-cx-tools-packageloader
 github.com/0magnet/websh the commands and the file system backing of sys/cxshell
-github.com/0magnet/u-root the ls and other core commands of websh
+github.com/u-root/u-root the ls and other core commands of websh
 github.com/0magnet/afero the file system interface of websh, a fork of spf13/afero
 github.com/benhoyt/goawk the awk command of websh
 github.com/itchyny/gojq the jq command of websh
@@ -30,7 +30,7 @@ golang.org/x/text the Unicode normalisation of afero
 github.com/klauspost/compress the zstd coder of the core archive that a release cx carries (D233), in t1-cx-tools-corearchive; no core links it
 github.com/spf13/cobra the command tree and help of cx, as skywire and skycoin use it, so skywire can add the cx commands under its own root
 github.com/spf13/pflag the flags of the cx help, through cobra
-github.com/0magnet/coloredcobra the colors of the cx help, as in skywire and skycoin
+github.com/ivanpirog/coloredcobra the colors of the cx help, as in skywire and skycoin
 github.com/fatih/color the colors of coloredcobra
 github.com/mattn/go-colorable the colored output of fatih/color on Windows
 github.com/mattn/go-isatty the terminal check of fatih/color
