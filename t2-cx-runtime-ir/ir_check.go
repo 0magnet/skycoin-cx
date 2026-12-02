@@ -88,7 +88,7 @@ func ImageCheckLabelWords(image *Image) int {
 // its memory, code or tables. labels is scratch of ImageCheckLabelWords
 // words, so the check allocates nothing.
 func ImageCheck(image *Image, labels []uint64) ImageCheckProblem {
-	memory := uint64(image.ImageDataStart) + uint64(len(image.ImageData)) + uint64(image.ImageScratchSize)
+	memory := uint64(image.ImageDataStart) + uint64(len(image.ImageData)) + uint64(image.ImageHeapSize) + uint64(image.ImageScratchSize)
 	if image.ImageDataStart < image.ImageStackSize || memory+ImageCheckTailSize > math.MaxUint32 {
 		return ImageCheckProblemLayout
 	}
@@ -174,6 +174,9 @@ func imageCheckFunction(image *Image, function uint32, memory uint64, labels []u
 		op := in.InstrOpcode
 		switch {
 		case op == OpcodeInvalid || op >= OpcodeCount:
+			return ImageCheckProblemOpcode
+		case OpcodeHeap(op) && image.ImageHeapSize == 0:
+			// An image file holds no heap, see docs/IR.md "Heap".
 			return ImageCheckProblemOpcode
 		case op == OpcodeCallFrame:
 			pending = int64(in.InstrN)
@@ -282,6 +285,16 @@ func (operands imageCheckOperands) instrValid(in *Instr) bool {
 		return operands.scalarsValid(in, scalarA|scalarC)
 	case op == OpcodeAddressOf:
 		return operands.scalarsValid(in, scalarC)
+	case op == OpcodeAddressSliceIndexStatic, op == OpcodeAddressSliceIndex, op == OpcodeSliceAppend:
+		return operands.scalarsValid(in, scalarA|scalarB|scalarC)
+	case op == OpcodeSliceLength, op == OpcodeStrLength:
+		return operands.scalarsValid(in, scalarA|scalarC)
+	case op == OpcodeI32Constant:
+		return operands.scalarsValid(in, scalarC)
+	case op == OpcodeHeapEscapedAllocate:
+		return operands.scalarsValid(in, scalarA)
+	case op == OpcodeHeapCollect:
+		return true
 	case op >= OpcodeBoolNot && op < OpcodeCount:
 		return operands.scalarsValid(in, scalarA|scalarB|scalarC)
 	}

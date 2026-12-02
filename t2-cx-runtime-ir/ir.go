@@ -98,7 +98,8 @@ type Func struct {
 // Image is a program ready to run. ImageFuncs is indexed like the compiler's
 // function list, so a function id is the same in both. Memory is the stack,
 // ImageStackSize bytes from 0, then ImageData at ImageDataStart, then
-// ImageScratchSize bytes of scratch that only the machine sees. The scratch
+// ImageHeapSize bytes of heap, then ImageScratchSize bytes of scratch that
+// only the machine sees. The scratch
 // holds computed addresses and loaded values for one expression at a time.
 // ImageText holds the constant bytes OpcodePrintText writes. An entry is a
 // function id or ImageFuncNone. ImageFuncNames[i] names ImageFuncs[i].
@@ -120,6 +121,13 @@ type Image struct {
 	ImageLocalNames  []string
 	ImageReadOnly    []Span
 
+	// ImageHeapSize is the heap cap, the bytes after the data segment the heap
+	// grows to, and 0 for an image that never allocates. ImageHeapSizeInit is
+	// opcodetable.HeapSizeInit when it was lowered, the first heap size and the
+	// floor a collection shrinks the heap to.
+	ImageHeapSize     uint32
+	ImageHeapSizeInit uint32
+
 	// ImageOperationsEnabled holds the library opcodes the run may call, as
 	// CXProgram.ProgramOperationsEnabled. The loader refuses an image that
 	// uses one outside it, so no instruction checks it (decision D119).
@@ -132,9 +140,14 @@ type Image struct {
 }
 
 // ImageDataEnd returns the first byte after the data segment, where the
-// scratch starts.
+// heap starts.
 func ImageDataEnd(image *Image) uint32 {
 	return image.ImageDataStart + uint32(len(image.ImageData))
+}
+
+// ImageScratchStart returns the first byte of the scratch, after the heap.
+func ImageScratchStart(image *Image) uint32 {
+	return ImageDataEnd(image) + image.ImageHeapSize
 }
 
 // PrintStrMode is how OpcodePrintStr writes a str.
@@ -230,8 +243,42 @@ const (
 	// OpcodeAddressOf writes the address A as a pointer at C.
 	OpcodeAddressOf
 	// OpcodeAddressPointer writes the address in slot A plus M as a pointer
-	// at C.
+	// at C. With N set, an address inside a heap object becomes a pointer to
+	// the object header, as PointerOfAddress makes it.
 	OpcodeAddressPointer
+	// OpcodeI32Constant writes M as an i32 at C, the length of an array.
+	OpcodeI32Constant
+	// OpcodeStrLength writes the byte length of the str at A as an i32 at C.
+	OpcodeStrLength
+
+	// The slice and heap opcodes, see docs/IR.md "Heap". The heap starts at
+	// the end of the data segment, as Heap.StartsAt of the old loop, and an
+	// object is ObjectHeaderSize bytes of header and then its payload. A
+	// slice object holds its capacity and length after the header and then
+	// its elements.
+	//
+	// OpcodeAddressSliceIndexStatic writes to slot C the address of element
+	// i32 B of the slice whose object pointer is at A, N bytes per element.
+	// An index below 0 or not below the length stops the run, as
+	// finalOffsetSliceIndexes does. A nil slice has length 0.
+	OpcodeAddressSliceIndexStatic
+	// OpcodeAddressSliceIndex is OpcodeAddressSliceIndexStatic for the slice
+	// pointer at the address in slot A plus M.
+	OpcodeAddressSliceIndex
+	// OpcodeSliceLength writes the length of the slice whose pointer is at A
+	// as an i32 at C.
+	OpcodeSliceLength
+	// OpcodeSliceAppend appends M elements of N bytes from B to the slice
+	// whose pointer is at A and writes the pointer of the result at C, as
+	// OpSliceAppend does. A slice without room is copied to a new object.
+	OpcodeSliceAppend
+	// OpcodeHeapEscapedAllocate writes a new zeroed object of N payload
+	// bytes to the pointer slot A of an escaped local, as EscapedAllocate.
+	OpcodeHeapEscapedAllocate
+	// OpcodeHeapCollect ends an expression that allocates. It collects
+	// the heap when the bytes allocated since the last collection pass the
+	// limit, as the tick of the old loop does after the same expression.
+	OpcodeHeapCollect
 	// OpcodePrintText writes M bytes of ImageText from N to the output.
 	OpcodePrintText
 	// OpcodePrintValue writes the value at A, of types.Code M, to the
@@ -803,4 +850,16 @@ const (
 // OpcodeCompiler reports whether op is an opcode of the compiler library.
 func OpcodeCompiler(op Opcode) bool {
 	return op >= OpcodeCompilerFirst && op <= OpcodeCompilerLast
+}
+
+// OpcodeHeapFirst and OpcodeHeapLast bound the slice and heap opcodes, which
+// need an image with a heap.
+const (
+	OpcodeHeapFirst = OpcodeAddressSliceIndexStatic
+	OpcodeHeapLast  = OpcodeHeapCollect
+)
+
+// OpcodeHeap reports whether op is a slice or heap opcode.
+func OpcodeHeap(op Opcode) bool {
+	return op >= OpcodeHeapFirst && op <= OpcodeHeapLast
 }

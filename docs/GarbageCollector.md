@@ -134,24 +134,41 @@ collector runs only between steps.
 
 ### The vm
 
-The vm (t3-cx-runtime-vm) has no heap. `lower` rejects every heap operand
-(`ReasonOperandHeap`) and every opcode outside its subset, so a program that
-allocates runs on the old loop, and the vm has nothing to collect and no
-tick. When it gains heap opcodes, its safe points are `OpcodeCall`,
-`OpcodeReturn` and backward jumps, where every root is in a frame slot, and
-the check stays two loads so `TestRunVmAllocs` stays 0.
+The vm (t3-cx-runtime-vm) has the heap of the old loop at the same
+addresses, for `append`, slice indexes and escaped locals (see "Heap" in
+[IR.md](IR.md#heap)). vm_heap.go repeats `SequenceAllocate`, `MemoryResize`,
+the pressure limit and the resize after a collection on the machine fields
+`MachineHeapPointer`, `MachineHeapSize`, `MachineHeapPressure` and
+`MachineHeapPressureLimit`.
+
+- Its tick is `OpcodeHeapCollect`, which the lowering puts after every
+  expression that allocates. The pressure only grows at an allocation, so
+  it collects after the same expressions as the tick of the old loop after
+  every step. Code that allocates nothing has no tick.
+- The collection is a `vm.HeapCollector`, which t5-cx-runtime-core gives
+  the machine. `ast.GarbageCollectorVmCollect` builds the root table from
+  the globals and the frames of the machine, `MachineFrames[:MachineDepth]`
+  and the current function, with the roots `gcFrameRoots` gives the old
+  loop, and runs `gc.GarbageCollectorCollect` on the machine memory. vm
+  imports neither t3-cx-core-ast nor t2-cx-runtime-gc.
+- `ast.GarbageCollectorRootsPrepare` builds the roots and the collector
+  scratch before the run, as `GarbageCollectorPrepare` does for the old
+  loop, so a collection allocates nothing.
+- A machine without a collector, a nested image of sys/cxir, never
+  collects, and its heap grows to the cap. An image file holds no roots, so
+  `cx build --target=image` refuses a program with a heap.
 
 ## Which packages are GC free
 
 | Package | Imports t3-cx-core-ast | Reaches the GC |
 | --- | --- | --- |
 | t2-cx-runtime-ir, the IR base | no | no |
-| t3-cx-runtime-vm, the vm executor | no | no. The machine has no heap |
+| t3-cx-runtime-vm, the vm executor | no | allocation and the tick of its own heap. The collection is the vm.HeapCollector of the host |
 | t2-cx-runtime-gc, the collector | no | it is the collector |
-| t4-cx-compiler-lower | yes | no. It reads the program and rejects heap operands |
+| t4-cx-compiler-lower | yes | no. It reads the program and emits the heap opcodes |
 | t4-cx-runtime-interpreter, the old loop | yes | the tick, and allocation through its opcodes |
 | t4-cx-runtime-opcodes | yes | allocation, in 17 of its 22 files |
-| t5-cx-runtime-core, the executor | yes | through the old loop |
+| t5-cx-runtime-core, the executor | yes | through the old loop, and the collector it gives vm |
 
 `make check-gcreach` fails when t2-cx-runtime-ir or t3-cx-runtime-vm imports
 t3-cx-core-ast or t2-cx-runtime-gc.

@@ -38,8 +38,8 @@ const (
 	// StopIndexNegative is an array index below 0, which the old loop
 	// rejects in types.I32ToPtrCast.
 	StopIndexNegative
-	// StopAddressInvalid is a computed address or a str outside the stack
-	// and data segment. The machine has no heap.
+	// StopAddressInvalid is a computed address or a str outside the stack,
+	// the data segment and the heap.
 	StopAddressInvalid
 	// StopOutputFlush asks the caller to write MachineOutput and wait until
 	// it is written, the flush of the program, then Resume (decision D142).
@@ -56,6 +56,9 @@ const (
 	// StopNetReplayRecordMismatch is a net update the replay record does not
 	// hold, or one that names a socket the program did not open.
 	StopNetReplayRecordMismatch
+	// StopHeapExhausted is an allocation past the heap cap, the out of memory
+	// error of the old loop. MachineHeapRequest holds the bytes it asked for.
+	StopHeapExhausted
 	// StopCount is one past the last Stop.
 	StopCount
 )
@@ -80,6 +83,7 @@ var StopExitCodes = [StopCount]int32{
 	StopCipherHashStateInvalid:   valuetypes.CXRuntimeError,
 	StopCipherHashStateTableFull: valuetypes.CXRuntimeError,
 	StopNetReplayRecordMismatch:  valuetypes.CXRuntimeError,
+	StopHeapExhausted:            valuetypes.CXRuntimeHeapExhaustedError,
 }
 
 // StopMessages is what vm prints after the error string for each error
@@ -94,6 +98,7 @@ var StopMessages = [StopCount]string{
 	StopCipherHashStateInvalid:   cipherstate.HashStateInvalid{}.Error(),
 	StopCipherHashStateTableFull: cipherstate.HashStateTableFull{}.Error(),
 	StopNetReplayRecordMismatch:  "the net replay record has no such update, or one of its entries names a socket the program did not open",
+	StopHeapExhausted:            "out of memory",
 }
 
 // Resumable reports whether the caller may Resume after stop.
@@ -137,6 +142,7 @@ type Machine struct {
 	MachineStackPointer uint32
 	machineResumePc     uint32
 	machineDataEnd      uint32
+	machineHeapEnd      uint32
 	machinePrintCursor  uint32
 	MachineFrames       [ir.ImageCallDepthMax]Frame
 	// MachineImageStore holds the images of sys/cxir and sys/compiler and
@@ -151,6 +157,15 @@ type Machine struct {
 	MachineHostProvider  hostcommand.Provider
 	machineCommand       hostcommand.Command
 	machineCommandResult hostcommand.CommandResult
+	// The heap, see vm_heap.go. Its fields are those of HeapSegmentStruct
+	// of the old loop. MachineHeapRequest is the size of the allocation
+	// that stopped with StopHeapExhausted.
+	MachineHeapPointer       valuetypes.Pointer
+	MachineHeapSize          valuetypes.Pointer
+	MachineHeapPressure      valuetypes.Pointer
+	MachineHeapPressureLimit valuetypes.Pointer
+	MachineHeapRequest       uint64
+	MachineHeapCollector     HeapCollector
 }
 
 // CompilerOpcodeRunner runs the sys/compiler opcode op on the block at
@@ -165,7 +180,8 @@ func MachineNew(image *ir.Image, outputSize int) *Machine {
 	machine := &Machine{MachineImage: image}
 	machine.machineDataEnd = ir.ImageDataEnd(image)
 	machine.MachineHostProvider = machineHostProviderDefault()
-	machine.MachineMemory = make([]byte, int(machine.machineDataEnd)+int(image.ImageScratchSize)+ir.ImageCheckTailSize)
+	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSize
+	machine.MachineMemory = make([]byte, int(ir.ImageScratchStart(image))+int(image.ImageScratchSize)+ir.ImageCheckTailSize)
 	machine.MachineOutput = make([]byte, 0, max(outputSize, MachineOutputMin))
 	if ir.ImageCxirEnabled(image) || ir.ImageCompilerEnabled(image) {
 		machine.MachineImageStore = ir.ImageStoreNew(ir.ImageStoreRoomDefault)
@@ -177,7 +193,7 @@ func MachineNew(image *ir.Image, outputSize int) *Machine {
 }
 
 // Reset clears the stack, the output and the test count and reloads the data
-// segment.
+// segment and the heap.
 func (machine *Machine) Reset() {
 	image := machine.MachineImage
 	clear(machine.MachineMemory[:image.ImageDataStart])
@@ -186,6 +202,7 @@ func (machine *Machine) Reset() {
 	machine.machinePrintCursor = 0
 	machine.MachineTestFailures = 0
 	machine.MachineDepth = 0
+	machine.heapReset()
 }
 
 // Run runs function entry with its frame at framePointer until it returns

@@ -615,6 +615,8 @@ func accesses(in *ir.Instr) []access {
 		return []access{{0, typeSize(valuetypes.Code(m)), false}}
 	case ir.OpcodePrintStr:
 		return []access{{0, pointerSize, false}}
+	case ir.OpcodeI32Constant:
+		return []access{{2, 4, false}}
 	}
 	fact := &opcodeFacts[in.InstrOpcode]
 	if fact.OpcodeFactName == "" {
@@ -1069,6 +1071,8 @@ func (e *emitter) instr(pc uint32, in *ir.Instr) error {
 		e.call.pendingCallArgs[in.InstrC] = v
 		e.call.pendingCallSizes[in.InstrC] = in.InstrN
 		return nil
+	case ir.OpcodeI32Constant:
+		return e.store(in, 2, "i32", 4, strconv.FormatInt(int64(int32(in.InstrM)), 10))
 	case ir.OpcodeCall:
 		return e.instrCall(in)
 	case ir.OpcodeCallResult:

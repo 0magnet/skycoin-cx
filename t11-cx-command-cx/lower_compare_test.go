@@ -34,6 +34,11 @@ import (
 // runtime error in the old loop ends the process.
 const lowerCompareProgramEnv = "CX_LOWER_COMPARE_PROGRAM"
 
+// lowerCompareHeapInitialZeroEnv makes a child run its program with
+// -heap-initial 0, so the old loop and vm collect after every expression that
+// allocates.
+const lowerCompareHeapInitialZeroEnv = "CX_LOWER_COMPARE_HEAP_INITIAL_ZERO"
+
 // lowerCompareMarker starts each result line a child prints.
 const lowerCompareMarker = "LOWERCOMPARE "
 
@@ -170,8 +175,54 @@ func TestLowerCompare(t *testing.T) {
 	t.Logf("%d programs, %d did not compile, %d outside the subset, %d inside, %d match (%d of them exit with an error code on vm), %d mismatch",
 		len(programs), compileFailed, outside, inside, matched, stopped, mismatched)
 	t.Logf("matching programs: %s", strings.Join(matchedNames, ", "))
+	lowerCompareCollecting(t, matchedNames)
 	t.Logf("first reason a program is outside: %s", lowerCompareTop(firstReasons, 12))
 	t.Logf("opcodes outside the subset, by functions using them: %s", lowerCompareTop(opcodes, 20))
+}
+
+// lowerCompareCollecting compares the programs again with -heap-initial 0, so
+// that a program that allocates collects after every such expression, on
+// the old loop and on vm, and the heaps must still be equal.
+func lowerCompareCollecting(t *testing.T, programs []string) {
+	mismatches := make([]string, len(programs))
+	limit := make(chan struct{}, runtime.NumCPU())
+	var wait sync.WaitGroup
+	for i, program := range programs {
+		wait.Add(1)
+		limit <- struct{}{}
+		go func() {
+			defer wait.Done()
+			defer func() { <-limit }()
+			child := lowerCompareProcess(nil, []string{lowerCompareProgramEnv + "=" + program, lowerCompareHeapInitialZeroEnv + "=1"}, "", "-test.run=^TestLowerCompare$")
+			scanner := bufio.NewScanner(bytes.NewReader(child.stdout))
+			scanner.Buffer(make([]byte, 1<<20), 1<<20)
+			last := lowerCompareResult{}
+			for scanner.Scan() {
+				if line, found := strings.CutPrefix(scanner.Text(), lowerCompareMarker); found {
+					if result, err := lowerCompareParse(line); err == nil {
+						last = result
+					}
+				}
+			}
+			switch {
+			case last.Stage == lowerCompareStageMismatch:
+				mismatches[i] = last.Mismatch
+			case last.Stage == lowerCompareStageLowered && last.VmCode == valuetypes.CXSuccess && child.timedOut:
+				mismatches[i] = "the child timed out"
+			case last.Stage != lowerCompareStageMatch && last.Stage != lowerCompareStageLowered:
+				mismatches[i] = "the child stopped at stage " + string(last.Stage)
+			}
+		}()
+	}
+	wait.Wait()
+	count := 0
+	for i, mismatch := range mismatches {
+		if mismatch != "" {
+			count++
+			t.Errorf("%s with -heap-initial 0: %s", programs[i], mismatch)
+		}
+	}
+	t.Logf("%d matching programs compared again with -heap-initial 0, %d mismatch", len(programs), count)
 }
 
 // lowerCompareProcess runs the test binary with args and env added, in dir
@@ -324,6 +375,9 @@ func lowerCompareChild(t *testing.T, program string) {
 		sources[i] = string(source)
 		names[i] = filepath.Base(name)
 	}
+	if os.Getenv(lowerCompareHeapInitialZeroEnv) != "" {
+		opcodetable.HeapSizeInit = 0
+	}
 	initProgram()
 	compileRunSources(t, names, sources)
 	lowerCompareEmit(t, lowerCompareResult{Stage: lowerCompareStageCompiled})
@@ -395,8 +449,9 @@ func lowerCompareChild(t *testing.T, program string) {
 }
 
 // lowerCompareDiff describes the first difference between the memory after
-// the old loop and after vm, or returns "". The vm scratch after the data
-// segment has no counterpart in the old loop and is not compared.
+// the old loop and after vm, or returns "": the stack, the data segment and
+// the heap. The vm scratch after the heap has no counterpart in the old loop
+// and is not compared.
 func lowerCompareDiff(prgrm *ast.CXProgram, machine *vm.Machine) string {
 	oldMemory := prgrm.Memory
 	memory := machine.MachineMemory[:ir.ImageDataEnd(machine.MachineImage)]
@@ -410,6 +465,22 @@ func lowerCompareDiff(prgrm *ast.CXProgram, machine *vm.Machine) string {
 				segment = "data"
 			}
 			return fmt.Sprintf("memory differs at %d in the %s, old %d, vm %d", i, segment, oldMemory[i], memory[i])
+		}
+	}
+	if machine.MachineImage.ImageHeapSize == 0 {
+		return ""
+	}
+	// The heap up to the heap pointer, garbage included, as both allocate at
+	// the same addresses and collect at the same expressions.
+	if prgrm.Heap.Pointer != machine.MachineHeapPointer || prgrm.Heap.Size != machine.MachineHeapSize {
+		return fmt.Sprintf("the old heap pointer and size are %d and %d, vm %d and %d", prgrm.Heap.Pointer, prgrm.Heap.Size, machine.MachineHeapPointer, machine.MachineHeapSize)
+	}
+	start, end := prgrm.Heap.StartsAt, prgrm.Heap.StartsAt+prgrm.Heap.Pointer
+	if i := bytes.Compare(oldMemory[start:end], machine.MachineMemory[start:end]); i != 0 {
+		for address := start; address < end; address++ {
+			if oldMemory[address] != machine.MachineMemory[address] {
+				return fmt.Sprintf("memory differs at %d in the heap, old %d, vm %d", address, oldMemory[address], machine.MachineMemory[address])
+			}
 		}
 	}
 	return ""
