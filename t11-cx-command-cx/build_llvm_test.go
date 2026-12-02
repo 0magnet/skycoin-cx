@@ -558,7 +558,17 @@ func main() {
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	module, _, err := llvm.Emit(&image, buildLlvmOptions())
+	plain, _, err := llvm.Emit(&image, buildLlvmOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Without the guard, the default, recursion compiles like C (requirement 14).
+	if bytes.Contains(plain, []byte("llvm.stacksave")) || bytes.Contains(plain, []byte("cx_rt_stack")) || bytes.Contains(plain, []byte("notail")) {
+		t.Errorf("the default module checks the stack or keeps a call off the tail")
+	}
+	guardOptions := buildLlvmOptions()
+	guardOptions.StackGuard = true
+	module, _, err := llvm.Emit(&image, guardOptions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -582,7 +592,7 @@ func main() {
 		t.Errorf("module counts the call depth or keeps a call of even or odd off the tail")
 	}
 	cc := llvmTestClang(t)
-	if got, want := llvmTestNative(t, cc, &image, buildLlvmOptions()), llvmTestVm(t, &image); !bytes.Equal(got, want) {
+	if got, want := llvmTestNative(t, cc, &image, guardOptions), llvmTestVm(t, &image); !bytes.Equal(got, want) {
 		t.Errorf("native prints %q, vm %q", got, want)
 	}
 }
@@ -660,8 +670,12 @@ func main() {
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	if got := llvmTestNative(t, cc, &recursive, buildLlvmOptions()); !bytes.Equal(got, want) {
-		t.Errorf("native recursion prints %q, the vm loop %q", got, want)
+	guardOptions := buildLlvmOptions()
+	guardOptions.StackGuard = true
+	for _, options := range []llvm.Options{buildLlvmOptions(), guardOptions} {
+		if got := llvmTestNative(t, cc, &recursive, options); !bytes.Equal(got, want) {
+			t.Errorf("guard %v: native recursion prints %q, the vm loop %q", options.StackGuard, got, want)
+		}
 	}
 	machine := vm.MachineNew(&recursive, 1<<20)
 	if stop, _ := machine.Run(recursive.ImageEntryMain, 0); stop != vm.StopStackOverflow {
@@ -672,7 +686,8 @@ func main() {
 // TestLlvmStackGuardRunaway builds runaway recursion, a call in tail position
 // that never returns and a call that is not, and checks that each stops at
 // the native stack guard with the stack overflow exit code and the byte limit
-// of --llvm-stack-bytes, instead of a crash or an endless loop.
+// of --llvm-stack-bytes when built with --llvm-stack-guard, instead of a
+// crash or an endless loop.
 func TestLlvmStackGuardRunaway(t *testing.T) {
 	llvmTestClang(t)
 	dir := t.TempDir()
@@ -714,7 +729,7 @@ func main() {
 			if goruntime.GOOS == "windows" {
 				output += ".exe"
 			}
-			args := []string{buildCommand, "--target=" + buildTargetLlvm, name, "-o", output}
+			args := []string{buildCommand, "--target=" + buildTargetLlvm, "--llvm-stack-guard", name, "-o", output}
 			if stackBytes != "" {
 				args = append(args, "--llvm-stack-bytes="+stackBytes)
 			}

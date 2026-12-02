@@ -62,3 +62,17 @@ or pull request is named.
     and lookups on a hot path use ids, enums or typed values, not strings.
     String use that remains on a hot path is commented where it occurs.
     In progress.
+
+## Runtime
+
+14. **Checks are done at compile time; nothing is added to the runtime that
+    slows it down.** (2026-12-02) The language is minimal and the runtime
+    does as little work as possible. Loops and recursion are found by the
+    compiler: every cycle of calls is a warning, `--recursion-refuse` makes
+    it an error, and a program without one gets its call depth and stack
+    size. The native stack guard of the LLVM target is off by default and
+    `--llvm-stack-guard` turns it on, see
+    [LlvmTarget.md](LlvmTarget.md#recursion-and-the-stack).
+    [RuntimeChecks.md](RuntimeChecks.md) lists the checks that remain, with
+    their cost and whether compile-time analysis can replace them. In
+    progress.

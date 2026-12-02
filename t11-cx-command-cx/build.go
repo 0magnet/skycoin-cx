@@ -37,6 +37,8 @@ type buildOptions struct {
 	buildOptionsLlvmLinker       string
 	buildOptionsLlvmTinygoTarget string
 	buildOptionsLlvmStackBytes   string
+	buildOptionsLlvmStackGuard   bool
+	buildOptionsRecursionRefuse  bool
 	buildOptionsCompile          []string
 }
 
@@ -191,6 +193,12 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 		case "depth-quiet":
 			options.buildOptionsDepthQuiet = true
 			continue
+		case "llvm-stack-guard":
+			options.buildOptionsLlvmStackGuard = true
+			continue
+		case "recursion-refuse":
+			options.buildOptionsRecursionRefuse = true
+			continue
 		default:
 			options.buildOptionsCompile = append(options.buildOptionsCompile, arg)
 			continue
@@ -210,6 +218,12 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 	case buildTargetCore, buildTargetLlvm, buildTargetImage:
 	default:
 		return options, fmt.Sprintf("unknown --target %q, want %s, %s or %s", options.buildOptionsTarget, buildTargetCore, buildTargetLlvm, buildTargetImage)
+	}
+	if options.buildOptionsLlvmStackBytes != "" && !options.buildOptionsLlvmStackGuard {
+		return options, "--llvm-stack-bytes needs --llvm-stack-guard"
+	}
+	if options.buildOptionsRecursionRefuse && options.buildOptionsTarget == buildTargetCore {
+		return options, "--recursion-refuse needs --target=llvm or image, which build the call graph"
 	}
 	return options, ""
 }
@@ -342,6 +356,9 @@ and passes its own command line arguments to it as os.Args.
                     gives the deepest call chain and the stack a program
                     without recursion needs. A recursive call is a
                     warning, which stays.
+--recursion-refuse  With --target=llvm or image, make every recursive
+                    call, direct or mutual, a compile error instead of a
+                    warning.
 --llvm-stats        With --target=llvm, print how each scalar opcode was
                     emitted, inline or as a call into the runtime.
 --llvm-debug        With --target=llvm, add DWARF debug information: the
@@ -354,11 +371,17 @@ and passes its own command line arguments to it as os.Args.
 --llvm-tinygo-target name
                     With --target=llvm, cross compile for this TinyGo
                     target, such as pico, with tinygo.
+--llvm-stack-guard  With --target=llvm, make each function in or reaching a
+                    cycle of calls check the native stack pointer at entry,
+                    so runaway recursion stops with the vm stack overflow
+                    line and exit code 6. Off by default: recursion
+                    compiles like C and the stack limit of the host stops
+                    a runaway. See docs/LlvmTarget.md.
 --llvm-stack-bytes n
-                    With --target=llvm, the native stack in bytes that a
-                    recursive program may use before it stops with a
+                    With --llvm-stack-guard, the native stack in bytes that
+                    a recursive program may use before it stops with a
                     stack overflow. By default 7/8 of the stack of the
-                    main thread, see docs/LlvmTarget.md.
+                    main thread.
 
 The core has no parser. It links a system library only when the program
 calls it and --enable enables it, and only the cipher library brings a
