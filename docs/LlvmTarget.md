@@ -34,8 +34,8 @@ adds flags after it, so `CX_TINYGO_FLAGS=-no-debug=false` keeps the DWARF.
 and links no LLVM.
 
 * Each function of the image becomes an LLVM function that takes the frame
-  pointer and the call depth when it needs them, and its inputs, and
-  returns its outputs.
+  pointer when it needs it, and its inputs, and returns its outputs. No
+  function takes a call depth.
 * Memory is one global, `cx_mem`, laid out as the vm memory: the stack, the
   data segment, then the scratch. The data segment starts as the image data.
 * A frame variable of `ImageLocals` whose address is never taken becomes an
@@ -45,21 +45,35 @@ and links no LLVM.
   hold. A byte no variable covers whose address is taken keeps the whole
   frame in memory.
 * A load of a literal of `ImageReadOnly` becomes a constant.
-* A function takes the call depth and checks it before each call only when
-  it is in a cycle of calls or calls a function that is (decision D144,
-  optimizations/0004). Every other function has neither, so a program
-  without recursion has no depth check at all. A recursive call sees the
-  depth vm counts, as the functions on the way to it count it too. A
-  program whose deepest chain without recursion could reach the limit
-  checks the depth everywhere. Without recursion the stack check is left
-  out when the stack the call graph gives fits `-stack-size`.
-* Every check of vm stops the native run the same way: the call depth and
-  stack size of a call, an index outside its array, an address outside the
-  stack and data segment, and an integer division by zero. An index check is
+* A function in a cycle of calls, or one that calls a function that is,
+  checks the native stack pointer once at entry (decisions D143 and D144).
+  It reads the stack pointer with `llvm.stacksave` and stops the run when
+  it is below a limit the entry sets once: its own stack pointer less a
+  budget of bytes. Every other function has no check, so a program without
+  recursion checks nothing. A function in a cycle with no path to a return
+  that avoids the cycle makes its calls `notail`, so its runaway recursion
+  grows the stack and reaches the check instead of looping.
+* The budget is `--llvm-stack-bytes`, or by default 7/8 of the stack of the
+  main thread: the soft `RLIMIT_STACK` on Linux and macOS (8 MiB when it is
+  unlimited), 1 MiB on Windows, the reserve of its linkers, and the
+  `default-stack-size` of the target for TinyGo off Linux and for wasm. On
+  wasm the stack pointer is `__stack_pointer`, the shadow stack in linear
+  memory, which TinyGo runs with `-scheduler=none`.
+* The stack in `cx_mem` is checked against `-stack-size` before a call as
+  vm checks it, unless it fits: without recursion the stack the call graph
+  gives, with recursion the frames on the way to a cycle and the stack vm
+  fills at its 1000 frames. A function of a cycle whose frame stays in
+  `cx_mem` always keeps the check, as its frames have no bound.
+* Every check of vm stops the native run the same way: the stack size of a
+  call, an index outside its array, an address outside the stack and data
+  segment, and an integer division by zero. An index check is
   one compare and one branch: a mask when the length is a power of two, an
   unsigned compare with the length otherwise, with a comment in the IR
   naming the check (optimizations 0006 and 0007). The run prints the line vm
   prints and exits with its exit code.
+* The native stack check prints the stack overflow line of vm with the
+  limit, `error: fib.cx:9, CX_RUNTIME_STACK_OVERFLOW_ERROR, stack overflow,
+  native stack limit 7340032 bytes`, and exits with its exit code, 6.
 
 ## Templates and the runtime
 
@@ -147,11 +161,22 @@ variable, read from its memory. A native program keeps most variables in
 registers, so it prints the error line alone. The execution records check
 the native output up to the call stack.
 
-A function outside a cycle of calls does not check the call depth. When a
-recursive program is at the depth limit and calls a chain of two or more
-such functions, vm stops with a stack overflow inside the chain, and the
-native run finishes the chain and stops only at a later depth check, if
-it reaches one.
+vm stops a run at 1000 nested calls. A native run has no call limit and
+stops when the stack passes its byte budget, so a recursion deeper than
+1000 calls, such as Ackermann(3, 8) at about 2047, finishes natively where
+vm stops with a stack overflow. A recursion that does overflow stops at
+another depth than in vm, and its line names the function entry. The
+execution records accept that line in place of the one vm prints.
+
+A recursive call in tail position may become a jump, as in C, and then
+takes no stack. A function with a base case that recurses for ever through
+a call in tail position loops for ever, where vm stops at its call limit.
+
+On wasm, the engine keeps the frames of a function whose variables all
+live in registers on its own stack, not on `__stack_pointer`. A runaway
+recursion of such functions ends with the stack overflow of the engine,
+`RangeError: Maximum call stack size exceeded` under Node, and not with the
+CX error line.
 
 ## Execution records
 
@@ -173,3 +198,16 @@ x86-64 desktop with clang 23.1.4, net milliseconds, the median of 5 runs:
 | struct | 10540 | 951 | 2.4 | 2.0 | 1.2 |
 | memtest | 24034 | 1738 | 9.8 | 15.8 | 0.6 |
 | primes | 12066 | 740 | 55.5 | 57.3 | 1.0 |
+
+The stack check of D143 in place of the depth check, the compare programs
+fib (fib(34)) and ackermann (350 times Ackermann(3, 5)), wall time in
+microseconds with process start, the median of 11 runs per build and the
+median over five builds that link padding of 8 to 168 bytes first, on one
+core of the same desktop:
+
+| benchmark | depth check | stack check |
+|---|---:|---:|
+| fib | 30251 | 27418 |
+| ackermann | 31926 | 24982 |
+
+The stack check was faster in each of the five builds of both.
