@@ -160,6 +160,41 @@ const (
 	PrintStrModeLine
 )
 
+// PrintPlanKind is the kind of a node of a print plan, how OpcodePrintPlan
+// and OpcodeFormatPlan print a whole value with printf %v, as
+// PrintableValueAppend does. A plan lies in ImageText: a byte that is 1 when
+// operand A holds the address of the value rather than being it, a uint32
+// added to that address, then one node. Every node is its kind byte, the
+// uint32 offset after the header where the node ends, then its fields, all
+// little endian. See docs/IR.md "Strings and print plans".
+type PrintPlanKind uint8
+
+const (
+	// PrintPlanKindAtomic prints the value of the types.Code byte that follows.
+	PrintPlanKindAtomic PrintPlanKind = iota + 1
+	// PrintPlanKindPointer prints the pointer at the address, or <nil>.
+	PrintPlanKindPointer
+	// PrintPlanKindAddress prints the address itself, &v of a value.
+	PrintPlanKindAddress
+	// PrintPlanKindAmpersand prints & and then its child node.
+	PrintPlanKindAmpersand
+	// PrintPlanKindArray prints uint32 count elements of the child node,
+	// uint32 stride bytes apart, then a separator byte, 1 for a space.
+	PrintPlanKindArray
+	// PrintPlanKindSlice is PrintPlanKindArray for the slice whose pointer
+	// is at the address, its stride and separator byte before the child.
+	PrintPlanKindSlice
+	// PrintPlanKindStruct prints uint32 count fields as {name: value, ...},
+	// each a uint32 name length, the name, a uint32 offset and its node.
+	PrintPlanKindStruct
+	// PrintPlanKindStructPointer prints the struct of uint32 size bytes the
+	// pointer at the address points to as &{...}, or <nil>.
+	PrintPlanKindStructPointer
+	// PrintPlanKindReference prints the node at the uint32 offset that
+	// follows, a struct a field points back to.
+	PrintPlanKindReference
+)
+
 // ImageFuncNone is the entry id of a missing entry function.
 const ImageFuncNone = ^uint32(0)
 
@@ -250,6 +285,18 @@ const (
 	OpcodeI32Constant
 	// OpcodeStrLength writes the byte length of the str at A as an i32 at C.
 	OpcodeStrLength
+	// OpcodeStrEqual writes at C whether the strs at A and B hold the same
+	// bytes, as string.EqualityByByteValue.
+	OpcodeStrEqual
+	// OpcodeStrEqualByPointer writes at C whether the strs at A and B are the
+	// same object, as string.EqualityByHeapPointer.
+	OpcodeStrEqualByPointer
+	// OpcodeStrOrdering writes at C the i32 bytes.Compare gives for the strs at
+	// A and B, as string.OrderingByByteValue.
+	OpcodeStrOrdering
+	// OpcodeTestStrEqual is OpcodeTestEqual for the bytes of the strs at A
+	// and B, as test compares two strs.
+	OpcodeTestStrEqual
 
 	// The slice and heap opcodes, see docs/IR.md "Heap". The heap starts at
 	// the end of the data segment, as Heap.StartsAt of the old loop, and an
@@ -279,6 +326,23 @@ const (
 	// the heap when the bytes allocated since the last collection pass the
 	// limit, as the tick of the old loop does after the same expression.
 	OpcodeHeapCollect
+	// OpcodeStrConcatenation writes at C a new str of the bytes of the str
+	// at A and then those of the str at B, as string.Concatenation.
+	OpcodeStrConcatenation
+	// OpcodeFormatText, OpcodeFormatValue and OpcodeFormatStr are
+	// OpcodePrintText, OpcodePrintValue and OpcodePrintStr in PrintStrModeRaw
+	// writing to the format buffer of sprintf instead of the output.
+	// OpcodeStrOfFormat writes at C a new str of the format buffer and
+	// empties it, as sprintf does.
+	OpcodeFormatText
+	OpcodeFormatValue
+	OpcodeFormatStr
+	OpcodeStrOfFormat
+	// OpcodePrintPlan prints a whole value with the print plan of M bytes of
+	// ImageText from N, see PrintPlanKind. OpcodeFormatPlan writes it to the
+	// format buffer of sprintf. The value is at A, or at the address in A.
+	OpcodePrintPlan
+	OpcodeFormatPlan
 	// OpcodePrintText writes M bytes of ImageText from N to the output.
 	OpcodePrintText
 	// OpcodePrintValue writes the value at A, of types.Code M, to the
@@ -852,11 +916,23 @@ func OpcodeCompiler(op Opcode) bool {
 	return op >= OpcodeCompilerFirst && op <= OpcodeCompilerLast
 }
 
+// OpcodeStrFirst and OpcodeStrLast bound the str opcodes that allocate
+// nothing, which have no native form yet.
+const (
+	OpcodeStrFirst = OpcodeStrLength
+	OpcodeStrLast  = OpcodeTestStrEqual
+)
+
+// OpcodeStr reports whether op is a str opcode that allocates nothing.
+func OpcodeStr(op Opcode) bool {
+	return op >= OpcodeStrFirst && op <= OpcodeStrLast
+}
+
 // OpcodeHeapFirst and OpcodeHeapLast bound the slice and heap opcodes, which
 // need an image with a heap.
 const (
 	OpcodeHeapFirst = OpcodeAddressSliceIndexStatic
-	OpcodeHeapLast  = OpcodeHeapCollect
+	OpcodeHeapLast  = OpcodeFormatPlan
 )
 
 // OpcodeHeap reports whether op is a slice or heap opcode.

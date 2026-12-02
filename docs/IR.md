@@ -862,8 +862,9 @@ one loop, and vm fails on a program that does not lower.
   `InstrAux`, and the table is not a read only span (D152).
 
 The subset is the bool, integer and float operators, conversions and print,
-`string.PrintLine`, `printf` with a str literal format, identity, declarations,
-the jumps, `test` on non-string values and calls. Anything else gives a
+`string.PrintLine`, `printf` and `sprintf` with a str literal format, str
+concatenation, equality and ordering, identity, declarations, the jumps,
+`test` and calls. Anything else gives a
 `lower.Failure` with a `ReasonCode`.
 
 * An operand may index arrays, select struct fields and dereference pointers,
@@ -884,9 +885,11 @@ the jumps, `test` on non-string values and calls. Anything else gives a
   and `stepCallRun` make.
 * `printf` reads its format at lower time as `buildString` does. Constant text
   goes to `ImageText` and `OpcodePrintText`, each value to
-  `OpcodePrintValue` or `OpcodePrintStr`. `%v` on a whole array, struct or
-  pointer stays outside. `TestLowerCompare` lowers every program
-in `tests/` and, for each one that lowers completely, compares the memory
+  `OpcodePrintValue` or `OpcodePrintStr`. `%v` on a whole array, slice, struct
+  or pointer is a print plan, see [Strings](#strings-and-print-plans).
+
+`TestLowerCompare` lowers every program in `tests/` and, for each one that
+lowers completely, compares the memory
 after the old loop and vm. `TestExecutionRecords` checks stdout and the exit
 code of both against the execution records, see
 [ExecutionRecords.md](ExecutionRecords.md).
@@ -989,6 +992,39 @@ collect after every expression that allocates.
   program with a heap, and `ImageCheck` refuses a heap opcode in an image
   without one. `cx build --target=llvm` refuses it too, as the C runtime has
   no heap yet.
+
+### Strings and print plans
+
+A str is a pointer to an object whose payload is its bytes, in the data
+segment for a literal and on the heap otherwise, as in the old loop. The
+executor tells the str operations apart by image opcode, never by a name.
+
+* `OpcodeStrEqual`, `OpcodeStrEqualByPointer` and `OpcodeStrOrdering` are
+  `string.EqualityByByteValue`, `string.EqualityByHeapPointer` and
+  `string.OrderingByByteValue`. `OpcodeTestStrEqual` is `test` of two strs,
+  which `assert` compares by their bytes when the first input is a str.
+  `OpcodeTestEqual` keeps comparing every other value by its memory.
+* `OpcodeStrConcatenation` is `string.Concatenation`. It allocates the new
+  str as `StrConcatSet` does, so `OpcodeHeapCollect` follows it.
+* `sprintf` lowers as `printf`, its pieces going to `OpcodeFormatText`,
+  `OpcodeFormatValue`, `OpcodeFormatStr` and `OpcodeFormatPlan`, and then
+  `OpcodeStrOfFormat` makes the str. The pieces are written where the
+  payload of the next heap object goes and only counted past the heap cap,
+  so the format buffer is not a Go slice that grows. `OpcodeStrOfFormat`
+  allocates the object around them and keeps them when the heap grows,
+  leaving the bytes `StrBytesSet` would leave. Its output address is
+  computed before the pieces, as the old loop computes it before it runs.
+* `%v` of a whole array, slice, struct or pointer is a print plan, the nodes
+  of `ir.PrintPlanKind` that `PrintableValueAppend` walks for the type of
+  the value, built at lower time and kept in `ImageText`.
+  `OpcodePrintPlan` and `OpcodeFormatPlan` follow the plan from the address
+  of the value and print what the old loop prints, with the same checks
+  against the end of memory. A struct a field points back to is a
+  reference to its node. A print longer than the room in the output stops
+  with `StopOutputFull` and prints the rest after the caller drains it.
+* A program that prints a plan gets a heap, so image files and
+  `--target=llvm` refuse it, and `--target=llvm` refuses the other str
+  opcodes, which have no native form yet.
 
 ### Constant size
 
