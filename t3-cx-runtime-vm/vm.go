@@ -144,6 +144,10 @@ type Machine struct {
 	machineDataEnd      uint32
 	machineHeapEnd      uint32
 	machinePrintCursor  uint32
+	// machineFormatLength counts the bytes sprintf formatted so far, see
+	// formatAppend, and machineFormatValue holds one formatted value.
+	machineFormatLength uint32
+	machineFormatValue  [machinePrintMax]byte
 	MachineFrames       [ir.ImageCallDepthMax]Frame
 	// MachineImageStore holds the images of sys/cxir and sys/compiler and
 	// MachineImageRunner runs them, nil for an image that enables neither.
@@ -200,6 +204,7 @@ func (machine *Machine) Reset() {
 	copy(machine.MachineMemory[image.ImageDataStart:machine.machineDataEnd], image.ImageData)
 	machine.MachineOutput = machine.MachineOutput[:0]
 	machine.machinePrintCursor = 0
+	machine.machineFormatLength = 0
 	machine.MachineTestFailures = 0
 	machine.MachineDepth = 0
 	machine.heapReset()

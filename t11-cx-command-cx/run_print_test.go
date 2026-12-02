@@ -166,25 +166,44 @@ func TestRunPrintAllocs(t *testing.T) {
 	}
 }
 
-// TestRunVmPrintAllocs fails when printf of atomic %v values does not lower
-// or allocates on vm (#407).
+// TestRunVmPrintAllocs fails when printf of %v values, sprintf or the print
+// plans of whole values do not lower, print other than the old loop or
+// allocate on vm (#407).
 func TestRunVmPrintAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
-	discardStdout(t)
-	compileRunProgram(t, runBenchProgram{name: "atomic", source: runPrintAtomicSource})
-	image, _, outside := core.ExecutorLower(astbuild.AST)
-	if outside != "" {
-		t.Fatalf("does not lower: %s", outside)
-	}
-	machine := vm.MachineNew(&image, core.ExecutorOutputSize)
-	allocs := testing.AllocsPerRun(3, func() {
-		if code := core.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
-			t.Fatalf("code %d", code)
+	for _, p := range runPrintPrograms[:2] {
+		compileRunProgram(t, p)
+		want := lowerCompareCaptureStdout(t, func() {
+			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+				t.Fatal(err)
+			}
+		})
+		compileRunProgram(t, p)
+		image, _, outside := core.ExecutorLower(astbuild.AST)
+		if outside != "" {
+			t.Fatalf("%s does not lower: %s", p.name, outside)
 		}
-	})
-	if allocs != 0 {
-		t.Errorf("%.0f allocations per run, want 0", allocs)
+		machine := vm.MachineNew(&image, core.ExecutorOutputSize)
+		got := lowerCompareCaptureStdout(t, func() {
+			if code := core.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+				t.Fatalf("%s: code %d", p.name, code)
+			}
+		})
+		if string(got) != string(want) {
+			t.Errorf("%s: vm printed %d bytes that differ from the %d of the old loop", p.name, len(got), len(want))
+		}
+		null := lowerCompareCaptureStdout(t, func() {
+			allocs := testing.AllocsPerRun(3, func() {
+				if code := core.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+					t.Fatalf("%s: code %d", p.name, code)
+				}
+			})
+			if allocs != 0 {
+				t.Errorf("%s: %.0f allocations per run, want 0", p.name, allocs)
+			}
+		})
+		_ = null
 	}
 }
 

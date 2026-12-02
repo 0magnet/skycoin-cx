@@ -1,0 +1,55 @@
+// strs on vm: concatenation, equality, ordering, test of two strs, sprintf
+// and printf %v of whole values, with a print longer than the output buffer.
+
+package main
+
+import "sys/string"
+
+type Point struct {
+	x i32
+	name str
+}
+
+type Node struct {
+	value i32
+	next *Node
+}
+
+func main() {
+	var text str
+	for i := 0; i < 200; i++ {
+		text = string.Concatenation(text, "ab")
+	}
+	test(len(text), 400, "concatenation grows the str")
+	test(string.EqualityByByteValue(text, text), true, "equal to itself")
+	test(string.OrderingByByteValue("ab", text), -1, "a prefix orders first")
+	test(string.Concatenation("ab", "cd"), "abcd", "test compares the bytes of strs")
+
+	var built str
+	for i := 0; i < 300; i++ {
+		built = sprintf("%s%d,", built, i % 10)
+	}
+	test(len(built), 600, "sprintf grows the str")
+	test(sprintf("%d-%s-%v", 7, "x", true), "7-x-true", "sprintf writes its pieces in order")
+
+	var points []Point
+	points = append(points, Point{x: 1, name: "one"})
+	points = append(points, Point{x: 2, name: "two"})
+	var shown str
+	shown = sprintf("%v and %v", points, points[1])
+	test(shown, "[{x: 1, name: one}, {x: 2, name: two}] and {x: 2, name: two}", "sprintf %v of a slice and a struct")
+	printf("%v\n", points)
+
+	var last Node
+	last.value = 2
+	var first Node
+	first.value = 1
+	first.next = &last
+	printf("%v\n", first)
+
+	var many []i32
+	for i := 0; i < 20000; i++ {
+		many = append(many, i)
+	}
+	printf("%v\n", many)
+}

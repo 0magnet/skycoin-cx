@@ -42,8 +42,6 @@ const (
 	// ReasonOperandByReference is a reference to an inner element through a
 	// pointer, which the old loop moves back by the object header.
 	ReasonOperandByReference
-	// ReasonOperandString is a str compared by test.
-	ReasonOperandString
 	// ReasonOperandCount is an operator with an unexpected operand count.
 	ReasonOperandCount
 	// ReasonDeclarationType is a declaration of a type the old loop panics on.
@@ -87,7 +85,6 @@ var ReasonNames = [ReasonCount]string{
 	ReasonOperandIndexed:               "operand indexed",
 	ReasonOperandOutsideData:           "operand outside data",
 	ReasonOperandByReference:           "operand by reference",
-	ReasonOperandString:                "operand string",
 	ReasonOperandCount:                 "operand count",
 	ReasonDeclarationType:              "declaration type",
 	ReasonExpressionType:               "expression type",
@@ -140,22 +137,24 @@ type pendingStore struct {
 // state is one Program call. stateScratchUsed is the scratch the current
 // expression uses, stateFrameSize the frame of the current function.
 type state struct {
-	stateProgram     *ast.CXProgram
-	stateTable       opcodeTable
-	stateStackSize   uint32
-	stateDataStart   uint32
-	stateDataEnd     uint32
-	stateScratchUsed uint32
-	stateFrameSize   uint32
-	statePrintf      int
-	statePrintLine   int
-	stateLength      int
-	stateHandOff     bool
-	stateImage       ir.Image
-	stateFiles       map[ast.SourceFileGid]uint32
-	stateLocals      []ir.Local
-	stateLocalNames  map[string]uint32
-	stateReadOnly    []ir.Span
+	stateProgram          *ast.CXProgram
+	stateTable            opcodeTable
+	stateStackSize        uint32
+	stateDataStart        uint32
+	stateDataEnd          uint32
+	stateScratchUsed      uint32
+	stateFrameSize        uint32
+	statePrintf           int
+	statePrintLine        int
+	stateLength           int
+	stateSprintf          int
+	stateStrConcatenation int
+	stateHandOff          bool
+	stateImage            ir.Image
+	stateFiles            map[ast.SourceFileGid]uint32
+	stateLocals           []ir.Local
+	stateLocalNames       map[string]uint32
+	stateReadOnly         []ir.Span
 	// stateReflectTable is the address of the type table of the reflect
 	// library in the data segment and stateReflectTypes the type number of
 	// each reflect.CxTypeOfValueGet input (decision D150).
@@ -215,6 +214,8 @@ func programLower(prgrm *ast.CXProgram, heapSize uint32) (ir.Image, []Failure, i
 	s.statePrintf = opcodeNumber("printf")
 	s.statePrintLine = opcodeNumber("string.PrintLine")
 	s.stateLength = opcodeNumber("len")
+	s.stateSprintf = opcodeNumber("sprintf")
+	s.stateStrConcatenation = opcodeNumber("string.Concatenation")
 	s.stateOsArgs = osArgsAddress(prgrm)
 
 	image := &s.stateImage
@@ -486,6 +487,12 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 	case s.statePrintf:
 		code, reason := s.printf(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
+	case s.stateSprintf:
+		code, reason := s.sprintf(code, inputs, outputs)
+		return code, noFixup, false, reason, 0
+	case s.stateStrConcatenation:
+		code, reason := s.strConcatenation(code, inputs, outputs)
+		return code, noFixup, false, reason, 0
 	case s.stateLength:
 		code, reason := s.sliceLength(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
@@ -624,29 +631,29 @@ func (s *state) addressOf(code []ir.Instr, p place, pointer bool) ([]ir.Instr, i
 	return code, in, ReasonNone
 }
 
-// test lowers opTest. assert compares a str argument by its characters,
-// which stays outside the subset. The str tests are the ones assert makes.
+// test lowers opTest. assert compares two strs by their bytes, chosen by the
+// type of the first input, and any other values by their memory.
 func (s *state) test(code []ir.Instr, inputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
 	if len(inputs) != 3 {
 		return code, ReasonOperandCount
 	}
 	prgrm := s.stateProgram
 	first := prgrm.CXTypeSignatureFromArrayGet(inputs[0])
+	in := ir.Instr{InstrOpcode: ir.OpcodeTestEqual}
 	switch first.Type {
 	case ast.TypeCXArgumentDeprecate:
 		if prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(first.Meta)).StringTyped() {
-			return code, ReasonOperandString
+			in.InstrOpcode = ir.OpcodeTestStrEqual
 		}
 	case ast.TypeStruct, ast.TypePointerStruct:
 		fields := prgrm.CXTypeSignatureStructFromArrayGet(first.Meta).Fields
 		if len(fields) > 0 && prgrm.CXArgFromArrayGet(fields[len(fields)-1]).StringTyped() {
-			return code, ReasonOperandString
+			in.InstrOpcode = ir.OpcodeTestStrEqual
 		}
 	case ast.TypeAtomic, ast.TypePointerAtomic, ast.TypeArrayAtomic, ast.TypePointerArrayAtomic, ast.TypeSliceAtomic:
 	default:
 		return code, ReasonOperandNotScalar
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeTestEqual}
 	for i, signatureIndex := range inputs {
 		var lowered operand
 		var reason ReasonCode

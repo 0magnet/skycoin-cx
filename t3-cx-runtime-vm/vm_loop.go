@@ -803,6 +803,44 @@ func (machine *Machine) slow() Stop {
 		return machine.escapedAllocate(a, in.InstrN)
 	case ir.OpcodeHeapCollect:
 		machine.heapCollect()
+	case ir.OpcodeStrEqual, ir.OpcodeStrOrdering, ir.OpcodeTestStrEqual:
+		first, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		second, valid := memoryStrRead(mem, b, machine.machineHeapEnd)
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		switch in.InstrOpcode {
+		case ir.OpcodeStrEqual:
+			wBool(mem, c, bytes.Equal(first, second))
+		case ir.OpcodeStrOrdering:
+			wI32(mem, c, int32(bytes.Compare(first, second)))
+		default:
+			if !bytes.Equal(first, second) {
+				machine.MachineTestFailures++
+				return StopTestFailed
+			}
+		}
+	case ir.OpcodeStrEqualByPointer:
+		wBool(mem, c, rPointer(mem, a) == rPointer(mem, b))
+	case ir.OpcodeStrConcatenation:
+		return machine.strConcatenate(a, b, c)
+	case ir.OpcodeFormatText:
+		machine.formatAppend(machine.MachineImage.ImageText[in.InstrN : in.InstrN+in.InstrM])
+	case ir.OpcodeFormatValue:
+		machine.formatAppend(printValue(machine.machineFormatValue[:0], mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN)))
+	case ir.OpcodeFormatStr:
+		str, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		if !valid {
+			return machine.slowStop(StopAddressInvalid)
+		}
+		machine.formatAppend(str)
+	case ir.OpcodeStrOfFormat:
+		return machine.strOfFormat(c)
+	case ir.OpcodePrintPlan, ir.OpcodeFormatPlan:
+		return machine.printPlanRun(in, a)
 	case ir.OpcodeAddressOf:
 		wPointer(mem, c, a)
 	case ir.OpcodeAddressPointer:

@@ -103,7 +103,7 @@ func buildLlvm(options buildOptions) int {
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCxir) {
 		return buildFail(buildLlvmCxirRefusal)
 	}
-	if image.ImageHeapSize != 0 || buildLlvmOpcodeUsed(&image, func(op ir.Opcode) bool { return op == ir.OpcodeStrLength }) {
+	if image.ImageHeapSize != 0 || buildLlvmOpcodeUsed(&image, ir.OpcodeStr) {
 		return buildFail(buildLlvmHeapRefusal)
 	}
 	if llvmOptions.RefusalLine == "" {
@@ -284,7 +284,7 @@ const buildLlvmCxirRefusal = "the program uses the cxir library, which has no na
 
 // buildLlvmHeapRefusal is why a program that uses the heap has no native
 // form yet: the C runtime has no heap, append, collector or len of a str.
-const buildLlvmHeapRefusal = "the program uses the heap or len of a str, which have no native form yet, run it with cx"
+const buildLlvmHeapRefusal = "the program uses the heap or a str operation, which have no native form yet, run it with cx"
 
 // buildLlvmCompilerRefusal is why a program that calls sys/compiler has no
 // native form: it runs the Go compiler of cx, which a native executable does
