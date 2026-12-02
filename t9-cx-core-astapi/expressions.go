@@ -42,8 +42,8 @@ func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName string, 
 		return err
 	}
 
-	cxAtomicOpOperator := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Operator)
-	cxAtomicOpOperator.Name = cxprogram.CXProgramNameIntern(ast.NativeNames.NativeNameIndexCodeText(expressionType))
+	callee := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Callee)
+	callee.Name = cxprogram.CXProgramNameIntern(ast.NativeNames.NativeNameIndexCodeText(expressionType))
 
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
@@ -132,8 +132,8 @@ func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName st
 		return err
 	}
 
-	cxAtomicOpOperator := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Operator)
-	cxAtomicOpOperator.Name = cxprogram.CXProgramNameIntern(ast.NativeNames.NativeNameIndexCodeText(expressionType))
+	callee := cxprogram.CxIrState.CxIrStateFunctionGetOrNil(cxAtomicOp.Callee)
+	callee.Name = cxprogram.CXProgramNameIntern(ast.NativeNames.NativeNameIndexCodeText(expressionType))
 	fn, err := FunctionFind(cxprogram, functionName)
 	if err != nil {
 		return err

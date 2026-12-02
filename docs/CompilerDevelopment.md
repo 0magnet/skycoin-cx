@@ -54,8 +54,8 @@ The lifetime of a CX program in depth is given here:
 9. If CallStack’s first CXCall’s operator is nil, that means `*init` needs to be executed. (We can safely check this since CallStack is already guaranteed to be a non-zero length array of default value structures). `*init` is selected, and made into a call with the appropriate maker, with StackPointer set to `*init`’s Size. `*init` is first called, then, obviously, it loads all the expressions onto the callstack to initialize the global variables. After this finishes, the call state is fully reset.
 10. The main function is selected, and made into a call, with the frame pointer being set and the stack pointer updated by the main function’s Size (which, remember, is the size of the inputs and outputs of the function). 
 11. For each `os` argument, the argument is initialized onto the heap.
-12. Finally, CXProgram.Run is called. While the program isn’t terminated, and while untilEnd isn’t set or while nCalls isn’t zero, and while the CallCounter isn’t ever greater than untilCall (the final call):
-    1. A call is grabbed from the CallStack at CallCounter
+12. Finally, CXProgram.Run is called. While the program isn’t terminated, and while untilEnd isn’t set or while nCalls isn’t zero, and while the CallStackTop isn’t ever greater than untilCall (the final call):
+    1. A call is grabbed from the CallStack at CallStackTop
     2. Check for stackoverflow
     3. While not untilEnd, each expression is executed and popped from the CallStack. (etc...)
 
@@ -113,7 +113,7 @@ CXExpressions have the following fields:
 * Function - which function in the source code does this belong to? 
 * Package - the CXPackage this expression resides in.
 * FileName, FileLine - location in source where this CXExpression was created.
-* ThenLines, ElseLines - used to calculate current line while executing for instructions that jump, like for, if/else, and goto.
+* ThenDelta, ElseDelta - used to calculate current line while executing for instructions that jump, like for, if/else, and goto.
 * ScopeOperation - used to either initiate a new scope or exit the existing scope, or nothing if zero. 1 = begin, -1 = end.
 * TypeMethodCall, TypeStructLiteral, TypeArrayLiteral, UndTyped, BreakOperator, ContinueOperator.
 
@@ -181,7 +181,7 @@ The CX Runtime consists mainly of a [CXProgram](../t3-cx-core-ast/cxprogram_def.
 * Additionally, a CXProgram stores two arrays of CXArguments - Inputs and Outputs - which represent OS arguments and outputs.
 * A Version string and a CurrentPackage, used by the REPL and by the compiler
 * The full array of Packages (CXPackage) in the program (essentially the AST/IR)
-* Terminated - is the program terminated?
+* ProgramHalted - is the program terminated?
 * CurrentPackage - the currently active package in the program. Used by REPL, Compiler.
 
 CX Runtime also has CXCalls, which store an Operator, FramePoiner, and Line. 
@@ -190,7 +190,7 @@ CXPrograms are the root object of the entire AST for CX.
 
 The maker for CXProgram sets the CallStack to a default size, Memory, StackSize, HeapSize, HeapPointer, and Packages to default sizes.
 
-The getters are CurrentPackageGet, GetCurrentStruct (CurrentPackage.CurrentStruct), CurrentFunctionGet (CurrentPackage.CurrentFunction), GetCurrentExpression (CurrentPackage.CurrentFunction.CurrentExpression), GlobalGet(name), PackageGet(name), StructGet(structname, packagename), FunctionGet(funcname, packagename), GetCall (returns CallStack\[CallCounter\]), GetExpr (returns GetCall().Operator.Expressions\[GetCall().Line\]), GetOpCode (returns GetExpr().Operator.OpCode), and GetFramePointer.
+The getters are CurrentPackageGet, GetCurrentStruct (CurrentPackage.CurrentStruct), CurrentFunctionGet (CurrentPackage.CurrentFunction), GetCurrentExpression (CurrentPackage.CurrentFunction.CurrentExpression), GlobalGet(name), PackageGet(name), StructGet(structname, packagename), FunctionGet(funcname, packagename), GetCall (returns CallStack\[CallStackTop\]), GetExpr (returns GetCall().Operator.Expressions\[GetCall().Line\]), GetOpCode (returns GetExpr().Operator.OpCode), and GetFramePointer.
 
 There are also PackageAdd and RemovePackage, which do exactly what they sound like. And also GetProgram, which returns PROGRAM, or an error if no program exists yet.
 

@@ -8,13 +8,13 @@ import (
 // CXFunction is used to represent a CX function.
 type CXFunction struct {
 	// Metadata
-	Index        int
-	Name         stringpool.StringGid // Name of the function
-	Package      CXPackageIndex       // The package it's a member of
-	AtomicOPCode int
+	Index   int
+	Name    stringpool.StringGid // Name of the function
+	Package CXPackageIndex       // The package it's a member of
+	Opcode  int
 
 	// LibraryNumber and LibraryFunctionNumber name the system library function
-	// an AtomicOPCode of constants.OpLibraryCall calls, and are 0 otherwise.
+	// an Opcode of constants.OpLibraryCall calls, and are 0 otherwise.
 	LibraryNumber         int
 	LibraryFunctionNumber int
 
@@ -35,7 +35,7 @@ type CXFunction struct {
 	LocalVariables []stringpool.StringGid
 
 	//TODO: Better Comment for this
-	LineCount int // number of expressions, pre-computed for performance
+	ExpressionCount int // number of expressions, pre-computed for performance
 
 	//TODO: Better Comment for this
 	Size valuetypes.Pointer // automatic memory size

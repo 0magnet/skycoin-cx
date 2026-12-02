@@ -46,7 +46,7 @@ func runCallbackPrepare(t testing.TB) (*ast.CXProgram, *ast.CXFunction, [][]byte
 	interpreter.RunPrepare(prgrm)
 	mainFn := runCallbackFunction(t, prgrm, "main")
 	prgrm.CallStack[0] = interpreter.CallMake(prgrm, prgrm.CXProgramFunctionGid(mainFn))
-	prgrm.CallCounter = 0
+	prgrm.CallStackTop = 0
 	prgrm.Stack.Pointer = mainFn.Size
 	inputs := [][]byte{make([]byte, 4), make([]byte, 4)}
 	binary.LittleEndian.PutUint32(inputs[0], 3)
@@ -68,8 +68,8 @@ func TestRunCallbackAllocs(t *testing.T) {
 	if allocs != 0 {
 		t.Errorf("%.0f allocations per callback, want 0", allocs)
 	}
-	if prgrm.CallCounter != 0 || prgrm.Stack.Pointer != stackPointer || prgrm.ProgramCallbackDepth != 0 {
-		t.Errorf("after the callbacks: call %d, stack pointer %d, depth %d, want 0, %d, 0", prgrm.CallCounter, prgrm.Stack.Pointer, prgrm.ProgramCallbackDepth, stackPointer)
+	if prgrm.CallStackTop != 0 || prgrm.Stack.Pointer != stackPointer || prgrm.ProgramCallbackDepth != 0 {
+		t.Errorf("after the callbacks: call %d, stack pointer %d, depth %d, want 0, %d, 0", prgrm.CallStackTop, prgrm.Stack.Pointer, prgrm.ProgramCallbackDepth, stackPointer)
 	}
 }
 

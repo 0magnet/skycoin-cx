@@ -22,14 +22,14 @@ func TestCXNativeFunctionMng(t *testing.T) {
 	CXNativeFunctionMngTestCheck(t, &manager, "init", 0, 2)
 
 	first := manager.CXNativeFunctionAlloc()
-	manager.CXNativeFunctionGet(first).AtomicOPCode = 11
+	manager.CXNativeFunctionGet(first).Opcode = 11
 	second := manager.CXNativeFunctionAlloc()
-	manager.CXNativeFunctionGet(second).AtomicOPCode = 22
+	manager.CXNativeFunctionGet(second).Opcode = 22
 	CXNativeFunctionMngTestCheck(t, &manager, "two allocs", 2, 2)
 	if objmodel.GidTypeTag(int64(first)) != CXNativeFunctionGidTypeTag || objmodel.GidGeneration(int64(first)) != objmodel.GidGenerationFirst {
 		t.Fatalf("first Gid %#x has the wrong tag or generation", int64(first))
 	}
-	if manager.CXNativeFunctionGet(first).AtomicOPCode != 11 || manager.CXNativeFunctionGet(second).AtomicOPCode != 22 {
+	if manager.CXNativeFunctionGet(first).Opcode != 11 || manager.CXNativeFunctionGet(second).Opcode != 22 {
 		t.Fatal("Get does not return the allocated objects")
 	}
 
@@ -43,7 +43,7 @@ func TestCXNativeFunctionMng(t *testing.T) {
 	if objmodel.GidGeneration(int64(third)) != objmodel.GidGeneration(int64(first))+1 {
 		t.Fatalf("generation %d after one release, want %d", objmodel.GidGeneration(int64(third)), objmodel.GidGeneration(int64(first))+1)
 	}
-	if manager.CXNativeFunctionGet(third).AtomicOPCode != 0 {
+	if manager.CXNativeFunctionGet(third).Opcode != 0 {
 		t.Fatal("a reused slot is not zeroed")
 	}
 
@@ -60,26 +60,26 @@ func TestCXNativeFunctionMngGrowth(t *testing.T) {
 	gids := make([]CXNativeFunctionGid, 0, 9)
 	for i := 0; i < 2; i++ {
 		gids = append(gids, manager.CXNativeFunctionAlloc())
-		manager.CXNativeFunctionGet(gids[i]).AtomicOPCode = i + 1
+		manager.CXNativeFunctionGet(gids[i]).Opcode = i + 1
 	}
 	if oldCap, newCap := manager.CXNativeFunctionMngGrowBoundary(); oldCap != 4 || newCap != 4 {
 		t.Fatalf("half free: grew from %d to %d, want no growth", oldCap, newCap)
 	}
 	gids = append(gids, manager.CXNativeFunctionAlloc())
-	manager.CXNativeFunctionGet(gids[2]).AtomicOPCode = 3
+	manager.CXNativeFunctionGet(gids[2]).Opcode = 3
 	if oldCap, newCap := manager.CXNativeFunctionMngGrowBoundary(); oldCap != 4 || newCap != 8 {
 		t.Fatalf("one free of four: grew from %d to %d, want 4 to 8", oldCap, newCap)
 	}
 	for i := 3; i < 8; i++ {
 		gids = append(gids, manager.CXNativeFunctionAlloc())
-		manager.CXNativeFunctionGet(gids[i]).AtomicOPCode = i + 1
+		manager.CXNativeFunctionGet(gids[i]).Opcode = i + 1
 	}
 	if oldCap, newCap := manager.CXNativeFunctionMngGrowBoundary(); oldCap != 8 || newCap != 16 {
 		t.Fatalf("full: grew from %d to %d, want 8 to 16", oldCap, newCap)
 	}
 	CXNativeFunctionMngTestCheck(t, &manager, "eight allocs", 8, 16)
 	for i, gid := range gids {
-		if manager.CXNativeFunctionGet(gid).AtomicOPCode != i+1 {
+		if manager.CXNativeFunctionGet(gid).Opcode != i+1 {
 			t.Fatalf("object %d lost by growth", i)
 		}
 	}
@@ -105,11 +105,11 @@ func TestCXNativeFunctionMngOverflow(t *testing.T) {
 	manager.CXNativeFunctionMngInit(2, true)
 	gids := make([]CXNativeFunctionGid, 0, 40)
 	gids = append(gids, manager.CXNativeFunctionAlloc())
-	manager.CXNativeFunctionGet(gids[0]).AtomicOPCode = 1
+	manager.CXNativeFunctionGet(gids[0]).Opcode = 1
 	held := manager.CXNativeFunctionGet(gids[0])
 	for i := 1; i < 40; i++ {
 		gids = append(gids, manager.CXNativeFunctionAlloc())
-		manager.CXNativeFunctionGet(gids[i]).AtomicOPCode = i + 1
+		manager.CXNativeFunctionGet(gids[i]).Opcode = i + 1
 	}
 	CXNativeFunctionMngTestCheck(t, &manager, "overflow", 40, 50)
 	if held != manager.CXNativeFunctionGet(gids[0]) {
@@ -120,7 +120,7 @@ func TestCXNativeFunctionMngOverflow(t *testing.T) {
 	}
 	CXNativeFunctionMngTestCheck(t, &manager, "merged", 40, 64)
 	for i, gid := range gids {
-		if manager.CXNativeFunctionGet(gid).AtomicOPCode != i+1 {
+		if manager.CXNativeFunctionGet(gid).Opcode != i+1 {
 			t.Fatalf("object %d lost by the merge", i)
 		}
 		manager.CXNativeFunctionRelease(gid)

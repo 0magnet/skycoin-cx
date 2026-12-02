@@ -216,7 +216,7 @@ func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (
 	return printfStep{}, false, ReasonNone
 }
 
-// printfType is the CXValue.Type builtInOperatorRun gives an input.
+// printfType is the CXValue.Type stepNativeRun gives an input.
 func (s *state) printfType(signatureIndex ast.CXTypeSignatureIndex) valuetypes.Code {
 	signature := s.stateProgram.CXTypeSignatureFromArrayGet(signatureIndex)
 	if signature.Type != ast.TypeCXArgumentDeprecate {

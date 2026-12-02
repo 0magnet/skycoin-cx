@@ -31,8 +31,8 @@ CXAtomicOperator have the following fields:
 * Function - the function where the atomic operator expression belongs.
 * Package - the package where it belongs. 
 * Label - label used for goto expressions.
-* ThenLines - used for if-else and goto/jump expressions.
-* ElseLines - used for if-else and goto/jump expressions.
+* ThenDelta - used for if-else and goto/jump expressions.
+* ElseDelta - used for if-else and goto/jump expressions.
 
 ## CXLine
 CXLine is a NOP(No operation). Only used for information about the expression.
@@ -117,7 +117,7 @@ The CX Runtime consists mainly of a [CXProgram](../t3-cx-core-ast/cxprogram_def.
 * Additionally, a CXProgram stores two arrays of CXArguments - Inputs and Outputs - which represent OS arguments and outputs.
 * A Version string and a CurrentPackage, used by the REPL and by the compiler
 * The full array of Packages (CXPackage) in the program (essentially the AST/IR)
-* Terminated - is the program terminated?
+* ProgramHalted - is the program terminated?
 * CurrentPackage - the currently active package in the program. Used by REPL, Compiler.
 * AtomicOps  - Array of AtomicOp.
 * CxArgs - Array of CXArg.

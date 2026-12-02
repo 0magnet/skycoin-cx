@@ -70,7 +70,7 @@ allocates only when it fails, and is marked by its STRHOT E code instead
 | VMALLOC-004 | fixed | `fmt.Println` in the print opcodes |
 | VMALLOC-005 | fixed | printf and sprintf append to the format buffer, `%v` and extra arguments included |
 | VMALLOC-006 | fixed | the number to str conversions |
-| VMALLOC-007 | fixed | `feedOSArgs` built an error when `os` is not imported |
+| VMALLOC-007 | fixed | `osArgsWrite` built an error when `os` is not imported |
 | VMALLOC-008 | fixed | `rand.Seed`, a no-op since Go 1.24, removed |
 | VMALLOC-009 | fixed for the run | `EnsureMinimumHeapSize`, called by `RunPrepare`, allocates program memory for the heap cap once |
 | VMALLOC-010 | fixed (D42) | `MemoryResize` grows the heap into the memory `EnsureMinimumHeapSize` allocated once for the heap cap |

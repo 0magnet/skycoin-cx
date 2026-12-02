@@ -34,18 +34,18 @@ type objmodelgenObject struct {
 var objmodelgenObjects = []objmodelgenObject{
 	{"CXProgram", "OBJ.Version = int64(VALUE)", "int(OBJ.Version)"},
 	{"CXPackage", "OBJ.Index = VALUE", "OBJ.Index"},
-	{"CXFunction", "OBJ.LineCount = VALUE", "OBJ.LineCount"},
-	{"CXNativeFunction", "OBJ.AtomicOPCode = VALUE", "OBJ.AtomicOPCode"},
+	{"CXFunction", "OBJ.ExpressionCount = VALUE", "OBJ.ExpressionCount"},
+	{"CXNativeFunction", "OBJ.Opcode = VALUE", "OBJ.Opcode"},
 	{"CXStruct", "OBJ.Index = VALUE", "OBJ.Index"},
 	{"CXExpression", "OBJ.Index = VALUE", "OBJ.Index"},
-	{"CXAtomicOperator", "OBJ.ThenLines = VALUE", "OBJ.ThenLines"},
+	{"CXAtomicOperator", "OBJ.ThenDelta = VALUE", "OBJ.ThenDelta"},
 	{"CXLine", "OBJ.LineNumber = VALUE", "OBJ.LineNumber"},
 	{"CXArgument", "OBJ.PassBy = VALUE", "OBJ.PassBy"},
 	{"CXArgumentDebug", "OBJ.FileLine = VALUE", "OBJ.FileLine"},
 	{"CXTypeSignature", "OBJ.PassBy = VALUE", "OBJ.PassBy"},
 	{"CXTypeSignature_Array", "OBJ.Meta = VALUE", "OBJ.Meta"},
 	{"CXTypeSignature_Struct", "OBJ.Fields = make([]CXArgumentIndex, VALUE)", "len(OBJ.Fields)"},
-	{"CXCall", "OBJ.Line = VALUE", "OBJ.Line"},
+	{"CXCall", "OBJ.ExpressionIndex = VALUE", "OBJ.ExpressionIndex"},
 }
 
 // objmodelgenHeader starts every generated file, and -check finds stale

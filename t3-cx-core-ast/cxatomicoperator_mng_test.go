@@ -22,14 +22,14 @@ func TestCXAtomicOperatorMng(t *testing.T) {
 	CXAtomicOperatorMngTestCheck(t, &manager, "init", 0, 2)
 
 	first := manager.CXAtomicOperatorAlloc()
-	manager.CXAtomicOperatorGet(first).ThenLines = 11
+	manager.CXAtomicOperatorGet(first).ThenDelta = 11
 	second := manager.CXAtomicOperatorAlloc()
-	manager.CXAtomicOperatorGet(second).ThenLines = 22
+	manager.CXAtomicOperatorGet(second).ThenDelta = 22
 	CXAtomicOperatorMngTestCheck(t, &manager, "two allocs", 2, 2)
 	if objmodel.GidTypeTag(int64(first)) != CXAtomicOperatorGidTypeTag || objmodel.GidGeneration(int64(first)) != objmodel.GidGenerationFirst {
 		t.Fatalf("first Gid %#x has the wrong tag or generation", int64(first))
 	}
-	if manager.CXAtomicOperatorGet(first).ThenLines != 11 || manager.CXAtomicOperatorGet(second).ThenLines != 22 {
+	if manager.CXAtomicOperatorGet(first).ThenDelta != 11 || manager.CXAtomicOperatorGet(second).ThenDelta != 22 {
 		t.Fatal("Get does not return the allocated objects")
 	}
 
@@ -43,7 +43,7 @@ func TestCXAtomicOperatorMng(t *testing.T) {
 	if objmodel.GidGeneration(int64(third)) != objmodel.GidGeneration(int64(first))+1 {
 		t.Fatalf("generation %d after one release, want %d", objmodel.GidGeneration(int64(third)), objmodel.GidGeneration(int64(first))+1)
 	}
-	if manager.CXAtomicOperatorGet(third).ThenLines != 0 {
+	if manager.CXAtomicOperatorGet(third).ThenDelta != 0 {
 		t.Fatal("a reused slot is not zeroed")
 	}
 
@@ -60,26 +60,26 @@ func TestCXAtomicOperatorMngGrowth(t *testing.T) {
 	gids := make([]CXAtomicOperatorGid, 0, 9)
 	for i := 0; i < 2; i++ {
 		gids = append(gids, manager.CXAtomicOperatorAlloc())
-		manager.CXAtomicOperatorGet(gids[i]).ThenLines = i + 1
+		manager.CXAtomicOperatorGet(gids[i]).ThenDelta = i + 1
 	}
 	if oldCap, newCap := manager.CXAtomicOperatorMngGrowBoundary(); oldCap != 4 || newCap != 4 {
 		t.Fatalf("half free: grew from %d to %d, want no growth", oldCap, newCap)
 	}
 	gids = append(gids, manager.CXAtomicOperatorAlloc())
-	manager.CXAtomicOperatorGet(gids[2]).ThenLines = 3
+	manager.CXAtomicOperatorGet(gids[2]).ThenDelta = 3
 	if oldCap, newCap := manager.CXAtomicOperatorMngGrowBoundary(); oldCap != 4 || newCap != 8 {
 		t.Fatalf("one free of four: grew from %d to %d, want 4 to 8", oldCap, newCap)
 	}
 	for i := 3; i < 8; i++ {
 		gids = append(gids, manager.CXAtomicOperatorAlloc())
-		manager.CXAtomicOperatorGet(gids[i]).ThenLines = i + 1
+		manager.CXAtomicOperatorGet(gids[i]).ThenDelta = i + 1
 	}
 	if oldCap, newCap := manager.CXAtomicOperatorMngGrowBoundary(); oldCap != 8 || newCap != 16 {
 		t.Fatalf("full: grew from %d to %d, want 8 to 16", oldCap, newCap)
 	}
 	CXAtomicOperatorMngTestCheck(t, &manager, "eight allocs", 8, 16)
 	for i, gid := range gids {
-		if manager.CXAtomicOperatorGet(gid).ThenLines != i+1 {
+		if manager.CXAtomicOperatorGet(gid).ThenDelta != i+1 {
 			t.Fatalf("object %d lost by growth", i)
 		}
 	}
@@ -105,11 +105,11 @@ func TestCXAtomicOperatorMngOverflow(t *testing.T) {
 	manager.CXAtomicOperatorMngInit(2, true)
 	gids := make([]CXAtomicOperatorGid, 0, 40)
 	gids = append(gids, manager.CXAtomicOperatorAlloc())
-	manager.CXAtomicOperatorGet(gids[0]).ThenLines = 1
+	manager.CXAtomicOperatorGet(gids[0]).ThenDelta = 1
 	held := manager.CXAtomicOperatorGet(gids[0])
 	for i := 1; i < 40; i++ {
 		gids = append(gids, manager.CXAtomicOperatorAlloc())
-		manager.CXAtomicOperatorGet(gids[i]).ThenLines = i + 1
+		manager.CXAtomicOperatorGet(gids[i]).ThenDelta = i + 1
 	}
 	CXAtomicOperatorMngTestCheck(t, &manager, "overflow", 40, 50)
 	if held != manager.CXAtomicOperatorGet(gids[0]) {
@@ -120,7 +120,7 @@ func TestCXAtomicOperatorMngOverflow(t *testing.T) {
 	}
 	CXAtomicOperatorMngTestCheck(t, &manager, "merged", 40, 64)
 	for i, gid := range gids {
-		if manager.CXAtomicOperatorGet(gid).ThenLines != i+1 {
+		if manager.CXAtomicOperatorGet(gid).ThenDelta != i+1 {
 			t.Fatalf("object %d lost by the merge", i)
 		}
 		manager.CXAtomicOperatorRelease(gid)

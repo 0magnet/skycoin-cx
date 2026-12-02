@@ -295,7 +295,7 @@ assert.Unreachable(message string)
 
 ```go
 func StackFramePop(prgrm *CXProgram) {
-	assert.PreconditionTrue(prgrm.CallCounter > 0, "pop of the entry frame")
+	assert.PreconditionTrue(prgrm.CallStackTop > 0, "pop of the entry frame")
 	...
 }
 ```

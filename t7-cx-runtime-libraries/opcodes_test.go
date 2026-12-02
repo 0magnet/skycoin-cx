@@ -73,7 +73,7 @@ func TestLibraryFunctionsMatchLifecycleTable(t *testing.T) {
 		}
 		native := ast.NativeFunctionOf(prgrm, key)
 		signature := opcodetable.LibraryFunctionSignatureOf(row.LibraryNumber, row.Number)
-		if live && (native == nil || native.AtomicOPCode != opcodetable.OpLibraryCall || native.LibraryNumber != row.LibraryNumber || native.LibraryFunctionNumber != row.Number || len(native.Inputs) != len(signature.LibraryFunctionSignatureInputs()) || len(native.Outputs) != len(signature.LibraryFunctionSignatureOutputs())) {
+		if live && (native == nil || native.Opcode != opcodetable.OpLibraryCall || native.LibraryNumber != row.LibraryNumber || native.LibraryFunctionNumber != row.Number || len(native.Inputs) != len(signature.LibraryFunctionSignatureInputs()) || len(native.Outputs) != len(signature.LibraryFunctionSignatureOutputs())) {
 			t.Errorf("library %d function %d %q: native %+v", row.LibraryNumber, row.Number, row.Name, native)
 		}
 		if !live && native != nil {
@@ -119,7 +119,7 @@ func TestOpcodeNativesAndDispatch(t *testing.T) {
 		}
 		native := ast.NativeFunctionOf(prgrm, row.Number)
 		signature := opcodetable.OpcodeSignatureOf(row.Number)
-		if native == nil || native.AtomicOPCode != row.Number || len(native.Inputs) != len(signature.OpcodeSignatureInputs()) || len(native.Outputs) != len(signature.OpcodeSignatureOutputs()) {
+		if native == nil || native.Opcode != row.Number || len(native.Inputs) != len(signature.OpcodeSignatureInputs()) || len(native.Outputs) != len(signature.OpcodeSignatureOutputs()) {
 			t.Errorf("opcode %d %q: native %+v", row.Number, row.Name, native)
 		}
 	}

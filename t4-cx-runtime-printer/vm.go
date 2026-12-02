@@ -52,12 +52,12 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	depth := machine.MachineDepth
 	for i := uint32(0); i < depth; i++ {
 		frame := &machine.MachineFrames[i]
-		prgrm.CallStack[i].Operator = prgrm.CXProgramFunctionSlotGid(frame.FrameFunction)
+		prgrm.CallStack[i].Function = prgrm.CXProgramFunctionSlotGid(frame.FrameFunction)
 		prgrm.CallStack[i].FramePointer = valuetypes.Pointer(frame.FramePointer)
 	}
-	prgrm.CallStack[depth].Operator = prgrm.CXProgramFunctionSlotGid(machine.MachineFunction)
+	prgrm.CallStack[depth].Function = prgrm.CXProgramFunctionSlotGid(machine.MachineFunction)
 	prgrm.CallStack[depth].FramePointer = valuetypes.Pointer(machine.MachineFramePointer)
-	prgrm.CallCounter = valuetypes.Pointer(depth)
+	prgrm.CallStackTop = valuetypes.Pointer(depth)
 	prgrm.Stack.Pointer = valuetypes.Pointer(machine.MachineStackPointer)
 	StackPrint(prgrm)
 

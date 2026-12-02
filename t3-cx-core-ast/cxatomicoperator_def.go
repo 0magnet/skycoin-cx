@@ -8,18 +8,18 @@ type CXAtomicOperator struct {
 	Inputs *CXStruct
 	// OBJMODEL: CXStructGid, phase 5 #337.
 	// Now a pointer at rest, site S0088.
-	Outputs  *CXStruct
-	Operator CXFunctionGid
+	Outputs *CXStruct
+	Callee  CXFunctionGid
 
-	Function CXFunctionGid
-	Package  CXPackageIndex
-	Label    stringpool.StringGid
+	EnclosingFunction CXFunctionGid
+	Package           CXPackageIndex
+	Label             stringpool.StringGid
 
 	// used for jmp statements
-	ThenLines int
-	ElseLines int
+	ThenDelta int
+	ElseDelta int
 }
 
-// ThenLinesReturn is the ThenLines of a return, a jump past the last expression.
-// Line + ThenLinesReturn + 1 must fit a 32-bit int, so it is not MaxInt32.
-const ThenLinesReturn = 1 << 30
+// ThenDeltaReturn is the ThenDelta of a return, a jump past the last expression.
+// Line + ThenDeltaReturn + 1 must fit a 32-bit int, so it is not MaxInt32.
+const ThenDeltaReturn = 1 << 30

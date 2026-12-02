@@ -22,14 +22,14 @@ func TestCXCallMng(t *testing.T) {
 	CXCallMngTestCheck(t, &manager, "init", 0, 2)
 
 	first := manager.CXCallAlloc()
-	manager.CXCallGet(first).Line = 11
+	manager.CXCallGet(first).ExpressionIndex = 11
 	second := manager.CXCallAlloc()
-	manager.CXCallGet(second).Line = 22
+	manager.CXCallGet(second).ExpressionIndex = 22
 	CXCallMngTestCheck(t, &manager, "two allocs", 2, 2)
 	if objmodel.GidTypeTag(int64(first)) != CXCallGidTypeTag || objmodel.GidGeneration(int64(first)) != objmodel.GidGenerationFirst {
 		t.Fatalf("first Gid %#x has the wrong tag or generation", int64(first))
 	}
-	if manager.CXCallGet(first).Line != 11 || manager.CXCallGet(second).Line != 22 {
+	if manager.CXCallGet(first).ExpressionIndex != 11 || manager.CXCallGet(second).ExpressionIndex != 22 {
 		t.Fatal("Get does not return the allocated objects")
 	}
 
@@ -43,7 +43,7 @@ func TestCXCallMng(t *testing.T) {
 	if objmodel.GidGeneration(int64(third)) != objmodel.GidGeneration(int64(first))+1 {
 		t.Fatalf("generation %d after one release, want %d", objmodel.GidGeneration(int64(third)), objmodel.GidGeneration(int64(first))+1)
 	}
-	if manager.CXCallGet(third).Line != 0 {
+	if manager.CXCallGet(third).ExpressionIndex != 0 {
 		t.Fatal("a reused slot is not zeroed")
 	}
 
@@ -60,26 +60,26 @@ func TestCXCallMngGrowth(t *testing.T) {
 	gids := make([]CXCallGid, 0, 9)
 	for i := 0; i < 2; i++ {
 		gids = append(gids, manager.CXCallAlloc())
-		manager.CXCallGet(gids[i]).Line = i + 1
+		manager.CXCallGet(gids[i]).ExpressionIndex = i + 1
 	}
 	if oldCap, newCap := manager.CXCallMngGrowBoundary(); oldCap != 4 || newCap != 4 {
 		t.Fatalf("half free: grew from %d to %d, want no growth", oldCap, newCap)
 	}
 	gids = append(gids, manager.CXCallAlloc())
-	manager.CXCallGet(gids[2]).Line = 3
+	manager.CXCallGet(gids[2]).ExpressionIndex = 3
 	if oldCap, newCap := manager.CXCallMngGrowBoundary(); oldCap != 4 || newCap != 8 {
 		t.Fatalf("one free of four: grew from %d to %d, want 4 to 8", oldCap, newCap)
 	}
 	for i := 3; i < 8; i++ {
 		gids = append(gids, manager.CXCallAlloc())
-		manager.CXCallGet(gids[i]).Line = i + 1
+		manager.CXCallGet(gids[i]).ExpressionIndex = i + 1
 	}
 	if oldCap, newCap := manager.CXCallMngGrowBoundary(); oldCap != 8 || newCap != 16 {
 		t.Fatalf("full: grew from %d to %d, want 8 to 16", oldCap, newCap)
 	}
 	CXCallMngTestCheck(t, &manager, "eight allocs", 8, 16)
 	for i, gid := range gids {
-		if manager.CXCallGet(gid).Line != i+1 {
+		if manager.CXCallGet(gid).ExpressionIndex != i+1 {
 			t.Fatalf("object %d lost by growth", i)
 		}
 	}
@@ -105,11 +105,11 @@ func TestCXCallMngOverflow(t *testing.T) {
 	manager.CXCallMngInit(2, true)
 	gids := make([]CXCallGid, 0, 40)
 	gids = append(gids, manager.CXCallAlloc())
-	manager.CXCallGet(gids[0]).Line = 1
+	manager.CXCallGet(gids[0]).ExpressionIndex = 1
 	held := manager.CXCallGet(gids[0])
 	for i := 1; i < 40; i++ {
 		gids = append(gids, manager.CXCallAlloc())
-		manager.CXCallGet(gids[i]).Line = i + 1
+		manager.CXCallGet(gids[i]).ExpressionIndex = i + 1
 	}
 	CXCallMngTestCheck(t, &manager, "overflow", 40, 50)
 	if held != manager.CXCallGet(gids[0]) {
@@ -120,7 +120,7 @@ func TestCXCallMngOverflow(t *testing.T) {
 	}
 	CXCallMngTestCheck(t, &manager, "merged", 40, 64)
 	for i, gid := range gids {
-		if manager.CXCallGet(gid).Line != i+1 {
+		if manager.CXCallGet(gid).ExpressionIndex != i+1 {
 			t.Fatalf("object %d lost by the merge", i)
 		}
 		manager.CXCallRelease(gid)
