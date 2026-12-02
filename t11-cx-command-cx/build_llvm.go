@@ -67,6 +67,7 @@ func buildLlvm(options buildOptions) int {
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	llvmOptions := buildLlvmOptions()
 	llvmOptions.Debug = options.buildOptionsDebug
+	llvmOptions.StackGuard = options.buildOptionsLlvmStackGuard
 	if options.buildOptionsLlvmStackBytes != "" {
 		stackBytes, err := strconv.ParseUint(options.buildOptionsLlvmStackBytes, 10, 64)
 		if err != nil || stackBytes == 0 {
@@ -103,7 +104,11 @@ func buildLlvm(options buildOptions) int {
 		return buildFail(buildLlvmCxirRefusal)
 	}
 	if llvmOptions.RefusalLine == "" {
-		fmt.Fprint(os.Stderr, buildCallGraphReport(&image, options.buildOptionsDepthQuiet))
+		report, recursive := buildCallGraphReport(&image, options.buildOptionsDepthQuiet, options.buildOptionsRecursionRefuse)
+		fmt.Fprint(os.Stderr, report)
+		if recursive && options.buildOptionsRecursionRefuse {
+			return valuetypes.CXCompilationError
+		}
 	}
 	module, stats, err := llvm.Emit(&image, llvmOptions)
 	if err != nil {

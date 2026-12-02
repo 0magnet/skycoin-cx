@@ -974,13 +974,14 @@ func executionRecordsChildArguments(value string) []string {
 
 // native builds name with cx build --target=llvm into dir and runs the
 // executable on input. A program that calls a system library has no native
-// form.
+// form. It builds with --llvm-stack-guard, so a runaway recursion stops
+// with the stack overflow of vm.
 func (harness executionRecordHarness) native(dir string, index int, name string, input executionRecordInput) executionRecordFormOutcome {
 	output := filepath.Join(dir, fmt.Sprintf("native-%d", index))
 	if runtime.GOOS == "windows" {
 		output += ".exe"
 	}
-	buildArgs := append([]string{buildCommand, "--target=" + buildTargetLlvm}, strings.Fields(name)...)
+	buildArgs := append([]string{buildCommand, "--target=" + buildTargetLlvm, "--llvm-stack-guard"}, strings.Fields(name)...)
 	buildArgs = append(buildArgs, "-o", output)
 	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.tests, "", buildArgs...)
 	switch {

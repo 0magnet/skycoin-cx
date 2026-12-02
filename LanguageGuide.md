@@ -767,9 +767,13 @@ The depth counts the calls in progress below `main`. The stack is the
 bytes of the vm stack the frames take, out of `-stack-size`. A run stops
 with a stack overflow error when the calls in progress reach 999 or the
 frames fill the stack. A native build of `--target=llvm` has no call
-limit: the functions that are in a cycle of calls or call into one check
-the native stack against a budget of bytes, `--llvm-stack-bytes`, see
-[docs/LlvmTarget.md](docs/LlvmTarget.md).
+limit and, by default, no stack check: a recursive function compiles as in
+C and the stack limit of the host stops a runaway. `--llvm-stack-guard`
+makes the functions that are in a cycle of calls or call into one check
+the native stack against a budget of bytes, `--llvm-stack-bytes`, and stop
+with the stack overflow error. `--recursion-refuse` makes every recursive
+call a compile error, see
+[docs/LlvmTarget.md](docs/LlvmTarget.md#recursion-and-the-stack).
 
 ### [Custom Types](#table-of-contents)
 

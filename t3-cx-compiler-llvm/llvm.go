@@ -10,9 +10,10 @@
 // address stays in its function is an alloca too, and a global whose address
 // is never taken is its own LLVM global, see address.go. A load of a literal of
 // ImageReadOnly becomes a constant. Stack, index, address and divide checks
-// stop the run with the exit code and message of the vm. A function in or
-// reaching a cycle of calls checks the native stack pointer instead of a call
-// depth (decision D143).
+// stop the run with the exit code and message of the vm. A recursive function
+// compiles like C, with no depth or stack check: the stack limit of the host
+// stops a runaway. Options.StackGuard adds the native stack pointer check of
+// decision D143 (requirement 14).
 package llvm
 
 import (
@@ -82,6 +83,9 @@ type Options struct {
 	// StackBytes is the native stack a recursive program may use below the
 	// frame of its entry. 0 leaves it to the runtime, see cx_rt_stack_start.
 	StackBytes uint64
+	// StackGuard makes a function in or reaching a cycle of calls check the
+	// native stack pointer at entry (D143). Off by default, requirement 14.
+	StackGuard bool
 }
 
 // Stats counts the instructions of a module by how they were emitted.
@@ -326,9 +330,9 @@ func (e *emitter) framePointerEntry() uint32 {
 
 // framePointerPlan decides which functions check the native stack pointer
 // and take the frame pointer fp, and whether a call checks fp against the
-// stack end (optimizations 0003 and 0004, decision D143). A function checks
-// the native stack at entry when it is in a cycle of calls or calls into
-// one, and no function counts the call depth.
+// stack end (optimizations 0003 and 0004, decision D143). With
+// Options.StackGuard a function checks the native stack at entry when it
+// is in a cycle of calls or calls into one. No function counts the depth.
 //
 // A function takes fp only when a region of its frame stays in cx_mem, it
 // calls a library opcode, whose block lies at sp, or it calls a function
@@ -348,8 +352,8 @@ func (e *emitter) framePointerPlan() {
 			continue
 		}
 		layout := &e.layouts[id]
-		layout.funcLayoutStackGuard = graph.CallGraphReachesCycle[id]
-		layout.funcLayoutCycleEndless = graph.CallGraphCycle[id] && !e.cycleReturnReached(fn)
+		layout.funcLayoutStackGuard = e.options.StackGuard && graph.CallGraphReachesCycle[id]
+		layout.funcLayoutCycleEndless = e.options.StackGuard && graph.CallGraphCycle[id] && !e.cycleReturnReached(fn)
 		e.stackGuard = e.stackGuard || layout.funcLayoutStackGuard
 		for _, r := range layout.funcLayoutFrame {
 			layout.funcLayoutFramePointer = layout.funcLayoutFramePointer || r.regionShadow
