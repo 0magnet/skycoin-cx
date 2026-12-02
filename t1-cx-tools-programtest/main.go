@@ -667,6 +667,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("-heap-initial 0 test-gc-array-field.cx", valuetypes.CXSuccess, "the GC follows the pointers, strs and slices in the array fields of a struct on the heap", "gc ok\n")
 	t.RunWant("-heap-initial 0 test-gc-slice-struct.cx", valuetypes.CXSuccess, "the GC follows the pointers, slices and strs in the struct elements of a slice, and a pointer into a slice moves with it", "gc ok\n")
 	t.RunWant("-heap-initial 0 test-gc-nested.cx", valuetypes.CXSuccess, "the GC follows arrays of structs holding slices of structs holding pointers and str arrays, and a ring of pointers", "gc ok\n")
+	t.RunWant("-heap-initial 0 test-gc-slice-of-slices.cx", valuetypes.CXSuccess, "the GC follows every level of a slice of slices, in a local, a global and a nested slice literal", "gc ok\n")
 	t.RunWant("--executor=vm test-escape-frame.cx", valuetypes.CXSuccess, "a local whose address does not outlive the call stays in the frame",
 		"10\n12\n13\n4\n6\n14\n")
 	t.RunWant("test-address-literal.cx", valuetypes.CXSuccess, "&T{} as a var initializer, :=, an array element, a field, a struct literal field, append, an argument and a return gives a new T each time",
