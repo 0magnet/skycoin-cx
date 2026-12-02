@@ -1,5 +1,5 @@
 // Package cxshell is a shell that runs inside the executor, decision D172.
-// It is websh (github.com/0magnet/websh/shell): the 0magnet/sh interpreter
+// It is websh (github.com/0magnet/websh/shell): the mvdan.cc/sh interpreter
 // with its in-process applets, on the sandbox.FileSystem backing of the run
 // through websh's backingfs. No host path, process, network or clock is
 // touched, and a script gives the same output and the same file tree on
@@ -18,10 +18,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/0magnet/sh/v3/interp"
-	"github.com/0magnet/sh/v3/syntax"
 	"github.com/0magnet/websh/shell"
 	"github.com/0magnet/websh/shell/backingfs"
+	"mvdan.cc/sh/v3/interp"
+	"mvdan.cc/sh/v3/syntax"
 
 	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 )

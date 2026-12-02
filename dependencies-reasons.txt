@@ -17,7 +17,6 @@ github.com/madelynnblue/go-dsp WAV decoding of the sys/al audio functions
 go.etcd.io/bbolt the program store of t0-cx-tools-packagestore
 github.com/urfave/cli/v3 the command line of t1-cx-tools-programtest
 github.com/pierrec/lz4/v4 LZ4 compression of stored programs in t1-cx-tools-packageloader
-github.com/0magnet/sh/v3 the shell parser and interpreter of the sys/cxshell library, a fork of mvdan.cc/sh with job control
 github.com/0magnet/websh the commands and the file system backing of sys/cxshell
 github.com/0magnet/u-root the ls and other core commands of websh
 github.com/0magnet/afero the file system interface of websh, a fork of spf13/afero
@@ -36,3 +35,4 @@ github.com/fatih/color the colors of coloredcobra
 github.com/mattn/go-colorable the colored output of fatih/color on Windows
 github.com/mattn/go-isatty the terminal check of fatih/color
 github.com/inconshreveable/mousetrap the check of cobra for a cx started from the Windows explorer
+mvdan.cc/sh/v3 the shell parser and interpreter of the sys/cxshell library

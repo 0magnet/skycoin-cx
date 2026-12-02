@@ -4,8 +4,7 @@ go 1.27.4
 
 require (
 	github.com/0magnet/coloredcobra v1.0.4-0.20261012213101-faa6bd8f94c5
-	github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128
-	github.com/0magnet/websh v0.0.1-0.20261202024119-f8fc17fd0d93
+	github.com/0magnet/websh v0.0.1-0.20261202193304-984105f67b56
 	github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276
 	github.com/go-gl/glfw/v3.3/glfw v0.0.0-20260823155953-d41da22a9587
 	github.com/klauspost/compress v1.20.5
@@ -21,6 +20,7 @@ require (
 	golang.org/x/mobile v0.0.0-20261117202452-47699113848a
 	golang.org/x/term v0.48.0
 	lukechampine.com/blake3 v1.5.3
+	mvdan.cc/sh/v3 v3.15.0
 )
 
 require (
