@@ -56,9 +56,9 @@ var coreStandardDenied = map[string]bool{"net": true, "os/exec": true, "net/http
 // coreLibraryImports are the packages of this module each system library
 // adds to the core, by its build tag.
 var coreLibraryImports = map[string][]string{
-	"cxcorelibraryfile":   {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibraryfile":   {"t1-cx-runtime-hosttrace", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
 	"cxcorelibrarynet":    {"t0-cx-core-textsections", "t1-cx-library-networkbatch", "t4-cx-library-netopcodes"},
-	"cxcorelibraryosproc": {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibraryosproc": {"t1-cx-runtime-hosttrace", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
 }
 
 // TestCoreImports fails when the transitive imports of the core, with the

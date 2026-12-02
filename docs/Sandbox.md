@@ -428,6 +428,23 @@ entry it runs the command on a fresh `FileSystemProvider` over
 `TestMachineFileOpcodesRunCommands` in `t3-cx-runtime-vm` shows a provider
 set this way answering for the vm.
 
+### The trace provider (T57)
+
+`t1-cx-runtime-hosttrace` uses the same seam to show a run to a person
+rather than replay it. `hosttrace.TraceProviderMake(inner, sink)` wraps the
+provider of the run and hands every command, its result and its time to a
+`TraceSink`. For a file the run creates or writes it reads the content
+before the open and after the close, so a viewer can show the change. The
+osproc library hands each `osproc.Run` and `osproc.RunOutputSplit` to the
+same sink through `fileopcodes.OsprocLibrary.OsprocLibraryTraceSink`.
+
+`cx --trace=FILE` installs both and appends the text form of
+`hosttrace.TraceTextHeader` to FILE, one line per entry, fields separated
+by tabs and escaped as in the agent tapes. Without the flag nothing is
+wrapped and the sink stays nil, so an untraced run does no trace work
+(requirement 14). The trace holds typed records, not JSON; the NDJSON form
+the agent viewer reads is made on the host side, in skycoin-cx-agents.
+
 ### The net replay record and the chain log
 
 The net record becomes a special case. A `NetUpdate` entry holds the batch,

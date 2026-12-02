@@ -12,6 +12,7 @@ import (
 	"time"
 	"unsafe"
 
+	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
@@ -30,9 +31,22 @@ func OpOsprocRun(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 // OsprocRunBytes runs osproc.Run on the bytes of its inputs, for the old loop
 // and for vm, which reaches it through MachineProgramRun. The output is valid
 // until the next run.
-// VIOLATION STRHOT-137: B, the command words and directory to exec.Command as views of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OsprocRunBytes(command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte) {
+	sink := OsprocLibrary.OsprocLibraryTraceSink
+	if sink == nil {
+		return osprocRunBytes(command, maxSize, timeoutMs, directory)
+	}
+	start := time.Now()
+	runError, exitCode, output = osprocRunBytes(command, maxSize, timeoutMs, directory)
+	sink.TraceProgramRunWrite(&hosttrace.TraceProgramRun{TraceProgramRunStartNano: start.UnixNano(), TraceProgramRunDurationNano: int64(time.Since(start)), TraceProgramRunCommand: command, TraceProgramRunDirectory: directory, TraceProgramRunError: runError, TraceProgramRunExitCode: exitCode, TraceProgramRunOutput: output})
+	return runError, exitCode, output
+}
+
+// osprocRunBytes is OsprocRunBytes without the trace.
+// VIOLATION STRHOT-137: B, the command words and directory to exec.Command as views of pool bytes, #412.
+// VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
+func osprocRunBytes(command []byte, maxSize int32, timeoutMs int32, directory []byte) (runError int32, exitCode int32, output []byte) {
 	runError = OsprocRunSuccess
 
 	pool := OsprocLibrary.OsprocLibraryCallPoolReset()

@@ -77,6 +77,12 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 	}
 	defer sandbox.FileSystemClose(fileSystem)
 	astbuild.AST.ProgramFileSystem = fileSystem
+	traceStop, problem := traceStart(astbuild.AST, options.trace)
+	if problem != "" {
+		fmt.Fprintln(os.Stderr, problem)
+		os.Exit(valuetypes.CXCompilationError)
+	}
+	defer traceStop()
 	astbuild.AST.ProgramStdinInit(os.Stdin)
 	terminal.ArgsSet(cxArgs)
 	terminal.ScreenSet(terminalos.ScreenNew())
