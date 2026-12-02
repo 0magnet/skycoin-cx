@@ -128,22 +128,30 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 		inputTypeSignature := prgrm.CXTypeSignatureFromArrayGet(inputs[inputIndex])
 		value := &inputValues[inputIndex]
 		value.TypeSignature = inputTypeSignature
-		value.Size = inputTypeSignature.SizeGet(prgrm, false)
-		offset := FinalOffsetGet(prgrm, fp, nil, inputTypeSignature)
-		value.Offset = offset
-
-		var input *CXArgument
-		if inputTypeSignature.Type == TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
-			// Now an arena getter, site S0106.
-			input = prgrm.CXArgFromArrayGet(CXArgumentIndex(inputTypeSignature.Meta))
-
-			value.Type = input.Type
-			if input.Type == valuetypes.POINTER {
-				value.Type = input.PointerTargetType
-			}
+		if inputTypeSignature.Type == TypeAtomic {
+			// What SizeGet, FinalOffsetGet and TypeGet give an atomic operand (#417).
+			code := valuetypes.Code(inputTypeSignature.Meta)
+			value.Size = code.Size()
+			value.Offset = frameAddress(prgrm, fp, inputTypeSignature.Offset)
+			value.Type = code
 		} else {
-			value.Type = inputTypeSignature.TypeGet(prgrm)
+			value.Size = inputTypeSignature.SizeGet(prgrm, false)
+			offset := FinalOffsetGet(prgrm, fp, nil, inputTypeSignature)
+			value.Offset = offset
+
+			var input *CXArgument
+			if inputTypeSignature.Type == TypeCXArgumentDeprecate {
+				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// Now an arena getter, site S0106.
+				input = prgrm.CXArgFromArrayGet(CXArgumentIndex(inputTypeSignature.Meta))
+
+				value.Type = input.Type
+				if input.Type == valuetypes.POINTER {
+					value.Type = input.PointerTargetType
+				}
+			} else {
+				value.Type = inputTypeSignature.TypeGet(prgrm)
+			}
 		}
 
 		value.FramePointer = fp
@@ -158,22 +166,30 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 
 		value := &outputValues[outputIndex]
 		value.TypeSignature = outputTypeSignature
-		value.Size = outputTypeSignature.SizeGet(prgrm, false)
-		offset := FinalOffsetGet(prgrm, fp, nil, outputTypeSignature)
-		value.Offset = offset
-
-		var output *CXArgument
-		if outputTypeSignature.Type == TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
-			// Now an arena getter, site S0109.
-			output = prgrm.CXArgFromArrayGet(CXArgumentIndex(outputTypeSignature.Meta))
-
-			value.Type = output.Type
-			if output.Type == valuetypes.POINTER {
-				value.Type = output.PointerTargetType
-			}
+		if outputTypeSignature.Type == TypeAtomic {
+			// What SizeGet, FinalOffsetGet and TypeGet give an atomic operand (#417).
+			code := valuetypes.Code(outputTypeSignature.Meta)
+			value.Size = code.Size()
+			value.Offset = frameAddress(prgrm, fp, outputTypeSignature.Offset)
+			value.Type = code
 		} else {
-			value.Type = outputTypeSignature.TypeGet(prgrm)
+			value.Size = outputTypeSignature.SizeGet(prgrm, false)
+			offset := FinalOffsetGet(prgrm, fp, nil, outputTypeSignature)
+			value.Offset = offset
+
+			var output *CXArgument
+			if outputTypeSignature.Type == TypeCXArgumentDeprecate {
+				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// Now an arena getter, site S0109.
+				output = prgrm.CXArgFromArrayGet(CXArgumentIndex(outputTypeSignature.Meta))
+
+				value.Type = output.Type
+				if output.Type == valuetypes.POINTER {
+					value.Type = output.PointerTargetType
+				}
+			} else {
+				value.Type = outputTypeSignature.TypeGet(prgrm)
+			}
 		}
 
 		value.FramePointer = fp

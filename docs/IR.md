@@ -409,7 +409,9 @@ builds.
 1. If `ExpressionIndex >= Function.ExpressionCount`, `stepReturnRun` copies the callee's outputs
    into the caller's output operands, resets `Stack.Pointer` to the
    frame pointer and moves the caller to its next line.
-2. A `CX_LINE` expression only increments `ExpressionIndex`.
+2. A `CX_LINE` expression only increments `ExpressionIndex`. A run to the end
+   steps over line markers before a step instead of taking a step for each, and
+   a run of a given number of steps still counts them.
 3. A declaration zeroes its output and increments `ExpressionIndex`.
 4. A native fills two `[]CXValue` with the operands' type signature,
    size, final offset and type in `stepNativeRun`, calls
