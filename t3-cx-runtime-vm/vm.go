@@ -145,10 +145,11 @@ type Machine struct {
 	machineHeapEnd      uint32
 	machinePrintCursor  uint32
 	// machineFormatLength counts the bytes sprintf formatted so far, see
-	// formatAppend, and machineFormatValue holds one formatted value.
+	// formatAppend.
 	machineFormatLength uint32
-	machineFormatValue  [machinePrintMax]byte
-	MachineFrames       [ir.ImageCallDepthMax]Frame
+	// machinePrintPlanScratch holds one value a print plan formats.
+	machinePrintPlanScratch [printPlanValueMax]byte
+	MachineFrames           [ir.ImageCallDepthMax]Frame
 	// MachineImageStore holds the images of sys/cxir and sys/compiler and
 	// MachineImageRunner runs them, nil for an image that enables neither.
 	MachineImageStore  *ir.ImageStore

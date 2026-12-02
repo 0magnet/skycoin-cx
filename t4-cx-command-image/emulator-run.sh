@@ -34,7 +34,9 @@ build() {
 
 case $target in
 cortex-m-qemu)
-	build -target=cortex-m-qemu -o "$work/fw.elf"
+	# The main goroutine overflowed the 4 KiB default stack of the target
+	# after #715 and wrote over .data. The board has the RAM for 8 KiB.
+	build -target=cortex-m-qemu -stack-size=8KB -o "$work/fw.elf"
 	firmware=$work/fw.elf
 	set -- qemu-system-arm -machine lm3s6965evb -semihosting -nographic -kernel "$work/fw.elf"
 	;;

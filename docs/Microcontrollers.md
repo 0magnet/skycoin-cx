@@ -36,6 +36,9 @@ tinygo flash -target=pico -tags="cxcore cximageembed" ./t4-cx-command-image
 * The default stack of an image is 1 MB, as for cx. `-stack-size` sets it at
   build time, since the data segment starts after the stack. A
   microcontroller needs a few KB.
+* That is the stack of the cx program. The runner itself, built by TinyGo,
+  needs more than the 4 KiB goroutine stack of cortex-m-qemu, so
+  `emulator-run.sh` builds it with `-stack-size=8KB`.
 * A runtime error prints the error line a native program prints, with no
   call stack, as the image holds no variable values.
 * Image opcodes are renumbered between cx versions. The file stores its
