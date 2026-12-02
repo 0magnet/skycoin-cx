@@ -3,15 +3,15 @@ module github.com/skycoin/skycoin-cx
 go 1.27.4
 
 require (
-	github.com/0magnet/coloredcobra v1.0.4-0.20261012213101-faa6bd8f94c5
-	github.com/0magnet/websh v0.0.1-0.20261202193304-984105f67b56
+	github.com/0magnet/websh v0.0.1-0.20261202210137-407db2a23c45
 	github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276
 	github.com/go-gl/glfw/v3.3/glfw v0.0.0-20260823155953-d41da22a9587
+	github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67
 	github.com/klauspost/compress v1.20.5
 	github.com/madelynnblue/go-dsp v1.0.0
 	github.com/pierrec/lz4/v4 v4.1.34
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
-	github.com/skycoin/skycoin v0.28.9-0.20261130032753-b1d88e4d3789
+	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/urfave/cli/v3 v3.14.0
@@ -26,7 +26,6 @@ require (
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992 // indirect
 	github.com/0magnet/bottle v0.0.1-0.20261128194400-933074d2002b // indirect
-	github.com/0magnet/u-root v0.16.1-0.20261003214924-44e47b732754 // indirect
 	github.com/benhoyt/goawk v1.32.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
@@ -39,6 +38,7 @@ require (
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
+	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect
 	golang.org/x/exp/shiny v0.0.0-20261121134650-e1094eeca1b5 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
