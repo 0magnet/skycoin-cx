@@ -12,7 +12,8 @@ Standard terms that are close to this, though none corresponds exactly, are
 capability-based sandboxing, system call interposition, the command pattern,
 deterministic record and replay (as in rr), and WASI host functions.
 
-This is a design. Nothing in it is built yet. Section 1 lists what exists
+This is a design. Only the command encoding and the record of section 2
+and 4 are built (T55a). Section 1 lists what exists
 today, sections 2 to 8 are the design, section 9 holds the open questions and
 section 10 the implementation tasks.
 
@@ -169,7 +170,7 @@ type CommandKind uint16
 // allocates nothing.
 type Command struct {
 	CommandKind     CommandKind
-	CommandHandle   int64    // library resource handle, 0 when none
+	CommandResource int64    // library resource handle, 0 when none
 	CommandIntegers [4]int64 // flags, sizes, ports, timeouts, coordinates
 	CommandBytes    []byte   // path, payload, script, host name
 }
@@ -177,7 +178,7 @@ type Command struct {
 // CommandResult is what the provider answers.
 type CommandResult struct {
 	CommandResultCode     int32    // 0 or the error code of the kind
-	CommandResultHandle   int64
+	CommandResultResource int64
 	CommandResultIntegers [4]int64
 	CommandResultBytes    []byte
 }
@@ -200,14 +201,19 @@ load, as the output mode is (D142).
 
 ### Command kinds
 
-The first table. Names go from the general to the specific so related kinds
-sort together.
+The kinds are numbered by group in blocks of 100, file from 101, net from
+201, program from 301, shell 401, terminal from 501, graphics from 601,
+input 701, clock from 801, random 901 and environment 1001, in the order of
+this table. `CommandKindTable` of `t1-cx-runtime-hostcommand` holds the
+numbers, which are stored in records and never change. Names go from the
+general to the specific so related kinds sort together. The process kinds
+are named `Program*`, because the naming check refuses the word process.
 
 | group | kinds |
 |---|---|
 | file | `FileOpen`, `FileClose`, `FileRead`, `FileWrite`, `FileSeek`, `FileSync`, `FileRemove`, `DirectoryTreeCreate`, `DirectoryTreeRemove`, `DirectoryEntriesRead`, `WorkingDirectoryRead` |
 | net | `NetUpdate` (result: the batch), `NetTCPListen`, `NetTCPDial`, `NetUDPListen`, `NetUDPDial`, `NetWrite`, `NetUDPWriteTo`, `NetClose`, `NetTimeoutSet`, `NetUDPPeerResolve` |
-| process | `ProcessStart`, `ProcessStatus`, `ProcessKill`, `ProcessWait`, `ProcessOutputRead` |
+| program | `ProgramStart`, `ProgramStatus`, `ProgramKill`, `ProgramWait`, `ProgramOutputRead` |
 | shell | `ShellRun` |
 | terminal | `TerminalArgumentRead`, `TerminalInputLineRead`, `TerminalOutputWrite`, `TerminalSizeGet`, `TerminalRawSet`, `TerminalKeyRead`, `TerminalControlWrite` |
 | graphics | `GraphicsWindowOpen`, `GraphicsWindowClose`, `GraphicsFrameBegin`, `GraphicsDraw`, `GraphicsFramePresent` |
@@ -226,9 +232,13 @@ program does not choose.
 
 ### Encoding
 
-A command and a result have one stable byte encoding, little endian: the
-kind as `u16`, the handle as `i64`, the integer count and integers as
-varints, and the bytes with a varint length. The encoding is what the record
+A command and a result have one stable byte encoding. A command is the
+kind as little endian `u16`, the resource as little endian `i64`, one byte
+counting the integers up to the last nonzero one, those integers as zigzag
+varints, and the bytes with a uvarint length. A result is the code as a
+zigzag varint and then the same four parts. A decoder accepts only this one
+encoding, so a varint longer than its value needs or a count that ends in
+a zero integer is refused. The encoding is what the record
 holds, what a remote provider sends, and what the C runtime of the LLVM
 target reads, so it must stay simple enough to write in C (see
 `t3-cx-compiler-llvm/runtime.c.txt`, which already reads the net record).
@@ -313,6 +323,20 @@ and the BLAKE3 hash (`cxhash.CxHashOfBytes`) of the previous entry and this
 one. The last entry's hash names the run. A run can be signed with the
 secp256k1 keys of the chain log over that head hash.
 
+The file starts with `CXRECORD` and the format version byte, 1, then the
+header: both hashes, the profile and each provider name with a uvarint
+length, and the 32 byte seed. The BLAKE3 hash of all that follows it and
+starts the chain. Each entry is the marker byte 1, the sequence and step
+count as uvarints, the class byte, the command, then the result or its
+hash, and last the BLAKE3 hash of the previous chain hash and the entry.
+The end part is the marker byte 2, the entry count as a uvarint, and the
+byte 0, or 1 and the 65 byte signature of the sha256 of
+`cx host command record head 1\n` and the head. A reader recomputes every
+chain hash, so a changed byte is refused. An unsigned record cut short at
+an entry and given a new end part is still a valid record, so only a signed
+head or a head known from elsewhere proves a whole run. `cx record print`
+checks a record and prints it as text.
+
 Replay runs the program with the replay provider. For every command it
 checks that the kind, the bytes and the step count match the next entry,
 then hands back the recorded result. Pure commands run for real on a fresh
@@ -365,24 +389,24 @@ with the `ShellRun` sequence number as their parent.
 
 The MCP tool server of T49 (D187) maps each tool call to commands.
 `read_file`, `write_file` and `list_directory` are file commands, `shell` is
-`ShellRun`, and `run_cx` is `ProcessStart` of a CX program. The tool log of
+`ShellRun`, and `run_cx` is `ProgramStart` of a CX program. The tool log of
 an agent session is then a record, which can be replayed against the same
 model tape.
 
 ## 6. Processes
 
 A sandbox process is a CX program run by the same executor, with its own
-`CXProgram`, heap, stack, step budget and handle table. `ProcessStart` names
+`CXProgram`, heap, stack, step budget and handle table. `ProgramStart` names
 a program image or source on the run's file system and its arguments, and
-returns a process handle. `ProcessStatus` returns running, exit code and
-steps used. `ProcessKill` stops it at its next step. `ProcessOutputRead`
+returns a process handle. `ProgramStatus` returns running, exit code and
+steps used. `ProgramKill` stops it at its next step. `ProgramOutputRead`
 reads its stdout from a bounded buffer. The executor runs processes in turn,
 a fixed quantum of steps each, in handle order, so the interleaving is the
 same on every host and needs no recording. Process start and output are
 pure.
 
 Host processes stay in `osproc`, which in this design is the `host`
-provider of the process kinds with `ProcessStart` scoped by a command
+provider of the process kinds with `ProgramStart` scoped by a command
 allowlist. They are external and recorded. Only the `desktop` profile allows
 them, because a host process is not confined by anything in cx.
 
@@ -512,7 +536,7 @@ Each task is one pull request with its acceptance test. The order is the
 build order. The `make check` vm comparison must stay at 0 mismatches and the
 vm at 0 allocations after every task.
 
-- T55a `t1-cx-runtime-hostcommand`: `CommandKind` table, `Command`,
+- T55a, done. - T55a `t1-cx-runtime-hostcommand`: `CommandKind` table, `Command`,
   `CommandResult`, encoding, record writer and reader with the hash chain.
   Accepted when encode and decode round trip for every kind, a golden record
   matches its bytes, and one changed byte fails the chain check.
