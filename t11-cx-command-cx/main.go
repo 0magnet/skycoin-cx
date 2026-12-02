@@ -39,6 +39,9 @@ func Run(args []string) {
 	if len(args) > 0 && args[0] == shellCommand {
 		os.Exit(shellRun(args[1:]))
 	}
+	if len(args) > 0 && args[0] == recordCommand {
+		os.Exit(recordRun(args[1:]))
+	}
 	options, cxArgs, sourceCode, fileNames, start := runStart(args)
 	if !start {
 		return
