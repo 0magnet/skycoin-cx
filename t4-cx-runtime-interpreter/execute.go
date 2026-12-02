@@ -30,6 +30,13 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 	// function, and is read again only when the call names another function.
 	var fn *ast.CXFunction
 	fnGid := ast.CXFunctionGidNil
+	// Only a frame set up before the loop can pass the stack, as callPush
+	// checks every push in it, so the stack is checked once here (#417).
+	if !cxprogram.ProgramHalted && (untilEnd || maxOps > 0) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) &&
+		cxprogram.Stack.Pointer > opcodetable.StackSize {
+		ast.RuntimeFaultStackOverflowRaise(cxprogram)
+		return nil
+	}
 	for !cxprogram.ProgramHalted && (untilEnd || (opCount < maxOps)) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) {
 		call := &cxprogram.CallStack[cxprogram.CallStackTop]
 		if call.Function != fnGid {
@@ -37,10 +44,12 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 			fn = cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(fnGid)
 		}
 
-		// checking if enough memory in stack
-		if cxprogram.Stack.Pointer > opcodetable.StackSize {
-			ast.RuntimeFaultStackOverflowRaise(cxprogram)
-			return nil
+		// A line marker changes no state the loop or the GC tick reads, so a
+		// run to the end steps over it. A run of maxOps steps counts it (#417).
+		if untilEnd {
+			for call.ExpressionIndex < fn.ExpressionCount && fn.Expressions[call.ExpressionIndex].Type == ast.CXOperationTypeLine {
+				call.ExpressionIndex++
+			}
 		}
 
 		opCount++

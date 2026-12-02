@@ -366,6 +366,11 @@ func (cxprogram *CXProgram) CXTypeSignatureFromArrayGet(index CXTypeSignatureInd
 		panic(CXProgramLookupError{CXProgramLookupErrorCodeTypeSignatureIndex, int(index)})
 	}
 
+	// A Gid made from the slot's own generation can only fail on liveness,
+	// so only that is checked before the slot is read (#417).
+	if live := typeSignatureMng.CXTypeSignatureMngLive; uint64(index) < uint64(len(live)) && live[index] {
+		return typeSignatureMng.CXTypeSignatureMngSlot(uint32(index))
+	}
 	gid := objmodel.GidCompose(CXTypeSignatureGidTypeTag, typeSignatureMng.CXTypeSignatureMngGenerations[index], uint32(index))
 	return typeSignatureMng.CXTypeSignatureGet(CXTypeSignatureGid(gid))
 }
