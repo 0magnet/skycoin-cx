@@ -5,6 +5,8 @@
 package ir
 
 import (
+	"unsafe"
+
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
@@ -26,8 +28,11 @@ type Instr struct {
 	InstrAux    uint32
 }
 
-// InstrSize is the size of an Instr in bytes, checked by a test.
+// InstrSize is the size of an Instr in bytes.
 const InstrSize = 32
+
+// The build fails here when Instr is not InstrSize bytes (#418).
+var _ = [1]struct{}{}[unsafe.Sizeof(Instr{})-InstrSize]
 
 // InstrMode holds one bit per operand. A set bit makes the operand relative
 // to the frame pointer, a clear bit makes it an absolute address.

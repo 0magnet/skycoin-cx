@@ -36,6 +36,7 @@ type CXProgram struct {
 
 	// OBJMODEL: []CXCallGid or CXCallGid, phase 5 #367.
 	// Now objects held by value, site S0186.
+	// VIOLATION VMSIZE-029: a slice, sized once before the run, #418.
 	CallStack     []CXCall           // Collection of function calls. Call stack is not in CX Memory.
 	CallStackTop  valuetypes.Pointer // What function call is the currently being executed in the CallStack
 	ProgramHalted bool               // Utility field for the runtime. Indicates if a CX program has already finished or not.
@@ -118,6 +119,7 @@ type CXProgram struct {
 	ProgramError   error
 
 	// For new CX AST arrays
+	// VIOLATION VMSIZE-030: arenas the run reads every step, #418.
 	CXAtomicOps []CXAtomicOperator
 	CXPackages  []CXPackage
 	CXStructs   []CXStruct
@@ -125,6 +127,7 @@ type CXProgram struct {
 
 	// CxIrState owns this program's IR objects. The program reaches it here until
 	// phase 5 of CXProgram passes the state itself, see docs/ObjectModel.md.
+	// VIOLATION VMSIZE-031: the managers whose slices the run reads for every operand, #418.
 	CxIrState *CxIrState
 
 	// For Initializers

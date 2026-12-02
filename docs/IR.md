@@ -938,6 +938,44 @@ as `execute.RunCompiled` does.
 * The memory of a machine ends with `ir.ImageCheckTailSize` zero bytes
   after the scratch, which no instruction of a lowered program reaches.
 
+### Constant size
+
+Every record the vm reads while it runs has a size fixed before the run
+([#418](https://github.com/skycoin/skycoin-cx/issues/418)). `ir.Instr` is
+32 bytes and `vm.Frame` 12, and the build fails when either changes. The
+frames are a fixed array of `ir.ImageCallDepthMax`, and the memory and output
+buffer are sized by `MachineNew`. The sizes are checked when the program is
+built or loaded, never per instruction.
+
+The old loop still reads compiler records. Each field it reads that is a
+slice, map or pointer has a `// VIOLATION VMSIZE-nnn` comment, and
+`make check-vmsize` fails when the comments and `vmsize-codes.txt` differ,
+so the list only shrinks. A code closes when the old loop stops reading the
+field or the program runs on vm.
+
+| Code | Status | Field |
+| --- | --- | --- |
+| VMSIZE-001 | fixed | `CXCall.Function` is a `CXFunctionGid` |
+| VMSIZE-002, 003 | open | `CXAtomicOperator.Inputs`, `Outputs` |
+| VMSIZE-004, 005, 007, 013, 018 | fixed | names are `StringGid` |
+| VMSIZE-006 | open | `CXStruct.Fields`, the operand list |
+| VMSIZE-008, 009 | open | `CXFunction.Inputs`, `Outputs`, `Expressions` |
+| VMSIZE-010, 021, 024 | off the run path | `CXFunction.LocalVariables`, `CXArgument.DeclarationSpecifiers`, `Inputs`, `Outputs` |
+| VMSIZE-011, 036 | fixed | file names are `SourceFileGid`, `CXLine.LineStr` a `StringGid` |
+| VMSIZE-012 | open | `CXFunction.ListOfPointers`, `ListOfSlots`, the GC roots |
+| VMSIZE-014, 015 | open | `CXTypeSignature_Array.Lengths`, `Indexes` |
+| VMSIZE-016, 017 | open | `CXTypeSignature_Struct.Fields`, `StructType` |
+| VMSIZE-019, 020, 022, 023, 025 | open | `CXArgument.Lengths`, `DereferenceOperations`, `Indexes`, `Fields`, `StructType` |
+| VMSIZE-026, 027 | open | `CXValue.TypeSignature`, `Expression` |
+| VMSIZE-028 | fixed | `CXProgram.Memory` is allocated once for the heap cap before the run (D42) |
+| VMSIZE-029 | open | `CXProgram.CallStack`, a slice sized once before the run |
+| VMSIZE-030, 031 | open | the arenas and `CxIrState` managers |
+| VMSIZE-032, 033, 034 | off the run path | `CXProgram.Packages`, `ProgramError`, `ProgramInput`, `SysInitExpressions` |
+| VMSIZE-035 | open | `CXPackage` maps and `Globals`, read at the start of a run and by aff |
+| VMSIZE-037, 038 | fixed | opcodes run through the generated switch and tables |
+| VMSIZE-039 | fixed | the operand buffers are sized by `RunBuffersPrepare` |
+| VMSIZE-040 | open | `DereferenceStruct.arg` |
+
 ### The image check
 
 vm trusts its image: an operand, a jump or a call outside the image would
