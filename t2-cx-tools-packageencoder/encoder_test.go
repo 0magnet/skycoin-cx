@@ -11,7 +11,7 @@ import (
 )
 
 func TestSavePackage(t *testing.T) {
-	_, sourceCodes, _, perr := sourceargs.Parse([]string{"test_tree"}, true)
+	_, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true)
 	if perr != nil {
 		t.Fatal(perr)
 	}
@@ -41,7 +41,7 @@ func TestSavePackageRejectsUnsafeNames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := packagestore.Add(key, b); err != nil {
+		if err := packagestore.Add(packagestore.BucketKeyText(key), b); err != nil {
 			t.Fatal(err)
 		}
 	}

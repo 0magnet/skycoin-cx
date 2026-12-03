@@ -195,20 +195,20 @@ func Preliminarystage(srcStrs, srcNames []string) (int, []*ast.CXPackage) {
 				if match := preliminaryImportName.FindSubmatchIndex(sourceLine); match != nil && bytes.HasPrefix(line[match[3]:], []byte("import")) {
 					pkgName := string(sourceLine[match[len(match)-2]:match[len(match)-1]])
 					// Checking if `pkgName` already exists and if it's not a standard library package.
-					if _, err := partialparsing.Program.PackageGet(preliminaryImportIdent(partialparsing.Program, pkgName)); err != nil && !syspackages.ImportBuiltin(pkgName) && !partialparsing.Program.CXProgramImportFailed(preliminaryImportIdent(partialparsing.Program, pkgName)) {
+					if _, err := partialparsing.Program.PackageGet(preliminaryImportIdent(partialparsing.Program, pkgName)); err != nil && !syspackages.ImportBuiltin(syspackages.PackageImportPathText(pkgName)) && !partialparsing.Program.CXProgramImportFailed(preliminaryImportIdent(partialparsing.Program, pkgName)) {
 						if partialparsing.Program.CxIrState.CxIrStateCompileTarget.CompileTargetChain {
 							// A chain program is the files it names, never CXPATH of the host (docs/Chain.md).
 							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], "a chain program gives the files of every package it imports")
 							continue
 						}
 						dir := filepath.Join(preliminarySourcePath(partialparsing.Program), pkgName)
-						_, sourceCode, fileNames, err := sourceargs.Parse([]string{dir}, false)
+						_, sourceCode, err := sourceargs.Parse([]string{dir}, false)
 						if err != nil {
 							// The column is the opening quote of the path.
 							preliminaryImportFailed(partialparsing.Program, pkgName, srcNames[i], lineno, match[len(match)-2], preliminaryImportReason(partialparsing.Program, dir, err))
 							continue
 						}
-						preliminaryImport(partialparsing.Program, pkgName, sourceCode, fileNames)
+						preliminaryImport(partialparsing.Program, pkgName, sourceCode)
 					}
 				}
 			}
@@ -381,8 +381,9 @@ func preliminaryImportIdent(prgrm *ast.CXProgram, path string) stringpool.String
 // preliminaryImport compiles the files of the package of the import path.
 // Their errors print with the errors of the program, and a package with
 // errors is a failed import, whose members report no error of their own.
-func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File, fileNames []string) {
+func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File) {
 	sources := make([]string, len(sourceCode))
+	fileNames := make([]string, len(sourceCode))
 	for index, file := range sourceCode {
 		text, err := io.ReadAll(file)
 		file.Close()
@@ -393,8 +394,8 @@ func preliminaryImport(prgrm *ast.CXProgram, path string, sourceCode []*os.File,
 		}
 		sources[index] = string(text)
 	}
-	for index := range fileNames {
-		fileNames[index] = preliminaryImportPath(prgrm, fileNames[index])
+	for index, file := range sourceCode {
+		fileNames[index] = preliminaryImportPath(prgrm, file.Name())
 	}
 	records := prgrm.CXProgramCompileErrorCount()
 	// The error return also counts the errors recorded before the import.

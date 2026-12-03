@@ -1347,7 +1347,7 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 		if err != nil {
 			return err
 		}
-		name := "cx_rt_print_value_" + code.TypeName()
+		name := "cx_rt_print_value_" + string(code.TypeName())
 		param := typ + extension(code)
 		e.declare(name, fmt.Sprintf("declare void @%s(%s, i32) nounwind", name, param))
 		e.line("call void @%s(%s %s, i32 %d)", name, param, v, in.InstrN)
@@ -1547,7 +1547,7 @@ func (e *emitter) expand(fact *OpcodeFact, a, b, r string, pc uint32) {
 	for _, line := range strings.Split(text, "\n") {
 		if check, found := strings.CutPrefix(line, "check "); found {
 			condition, stop, _ := strings.Cut(check, " ")
-			assert.InvariantTrue(stop == "DivideByZero", "llvm: template stop "+stop)
+			assert.InvariantTrue(stop == "DivideByZero", assert.ViolationText("llvm: template stop "+stop))
 			e.check(condition, StopDivideByZero, pc)
 			continue
 		}

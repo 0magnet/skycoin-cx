@@ -26,9 +26,9 @@ func (p Package) MarshalBinary() ([]byte, error) {
 		files[index] = []string{key}
 	}
 	return textFormEncode([]textsections.TextSection{
-		{TextSectionName: "package", TextSectionColumns: []string{"blake2-hash", "name"},
+		{TextSectionName: "package", TextSectionColumns: []textsections.TextSectionColumnName{"blake2-hash", "name"},
 			TextSectionEntries: textFormEntries([]string{strconv.Quote(p.Blake2Hash), strconv.Quote(p.PackageName)})},
-		{TextSectionName: "files", TextSectionColumns: []string{"key"}, TextSectionEntries: textFormEntries(files...)},
+		{TextSectionName: "files", TextSectionColumns: []textsections.TextSectionColumnName{"key"}, TextSectionEntries: textFormEntries(files...)},
 	})
 }
 
@@ -97,7 +97,7 @@ func (p *Package) saveToDatabase(hash [64]byte) error {
 	if err != nil {
 		return fmt.Errorf("encode package %s: %w", p.PackageName, err)
 	}
-	if err := packagestore.Add(key, value); err != nil {
+	if err := packagestore.Add(packagestore.BucketKeyText(key), value); err != nil {
 		return fmt.Errorf("save package %s: %w", p.PackageName, err)
 	}
 	return nil

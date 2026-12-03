@@ -55,7 +55,7 @@ func CXProgramLoad(programName string, sourceCode []*os.File) (err error) {
 	if err != nil {
 		return err
 	}
-	return packagestore.Add(programName, value)
+	return packagestore.Add(packagestore.BucketKeyText(programName), value)
 }
 
 func createFileMap(files []*os.File) (fileMap map[string][]*os.File, err error) {
@@ -131,8 +131,8 @@ func addNewPackage(packageListStruct *PackageList, packageName string, fileMap m
 	}
 
 	// Built-in packages are not in the directory
-	if syspackages.ImportBuiltin(packageName) {
-		return syspackages.ImportCheck(packageName)
+	if syspackages.ImportBuiltin(syspackages.PackageImportPathText(packageName)) {
+		return syspackages.ImportCheck(syspackages.PackageImportPathText(packageName))
 	}
 
 	// Checks if package is found in the directory

@@ -325,10 +325,10 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 //					expression.
 func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opStrCode string) []ast.CXExpression {
 	// these will always be native functions
-	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(typeCode.TypeName()), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
+	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(string(typeCode.TypeName())), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
 	opName := ""
 	if !ok {
-		opName = typeCode.TypeName() + "." + opStrCode
+		opName = string(typeCode.TypeName()) + "." + opStrCode
 		if !renamedOpcodeRecord(prgrm, CurrentFile, LineNo, opName) {
 			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeFunctionMissing, CurrentFile, LineNo, ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(opName)})
 		}
@@ -663,7 +663,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		// the external property will be propagated to the following arguments
 		// this way we avoid considering these arguments as module names
 
-		if syspackages.PackageDefault(prgrm.CXProgramNameText(leftExprOutputTypeSig.Name)) {
+		if syspackages.PackageDefault(syspackages.PackageName(prgrm.CXProgramNameText(leftExprOutputTypeSig.Name))) {
 			if constantName, ok := prgrm.CXProgramNativeFind(&ConstNames, leftExprOutputTypeSig.Name, stringpool.StringGidNil, identGid); ok {
 				constant := Constants[constantName.NativeNameEntryCode]
 				valArg := PrimaryWrite(prgrm, constant.Type, constant.Value, false)
@@ -817,7 +817,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		}
 	} else {
 		// then left is not a package name
-		if syspackages.PackageDefault(prgrm.CXProgramNameText(leftExprOutputTypeSig.Name)) {
+		if syspackages.PackageDefault(syspackages.PackageName(prgrm.CXProgramNameText(leftExprOutputTypeSig.Name))) {
 			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeBuiltinPackageNotImported, leftExprOutputTypeSig.ArgDetails, ast.CompileErrorOperands{int64(leftExprOutputTypeSig.Name), int64(leftExprOutputTypeSig.Name)})
 			return postfixFieldInvalidate(prgrm, prevExprs, lastExpressionIdx, prgrm.CXProgramNameText(leftExprOutputTypeSig.Name)+"."+ident)
 		}
@@ -883,7 +883,7 @@ func renamedOpcodeRecord(prgrm *ast.CXProgram, file ast.SourceFileGid, line int,
 	}
 	operands := ast.CompileErrorOperands{prgrm.CXProgramCompileErrorText(name), prgrm.CXProgramCompileErrorText(rename.NewName), rename.Version}
 	oldPkg, _, _ := strings.Cut(name, ".")
-	if pkg, _, cut := strings.Cut(rename.NewName, "."); cut && pkg != oldPkg && syspackages.PackageDefault(pkg) {
+	if pkg, _, cut := strings.Cut(rename.NewName, "."); cut && pkg != oldPkg && syspackages.PackageDefault(syspackages.PackageName(pkg)) {
 		operands[3] = prgrm.CXProgramCompileErrorText(pkg)
 		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeOpcodeRenamedImport, file, line, operands)
 		return true

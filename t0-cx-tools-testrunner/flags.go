@@ -9,7 +9,11 @@ const (
 	TestAll = TestStable | TestIssue | TestGui | TestExamples
 )
 
-var TestBits = map[string]Bits{
+// FlagBitName is the word of one bit in the --log, --enable-tests and
+// --disable-tests flags.
+type FlagBitName string
+
+var TestBits = map[FlagBitName]Bits{
 	"all":      TestAll,
 	"stable":   TestStable,
 	"issue":    TestIssue,
@@ -27,7 +31,7 @@ const (
 	LogAll = LogSuccess | LogStderr | LogFail | LogSkip | LogTime
 )
 
-var LogBits = map[string]Bits{
+var LogBits = map[FlagBitName]Bits{
 	"all":     LogAll,
 	"success": LogSuccess,
 	"stderr":  LogStderr,

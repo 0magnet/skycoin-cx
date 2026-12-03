@@ -374,7 +374,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 						panic(err)
 					}
 
-					if syspackages.PackageDefault(astbuild.AST.CXProgramNameText(pkg.Name)) {
+					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.Name))) {
 						continue
 					}
 
@@ -530,7 +530,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -696,7 +696,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -740,7 +740,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 						t.Log(err)
 					}
 
-					if syspackages.PackageDefault(astbuild.AST.CXProgramNameText(pkg.Name)) {
+					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.Name))) {
 						continue
 					}
 
@@ -875,7 +875,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 			astbuild.AST = libraries.ProgramMake()
 			libraries.PackagesRegister(astbuild.AST)
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -1209,7 +1209,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 			astbuild.AST = nil
 
-			_, sourceCode, _, perr := sourceargs.Parse([]string{tc.testDir}, true)
+			_, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true)
 			if perr != nil {
 				t.Fatal(perr)
 			}
@@ -1242,7 +1242,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					t.Fatal(err)
 				}
 
-				if syspackages.PackageDefault(astbuild.AST.CXProgramNameText(gotPkg.Name)) {
+				if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(gotPkg.Name))) {
 					continue
 				}
 
