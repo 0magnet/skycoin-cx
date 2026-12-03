@@ -1072,6 +1072,8 @@ func sliceResultTemporaryTypeAdopt(prgrm *ast.CXProgram, expression *ast.CXAtomi
 }
 
 // PointerStructsResolve checks and processes if any args is a pointer struct.
+// The operands that index an argument or its fields are checked as well, so
+// a[p.n] reads n through the pointer p, skycoin-cx#726.
 //
 // Input arguments description:
 //
@@ -1087,58 +1089,86 @@ func PointerStructsResolve(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	}
 
 	for _, argTypeSigIdx := range append(expression.InputsGet(prgrm), expression.OutputsGet(prgrm)...) {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
-		// Now an arena getter, site S0789.
-		argTypeSig := prgrm.CXTypeSignatureFromArrayGet(argTypeSigIdx)
-
-		var arg *ast.CXArgument
-		if argTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
-			// Now an arena getter, site S0791.
-			arg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(argTypeSig.Meta))
-		} else if argTypeSig.Type == ast.TypeAtomic || argTypeSig.Type == ast.TypePointerAtomic {
-			continue
-		} else if argTypeSig.Type == ast.TypeArrayAtomic {
-			continue
-		} else if argTypeSig.Type == ast.TypePointerArrayAtomic {
-			continue
-		} else if argTypeSig.Type == ast.TypeSliceAtomic {
-			continue
-		} else if argTypeSig.Type == ast.TypePointerSliceAtomic {
-			continue
-		} else if argTypeSig.Type == ast.TypeStruct {
-			// OBJMODEL: state.CXTypeSignature_StructMng.CXTypeSignature_StructGet(gid), phase 5 #322.
-			// Now an arena getter.
-			pointerFieldsDeref(prgrm, prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta).Fields)
-			continue
-		} else if argTypeSig.Type == ast.TypePointerStruct {
-			// OBJMODEL: state.CXTypeSignature_StructMng.CXTypeSignature_StructGet(gid), phase 5 #322.
-			// Now an arena getter, site S0792.
-			structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
-			if len(structDetails.Fields) > 0 {
-				argTypeSig.Deref = true
-				pointerFieldsDeref(prgrm, structDetails.Fields)
-			}
-			continue
-		} else {
-			CompileErrorStatementAdd(prgrm, "type is not known")
+		if !pointerStructResolve(prgrm, argTypeSigIdx) {
 			return
 		}
+	}
+}
 
-		pointerFieldsDeref(prgrm, arg.Fields)
+// pointerStructResolve makes the operand argTypeSigIdx, and the operands that
+// index it or its fields, read their fields through a struct pointer. It
+// returns false after an operand of an unknown type.
+func pointerStructResolve(prgrm *ast.CXProgram, argTypeSigIdx ast.CXTypeSignatureIndex) bool {
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// Now an arena getter, site S0789.
+	argTypeSig := prgrm.CXTypeSignatureFromArrayGet(argTypeSigIdx)
 
-		doesArgHaveDerefPointer := false
-		for _, deref := range arg.DereferenceOperations {
-			if deref == opcodetable.DerefPointer {
-				doesArgHaveDerefPointer = true
-			}
+	var arg *ast.CXArgument
+	switch argTypeSig.Type {
+	case ast.TypeCXArgumentDeprecate:
+		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// Now an arena getter, site S0791.
+		arg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(argTypeSig.Meta))
+	case ast.TypeAtomic, ast.TypePointerAtomic:
+		return true
+	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic, ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
+		return pointerStructIndexesResolve(prgrm, prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta).Indexes)
+	case ast.TypeStruct:
+		// OBJMODEL: state.CXTypeSignature_StructMng.CXTypeSignature_StructGet(gid), phase 5 #322.
+		// Now an arena getter.
+		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
+		pointerFieldsDeref(prgrm, structDetails.Fields)
+		return pointerStructFieldIndexesResolve(prgrm, structDetails.Fields)
+	case ast.TypePointerStruct:
+		// OBJMODEL: state.CXTypeSignature_StructMng.CXTypeSignature_StructGet(gid), phase 5 #322.
+		// Now an arena getter, site S0792.
+		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
+		if len(structDetails.Fields) > 0 {
+			argTypeSig.Deref = true
+			pointerFieldsDeref(prgrm, structDetails.Fields)
 		}
-		if arg.StructTyped() && arg.PointerTyped() && len(arg.Fields) > 0 && !doesArgHaveDerefPointer && !pointerTypeOfLastField(prgrm, arg) {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
-			// Now an arena getter, site S1679.
-			prgrm.CXArgGet(ast.CXArgumentIndex(arg.Index)).DereferenceOperations = append(arg.DereferenceOperations, opcodetable.DerefPointer)
+		return pointerStructFieldIndexesResolve(prgrm, structDetails.Fields)
+	default:
+		CompileErrorStatementAdd(prgrm, "type is not known")
+		return false
+	}
+
+	pointerFieldsDeref(prgrm, arg.Fields)
+
+	doesArgHaveDerefPointer := false
+	for _, deref := range arg.DereferenceOperations {
+		if deref == opcodetable.DerefPointer {
+			doesArgHaveDerefPointer = true
 		}
 	}
+	if arg.StructTyped() && arg.PointerTyped() && len(arg.Fields) > 0 && !doesArgHaveDerefPointer && !pointerTypeOfLastField(prgrm, arg) {
+		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// Now an arena getter, site S1679.
+		prgrm.CXArgGet(ast.CXArgumentIndex(arg.Index)).DereferenceOperations = append(arg.DereferenceOperations, opcodetable.DerefPointer)
+	}
+	return pointerStructIndexesResolve(prgrm, arg.Indexes) && pointerStructFieldIndexesResolve(prgrm, arg.Fields)
+}
+
+// pointerStructIndexesResolve resolves each index operand of indexes as
+// pointerStructResolve does.
+func pointerStructIndexesResolve(prgrm *ast.CXProgram, indexes []ast.CXTypeSignatureIndex) bool {
+	for _, indexIdx := range indexes {
+		if !pointerStructResolve(prgrm, indexIdx) {
+			return false
+		}
+	}
+	return true
+}
+
+// pointerStructFieldIndexesResolve resolves the index operands of each field
+// of fields as pointerStructResolve does.
+func pointerStructFieldIndexesResolve(prgrm *ast.CXProgram, fields []ast.CXArgumentIndex) bool {
+	for _, fldIdx := range fields {
+		if !pointerStructIndexesResolve(prgrm, prgrm.CXArgFromArrayGet(fldIdx).Indexes) {
+			return false
+		}
+	}
+	return true
 }
 
 // pointerFieldsDeref makes a pointer field read through the pointer when another
