@@ -79,7 +79,11 @@ func coreRun(args []string) int32 {
 	}
 	core.LibrariesEnabledResolve(prgrm)
 	if missing := core.LibrariesMissing(prgrm, coreLibraryOpcodesLinked); len(missing) > 0 {
-		fmt.Fprintf(os.Stderr, "cx-core: the program enables system libraries this core does not link: %s\n", strings.Join(missing, ", "))
+		missingNames := make([]string, len(missing))
+		for index, library := range missing {
+			missingNames[index] = string(library)
+		}
+		fmt.Fprintf(os.Stderr, "cx-core: the program enables system libraries this core does not link: %s\n", strings.Join(missingNames, ", "))
 		return valuetypes.CXCompilationError
 	}
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryNumberFile] {
@@ -87,7 +91,7 @@ func coreRun(args []string) int32 {
 		// does without --sandbox. The core has no flags to name another.
 		fileSystem, fileError := sandbox.FileSystemOpen("", "")
 		if fileError != nil {
-			fmt.Fprintf(os.Stderr, "cx-core: cannot open the sandbox: %s\n", fileError.FileErrorMessage)
+			fmt.Fprintf(os.Stderr, "cx-core: cannot open the sandbox: %s\n", fileError.FileErrorText)
 			return valuetypes.CXCompilationError
 		}
 		defer sandbox.FileSystemClose(fileSystem)
@@ -116,7 +120,7 @@ func coreProgramLoad(args []string) (program []byte, programArgs []string, probl
 			return appended, args, ""
 		}
 		if fileError != nil && (len(args) < 2 || args[0] != coreProgramFileFlag) {
-			return nil, nil, fileError.FileErrorPath + ": " + fileError.FileErrorMessage
+			return nil, nil, string(fileError.FileErrorPath) + ": " + string(fileError.FileErrorText)
 		}
 	}
 	if len(args) < 2 || args[0] != coreProgramFileFlag {
@@ -127,7 +131,7 @@ func coreProgramLoad(args []string) (program []byte, programArgs []string, probl
 	}
 	built, fileError := core.TrailerRead(args[1])
 	if fileError != nil {
-		return nil, nil, fileError.FileErrorPath + ": " + fileError.FileErrorMessage
+		return nil, nil, string(fileError.FileErrorPath) + ": " + string(fileError.FileErrorText)
 	}
 	if built == nil {
 		return nil, nil, args[1] + " holds no CX program, make one with cx build"
