@@ -1,0 +1,22 @@
+package main
+
+type InboxMessage struct {
+	inboxMessageKindCode i32
+}
+
+type Inbox struct {
+	inboxMessageArray [4]InboxMessage
+	inboxMessageCount i32
+}
+
+func (inbox *Inbox) InboxMessageAppend(messageKindCode i32) {
+	inbox.inboxMessageArray[inbox.inboxMessageCount].inboxMessageKindCode = messageKindCode
+	inbox.inboxMessageCount++
+}
+
+func main() {
+	var inbox Inbox
+	inbox.InboxMessageAppend(5)
+	inbox.InboxMessageAppend(6)
+	printf("%d %d %d\n", inbox.inboxMessageCount, inbox.inboxMessageArray[0].inboxMessageKindCode, inbox.inboxMessageArray[1].inboxMessageKindCode)
+}

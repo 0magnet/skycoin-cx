@@ -1,0 +1,42 @@
+package main
+
+type InboxMessage struct {
+	inboxMessageKindCode i32
+}
+
+type Inbox struct {
+	inboxMessageArray     [4]InboxMessage
+	inboxMessageKindArray [4]i32
+	inboxMessageCount     i32
+}
+
+func InboxMessageKindRead(inbox *Inbox) i32 {
+	return inbox.inboxMessageArray[inbox.inboxMessageCount].inboxMessageKindCode
+}
+
+func InboxKindArrayRead(inbox *Inbox) i32 {
+	return inbox.inboxMessageKindArray[inbox.inboxMessageCount]
+}
+
+func InboxLocalArrayRead(inbox *Inbox) i32 {
+	var kindArray [4]i32
+	kindArray[2] = 9
+	return kindArray[inbox.inboxMessageCount]
+}
+
+func InboxMessageAppend(inbox *Inbox, messageKindCode i32) {
+	inbox.inboxMessageArray[inbox.inboxMessageCount].inboxMessageKindCode = messageKindCode
+	inbox.inboxMessageKindArray[inbox.inboxMessageCount] = messageKindCode + 10
+	inbox.inboxMessageCount++
+}
+
+func main() {
+	var inbox Inbox
+	inbox.inboxMessageCount = 1
+	inbox.inboxMessageArray[inbox.inboxMessageCount].inboxMessageKindCode = 3
+	inbox.inboxMessageCount = 2
+	InboxMessageAppend(&inbox, 7)
+	printf("%d %d %d %d\n", inbox.inboxMessageArray[0].inboxMessageKindCode, inbox.inboxMessageArray[1].inboxMessageKindCode, inbox.inboxMessageArray[2].inboxMessageKindCode, inbox.inboxMessageKindArray[2])
+	inbox.inboxMessageCount = 2
+	printf("%d %d %d\n", InboxMessageKindRead(&inbox), InboxKindArrayRead(&inbox), InboxLocalArrayRead(&inbox))
+}
