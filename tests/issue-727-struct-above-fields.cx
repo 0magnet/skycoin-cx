@@ -1,0 +1,39 @@
+package main
+
+type Mailbox struct {
+	mailboxInboxArray [2]Inbox
+	mailboxInboxSlice []Inbox
+	mailboxOwnerName  str
+}
+
+type Inbox struct {
+	inboxMessageArray [2]InboxMessage
+	inboxMessageCount i32
+}
+
+type InboxMessage struct {
+	inboxMessageKindCode i32
+	inboxMessageSender   str
+}
+
+var gMailbox Mailbox
+
+const MessageCountLimit = 64
+
+func MailboxKindSum(mailbox Mailbox) i32 {
+	return mailbox.mailboxInboxArray[1].inboxMessageArray[1].inboxMessageKindCode + mailbox.mailboxInboxSlice[1].inboxMessageArray[1].inboxMessageKindCode
+}
+
+func main() { global gMailbox
+	var inbox Inbox
+	inbox.inboxMessageArray[1].inboxMessageKindCode = 3
+	inbox.inboxMessageArray[1].inboxMessageSender = "a"
+	gMailbox.mailboxInboxSlice = append(gMailbox.mailboxInboxSlice, inbox)
+	inbox.inboxMessageArray[1].inboxMessageKindCode = 4
+	gMailbox.mailboxInboxSlice = append(gMailbox.mailboxInboxSlice, inbox)
+	gMailbox.mailboxInboxArray[1].inboxMessageArray[1].inboxMessageKindCode = 10
+	gMailbox.mailboxOwnerName = "o"
+	var mailbox Mailbox
+	mailbox = gMailbox
+	printf("%d %d %d %s %s\n", MessageCountLimit, MailboxKindSum(gMailbox), MailboxKindSum(mailbox), gMailbox.mailboxOwnerName, gMailbox.mailboxInboxSlice[0].inboxMessageArray[1].inboxMessageSender)
+}

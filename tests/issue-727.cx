@@ -1,0 +1,25 @@
+package main
+
+type AgentSettings struct {
+	agentSettingsModelEndpoint ModelEndpoint
+	agentSettingsUserName      str
+}
+
+var gAgentSettings AgentSettings
+
+type ModelEndpoint struct {
+	modelEndpointHostName  str
+	modelEndpointUrlPath   str
+	modelEndpointModelName str
+	modelEndpointKeyName   str
+}
+
+const MessageCountLimit = 64
+const ToolCountLimit = 7
+
+func main() { global gAgentSettings
+	gAgentSettings.agentSettingsModelEndpoint.modelEndpointModelName = "x"
+	gAgentSettings.agentSettingsModelEndpoint.modelEndpointKeyName = "y"
+	gAgentSettings.agentSettingsUserName = "z"
+	printf("%d %d %s\n", MessageCountLimit, ToolCountLimit, gAgentSettings.agentSettingsModelEndpoint.modelEndpointModelName)
+}

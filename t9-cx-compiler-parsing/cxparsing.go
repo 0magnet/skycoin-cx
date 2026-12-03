@@ -79,6 +79,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []string) error {
 		astbuild.PackageRedeclarationCheck(astbuild.AST, pkg)
 		astbuild.ImportScopedCheck(astbuild.AST, pkg)
 	}
+	astbuild.StructSizesResolve(astbuild.AST, packages)
 	/*
 		Adding global variables `OsArgs` to the `os` (operating system)
 		package.

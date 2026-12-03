@@ -157,3 +157,105 @@ func PackageRedeclarationCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeRedeclaredBlock, declaration.file, declaration.line, declaration.column, ast.CompileErrorOperands{int64(declaration.name), int64(prev.file), int64(prev.line), int64(prev.column)})
 	}
 }
+
+// StructSizesResolve gives the structs and globals of packages the sizes of
+// the struct types declared after them. Pass one sizes a struct type where it
+// is used, so a type declared later counted as empty and a global got too
+// little memory, skycoin-cx#727. Pass two declares the structs again.
+func StructSizesResolve(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
+	resolved := make(map[*ast.CXStruct]bool)
+	for _, pkg := range packages {
+		// pkg.Structs is a map, so the structs go in the order they were added.
+		strctIdxs := make([]ast.CXStructIndex, 0, len(pkg.Structs))
+		for _, strctIdx := range pkg.Structs {
+			strctIdxs = append(strctIdxs, strctIdx)
+		}
+		sort.Slice(strctIdxs, func(left, right int) bool { return strctIdxs[left] < strctIdxs[right] })
+		for _, strctIdx := range strctIdxs {
+			structSizeResolve(prgrm, prgrm.StructFromArrayGet(strctIdx), resolved)
+		}
+	}
+	for _, pkg := range packages {
+		for _, glblIdx := range pkg.Globals.Fields {
+			structGlobalStorageResolve(prgrm, pkg, prgrm.CXTypeSignatureFromArrayGet(glblIdx), resolved)
+		}
+	}
+}
+
+// structSizeResolve sizes the fields of strct from the structs they hold,
+// which it resolves first. resolved is false for a struct whose fields are
+// being resolved and true once they are.
+func structSizeResolve(prgrm *ast.CXProgram, strct *ast.CXStruct, resolved map[*ast.CXStruct]bool) {
+	if strct == nil {
+		return
+	}
+	if _, seen := resolved[strct]; seen {
+		return
+	}
+	resolved[strct] = false
+	for _, fieldIdx := range strct.Fields {
+		field := prgrm.CXTypeSignatureFromArrayGet(fieldIdx)
+		switch field.Type {
+		case ast.TypeStruct:
+			structSizeResolve(prgrm, prgrm.CXTypeSignatureStructFromArrayGet(field.Meta).StructType, resolved)
+		case ast.TypeCXArgumentDeprecate:
+			structArgSizeResolve(prgrm, prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(field.Meta)), resolved)
+		default:
+			continue
+		}
+		// The signature of a field holds its size in Offset.
+		field.Offset = field.SizeGet(prgrm, false)
+	}
+	resolved[strct] = true
+}
+
+// structArgSizeResolve gives arg, a value, array or slice of a struct, the
+// size of its resolved struct. A pointer keeps the size of a pointer. A struct
+// that holds itself, through a slice or an array as issue-233 does, keeps the
+// size pass one gave it.
+func structArgSizeResolve(prgrm *ast.CXProgram, arg *ast.CXArgument, resolved map[*ast.CXStruct]bool) {
+	if arg.StructType == nil {
+		return
+	}
+	for _, decl := range arg.DeclarationSpecifiers {
+		if decl == opcodetable.DeclarationPointer {
+			return
+		}
+	}
+	structSizeResolve(prgrm, arg.StructType, resolved)
+	if resolved[arg.StructType] {
+		arg.Size = arg.StructType.StructSizeGet(prgrm)
+	}
+}
+
+// structGlobalStorageResolve moves the global glbl of pkg to new zeroed
+// memory when its resolved struct type needs more than pass one gave it.
+// Nothing refers to the old memory before pass two.
+func structGlobalStorageResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, glbl *ast.CXTypeSignature, resolved map[*ast.CXStruct]bool) {
+	if glbl.Type != ast.TypeCXArgumentDeprecate {
+		return
+	}
+	arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(glbl.Meta))
+	if arg.StructType == nil || !arg.Offset.Valid() {
+		return
+	}
+	given, _ := declarationArgSize(arg)
+	structArgSizeResolve(prgrm, arg, resolved)
+	needed, fits := declarationArgSize(arg)
+	if needed <= given {
+		return
+	}
+	if !fits || !declarationSizeSumFits(prgrm.Data.StartsAt+prgrm.Data.Size, needed) {
+		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, arg.ArgDetails, ast.CompileErrorOperands{int64(arg.Name)})
+		return
+	}
+	currentPackage := prgrm.CurrentPackage
+	prgrm.CurrentPackage = ast.CXPackageIndex(pkg.Index)
+	storage := PrimaryWrite(prgrm, arg.Type, make([]byte, needed), true)
+	prgrm.CurrentPackage = currentPackage
+	arg.Offset = storage.Offset
+	if glbl.Offset.Valid() {
+		glbl.Offset = storage.Offset
+	}
+	prgrm.CXArgBuilderRelease(storage)
+}
