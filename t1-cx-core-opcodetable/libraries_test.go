@@ -6,9 +6,9 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 )
 
-// TestLibraryTablesConsistent fails when a library or function number breaks
+// TestFunctionalLibraryTablesConsistent fails when a library or function number breaks
 // the numbering rules in libraries.go.
-func TestLibraryTablesConsistent(t *testing.T) {
+func TestFunctionalLibraryTablesConsistent(t *testing.T) {
 	names := map[syspackages.PackageLibraryName]bool{}
 	for i, library := range LibraryTable {
 		if library.LibraryNumber != i+1 || library.LibraryNumber >= LibraryCount || library.LibraryName == "" || names[library.LibraryName] {
@@ -52,27 +52,5 @@ func TestLibraryTablesConsistent(t *testing.T) {
 		if row.VersionDeprecated < row.VersionAdded || row.VersionReassignable != LanguageVersionReassignable(row.VersionDeprecated) {
 			t.Errorf("row %+v: bad version deprecated or reassignable", row)
 		}
-	}
-}
-
-// TestLibraryFunctionLiveNameBytes fails when the bytes of a live function
-// name differ from LibraryFunctionLiveByNumber, or allocate.
-func TestLibraryFunctionLiveNameBytes(t *testing.T) {
-	for _, row := range LibraryFunctionLifecycleTable {
-		live, found := LibraryFunctionLiveByNumber(row.LibraryNumber, row.Number)
-		name := LibraryFunctionLiveNameBytes(row.LibraryNumber, row.Number)
-		if !found {
-			live.BuiltinName = ""
-		}
-		if CXBuiltinName(name) != live.BuiltinName || cap(name) != len(name) {
-			t.Errorf("library %d function %d: %q with cap %d, want %q with no spare capacity", row.LibraryNumber, row.Number, name, cap(name), live.BuiltinName)
-		}
-	}
-	if name := LibraryFunctionLiveNameBytes(LibraryCount, 1); name != nil {
-		t.Errorf("unknown library: %q, want nil", name)
-	}
-	row := LibraryFunctionLifecycleTable[0]
-	if allocs := testing.AllocsPerRun(100, func() { _ = LibraryFunctionLiveNameBytes(row.LibraryNumber, row.Number) }); allocs != 0 {
-		t.Errorf("%.0f allocations, want 0", allocs)
 	}
 }

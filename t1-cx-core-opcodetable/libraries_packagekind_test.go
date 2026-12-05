@@ -6,10 +6,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 )
 
-// TestLibraryTablePackageClassified fails when a library of LibraryTable is
+// TestFunctionalLibraryTablePackageClassified fails when a library of LibraryTable is
 // not named by exactly one row of syspackages.PackageClassTable, or a row
 // names a library that does not exist.
-func TestLibraryTablePackageClassified(t *testing.T) {
+func TestFunctionalLibraryTablePackageClassified(t *testing.T) {
 	rows := map[syspackages.PackageLibraryName]int{}
 	for _, class := range syspackages.PackageClassTable {
 		for _, name := range class.PackageClassLibraryNames {

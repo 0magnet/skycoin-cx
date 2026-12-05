@@ -1264,7 +1264,7 @@ exit code 2, as are `jobs`, `kill`, `wait`, `exec`, `type`, `command` and
 output.
 
 The same script gives the same output and the same file tree on every
-backing and host, checked by `TestDeterministicBackings` on the OS backing
+backing and host, checked by `TestFunctionalDeterministicBackings` on the OS backing
 and the ram disk, under Node by `make test-wasm`, and against fixed hashes
 on every CI host. `cx shell` runs a script outside a program:
 

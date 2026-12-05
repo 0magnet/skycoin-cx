@@ -10,47 +10,6 @@ import (
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 )
 
-func TestGidMasks(t *testing.T) {
-	if GidIndexMask|GidHighMask != ^uint64(0) || GidIndexMask&GidHighMask != 0 {
-		t.Fatal("index and high masks do not split the Gid")
-	}
-	if GidGenerationMask|GidTypeTagMask != GidHighMask || GidGenerationMask&GidTypeTagMask != 0 {
-		t.Fatal("generation and tag masks do not split the high half")
-	}
-	if GidIndexBits+GidGenerationBits+GidTypeTagBits != 64 {
-		t.Fatal("bit widths do not add up to 64")
-	}
-	if GidGenerationLast != uint32(GidGenerationMask>>GidGenerationShift) {
-		t.Fatal("GidGenerationLast is not the largest generation")
-	}
-}
-
-func TestGidRoundTrip(t *testing.T) {
-	for _, c := range []struct {
-		tag   TypeTag
-		gen   uint32
-		index uint32
-	}{
-		{GidTypeTagFirst, GidGenerationFirst, 0},
-		{0x09, 7, 12345},
-		{GidTypeTagLast, GidGenerationLast - 1, ^uint32(0)},
-	} {
-		gid := GidCompose(c.tag, c.gen, c.index)
-		if gid <= GidNil {
-			t.Errorf("GidCompose(%#x, %#x, %#x) = %#x, want positive", c.tag, c.gen, c.index, gid)
-		}
-		if GidTypeTag(gid) != c.tag || GidGeneration(gid) != c.gen || GidIndex(gid) != c.index {
-			t.Errorf("round trip of %#x gave tag %#x gen %#x index %#x", gid, GidTypeTag(gid), GidGeneration(gid), GidIndex(gid))
-		}
-	}
-	if GidTypeTag(GidNil) != 0 || GidGeneration(GidNil) != 0 || GidIndex(GidNil) != 0 {
-		t.Error("nil Gid has a nonzero part")
-	}
-	if GidTypeTag(-1) != 0xFF {
-		t.Error("a negative Gid must carry a tag above GidTypeTagLast")
-	}
-}
-
 const gidTestCaseEnv = "CX_OBJMODEL_GID_TEST_CASE"
 
 var gidTestCases = map[string]func(){

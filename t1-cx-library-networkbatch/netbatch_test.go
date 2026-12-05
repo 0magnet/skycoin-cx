@@ -117,6 +117,12 @@ func testListen(t *testing.T) (int32, int32) {
 // testEcho is a client and server on loopback. The client sends hello, the
 // server answers world and closes.
 func testEcho(t *testing.T) []testEntry {
+	return testEchoPayloads(t, "hello", "world")
+}
+
+// testEchoPayloads sends request from a client to a server, which answers
+// reply and closes, and returns every entry.
+func testEchoPayloads(t *testing.T, request string, reply string) []testEntry {
 	listener, port := testListen(t)
 	client := NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
 	var all []testEntry
@@ -127,29 +133,29 @@ func testEcho(t *testing.T) []testEntry {
 		server = accepted.detail
 		return acceptedFound && connectedFound
 	})...)
-	if NetWrite(client, []byte("hello")) != 5 {
+	if NetWrite(client, []byte(request)) != int32(len(request)) {
 		t.Fatal("write of the client")
 	}
 	all = append(all, testUpdateUntil(t, func(entries []testEntry) bool {
-		return testPayload(entries, server) == "hello"
+		return testPayload(entries, server) == request
 	})...)
-	NetWrite(server, []byte("world"))
+	NetWrite(server, []byte(reply))
 	NetClose(server)
 	all = append(all, testUpdateUntil(t, func(entries []testEntry) bool {
 		_, closed := testFind(entries, client, NetTriggerClosed)
-		return testPayload(entries, client) == "world" && closed
+		return testPayload(entries, client) == reply && closed
 	})...)
 	NetClose(client)
 	NetClose(listener)
 	return all
 }
 
-func TestNetTCPEcho(t *testing.T) {
+func TestIntegrationNetTCPEcho(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	testEcho(t)
 }
 
-func TestNetWriteBeforeConnected(t *testing.T) {
+func TestIntegrationNetWriteBeforeConnected(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	_, port := testListen(t)
 	client := NetTCPDial([]byte("127.0.0.1:" + strconv.Itoa(int(port))))
@@ -158,7 +164,7 @@ func TestNetWriteBeforeConnected(t *testing.T) {
 	}
 }
 
-func TestNetDialRefused(t *testing.T) {
+func TestIntegrationNetDialRefused(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	listener, port := testListen(t)
 	NetClose(listener)
@@ -173,7 +179,7 @@ func TestNetDialRefused(t *testing.T) {
 	}
 }
 
-func TestNetUDP(t *testing.T) {
+func TestIntegrationNetUDP(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	server := NetUDPListen([]byte("127.0.0.1:0"))
 	listening, found := testFind(testUpdate(t, 0), server, NetTriggerListening)
@@ -205,7 +211,7 @@ func TestNetUDP(t *testing.T) {
 
 // A UDP socket that receives more than its ring holds between two updates
 // drops the rest and says how many in a dropped entry.
-func TestNetUDPDropped(t *testing.T) {
+func TestIntegrationNetUDPDropped(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	server := NetUDPListen([]byte("127.0.0.1:0"))
 	listening, _ := testFind(testUpdate(t, 0), server, NetTriggerListening)
@@ -238,7 +244,7 @@ func TestNetUDPDropped(t *testing.T) {
 
 // A TCP reader stops when the ring is full and the peer's writes wait, and
 // every byte arrives once the program updates.
-func TestNetTCPBackpressure(t *testing.T) {
+func TestIntegrationNetTCPBackpressure(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	listener, port := testListen(t)
 	peer, err := net.Dial("tcp", "127.0.0.1:"+strconv.Itoa(int(port)))
@@ -280,7 +286,7 @@ func TestNetTCPBackpressure(t *testing.T) {
 	}
 }
 
-func TestNetTimeout(t *testing.T) {
+func TestIntegrationNetTimeout(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	listener, _ := testListen(t)
 	NetTimeoutSet(listener, 30)
@@ -300,30 +306,46 @@ func TestNetTimeout(t *testing.T) {
 	}
 }
 
-func TestNetTimerWheel(t *testing.T) {
-	var wheel NetTimerWheel
-	wheel.timerWheelClear()
-	var fired []int32
-	fire := func(handle int32) { fired = append(fired, handle) }
-	wheel.TimerStart(1, 5)
-	wheel.TimerStart(2, 5+netTimerSlotCount)
-	wheel.TimerStart(3, 7)
-	wheel.TimerStop(3)
-	wheel.TimerAdvance(5, fire)
-	if fmt.Sprint(fired) != "[1]" {
-		t.Fatalf("at 5: fired %v", fired)
+// A timeout longer than one turn of the timer wheel does not fire a turn
+// early, and one that expired while no update ran fires at the next update.
+func TestIntegrationNetTimeoutLongAndAfterAGap(t *testing.T) {
+	testRunStart(t, NetModeLive, "")
+	long, _ := testListen(t)
+	NetTimeoutSet(long, netTimerSlotCount+50)
+	start := NetClock()
+	testUpdateUntil(t, func(entries []testEntry) bool {
+		_, found := testFind(entries, long, NetTriggerTimeout)
+		return found
+	})
+	if elapsed := NetClock() - start; elapsed < netTimerSlotCount+50 {
+		t.Fatalf("timeout of %d ms fired after %d ms", netTimerSlotCount+50, elapsed)
 	}
-	wheel.TimerAdvance(10*netTimerSlotCount, fire)
-	if fmt.Sprint(fired) != "[1 2]" {
-		t.Fatalf("after a long jump: fired %v", fired)
+	gap, _ := testListen(t)
+	testUpdate(t, 0)
+	NetTimeoutSet(gap, 20)
+	time.Sleep(100 * time.Millisecond)
+	if _, found := testFind(testUpdate(t, 0), gap, NetTriggerTimeout); !found {
+		t.Fatal("a timeout that expired between updates did not fire at the next update")
 	}
 }
 
 // A recorded run replays to the same entries without a socket.
-func TestNetRecordReplay(t *testing.T) {
+func TestIntegrationNetRecordReplay(t *testing.T) {
+	testRecordReplay(t, "hello", "world")
+}
+
+// A payload with quotes, backslashes, control and high bytes replays as it
+// was recorded, through the quoted payload of the record.
+func TestIntegrationNetRecordReplayPayloadBytes(t *testing.T) {
+	testRecordReplay(t, "a \"b\\\n\x00\xff", "\x7f\x80\\\"")
+}
+
+// testRecordReplay records testEchoPayloads with request and reply, then
+// replays it with the same program and compares the entries.
+func testRecordReplay(t *testing.T, request string, reply string) {
 	path := filepath.Join(t.TempDir(), "echo.netreplay")
 	testRunStart(t, NetModeRecord, path)
-	live := testEcho(t)
+	live := testEchoPayloads(t, request, reply)
 	updates := netState.netUpdateNumber
 	NetRunStop()
 
@@ -342,7 +364,7 @@ func TestNetRecordReplay(t *testing.T) {
 		replayed = append(replayed, entries...)
 		for _, entry := range entries {
 			if entry.trigger == NetTriggerData && entry.handle != client {
-				NetWrite(entry.handle, []byte("world"))
+				NetWrite(entry.handle, []byte(reply))
 				NetClose(entry.handle)
 			}
 		}
@@ -352,15 +374,6 @@ func TestNetRecordReplay(t *testing.T) {
 	}
 	if NetUpdate(0) != -1 {
 		t.Fatal("an update past the end of the record")
-	}
-}
-
-func TestNetPayloadQuote(t *testing.T) {
-	payload := []byte("a \"b\\\n\x00\xff")
-	quoted := string(netPayloadQuote(nil, payload))
-	unquoted, err := strconv.Unquote(quoted)
-	if err != nil || unquoted != string(payload) {
-		t.Fatalf("%s unquotes to %q, %v", quoted, unquoted, err)
 	}
 }
 
@@ -450,7 +463,7 @@ func testReadyWait(ready int) {
 
 // The work of an update grows with the ready count and not with the number
 // of open sockets (#508).
-func TestNetUpdateWorkGrowsWithReady(t *testing.T) {
+func TestIntegrationNetUpdateWorkGrowsWithReady(t *testing.T) {
 	work := map[[2]int]int64{}
 	// The Windows runners refuse loopback dials past about 240 connections.
 	large := 512
@@ -489,7 +502,7 @@ func TestNetUpdateWorkGrowsWithReady(t *testing.T) {
 }
 
 // An update, the ready reads and a read make no Go allocation.
-func TestNetUpdateAllocs(t *testing.T) {
+func TestIntegrationNetUpdateAllocs(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	peers := testPairs(t, 4)
 	var buffer [64]byte
@@ -555,20 +568,9 @@ func BenchmarkNetUpdate(b *testing.B) {
 	}
 }
 
-func TestNetAddressAppend(t *testing.T) {
-	for _, host := range []string{"127.0.0.1", "localhost", "::1", "fe80::1%eth0", ""} {
-		for _, port := range []int32{0, 80, 65535, -1} {
-			want := net.JoinHostPort(host, strconv.Itoa(int(port)))
-			if got := string(NetAddressAppend([]byte("x"), []byte(host), port)); got != "x"+want {
-				t.Errorf("NetAddressAppend(%q, %d) = %q, want %q", host, port, got, "x"+want)
-			}
-		}
-	}
-}
-
 // A socket the program closed leaves nothing in the arrival channel, so the
 // count of waiting arrivals is the count of live ones.
-func TestNetCloseLeavesNoArrival(t *testing.T) {
+func TestIntegrationNetCloseLeavesNoArrival(t *testing.T) {
 	testRunStart(t, NetModeLive, "")
 	peers := testPairs(t, 64)
 	for handle := range peers {

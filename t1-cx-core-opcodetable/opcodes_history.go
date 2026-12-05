@@ -427,7 +427,7 @@ package opcodetable
 // later, release 0001. Deprecated 2611200001 (2026-11-20 release 0001) is
 // reassignable from 2711200001 (2027-11-20 release 0001). A 29 February
 // deprecation without a 29 February in the target year moves to 1 March.
-// TestOpcodeLifecycleHistoryMatchesTable fails when this list and the table
+// TestFunctionalOpcodeLifecycleHistoryMatchesTable fails when this list and the table
 // differ.
 
 // OpcodeReassignmentIntervalYears is how long a deprecated opcode number

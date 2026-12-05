@@ -142,7 +142,7 @@ func fileProviderOsMake(t *testing.T) *FileSystemProvider {
 
 // Every file command gives a program the same results on the OS backing
 // and on the ram disk, decision D170.
-func TestFileSystemProviderBackingsAgree(t *testing.T) {
+func TestFunctionalFileSystemProviderBackingsAgree(t *testing.T) {
 	want := fileScriptTranscript(fileScriptRun(t, fileProviderOsMake(t)))
 	if got := fileScriptTranscript(fileScriptRun(t, FileSystemProviderMake(sandbox.FileSystemMemoryMake()))); got != want {
 		t.Errorf("ram disk gave\n%s\nOS backing gave\n%s", got, want)
@@ -172,7 +172,7 @@ func fileCommandsGolden(entries []fileScriptEntry) []byte {
 	return out.Bytes()
 }
 
-func TestFileSystemProviderGolden(t *testing.T) {
+func TestFunctionalFileSystemProviderGolden(t *testing.T) {
 	got := fileCommandsGolden(fileScriptRun(t, FileSystemProviderMake(sandbox.FileSystemMemoryMake())))
 	path := filepath.Join("testdata", "file-commands.txt")
 	if *fileCommandsGoldenWrite {
@@ -202,7 +202,7 @@ func TestFileSystemProviderGolden(t *testing.T) {
 	}
 }
 
-func TestFileSystemProviderClass(t *testing.T) {
+func TestFunctionalFileSystemProviderClass(t *testing.T) {
 	providers := []struct {
 		provider *FileSystemProvider
 		name     string

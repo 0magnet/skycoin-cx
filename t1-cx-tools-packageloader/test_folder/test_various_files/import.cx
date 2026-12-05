@@ -1,5 +1,0 @@
-package main
-
-// import "sys/os"
-import "sys/cx"
-// import "log"

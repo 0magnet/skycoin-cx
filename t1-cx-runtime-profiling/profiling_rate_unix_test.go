@@ -18,16 +18,16 @@ import (
 
 const profilingRateTestChildPath = "CX_PROFILING_RATE_TEST_CHILD_PATH"
 
-// TestCPUProfileStartOnFileRate runs itself as a child so the test can read
+// TestIntegrationCPUProfileStartOnFileRate runs itself as a child so the test can read
 // what the runtime writes to file descriptor 2.
-func TestCPUProfileStartOnFileRate(t *testing.T) {
+func TestIntegrationCPUProfileStartOnFileRate(t *testing.T) {
 	if path := os.Getenv(profilingRateTestChildPath); path != "" {
 		profilingRateTestChildRun(path)
 		return
 	}
 
 	path := filepath.Join(t.TempDir(), "cpu.pprof")
-	child := exec.Command(os.Args[0], "-test.run=^TestCPUProfileStartOnFileRate$")
+	child := exec.Command(os.Args[0], "-test.run=^TestIntegrationCPUProfileStartOnFileRate$")
 	child.Env = append(os.Environ(), profilingRateTestChildPath+"="+path)
 	var stderr bytes.Buffer
 	child.Stderr = &stderr

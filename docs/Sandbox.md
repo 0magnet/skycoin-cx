@@ -516,7 +516,7 @@ question 8 decides otherwise.
 
 - Path escape. Every file command passes `sandbox.PathClean` before the
   provider sees it, and the `os` backing resolves names in an `os.Root`, so
-  `..`, absolute paths and symlinks out are refused (`TestSandboxEscape`).
+  `..`, absolute paths and symlinks out are refused (`TestFunctionalSandboxEscape`).
   Under TinyGo the check is in Go and has a race between the check and the
   open (D130), so the `os` backing under TinyGo must be marked as weaker or
   refused in the `test` profile.
@@ -646,7 +646,7 @@ vm at 0 allocations after every task.
   polls and kills a child CX program with the same output on native and
   cx.wasm, and a policy without `process` refuses it at load.
 - T55j cxshell on commands, its file system adapter and clock. Accepted when
-  `TestDeterministicBackings` of cxshell keeps its hashes and a `ShellRun` replays from
+  `TestFunctionalDeterministicBackings` of cxshell keeps its hashes and a `ShellRun` replays from
   the record.
 - T55k Graphics and input commands, the headless `memory` provider and the
   cxfx provider (question 8). Accepted when a headless run gives the same

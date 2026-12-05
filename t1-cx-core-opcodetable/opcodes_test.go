@@ -11,7 +11,7 @@ import (
 
 const opcodesCSVPath = "../docs/opcodes.csv"
 
-func TestOpcodeLifecycleTableConsistent(t *testing.T) {
+func TestFunctionalOpcodeLifecycleTableConsistent(t *testing.T) {
 	live := map[CXBuiltinName]int{}
 	byNumber := map[int][]OpcodeLifecycle{}
 	previous := 0
@@ -65,7 +65,7 @@ func opcodeLifecycleTableCSV() string {
 	return b.String()
 }
 
-func TestOpcodeLifecycleTableMatchesCSV(t *testing.T) {
+func TestFunctionalOpcodeLifecycleTableMatchesCSV(t *testing.T) {
 	want := opcodeLifecycleTableCSV()
 	if os.Getenv("CX_UPDATE_OPCODES_CSV") == "1" {
 		if err := os.WriteFile(opcodesCSVPath, []byte(want), 0o644); err != nil {
@@ -81,7 +81,7 @@ func TestOpcodeLifecycleTableMatchesCSV(t *testing.T) {
 	}
 }
 
-func TestOpcodeLifecycleHistoryMatchesTable(t *testing.T) {
+func TestFunctionalOpcodeLifecycleHistoryMatchesTable(t *testing.T) {
 	var want []string
 	for _, row := range OpcodeLifecycleTable {
 		if row.VersionAdded != 0 {
@@ -121,7 +121,7 @@ func TestOpcodeLifecycleHistoryMatchesTable(t *testing.T) {
 	}
 }
 
-func TestLanguageVersionReassignable(t *testing.T) {
+func TestFunctionalLanguageVersionReassignable(t *testing.T) {
 	for deprecated, want := range map[int64]int64{
 		2611200001: 2711200001,
 		2611209999: 2711200001,
@@ -135,7 +135,7 @@ func TestLanguageVersionReassignable(t *testing.T) {
 	}
 }
 
-func TestLanguageVersionValid(t *testing.T) {
+func TestFunctionalLanguageVersionValid(t *testing.T) {
 	for version, want := range map[int64]bool{
 		LanguageVersionCurrent: true,
 		2802290001:             true,
@@ -151,7 +151,7 @@ func TestLanguageVersionValid(t *testing.T) {
 	}
 }
 
-func TestOpcodeRenameTableConsistent(t *testing.T) {
+func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 	former := map[CXBuiltinName]bool{}
 	var previous int64
 	for _, rename := range OpcodeRenameTable {
@@ -192,7 +192,7 @@ func TestOpcodeRenameTableConsistent(t *testing.T) {
 	}
 }
 
-func TestParseOpsBoundTheConversions(t *testing.T) {
+func TestFunctionalParseOpsBoundTheConversions(t *testing.T) {
 	first, _ := OpcodeLifecycleLiveByName("i8.str")
 	last, _ := OpcodeLifecycleLiveByName("f64.f32")
 	if StartParseOps != first.Number-1 || EndParseOps != last.Number+1 {

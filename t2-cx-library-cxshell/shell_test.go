@@ -23,7 +23,7 @@ func shellTestRun(t *testing.T, script string, input string) (int, string, strin
 	return code, string(stdout), string(stderr)
 }
 
-func TestBuiltins(t *testing.T) {
+func TestFunctionalBuiltins(t *testing.T) {
 	cases := []struct {
 		name, script, input, stdout string
 		code                        int
@@ -130,9 +130,9 @@ func TestBuiltins(t *testing.T) {
 	}
 }
 
-// TestRefused checks that what needs a process, the network, the host or
+// TestFunctionalRefused checks that what needs a process, the network, the host or
 // its clock fails with a message saying it is not available in cxshell.
-func TestRefused(t *testing.T) {
+func TestFunctionalRefused(t *testing.T) {
 	for _, script := range []string{
 		`curl http://example.com`, `ls / | nc host 80`, `./prog`, `ssh host`,
 		`echo $$`, `echo $PPID`, `echo $RANDOM`, `echo $(( PPID + 1 ))`, `true &`, `time true`,
@@ -147,7 +147,7 @@ func TestRefused(t *testing.T) {
 	}
 }
 
-func TestBudget(t *testing.T) {
+func TestFunctionalBudget(t *testing.T) {
 	code, _, stderr := RunText(context.Background(), `while :; do :; done`, Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsCommandBudget: 1000})
 	if code != ExitCodeBudget || !strings.Contains(string(stderr), "budget") {
 		t.Errorf("endless loop: exit %d, stderr %q", code, stderr)
@@ -219,10 +219,10 @@ func treeHash(t *testing.T, fileSystem sandbox.FileSystem) string {
 	return hex.EncodeToString(hash.Sum(nil))
 }
 
-// TestDeterministicBackings runs one script on the ram disk and on a host
+// TestFunctionalDeterministicBackings runs one script on the ram disk and on a host
 // directory and compares the output and the file tree. make test-wasm runs
 // it under Node too, where the host directory is the Node file system.
-func TestDeterministicBackings(t *testing.T) {
+func TestFunctionalDeterministicBackings(t *testing.T) {
 	osBacking, fileError := sandbox.FileSystemOsOpen(t.TempDir())
 	if fileError != nil {
 		t.Fatal(fileError)
@@ -259,9 +259,9 @@ func TestDeterministicBackings(t *testing.T) {
 	}
 }
 
-// TestSandboxEscape checks that no host path outside the backing root is
+// TestFunctionalSandboxEscape checks that no host path outside the backing root is
 // reachable, through .., an absolute path or a symlink.
-func TestSandboxEscape(t *testing.T) {
+func TestFunctionalSandboxEscape(t *testing.T) {
 	outside := t.TempDir()
 	secret := filepath.Join(outside, "secret")
 	if err := os.WriteFile(secret, []byte("SECRET\n"), 0o600); err != nil {
