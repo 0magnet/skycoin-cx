@@ -62,12 +62,12 @@ var coreLibraryImports = map[string][]string{
 	"cxcorelibraryosproc": {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
 }
 
-// TestCoreImports fails when the transitive imports of the core, with the
+// TestIntegrationCoreImports fails when the transitive imports of the core, with the
 // default and the ptr64 tags, include a package outside the Go standard
 // library and coreImportsAllowed, or a package of coreStandardDenied. With the
 // tag of a system library the core may import its coreLibraryImports and
 // the standard library it needs.
-func TestCoreImports(t *testing.T) {
+func TestIntegrationCoreImports(t *testing.T) {
 	const module = "github.com/skycoin/skycoin-cx/"
 	for _, tags := range []string{"", "ptr64", "cxcorelibraryfile", "cxcorelibrarynet", "cxcorelibraryosproc ptr64", "cxcorelibraryfile cxcorelibrarynet cxcorelibraryosproc"} {
 		allowed := map[string]bool{}

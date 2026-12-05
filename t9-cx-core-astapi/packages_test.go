@@ -8,7 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t9-cx-core-astapi"
 )
 
-func TestASTAPI_Packages(t *testing.T) {
+func TestFunctionalASTAPIPackages(t *testing.T) {
 	var cxprogram *ast.CXProgram
 	// The native packages are registered before main.
 	var nativePkgs int

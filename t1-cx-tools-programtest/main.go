@@ -280,7 +280,7 @@ func runTestCases(t *testrunner.TestRunner) {
 			"pubkey a true 02ca3c69e9570861b85d5f295bbfd5d11a187bcccefe92fa738f2bb281a8ac55b0\necdh true ec54b968f84973c7afa39c56311b0fd105151b054737c45acb3b0234522e4cf9\necdh same true\necdh bad key false 0\n"+
 			"mlkem key true 1184 0b7934c83125c788995e2ba6bd761e33046b3e40571be53e023309a29f398cc9\n"+
 			"mlkem encapsulate true 1088 39826fe40dc54a3fef68b7c228ed8fb22931012b6fa3bd3e7f204d54db0ac1e1 42f558b0bc5d700a911b0fc67f62376f7aee4667f1969e03f18bdfdf3c59fbdc\n"+
-			"mlkem decapsulate true true\nmlkem random true true 1184 64\nmlkem long random false 0\n")
+			"mlkem decapsulate true true\nmlkem random true true 1184 64\nmlkem long random false 0\nmlkem short key false 0\nmlkem short ciphertext false 0\n")
 	t.RunWant("test-cipher-noise-primitives.cx", valuetypes.CXRuntimeLibraryDisabled, "the Noise primitives are the cipher library (skycoin-cx#643)", "library cipher is not enabled, enable it with --enable=cipher")
 	t.RunWant("--enable=cipher --executor=vm test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher functions with i32 operands run on vm (skycoin-cx#510)", "0 1 0\n")
 	t.RunWant("--enable=cipher --executor=old test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher hash states on the old loop (skycoin-cx#510)", "0 1 0\n")

@@ -13,3 +13,5 @@ mlkem encapsulate true 1088 39826fe40dc54a3fef68b7c228ed8fb22931012b6fa3bd3e7f20
 mlkem decapsulate true true
 mlkem random true true 1184 64
 mlkem long random false 0
+mlkem short key false 0
+mlkem short ciphertext false 0

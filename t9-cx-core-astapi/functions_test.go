@@ -9,7 +9,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t9-cx-core-astapi"
 )
 
-func TestASTAPI_Functions(t *testing.T) {
+func TestFunctionalASTAPIFunctions(t *testing.T) {
 	var cxprogram *ast.CXProgram
 	t.Run("make program", func(t *testing.T) {
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
