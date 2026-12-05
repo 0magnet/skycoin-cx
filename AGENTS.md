@@ -34,6 +34,12 @@ reasons in `names-allowlist.txt`, which only shrinks.
 `make names-csv` lists every declared Go and CX name with its file, line and
 kind, for review. Add `REPOS="../skycoin-cx-forth"` to scan more repositories.
 
+## Tests
+
+Tests are functional or integration tests. Unit and trivial tests are removed
+once what they check is covered by a functional or integration test. The
+classes, the inventory and the layout are in [docs/Testing.md](docs/Testing.md).
+
 ## Changes
 
 - `make check` passes before every push.

@@ -1,0 +1,54 @@
+repository,language,package_or_folder,file,line,test_name,class,confidence,what_it_checks,covered_elsewhere
+skycoin-cx-forth,go,agent,agent/agent_test.go,21,TestAgent,integration,high,"The agent runs in the VM against mock Telegram and LLM endpoints behind a real gateway over UDP: messages in, tools called, replies out.",
+skycoin-cx-forth,go,agent,agent/agent_test.go,113,BenchmarkMessage,integration,high,"Benchmark (no assertion). The round trip per message on the desktop, mock services included.",
+skycoin-cx-forth,go,cxir,cxir/cxir_test.go,10,TestExamples,functional,medium,Checks examples.,
+skycoin-cx-forth,go,cxir,cxir/cxir_test.go,25,TestTranslateErrors,unit,medium,Checks translate errors.,"TestAgent (agent/agent_test.go, integration) translates and runs CX IR in the VM, partial"
+skycoin-cx-forth,go,cxir,cxir/cxir_test.go,64,TestRuntimeError,functional,medium,A runtime error inside translated code surfaces as a VM error.,
+skycoin-cx-forth,go,cxir,cxir/cxir_test.go,78,TestHostLinesStrings,unit,medium,"Lines resolves labels, OpHost reaches a host word and string literals may hold quotes and newlines.","TestAgent (agent/agent_test.go, integration) translates and runs CX IR in the VM, partial"
+skycoin-cx-forth,go,cxir,cxir/structs_test.go,64,TestStruct,functional,medium,Checks struct.,
+skycoin-cx-forth,go,cxir,cxir/structs_test.go,76,TestStructFieldTypes,unit,medium,The fields keep their CX types in the VM struct space.,"TestAgent (agent/agent_test.go, integration) translates and runs CX IR in the VM, partial"
+skycoin-cx-forth,go,cxir,cxir/structs_test.go,96,TestStructErrors,unit,medium,Checks struct errors.,"TestAgent (agent/agent_test.go, integration) translates and runs CX IR in the VM, partial"
+skycoin-cx-forth,go,forth,forth/eforth_test.go,55,TestTernaryFsVerbatim,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/eforth_test.go,72,TestNativeTernaryVocabulary,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/eforth_test.go,108,TestEforthIntegerEncoding,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/forth_test.go,17,TestCore,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/forth_test.go,63,TestErrors,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/forth_test.go,89,TestStateAcrossLinesAndRecovery,unit,medium,Checks state across lines and recovery.,"TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/forth_test.go,110,TestMarkRestore,unit,medium,Checks mark restore.,"TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/host_test.go,8,TestDefine,unit,medium,Checks define.,"TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/host_test.go,30,TestStringWords,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/host_test.go,49,TestStringCollect,unit,medium,"A loop that makes a string per pass keeps the pool bounded, and strings held on the stack, in locals and in variables survive compaction.","TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/host_test.go,66,TestStringCollectMark,unit,medium,Checks string collect mark.,"TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/host_test.go,86,TestStringCollectBytes,unit,medium,"Large strings trigger compaction by size, not only by count.","TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/register_test.go,8,TestAtomicType,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/register_test.go,28,TestRegister,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/register_test.go,51,TestRegisterStringSurvivesCollect,unit,medium,Checks register string survives collect.,"TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/register_test.go,67,TestTypeErrors,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/register_test.go,89,TestWordNamesKeepCase,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/struct_test.go,12,TestStructDefine,unit,medium,Checks struct define.,"TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/struct_test.go,28,TestStructSelfDescribing,unit,medium,"The built-in structs describe the struct model, including themselves.","TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/struct_test.go,60,TestStructInstanceNew,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/struct_test.go,68,TestStructMarkRestore,unit,medium,Checks struct mark restore.,"TestExamples (cxir, functional) runs translated programs on the VM, partial"
+skycoin-cx-forth,go,forth,forth/struct_test.go,80,TestStructErrors,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/structcursor_test.go,8,TestStructCursor,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/structcursor_test.go,33,TestStructSpaceRelease,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/structcursor_test.go,41,TestStructCursorErrors,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/tri_test.go,49,TestTruthTables,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/tri_test.go,68,TestNullPropagation,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,forth,forth/tri_test.go,87,TestConditionals,functional,medium,Runs Forth source through the public interpreter entry and checks its output.,
+skycoin-cx-forth,go,gateway,gateway/gateway_test.go,14,TestGateway,integration,high,Checks gateway.,
+skycoin-cx-forth,go,host,host/json_test.go,17,TestGet,unit,high,Checks get.,"TestAgent (agent/agent_test.go, integration) uses the host words end to end, partial"
+skycoin-cx-forth,go,host,host/json_test.go,50,TestSet,unit,high,Checks set.,"TestAgent (agent/agent_test.go, integration) uses the host words end to end, partial"
+skycoin-cx-forth,go,host,host/json_test.go,85,TestQuote,unit,high,Checks quote.,"TestAgent (agent/agent_test.go, integration) uses the host words end to end, partial"
+skycoin-cx-forth,go,host,host/json_test.go,97,TestWords,unit,high,Checks words.,"TestAgent (agent/agent_test.go, integration) uses the host words end to end, partial"
+skycoin-cx-forth,go,host,host/json_test.go,124,FuzzJSON,unit,high,"Whatever the input, the helpers never panic.","TestAgent (agent/agent_test.go, integration) uses the host words end to end, partial"
+skycoin-cx-forth,go,wire,wire/serial_test.go,80,TestSerialRelay,integration,medium,A client on the board side of a serial line reaches a server through a relay.,
+skycoin-cx-forth,go,wire,wire/serial_test.go,135,FuzzSerialConn,unit,high,"Noise around and inside frames never crashes the board side, and a frame after the noise still arrives.","TestGateway (gateway/gateway_test.go, integration) runs the wire client and server together, partial"
+skycoin-cx-forth,go,wire,wire/wire_test.go,76,TestRoundTrip,integration,medium,Checks round trip.,
+skycoin-cx-forth,go,wire,wire/wire_test.go,100,TestLoss,integration,medium,Losing 30% of datagrams in both directions costs retries but never runs a request twice.,
+skycoin-cx-forth,go,wire,wire/wire_test.go,118,TestSmallParts,integration,medium,Checks small parts.,
+skycoin-cx-forth,go,wire,wire/wire_test.go,128,TestRejects,integration,medium,Checks rejects.,
+skycoin-cx-forth,go,wire,wire/wire_test.go,167,TestTooLarge,integration,medium,Checks too large.,
+skycoin-cx-forth,go,wire,wire/wire_test.go,180,TestFields,unit,high,Checks fields.,"TestGateway (gateway/gateway_test.go, integration) runs the wire client and server together, partial"
+skycoin-cx-forth,go,wire,wire/wire_test.go,192,FuzzDecode,unit,high,Checks decode.,"TestGateway (gateway/gateway_test.go, integration) runs the wire client and server together, partial"
+skycoin-cx-forth,go,wire,wire/wire_test.go,204,FuzzServer,unit,high,"Arbitrary datagrams, including truncated and bit flipped real ones, never crash the server and never reach the handler.","TestGateway (gateway/gateway_test.go, integration) runs the wire client and server together, partial"
