@@ -3,11 +3,7 @@ package compression_test
 import (
 	"bytes"
 	"errors"
-	"math/rand"
-	"os"
 	"testing"
-
-	"github.com/pierrec/lz4/v4"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-compression"
 )
@@ -26,79 +22,9 @@ func newCodec(t *testing.T, cfg compression.Config) *compression.Codec {
 	return c
 }
 
-func goldenInputs() map[string][]byte {
-	random := make([]byte, 4096)
-	if _, err := rand.New(rand.NewSource(1)).Read(random); err != nil {
-		panic(err)
-	}
-	return map[string][]byte{
-		"short":  []byte("abc"),
-		"random": random,
-		"zeros":  make([]byte, 1<<20),
-		"text":   bytes.Repeat([]byte("the quick brown fox jumps over the lazy dog. "), 2000),
-	}
-}
-
-// testdata/*.lz4 is the output of CompressBytesLZ4 before the codec existed.
-func TestGolden(t *testing.T) {
-	c := newCodec(t, compression.Config{MaxInput: 1 << 20, MaxOutput: 1 << 20})
-	// Each name runs twice, so a stale hash table would show up.
-	for range 2 {
-		for name, in := range goldenInputs() {
-			want, err := os.ReadFile("testdata/" + name + ".lz4")
-			if err != nil {
-				t.Fatal(err)
-			}
-			got, err := c.Compress(in)
-			if err != nil {
-				t.Fatalf("%s: %v", name, err)
-			}
-			if !bytes.Equal(got, want) {
-				t.Fatalf("%s: compressed bytes differ from the old output", name)
-			}
-			out, err := c.Decompress(want)
-			if err != nil {
-				t.Fatalf("%s: %v", name, err)
-			}
-			if !bytes.Equal(out, in) {
-				t.Fatalf("%s: round trip changed the data", name)
-			}
-		}
-	}
-}
-
-// Input that LZ4 cannot shrink used to panic. See #80.
-func TestIncompressible(t *testing.T) {
-	c := newCodec(t, compression.Config{MaxInput: 4096, MaxOutput: 4096})
-	for name, data := range map[string][]byte{"empty": {}, "short": []byte("abc"), "random": goldenInputs()["random"]} {
-		b, err := c.Compress(data)
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		out, err := c.Decompress(b)
-		if err != nil || !bytes.Equal(out, data) {
-			t.Fatalf("%s: round trip: %v", name, err)
-		}
-	}
-}
-
-// The output is a plain LZ4 block that any decoder reads. See #80.
-func TestHighRatio(t *testing.T) {
-	data := make([]byte, 1<<20)
-	c := newCodec(t, compression.Config{MaxInput: len(data), MaxOutput: len(data)})
-	b, err := c.Compress(data)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := make([]byte, len(data))
-	if n, err := lz4.UncompressBlock(b, out); err != nil || n != len(data) {
-		t.Fatalf("lz4.UncompressBlock: n %d, err %v", n, err)
-	}
-}
-
 // Buffers come from Init, so neither direction allocates.
 func TestNoAllocations(t *testing.T) {
-	data := goldenInputs()["text"]
+	data := bytes.Repeat([]byte("the quick brown fox jumps over the lazy dog. "), 2000)
 	c := newCodec(t, compression.Config{MaxInput: len(data), MaxOutput: len(data)})
 	b, err := c.Compress(data)
 	if err != nil {

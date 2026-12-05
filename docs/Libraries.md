@@ -104,10 +104,10 @@ do not change.
 
 ### Enforcement
 
-- Go side, built now. `TestPackageKindUtilityImports` fails when a utility's
+- Go side, built now. `TestFunctionalPackageKindUtilityImports` fails when a utility's
   Go package imports a system package, the host command layer or a host
   standard package, under every build tag. A new built-in package without a
-  row fails `TestPackageClassTableCoversDefaultPackages`.
+  row fails `TestFunctionalPackageClassTableCoversDefaultPackages`.
 - Compiler side, with the rename. A built-in utility has no host opcodes, so
   `ImportCheck` only has to refuse a `sys/` path that is not a system row.
   A CX source package declared as a utility in its `cx.project` that imports

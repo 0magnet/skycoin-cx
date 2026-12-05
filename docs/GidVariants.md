@@ -11,7 +11,7 @@ The tags are one table, `gidtag.Table` in
 name, a value, a variant, a range and the package that owns it.
 `make generate-gidtags` writes a constant per tag and `gidtag.NameTable`
 into `gidtag_gen.go`, and `make check-gidtags`, part of `make check`, fails
-when that file is stale. `TestTableTags` fails when two tags share a value
+when that file is stale. `TestFunctionalTableTags` fails when two tags share a value
 or a tag lies outside its range. A package declares its tag constant from
 the table, `ImageTag uint8 = gidtag.CxirImage`, and never as a number.
 

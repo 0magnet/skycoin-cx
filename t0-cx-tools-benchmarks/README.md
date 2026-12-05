@@ -29,8 +29,8 @@ with a harness that times them all, are in
   so `structserialize` encodes a point and a struct of 16 i32 into a little
   endian byte array and decodes them back by hand.
 
-`TestCompareExpected` derives every hash in `compare/expected.txt` from
-closed forms, math/big and independent tests, and `TestComparePrograms` runs
+`TestFunctionalCompareExpected` derives every hash in `compare/expected.txt` from
+closed forms, math/big and independent tests, and `TestFunctionalComparePrograms` runs
 the Go versions against it. `make bench-compare` builds cx and a cx with
 `-tags cxopcount`, which prints the operations each loop ran, and runs
 `compare/run.sh`. It needs taskset, and clang for the native column of

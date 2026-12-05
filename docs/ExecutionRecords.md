@@ -137,6 +137,6 @@ committing it. A changed output hash is a changed result.
 | `TestSerializeRoundTrip` | removed. The image-old and image-vm forms run every program it ran after the round trip, through the image a built program loads |
 | `TestBuildPrograms` | removed. The built form runs every program it built, and the harness logs the core and program sizes it logged |
 | `TestLowerCompare` | keeps the memory comparison after both loops and the lowering statistics. Its comparison of stdout and exit code of `cx --executor=old` and `cx --executor=vm` moved to the vm form |
-| `TestCompareExpected` | stays. It checks the hashes of `t0-cx-tools-benchmarks/compare/expected.txt` against the math, an oracle outside CX, and those programs run for seconds each at their one scale |
+| `TestFunctionalCompareExpected` | stays. It checks the hashes of `t0-cx-tools-benchmarks/compare/expected.txt` against the math, an oracle outside CX, and those programs run for seconds each at their one scale |
 | `TestBuildCoreRefuses`, `TestBuildLibraries` | stay. They check refusals and library linking, not results |
 | `make test` (`t1-cx-tools-programtest`) | stays. It checks the expected exit code and output of each test, written by hand |

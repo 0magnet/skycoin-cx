@@ -1,3 +1,5 @@
+//go:build tinygo
+
 package digest
 
 import (
@@ -8,7 +10,8 @@ import (
 // cxHashPortable is BLAKE3 with a 256 bit output in portable Go, from the
 // BLAKE3 specification (https://github.com/BLAKE3-team/BLAKE3-specs,
 // sections 2.1 to 2.6). A TinyGo build uses it, as TinyGo cannot link the
-// assembly of lukechampine.com/blake3. Tests check it against that package.
+// assembly of lukechampine.com/blake3. TestFunctionalCipherHashMatchesBlake3Vectors
+// checks it through a TinyGo cx.
 type cxHashPortable struct {
 	cxHashPortableChunk    cxHashPortableChunk
 	cxHashPortableStack    [54][8]uint32
