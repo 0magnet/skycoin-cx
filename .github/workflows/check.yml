@@ -91,8 +91,9 @@ jobs:
       - run: make test-wasm
 
   # The TinyGo builds are an alternative to the Go builds, see
-  # docs/Microcontrollers.md. This job builds them with a TinyGo release and
-  # runs the vm with an image on a Cortex-M3 in QEMU.
+  # docs/Microcontrollers.md. This job builds them with the 0magnet TinyGo fork
+  # release, as skywire does, and runs the vm with an image on a Cortex-M3 in
+  # QEMU.
   tinygo:
     runs-on: ubuntu-latest
     steps:
@@ -102,10 +103,17 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: install TinyGo 0.44.0 and qemu-system-arm
+      - name: install the 0magnet TinyGo fork and qemu-system-arm
+        env:
+          TINYGO_RELEASE: v0.46.0-dev-skywire.1
+          TINYGO_SHA256: aff1a2ae36c4e9a1dcddaf849091ba0246cd0fc00452286e6c71cf3b7c51a771
         run: |
-          curl -fsSLo "$RUNNER_TEMP/tinygo.deb" https://github.com/tinygo-org/tinygo/releases/download/v0.44.0/tinygo_0.44.0_amd64.deb
-          sudo dpkg -i "$RUNNER_TEMP/tinygo.deb"
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o tinygo.tar.gz "https://github.com/0magnet/tinygo/releases/download/${TINYGO_RELEASE}/tinygo.linux-amd64.tar.gz"
+          echo "${TINYGO_SHA256}  tinygo.tar.gz" | sha256sum -c -
+          tar -xzf tinygo.tar.gz
+          echo "$RUNNER_TEMP/tinygo/bin" >> "$GITHUB_PATH"
           sudo apt-get update
           sudo apt-get install -y qemu-system-arm
       - run: tinygo test ./t0-cx-core-digest ./t1-cx-runtime-sandbox
