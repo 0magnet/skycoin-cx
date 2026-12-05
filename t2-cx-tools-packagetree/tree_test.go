@@ -8,7 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
-func TestTree(t *testing.T) {
+func TestFunctionalTree(t *testing.T) {
 	const want = "main\n|--sys/os\n|--testimport2\n|  |--testimport1\n|  |  `--sys/gl\n|  `--testimport3\n|     `--testimport1\n|        `--sys/gl\n`--testimport1\n   `--sys/gl\n"
 	_, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true)
 	if perr != nil {

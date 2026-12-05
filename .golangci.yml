@@ -194,10 +194,6 @@ linters:
         linters: [errcheck]
       - path: ^t1-cx-tools-packageloader/loader\.go$
         linters: [errcheck]
-      - path: ^t1-cx-tools-packageloader/loader_test\.go$
-        linters: [errcheck]
-      - path: ^t1-cx-tools-packageloader/main_test\.go$
-        linters: [errcheck]
       - path: ^t1-cx-tools-packageloader/textform\.go$
         linters: [errcheck]
       - path: ^t1-cx-runtime-profiling/profiling\.go$
@@ -208,11 +204,7 @@ linters:
         linters: [errcheck]
       - path: ^t2-cx-tools-packageencoder/main_test\.go$
         linters: [errcheck]
-      - path: ^t2-cx-tools-packagegraph/comment_test\.go$
-        linters: [errcheck]
       - path: ^t2-cx-tools-packagegraph/main_test\.go$
-        linters: [errcheck]
-      - path: ^t2-cx-tools-packagetree/comment_test\.go$
         linters: [errcheck]
       - path: ^t2-cx-tools-packagetree/main_test\.go$
         linters: [errcheck]

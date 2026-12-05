@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-// TestOpcodeNameTable fails when OpcodeNameTable is not the Opcode constants
+// TestFunctionalOpcodeNameTable fails when OpcodeNameTable is not the Opcode constants
 // of ir.go in order.
-func TestOpcodeNameTable(t *testing.T) {
+func TestFunctionalOpcodeNameTable(t *testing.T) {
 	file, err := parser.ParseFile(token.NewFileSet(), "ir.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -43,9 +43,9 @@ func TestOpcodeNameTable(t *testing.T) {
 	}
 }
 
-// TestImageFileMagicBytes keeps the magic of the image file format, see
+// TestFunctionalImageFileMagicBytes keeps the magic of the image file format, see
 // docs/Microcontrollers.md.
-func TestImageFileMagicBytes(t *testing.T) {
+func TestFunctionalImageFileMagicBytes(t *testing.T) {
 	if string(imageFileMagicBytes[:]) != "CXIMAGE\x00" {
 		t.Errorf("imageFileMagicBytes is %q, want CXIMAGE and a zero byte", imageFileMagicBytes[:])
 	}

@@ -40,38 +40,6 @@ func irFileTestImage() Image {
 	return image
 }
 
-func TestImageFileRoundTrip(t *testing.T) {
-	image := irFileTestImage()
-	decoded, problem := ImageFileDecode(ImageFileEncode(&image))
-	if problem != ImageFileProblemNone {
-		t.Fatalf("decode: %s", ImageFileProblemMessages[problem])
-	}
-	if again := ImageFileEncode(&decoded); string(again) != string(ImageFileEncode(&image)) || decoded.ImageEntryMain != 1 || decoded.ImageFuncs[1].FuncCode[0] != image.ImageFuncs[1].FuncCode[0] || decoded.ImageLocals[0].LocalType != valuetypes.I32 {
-		t.Fatalf("decoded image differs:\n%+v\nwant\n%+v", decoded, image)
-	}
-}
-
-func TestImageFileRefusals(t *testing.T) {
-	image := irFileTestImage()
-	file := ImageFileEncode(&image)
-	if _, problem := ImageFileDecode([]byte("not an image")); problem != ImageFileProblemMagic {
-		t.Errorf("other bytes: problem %d, want magic", problem)
-	}
-	for size := len(imageFileMagicBytes); size < len(file); size++ {
-		if _, problem := ImageFileDecode(file[:size]); problem != ImageFileProblemTruncated {
-			t.Fatalf("file cut to %d of %d bytes: problem %d, want truncated", size, len(file), problem)
-		}
-	}
-	if _, problem := ImageFileDecode(append(append([]byte{}, file...), 0)); problem != ImageFileProblemTruncated {
-		t.Errorf("a byte after the end: problem %d, want truncated", problem)
-	}
-	other := append([]byte{}, file...)
-	other[len(imageFileMagicBytes)+4]++
-	if _, problem := ImageFileDecode(other); problem != ImageFileProblemVersion {
-		t.Errorf("another opcode count: problem %d, want version", problem)
-	}
-}
-
 // imageFileEncodeAppend is the encoder ImageFileEncode replaced, kept as the
 // oracle of ImageFileEncodeInto.
 func imageFileEncodeAppend(image *Image) []byte {

@@ -29,7 +29,7 @@ package opcodetable
 //
 // docs/opcodes.csv holds the same table, with the renames of each row in a
 // former_names column as old@version separated by semicolons.
-// TestOpcodeLifecycleTableMatchesCSV fails when they differ, and
+// TestFunctionalOpcodeLifecycleTableMatchesCSV fails when they differ, and
 // CX_UPDATE_OPCODES_CSV=1 rewrites the CSV.
 //
 // Numbers 19 to 38, 45 to 72 and 86 to 126 sit inside the operator range

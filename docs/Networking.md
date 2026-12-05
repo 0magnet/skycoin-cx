@@ -137,7 +137,7 @@ func main() { global buffer
 
 Every step works on the entries and the sockets that have one, never on the
 open sockets as a whole, so the work of an update grows with the ready count
-and not with the number of sockets. `TestNetUpdateWorkGrowsWithReady` in
+and not with the number of sockets. `TestIntegrationNetUpdateWorkGrowsWithReady` in
 `t1-cx-library-networkbatch` counts it, and `BenchmarkNetUpdate` times it. Measured on an
 Intel i7-3770S, the time of `net.Update` alone, in ns:
 
@@ -237,7 +237,7 @@ once per update (decision D51).
 
 `net.Update`, `net.ReadyCount`, `net.ReadyNext`, `net.Clock`, `net.Read`,
 `net.Write`, `net.UDPReadFrom` and `net.UDPWriteTo` make no Go allocation.
-`TestNetUpdateAllocs` in `t1-cx-library-networkbatch` requires 0 for an update with data on
+`TestIntegrationNetUpdateAllocs` in `t1-cx-library-networkbatch` requires 0 for an update with data on
 four sockets, the reads and the writes, and `TestRunNetAllocs` and
 `TestRunVmNetAllocs` in `t11-cx-command-cx` require 0 for a CX program that calls them
 on the old loop and on vm. Opening a socket allocates its buffers, its
