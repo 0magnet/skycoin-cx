@@ -3,6 +3,7 @@
 This plan renames the Go names that break the Naming section of
 [AGENTS.md](../AGENTS.md), and lists the names that stay with their reason.
 It is tracked in [#569](https://github.com/skycoin/skycoin-cx/issues/569).
+How to scan, check, export and rename is in [NamingWorkflow.md](NamingWorkflow.md).
 The rules come from [NamingStandard.md](NamingStandard.md), which gives the
 source behind each one.
 `make check-names` enforces the rules below, and `names-allowlist.txt` lists
