@@ -225,7 +225,7 @@ prints what vm prints. See [docs/LlvmTarget.md](docs/LlvmTarget.md).
 
 `t0-cx-tools-benchmarks/compare` holds twelve long benchmarks, each in CX and
 pure Go with the same algorithm, and each prints a hash of its results that
-`TestCompareExpected` derives from the math. `make bench-compare` times them
+`TestFunctionalCompareExpected` derives from the math. `make bench-compare` times them
 and needs taskset and, for the native column, clang. The same programs in C,
 Lua, Python and more, native and in wasm, are timed by
 [github.com/skycoin/cx-bench](https://github.com/skycoin/cx-bench). It is not

@@ -2,9 +2,9 @@ package gidtag
 
 import "testing"
 
-// TestTableTags checks every tag of Table: no two share a value or a name,
+// TestFunctionalTableTags checks every tag of Table: no two share a value or a name,
 // each lies in its range, no range is reserved, and NameTable agrees.
-func TestTableTags(t *testing.T) {
+func TestFunctionalTableTags(t *testing.T) {
 	values := map[uint8]TagConstantName{}
 	names := map[TagConstantName]bool{}
 	for _, tag := range Table {
@@ -37,9 +37,9 @@ func TestTableTags(t *testing.T) {
 	}
 }
 
-// TestRangeTable checks that the ranges run from 0x01 to 0x7F in order
+// TestFunctionalRangeTable checks that the ranges run from 0x01 to 0x7F in order
 // without a gap or an overlap.
-func TestRangeTable(t *testing.T) {
+func TestFunctionalRangeTable(t *testing.T) {
 	next := 0x01
 	for _, tagRange := range RangeTable {
 		if int(tagRange.RangeFirst) != next || tagRange.RangeLast < tagRange.RangeFirst {

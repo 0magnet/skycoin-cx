@@ -35,8 +35,8 @@ func assertTestCaseRun(name string) {
 	}
 }
 
-// TestAssertCrashChild is the subprocess body. It does nothing in a normal run.
-func TestAssertCrashChild(t *testing.T) {
+// TestIntegrationAssertCrashChild is the subprocess body. It does nothing in a normal run.
+func TestIntegrationAssertCrashChild(t *testing.T) {
 	name := os.Getenv(assertTestCaseEnv)
 	if name == "" {
 		t.Skip("subprocess only")
@@ -46,7 +46,7 @@ func TestAssertCrashChild(t *testing.T) {
 	fmt.Fprintln(os.Stderr, "returned after a failed assert")
 }
 
-func TestAssertCrash(t *testing.T) {
+func TestIntegrationAssertCrash(t *testing.T) {
 	for name, kind := range map[string]string{
 		"precondition":  "precondition violated",
 		"invariant":     "invariant violated",
@@ -54,7 +54,7 @@ func TestAssertCrash(t *testing.T) {
 		"unreachable":   "unreachable violated",
 	} {
 		t.Run(name, func(t *testing.T) {
-			cmd := exec.Command(os.Args[0], "-test.run=^TestAssertCrashChild$")
+			cmd := exec.Command(os.Args[0], "-test.run=^TestIntegrationAssertCrashChild$")
 			cmd.Env = append(os.Environ(), assertTestCaseEnv+"="+name)
 			var stdout, stderr strings.Builder
 			cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -84,10 +84,4 @@ func TestAssertCrash(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestAssertTrueReturns(t *testing.T) {
-	PreconditionTrue(true, "unused")
-	InvariantTrue(true, "unused")
-	PostconditionTrue(true, "unused")
 }

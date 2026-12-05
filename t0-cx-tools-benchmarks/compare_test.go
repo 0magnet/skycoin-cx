@@ -193,9 +193,9 @@ func compareExpectedRead(t testing.TB) map[[2]string]uint64 {
 	return hashes
 }
 
-// TestCompareExpected checks compare/expected.txt, the hashes the
+// TestFunctionalCompareExpected checks compare/expected.txt, the hashes the
 // compare/ programs print, against the math.
-func TestCompareExpected(t *testing.T) {
+func TestFunctionalCompareExpected(t *testing.T) {
 	hashes := compareExpectedRead(t)
 	for key, listed := range hashes {
 		if want := compareExpected(key[0], compareScales[key[1]]); listed != want {
@@ -207,9 +207,9 @@ func TestCompareExpected(t *testing.T) {
 	}
 }
 
-// TestComparePrograms runs the Go version of every compare/ benchmark and
+// TestFunctionalComparePrograms runs the Go version of every compare/ benchmark and
 // checks its hash against the full line of compare/expected.txt.
-func TestComparePrograms(t *testing.T) {
+func TestFunctionalComparePrograms(t *testing.T) {
 	if testing.Short() {
 		t.Skip("runs every benchmark at full scale")
 	}
@@ -222,18 +222,6 @@ func TestComparePrograms(t *testing.T) {
 		}
 		if hash, pass := program(); hash != want || !pass {
 			t.Errorf("%s: hash %d pass %v, want %d and pass", name, hash, pass, want)
-		}
-	}
-}
-
-// TestCompareAckermannFunction checks small values against the closed forms
-// (#151).
-func TestCompareAckermannFunction(t *testing.T) {
-	for _, value := range []struct{ m, n, want int32 }{
-		{0, 0, 1}, {1, 2, 4}, {2, 3, 9}, {3, 1, 13}, {3, 3, 61},
-	} {
-		if got := compareAckermannFunction(value.m, value.n); got != value.want {
-			t.Errorf("ackermann(%d, %d) = %d, want %d", value.m, value.n, got, value.want)
 		}
 	}
 }

@@ -16,7 +16,7 @@ import (
 // names the pair with its reason.
 var packageKindHostImports = []string{"crypto/rand", "math/rand", "math/rand/v2", "net", "os", "os/exec", "os/signal", "os/user", "syscall", "syscall/js", "time"}
 
-func TestPackageClassTableCoversDefaultPackages(t *testing.T) {
+func TestFunctionalPackageClassTableCoversDefaultPackages(t *testing.T) {
 	var names []PackageName
 	for _, class := range PackageClassTable {
 		names = append(names, class.PackageClassName)
@@ -109,11 +109,11 @@ func packageKindAllowlist(t *testing.T) map[string]bool {
 	return allowed
 }
 
-// TestPackageKindUtilityImports fails when a Go package of a utility package
+// TestFunctionalPackageKindUtilityImports fails when a Go package of a utility package
 // imports a system package, the host command layer or a host standard
 // package, directly or through other library packages. Core packages such as
 // t3-cx-core-ast hold the program state and are not followed.
-func TestPackageKindUtilityImports(t *testing.T) {
+func TestFunctionalPackageKindUtilityImports(t *testing.T) {
 	module, err := os.ReadFile("../go.mod")
 	if err != nil {
 		t.Fatal(err)
