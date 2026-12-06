@@ -134,7 +134,7 @@ var runPrintPrograms = []runBenchProgram{
 }
 
 // runPrintAllocs returns the allocations of one old loop run of p, each run
-// on its own compile as in TestRunAllocs.
+// on its own compile as in TestFunctionalRunAllocs.
 func runPrintAllocs(t *testing.T, p runBenchProgram) float64 {
 	const runs = 3
 	var compiled []*ast.CXProgram
@@ -152,10 +152,10 @@ func runPrintAllocs(t *testing.T, p runBenchProgram) float64 {
 	})
 }
 
-// TestRunPrintAllocs fails when printf or sprintf of %v and of extra
+// TestFunctionalRunPrintAllocs fails when printf or sprintf of %v and of extra
 // arguments, or the call stack dump of debug, allocates on the old loop
 // (#407, VMALLOC-015).
-func TestRunPrintAllocs(t *testing.T) {
+func TestFunctionalRunPrintAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	discardStdout(t)
@@ -166,10 +166,10 @@ func TestRunPrintAllocs(t *testing.T) {
 	}
 }
 
-// TestRunVmPrintAllocs fails when printf of %v values, sprintf or the print
+// TestFunctionalRunVmPrintAllocs fails when printf of %v values, sprintf or the print
 // plans of whole values do not lower, print other than the old loop or
 // allocate on vm (#407).
-func TestRunVmPrintAllocs(t *testing.T) {
+func TestFunctionalRunVmPrintAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	for _, p := range runPrintPrograms[:2] {
@@ -207,7 +207,7 @@ func TestRunVmPrintAllocs(t *testing.T) {
 	}
 }
 
-// BenchmarkRunPrint times the old loop runs of TestRunPrintAllocs.
+// BenchmarkRunPrint times the old loop runs of TestFunctionalRunPrintAllocs.
 func BenchmarkRunPrint(b *testing.B) {
 	initProgram()
 	for _, p := range runPrintPrograms {

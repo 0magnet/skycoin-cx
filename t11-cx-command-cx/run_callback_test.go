@@ -54,9 +54,9 @@ func runCallbackPrepare(t testing.TB) (*ast.CXProgram, *ast.CXFunction, [][]byte
 	return prgrm, runCallbackFunction(t, prgrm, "onEvent"), inputs
 }
 
-// TestRunCallbackAllocs fails when a Callback, the nested loop t6-cx-library-graphics runs
+// TestFunctionalRunCallbackAllocs fails when a Callback, the nested loop t6-cx-library-graphics runs
 // for an event, allocates (#407, VMALLOC-021).
-func TestRunCallbackAllocs(t *testing.T) {
+func TestFunctionalRunCallbackAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	discardStdout(t)

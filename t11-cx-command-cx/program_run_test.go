@@ -31,7 +31,7 @@ func main() {
 // os.Stdout, answers osproc.Run with the Go runner without starting a
 // process, traces the answer as cx traces a process, and returns the code
 // of os.Exit without ending the test process, on both loops.
-func TestProgramRunOutputOsprocExit(t *testing.T) {
+func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
 			dir := t.TempDir()
@@ -94,7 +94,7 @@ func TestProgramRunOutputOsprocExit(t *testing.T) {
 
 // ProgramRun returns the compile error code and writes the errors to its
 // writers, without ending the test process.
-func TestProgramRunCompileError(t *testing.T) {
+func TestFunctionalProgramRunCompileError(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "broken.cx")
 	if err := os.WriteFile(program, []byte("package main\n\nfunc main() {\n\tvar x i32 = undefinedName\n}\n"), 0o644); err != nil {
@@ -112,7 +112,7 @@ func TestProgramRunCompileError(t *testing.T) {
 
 // Two runs in one process, each with its own writers, so the flags of cx
 // are parsed again.
-func TestProgramRunTwice(t *testing.T) {
+func TestFunctionalProgramRunTwice(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "hello.cx")
 	if err := os.WriteFile(program, []byte("package main\n\nfunc main() {\n\tprintf(\"hello\\n\")\n}\n"), 0o644); err != nil {

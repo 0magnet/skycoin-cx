@@ -37,10 +37,10 @@ var runtimeFaultPrograms = []runtimeFaultProgram{
 	{"assert", "package main\nfunc main() { panic(1, 2, \"one is not two\") }\n", valuetypes.CXAssert, 0},
 }
 
-// TestRuntimeFaultRaised runs each fault class in process. The run returns
+// TestFunctionalRuntimeFaultRaised runs each fault class in process. The run returns
 // with the runtime error recorded, and the error never reaches the recover
 // of the run boundary, which only a Go panic, a bug, reaches.
-func TestRuntimeFaultRaised(t *testing.T) {
+func TestFunctionalRuntimeFaultRaised(t *testing.T) {
 	initProgram()
 	for _, p := range runtimeFaultPrograms {
 		// A failed assert also clears a flag of the process, which the chain tests read.
@@ -73,9 +73,9 @@ func TestRuntimeFaultRaised(t *testing.T) {
 	}
 }
 
-// TestRuntimeFaultExitCode runs each fault class with cx. cx prints the CX
+// TestIntegrationRuntimeFaultExitCode runs each fault class with cx. cx prints the CX
 // error and exits with its code, and prints no Go panic or goroutine dump.
-func TestRuntimeFaultExitCode(t *testing.T) {
+func TestIntegrationRuntimeFaultExitCode(t *testing.T) {
 	dir := t.TempDir()
 	for _, p := range runtimeFaultPrograms {
 		t.Run(p.name, func(t *testing.T) {
@@ -140,11 +140,11 @@ func main() {
 }
 `
 
-// TestRuntimeFaultChainCallRefused applies a call that faults to a chain
+// TestFunctionalRuntimeFaultChainCallRefused applies a call that faults to a chain
 // state. The call is refused with a run refusal, the process keeps running,
 // and the state is unchanged: a good call after it reaches the same hash as
 // the same good call without the failed one.
-func TestRuntimeFaultChainCallRefused(t *testing.T) {
+func TestFunctionalRuntimeFaultChainCallRefused(t *testing.T) {
 	spec := chainSpecDefault()
 	// bc.grow fills the heap in about 80 million steps, past the default limit.
 	spec.SpecStepLimit = 1_000_000_000
@@ -215,10 +215,10 @@ var runtimeFaultLibraryPrograms = []runtimeFaultLibraryProgram{
 	{"net-replay-mismatch-vm", runtimeFaultNetUpdate, []string{"--enable=net", "--executor=vm"}, runtimeFaultReplayEmpty, "the net replay record has no such update"},
 }
 
-// TestRuntimeFaultLibraryExitCode runs each library fault with cx. Where an
+// TestIntegrationRuntimeFaultLibraryExitCode runs each library fault with cx. Where an
 // assert ended the process with CXInternalError, cx now prints the runtime
 // error and exits with CXRuntimeError, on the old loop and on vm alike.
-func TestRuntimeFaultLibraryExitCode(t *testing.T) {
+func TestIntegrationRuntimeFaultLibraryExitCode(t *testing.T) {
 	dir := t.TempDir()
 	for _, p := range runtimeFaultLibraryPrograms {
 		t.Run(p.name, func(t *testing.T) {

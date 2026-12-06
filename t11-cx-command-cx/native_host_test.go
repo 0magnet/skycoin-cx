@@ -15,7 +15,7 @@ const nativeHostCode = 4096
 
 // A program that embeds CX adds an opcode through ast.NativeFunctionHost and
 // a wrapper of ast.OpcodeDispatch, and a CX program calls it by name.
-func TestNativeFunctionHost(t *testing.T) {
+func TestFunctionalNativeFunctionHost(t *testing.T) {
 	ast.NativeNames.NativeNameIndexAdd(nativeHostCode, "os.HostTwice")
 	ast.NativeFunctionHost = func(prgrm *ast.CXProgram, code int) *ast.CXNativeFunction {
 		if code != nativeHostCode {

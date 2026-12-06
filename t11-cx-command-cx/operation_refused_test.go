@@ -19,7 +19,7 @@ func main() {
 
 // An embedder that runs a program without core.ExecutorRun, as the Android
 // playground did, ran a file opcode its run did not enable (D119).
-func TestOperationRefusedOutsideExecutorRun(t *testing.T) {
+func TestFunctionalOperationRefusedOutsideExecutorRun(t *testing.T) {
 	prgrm := serializeCompile(t, "refused.cx", operationRefusedSource)
 	if prgrm.CXProgramOperationRefused() == 0 {
 		t.Fatal("os.Close is not refused without --enable=file")

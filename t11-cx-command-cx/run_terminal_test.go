@@ -30,7 +30,7 @@ func (screen *terminalScreenTest) ScreenInputRead(buffer []byte) int {
 }
 
 // A CX program reads the size and the keys of a terminal a host supplies.
-func TestTerminalScreenHost(t *testing.T) {
+func TestFunctionalTerminalScreenHost(t *testing.T) {
 	screen := &terminalScreenTest{terminalScreenTestInput: []byte("\x1b[A\x1b[Dq")}
 	terminal.ScreenSet(screen)
 	defer terminal.ScreenSet(terminalos.ScreenNew())

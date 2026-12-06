@@ -117,7 +117,7 @@ undefined or poison: a shift by the width or more, `MinInt / -1` and the
 modulo of it. A float out of the range of the integer it converts to is left
 to the platform by Go, and `freeze` gives some value.
 
-`TestLlvmScalarOpcodes` runs every scalar opcode on edge operands on vm and
+`TestIntegrationLlvmScalarOpcodes` runs every scalar opcode on edge operands on vm and
 natively, by its template and by its runtime function, with the operands in
 memory and as folded literals, and checks that all print the same.
 

@@ -40,7 +40,7 @@ const executionRecordsOutputDirectory = "execution-records"
 
 const executionRecordsOutputExtension = ".out"
 
-// executionRecordsWriteEnv makes TestExecutionRecords write the record file
+// executionRecordsWriteEnv makes TestIntegrationExecutionRecords write the record file
 // from the old loop instead of checking it. make records sets it.
 const executionRecordsWriteEnv = "CX_EXECUTION_RECORDS_WRITE"
 
@@ -581,12 +581,12 @@ func executionRecordFileWrite(path string, file executionRecordFile) error {
 	return os.WriteFile(path, content, 0o644)
 }
 
-// TestExecutionRecords checks every execution record of
+// TestIntegrationExecutionRecords checks every execution record of
 // tests/execution-records.txt: each program runs on its input in every form
 // and must print the recorded stdout and exit with the recorded code. With
 // CX_EXECUTION_RECORDS_WRITE=1, as make records runs it, it writes the file
 // from the old loop instead. See docs/ExecutionRecords.md.
-func TestExecutionRecords(t *testing.T) {
+func TestIntegrationExecutionRecords(t *testing.T) {
 	harness := executionRecordHarnessNew(t)
 	path := filepath.Join(harness.tests, executionRecordsFileName)
 	if os.Getenv(executionRecordsWriteEnv) == "1" {

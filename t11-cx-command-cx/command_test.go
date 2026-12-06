@@ -32,7 +32,7 @@ func commandHelpFlagArguments(helpFlag *pflag.Flag) [][]string {
 // Every flag the help of cx shows, and every alias, parses in every
 // spelling cx took before its help came from cobra: -name, --name,
 // -name=value and the short form.
-func TestRootCommandFlagsParse(t *testing.T) {
+func TestFunctionalRootCommandFlagsParse(t *testing.T) {
 	flagCount := 0
 	RootCommand().Flags().VisitAll(func(helpFlag *pflag.Flag) {
 		if helpFlag.Name == "help" {
@@ -74,7 +74,7 @@ func TestRootCommandFlagsParse(t *testing.T) {
 }
 
 // The single dash aliases set the flag they name.
-func TestRootCommandAliasesSetTheirFlag(t *testing.T) {
+func TestFunctionalRootCommandAliasesSetTheirFlag(t *testing.T) {
 	options := defaultCmdFlags()
 	goFlags := flag.NewFlagSet("cx", flag.ContinueOnError)
 	flagsDefine(goFlags, &options)
@@ -90,7 +90,7 @@ func TestRootCommandAliasesSetTheirFlag(t *testing.T) {
 // Every flag the help of cx build and cx chain shows is a flag their own
 // parsers take, not a source file or a call argument. cx build may still
 // refuse a flag that needs another one.
-func TestRootCommandSubcommandFlagsParse(t *testing.T) {
+func TestFunctionalRootCommandSubcommandFlagsParse(t *testing.T) {
 	root := RootCommand()
 	for _, name := range []string{buildCommand, chainCommand} {
 		command, _, err := root.Find([]string{name})
@@ -121,7 +121,7 @@ func TestRootCommandSubcommandFlagsParse(t *testing.T) {
 
 // The help of cx has the banner, the version line, the commands and the
 // flags with their short forms.
-func TestRootCommandHelp(t *testing.T) {
+func TestFunctionalRootCommandHelp(t *testing.T) {
 	var help bytes.Buffer
 	root := RootCommand()
 	root.SetOut(&help)
@@ -144,7 +144,7 @@ func TestRootCommandHelp(t *testing.T) {
 
 // Another program can add the cx tree under its own root, as skywire adds
 // the skycoin tree, and the paths of its commands start with that root.
-func TestRootCommandMounts(t *testing.T) {
+func TestFunctionalRootCommandMounts(t *testing.T) {
 	parent := &cobra.Command{Use: "skywire"}
 	parent.AddCommand(RootCommand())
 	command, _, err := parent.Find([]string{"cx", "build", "-o", "x", "prog.cx"})
@@ -163,7 +163,7 @@ func TestRootCommandMounts(t *testing.T) {
 
 // skywire cx --help and skywire cx version --help print the help of the
 // mounted root, whose usage starts with skywire, not that of a new cx root.
-func TestRootCommandMountedHelpFlag(t *testing.T) {
+func TestFunctionalRootCommandMountedHelpFlag(t *testing.T) {
 	t.Cleanup(func() { commandRootRunning = nil })
 	parent := &cobra.Command{Use: "skywire"}
 	parent.AddCommand(RootCommand())

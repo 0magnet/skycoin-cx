@@ -22,12 +22,12 @@ type astPrintRun struct {
 	exitCode int
 }
 
-// TestAstPrintsEveryProgram runs cx -ast twice on every program that
+// TestIntegrationAstPrintsEveryProgram runs cx -ast twice on every program that
 // executionRecordPrograms lists, each file of a package alone too (#515). A
 // program that compiles prints its AST and one that does not reports its
 // errors, and neither panics. Both runs print the same, so the order of
 // packages does not change from run to run.
-func TestAstPrintsEveryProgram(t *testing.T) {
+func TestIntegrationAstPrintsEveryProgram(t *testing.T) {
 	tests := filepath.Join("..", "tests")
 	programs := executionRecordPrograms(t, tests)
 	runs := make([][2]astPrintRun, len(programs))

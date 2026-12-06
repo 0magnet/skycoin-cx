@@ -40,7 +40,7 @@ func programRunTestProgramWrite(t *testing.T, dir string, name string, source st
 
 // A pure compute loop stops when the stop context of its run is done, on
 // both loops, with CXRuntimeStopped, its output so far and no error line.
-func TestProgramRunStopContext(t *testing.T) {
+func TestFunctionalProgramRunStopContext(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
 			dir := t.TempDir()
@@ -94,7 +94,7 @@ func programRunCountOutput(name string, limit int) string {
 
 // Runs of different programs on several goroutines at once, on both loops,
 // each print their own output to their own writers.
-func TestProgramRunConcurrent(t *testing.T) {
+func TestFunctionalProgramRunConcurrent(t *testing.T) {
 	dir := t.TempDir()
 	type programRunCase struct {
 		path   string
@@ -129,7 +129,7 @@ func TestProgramRunConcurrent(t *testing.T) {
 
 // Runs that call osproc.Run on several goroutines at once each get the
 // answer of their own runner, on both loops.
-func TestProgramRunConcurrentOsproc(t *testing.T) {
+func TestFunctionalProgramRunConcurrentOsproc(t *testing.T) {
 	dir := t.TempDir()
 	program := programRunTestProgramWrite(t, dir, "embedded.cx", programRunTestSource)
 	var wait sync.WaitGroup
@@ -154,7 +154,7 @@ func TestProgramRunConcurrentOsproc(t *testing.T) {
 
 // A run that never ends does not hold up another run, on either loop, so
 // the runs do not take turns.
-func TestProgramRunBesideEndlessRun(t *testing.T) {
+func TestFunctionalProgramRunBesideEndlessRun(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
 			dir := t.TempDir()
@@ -189,7 +189,7 @@ func TestProgramRunBesideEndlessRun(t *testing.T) {
 }
 
 // A stopped run leaves the next run of the process unchanged.
-func TestProgramRunAfterStop(t *testing.T) {
+func TestFunctionalProgramRunAfterStop(t *testing.T) {
 	dir := t.TempDir()
 	loop := programRunTestProgramWrite(t, dir, "loop.cx", programRunLoopSource)
 	ctx, cancel := context.WithCancel(context.Background())

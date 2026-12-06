@@ -100,7 +100,7 @@ func main() {
 `, runCipherBytesLiteral(pubKey[:]), runCipherBytesLiteral(signature[:]), runCipherCallCount)
 }
 
-// runCipherPrograms are the programs of TestRunCipherAllocs and
+// runCipherPrograms are the programs of TestFunctionalRunCipherAllocs and
 // BenchmarkRunCipher. LoopWithoutCalls is the loop of HashOfBytes-64 with
 // the call left out, the time per call that is not the library.
 func runCipherPrograms(tb testing.TB) []runBenchProgram {
@@ -125,7 +125,7 @@ func runCipherCompile(tb testing.TB, p runBenchProgram) *ast.CXProgram {
 }
 
 // runCipherAllocs returns the allocations of one run of p, each run on its
-// own compile as in TestRunAllocs.
+// own compile as in TestFunctionalRunAllocs.
 func runCipherAllocs(t *testing.T, p runBenchProgram) float64 {
 	const runs = 3
 	var compiled []*ast.CXProgram
@@ -141,11 +141,11 @@ func runCipherAllocs(t *testing.T, p runBenchProgram) float64 {
 	})
 }
 
-// TestRunCipherAllocs fails when a hash of the cipher library allocates Go
+// TestFunctionalRunCipherAllocs fails when a hash of the cipher library allocates Go
 // memory, or a verify allocates more than the Skycoin call it makes (#407,
 // #510). The byte slices are views of program memory and the digests go to
 // program memory.
-func TestRunCipherAllocs(t *testing.T) {
+func TestFunctionalRunCipherAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	discardStdout(t)
@@ -210,9 +210,9 @@ func main() {
 }
 `
 
-// TestRunVmCipherAllocs fails when the cipher functions with a vm form do not
+// TestFunctionalRunVmCipherAllocs fails when the cipher functions with a vm form do not
 // lower or allocate on vm (#407, #510).
-func TestRunVmCipherAllocs(t *testing.T) {
+func TestFunctionalRunVmCipherAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	compileRunProgram(t, runBenchProgram{name: "cipher", source: runCipherHashStateVmSource})

@@ -41,7 +41,7 @@ func eval(t *testing.T, code string) string {
 }
 
 // The error returns used to leave os.Stdout pointing at the pipe. See #147.
-func TestEvalErrorRestoresStdout(t *testing.T) {
+func TestFunctionalEvalErrorRestoresStdout(t *testing.T) {
 	for _, code := range []string{
 		"package foo\nfunc bar() {\n}\n",
 		"package main\nfunc foo() {\n}\n",
@@ -57,7 +57,7 @@ func TestEvalErrorRestoresStdout(t *testing.T) {
 
 // Output larger than the pipe buffer used to block Eval until it timed out.
 // See #147.
-func TestEvalLargeOutput(t *testing.T) {
+func TestFunctionalEvalLargeOutput(t *testing.T) {
 	const line = "0123456789012345678901234567890123456789\n"
 	out := eval(t, `package main
 import "sys/string"
@@ -75,7 +75,7 @@ func main() {
 
 // Operators used to keep the argument index of the program that first used
 // them, so the next program read the wrong argument. See #174.
-func TestEvalNoStateBetweenPrograms(t *testing.T) {
+func TestFunctionalEvalNoStateBetweenPrograms(t *testing.T) {
 	a := "package main\nfunc main() {\n\tvar i i32 = 1\n\ti++\n\tbool.print(i < 3)\n}\n"
 	b := "package main\nfunc main() {\n\tvar f f32 = 1.5\n\tf32.print(f + 2.0)\n}\n"
 	if out := eval(t, a); out != "true\n" {
@@ -98,7 +98,7 @@ func TestEvalNoStateBetweenPrograms(t *testing.T) {
 }
 
 // A program that fails to compile used to run anyway. See #189.
-func TestEvalCompileErrorDoesNotRun(t *testing.T) {
+func TestFunctionalEvalCompileErrorDoesNotRun(t *testing.T) {
 	bad := "package main\nfunc main() {\n\tvar x i32 = \"s\"\n\ti32.print(x)\n}\n"
 	if out := eval(t, bad); out != "compilation error" {
 		t.Fatalf("Eval(bad): got %q, want %q", out, "compilation error")
@@ -110,7 +110,7 @@ func TestEvalCompileErrorDoesNotRun(t *testing.T) {
 
 // An initialization cycle is found by SysInitFunctionAdd, after parsing, and
 // used to run anyway. See #519.
-func TestEvalInitCycleDoesNotRun(t *testing.T) {
+func TestFunctionalEvalInitCycleDoesNotRun(t *testing.T) {
 	cycle := "package main\nvar a i32 = b\nvar b i32 = a + 1\nfunc main() { global a\n\ti32.print(a)\n}\n"
 	stderr := os.Stderr
 	r, w, err := os.Pipe()

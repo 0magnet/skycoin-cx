@@ -8,7 +8,7 @@ import (
 )
 
 // printf %v of arrays and slices goes through ast.PrintableValueAppend. See #238.
-func TestPrintfArraysAndSlices(t *testing.T) {
+func TestIntegrationPrintfArraysAndSlices(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "p.cx")
 	src := `package main
 

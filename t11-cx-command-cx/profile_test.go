@@ -9,7 +9,7 @@ import (
 
 // CPUProfileStart wrote <argv0>_<name>_cpu.pprof next to the executable
 // instead of the path it was given. See #118.
-func TestStartCPUProfileWritesTheGivenPath(t *testing.T) {
+func TestIntegrationStartCPUProfileWritesTheGivenPath(t *testing.T) {
 	dir := t.TempDir()
 	prof := filepath.Join(dir, "run.pprof")
 	file := filepath.Join(dir, "p.cx")

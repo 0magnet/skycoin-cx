@@ -406,7 +406,7 @@ checks the record after every step and returns, so a fault never unwinds by
 panic. The one recover, `ast.RuntimeError` at the run boundary, is a last
 resort backstop: a Go panic that reaches it is a bug, and it is recorded
 with `RuntimeErrorRecordBackstop` set so that a chain node keeps running.
-`TestRuntimeFaultRaised` checks that no fault class reaches it.
+`TestFunctionalRuntimeFaultRaised` checks that no fault class reaches it.
 
 Class A failures in a CX program are returned to it. A CX library call that
 touches a file, a path or the network, such as `os.Open`, `os.ReadStr`,

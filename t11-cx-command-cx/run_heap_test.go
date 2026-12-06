@@ -49,10 +49,10 @@ func runHeapCompile(tb testing.TB, path string, initHeap valuetypes.Pointer, hea
 	interpreter.RunPrepare(astbuild.AST)
 }
 
-// TestRunHeapAllocs fails when a heap heavy program makes a Go allocation or
+// TestFunctionalRunHeapAllocs fails when a heap heavy program makes a Go allocation or
 // starts a Go collection while it runs (D42). The heap, the scratch of the
 // collector and its root table are allocated by RunPrepare.
-func TestRunHeapAllocs(t *testing.T) {
+func TestFunctionalRunHeapAllocs(t *testing.T) {
 	initProgram()
 	for _, p := range runHeapPrograms() {
 		t.Run(fmt.Sprintf("%s/heap-initial-%d", p.path, p.initHeap), func(t *testing.T) {
@@ -95,7 +95,7 @@ func TestRunHeapAllocs(t *testing.T) {
 
 // A slice past the heap cap stops the run with an out of memory error that
 // names the request and the cap, and a serialized program keeps its cap.
-func TestRunHeapCapExceeded(t *testing.T) {
+func TestFunctionalRunHeapCapExceeded(t *testing.T) {
 	initProgram()
 	discardStdout(t)
 	const heapCap = 64 << 10
@@ -187,10 +187,10 @@ func runHeapOutput(t *testing.T, path string, poison bool) string {
 	return string(text)
 }
 
-// TestProgramMemoryRelease fails when a program prepared with the memory a
+// TestFunctionalProgramMemoryRelease fails when a program prepared with the memory a
 // released program left prints other output than with fresh memory (D106).
 // The released memory is not cleared, so the heap clears what it grows into.
-func TestProgramMemoryRelease(t *testing.T) {
+func TestFunctionalProgramMemoryRelease(t *testing.T) {
 	initProgram()
 	for _, path := range []string{"zero", "test-gc.cx", "test-slices.cx", "test-gc-nested.cx", "test-array.cx"} {
 		t.Run(path, func(t *testing.T) {

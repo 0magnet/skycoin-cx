@@ -35,7 +35,7 @@ func cxVersionPrinted(t *testing.T, cx string) string {
 
 // cx --version prints the module version the toolchain stamped into the
 // binary, the version go version -m reads, with no -ldflags -X.
-func TestVersionBuildInfo(t *testing.T) {
+func TestIntegrationVersionBuildInfo(t *testing.T) {
 	cx := cxVersionBuild(t, "-trimpath")
 	out, err := exec.Command("go", "version", "-m", cx).CombinedOutput()
 	if err != nil {
@@ -63,7 +63,7 @@ func TestVersionBuildInfo(t *testing.T) {
 }
 
 // A build without vcs stamps prints (devel), never a made-up number.
-func TestVersionWithoutVcs(t *testing.T) {
+func TestIntegrationVersionWithoutVcs(t *testing.T) {
 	cx := cxVersionBuild(t, "-buildvcs=false")
 	want := "CX version (devel) " + runtime.GOOS + "/" + runtime.GOARCH
 	if printed := cxVersionPrinted(t, cx); printed != want {

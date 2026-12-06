@@ -57,9 +57,9 @@ func main() {
 }
 `
 
-// TestRunCxirCurrentMatchesBuiltImage checks what a program reads of its
+// TestFunctionalRunCxirCurrentMatchesBuiltImage checks what a program reads of its
 // running image on vm against the image cx build --target=image writes.
-func TestRunCxirCurrentMatchesBuiltImage(t *testing.T) {
+func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	initProgram()
 	runCxirCompile(t, runCxirReadSource)
 	path := filepath.Join(t.TempDir(), "read.cximage")
@@ -174,10 +174,10 @@ func runCxirCompile(tb testing.TB, source string) *ast.CXProgram {
 	return astbuild.AST
 }
 
-// TestRunCxirAllocs fails when a cxir function, a run of an image among
+// TestFunctionalRunCxirAllocs fails when a cxir function, a run of an image among
 // them, allocates Go memory on the old loop. The store, its room and the
 // machine of a run are made before the run (D153).
-func TestRunCxirAllocs(t *testing.T) {
+func TestFunctionalRunCxirAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	discardStdout(t)
@@ -208,9 +208,9 @@ func TestRunCxirAllocs(t *testing.T) {
 	}
 }
 
-// TestRunVmCxirAllocs fails when the cxir functions do not lower or
+// TestFunctionalRunVmCxirAllocs fails when the cxir functions do not lower or
 // allocate on vm, the run of an image included.
-func TestRunVmCxirAllocs(t *testing.T) {
+func TestFunctionalRunVmCxirAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	runCxirCompile(t, runCxirSource)

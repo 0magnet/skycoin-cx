@@ -51,7 +51,7 @@ func embeddingOldLoopRun(t *testing.T, prgrm *ast.CXProgram) (int32, string) {
 	return code, string(printed)
 }
 
-func TestProgramCompileRepeated(t *testing.T) {
+func TestFunctionalProgramCompileRepeated(t *testing.T) {
 	LibrariesPrepare()
 	square := `package main
 
@@ -105,7 +105,7 @@ func main() {
 	}
 }
 
-func TestCompilerStateReset(t *testing.T) {
+func TestFunctionalCompilerStateReset(t *testing.T) {
 	LibrariesPrepare()
 	if _, err := ProgramCompile(ProgramNew(), []string{"a.cx", "b.cx", "c.cx"}, []string{"package main\n", "package main\n", "package main\nfunc main() {}\n"}); err != nil {
 		t.Fatal(err)
@@ -119,7 +119,7 @@ func TestCompilerStateReset(t *testing.T) {
 
 // A program of the host compiles another program with sys/compiler, which
 // LibrariesPrepare installed, and runs its image.
-func TestProgramCompileCompilerLibrary(t *testing.T) {
+func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
 	LibrariesPrepare()
 	source, err := os.ReadFile("../tests/test-compiler-compile.cx")
 	if err != nil {

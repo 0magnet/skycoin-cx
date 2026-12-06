@@ -27,32 +27,32 @@ loading programs one after another allocates and clears them once (D106).
 
 ## Tests
 
-- `TestRunAllocs` runs every `BenchmarkRun` program and the
+- `TestFunctionalRunAllocs` runs every `BenchmarkRun` program and the
   `t0-cx-tools-benchmarks/compare` programs, shrunk to a size that runs in
   milliseconds, with `testing.AllocsPerRun` around `RunCompiled` and requires
   0, test-gc.cx included.
-- `TestRunHeapAllocs` requires 0 and no Go GC cycle for the GC tests run with
+- `TestFunctionalRunHeapAllocs` requires 0 and no Go GC cycle for the GC tests run with
   `-heap-initial 0`, which collect after nearly every step, test-gc.cx at the
   default heap, and test-heap-cap-near.cx, whose live heap grows near a cap
   of 512K and collects there.
-- `TestRunHeapCapExceeded` checks the out of memory error past the cap and
+- `TestFunctionalRunHeapCapExceeded` checks the out of memory error past the cap and
   that a serialized program keeps its cap.
-- `TestRunNoGC` collects, runs each program that allocates nothing, and
+- `TestFunctionalRunNoGC` collects, runs each program that allocates nothing, and
   requires `runtime.MemStats.NumGC` unchanged, also with `GOGC=1`.
-- `TestRunVmAllocs` requires 0 for the vm.
-- `TestRunPrintAllocs` requires 0 for printf and sprintf of `%v` of atomic
+- `TestFunctionalRunVmAllocs` requires 0 for the vm.
+- `TestFunctionalRunPrintAllocs` requires 0 for printf and sprintf of `%v` of atomic
   values, arrays, slices, structs and pointers, of extra arguments of each
   kind with their type names, and for the stack dump of the debug opcode
-  with the names of the functions and built-ins it prints. `TestRunVmPrintAllocs` requires 0 for
+  with the names of the functions and built-ins it prints. `TestFunctionalRunVmPrintAllocs` requires 0 for
   `%v` of atomic values on vm, the only `%v` that lowers.
-- `TestRunCipherAllocs` requires 0 for 100 calls of the hash functions of
+- `TestFunctionalRunCipherAllocs` requires 0 for 100 calls of the hash functions of
   `sys/cipher`, and for `cipher.SignatureVerify` no more than the Skycoin
-  call makes, VMALLOC-024. `TestRunVmCipherAllocs` requires 0 for its vm
+  call makes, VMALLOC-024. `TestFunctionalRunVmCipherAllocs` requires 0 for its vm
   forms.
-- `TestRunNetAllocs` and `TestRunVmNetAllocs` require 0 for a run of
+- `TestFunctionalRunNetAllocs` and `TestFunctionalRunVmNetAllocs` require 0 for a run of
   `net.Update`, `net.ReadyNext`, `net.Read` and `net.Write` with data on
   four loopback sockets, see [Networking.md](Networking.md).
-- `TestRunCallbackAllocs` requires 0 for a `Callback`, the nested loop
+- `TestFunctionalRunCallbackAllocs` requires 0 for a `Callback`, the nested loop
   t6-cx-library-graphics runs for an event.
 
 ## Codes

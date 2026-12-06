@@ -343,9 +343,9 @@ This part gives the cost of the change as measured on the base commit
 - The operation counts of a `-tags cxopcount` build do not change. test-gc.cx
   runs 765405 operations, test-gc-nested.cx 562126, test-gc-slice-resize.cx
   2312 and a program with a non-empty `*init` frame 2367, on both builds.
-- `TestRunAllocs` reports the same Go allocations per run on both builds, for
+- `TestFunctionalRunAllocs` reports the same Go allocations per run on both builds, for
   example 7 for count, 6 for fib and 202756 for test-gc.cx.
-  `TestRunVmAllocs` stays 0, because the vm code does not change.
+  `TestFunctionalRunVmAllocs` stays 0, because the vm code does not change.
 - benchstat compared `BenchmarkRun` and `BenchmarkRunVm` over three builds per
   side that differ only in `-ldflags=-funcalign=32`, 64 and 128, five
   interleaved rounds each, pinned to one core. No benchmark changed

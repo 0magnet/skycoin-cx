@@ -11,7 +11,7 @@ import (
 
 // Every file system backing gives a program the same output and exit code,
 // decision D170. Each program runs in a sandbox that starts empty.
-func TestFileSystemBackingsDeterministic(t *testing.T) {
+func TestIntegrationFileSystemBackingsDeterministic(t *testing.T) {
 	programs := []string{"test-file-system-backing.cx", "test-os-directory.cx", "test-os-read-write-sync-remove.cx", "test-os-write-slice-size.cx"}
 	backings := []sandbox.FileSystemBackingName{sandbox.FileSystemBackingOs, sandbox.FileSystemBackingMemory}
 	for _, program := range programs {

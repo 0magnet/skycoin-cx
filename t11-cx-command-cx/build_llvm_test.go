@@ -21,9 +21,9 @@ import (
 	lower "github.com/skycoin/skycoin-cx/t4-cx-compiler-lower"
 )
 
-// TestLlvmOpcodeFacts checks that the generated table of the LLVM target
+// TestFunctionalLlvmOpcodeFacts checks that the generated table of the LLVM target
 // describes every scalar image opcode.
-func TestLlvmOpcodeFacts(t *testing.T) {
+func TestFunctionalLlvmOpcodeFacts(t *testing.T) {
 	inline, fallback := 0, 0
 	for op := ir.OpcodeBoolNot; op < ir.OpcodeCount; op++ {
 		fact := llvm.OpcodeFactOf(op)
@@ -224,11 +224,11 @@ func llvmTestNative(t *testing.T, cc string, image *ir.Image, options llvm.Optio
 	return out
 }
 
-// TestLlvmScalarOpcodes runs every scalar opcode on edge operands on vm and
+// TestIntegrationLlvmScalarOpcodes runs every scalar opcode on edge operands on vm and
 // as native code, with the operands in memory and as folded literals, by its
 // template and by its runtime function, and checks that all print the same.
 // It needs clang.
-func TestLlvmScalarOpcodes(t *testing.T) {
+func TestIntegrationLlvmScalarOpcodes(t *testing.T) {
 	cc := llvmTestClang(t)
 	for _, variant := range []struct{ readOnly, fallbackOnly bool }{{false, false}, {true, false}, {false, true}, {true, true}} {
 		t.Run(fmt.Sprintf("readonly=%v,fallback=%v", variant.readOnly, variant.fallbackOnly), func(t *testing.T) {
@@ -246,9 +246,9 @@ func TestLlvmScalarOpcodes(t *testing.T) {
 	}
 }
 
-// TestLlvmDebug builds a program with debug information and checks that it
+// TestIntegrationLlvmDebug builds a program with debug information and checks that it
 // names the variables from ImageLocals and runs as vm does. It needs clang.
-func TestLlvmDebug(t *testing.T) {
+func TestIntegrationLlvmDebug(t *testing.T) {
 	cc := llvmTestClang(t)
 	initProgram()
 	compileRunSources(t, []string{"debug.cx"}, []string{`package main
@@ -288,10 +288,10 @@ func main() {
 	}
 }
 
-// TestLlvmIndexChecks checks that an index of a power of two array gets the
+// TestFunctionalLlvmIndexChecks checks that an index of a power of two array gets the
 // mask check and any other the unsigned compare, each with its comment
 // (optimizations 0006 and 0007).
-func TestLlvmIndexChecks(t *testing.T) {
+func TestFunctionalLlvmIndexChecks(t *testing.T) {
 	initProgram()
 	compileRunSources(t, []string{"index.cx"}, []string{`package main
 
@@ -327,10 +327,10 @@ func main() {
 	}
 }
 
-// TestLlvmCompareBenchmarks builds the t0-cx-tools-benchmarks/compare programs with
+// TestIntegrationLlvmCompareBenchmarks builds the t0-cx-tools-benchmarks/compare programs with
 // cx build --target=llvm and checks that each prints the hash of
 // expected.txt and its pass line. It needs clang.
-func TestLlvmCompareBenchmarks(t *testing.T) {
+func TestIntegrationLlvmCompareBenchmarks(t *testing.T) {
 	llvmTestClang(t)
 	if testing.Short() {
 		t.Skip("builds the compare benchmarks")
@@ -367,11 +367,11 @@ func TestLlvmCompareBenchmarks(t *testing.T) {
 	}
 }
 
-// TestLlvmFramePointer checks that a function with one result returns the
+// TestIntegrationLlvmFramePointer checks that a function with one result returns the
 // value and one with two a struct, and that only a function whose frame
 // stays in cx_mem takes fp, unless the stack is too small for the deepest
 // call chain (optimizations 0002 and 0003).
-func TestLlvmFramePointer(t *testing.T) {
+func TestIntegrationLlvmFramePointer(t *testing.T) {
 	initProgram()
 	compileRunSources(t, []string{"framepointer.cx"}, []string{`package main
 
@@ -441,10 +441,10 @@ func main() {
 	}
 }
 
-// TestLlvmArraysGlobals checks that an array whose address stays in its
+// TestIntegrationLlvmArraysGlobals checks that an array whose address stays in its
 // function is an alloca and a global its own LLVM global, while an array or
 // global whose address is taken stays in cx_mem (optimization 0005).
-func TestLlvmArraysGlobals(t *testing.T) {
+func TestIntegrationLlvmArraysGlobals(t *testing.T) {
 	initProgram()
 	compileRunSources(t, []string{"arrays.cx"}, []string{`package main
 
@@ -510,11 +510,11 @@ func main() {
 	}
 }
 
-// TestLlvmStackGuard checks that only a function in a cycle of calls, or one
+// TestIntegrationLlvmStackGuard checks that only a function in a cycle of calls, or one
 // that calls into a cycle, checks the native stack pointer, that no function
 // takes a call depth, and that a function that cannot return without
 // recursing keeps its calls off the tail (decision D143).
-func TestLlvmStackGuard(t *testing.T) {
+func TestIntegrationLlvmStackGuard(t *testing.T) {
 	initProgram()
 	compileRunSources(t, []string{"stackguard.cx"}, []string{`package main
 
@@ -640,11 +640,11 @@ func ackermannLoop(m i32, n i32) (out i32) {
 }
 `
 
-// TestLlvmStackGuardAckermann checks that the native recursive Ackermann(3,
+// TestIntegrationLlvmStackGuardAckermann checks that the native recursive Ackermann(3,
 // 8), whose calls nest about 2047 deep, past the 1000 frames of vm, gives the
 // value vm gives with the loop, while vm stops the recursion with a stack
 // overflow (decision D143).
-func TestLlvmStackGuardAckermann(t *testing.T) {
+func TestIntegrationLlvmStackGuardAckermann(t *testing.T) {
 	cc := llvmTestClang(t)
 	initProgram()
 	compileRunSources(t, []string{"ackermannloop.cx"}, []string{llvmTestAckermann + `
@@ -683,12 +683,12 @@ func main() {
 	}
 }
 
-// TestLlvmStackGuardRunaway builds runaway recursion, a call in tail position
+// TestIntegrationLlvmStackGuardRunaway builds runaway recursion, a call in tail position
 // that never returns and a call that is not, and checks that each stops at
 // the native stack guard with the stack overflow exit code and the byte limit
 // of --llvm-stack-bytes when built with --llvm-stack-guard, instead of a
 // crash or an endless loop.
-func TestLlvmStackGuardRunaway(t *testing.T) {
+func TestIntegrationLlvmStackGuardRunaway(t *testing.T) {
 	llvmTestClang(t)
 	dir := t.TempDir()
 	sources := map[string]string{

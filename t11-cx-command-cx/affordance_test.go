@@ -36,7 +36,7 @@ func affordanceCompile(t *testing.T, source string) []string {
 
 // Each form of the literal parses to the value its clauses name. The
 // literal is the last data of the program, after the global g.
-func TestAffordanceLiteralParse(t *testing.T) {
+func TestFunctionalAffordanceLiteralParse(t *testing.T) {
 	type expected struct {
 		kind     ast.AffordanceKind
 		item     string
@@ -97,7 +97,7 @@ func TestAffordanceLiteralParse(t *testing.T) {
 // A literal with an unknown, repeated or misplaced clause, or a name the
 // clause does not find, is a compile error at that clause, and an aff value
 // and other types do not mix.
-func TestAffordanceLiteralErrors(t *testing.T) {
+func TestFunctionalAffordanceLiteralErrors(t *testing.T) {
 	for _, test := range []struct {
 		body string
 		want string
@@ -138,7 +138,7 @@ func TestAffordanceLiteralErrors(t *testing.T) {
 // A package, function or struct serializes after a header with the magic
 // CXSELECT and the kind, and Deserialize refuses it, since it loads whole
 // programs only.
-func TestAffordanceSerializeDeclarations(t *testing.T) {
+func TestFunctionalAffordanceSerializeDeclarations(t *testing.T) {
 	for _, test := range []struct {
 		literal string
 		kind    ast.AffordanceKind
