@@ -399,8 +399,8 @@ answers each command from the next entry, resource numbers included, so
 the opcodes never touch `filetable` or a backing on replay. For a pure
 entry it runs the command on a fresh `FileSystemProvider` over
 `sandbox.FileSystemMemoryMake()` and compares the result hash.
-`TestMachineFileOpcodesRunCommands` in `t3-cx-runtime-vm` shows a provider
-set this way answering for the vm.
+`TestFunctionalFileSyncVm` in `t11-cx-command-cx` shows the vm file opcodes
+answering from the backing the run chose.
 
 ### The trace provider (T57)
 

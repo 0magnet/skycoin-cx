@@ -5,11 +5,11 @@ import (
 	"testing"
 )
 
-// TestSerializeFieldCounts fails when a type the serializer writes field by
+// TestFunctionalSerializeFieldCounts fails when a type the serializer writes field by
 // field gains or loses a field, so that the new field is not left out of the
 // serialized form, as CXFunction.ListOfSlots and EscapeInputs once were.
 // Update serialize.go, serializeFormatVersion and docs/IR.md, then the count.
-func TestSerializeFieldCounts(t *testing.T) {
+func TestFunctionalSerializeFieldCounts(t *testing.T) {
 	counts := []struct {
 		value  interface{}
 		fields int

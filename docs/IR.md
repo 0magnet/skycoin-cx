@@ -628,7 +628,7 @@ into `CXStructs` again. A struct that is owned through a pointer, such as
 stack entry writes the index of its function.
 
 `CXProgramSerialize` fails when one of the managers no compile stage fills
-yet, such as `CXFunctionMng`, holds an object. `TestSerializeFieldCounts`
+yet, such as `CXFunctionMng`, holds an object. `TestFunctionalSerializeFieldCounts`
 in `t3-cx-core-ast` fails when a type the serializer writes gains a field.
 
 ### Language version and pointer size

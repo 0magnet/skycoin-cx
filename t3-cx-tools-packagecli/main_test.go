@@ -26,7 +26,7 @@ func packageCommandRun(t *testing.T, args ...string) (string, bool) {
 	return string(out), err == nil
 }
 
-func TestLoadTreeGraphSave(t *testing.T) {
+func TestIntegrationLoadTreeGraphSave(t *testing.T) {
 	dir := t.TempDir()
 	db := filepath.Join(dir, "p.db")
 	if out, ok := packageCommandRun(t, "-db", db, "-load", "-name", "P", "-path", "../t2-cx-tools-packagetree/test_tree"); !ok {
@@ -49,7 +49,7 @@ func TestLoadTreeGraphSave(t *testing.T) {
 	}
 }
 
-func TestStrayArguments(t *testing.T) {
+func TestIntegrationStrayArguments(t *testing.T) {
 	db := filepath.Join(t.TempDir(), "p.db")
 	if out, ok := packageCommandRun(t, "-db", db, "-load", "-name", "P", "-path", "../t2-cx-tools-packagetree/test_tree"); !ok {
 		t.Fatalf("-load: %s", out)

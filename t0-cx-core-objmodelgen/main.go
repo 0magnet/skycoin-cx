@@ -24,10 +24,6 @@ import (
 // CXProgram, which is also the name of its gidtag constant.
 type objmodelgenObjectTypeName string
 
-// objmodelgenGoExpressionText is a Go expression the templates write, or a
-// marker expression with OBJ and VALUE in place of the object and an int.
-type objmodelgenGoExpressionText string
-
 // objmodelgenTemplateName names one template of objmodelgenTemplates.
 type objmodelgenTemplateName string
 
@@ -52,32 +48,28 @@ type objmodelgenFilePathText string
 // objmodelgenProblemText is one line of the -check report.
 type objmodelgenProblemText string
 
-// objmodelgenObject is one managed type. MarkerSet and MarkerGet write and
-// read a field of the object, OBJ and VALUE stand for the object and an int,
-// so the tests can tell objects apart.
+// objmodelgenObject is one managed type.
 type objmodelgenObject struct {
 	ObjectTypeName objmodelgenObjectTypeName
-	MarkerSet      objmodelgenGoExpressionText
-	MarkerGet      objmodelgenGoExpressionText
 }
 
 // objmodelgenObjects is the type table of docs/ObjectModel.md. The type tag
 // of each is the constant of its name in t0-cx-core-gidtag.
 var objmodelgenObjects = []objmodelgenObject{
-	{"CXProgram", "OBJ.Version = int64(VALUE)", "int(OBJ.Version)"},
-	{"CXPackage", "OBJ.Index = VALUE", "OBJ.Index"},
-	{"CXFunction", "OBJ.ExpressionCount = VALUE", "OBJ.ExpressionCount"},
-	{"CXNativeFunction", "OBJ.Opcode = VALUE", "OBJ.Opcode"},
-	{"CXStruct", "OBJ.Index = VALUE", "OBJ.Index"},
-	{"CXExpression", "OBJ.Index = VALUE", "OBJ.Index"},
-	{"CXAtomicOperator", "OBJ.ThenDelta = VALUE", "OBJ.ThenDelta"},
-	{"CXLine", "OBJ.LineNumber = VALUE", "OBJ.LineNumber"},
-	{"CXArgument", "OBJ.PassBy = VALUE", "OBJ.PassBy"},
-	{"CXArgumentDebug", "OBJ.FileLine = VALUE", "OBJ.FileLine"},
-	{"CXTypeSignature", "OBJ.PassBy = VALUE", "OBJ.PassBy"},
-	{"CXTypeSignatureArray", "OBJ.Meta = VALUE", "OBJ.Meta"},
-	{"CXTypeSignatureStruct", "OBJ.Fields = make([]CXArgumentIndex, VALUE)", "len(OBJ.Fields)"},
-	{"CXCall", "OBJ.ExpressionIndex = VALUE", "OBJ.ExpressionIndex"},
+	{"CXProgram"},
+	{"CXPackage"},
+	{"CXFunction"},
+	{"CXNativeFunction"},
+	{"CXStruct"},
+	{"CXExpression"},
+	{"CXAtomicOperator"},
+	{"CXLine"},
+	{"CXArgument"},
+	{"CXArgumentDebug"},
+	{"CXTypeSignature"},
+	{"CXTypeSignatureArray"},
+	{"CXTypeSignatureStruct"},
+	{"CXCall"},
 }
 
 // objmodelgenHeader starts every generated file, and -check finds stale
@@ -90,8 +82,7 @@ func objmodelgenFileName(obj objmodelgenObjectTypeName) objmodelgenFileBaseName 
 }
 
 // objmodelgenRender writes one template for objectDefinition. The data is a
-// map with string keys, because text/template looks a field up by a string,
-// and Set and Get take and return string, which text/template call passes.
+// map with string keys, because text/template looks a field up by a string.
 func objmodelgenRender(tmpl *template.Template, templateName objmodelgenTemplateName, objectDefinition objmodelgenObject) ([]byte, error) {
 	other := objmodelgenObjectTypeName("CXProgram")
 	if objectDefinition.ObjectTypeName == other {
@@ -100,12 +91,6 @@ func objmodelgenRender(tmpl *template.Template, templateName objmodelgenTemplate
 	templateFields := map[string]any{
 		"Object":   objectDefinition.ObjectTypeName,
 		"OtherTag": "gidtag." + other,
-		"Set": func(target string, assignedExpression string) string {
-			return strings.NewReplacer("OBJ", target, "VALUE", assignedExpression).Replace(string(objectDefinition.MarkerSet))
-		},
-		"Get": func(target string) string {
-			return strings.NewReplacer("OBJ", target).Replace(string(objectDefinition.MarkerGet))
-		},
 	}
 	var buf bytes.Buffer
 	buf.WriteString(objmodelgenHeader)
