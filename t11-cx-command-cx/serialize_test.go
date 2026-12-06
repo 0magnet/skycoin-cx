@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -117,7 +116,7 @@ func TestFunctionalSerializeHeaderMismatch(t *testing.T) {
 // Deserialize panic. Each Deserialize sets up every manager, so the test
 // samples about 300 offsets.
 func TestFunctionalSerializeMalformed(t *testing.T) {
-	source, err := os.ReadFile(filepath.Join("..", "tests", "test-escape-gc.cx"))
+	source, err := os.ReadFile(testsProgramPathText("test-escape-gc.cx"))
 	if err != nil {
 		t.Fatal(err)
 	}

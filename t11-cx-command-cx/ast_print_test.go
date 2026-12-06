@@ -46,7 +46,7 @@ func TestIntegrationAstPrintsEveryProgram(t *testing.T) {
 			go func() {
 				defer wait.Done()
 				defer func() { <-limit }()
-				runs[i][run] = astPrintProcess(t, tests, args)
+				runs[i][run] = astPrintProcess(t, testsProgramDirectoryText(tests, args), args)
 			}()
 		}
 	}

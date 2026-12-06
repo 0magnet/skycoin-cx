@@ -80,7 +80,7 @@ incremental form and `cxhash.CxHashName`. The execution records hash
 through the same functions, so a change of hash changes the cipher library
 and the records at once. The implementation is `lukechampine.com/blake3`,
 pure Go with assembly for amd64 and arm64, and the published BLAKE3 vectors
-are checked in `t0-cx-core-digest/cxhash_test.go` and `tests/test-cipher-library.cx`.
+are checked in `t0-cx-core-digest/cxhash_test.go` and `tests/functional/test-cipher-library.cx`.
 Signatures still sign a 32 byte digest, which is now a BLAKE3-256 digest.
 
 An incremental state is an `i32` handle into a fixed table of 64 states,
@@ -128,7 +128,7 @@ cryptography, so no cipher is written in CX.
   program can be checked against fixed vectors, and a real handshake uses
   `MlKem768Encapsulate`.
 
-The values are checked by `tests/test-cipher-noise-primitives.cx` and
+The values are checked by `tests/functional/test-cipher-noise-primitives.cx` and
 `op_cipher_noise_test.go`, against FIPS 180-2, RFC 4231 test case 2 and
 RFC 8439 section 2.8.2, and against Skycoin and `crypto/mlkem` called
 directly.

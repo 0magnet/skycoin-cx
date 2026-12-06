@@ -136,7 +136,7 @@ func runBenchPrograms(tb testing.TB) []runBenchProgram {
 		{"struct", runStructSource, 0},
 	}
 	for _, programPath := range compileBenchmarkPrograms {
-		source, err := os.ReadFile(filepath.Join("..", "tests", programPath))
+		source, err := os.ReadFile(testsProgramPathText(programPath))
 		if err != nil {
 			tb.Fatal(err)
 		}
@@ -421,7 +421,7 @@ func TestFunctionalRunNoGC(t *testing.T) {
 func BenchmarkLoad(b *testing.B) {
 	initProgram()
 	for _, programPath := range []string{"examples/hello-world.cx", "test-array.cx", "test-slices.cx"} {
-		source, err := os.ReadFile(filepath.Join("..", "tests", programPath))
+		source, err := os.ReadFile(testsProgramPathText(programPath))
 		if err != nil {
 			b.Fatal(err)
 		}

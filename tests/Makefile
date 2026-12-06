@@ -1,2 +1,2 @@
 issue:
-	cx ../lib/args.cx main.cx ++disable-tests=gui ++log=stderr,fail
+	cx ../lib/args.cx functional/main.cx ++disable-tests=gui ++log=stderr,fail

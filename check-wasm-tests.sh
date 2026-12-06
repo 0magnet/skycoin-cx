@@ -11,10 +11,15 @@ shift 2
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 for program in "$@"; do
+	# A program runs in the class folder of tests that holds it, see docs/Testing.md.
+	folder=tests
+	for class in functional integration; do
+		if [ -e "tests/$class/${program%% *}" ]; then folder=tests/$class; fi
+	done
 	native=0
-	(cd tests && "$cx" --executor=old $program) >"$dir/native" 2>&1 || native=$?
+	(cd "$folder" && "$cx" --executor=old $program) >"$dir/native" 2>&1 || native=$?
 	other=0
-	(cd tests && $wasm --executor=old $program) >"$dir/wasm" 2>&1 || other=$?
+	(cd "$folder" && $wasm --executor=old $program) >"$dir/wasm" 2>&1 || other=$?
 	if [ "$native" != "$other" ] || ! diff "$dir/native" "$dir/wasm"; then
 		echo "$program: native exit $native, cx.wasm exit $other"
 		exit 1

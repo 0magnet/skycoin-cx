@@ -39,7 +39,7 @@ func compileBenchmarkObjectCount() int {
 // It is the baseline for the object model migration, see docs/ObjectModel.md.
 func BenchmarkCompile(b *testing.B) {
 	for _, programPath := range compileBenchmarkPrograms {
-		source, err := os.ReadFile(filepath.Join("..", "tests", programPath))
+		source, err := os.ReadFile(testsProgramPathText(programPath))
 		if err != nil {
 			b.Fatal(err)
 		}

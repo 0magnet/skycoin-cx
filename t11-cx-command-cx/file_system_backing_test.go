@@ -15,7 +15,7 @@ func TestIntegrationFileSystemBackingsDeterministic(t *testing.T) {
 	programs := []string{"test-file-system-backing.cx", "test-os-directory.cx", "test-os-read-write-sync-remove.cx", "test-os-write-slice-size.cx"}
 	backings := []sandbox.FileSystemBackingName{sandbox.FileSystemBackingOs, sandbox.FileSystemBackingMemory}
 	for _, program := range programs {
-		path, err := filepath.Abs(filepath.Join("..", "tests", program))
+		path, err := filepath.Abs(testsProgramPathText(program))
 		if err != nil {
 			t.Fatal(err)
 		}

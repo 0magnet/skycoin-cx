@@ -3,7 +3,6 @@ package cx
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"runtime"
 	"runtime/debug"
 	"testing"
@@ -38,7 +37,7 @@ func runHeapPrograms() []runHeapProgram {
 // runHeapCompile compiles the test program path with the heap sizes initHeap
 // and heapCap into a fresh actions.AST, prepared to run.
 func runHeapCompile(tb testing.TB, path string, initHeap valuetypes.Pointer, heapCap valuetypes.Pointer) {
-	source, err := os.ReadFile(filepath.Join("..", "tests", path))
+	source, err := os.ReadFile(testsProgramPathText(path))
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -148,7 +147,7 @@ func main() {
 func runHeapOutput(t *testing.T, path string, poison bool) string {
 	source := runHeapZeroSource
 	if path != "zero" {
-		text, err := os.ReadFile(filepath.Join("..", "tests", path))
+		text, err := os.ReadFile(testsProgramPathText(path))
 		if err != nil {
 			t.Fatal(err)
 		}

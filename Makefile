@@ -137,12 +137,12 @@ test-wasm: ## Build cx for js/wasm, run the hello world example under Node, chec
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
-	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/test-file-system-backing.cx > "$$sandbox.os" && \
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/test-file-system-backing.cx > "$$sandbox.wasm" && \
+	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/functional/test-file-system-backing.cx > "$$sandbox.os" && \
+	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/functional/test-file-system-backing.cx > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
-	./bin/$(CXEXE) shell --file-system=os --sandbox "$$sandbox" tests/cxshell-determinism.sh > "$$sandbox.os" && \
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/cxshell-determinism.sh > "$$sandbox.wasm" && \
+	./bin/$(CXEXE) shell --file-system=os --sandbox "$$sandbox" tests/integration/cxshell-determinism.sh > "$$sandbox.os" && \
+	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/integration/cxshell-determinism.sh > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	./check-chain-wasm.sh ./bin/$(CXEXE) ./bin/cx.wasm
 	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)

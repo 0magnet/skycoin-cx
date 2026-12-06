@@ -24,6 +24,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
@@ -260,7 +261,7 @@ func executionRecordSourceHash(tests string, name string) (string, error) {
 // executionRecordPrograms lists each .cx file under tests/ alone, then each
 // t1-cx-tools-programtest entry that passes flags or several files, without its executor
 // flag, which the forms choose. A program is its cx arguments relative to
-// tests/, joined by spaces.
+// tests/, or to the class folder that holds it, joined by spaces.
 func executionRecordPrograms(t *testing.T, tests string) []string {
 	seen := map[string]bool{}
 	err := filepath.WalkDir(tests, func(path string, entry fs.DirEntry, err error) error {
@@ -272,7 +273,14 @@ func executionRecordPrograms(t *testing.T, tests string) []string {
 			if err != nil {
 				return err
 			}
-			seen[filepath.ToSlash(name)] = true
+			name = filepath.ToSlash(name)
+			for _, className := range testrunner.TestClassDirectoryNames {
+				name = strings.TrimPrefix(name, string(className)+"/")
+			}
+			if seen[name] {
+				t.Errorf("%s is in two class folders of tests/", name)
+			}
+			seen[name] = true
 		}
 		return nil
 	})
@@ -355,6 +363,12 @@ func executionRecordHarnessNew(t *testing.T) executionRecordHarness {
 	return executionRecordHarness{t: t, executable: executable, cxExecutable: cxExecutable, tests: tests}
 }
 
+// directory returns the folder name runs in, the class folder of tests/
+// that holds its first program, or tests/ itself.
+func (harness executionRecordHarness) directory(name string) string {
+	return string(testrunner.ProgramDirectoryPathFind(testrunner.DirectoryPathText(harness.tests), strings.Fields(name)))
+}
+
 // cxArguments returns the cx arguments of name with the program arguments
 // of input after them.
 func (harness executionRecordHarness) cxArguments(name string, input executionRecordInput) []string {
@@ -378,7 +392,7 @@ func (harness executionRecordHarness) inputOf(inputs map[string]executionRecordI
 			continue
 		}
 		replayPath := strings.TrimSuffix(arg, ".cx") + executionRecordReplaySuffix
-		if replay, err := os.ReadFile(filepath.Join(harness.tests, replayPath)); err == nil {
+		if replay, err := os.ReadFile(filepath.Join(harness.directory(name), replayPath)); err == nil {
 			input.replayPath, input.replay = replayPath, replay
 		}
 		break
@@ -389,7 +403,7 @@ func (harness executionRecordHarness) inputOf(inputs map[string]executionRecordI
 // programHash compiles name in a child and returns the hash of the image cx
 // build would append, or the child's exit code when it does not compile.
 func (harness executionRecordHarness) programHash(name string) (string, executionRecordRun) {
-	run := executionRecordProcess(harness.t, harness.executable, []string{executionRecordsProgramHashEnv + "=" + strings.Join(strings.Fields(name), executionRecordsArgumentSeparator)}, harness.tests, "")
+	run := executionRecordProcess(harness.t, harness.executable, []string{executionRecordsProgramHashEnv + "=" + strings.Join(strings.Fields(name), executionRecordsArgumentSeparator)}, harness.directory(name), "")
 	if run.exitCode != valuetypes.CXSuccess {
 		return "", run
 	}
@@ -403,14 +417,14 @@ func (harness executionRecordHarness) programHash(name string) (string, executio
 // cx runs cx with the executor on name.
 func (harness executionRecordHarness) cx(executor string, name string, input executionRecordInput) executionRecordRun {
 	args := append([]string{"--executor=" + executor}, harness.cxArguments(name, input)...)
-	return executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.tests, input.stdin, args...)
+	return executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), input.stdin, args...)
 }
 
 // image runs name with the executor after a round trip through the image
 // cx build appends.
 func (harness executionRecordHarness) image(executor string, name string, input executionRecordInput) executionRecordRun {
 	args := append([]string{"--executor=" + executor}, harness.cxArguments(name, input)...)
-	return executionRecordProcess(harness.t, harness.executable, []string{executionRecordsImageEnv + "=" + strings.Join(args, executionRecordsArgumentSeparator)}, harness.tests, input.stdin)
+	return executionRecordProcess(harness.t, harness.executable, []string{executionRecordsImageEnv + "=" + strings.Join(args, executionRecordsArgumentSeparator)}, harness.directory(name), input.stdin)
 }
 
 // executionRecordVmOutside reports whether run is vm refusing a program that
@@ -685,7 +699,7 @@ func TestIntegrationExecutionRecords(t *testing.T) {
 				}
 				buildArgs := append([]string{buildCommand}, strings.Fields(record.name)...)
 				buildArgs = append(buildArgs, "-o", output, "--core", dir)
-				build := executionRecordProcess(t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.tests, "", buildArgs...)
+				build := executionRecordProcess(t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(record.name), "", buildArgs...)
 				switch {
 				case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte("opcodes it does not include")):
 					forms[executionRecordFormBuilt] = executionRecordFormOutcome{note: "uses opcodes outside the core"}
@@ -701,7 +715,7 @@ func TestIntegrationExecutionRecords(t *testing.T) {
 					if input.replayPath != "" {
 						env = append(env, "CX_NET_REPLAY="+input.replayPath)
 					}
-					forms[executionRecordFormBuilt] = executionRecordFormOutcome{run: executionRecordProcess(t, output, env, harness.tests, input.stdin, input.arguments...), applicable: true}
+					forms[executionRecordFormBuilt] = executionRecordFormOutcome{run: executionRecordProcess(t, output, env, harness.directory(record.name), input.stdin, input.arguments...), applicable: true}
 					os.Remove(output)
 				}
 			}
@@ -726,7 +740,7 @@ func TestIntegrationExecutionRecords(t *testing.T) {
 		if result.programHash != record.programHash {
 			staleProgram++
 		}
-		if sourceHash, err := executionRecordSourceHash(harness.tests, record.name); err != nil || sourceHash != record.sourceHash {
+		if sourceHash, err := executionRecordSourceHash(harness.directory(record.name), record.name); err != nil || sourceHash != record.sourceHash {
 			staleSource++
 		}
 		recorded, err := os.ReadFile(filepath.Join(harness.tests, executionRecordsOutputDirectory, record.outputHash+executionRecordsOutputExtension))
@@ -879,7 +893,7 @@ func executionRecordReason(t *testing.T, harness executionRecordHarness, program
 		if !strings.HasSuffix(arg, ".cx") {
 			continue
 		}
-		source, err := os.ReadFile(filepath.Join(harness.tests, arg))
+		source, err := os.ReadFile(filepath.Join(harness.directory(program), arg))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -910,7 +924,7 @@ func executionRecordReason(t *testing.T, harness executionRecordHarness, program
 	case first.exitCode != second.exitCode || !bytes.Equal(first.stdout, second.stdout):
 		return "varies"
 	}
-	sourceHash, err := executionRecordSourceHash(harness.tests, program)
+	sourceHash, err := executionRecordSourceHash(harness.directory(program), program)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -983,7 +997,7 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 	}
 	buildArgs := append([]string{buildCommand, "--target=" + buildTargetLlvm, "--llvm-stack-guard"}, strings.Fields(name)...)
 	buildArgs = append(buildArgs, "-o", output)
-	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.tests, "", buildArgs...)
+	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), "", buildArgs...)
 	switch {
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmCxirRefusal)):
 		return executionRecordFormOutcome{note: "uses the cxir library, which has no native form"}
@@ -1002,7 +1016,7 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 	if input.replayPath != "" {
 		env = append(env, "CX_NET_REPLAY="+input.replayPath)
 	}
-	return executionRecordFormOutcome{run: executionRecordProcess(harness.t, output, env, harness.tests, input.stdin, input.arguments...), applicable: true}
+	return executionRecordFormOutcome{run: executionRecordProcess(harness.t, output, env, harness.directory(name), input.stdin, input.arguments...), applicable: true}
 }
 
 // executionRecordsImageCoreEnv names a cx-core-image to run the image-core
@@ -1041,7 +1055,7 @@ func (harness executionRecordHarness) imageCore(dir string, index int, runner st
 	buildArgs := append([]string{buildCommand, "--target=" + buildTargetImage}, strings.Fields(os.Getenv(executionRecordsImageFlagsEnv))...)
 	buildArgs = append(buildArgs, strings.Fields(name)...)
 	buildArgs = append(buildArgs, "-o", output)
-	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.tests, "", buildArgs...)
+	build := executionRecordProcess(harness.t, harness.cxExecutable, []string{"CX_TEST_RUN_MAIN=1"}, harness.directory(name), "", buildArgs...)
 	switch {
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte("which cx-core-image does not link")):
 		return executionRecordFormOutcome{note: "uses the file, net or compiler library"}
@@ -1053,5 +1067,18 @@ func (harness executionRecordHarness) imageCore(dir string, index int, runner st
 		return executionRecordFormOutcome{run: build, applicable: true, note: "cx build --target=image failed"}
 	}
 	defer os.Remove(output)
-	return executionRecordFormOutcome{run: executionRecordProcess(harness.t, runner, nil, harness.tests, input.stdin, append([]string{output}, input.arguments...)...), applicable: true}
+	return executionRecordFormOutcome{run: executionRecordProcess(harness.t, runner, nil, harness.directory(name), input.stdin, append([]string{output}, input.arguments...)...), applicable: true}
+}
+
+// testsProgramPathText returns the path of name, a program of tests/ named
+// without its class folder, from this package's folder.
+func testsProgramPathText(name string) string {
+	tests := testrunner.DirectoryPathText(filepath.Join("..", "tests"))
+	return filepath.Join(string(testrunner.ProgramDirectoryPathFind(tests, []string{name})), name)
+}
+
+// testsProgramDirectoryText returns the folder of tests a run of args runs
+// in, the class folder that holds its first program, or tests itself.
+func testsProgramDirectoryText(tests string, args []string) string {
+	return string(testrunner.ProgramDirectoryPathFind(testrunner.DirectoryPathText(tests), args))
 }

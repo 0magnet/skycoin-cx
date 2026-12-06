@@ -73,6 +73,16 @@ func Execute(c *cli.Command) error {
 		workingDir = "./tests"
 	}
 
+	// A relative cx path names cx from the tests folder, and a program runs
+	// in its class folder below it, so the path is made absolute.
+	if strings.ContainsRune(string(cxPath), '/') && !filepath.IsAbs(string(cxPath)) {
+		absolutePath, err := filepath.Abs(filepath.Join(string(workingDir), string(cxPath)))
+		if err != nil {
+			return err
+		}
+		cxPath = testrunner.ExecutablePathText(absolutePath)
+	}
+
 	debug := c.Bool("debug")
 
 	var parseBitMask = func(flagName string, bitsMap map[testrunner.FlagBitName]testrunner.Bits, defaultBit testrunner.Bits) testrunner.Bits {
@@ -1393,9 +1403,10 @@ func runTestCases(t *testrunner.TestRunner) {
 }
 
 // runFileWriteTests runs the tests that write files in a sandbox directory it
-// removes afterwards, so they leave nothing in workingDir.
+// removes afterwards, so they leave nothing in the folder of the programs.
 func runFileWriteTests(t *testrunner.TestRunner, workingDir testrunner.DirectoryPathText) {
-	sandboxDir, err := os.MkdirTemp(string(workingDir), "file-write-")
+	programDirectory := testrunner.ProgramDirectoryPathFind(workingDir, []string{"test-os-directory.cx"})
+	sandboxDir, err := os.MkdirTemp(string(programDirectory), "file-write-")
 	if err != nil {
 		fmt.Printf("file write tests: %v\n", err)
 		t.TestCount++

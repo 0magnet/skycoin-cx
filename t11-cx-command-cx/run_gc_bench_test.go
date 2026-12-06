@@ -2,7 +2,6 @@ package cx
 
 import (
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
@@ -30,7 +29,7 @@ func BenchmarkRunGC(b *testing.B) {
 	opcodetable.HeapSizeInit = 0
 	defer func() { opcodetable.HeapSizeInit = initHeap }()
 	for _, programPath := range gcBenchPrograms {
-		source, err := os.ReadFile(filepath.Join("..", "tests", programPath))
+		source, err := os.ReadFile(testsProgramPathText(programPath))
 		if err != nil {
 			b.Fatal(err)
 		}
