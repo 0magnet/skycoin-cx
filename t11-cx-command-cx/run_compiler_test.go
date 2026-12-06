@@ -32,11 +32,11 @@ func runCompilerFnv(data []byte) uint32 {
 	return hash
 }
 
-// TestRunCompilerImagesMatchBuild compiles every single file program of
+// TestFunctionalRunCompilerImagesMatchBuild compiles every single file program of
 // tests/ that cx build --target=image accepts with sys/compiler from CX,
 // test-compiler-compile.cx, and checks that its image is the file cx build
 // writes, byte for byte, and that it runs with the output of cx (D152).
-func TestRunCompilerImagesMatchBuild(t *testing.T) {
+func TestFunctionalRunCompilerImagesMatchBuild(t *testing.T) {
 	executable, err := filepath.Abs(os.Args[0])
 	if err != nil {
 		t.Fatal(err)
@@ -150,9 +150,9 @@ func runCompilerPrepare(t *testing.T, table []byte) *ir.ImageStore {
 	return store
 }
 
-// TestRunCompilerErrors checks the count, text and line of the errors of a
+// TestFunctionalRunCompilerErrors checks the count, text and line of the errors of a
 // program with type errors and of one with a syntax error.
-func TestRunCompilerErrors(t *testing.T) {
+func TestFunctionalRunCompilerErrors(t *testing.T) {
 	initProgram()
 	store := runCompilerPrepare(t, nil)
 	state := &compileropcodes.Library
@@ -216,10 +216,10 @@ func main() {
 }
 `
 
-// TestRunVmCompilerAllocs runs every opcode that reads an AST or an error
+// TestFunctionalRunVmCompilerAllocs runs every opcode that reads an AST or an error
 // through the vm form, on blocks laid out as the lowering lays them out,
 // and fails when one allocates after the first read added the types.
-func TestRunVmCompilerAllocs(t *testing.T) {
+func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	var builder reflecttable.Builder
@@ -280,9 +280,9 @@ func TestRunVmCompilerAllocs(t *testing.T) {
 	}
 }
 
-// TestBuildRefusesCompiler checks that cx build makes no executable, image
+// TestFunctionalBuildRefusesCompiler checks that cx build makes no executable, image
 // or native executable of a program that calls sys/compiler.
-func TestBuildRefusesCompiler(t *testing.T) {
+func TestFunctionalBuildRefusesCompiler(t *testing.T) {
 	executable, err := filepath.Abs(os.Args[0])
 	if err != nil {
 		t.Fatal(err)
@@ -309,11 +309,11 @@ func TestBuildRefusesCompiler(t *testing.T) {
 	}
 }
 
-// TestRunCompilerImagesInOneRun compiles several programs one after the
+// TestFunctionalRunCompilerImagesInOneRun compiles several programs one after the
 // other in one process, as a compiler loop in CX does, and checks each
 // image against the file a fresh cx build --target=image writes. The
 // compiler state of the run and of each compile stay apart (D152).
-func TestRunCompilerImagesInOneRun(t *testing.T) {
+func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
 	executable, err := filepath.Abs(os.Args[0])
 	if err != nil {
 		t.Fatal(err)

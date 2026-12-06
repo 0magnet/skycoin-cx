@@ -62,4 +62,4 @@ for the project lead.
   1048576 bytes`.
 - Chain mode refuses a cycle of calls before the first instruction runs,
   with the static call graph of the compiled program (D180,
-  `TestChainRecursionRefused`).
+  `TestFunctionalChainRecursionRefused`).

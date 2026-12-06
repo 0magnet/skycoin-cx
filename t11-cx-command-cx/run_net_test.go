@@ -121,9 +121,9 @@ func runNetEchoed(t *testing.T, peers []net.Conn) {
 	}
 }
 
-// TestRunNetAllocs fails when an update, a ready read, a read or a write of
+// TestFunctionalRunNetAllocs fails when an update, a ready read, a read or a write of
 // the net library allocates Go memory on the old loop (#407, #508).
-func TestRunNetAllocs(t *testing.T) {
+func TestFunctionalRunNetAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	peers := runNetPeers(t, 4)
@@ -151,8 +151,8 @@ func TestRunNetAllocs(t *testing.T) {
 	}
 }
 
-// TestRunVmNetAllocs is TestRunNetAllocs on vm, which must lower the program.
-func TestRunVmNetAllocs(t *testing.T) {
+// TestFunctionalRunVmNetAllocs is TestFunctionalRunNetAllocs on vm, which must lower the program.
+func TestFunctionalRunVmNetAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	peers := runNetPeers(t, 4)

@@ -88,10 +88,10 @@ func runSerializeCompile(tb testing.TB, source string) *ast.CXProgram {
 	return astbuild.AST
 }
 
-// TestRunSerializeAllocs fails when a serialize function allocates Go
+// TestFunctionalRunSerializeAllocs fails when a serialize function allocates Go
 // memory on the old loop. The type table is built once before the run
 // (decision D150).
-func TestRunSerializeAllocs(t *testing.T) {
+func TestFunctionalRunSerializeAllocs(t *testing.T) {
 	for _, source := range []string{runSerializeSource, runSerializeSliceSource} {
 		runSerializeAllocsCheck(t, source)
 	}
@@ -126,9 +126,9 @@ func runSerializeAllocsCheck(t *testing.T, source string) {
 	}
 }
 
-// TestRunVmSerializeAllocs fails when the serialize functions do not lower
+// TestFunctionalRunVmSerializeAllocs fails when the serialize functions do not lower
 // or allocate on vm.
-func TestRunVmSerializeAllocs(t *testing.T) {
+func TestFunctionalRunVmSerializeAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	runSerializeCompile(t, runSerializeSource)

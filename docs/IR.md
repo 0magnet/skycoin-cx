@@ -533,7 +533,7 @@ per-expression native copies.
 * A serialized program is a snapshot of the arenas and managers of a
   compiled program. `Deserialize` gives back a program that lowers and runs
   as the original does, on vm and on the old loop. The image-old and
-  image-vm forms of `TestExecutionRecords` in `t11-cx-command-cx` check this for every
+  image-vm forms of `TestIntegrationExecutionRecords` in `t11-cx-command-cx` check this for every
   recorded program, see [ExecutionRecords.md](ExecutionRecords.md).
 * With `includeMemory` the memory goes in too, from its first to its last
   nonzero byte. Without it `Deserialize` makes zeroed memory of the same
@@ -602,7 +602,7 @@ section a signed integer is a zigzag varint, an unsigned one or a
 `types.Pointer` a uvarint, and a bool one byte. A slice or map is a varint
 length, -1 for nil, and its elements. Maps are written in key order, so two
 serializations of the same program are byte for byte equal
-(`TestSerializeIsDeterministic`).
+(`TestFunctionalSerializeIsDeterministic`).
 
 | Section | Contents |
 | --- | --- |
@@ -752,7 +752,7 @@ This document does not list the opcodes. The list is
   functions, adds opcodes outside the table. It names each one in
   `ast.NativeNames`, gives the compiler its native through
   `ast.NativeFunctionHost` and runs it from a wrapper of `ast.OpcodeDispatch`.
-  These opcodes run on the old loop only. `TestNativeFunctionHost` in t11-cx-command-cx
+  These opcodes run on the old loop only. `TestFunctionalNativeFunctionHost` in t11-cx-command-cx
   shows the three steps.
 * `LibraryCall` (795, `constants.OP_LIBRARY_CALL`) has no definition row
   and no name, so no program calls it by name, and the loop runs it. The system library functions have
@@ -888,9 +888,9 @@ concatenation, equality and ordering, identity, declarations, the jumps,
   `OpcodePrintValue` or `OpcodePrintStr`. `%v` on a whole array, slice, struct
   or pointer is a print plan, see [Strings](#strings-and-print-plans).
 
-`TestLowerCompare` lowers every program in `tests/` and, for each one that
+`TestIntegrationLowerCompare` lowers every program in `tests/` and, for each one that
 lowers completely, compares the memory
-after the old loop and vm. `TestExecutionRecords` checks stdout and the exit
+after the old loop and vm. `TestIntegrationExecutionRecords` checks stdout and the exit
 code of both against the execution records, see
 [ExecutionRecords.md](ExecutionRecords.md).
 
@@ -926,7 +926,7 @@ as `execute.RunCompiled` does.
   enters the loop again. A call in the loop makes Go spill the loop state on
   every instruction, and so does a loop past the size where Go stops
   inlining the memory accessors into it.
-* A run allocates nothing (`TestRunVmAllocs`).
+* A run allocates nothing (`TestFunctionalRunVmAllocs`).
 * `Machine.MachineImageStore` holds the images of sys/cxir in an
   `ir.ImageStore`, made by `MachineNew` with its room when the image
   enables the library (D153). `OpcodeCxirCxProgramImageRun` runs an image on
@@ -950,7 +950,7 @@ as `execute.RunCompiled` does.
 A program that uses `append`, `len` of a slice, a slice index or an escaped
 local gets a heap, `ImageHeapSize` bytes after the data segment, the heap
 cap. It sits where the old loop puts its heap, `Heap.StartsAt`, so every
-address and every byte the two loops write are the same. `TestLowerCompare`
+address and every byte the two loops write are the same. `TestIntegrationLowerCompare`
 compares the stack, the data segment and the heap up to the heap pointer,
 once with the default heap and once with `-heap-initial 0`, where both loops
 collect after every expression that allocates.

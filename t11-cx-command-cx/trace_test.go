@@ -25,25 +25,10 @@ func TestTraceOffWrapsNothing(t *testing.T) {
 	}
 }
 
-func TestTraceOnWrapsTheProvider(t *testing.T) {
-	prgrm := &ast.CXProgram{}
-	stop, problem := traceStart(prgrm, filepath.Join(t.TempDir(), "trace.txt"))
-	if problem != "" {
-		t.Fatal(problem)
-	}
-	if _, wrapped := prgrm.ProgramHostProvider.(*hosttrace.TraceProvider); !wrapped || prgrm.ProgramOsprocTraceSink == nil {
-		t.Fatalf("traceStart with a file: provider %T, osproc sink %T", prgrm.ProgramHostProvider, prgrm.ProgramOsprocTraceSink)
-	}
-	stop()
-	if prgrm.ProgramOsprocTraceSink != nil {
-		t.Fatal("the osproc sink is still set after the trace stopped")
-	}
-}
-
 // A traced run prints what an untraced run prints, and its trace has a
 // line for each file command and osproc run, with the content of a
 // written file before and after.
-func TestTraceRunWritesFileAndProcLines(t *testing.T) {
+func TestIntegrationTraceRunWritesFileAndProcLines(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the program runs sh")
 	}

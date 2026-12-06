@@ -6,7 +6,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t10-cx-tools-programgenerator"
 )
 
-func TestProgramGenerator(t *testing.T) {
+func TestFunctionalProgramGenerator(t *testing.T) {
 	tests := []struct {
 		scenario    string
 		withLiteral bool

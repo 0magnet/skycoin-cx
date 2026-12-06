@@ -32,7 +32,7 @@ func newProgramCodec(t *testing.T) *compression.Codec {
 // existed. Serialization has changed since, so the check is that
 // the codec maps those bytes to the same plain bytes and back to the same
 // compressed bytes.
-func TestCompression_LZ4ProgramGolden(t *testing.T) {
+func TestFunctionalCompressionLZ4ProgramGolden(t *testing.T) {
 	const sum = "5483f24fe2bdb73e2df1284734418950fb1410c3ddd104f8aa6b56c36d6f35bf"
 	c := newProgramCodec(t)
 	want, err := os.ReadFile("testdata/program.lz4")
@@ -58,7 +58,7 @@ func TestCompression_LZ4ProgramGolden(t *testing.T) {
 
 // SerializedSizesOf used to read the section offsets out of the LZ4 output.
 // See #80.
-func TestSerializeDebugInfoCompressed(t *testing.T) {
+func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 	c := newProgramCodec(t)
 	prgrm := generateSampleProgramFromCXEvolves(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, c)
@@ -89,7 +89,7 @@ func TestSerializeDebugInfoCompressed(t *testing.T) {
 }
 
 // Deserialize ignored the decoder error. See #80.
-func TestDeserializeCompressed(t *testing.T) {
+func TestFunctionalDeserializeCompressed(t *testing.T) {
 	c := newProgramCodec(t)
 	prgrm := generateSampleProgramFromCXEvolves(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, c)
@@ -118,7 +118,7 @@ func TestDeserializeCompressed(t *testing.T) {
 }
 
 // A codec that is not initialized or is closed is an error, not a panic.
-func TestSerializeCodecMisuse(t *testing.T) {
+func TestFunctionalSerializeCodecMisuse(t *testing.T) {
 	prgrm := generateSampleProgramFromCXEvolves(t, false)
 	closed := &compression.Codec{}
 	if err := closed.Init(compression.Config{MaxInput: 1, MaxOutput: 1}); err != nil {
@@ -147,7 +147,7 @@ func TestSerializeCodecMisuse(t *testing.T) {
 
 // A program serialized under another language version has different opcode
 // numbers, so deserializing it must fail. See #183.
-func TestDeserializeRejectsOtherVersion(t *testing.T) {
+func TestFunctionalDeserializeRejectsOtherVersion(t *testing.T) {
 	prgrm := generateSampleProgramFromCXEvolves(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, nil)
 	if err != nil {

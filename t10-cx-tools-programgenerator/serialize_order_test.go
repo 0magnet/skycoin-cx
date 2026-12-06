@@ -50,7 +50,7 @@ func packageFunctions(prgrm *ast.CXProgram) map[string][]string {
 	return got
 }
 
-func TestSerializeIsDeterministic(t *testing.T) {
+func TestFunctionalSerializeIsDeterministic(t *testing.T) {
 	prgrm := sampleProgramWithPackages(t)
 	first, err := ast.CXProgramSerialize(prgrm, false, nil)
 	if err != nil {
@@ -73,7 +73,7 @@ func TestSerializeIsDeterministic(t *testing.T) {
 	}
 }
 
-func TestSerializeKeepsFunctionsInTheirPackage(t *testing.T) {
+func TestFunctionalSerializeKeepsFunctionsInTheirPackage(t *testing.T) {
 	prgrm := sampleProgramWithPackages(t)
 	want := packageFunctions(prgrm)
 	for i := 0; i < 10; i++ {

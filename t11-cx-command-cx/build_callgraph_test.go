@@ -29,10 +29,10 @@ func main() {
 }
 `
 
-// TestBuildCallGraphReport checks the warning on a call that closes a cycle,
+// TestFunctionalBuildCallGraphReport checks the warning on a call that closes a cycle,
 // the error in its place with refuse, and the depth and stack line of a
 // program without one (decision D144).
-func TestBuildCallGraphReport(t *testing.T) {
+func TestFunctionalBuildCallGraphReport(t *testing.T) {
 	for _, c := range []struct {
 		name          string
 		source        string
@@ -90,10 +90,10 @@ func main() {
 	}
 }
 
-// TestBuildRecursionRefuse checks that cx build --recursion-refuse fails at
+// TestFunctionalBuildRecursionRefuse checks that cx build --recursion-refuse fails at
 // compile time on a recursive program and writes no output, builds one
 // without recursion, and is refused with the core target.
-func TestBuildRecursionRefuse(t *testing.T) {
+func TestFunctionalBuildRecursionRefuse(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "mutual.cx"), []byte(buildCallGraphTestMutual), 0o644); err != nil {
 		t.Fatal(err)

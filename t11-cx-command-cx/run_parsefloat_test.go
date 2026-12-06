@@ -38,9 +38,9 @@ func main() {
 }
 `
 
-// TestRunParseFloatAllocs fails when string.ParseFloatF32 or
+// TestFunctionalRunParseFloatAllocs fails when string.ParseFloatF32 or
 // string.ParseFloatF64 allocates on the old loop (#412, D92).
-func TestRunParseFloatAllocs(t *testing.T) {
+func TestFunctionalRunParseFloatAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	p := runBenchProgram{name: "parsefloat", source: runParseFloatSource}
@@ -49,7 +49,7 @@ func TestRunParseFloatAllocs(t *testing.T) {
 	}
 }
 
-// BenchmarkRunParseFloat times the old loop run of TestRunParseFloatAllocs,
+// BenchmarkRunParseFloat times the old loop run of TestFunctionalRunParseFloatAllocs,
 // 1300 float parses.
 func BenchmarkRunParseFloat(b *testing.B) {
 	initProgram()
@@ -68,9 +68,9 @@ func BenchmarkRunParseFloat(b *testing.B) {
 	}
 }
 
-// TestRunParseFloatOutput fails when the program of TestRunParseFloatAllocs
+// TestFunctionalRunParseFloatOutput fails when the program of TestFunctionalRunParseFloatAllocs
 // stops early or prints other values.
-func TestRunParseFloatOutput(t *testing.T) {
+func TestFunctionalRunParseFloatOutput(t *testing.T) {
 	initProgram()
 	out, err := os.CreateTemp(t.TempDir(), "stdout")
 	if err != nil {

@@ -88,7 +88,7 @@ func buildTestProcess(t *testing.T, executable string, env []string, dir string,
 
 // A core binary with no program appended, and a built program whose
 // trailer is damaged, fail with a message instead of running.
-func TestBuildCoreRefuses(t *testing.T) {
+func TestIntegrationBuildCoreRefuses(t *testing.T) {
 	dir := t.TempDir()
 	corePath := buildTestCore(t, dir)
 	run, stderr := buildTestProcess(t, corePath, nil, dir)
@@ -141,7 +141,7 @@ func TestBuildCoreRefuses(t *testing.T) {
 // cx build links a system library only when the program calls it and
 // --enable enables it, and a call into a library left out stops the built
 // program as it stops cx.
-func TestBuildLibraries(t *testing.T) {
+func TestIntegrationBuildLibraries(t *testing.T) {
 	dir := t.TempDir()
 	buildTestCore(t, dir)
 	fileNet := buildTestCore(t, dir, "file", "net")

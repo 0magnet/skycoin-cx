@@ -312,7 +312,7 @@ bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go 
 	./t0-cx-tools-benchmarks/compare/run.sh
 
 records: ## Write tests/execution-records.txt from the old loop, see docs/ExecutionRecords.md. Review the diff before committing it
-	CX_EXECUTION_RECORDS_WRITE=1 go test -count=1 -run '^TestExecutionRecords$$' ./t11-cx-command-cx
+	CX_EXECUTION_RECORDS_WRITE=1 go test -count=1 -run '^TestIntegrationExecutionRecords$$' ./t11-cx-command-cx
 
 check-parser: ## Check that the CX parsers are what make build-parser writes from the .y grammars
 	./check-parser.sh

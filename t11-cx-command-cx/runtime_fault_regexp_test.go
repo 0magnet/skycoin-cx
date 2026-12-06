@@ -53,10 +53,10 @@ func runtimeFaultRegexpPoolLimit(t *testing.T, room int) {
 	t.Cleanup(func() { pool.StringPoolSlotCountMax = limit })
 }
 
-// TestRuntimeFaultRegexpPoolFull runs a program that compiles more new
+// TestFunctionalRuntimeFaultRegexpPoolFull runs a program that compiles more new
 // expressions than the regexp pool has room for. The run returns with the
 // runtime error recorded, where an assert ended the process.
-func TestRuntimeFaultRegexpPoolFull(t *testing.T) {
+func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 	initProgram()
 	discardStdout(t)
 	compileRunSources(t, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.MustCompile(sprintf(\"pool%dfull\", i)) } }\n"})
@@ -74,10 +74,10 @@ func TestRuntimeFaultRegexpPoolFull(t *testing.T) {
 	}
 }
 
-// TestRuntimeFaultRegexpPoolFullChainCallRefused fills the regexp pool, which
+// TestFunctionalRuntimeFaultRegexpPoolFullChainCallRefused fills the regexp pool, which
 // a node keeps across calls, from a chain call. The call is refused with a
 // run refusal, the state is unchanged and the node goes on.
-func TestRuntimeFaultRegexpPoolFullChainCallRefused(t *testing.T) {
+func TestFunctionalRuntimeFaultRegexpPoolFullChainCallRefused(t *testing.T) {
 	spec := chainSpecDefault()
 	initProgram()
 	chain.SpecMemoryApply(spec)
@@ -113,10 +113,10 @@ func TestRuntimeFaultRegexpPoolFullChainCallRefused(t *testing.T) {
 	}
 }
 
-// TestRuntimeFaultLibraryNative builds each library fault that runs on vm
+// TestIntegrationRuntimeFaultLibraryNative builds each library fault that runs on vm
 // with cx build --target=llvm. The native executable prints the first line
 // vm prints and exits with CXRuntimeError. It needs clang.
-func TestRuntimeFaultLibraryNative(t *testing.T) {
+func TestIntegrationRuntimeFaultLibraryNative(t *testing.T) {
 	cc := llvmTestClang(t)
 	dir := t.TempDir()
 	for _, p := range runtimeFaultLibraryPrograms {

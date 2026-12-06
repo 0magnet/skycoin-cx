@@ -10,7 +10,7 @@ import (
 
 // A failing test() printed the raw bytes of both values before its message.
 // See #239.
-func TestFailingTestPrintsOnlyItsMessage(t *testing.T) {
+func TestIntegrationFailingTestPrintsOnlyItsMessage(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "t.cx")
 	src := "package main\n\nfunc main() {\n\ttest(1, 2, \"one is not two\")\n\ttest(\"a\", \"bc\", \"\")\n\ttest(5, 5, \"equal\")\n\ti32.print(3)\n}\n"
 	if err := os.WriteFile(file, []byte(src), 0644); err != nil {

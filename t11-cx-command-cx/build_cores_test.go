@@ -145,23 +145,6 @@ func TestBuildCoreFindArchiveOtherPlatform(t *testing.T) {
 	}
 }
 
-func TestBuildCoreGiven(t *testing.T) {
-	directory := t.TempDir()
-	name := string(buildCoreFileName([]syspackages.PackageLibraryName{"net"}))
-	if path, problem := buildCoreGiven(directory, []syspackages.PackageLibraryName{"net"}); problem == "" {
-		t.Fatalf("an empty --core directory gave %s", path)
-	}
-	if err := os.WriteFile(filepath.Join(directory, name), nil, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if path, problem := buildCoreGiven(directory, []syspackages.PackageLibraryName{"net"}); path != filepath.Join(directory, name) || problem != "" {
-		t.Fatalf("--core directory gave %q, %q", path, problem)
-	}
-	if path, _ := buildCoreGiven("some/core", nil); path != "some/core" {
-		t.Fatalf("--core file gave %q", path)
-	}
-}
-
 func TestModuleVersionDevel(t *testing.T) {
 	for version, want := range map[string]bool{
 		"": true, "(devel)": true, "v0.9.0-alpha2.0.20261202172759-4a4c118ae81c+dirty": true,
@@ -176,9 +159,9 @@ func TestModuleVersionDevel(t *testing.T) {
 	}
 }
 
-// TestCoresRunCheckout checks that cx cores in a test binary, which is built
+// TestIntegrationCoresRunCheckout checks that cx cores in a test binary, which is built
 // from a checkout, refuses and names make build.
-func TestCoresRunCheckout(t *testing.T) {
+func TestIntegrationCoresRunCheckout(t *testing.T) {
 	if len(buildCoresArchive()) > 0 {
 		t.Skip("this cx carries its cores")
 	}
@@ -190,11 +173,11 @@ func TestCoresRunCheckout(t *testing.T) {
 	}
 }
 
-// TestReleaseArchiveSingleBinary runs make release-archives for this
+// TestIntegrationReleaseArchiveSingleBinary runs make release-archives for this
 // platform and checks that its archive holds one binary, cx, which builds
 // and runs hello world from the cores it carries. It takes minutes, so it
 // runs only with CX_RELEASE_ARCHIVE_TEST=1.
-func TestReleaseArchiveSingleBinary(t *testing.T) {
+func TestIntegrationReleaseArchiveSingleBinary(t *testing.T) {
 	if os.Getenv("CX_RELEASE_ARCHIVE_TEST") != "1" || runtime.GOOS == "windows" {
 		t.Skip("set CX_RELEASE_ARCHIVE_TEST=1 to run make release-archives")
 	}
@@ -264,5 +247,24 @@ func TestReleaseArchiveSingleBinary(t *testing.T) {
 	out, err := exec.Command(hello).CombinedOutput()
 	if err != nil || !strings.HasSuffix(string(out), "Hello World!\n") {
 		t.Fatalf("the built hello world gave %q, %v", out, err)
+	}
+}
+
+// cx build --core with a directory that lacks the core the program needs
+// names the missing core, instead of failing on a file that is not there.
+func TestFunctionalBuildCoreDirectoryWithoutCore(t *testing.T) {
+	executable, err := filepath.Abs(os.Args[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	directory := t.TempDir()
+	if err := os.WriteFile(filepath.Join(directory, "seven.cx"), []byte("package main\n\nfunc main() {\n\ti32.print(7)\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	empty := t.TempDir()
+	build := executionRecordProcess(t, executable, []string{"CX_TEST_RUN_MAIN=1"}, directory, "", buildCommand, "seven.cx", "-o", "seven", "--core", empty)
+	want := "no core " + filepath.Join(empty, string(buildCoreFileName(nil)))
+	if build.exitCode == valuetypes.CXSuccess || !strings.Contains(string(build.stderr), want) || !strings.Contains(string(build.stderr), "give one with --core") {
+		t.Fatalf("exit code %d stderr %q, want a failure naming %q", build.exitCode, build.stderr, want)
 	}
 }

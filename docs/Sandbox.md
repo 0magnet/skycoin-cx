@@ -63,7 +63,7 @@ with `os.Root`, `--sandbox` names it), `memory` (a ram disk that starts
 empty) and `localstorage` (the ram disk kept in browser localStorage under
 js/wasm). `sandbox.PathClean` rejects absolute paths and paths that leave the
 virtual root. `FileSystemEntry` carries no size, mode or time, so no backing
-leaks them. `TestFileSystemBackingsDeterministic` checks the same results on every
+leaks them. `TestIntegrationFileSystemBackingsDeterministic` checks the same results on every
 backing. Under TinyGo there is no `os.Root`, so `root_tinygo.go` checks the
 path in Go (D130). Since T55b every file opcode issues a file command to the
 provider of section 2, which runs it on this backing. Nothing records file
@@ -264,7 +264,7 @@ target reads, so it must stay simple enough to write in C (see
 The file opcodes of `t5-cx-library-fileopcodes` and the three file opcodes
 of the vm build a file command, hand it to the provider and read the result.
 What a program sees did not change: the execution records, the cxshell
-determinism hashes and `TestFileSystemBackingsDeterministic` are the same.
+determinism hashes and `TestIntegrationFileSystemBackingsDeterministic` are the same.
 The opcode cleans the program path with `sandbox.PathClean` first, so a
 refused path issues no command and the command holds the cleaned path. The
 provider checks the path again, so it never trusts the bytes it gets.
@@ -619,7 +619,7 @@ vm at 0 allocations after every task.
 - T55b, done. The provider interface and the `host` and `memory` providers for file
   kinds, with every file opcode going through `ProgramHostProvider` over the
   T31 backings. Accepted when the execution records and
-  `TestFileSystemBackingsDeterministic` are unchanged and the vm still allocates 0.
+  `TestIntegrationFileSystemBackingsDeterministic` are unchanged and the vm still allocates 0.
 - T55c The `recorder` and `replay` providers and `cx --record` and
   `--replay`. Accepted when a file program on the `os` backing replays with
   no backing at all and gives the same stdout, and a changed program stops

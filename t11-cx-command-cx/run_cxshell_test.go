@@ -38,9 +38,9 @@ func cxshellTestRun(t *testing.T, args ...string) (int, string) {
 	return cmd.ProcessState.ExitCode(), string(out)
 }
 
-// TestCxshellBackingsDeterministic runs cx shell and a CX program that
+// TestIntegrationCxshellBackingsDeterministic runs cx shell and a CX program that
 // calls cxshell.Run on the OS backing and the ram disk, decision D172.
-func TestCxshellBackingsDeterministic(t *testing.T) {
+func TestIntegrationCxshellBackingsDeterministic(t *testing.T) {
 	program := filepath.Join(t.TempDir(), "cxshell.cx")
 	if err := os.WriteFile(program, []byte(cxshellTestProgram), 0o644); err != nil {
 		t.Fatal(err)
@@ -64,9 +64,9 @@ func TestCxshellBackingsDeterministic(t *testing.T) {
 	}
 }
 
-// TestCxshellRefusedWhereNotDeterministic checks that a program needs
+// TestIntegrationCxshellRefusedWhereNotDeterministic checks that a program needs
 // --enable=cxshell and that cx build, which links no shell, refuses it.
-func TestCxshellRefusedWhereNotDeterministic(t *testing.T) {
+func TestIntegrationCxshellRefusedWhereNotDeterministic(t *testing.T) {
 	program := filepath.Join(t.TempDir(), "cxshell.cx")
 	if err := os.WriteFile(program, []byte(cxshellTestProgram), 0o644); err != nil {
 		t.Fatal(err)

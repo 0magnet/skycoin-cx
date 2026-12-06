@@ -21,7 +21,7 @@ func buildOutputTestExecutable(name string) string {
 // Without -o, cx build names the output as go build does, after the first
 // source file or the one source directory, and refuses sources that give no
 // single name.
-func TestBuildOutputDefault(t *testing.T) {
+func TestFunctionalBuildOutputDefault(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)
 	for _, path := range []string{"fib.cx", "util.cx", "prog", "project/main.cx", "taken.cx", "taken/main.cx", "work/main.cx"} {
@@ -71,7 +71,7 @@ func TestBuildOutputDefault(t *testing.T) {
 
 // cx build without -o writes hello for hello.cx, greeting for the directory
 // ../greeting, and with --target=llvm main.ll and main for ../greeting/main.cx.
-func TestBuildOutputDefaultBuilds(t *testing.T) {
+func TestIntegrationBuildOutputDefaultBuilds(t *testing.T) {
 	executable, err := filepath.Abs(os.Args[0])
 	if err != nil {
 		t.Fatal(err)

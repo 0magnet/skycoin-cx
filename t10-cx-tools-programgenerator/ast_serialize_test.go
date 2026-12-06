@@ -26,9 +26,9 @@ import (
 // sampleOperand matches an expression input in ToString, as in i32.add(15 i32, 11 i32).
 var sampleOperand = regexp.MustCompile(`\(\w+ (i32|bool)[,)]`)
 
-// TestSerialize round trips the sample program, whose operands are TypeAtomic
+// TestFunctionalSerialize round trips the sample program, whose operands are TypeAtomic
 // type signatures, with and without memory and compression. See #12.
-func TestSerialize(t *testing.T) {
+func TestFunctionalSerialize(t *testing.T) {
 	tests := []struct {
 		scenario          string
 		withLiteral       bool

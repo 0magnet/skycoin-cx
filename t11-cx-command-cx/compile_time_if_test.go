@@ -111,10 +111,10 @@ func compileTimeIfImage(t *testing.T, target ast.CompileTarget, source string) [
 	return images
 }
 
-// TestCompileTimeIfImageIdentical compiles a program with #if and the same
+// TestFunctionalCompileTimeIfImageIdentical compiles a program with #if and the same
 // program with its taken branches written plainly, in a run and in chain
 // mode, and wants the same serialized program.
-func TestCompileTimeIfImageIdentical(t *testing.T) {
+func TestFunctionalCompileTimeIfImageIdentical(t *testing.T) {
 	for _, target := range []ast.CompileTarget{{}, {CompileTargetExecutor: "vm"}, {CompileTargetChain: true}} {
 		withIf := compileTimeIfImage(t, target, compileTimeIfSource)
 		plain := compileTimeIfImage(t, target, compileTimeIfSourcePlain)
@@ -126,9 +126,9 @@ func TestCompileTimeIfImageIdentical(t *testing.T) {
 	}
 }
 
-// TestCompileTimeIfChainGenesis runs genesis of the program with #if and of
+// TestFunctionalCompileTimeIfChainGenesis runs genesis of the program with #if and of
 // the plain one in chain mode and wants the same hashes.
-func TestCompileTimeIfChainGenesis(t *testing.T) {
+func TestFunctionalCompileTimeIfChainGenesis(t *testing.T) {
 	spec := chainSpecDefault()
 	var steps [2]chain.Step
 	for index, source := range []string{compileTimeIfSource, compileTimeIfSourcePlain} {
@@ -150,9 +150,9 @@ func TestCompileTimeIfChainGenesis(t *testing.T) {
 	}
 }
 
-// TestCompileTimeIfChainHostFact refuses cx.OS, cx.ARCH and cx.Executor in
+// TestFunctionalCompileTimeIfChainHostFact refuses cx.OS, cx.ARCH and cx.Executor in
 // chain mode, also inside a branch not taken, and allows them otherwise.
-func TestCompileTimeIfChainHostFact(t *testing.T) {
+func TestFunctionalCompileTimeIfChainHostFact(t *testing.T) {
 	for _, condition := range []string{`cx.OS == "linux"`, `cx.ARCH != ""`, `cx.Executor == "vm" || true`, `false && cx.OS == "js"`} {
 		source := "package main\nfunc main() {\n\t#if " + condition + " {\n\t\ti32.print(1)\n\t}\n\t#if false {\n\t\t#if " + condition + " {\n\t\t}\n\t}\n}\n"
 		problems := compileTimeIfCompile(t, ast.CompileTarget{CompileTargetChain: true}, source)
@@ -165,9 +165,9 @@ func TestCompileTimeIfChainHostFact(t *testing.T) {
 	}
 }
 
-// TestCompileTimeIfHostFacts selects branches by the target the compile is
+// TestFunctionalCompileTimeIfHostFacts selects branches by the target the compile is
 // given and by the libraries enabled.
-func TestCompileTimeIfHostFacts(t *testing.T) {
+func TestFunctionalCompileTimeIfHostFacts(t *testing.T) {
 	const source = `package main
 func main() {
 	#if cx.OS == "plan9" && cx.ARCH == "mips" {
@@ -218,9 +218,9 @@ func main() {
 	}
 }
 
-// TestCompileTimeIfTypeErrors reports a type error in the taken branch and
+// TestFunctionalCompileTimeIfTypeErrors reports a type error in the taken branch and
 // none in the branch not taken.
-func TestCompileTimeIfTypeErrors(t *testing.T) {
+func TestFunctionalCompileTimeIfTypeErrors(t *testing.T) {
 	const source = "package main\nfunc main() {\n\t#if true {\n\t\tvar x i32 = \"taken\"\n\t\ti32.print(x)\n\t} #else {\n\t\tvar y i32 = \"not taken\"\n\t}\n}\n"
 	problems := compileTimeIfCompile(t, ast.CompileTarget{}, source)
 	if len(problems) != 1 || !strings.Contains(problems[0], "main.cx:4:") {

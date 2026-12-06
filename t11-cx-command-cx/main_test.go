@@ -21,7 +21,7 @@ func TestMain(m *testing.M) {
 		Main()
 		os.Exit(0)
 	}
-	// The children of TestExecutionRecords run outside the test framework,
+	// The children of TestIntegrationExecutionRecords run outside the test framework,
 	// as cx runs.
 	if path := os.Getenv(compileDamagedEnv); path != "" {
 		compileDamagedChild(path)
@@ -37,7 +37,7 @@ func TestMain(m *testing.M) {
 
 // cx with no arguments used to exit silently instead of starting the REPL.
 // See #145.
-func TestNoArgsStartsRepl(t *testing.T) {
+func TestIntegrationNoArgsStartsRepl(t *testing.T) {
 	cmd := exec.Command(os.Args[0])
 	cmd.Env = append(os.Environ(), "CX_TEST_RUN_MAIN=1")
 	cmd.Stdin = strings.NewReader("")

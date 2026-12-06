@@ -35,7 +35,7 @@ const heapStartsAtNoDataOutput = "0\n0\n0\n0\n4\n"
 
 // A program with no data segment kept its heap at 0, inside the stack,
 // because only PrimaryWrite set Heap.StartsAt (D213).
-func TestHeapStartsAtDataEndWithoutData(t *testing.T) {
+func TestFunctionalHeapStartsAtDataEndWithoutData(t *testing.T) {
 	prgrm := serializeCompile(t, "nodata.cx", heapStartsAtNoDataSource)
 	if prgrm.Data.Size != 0 {
 		t.Fatalf("the program has %d bytes of data, want none", prgrm.Data.Size)

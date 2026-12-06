@@ -68,9 +68,9 @@ func runMetaCompile(tb testing.TB, source string) *ast.CXProgram {
 	return astbuild.AST
 }
 
-// TestRunMetaAllocs fails when a meta function allocates Go memory on the
+// TestFunctionalRunMetaAllocs fails when a meta function allocates Go memory on the
 // old loop. The table and its room are built once before the run (D151).
-func TestRunMetaAllocs(t *testing.T) {
+func TestFunctionalRunMetaAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	discardStdout(t)
@@ -100,9 +100,9 @@ func TestRunMetaAllocs(t *testing.T) {
 	}
 }
 
-// TestRunVmMetaAllocs fails when the meta functions do not lower or
+// TestFunctionalRunVmMetaAllocs fails when the meta functions do not lower or
 // allocate on vm.
-func TestRunVmMetaAllocs(t *testing.T) {
+func TestFunctionalRunVmMetaAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	runMetaCompile(t, runMetaSource)

@@ -152,17 +152,17 @@ image. There are two loops that run a program.
 - The old loop walks the CX IR. It runs every program. Once
   `execute.RunPrepare` has sized its buffers it makes no Go allocation while
   it runs, outside printing composite values, the system libraries, the
-  growth of the heap and the CX collector, which `TestRunAllocs` and
-  `TestRunNoGC` check. See
+  growth of the heap and the CX collector, which `TestFunctionalRunAllocs` and
+  `TestFunctionalRunNoGC` check. See
   [docs/RunPathAllocations.md](docs/RunPathAllocations.md).
 - The vm (`t3-cx-runtime-vm`) runs the lowered image in one switch loop. It
-  makes no Go allocation while it runs, which `TestRunVmAllocs` checks. It
+  makes no Go allocation while it runs, which `TestFunctionalRunVmAllocs` checks. It
   runs a program only when every function lowers, and the lowering does not
   yet cover slices, the heap or most library calls.
 
 `cx --executor=auto`, the default, runs a program on the vm when it lowers
 and on the old loop otherwise. `--executor=old` and `--executor=vm` force
-one loop, and vm fails on a program that does not lower. `TestLowerCompare`
+one loop, and vm fails on a program that does not lower. `TestIntegrationLowerCompare`
 runs every program that lowers on both loops and compares the memory after
 them. See "The runtime image" in [docs/IR.md](docs/IR.md#the-runtime-image).
 
@@ -183,7 +183,7 @@ A compiled program can be serialized and loaded again. The format is in
 Each test program has an execution record, the hashes of the program, its
 input and its output and the exit code, in
 [tests/execution-records.txt](tests/execution-records.txt).
-`TestExecutionRecords` runs every record on the old loop, on vm, after a
+`TestIntegrationExecutionRecords` runs every record on the old loop, on vm, after a
 round trip through the serialized program on both loops, as an executable
 from `cx build`, and as a native executable from `cx build --target=llvm`,
 and each must give the recorded result. See

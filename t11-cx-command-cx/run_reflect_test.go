@@ -57,9 +57,9 @@ func runReflectCompile(tb testing.TB) *ast.CXProgram {
 	return astbuild.AST
 }
 
-// TestRunReflectAllocs fails when a reflect function allocates Go memory on
+// TestFunctionalRunReflectAllocs fails when a reflect function allocates Go memory on
 // the old loop. The table is built once before the run (decision D150).
-func TestRunReflectAllocs(t *testing.T) {
+func TestFunctionalRunReflectAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	discardStdout(t)
@@ -87,9 +87,9 @@ func TestRunReflectAllocs(t *testing.T) {
 	}
 }
 
-// TestRunVmReflectAllocs fails when the reflect functions do not lower or
+// TestFunctionalRunVmReflectAllocs fails when the reflect functions do not lower or
 // allocate on vm.
-func TestRunVmReflectAllocs(t *testing.T) {
+func TestFunctionalRunVmReflectAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	runReflectCompile(t)

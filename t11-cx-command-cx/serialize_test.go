@@ -31,7 +31,7 @@ func serializeCompile(t *testing.T, name string, source string) *ast.CXProgram {
 	return astbuild.AST
 }
 
-func TestSerializeDeclaration(t *testing.T) {
+func TestFunctionalSerializeDeclaration(t *testing.T) {
 	prgrm := serializeCompile(t, "declaration.cx", serializeDeclarationSource)
 	for _, includeMemory := range []bool{false, true} {
 		b, err := ast.CXProgramSerialize(prgrm, includeMemory, nil)
@@ -59,7 +59,7 @@ func TestSerializeDeclaration(t *testing.T) {
 
 // The section sizes add up to the serialized program and none is empty. See
 // #293.
-func TestSerializeDebugInfoSections(t *testing.T) {
+func TestFunctionalSerializeDebugInfoSections(t *testing.T) {
 	prgrm := serializeCompile(t, "declaration.cx", serializeDeclarationSource)
 	b, err := ast.CXProgramSerialize(prgrm, true, nil)
 	if err != nil {
@@ -85,7 +85,7 @@ func TestSerializeDebugInfoSections(t *testing.T) {
 
 // A program from a build with another pointer size, format or language
 // version is refused with an error that names it. See #295.
-func TestSerializeHeaderMismatch(t *testing.T) {
+func TestFunctionalSerializeHeaderMismatch(t *testing.T) {
 	prgrm := serializeCompile(t, "declaration.cx", serializeDeclarationSource)
 	b, err := ast.CXProgramSerialize(prgrm, true, nil)
 	if err != nil {
@@ -116,7 +116,7 @@ func TestSerializeHeaderMismatch(t *testing.T) {
 // Truncations of a serialized program are errors, and no flipped byte makes
 // Deserialize panic. Each Deserialize sets up every manager, so the test
 // samples about 300 offsets.
-func TestSerializeMalformed(t *testing.T) {
+func TestFunctionalSerializeMalformed(t *testing.T) {
 	source, err := os.ReadFile(filepath.Join("..", "tests", "test-escape-gc.cx"))
 	if err != nil {
 		t.Fatal(err)

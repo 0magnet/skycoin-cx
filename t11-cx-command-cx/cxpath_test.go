@@ -1,40 +1,67 @@
 package cx
 
 import (
-	"errors"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
-// WorkspaceSourceDirectory fell back to os/user only and panicked where
-// user.Current fails, as on js/wasm.
-func TestWorkspaceSourceDirectoryWithoutUser(t *testing.T) {
-	saved := cxPathHomeDirectory
-	defer func() { cxPathHomeDirectory = saved }()
-	t.Setenv("CXPATH", "")
-
-	cxPathHomeDirectory = func() (string, error) { return "/home/tester", nil }
-	if source, err := WorkspaceSourceDirectory(cxCmdFlags{}); err != nil || source != filepath.Join("/home/tester", "cx", "src") {
-		t.Errorf("from the home directory: %v, source %q", err, source)
+// workspaceImportWrite writes a workspace at root whose package greeting
+// prints text, and returns root.
+func workspaceImportWrite(t *testing.T, root string, text string) string {
+	t.Helper()
+	directory := filepath.Join(root, "src", "greeting")
+	if err := os.MkdirAll(directory, 0o755); err != nil {
+		t.Fatal(err)
 	}
-
-	cxPathHomeDirectory = func() (string, error) { return "", errors.New("no home") }
-	if _, err := WorkspaceSourceDirectory(cxCmdFlags{}); err == nil {
-		t.Error("WorkspaceSourceDirectory without CXPATH and home returned no error")
+	source := "package greeting\n\nfunc Print() {\n\tprintf(\"" + text + "\\n\")\n}\n"
+	if err := os.WriteFile(filepath.Join(directory, "greeting.cx"), []byte(source), 0o644); err != nil {
+		t.Fatal(err)
 	}
-
-	t.Setenv("CXPATH", "/opt/cx")
-	if source, err := WorkspaceSourceDirectory(cxCmdFlags{}); err != nil || source != filepath.Join("/opt/cx", "src") {
-		t.Errorf("with CXPATH: %v, source %q", err, source)
-	}
+	return root
 }
 
-// --cxpath comes before CXPATH.
-func TestWorkspaceSourceDirectoryFlagFirst(t *testing.T) {
-	t.Setenv("CXPATH", "/opt/cx")
-	workspace := t.TempDir()
-	source, err := WorkspaceSourceDirectory(cxCmdFlags{cxpath: workspace})
-	if err != nil || source != filepath.Join(workspace, "src") {
-		t.Errorf("with --cxpath: %v, source %q", err, source)
+// Imports resolve under --cxpath, else CXPATH, else cx in the home
+// directory, and without any of them cx says so and still runs.
+func TestFunctionalWorkspaceSourceDirectoryImports(t *testing.T) {
+	executable, err := filepath.Abs(os.Args[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	flagWorkspace := workspaceImportWrite(t, t.TempDir(), "from the flag")
+	environmentWorkspace := workspaceImportWrite(t, t.TempDir(), "from CXPATH")
+	home := t.TempDir()
+	workspaceImportWrite(t, filepath.Join(home, "cx"), "from the home directory")
+
+	directory := t.TempDir()
+	importing := "package main\n\nimport \"greeting\"\n\nfunc main() {\n\tgreeting.Print()\n}\n"
+	if err := os.WriteFile(filepath.Join(directory, "importing.cx"), []byte(importing), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "plain.cx"), []byte("package main\n\nfunc main() {\n\ti32.print(7)\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name        string
+		environment []string
+		arguments   []string
+		stdout      string
+		stderr      string
+	}{
+		{"flag before CXPATH", []string{"CXPATH=" + environmentWorkspace, "HOME=" + home}, []string{"--cxpath", flagWorkspace, "importing.cx"}, "from the flag\n", ""},
+		{"CXPATH before home", []string{"CXPATH=" + environmentWorkspace, "HOME=" + home}, []string{"importing.cx"}, "from CXPATH\n", ""},
+		{"home", []string{"CXPATH=", "HOME=" + home, "USERPROFILE=" + home}, []string{"importing.cx"}, "from the home directory\n", ""},
+		{"no home", []string{"CXPATH=", "HOME=", "USERPROFILE=", "home="}, []string{"plain.cx"}, "7\n", "cx: CXPATH is not set and there is no home directory"},
+	}
+	for _, c := range cases {
+		run := executionRecordProcess(t, executable, append([]string{"CX_TEST_RUN_MAIN=1"}, c.environment...), directory, "", c.arguments...)
+		if run.exitCode != 0 || string(run.stdout) != c.stdout {
+			t.Errorf("%s: exit code %d stdout %q, want 0 %q\nstderr %s", c.name, run.exitCode, run.stdout, c.stdout, run.stderr)
+		}
+		if c.stderr != "" && !strings.Contains(string(run.stderr), c.stderr) {
+			t.Errorf("%s: stderr %q lacks %q", c.name, run.stderr, c.stderr)
+		}
 	}
 }

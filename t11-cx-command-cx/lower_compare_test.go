@@ -29,7 +29,7 @@ import (
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core"
 )
 
-// lowerCompareProgramEnv names the program a child of TestLowerCompare
+// lowerCompareProgramEnv names the program a child of TestIntegrationLowerCompare
 // checks. Each program runs in its own process because a compile error or a
 // runtime error in the old loop ends the process.
 const lowerCompareProgramEnv = "CX_LOWER_COMPARE_PROGRAM"
@@ -75,11 +75,11 @@ type lowerCompareRun struct {
 	timedOut bool
 }
 
-// TestLowerCompare lowers every CX program in tests/ and, for each program
+// TestIntegrationLowerCompare lowers every CX program in tests/ and, for each program
 // whose functions all lower, compares the memory after the old loop and
-// after vm, steps 4 and 5 of #408. TestExecutionRecords compares their
+// after vm, steps 4 and 5 of #408. TestIntegrationExecutionRecords compares their
 // stdout and exit codes, runtime errors and failed tests included.
-func TestLowerCompare(t *testing.T) {
+func TestIntegrationLowerCompare(t *testing.T) {
 	if program := os.Getenv(lowerCompareProgramEnv); program != "" {
 		lowerCompareChild(t, program)
 		return
@@ -101,7 +101,7 @@ func TestLowerCompare(t *testing.T) {
 		go func() {
 			defer wait.Done()
 			defer func() { <-limit }()
-			child := lowerCompareProcess(nil, []string{lowerCompareProgramEnv + "=" + program}, "", "-test.run=^TestLowerCompare$")
+			child := lowerCompareProcess(nil, []string{lowerCompareProgramEnv + "=" + program}, "", "-test.run=^TestIntegrationLowerCompare$")
 			outcomes[i].exitCode = child.exitCode
 			outcomes[i].timedOut = child.timedOut
 			scanner := bufio.NewScanner(bytes.NewReader(child.stdout))
@@ -193,7 +193,7 @@ func lowerCompareCollecting(t *testing.T, programs []string) {
 		go func() {
 			defer wait.Done()
 			defer func() { <-limit }()
-			child := lowerCompareProcess(nil, []string{lowerCompareProgramEnv + "=" + program, lowerCompareHeapInitialZeroEnv + "=1"}, "", "-test.run=^TestLowerCompare$")
+			child := lowerCompareProcess(nil, []string{lowerCompareProgramEnv + "=" + program, lowerCompareHeapInitialZeroEnv + "=1"}, "", "-test.run=^TestIntegrationLowerCompare$")
 			scanner := bufio.NewScanner(bytes.NewReader(child.stdout))
 			scanner.Buffer(make([]byte, 1<<20), 1<<20)
 			last := lowerCompareResult{}

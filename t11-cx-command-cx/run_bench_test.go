@@ -19,7 +19,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries"
 )
 
-// runBenchProgram is a CX program BenchmarkRun and TestRunAllocs execute.
+// runBenchProgram is a CX program BenchmarkRun and TestFunctionalRunAllocs execute.
 // maxAllocs is its ceiling of allocations per run.
 type runBenchProgram struct {
 	name      string
@@ -201,14 +201,14 @@ func BenchmarkRun(b *testing.B) {
 	}
 }
 
-// TestRunAllocs fails when the allocations of execute.RunCompiled go above
+// TestFunctionalRunAllocs fails when the allocations of execute.RunCompiled go above
 // the ceiling, 0 (#407). Each run gets its own compile and
 // RunPrepare, made before AllocsPerRun starts, so it is a first run as cx
 // makes it.
-func TestRunAllocs(t *testing.T) {
+func TestFunctionalRunAllocs(t *testing.T) {
 	const runs = 3
 	// A collection during a run adds allocations that vary with timing, for
-	// example by emptying sync.Pool caches. TestRunNoGC checks there is none.
+	// example by emptying sync.Pool caches. TestFunctionalRunNoGC checks there is none.
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	for _, p := range append(runBenchPrograms(t), runComparePrograms(t)...) {
@@ -271,8 +271,8 @@ func BenchmarkRunVm(b *testing.B) {
 	}
 }
 
-// TestRunVmAllocs fails when a run on vm allocates (#407, #408).
-func TestRunVmAllocs(t *testing.T) {
+// TestFunctionalRunVmAllocs fails when a run on vm allocates (#407, #408).
+func TestFunctionalRunVmAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	lowered := 0
@@ -312,10 +312,10 @@ func main() {
 }
 `
 
-// TestRunVmLibraryCallAllocs fails when the file and net opcodes on vm
+// TestFunctionalRunVmLibraryCallAllocs fails when the file and net opcodes on vm
 // allocate or do not lower, or when the loader does not refuse them for a
 // run that does not enable their libraries (#407, #492, D119).
-func TestRunVmLibraryCallAllocs(t *testing.T) {
+func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
 	for _, enabled := range []bool{true, false} {
@@ -389,10 +389,10 @@ func runComparePrograms(tb testing.TB) []runBenchProgram {
 	return programs
 }
 
-// TestRunNoGC fails when a Go garbage collection runs while execute.RunCompiled
+// TestFunctionalRunNoGC fails when a Go garbage collection runs while execute.RunCompiled
 // runs a program that allocates nothing (#407). It collects first, so a cycle
 // could only come from the run's own allocations.
-func TestRunNoGC(t *testing.T) {
+func TestFunctionalRunNoGC(t *testing.T) {
 	initProgram()
 	for _, p := range append(runBenchPrograms(t), runComparePrograms(t)...) {
 		if p.maxAllocs != 0 {

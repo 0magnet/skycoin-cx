@@ -20,7 +20,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
-// compileDamagedEnv names the source file a child of TestCompileDamagedSource
+// compileDamagedEnv names the source file a child of TestIntegrationCompileDamagedSource
 // compiles. CX_COMPILE_DAMAGED_COUNT sets the number of damaged sources,
 // CX_COMPILE_DAMAGED_SEED the seed and CX_COMPILE_DAMAGED_KEEP a directory
 // that keeps the sources that crash the compiler.
@@ -146,9 +146,9 @@ var compileDamagedCases = []string{
 	"package main\nfunc f() {}\nfunc main() {\n\tf()++\n}\n",
 }
 
-// TestCompileDamagedCases compiles compileDamagedCases in child processes.
+// TestIntegrationCompileDamagedCases compiles compileDamagedCases in child processes.
 // Each must end with a compile error that names its file and line.
-func TestCompileDamagedCases(t *testing.T) {
+func TestIntegrationCompileDamagedCases(t *testing.T) {
 	directory := t.TempDir()
 	for index, source := range compileDamagedCases {
 		path := filepath.Join(directory, "case"+strconv.Itoa(index)+".cx")
@@ -166,10 +166,10 @@ func TestCompileDamagedCases(t *testing.T) {
 	}
 }
 
-// TestCompileDamagedSource compiles randomly damaged copies of the sources of
+// TestIntegrationCompileDamagedSource compiles randomly damaged copies of the sources of
 // tests/ in child processes. Each must compile or end with a compile error,
 // never with a Go panic or a failed assert.
-func TestCompileDamagedSource(t *testing.T) {
+func TestIntegrationCompileDamagedSource(t *testing.T) {
 	count := 300
 	if testing.Short() {
 		count = 60
