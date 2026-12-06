@@ -718,11 +718,11 @@ constructors create it.
 | Step | Objects (phase 4, phase 5 sites each) | Phase 4 sites | Phase 5 sites |
 | --- | --- | --- | --- |
 | 1 | `CXArgumentDebug` (0, 0), `CXLine` (2, 2), `CXTypeSignatureArray` (0, 60), `CXTypeSignatureStruct` (0, 28) | 2 | 90 |
-| 2 | `CXArgument` (39, 257), `CXTypeSignature` (18, 157) | 57 | 414 |
+| 2 | `CXArgument` (39, 257), `CXTypeSignature` (11, 157) | 50 | 414 |
 | 3 | `CXStruct` (21, 9) | 21 | 9 |
 | 4 | `CXAtomicOperator` (14, 76), `CXExpression` (112, 9) | 126 | 85 |
 | 5 | `CXFunction` (0, 0), `CXNativeFunction` (3, 0) | 3 | 0 |
-| 6 | `CXPackage` (44, 38), `CXCall` (8, 1), `CXProgram` (59, 2) | 111 | 41 |
+| 6 | `CXPackage` (44, 38), `CXCall` (7, 1), `CXProgram` (57, 2) | 108 | 41 |
 
 `CXArgumentDebug` takes phases 4 and 5 in one step. Every allocation stores
 the object in `ArgDetails`, a pointer field that a `CXArgument` and its
@@ -742,7 +742,7 @@ every site in the table, in one PR. Phase 6 adds the teardown functions and thei
 ## Inventory
 
 [objectmodel-sites.csv](objectmodel-sites.csv) has one row for every site
-that breaks the standard today, 959 in all, plus one row for
+that breaks the standard today, 949 in all, plus one row for
 `DereferenceStruct.arg`, which lives on the stack and needs no change. Its
 columns are
 
@@ -792,16 +792,16 @@ The counts per object.
 | `CXTypeSignatureArray` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 | 0 | 0 | 0 | 0 | 0 | 60 | 60 |
 | `CXTypeSignatureStruct` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 28 |
 | `CXArgument` | 6 | 5 | 8 | 0 | 2 | 0 | 3 | 0 | 10 | 0 | 1 | 254 | 0 | 7 | 0 | 0 | 39 | 257 | 296 |
-| `CXTypeSignature` | 0 | 0 | 4 | 0 | 7 | 1 | 2 | 0 | 0 | 0 | 4 | 156 | 0 | 1 | 0 | 0 | 18 | 157 | 175 |
+| `CXTypeSignature` | 0 | 0 | 4 | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 4 | 156 | 0 | 1 | 0 | 0 | 11 | 157 | 168 |
 | `CXStruct` | 1 | 5 | 1 | 1 | 10 | 0 | 0 | 2 | 0 | 0 | 1 | 0 | 2 | 7 | 0 | 0 | 21 | 9 | 30 |
 | `CXAtomicOperator` | 0 | 0 | 2 | 1 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 75 | 1 | 0 | 0 | 0 | 14 | 76 | 90 |
 | `CXExpression` | 2 | 76 | 0 | 0 | 2 | 0 | 6 | 0 | 18 | 2 | 3 | 0 | 0 | 4 | 0 | 8 | 112 | 9 | 121 |
 | `CXFunction` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `CXNativeFunction` | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
 | `CXPackage` | 1 | 16 | 24 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 37 | 1 | 0 | 0 | 0 | 44 | 38 | 82 |
-| `CXCall` | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 8 | 1 | 9 |
-| `CXProgram` | 3 | 34 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 2 | 0 | 59 | 2 | 61 |
-| total | 16 | 138 | 39 | 3 | 40 | 2 | 11 | 2 | 31 | 2 | 29 | 612 | 4 | 19 | 2 | 9 | 320 | 639 | 959 |
+| `CXCall` | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 7 | 1 | 8 |
+| `CXProgram` | 3 | 33 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 2 | 0 | 57 | 2 | 59 |
+| total | 16 | 137 | 39 | 3 | 32 | 2 | 11 | 2 | 30 | 2 | 29 | 612 | 4 | 19 | 2 | 9 | 310 | 639 | 949 |
 
 
 

@@ -7,7 +7,7 @@ import "sys/string"
 // SHA-256 and HMAC-SHA256 print the vectors of FIPS 180-2 ("abc") and RFC 4231
 // test case 2. ChaCha20-Poly1305 prints the sealed text of RFC 8439 section
 // 2.8.2. The secp256k1 and ML-KEM-768 values come from Go's crypto/mlkem and
-// cipher.ECDH of Skycoin, see TestCipherNoisePrimitivesProgram.
+// cipher.ECDH of Skycoin, checked against both when this program was written.
 
 func hexDigit(value ui8) (digit ui8) {
 	if value < 10UB {
@@ -108,4 +108,8 @@ func main() {
 	printf("mlkem random %v %v %d %d\n", encapsulated, string.EqualityByByteValue(hexOfBytes(decapsulatedKey), hexOfBytes(sharedKey)), len(encapsulationKey), len(randomSeed))
 	sharedKey, mlkemCiphertext, encapsulated = cipher.MlKem768EncapsulateDerandomized(encapsulationKey, seed)
 	printf("mlkem long random %v %d\n", encapsulated, len(sharedKey))
+	sharedKey, mlkemCiphertext, encapsulated = cipher.MlKem768Encapsulate(seed)
+	printf("mlkem short key %v %d\n", encapsulated, len(sharedKey))
+	decapsulatedKey, decapsulated = cipher.MlKem768Decapsulate(randomSeed, seed)
+	printf("mlkem short ciphertext %v %d\n", decapsulated, len(decapsulatedKey))
 }

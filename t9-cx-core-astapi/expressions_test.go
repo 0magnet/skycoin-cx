@@ -11,7 +11,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t9-cx-core-astapi"
 )
 
-func TestASTAPI_Expressions(t *testing.T) {
+func TestFunctionalASTAPIExpressions(t *testing.T) {
 	var cxprogram *ast.CXProgram
 
 	// Needed for FunctionNativeExpressionAdd
