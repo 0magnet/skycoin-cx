@@ -110,10 +110,10 @@ Counts are files, not rows.
 | cx | `cmd/cxtest/` | 4 | keep | `t1-cx-tools-programtest, t0-cx-tools-testrunner` | Runner for the tests/ CX programs |
 | cx | `tests/` | 230 | keep | `tests` | Stable and issue CX test programs run by cxtest |
 | cx | `tests/deprecated/` | 4 | delete | `tests/deprecated` | Excluded from the runner |
-| cx | `tests/issue-177/` | 4 | keep | `tests/issue-177` | Multi file issue test |
-| cx | `tests/testdata/` | 1 | keep | `tests/testdata` | JSON fixture for the os/json tests |
-| cx | `tests/testlib/` | 2 | keep | `tests/testlib` | CX helper libraries used by tests |
-| cx | `tests/test-workspace/` | 3 | keep | `tests/test-workspace` | Workspace layout fixture |
+| cx | `tests/functional/issue-177/` | 4 | keep | `tests/functional/issue-177` | Multi file issue test |
+| cx | `tests/functional/testdata/` | 1 | keep | `tests/functional/testdata` | JSON fixture for the os/json tests |
+| cx | `tests/functional/testlib/` | 2 | keep | `tests/functional/testlib` | CX helper libraries used by tests |
+| cx | `tests/functional/test-workspace/` | 3 | keep | `tests/functional/test-workspace` | Workspace layout fixture |
 
 ## Examples
 

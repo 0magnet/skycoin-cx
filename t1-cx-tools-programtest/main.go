@@ -73,6 +73,16 @@ func Execute(c *cli.Command) error {
 		workingDir = "./tests"
 	}
 
+	// A relative cx path names cx from the tests folder, and a program runs
+	// in its class folder below it, so the path is made absolute.
+	if strings.ContainsRune(string(cxPath), '/') && !filepath.IsAbs(string(cxPath)) {
+		absolutePath, err := filepath.Abs(filepath.Join(string(workingDir), string(cxPath)))
+		if err != nil {
+			return err
+		}
+		cxPath = testrunner.ExecutablePathText(absolutePath)
+	}
+
 	debug := c.Bool("debug")
 
 	var parseBitMask = func(flagName string, bitsMap map[testrunner.FlagBitName]testrunner.Bits, defaultBit testrunner.Bits) testrunner.Bits {
@@ -714,7 +724,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWantInput("issue-110.cx", "abc\ndef\n", valuetypes.CXSuccess, "a second read() on a piped stdin (skycoin/cx#110)", "Hello, abc!\ndef\n")
 	t.RunWantInput("test-read-eof.cx", "one\ntwo", valuetypes.CXSuccess, "read() returns an unterminated last line, then \"\" at the end of input", "[one]\n[two]\n[]\n[]\n")
 	t.RunWant("issue-432.cx", valuetypes.CXCompilationError, "sys/gl in a cx built without cxfx (skycoin/cx#432)", "issue-432.cx:6 package \"sys/gl\" needs a GUI build of cx, build it with make build-gui")
-	t.RunWantEx("--enable=file test-cxfx-handles.cx", valuetypes.CXSuccess, "cxfx handles and compile time callbacks (skycoin-cx#432)", testrunner.TestGui,
+	t.RunWantEx("--enable=file --sandbox=.. test-cxfx-handles.cx", valuetypes.CXSuccess, "cxfx handles and compile time callbacks (skycoin-cx#432)", testrunner.TestGui,
 		"window 64 48\n", "start callback 0 1\n", "callback sum 42\n", "pixel 1.0000000 0.8509804 0.2862745 1.0000000\n", "gif 3 2 4 2\n", "gif frame 20 2 error 0\n",
 		"metrics 152 45\n", "shader log length 0\n", "shader compiled 1\n", "program linked 1 attrib 3 uniform 0\n", "closing false error 0\n", "closing true\n")
 	t.RunWantEx("test-cxfx-events.cx", valuetypes.CXSuccess, "cxfx window callbacks get the window handle (skycoin-cx#432)", testrunner.TestGui, "pos 0 30 40\n", "size 0 matches\n", "framebuffer 0 matches\n")
@@ -1393,9 +1403,10 @@ func runTestCases(t *testrunner.TestRunner) {
 }
 
 // runFileWriteTests runs the tests that write files in a sandbox directory it
-// removes afterwards, so they leave nothing in workingDir.
+// removes afterwards, so they leave nothing in the folder of the programs.
 func runFileWriteTests(t *testrunner.TestRunner, workingDir testrunner.DirectoryPathText) {
-	sandboxDir, err := os.MkdirTemp(string(workingDir), "file-write-")
+	programDirectory := testrunner.ProgramDirectoryPathFind(workingDir, []string{"test-os-directory.cx"})
+	sandboxDir, err := os.MkdirTemp(string(programDirectory), "file-write-")
 	if err != nil {
 		fmt.Printf("file write tests: %v\n", err)
 		t.TestCount++

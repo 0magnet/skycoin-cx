@@ -23,7 +23,7 @@
             "showLog": true,
             "args": [
                 "--version",
-                "--cxpath", "./tests/test-workspace",
+                "--cxpath", "./tests/functional/test-workspace",
             ],
         },
         {
@@ -66,8 +66,8 @@
             "preLaunchTask": "TEST",
             "showLog": true,
             "args": [
-                "--cxpath", "./tests/test-workspace",
-                "./tests/test-slices.cx" 
+                "--cxpath", "./tests/functional/test-workspace",
+                "./tests/functional/test-slices.cx" 
             ],
         },
         {

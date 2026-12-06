@@ -128,7 +128,7 @@ func TestIntegrationBuildCoreRefuses(t *testing.T) {
 	// A new file, since a child forked while the damaged program was written
 	// may still hold it open, and writing it again fails with ETXTBSY.
 	output = filepath.Join(dir, "file-program"+filepath.Ext(output))
-	build, stderr = buildTestProcess(t, executable, []string{"CX_TEST_RUN_MAIN=1"}, tests, buildCommand, "--enable=file", "test-os-read-slice-grow.cx", "-o", output, "--core", corePath)
+	build, stderr = buildTestProcess(t, executable, []string{"CX_TEST_RUN_MAIN=1"}, tests, buildCommand, "--enable=file", filepath.Join("functional", "test-os-read-slice-grow.cx"), "-o", output, "--core", corePath)
 	if build.exitCode != valuetypes.CXSuccess {
 		t.Fatalf("file program on a given core: exit code %d, stderr %q", build.exitCode, stderr)
 	}
@@ -173,7 +173,7 @@ func TestIntegrationBuildLibraries(t *testing.T) {
 		if runtime.GOOS == "windows" {
 			output += ".exe"
 		}
-		build, stderr := buildTestProcess(t, executable, []string{"CX_TEST_RUN_MAIN=1"}, tests, buildCommand, c.enable, "test-library-call.cx", "-o", output, "--core", dir)
+		build, stderr := buildTestProcess(t, executable, []string{"CX_TEST_RUN_MAIN=1"}, tests, buildCommand, c.enable, filepath.Join("functional", "test-library-call.cx"), "-o", output, "--core", dir)
 		if build.exitCode != valuetypes.CXSuccess {
 			t.Errorf("%s: cx build exit code %d, stderr %q", c.enable, build.exitCode, stderr)
 			continue

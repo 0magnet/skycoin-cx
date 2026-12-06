@@ -121,7 +121,7 @@ func TestFunctionalCompilerStateReset(t *testing.T) {
 // LibrariesPrepare installed, and runs its image.
 func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
 	LibrariesPrepare()
-	source, err := os.ReadFile("../tests/test-compiler-compile.cx")
+	source, err := os.ReadFile("../tests/functional/test-compiler-compile.cx")
 	if err != nil {
 		t.Fatal(err)
 	}

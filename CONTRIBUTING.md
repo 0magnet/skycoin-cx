@@ -226,7 +226,7 @@ with commas.
 You can also run a single test like this:
 
 ```
-./bin/cx tests/issue-234.cx
+./bin/cx tests/functional/issue-234.cx
 ```
 
 ### Internal Documentation

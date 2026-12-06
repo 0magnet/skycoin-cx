@@ -46,7 +46,7 @@ Decision D19 asked for `tcp.Read`, `tcp.Write` and the UDP functions
 `Listen`, `Dial`, `ReadFrom`, `WriteTo` and `Close`. They are `net.Read` and
 `net.Write` on a TCP handle, and `net.UDPListen`, `net.UDPDial`,
 `net.UDPReadFrom`, `net.UDPWriteTo` and `net.Close`, tested by
-`tests/test-net-tcp.cx` and `tests/test-net-udp.cx` with their replay
+`tests/integration/test-net-tcp.cx` and `tests/integration/test-net-udp.cx` with their replay
 records. The file functions of D19 are `os.OpenReadWrite`, `os.Sync` and
 `os.Remove` of the file library.
 
@@ -188,8 +188,8 @@ and prints what the live run printed, on the old loop and on vm (decisions
 D48 and D53).
 
 ```
-cx --enable=net --net-record=tests/test-net-tcp.netreplay tests/test-net-tcp.cx
-cx --enable=net --net-replay=tests/test-net-tcp.netreplay tests/test-net-tcp.cx
+cx --enable=net --net-record=tests/integration/test-net-tcp.netreplay tests/integration/test-net-tcp.cx
+cx --enable=net --net-replay=tests/integration/test-net-tcp.netreplay tests/integration/test-net-tcp.cx
 ```
 
 A program built with `cx build` takes no cx flags, so it replays the record

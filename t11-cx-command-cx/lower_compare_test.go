@@ -376,7 +376,7 @@ func lowerCompareChild(t *testing.T, program string) {
 	names := strings.Fields(program)
 	sources := make([]string, len(names))
 	for i, name := range names {
-		source, err := os.ReadFile(filepath.Join("..", "tests", name))
+		source, err := os.ReadFile(testsProgramPathText(name))
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -94,7 +96,8 @@ func (t *TestRunner) runEx(args CommandLineText, input StandardInputText, exitCo
 	}
 
 	start := time.Now().Unix()
-	out, stderr, err := runCmd(t.cfg.CxPath, strings.Split(string(args), " "), input, t.cfg.WorkingDir, timeout)
+	argumentTexts := strings.Split(string(args), " ")
+	out, stderr, err := runCmd(t.cfg.CxPath, argumentTexts, input, ProgramDirectoryPathFind(t.cfg.WorkingDir, argumentTexts), timeout)
 	end := time.Now().Unix()
 
 	timing := "na"
@@ -193,3 +196,26 @@ func padding(t *TestRunner) string {
 // compileErrorColumn matches the column of a file:line:column position, so a
 // want or missing text written as file:line also matches with the column.
 var compileErrorColumn = regexp.MustCompile(`(\.cx:\d+):\d+`)
+
+// TestClassDirectoryNames are the folders of tests/ that hold the CX test
+// programs by class, see docs/Testing.md.
+var TestClassDirectoryNames = []DirectoryPathText{"functional", "integration"}
+
+// ProgramDirectoryPathFind returns the class folder of testsDirectory that
+// holds the first program of argumentTexts, else testsDirectory. A program
+// runs in its folder, so the paths it prints and opens do not name the class.
+func ProgramDirectoryPathFind(testsDirectory DirectoryPathText, argumentTexts []string) DirectoryPathText {
+	for _, argumentText := range argumentTexts {
+		if strings.HasPrefix(argumentText, "-") || strings.HasPrefix(argumentText, "+") || !(strings.HasSuffix(argumentText, ".cx") || strings.HasSuffix(argumentText, ".sh")) {
+			continue
+		}
+		for _, className := range TestClassDirectoryNames {
+			classDirectory := filepath.Join(string(testsDirectory), string(className))
+			if _, err := os.Stat(filepath.Join(classDirectory, argumentText)); err == nil {
+				return DirectoryPathText(classDirectory)
+			}
+		}
+		return testsDirectory
+	}
+	return testsDirectory
+}

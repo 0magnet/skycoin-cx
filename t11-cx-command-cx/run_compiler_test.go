@@ -45,10 +45,15 @@ func TestFunctionalRunCompilerImagesMatchBuild(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	programs, err := filepath.Glob(filepath.Join(tests, "*.cx"))
+	programs, err := filepath.Glob(filepath.Join(tests, "functional", "*.cx"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	integration, err := filepath.Glob(filepath.Join(tests, "integration", "*.cx"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	programs = append(programs, integration...)
 	examples, err := filepath.Glob(filepath.Join(tests, "examples", "*.cx"))
 	if err != nil {
 		t.Fatal(err)
@@ -86,7 +91,7 @@ func TestFunctionalRunCompilerImagesMatchBuild(t *testing.T) {
 				lock.Unlock()
 				return
 			}
-			compile := executionRecordProcess(t, executable, env, tests, string(source), "--enable=compiler,cxir", "test-compiler-compile.cx", "++"+name)
+			compile := executionRecordProcess(t, executable, env, tests, string(source), "--enable=compiler,cxir", filepath.Join("functional", "test-compiler-compile.cx"), "++"+name)
 			want := fmt.Sprintf("file 0, image true, errors 0\nimage %d bytes, hash %d\n", len(image), runCompilerFnv(image))
 			if !bytes.HasPrefix(compile.stdout, []byte(want)) {
 				t.Errorf("%s: sys/compiler printed\n%s\nwant it to start with\n%s", name, executionRecordClip(compile.stdout), want)
@@ -298,7 +303,7 @@ func TestFunctionalBuildRefusesCompiler(t *testing.T) {
 		buildTargetImage: "the program uses the compiler library, which cx-core-image does not link",
 		buildTargetLlvm:  buildLlvmCompilerRefusal,
 	} {
-		args := []string{buildCommand, "--enable=compiler,cxir", "test-compiler-compile.cx", "-o", filepath.Join(dir, target)}
+		args := []string{buildCommand, "--enable=compiler,cxir", filepath.Join("functional", "test-compiler-compile.cx"), "-o", filepath.Join(dir, target)}
 		if target != "core" {
 			args = append([]string{buildCommand, "--target=" + target}, args[1:]...)
 		}
@@ -327,7 +332,7 @@ func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
 	state := &compileropcodes.Library
 	encoded := make([]byte, 1<<20)
 	dir := t.TempDir()
-	for i, name := range []string{"examples/testing-packages.cx", "examples/hello-world.cx", "issue-218.cx", "test-var-grouped.cx", "examples/fibonacci-recursive.cx", "examples/testing-packages.cx"} {
+	for i, name := range []string{"examples/testing-packages.cx", "examples/hello-world.cx", "functional/issue-218.cx", "functional/test-var-grouped.cx", "examples/fibonacci-recursive.cx", "examples/testing-packages.cx"} {
 		name = filepath.FromSlash(name)
 		output := filepath.Join(dir, fmt.Sprintf("program-%d.cximage", i))
 		if build, stderr := buildTestProcess(t, executable, []string{"CX_TEST_RUN_MAIN=1"}, tests, buildCommand, "--target="+buildTargetImage, name, "-o", output); build.exitCode != valuetypes.CXSuccess {

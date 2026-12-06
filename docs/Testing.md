@@ -40,6 +40,18 @@ TestIntegration` selects one class. A test that is a folder of fixtures or a
 CX program goes under `functional/` or `integration/` in its `<project>.test`
 or `tests` folder. The summary gives the layout proposed for each repository.
 
+skycoin-cx uses this layout, approved on 2026-12-05:
+
+- Go tests stay beside the code they test, named `TestFunctional<Subject>`
+  or `TestIntegration<Subject>`.
+- CX test programs live in `tests/functional/` or `tests/integration/` by
+  their class, with the fixture folders they read beside them.
+- `tests/examples/` holds the example programs. cxtest runs them too.
+- cxtest and the execution records run each program in the folder that
+  holds it (`ProgramDirectoryPathFind` in t0-cx-tools-testrunner), so the
+  paths a program prints and opens do not name the class folder, and a
+  record names its program without it.
+
 ## Order
 
 The removal goes one repository per pull request, with the list of removed
