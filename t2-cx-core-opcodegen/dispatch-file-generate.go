@@ -36,6 +36,7 @@ var dispatchGroups = []dispatchGroup{
 	{opcodetable.OpcodeGroupMeta, "t4-cx-library-metaopcodes/meta-opcode-dispatch", "metaopcodes", "MetaOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupCxir, "t4-cx-library-cxiropcodes/cxir-opcode-dispatch", "cxiropcodes", "CxirOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupCompiler, "t4-cx-library-compileropcodes/compiler-opcode-dispatch", "compileropcodes", "CompilerOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupTcell, "t4-cx-library-tcellopcodes/tcell-opcode-dispatch", "tcellopcodes", "TcellOpcodeDispatch", "!notcell", "notcell", "", ""},
 }
 
 // coreImports are the handler packages of OpcodeGroupCore.

@@ -94,6 +94,9 @@ func buildRun(command *cobra.Command, args []string) int {
 	if options.buildOptionsTarget == buildTargetLlvm {
 		return buildLlvm(options)
 	}
+	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeTcell] {
+		return buildFail(buildCoreTcellRefusal)
+	}
 	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
 		return buildFail(buildCoreCompilerRefusal)
 	}
@@ -346,3 +349,7 @@ const buildCoreCompilerRefusal = "the program uses the compiler library, which n
 // buildCxshellRefusal is why cx build makes no executable, image or native
 // program that calls sys/cxshell: no core links the shell (decision D172).
 const buildCxshellRefusal = "the program uses the cxshell library, which no cx build core links, run it with cx"
+
+// buildCoreTcellRefusal is why cx build makes no executable of a program
+// that calls sys/tcell: no core links tcell, a module outside the standard library.
+const buildCoreTcellRefusal = "the program uses the tcell library, which no cx build core links, run it with cx"

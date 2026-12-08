@@ -864,6 +864,19 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1011, "os.TerminalStyleSet", "terminalopcodes.OpOsTerminalStyleSet", "i32 i32 i32", "", ""},
 	{1012, "os.TerminalRawSet", "terminalopcodes.OpOsTerminalRawSet", "bool", "bool", ""},
 	{1013, "os.TerminalKeyRead", "terminalopcodes.OpOsTerminalKeyRead", "", "i32", ""},
+	{1014, "tcell.ScreenOpen", "tcellopcodes.OpTcellScreenOpen", "", "bool str", ""},
+	{1015, "tcell.ScreenOpenSimulated", "tcellopcodes.OpTcellScreenOpenSimulated", "i32 i32", "bool str", ""},
+	{1016, "tcell.ScreenClose", "tcellopcodes.OpTcellScreenClose", "", "", ""},
+	{1017, "tcell.ScreenSizeGet", "tcellopcodes.OpTcellScreenSizeGet", "", "i32 i32", ""},
+	{1018, "tcell.ScreenClear", "tcellopcodes.OpTcellScreenClear", "", "", ""},
+	{1019, "tcell.ScreenShow", "tcellopcodes.OpTcellScreenShow", "", "", ""},
+	{1020, "tcell.ScreenRedraw", "tcellopcodes.OpTcellScreenRedraw", "", "", ""},
+	{1021, "tcell.CursorHide", "tcellopcodes.OpTcellCursorHide", "", "", ""},
+	{1022, "tcell.CellSet", "tcellopcodes.OpTcellCellSet", "i32 i32 str i32 i32 i32", "", ""},
+	{1023, "tcell.CellGet", "tcellopcodes.OpTcellCellGet", "i32 i32", "str i32 i32 i32", ""},
+	{1024, "tcell.TextSet", "tcellopcodes.OpTcellTextSet", "i32 i32 str i32 i32 i32", "", ""},
+	{1025, "tcell.EventRead", "tcellopcodes.OpTcellEventRead", "i32", "i32 i32 i32 i32 i32 i32", ""},
+	{1026, "tcell.EventKeyPost", "tcellopcodes.OpTcellEventKeyPost", "i32 i32 i32", "", ""},
 }
 
 // DefinitionGoFunctionText is the Go function a generated switch calls for

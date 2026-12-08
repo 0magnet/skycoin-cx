@@ -35,7 +35,8 @@ const (
 	LibraryCodeCxir      = 9
 	LibraryCodeCompiler  = 10
 	LibraryCodeCxshell   = 11
-	LibraryCount         = 12
+	LibraryCodeTcell     = 12
+	LibraryCount         = 13
 )
 
 // LibraryPolicyEnabledWhenImported is the default policy for a library that
@@ -70,6 +71,7 @@ var LibraryTable = [...]Library{
 	{LibraryCodeCxir, "cxir", 2611280004, false, true},
 	{LibraryCodeCompiler, "compiler", 2611280005, false, false},
 	{LibraryCodeCxshell, "cxshell", 2612010002, false, false},
+	{LibraryCodeTcell, "tcell", 2612080001, false, false},
 }
 
 // LibraryByName returns the library named libraryName.

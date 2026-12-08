@@ -3,8 +3,8 @@
 # without a line here.
 github.com/skycoin/skycoin secp256k1 keys and signatures of the sys/cipher library and of the signed chain log, with their base58 and ripemd160 address encoding, and the banner font of the cx help
 golang.org/x/crypto chacha20poly1305 of the sys/cipher Noise operations
-golang.org/x/sys CPU feature checks of x/crypto and the terminal calls of x/term
-golang.org/x/term raw mode and terminal size of the sys/os terminal functions
+golang.org/x/sys CPU feature checks of x/crypto and the terminal calls of x/term and tcell
+golang.org/x/term raw mode and terminal size of the sys/os terminal functions and of tcell
 lukechampine.com/blake3 BLAKE3-256, the one hash of CX (D23), in the sys/cipher library and the execution records; TinyGo builds use the portable copy in t0-cx-core-digest
 github.com/klauspost/cpuid/v2 the CPU feature checks of the blake3 assembly
 github.com/go-gl/gl OpenGL bindings of sys/gl
@@ -26,7 +26,7 @@ github.com/itchyny/timefmt-go the date formats of gojq
 github.com/mattn/go-runewidth the column widths of websh output
 github.com/clipperhouse/uax29/v2 the grapheme segmentation of go-runewidth
 github.com/dustin/go-humanize the human sizes of the u-root ls
-golang.org/x/text the Unicode normalisation of afero
+golang.org/x/text the Unicode normalisation of afero and the legacy character sets of tcell
 github.com/klauspost/compress the zstd coder of the core archive that a release cx carries (D233), in t1-cx-tools-corearchive; no core links it
 github.com/spf13/cobra the command tree and help of cx, as skywire and skycoin use it, so skywire can add the cx commands under its own root
 github.com/spf13/pflag the flags of the cx help, through cobra
@@ -36,3 +36,7 @@ github.com/mattn/go-colorable the colored output of fatih/color on Windows
 github.com/mattn/go-isatty the terminal check of fatih/color
 github.com/inconshreveable/mousetrap the check of cobra for a cx started from the Windows explorer
 mvdan.cc/sh/v3 the shell parser and interpreter of the sys/cxshell library
+github.com/gdamore/tcell/v3 the screen, cells and keys of the sys/tcell library; no core links it
+github.com/gdamore/encoding the legacy terminal character sets of tcell
+github.com/lucasb-eyer/go-colorful the color matching of tcell on terminals with fewer colors
+github.com/clipperhouse/displaywidth the cell widths of tcell

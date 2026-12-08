@@ -964,6 +964,19 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1011, "os.TerminalStyleSet", 2612010001, 0, 0},
 	{1012, "os.TerminalRawSet", 2612010001, 0, 0},
 	{1013, "os.TerminalKeyRead", 2612010001, 0, 0},
+	{1014, "tcell.ScreenOpen", 2612080001, 0, 0},
+	{1015, "tcell.ScreenOpenSimulated", 2612080001, 0, 0},
+	{1016, "tcell.ScreenClose", 2612080001, 0, 0},
+	{1017, "tcell.ScreenSizeGet", 2612080001, 0, 0},
+	{1018, "tcell.ScreenClear", 2612080001, 0, 0},
+	{1019, "tcell.ScreenShow", 2612080001, 0, 0},
+	{1020, "tcell.ScreenRedraw", 2612080001, 0, 0},
+	{1021, "tcell.CursorHide", 2612080001, 0, 0},
+	{1022, "tcell.CellSet", 2612080001, 0, 0},
+	{1023, "tcell.CellGet", 2612080001, 0, 0},
+	{1024, "tcell.TextSet", 2612080001, 0, 0},
+	{1025, "tcell.EventRead", 2612080001, 0, 0},
+	{1026, "tcell.EventKeyPost", 2612080001, 0, 0},
 }
 
 // CXBuiltinName is the name a CX program calls a built-in by, an opcode such
@@ -1261,6 +1274,21 @@ const (
 	OpcodeTerminalStyleSet         = 1011
 	OpcodeTerminalRawSet           = 1012
 	OpcodeTerminalKeyRead          = 1013
+
+	// The tcell library, a tcell v3 screen.
+	OpcodeTcellScreenOpen          = 1014
+	OpcodeTcellScreenOpenSimulated = 1015
+	OpcodeTcellScreenClose         = 1016
+	OpcodeTcellScreenSizeGet       = 1017
+	OpcodeTcellScreenClear         = 1018
+	OpcodeTcellScreenShow          = 1019
+	OpcodeTcellScreenRedraw        = 1020
+	OpcodeTcellCursorHide          = 1021
+	OpcodeTcellCellSet             = 1022
+	OpcodeTcellCellGet             = 1023
+	OpcodeTcellTextSet             = 1024
+	OpcodeTcellEventRead           = 1025
+	OpcodeTcellEventKeyPost        = 1026
 
 	// The flush of the output modes, decision D142.
 	OpcodeOutputFlush = 879

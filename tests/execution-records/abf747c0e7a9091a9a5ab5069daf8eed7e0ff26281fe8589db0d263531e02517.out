@@ -1,0 +1,8 @@
+open true 
+size 40 10
+cell x 16711680 16777230 33
+cell l -1 -1 0
+event 1 256 97 0 40 10
+event 1 260 0 2 40 10
+event 0 0 0 0 40 10
+closed 3

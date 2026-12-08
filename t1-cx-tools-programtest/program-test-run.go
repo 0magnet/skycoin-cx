@@ -234,6 +234,10 @@ func runTestCases(t *testrunner.TestRunner) {
 		"size 0 0\n\x1b[2J\x1b[H\x1b[3;5H\x1b[?25l\x1b[0;1;7;38;5;1mstyled\x1b[0m\x1b[?25h\nraw false\nkey -1\ncooked true\n")
 	t.RunWant("--executor=vm test-terminal-screen.cx", valuetypes.CXRuntimeNotImplemented, "vm refuses the screen functions", "cannot run on vm: opcode outside subset os.TerminalSizeGet")
 	t.RunWant("--disable=terminal test-terminal-screen.cx", valuetypes.CXRuntimeLibraryDisabled, "the screen functions are refused when --disable names the terminal library", "library terminal is not enabled")
+	t.RunWant("--enable=tcell test-tcell-screen.cx", valuetypes.CXSuccess, "the tcell library draws cells and text on a simulated screen and reads them back, and reads the posted keys without waiting",
+		"open true \nsize 40 10\ncell x 16711680 16777230 33\ncell l -1 -1 0\nevent 1 256 97 0 40 10\nevent 1 260 0 2 40 10\nevent 0 0 0 0 40 10\nclosed 3\n")
+	t.RunWant("test-tcell-screen.cx", valuetypes.CXRuntimeLibraryDisabled, "the tcell library is off by default", "error: CX_RUNTIME_LIBRARY_DISABLED, library tcell is not enabled, enable it with --enable=tcell")
+	t.RunWant("--executor=vm --enable=tcell test-tcell-screen.cx", valuetypes.CXRuntimeNotImplemented, "vm refuses the tcell functions", "cannot run on vm: opcode outside subset tcell.ScreenOpenSimulated")
 	t.RunWant("--enable=reflect test-reflect-types.cx", valuetypes.CXSuccess, "the reflect library reads struct, array, slice, pointer and method types (D150)", "struct name Point\n", "field next\n", "next points to the struct\n", "method Scale\n", "  inputs 2 outputs 1\n")
 	t.RunWant("--enable=reflect test-reflect-field-write.cx", valuetypes.CXSuccess, "the reflect library reads and writes a struct field in place (D150)", "balance wrote 8 bytes, balance 258\n", "id wrote 4 bytes, id 42, balance 258")
 	t.RunWant("test-reflect-types.cx", valuetypes.CXRuntimeLibraryDisabled, "the reflect library is off by default, so a program that uses it is refused before it runs (D150)", "error: CX_RUNTIME_LIBRARY_DISABLED, library reflect is not enabled, enable it with --enable=reflect")

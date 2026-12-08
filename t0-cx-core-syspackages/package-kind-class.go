@@ -73,6 +73,7 @@ var PackageClassTable = [...]PackageClass{
 	{"regexp", PackageKindUtility, nil, []PackageModuleDirectoryName{"t4-cx-library-regexp"}, nil, true, []PackageImportPathText{"regexp"}},
 	{"serialize", PackageKindUtility, []PackageLibraryName{"serialize"}, []PackageModuleDirectoryName{"t4-cx-library-serializeopcodes"}, nil, false, []PackageImportPathText{"serialize"}},
 	{"string", PackageKindUtility, nil, nil, nil, true, []PackageImportPathText{"string"}},
+	{"tcell", PackageKindSystem, []PackageLibraryName{"tcell"}, []PackageModuleDirectoryName{"t4-cx-library-tcellopcodes"}, []PackageHostCommandGroupName{"terminal"}, false, []PackageImportPathText{"sys/term"}},
 	{"time", PackageKindSystem, nil, []PackageModuleDirectoryName{"t4-cx-library-osopcodes"}, []PackageHostCommandGroupName{"clock"}, false, []PackageImportPathText{"sys/time"}},
 }
 

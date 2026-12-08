@@ -18,7 +18,7 @@ type PackageImportPathText string
 var DefaultPackages = []PackageName{
 	// temporary solution until we can implement these packages in pure CX I guess
 	//"al", "gl", "glfw", "time", "http", "os", "explorer", "aff", "gltext", "cx", "json", "regexp", "cipher", "tcp",
-	"al", "gl", "glfw", "time", "os", "gltext", "cx", "cipher", "compiler", "cxir", "meta", "net", "reflect", "regexp", "serialize", "osproc", "cxshell", "string",
+	"al", "gl", "glfw", "time", "os", "gltext", "cx", "cipher", "compiler", "cxir", "meta", "net", "reflect", "regexp", "serialize", "osproc", "cxshell", "string", "tcell",
 }
 
 // SysPrefix is the import path prefix of the built-in packages. It stays an

@@ -24,6 +24,7 @@
     * [The osproc library](#the-osproc-library)
     * [The cxshell library](#the-cxshell-library)
     * [The terminal library](#the-terminal-library)
+    * [The tcell library](#the-tcell-library)
     * [Output modes](#output-modes)
     * [The cipher library](#the-cipher-library)
     * [The reflect library](#the-reflect-library)
@@ -1089,6 +1090,7 @@ cx --enable=file,net program.cx
 | `cxshell` | `cxshell.Run`, see [The cxshell library](#the-cxshell-library) |
 | `cipher` | every function of `sys/cipher`, see [The cipher library](#the-cipher-library) |
 | `terminal` | `os.ArgCount`, `os.ArgRead`, `os.InputLineRead` and the screen functions `os.TerminalSizeGet` to `os.TerminalKeyRead`, see [The terminal library](#the-terminal-library). Enabled by default |
+| `tcell` | every function of `sys/tcell`, see [The tcell library](#the-tcell-library) |
 | `reflect` | every function of `sys/reflect`, see [The reflect library](#the-reflect-library) |
 | `serialize` | every function of `sys/serialize`, see [The serialize library](#the-serialize-library) |
 | `meta` | every function of `sys/meta`, see [The meta library](#the-meta-library) |
@@ -1107,7 +1109,7 @@ message names the library.
 error: main.cx:7, CX_RUNTIME_LIBRARY_DISABLED, library file is not enabled, enable it with --enable=file
 ```
 
-A program that uses a function of `file`, `net`, `cipher`, `terminal`, `reflect`, `serialize`, `meta`, `cxir` or `compiler` and does not
+A program that uses a function of `file`, `net`, `cipher`, `terminal`, `reflect`, `serialize`, `meta`, `cxir`, `compiler` or `tcell` and does not
 enable it is refused before it runs, with the same code and message and no position.
 The run loop never checks a library (decision D119).
 
@@ -1357,6 +1359,91 @@ func main() {
 	printf("hello")
 	os.TerminalStyleSet(-1, -1, 0)
 	printf("\n")
+}
+```
+
+### [The tcell library](#table-of-contents)
+
+The system library `tcell`, `sys/tcell`, draws a text interface on a screen
+of [tcell v3](https://github.com/gdamore/tcell) and reads its keys. It is
+library 12, opcodes 1014 to 1026, off unless `--enable=tcell`. The
+functions run on the old loop. A program that calls them does not lower, so
+`--executor=auto` runs it on the old loop, and vm, an image and a native
+executable refuse it, as no cx build core links tcell. A build of cx with the
+`notcell` tag leaves the library out. There is one screen for the process.
+cx closes it when a program ends with it open.
+
+| function | does |
+|---|---|
+| `tcell.ScreenOpen() (opened bool, problem str)` | opens the terminal of the process as the screen, in raw mode with the alternate screen, or returns false and the problem. Under js/wasm there is no terminal |
+| `tcell.ScreenOpenSimulated(columns i32, rows i32) (opened bool, problem str)` | opens a simulated terminal of that size with 2^24 colors. Nothing reaches the terminal of the process, and `tcell.EventRead` never waits, so a test of a program runs without a terminal |
+| `tcell.ScreenClose()` | closes the screen and gives the terminal back as it was |
+| `tcell.ScreenSizeGet() (columns i32, rows i32)` | the size of the screen, 0 and 0 when none is open |
+| `tcell.ScreenClear()` | blanks every cell |
+| `tcell.ScreenShow()` | writes the cells that changed to the terminal. Nothing shows before it |
+| `tcell.ScreenRedraw()` | writes every cell again, as after a resize |
+| `tcell.CursorHide()` | hides the cursor |
+| `tcell.CellSet(x i32, y i32, text str, foreground i32, background i32, attributes i32)` | puts the first character of `text` at column `x` and row `y`, counted from 0 at the top left, a space when `text` is empty |
+| `tcell.TextSet(x i32, y i32, text str, foreground i32, background i32, attributes i32)` | puts `text` from column `x` on row `y`, one cell per character and two for a wide one, up to the right edge |
+| `tcell.CellGet(x i32, y i32) (text str, foreground i32, background i32, attributes i32)` | what the next `tcell.ScreenShow` shows at column `x` and row `y`, "" for a blank cell |
+| `tcell.EventRead(timeoutMilliseconds i32) (kind i32, key i32, character i32, modifiers i32, columns i32, rows i32)` | waits up to the timeout for a key press or a resize, forever when it is negative, and returns the event and the size of the screen |
+| `tcell.EventKeyPost(key i32, character i32, modifiers i32)` | queues a key press that `tcell.EventRead` returns before the keys of the terminal, so a test can script the keys of a program on a simulated screen |
+
+A color is -1 for the default of the terminal, 0 to 16777215 (0xFFFFFF) for
+the RGB value 0xRRGGBB, or 16777216 (0x1000000) plus n for color n of the 256
+of the terminal palette, so 16777230 is aqua. tcell turns an RGB color into
+the nearest of a terminal with fewer colors. The attributes are the sum of
+bold 1, dim 2, italic 4, underline 8, blink 16, reverse 32 and strike through
+64, the numbers of `os.TerminalStyleSet` with strike through after them.
+
+| kind | event | key, character, modifiers | columns, rows |
+|---|---|---|---|
+| 0 | the timeout passed, or a simulated screen has no key queued | 0 | the size of the screen |
+| 1 | a key press | the key, its character and its modifiers | the size of the screen |
+| 2 | a resize | 0 | the new size |
+| 3 | no screen is open, or the terminal went away | 0 | 0 |
+
+The key is the `tcell.Key` of tcell v3. A printable key is 256, with its
+Unicode code point as the character, such as 256 and 113 for `q`. The others
+have no character: up 257, down 258, right 259, left 260, page up 266, page
+down 267, home 268, end 269, insert 270, delete 271, shift tab 278, F1 to
+F12 279 to 290, enter 13, escape 27, tab 9 and backspace 8. Ctrl and a letter
+is 65 to 90 for the capital letter with the Ctrl modifier, so Ctrl-C is 67
+and modifiers 2. The modifiers are the sum of shift 1, ctrl 2, alt 4, meta 8
+and hyper 16. A timeout read lets a program move on a timer with no thread,
+as a falling block does.
+
+```cx
+package main
+
+import "sys/tcell"
+
+func main() {
+	var opened bool
+	var problem str
+	opened, problem = tcell.ScreenOpen()
+	if !opened {
+		printf("no screen: %s\n", problem)
+		return
+	}
+	tcell.CursorHide()
+	var kind i32 = 0
+	var key i32
+	var character i32
+	var modifiers i32
+	var columns i32
+	var rows i32
+	var ticks i32
+	for kind != 1 {
+		tcell.ScreenClear()
+		tcell.TextSet(2, 1, "press a key", 16776960, -1, 1)
+		tcell.TextSet(2, 2, sprintf("%d ticks", ticks), -1, -1, 0)
+		tcell.ScreenShow()
+		kind, key, character, modifiers, columns, rows = tcell.EventRead(500)
+		ticks++
+	}
+	tcell.ScreenClose()
+	printf("key %d character %d after %d ticks\n", key, character, ticks)
 }
 ```
 

@@ -705,6 +705,8 @@ func TestIntegrationExecutionRecords(t *testing.T) {
 					forms[executionRecordFormBuilt] = executionRecordFormOutcome{note: "uses opcodes outside the core"}
 				case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildCoreCompilerRefusal)):
 					forms[executionRecordFormBuilt] = executionRecordFormOutcome{note: "uses the compiler library, which no core links"}
+				case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildCoreTcellRefusal)):
+					forms[executionRecordFormBuilt] = executionRecordFormOutcome{note: "uses the tcell library, which no core links"}
 				case build.exitCode != valuetypes.CXSuccess:
 					forms[executionRecordFormBuilt] = executionRecordFormOutcome{run: build, applicable: true, note: "cx build failed"}
 				default:

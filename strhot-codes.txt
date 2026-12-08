@@ -390,3 +390,16 @@ STRHOT-373 B boundary t2-cx-library-cxshell/shell-run.go refusalOf cxshell check
 STRHOT-374 B boundary t2-cx-library-cxshell/shell-run.go refusalArithmetic cxshell checks the parsed script, whose names are Go strings, D172
 STRHOT-375 B boundary t2-cx-library-cxshell/shell-run.go diagnosticWrite cxshell writes its failures with fmt to the standard error of the script, D172
 STRHOT-376 B boundary t2-cx-runtime-fileprovider/file-system-provider.go fileSystemProviderWorkingDirectoryRead FileSystemWorkingDirectoryRead returns only a Go string, viewed for the copy into program memory, D139 #620
+STRHOT-377 B boundary t4-cx-library-tcellopcodes/tcell-opcodes.go OpTcellScreenOpen tcell gives its problem as a Go string, copied into the program strs, D139
+STRHOT-378 B boundary t4-cx-library-tcellopcodes/tcell-opcodes.go OpTcellScreenOpenSimulated tcell gives its problem as a Go string, copied into the program strs, D139
+STRHOT-379 B boundary t4-cx-library-tcellopcodes/tcell-opcodes.go OpTcellCellSet tcell takes the text of a cell as a Go string, D139
+STRHOT-380 B boundary t4-cx-library-tcellopcodes/tcell-opcodes.go OpTcellCellGet tcell gives the text of a cell as a Go string, copied into the program strs, D139
+STRHOT-381 B boundary t4-cx-library-tcellopcodes/tcell-opcodes.go OpTcellTextSet tcell takes the text as a Go string, D139
+STRHOT-382 B boundary t4-cx-library-tcellopcodes/tcell-screen.go eventKeyRead tcell gives the text of a key as a Go string, D139
+STRHOT-383 B boundary t4-cx-library-tcellopcodes/tcell-screen.go EventKeyPost tcell takes the text of a key as a Go string, D139
+STRHOT-384 B boundary t4-cx-library-tcellopcodes/tcell-screen.go CellGet tcell gives the text of a cell as a Go string, D139
+STRHOT-385 B boundary t4-cx-library-tcellopcodes/tcell-screen.go CellSet tcell takes the text of a cell as a Go string, D139
+STRHOT-386 B boundary t4-cx-library-tcellopcodes/tcell-screen.go TextSet tcell takes the text as a Go string, D139
+STRHOT-387 B boundary t4-cx-library-tcellopcodes/tcell-screen.go ScreenOpen tcell gives its problem as a Go string, D139
+STRHOT-388 B boundary t4-cx-library-tcellopcodes/tcell-screen.go ScreenOpenSimulated tcell gives its problem as a Go string, D139
+STRHOT-389 B boundary t4-cx-library-tcellopcodes/tcell-screen.go screenStart tcell gives its problem as a Go string, D139

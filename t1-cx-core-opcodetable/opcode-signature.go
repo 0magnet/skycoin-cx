@@ -52,6 +52,9 @@ const (
 	// t5-cx-library-fileopcodes with the file library and which the nocxos tag
 	// leaves out (decisions D119 and D170).
 	OpcodeGroupOsproc
+	// OpcodeGroupTcell is the tcell library in t4-cx-library-tcellopcodes, in
+	// every build of cx and in no core, left out by the notcell tag.
+	OpcodeGroupTcell
 	OpcodeGroupCount
 )
 
@@ -198,6 +201,7 @@ var opcodeGroupLinked = [OpcodeGroupCount]bool{
 	OpcodeGroupCxir:      true,
 	OpcodeGroupCompiler:  true,
 	OpcodeGroupOsproc:    opcodeGroupFileLinked,
+	OpcodeGroupTcell:     opcodeGroupTcellLinked,
 }
 
 // opcodeGroupLibrary is the system library of each group whose opcodes are
@@ -213,6 +217,7 @@ var opcodeGroupLibrary = [OpcodeGroupCount]int{
 	OpcodeGroupCxir:      LibraryCodeCxir,
 	OpcodeGroupCompiler:  LibraryCodeCompiler,
 	OpcodeGroupOsproc:    LibraryCodeOsproc,
+	OpcodeGroupTcell:     LibraryCodeTcell,
 }
 
 // OpcodeLibraryOf returns the system library whose function opcode code is,

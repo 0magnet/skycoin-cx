@@ -25,6 +25,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
+	"github.com/skycoin/skycoin-cx/t4-cx-library-tcellopcodes"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorRun, ExecutorMemoryLimitsClamp and the executor names; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries" // thin: only MakeProgram, RegisterPackages; no depth gain
 )
@@ -277,6 +278,10 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		host.programRunStateRelease()
 	}
 	code := core.ExecutorRunPlanRun(prgrm, &plan, cxArgs)
+	if prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeTcell] {
+		// A program that ends with its tcell screen open gives the terminal back.
+		tcellopcodes.ScreenClose()
+	}
 	if host == nil {
 		// A program that ends in raw mode leaves the terminal as it found it.
 		terminal.ScreenRawSet(false)

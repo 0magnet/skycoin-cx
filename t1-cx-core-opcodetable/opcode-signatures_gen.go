@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1014
+const OpcodeSignatureTableSize = 1027
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2207,6 +2207,42 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
 	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3059,6 +3095,19 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1011: {OpcodeGroupTerminal, true, 2190, 3, 0},
 	1012: {OpcodeGroupTerminal, true, 2193, 1, 1},
 	1013: {OpcodeGroupTerminal, true, 2195, 0, 1},
+	1014: {OpcodeGroupTcell, true, 2196, 0, 2},
+	1015: {OpcodeGroupTcell, true, 2198, 2, 2},
+	1016: {OpcodeGroupTcell, true, 2202, 0, 0},
+	1017: {OpcodeGroupTcell, true, 2202, 0, 2},
+	1018: {OpcodeGroupTcell, true, 2204, 0, 0},
+	1019: {OpcodeGroupTcell, true, 2204, 0, 0},
+	1020: {OpcodeGroupTcell, true, 2204, 0, 0},
+	1021: {OpcodeGroupTcell, true, 2204, 0, 0},
+	1022: {OpcodeGroupTcell, true, 2204, 6, 0},
+	1023: {OpcodeGroupTcell, true, 2210, 2, 4},
+	1024: {OpcodeGroupTcell, true, 2216, 6, 0},
+	1025: {OpcodeGroupTcell, true, 2222, 1, 6},
+	1026: {OpcodeGroupTcell, true, 2229, 3, 0},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4113,6 +4162,19 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1011: 922,
 	1012: 923,
 	1013: 924,
+	1014: 925,
+	1015: 926,
+	1016: 927,
+	1017: 928,
+	1018: 929,
+	1019: 930,
+	1020: 931,
+	1021: 932,
+	1022: 933,
+	1023: 934,
+	1024: 935,
+	1025: 936,
+	1026: 937,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4830,6 +4892,19 @@ var NativeNameTable = [...]NativeName{
 	{"string.SubstringByByteRange", 573},
 	{"string.TrimSurroundingWhitespace", 576},
 	{"sub", 83},
+	{"tcell.CellGet", 1023},
+	{"tcell.CellSet", 1022},
+	{"tcell.CursorHide", 1021},
+	{"tcell.EventKeyPost", 1026},
+	{"tcell.EventRead", 1025},
+	{"tcell.ScreenClear", 1018},
+	{"tcell.ScreenClose", 1016},
+	{"tcell.ScreenOpen", 1014},
+	{"tcell.ScreenOpenSimulated", 1015},
+	{"tcell.ScreenRedraw", 1020},
+	{"tcell.ScreenShow", 1019},
+	{"tcell.ScreenSizeGet", 1017},
+	{"tcell.TextSet", 1024},
 	{"test", 128},
 	{"time.Sleep", 135},
 	{"time.UnixMilli", 136},

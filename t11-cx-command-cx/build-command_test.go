@@ -43,14 +43,16 @@ func buildTestCore(t *testing.T, dir string, libraries ...syspackages.PackageLib
 	return path
 }
 
-// buildTestCores builds every core into dir, one per set of system
-// libraries, and returns their paths by buildCoreFileName.
+// buildTestCores builds every core into dir, one per set of the system
+// libraries a core links with a cxcorelibrary tag, and returns their paths by
+// buildCoreFileName. A library no core links, such as tcell, adds no cores.
 func buildTestCores(t *testing.T, dir string) map[string]string {
 	t.Helper()
 	cores := map[string]string{}
 	var tagged []opcodetable.Library
 	for _, library := range opcodetable.LibraryTable {
-		if !library.LibraryLinkedEveryCore {
+		linkPath := filepath.Join("..", "t6-cx-command-core", "library-"+string(library.LibraryName)+"-link.go")
+		if _, err := os.Stat(linkPath); err == nil && !library.LibraryLinkedEveryCore {
 			tagged = append(tagged, library)
 		}
 	}
