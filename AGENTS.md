@@ -29,7 +29,7 @@ The full standard, with the source behind each rule, is
 
 `make check-names` fails on a Go name that breaks these rules, as listed in
 [docs/NamingPlan.md](docs/NamingPlan.md). The exceptions are listed with their
-reasons in `names-allowlist.txt`, which only shrinks.
+reasons in `naming-rule-exceptions.txt`, which only shrinks.
 
 `make names-csv` lists every declared Go and CX name with its file, line and
 kind, for review. Add `REPOS="../skycoin-cx-forth"` to scan more repositories.
