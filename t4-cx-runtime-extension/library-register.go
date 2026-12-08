@@ -134,10 +134,13 @@ func PackageRegister(prgrm *ast.CXProgram, packageName syspackages.PackageName) 
 	prgrm.PackageAdd(ast.PackageMake(prgrm.CXProgramNameIntern(ast.CXNameText(packageName))))
 }
 
-// LibrariesEnabledSet enables the registered libraries enable names and then
-// disables those disable names, each a comma separated list as --enable and
-// --disable take, and returns the entries that name none.
+// LibrariesEnabledSet enables only the registered libraries enable names and
+// then disables those disable names, each a comma separated list as --enable
+// and --disable take, and returns the entries that name none.
 func LibrariesEnabledSet(enable string, disable string) (unknown []string) {
+	for row := range ast.ExtensionLibraries {
+		ast.ExtensionLibraries[row].ExtensionLibraryEnabled = false
+	}
 	for _, list := range [...]struct {
 		listText    string
 		listEnables bool

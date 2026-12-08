@@ -105,6 +105,7 @@ func TestFunctionalExtensionLibraryEnable(t *testing.T) {
 		{[]string{"--enable=toyhost"}, 0, "hello world\n"},
 		{[]string{"--enable=file,toyhost", "--disable=toyhost"}, valuetypes.CXRuntimeLibraryDisabled, "library toyhost is not enabled"},
 		{[]string{"--enable=toyhost", "--executor=vm"}, valuetypes.CXRuntimeNotImplemented, "cannot run on vm: opcode outside subset toyhost.Greeting"},
+		{nil, valuetypes.CXRuntimeLibraryDisabled, "library toyhost is not enabled"},
 	} {
 		code, output := extensionTestRun(t, source, run.args...)
 		if code != run.code || !strings.Contains(output, run.output) {
