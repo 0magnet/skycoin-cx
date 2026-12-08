@@ -69,6 +69,9 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) Execut
 		return description + ", " + ExecutorVmRefusalText(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
 	}
 	if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
+		if function := ast.ExtensionFunctionOf(int(failure.FailureOpcode)); function != nil {
+			description += " " + ExecutorVmRefusalText(function.ExtensionFunctionName)
+		}
 		if row, found := opcodetable.OpcodeLifecycleLiveByCode(int(failure.FailureOpcode)); found {
 			description += " " + ExecutorVmRefusalText(row.BuiltinName)
 		}
@@ -105,6 +108,9 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 	machine.MachineStopRequested = &prgrm.ProgramStopRequested
 	machine.MachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
 	machine.MachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()
+	if machine.MachineExtensionCall == nil {
+		machine.MachineExtensionCall = ast.ExtensionVmCall
+	}
 	if machine.MachineProgramRun == nil {
 		machine.MachineProgramRun = vm.ProgramRunner(prgrm.ProgramOsprocRun)
 	}

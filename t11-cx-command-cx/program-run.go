@@ -26,6 +26,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
+	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorRun, ExecutorMemoryLimitsClamp and the executor names; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries" // thin: only MakeProgram, RegisterPackages; no depth gain
 )
@@ -33,6 +34,19 @@ import (
 // Main runs the cx command with the arguments of the process.
 func Main() {
 	Run(os.Args[1:])
+}
+
+// MainWithLibraries registers the libraries of binding modules and then runs
+// the cx command as Main does, so a main package of any module builds a cx
+// that calls them, see docs/Wrappinggolanglibraries.md.
+func MainWithLibraries(libraries ...extension.Library) {
+	for _, library := range libraries {
+		if err := extension.LibraryRegister(library); err != nil {
+			fmt.Fprintf(os.Stderr, "cx: %s\n", err)
+			os.Exit(valuetypes.CXInternalError)
+		}
+	}
+	Main()
 }
 
 // Run runs the cx command tree of RootCommand with args. A run that fails
@@ -283,6 +297,9 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		host.programRunStateRelease()
 	}
 	code := core.ExecutorRunPlanRun(prgrm, &plan, cxArgs)
+	for _, runEnd := range ast.ExtensionRunEnds {
+		runEnd()
+	}
 	if host == nil {
 		// A program that ends in raw mode leaves the terminal as it found it.
 		terminal.ScreenRawSet(false)
@@ -455,9 +472,11 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
 	// Init 9: built-in opcode and operator tables
 
-	enabled, operations, problem := librariesEnabledParse(options.enable)
+	enableList, disableList := extensionLibrariesLeaveOut(options.enable), extensionLibrariesLeaveOut(options.disable)
+	extension.LibrariesEnabledSet(options.enable, options.disable)
+	enabled, operations, problem := librariesEnabledParse(enableList)
 	if problem == "" {
-		problem = librariesDisabledApply(options.disable, &enabled, &operations)
+		problem = librariesDisabledApply(disableList, &enabled, &operations)
 	}
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)

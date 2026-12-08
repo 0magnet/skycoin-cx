@@ -30,6 +30,9 @@ func LibraryFunctionLinked(library int, function int) bool {
 // BuiltInName returns the name of the built-in fn calls, the library function
 // for constants.OpLibraryCall and the opcode otherwise.
 func (fn *CXFunction) BuiltInName() opcodetable.CXBuiltinName {
+	if function := ExtensionFunctionOf(fn.Opcode); function != nil {
+		return function.ExtensionFunctionName
+	}
 	if fn.Opcode == opcodetable.OpLibraryCall {
 		// A binary that does not link the library, such as a cx build core,
 		// has no NativeNames entry for it.
@@ -42,6 +45,9 @@ func (fn *CXFunction) BuiltInName() opcodetable.CXBuiltinName {
 // BuiltInNameBytes returns the bytes of BuiltInName without building a
 // string, for printing on the run path. The caller must not write to them.
 func (fn *CXFunction) BuiltInNameBytes() []byte {
+	if function := ExtensionFunctionOf(fn.Opcode); function != nil {
+		return function.ExtensionFunctionNameBytes
+	}
 	if fn.Opcode == opcodetable.OpLibraryCall {
 		return opcodetable.LibraryFunctionLiveNameBytes(fn.LibraryCode, fn.LibraryFunctionCode)
 	}

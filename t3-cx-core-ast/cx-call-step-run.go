@@ -203,7 +203,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 	}
 	if callee.Opcode == opcodetable.OpLibraryCall {
 		libraryCall(prgrm, callee, inputValues, outputValues)
-	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) {
+	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) && !extensionCall(prgrm, callee.Opcode, inputValues, outputValues) {
 		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(callee.Opcode))
 	}
 

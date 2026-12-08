@@ -553,6 +553,9 @@ const (
 	OpcodeCompilerCxAstPackageGlobalCountGet
 	OpcodeCompilerCxAstPackageGlobalNameGet
 	OpcodeCompilerCxCompilerAstRelease
+	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
+	// the block at sp, through the MachineExtensionCall of the host.
+	OpcodeExtensionCall
 	// OpcodeBoolNot and the rest of the bool family read A and B and write C.
 	OpcodeBoolNot
 	OpcodeBoolAnd
@@ -932,9 +935,10 @@ func OpcodeTypeTableUses(op Opcode) bool {
 	return OpcodeTypeTableReads(op) || OpcodeMeta(op) || OpcodeCompiler(op)
 }
 
-// OpcodeLibrary reports whether op is an opcode of a system library.
+// OpcodeLibrary reports whether op is an opcode of a system library or a
+// registered function.
 func OpcodeLibrary(op Opcode) bool {
-	return op >= OpcodeLibraryFirst && op <= OpcodeLibraryLast
+	return op >= OpcodeLibraryFirst && op <= OpcodeLibraryLast || op == OpcodeExtensionCall
 }
 
 // OpcodeCxirFirst and OpcodeCxirLast bound the opcodes of the cxir library,

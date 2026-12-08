@@ -185,6 +185,7 @@ var OpcodeNameTable = [OpcodeCount]OpcodeName{
 	"CompilerCxAstPackageGlobalCountGet",
 	"CompilerCxAstPackageGlobalNameGet",
 	"CompilerCxCompilerAstRelease",
+	"ExtensionCall",
 	"BoolNot",
 	"BoolAnd",
 	"BoolOr",

@@ -94,6 +94,9 @@ var libraryRuntimeStops = map[ir.Opcode]Stop{
 // and the runtime function runs on the block. instrLibraryResult reads the
 // outputs back.
 func (e *emitter) instrLibrary(pc uint32, in *ir.Instr) error {
+	if in.InstrOpcode == ir.OpcodeExtensionCall {
+		return fmt.Errorf("registered function %d has no native form, only the old loop and vm run it", in.InstrN)
+	}
 	function, found := libraryRuntimeFunctions[in.InstrOpcode]
 	if !found {
 		return fmt.Errorf("library opcode %d has no runtime function", in.InstrOpcode)

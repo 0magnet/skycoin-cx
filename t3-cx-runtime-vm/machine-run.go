@@ -209,6 +209,9 @@ type Machine struct {
 	// MachineProgramRun runs osproc.Run for OpcodeOsprocRun, set by the host,
 	// nil where the osproc library is not linked.
 	MachineProgramRun ProgramRunner
+	// MachineExtensionCall runs the vm form of a registered function for
+	// OpcodeExtensionCall, set by the host, nil where none is registered.
+	MachineExtensionCall ExtensionCallRunner
 	// machinePath holds the cleaned path of a file opcode.
 	machinePath []byte
 	// machineWriteSizeHeaderBytes holds the length os.WriteStr writes before
@@ -219,6 +222,10 @@ type Machine struct {
 // ProgramRunner runs command in directory as osproc.Run does and returns its
 // run error, exit code and output, valid until the next call.
 type ProgramRunner func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte)
+
+// ExtensionCallRunner runs the vm form of the registered function index on
+// the block at block of memory and reports false when it has none.
+type ExtensionCallRunner func(index uint32, memory []byte, block uint32) bool
 
 // CompilerOpcodeRunner runs the sys/compiler opcode op on the block at
 // offset of memory, decision D152. table is the address of the type table

@@ -69,7 +69,7 @@ func nativeNamesMake() NativeNameIndex {
 // a library function key or an opcode of NativeFunctionHost.
 func NativeLinked(code int) bool {
 	if code >= 0 {
-		return opcodetable.OpcodeLinked(code) || NativeFunctionHost != nil && NativeFunctionHost(nil, code) != nil
+		return opcodetable.OpcodeLinked(code) || ExtensionFunctionOf(code) != nil || NativeFunctionHost != nil && NativeFunctionHost(nil, code) != nil
 	}
 	library, function := opcodetable.LibraryFunctionKeyParts(code)
 	return LibraryFunctionLinked(library, function)
