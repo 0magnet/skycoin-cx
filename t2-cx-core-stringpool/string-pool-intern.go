@@ -184,11 +184,6 @@ func (pool *StringPool) StringPoolBytes(gid StringGid) []byte {
 	return pool.stringPoolSlotBytes(slot)
 }
 
-// StringPoolEqual reports whether a and b name equal strings.
-func StringPoolEqual(a StringGid, b StringGid) bool {
-	return a == b
-}
-
 // StringPoolLen returns the number of interned strings.
 func (pool *StringPool) StringPoolLen() int {
 	return len(pool.StringPoolOffsets)

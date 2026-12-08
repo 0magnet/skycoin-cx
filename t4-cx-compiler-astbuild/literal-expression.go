@@ -410,12 +410,6 @@ func PrimaryStructLiteral(prgrm *ast.CXProgram, structName ast.CXNameText, line 
 	return structLiteralValue(prgrm, strct, literalName, writes)
 }
 
-// PrimaryStructLiteralReference creates &T{...}, the address of the value
-// PrimaryStructLiteral makes, which escape analysis may move to the heap.
-func PrimaryStructLiteralReference(prgrm *ast.CXProgram, operator CXOperatorSymbolText, structName ast.CXNameText, structFields []ast.CXExpression) []ast.CXExpression {
-	return UnaryExpression(prgrm, operator, PrimaryStructLiteral(prgrm, structName, LineNo, 0, structFields))
-}
-
 // primaryStructLiteralWrites makes each field write of a struct literal of
 // structName write outputName.field, and returns the struct.
 func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText, line int, column int, outputName stringpool.StringGid, structFields []ast.CXExpression) ([]ast.CXExpression, *ast.CXStruct) {

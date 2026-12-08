@@ -37,10 +37,6 @@ func ObjectSizeWrite(memory []byte, offset Pointer, sizeBytes Pointer) {
 	PtrWrite(memory, offset+ObjectHeaderSizeBytes-ObjectSizeFieldBytes, sizeBytes)
 }
 
-func ObjectMarkWrite(memory []byte, offset Pointer, mark byte) {
-	UI8Write(memory, offset, mark)
-}
-
 func ObjectForwardingAddressWrite(memory []byte, offset Pointer, address Pointer) {
 	PtrWrite(memory, offset+MarkSizeBytes, address)
 }

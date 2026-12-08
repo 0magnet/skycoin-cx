@@ -222,22 +222,6 @@ func OpcodeLibraryOf(code int) int {
 	return opcodeGroupLibrary[OpcodeSignatureOf(code).OpcodeSignatureGroup]
 }
 
-// LibraryOpcodeGroup returns the opcode group that holds the functions of
-// library, OpcodeGroupNone for a library called through OpLibraryCall.
-func LibraryOpcodeGroup(library int) OpcodeGroup {
-	for group, libraryCode := range opcodeGroupLibrary {
-		if libraryCode == library && libraryCode != 0 {
-			return OpcodeGroup(group)
-		}
-	}
-	return OpcodeGroupNone
-}
-
-// OpcodeGroupLinked reports whether this build links group.
-func OpcodeGroupLinked(group OpcodeGroup) bool {
-	return opcodeGroupLinked[group]
-}
-
 // OpcodeLinked reports whether opcode code has a definition row and this
 // build links its group, so the compiler knows its name.
 func OpcodeLinked(code int) bool {
