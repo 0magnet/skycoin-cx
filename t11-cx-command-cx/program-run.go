@@ -291,6 +291,9 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		host.programRunStateRelease()
 	}
 	code := core.ExecutorRunPlanRun(prgrm, &plan, cxArgs)
+	for _, runEnd := range ast.ExtensionRunEnds {
+		runEnd()
+	}
 	if host == nil {
 		// A program that ends in raw mode leaves the terminal as it found it.
 		terminal.ScreenRawSet(false)

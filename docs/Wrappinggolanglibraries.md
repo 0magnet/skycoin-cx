@@ -42,7 +42,11 @@ func Library() extension.Library {
    only when `--enable` names it. Without one its functions are always
    callable.
 
-5. **Add structs** with a `LibraryPackageRegister` that calls
+5. **Give back what a program leaves open** with a `LibraryRunEnd`, which
+   cx calls after each run, such as a terminal screen a program did not
+   close.
+
+6. **Add structs** with a `LibraryPackageRegister` that calls
    `extension.PackageRegister` and then `StructAdd`, as `PackageRegister` of
    a built-in package does. Without one each package is registered empty.
 

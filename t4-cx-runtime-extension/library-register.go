@@ -25,7 +25,10 @@ type Library struct {
 	// to each new program. Nil adds an empty package for each package the
 	// function names start with.
 	LibraryPackageRegister func(prgrm *ast.CXProgram)
-	LibraryFunctions       []Function
+	// LibraryRunEnd runs after each program run of cx, so the library gives
+	// back what a program left open, such as a terminal screen. It may be nil.
+	LibraryRunEnd    func()
+	LibraryFunctions []Function
 }
 
 // Function is one CX function of a library.
@@ -116,6 +119,9 @@ func LibraryRegister(library Library) error {
 		}
 	}
 	ast.ExtensionPackageRegisters = append(ast.ExtensionPackageRegisters, packageRegister)
+	if library.LibraryRunEnd != nil {
+		ast.ExtensionRunEnds = append(ast.ExtensionRunEnds, library.LibraryRunEnd)
+	}
 	return nil
 }
 

@@ -21,6 +21,10 @@ var extensionTestRegisterOnce sync.Once
 // toycount.Twice, so a test sees which executor ran it.
 var extensionTestCalls int
 
+// extensionTestRunEnds counts the runs that ended, the LibraryRunEnd of
+// toyhost.
+var extensionTestRunEnds int
+
 func extensionTestRegister(t *testing.T) {
 	t.Helper()
 	extensionTestRegisterOnce.Do(func() {
@@ -35,7 +39,7 @@ func extensionTestRegister(t *testing.T) {
 					valuetypes.I32Write(memory, valuetypes.Pointer(block+4), 2*valuetypes.I32Read(memory, valuetypes.Pointer(block)))
 				},
 			}}},
-			{LibraryName: "toyhost", LibraryFunctions: []extension.Function{{
+			{LibraryName: "toyhost", LibraryRunEnd: func() { extensionTestRunEnds++ }, LibraryFunctions: []extension.Function{{
 				FunctionName: "toyhost.Greeting", FunctionInputs: "str", FunctionOutputs: "str",
 				FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 					outputs[0].StrBytesSet(prgrm, append([]byte("hello "), inputs[0].StrBytesGet(prgrm)...))
@@ -72,10 +76,13 @@ func TestFunctionalExtensionFunctionOldAndVm(t *testing.T) {
 	extensionTestRegister(t)
 	const source = "package main\n\nimport \"sys/toycount\"\n\nfunc main() {\n\ti32.print(toycount.Twice(21))\n}\n"
 	for _, executor := range []string{"old", "vm"} {
-		calls := extensionTestCalls
+		calls, runEnds := extensionTestCalls, extensionTestRunEnds
 		code, output := extensionTestRun(t, source, "--executor="+executor)
 		if code != 0 || output != "42\n" {
 			t.Errorf("%s: exit %d, output %q", executor, code, output)
+		}
+		if extensionTestRunEnds != runEnds+1 {
+			t.Errorf("%s: LibraryRunEnd ran %d times", executor, extensionTestRunEnds-runEnds)
 		}
 		if ran := extensionTestCalls - calls; (executor == "old") != (ran == 1) {
 			t.Errorf("%s: the old loop handler ran %d times", executor, ran)

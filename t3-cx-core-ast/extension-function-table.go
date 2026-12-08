@@ -67,6 +67,11 @@ var ExtensionLibraries []ExtensionLibrary
 // VIOLATION: state outside State. Owner: t3-cx-core-ast; the registered packages belong to the process.
 var ExtensionPackageRegisters []func(prgrm *CXProgram)
 
+// ExtensionRunEnds run after each program run of cx, so a library gives back
+// what a program left open, such as a terminal screen.
+// VIOLATION: state outside State. Owner: t3-cx-core-ast; the registered libraries belong to the process.
+var ExtensionRunEnds []func()
+
 // ExtensionFunctionOf returns the registered function code names, nil when
 // code is not one.
 func ExtensionFunctionOf(code int) *ExtensionFunction {
