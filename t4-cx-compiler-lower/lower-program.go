@@ -528,6 +528,14 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		code, reason := s.libraryCall(code, cxAtomicOp, operator, ir.Instr{InstrOpcode: ir.OpcodeOsprocRun})
 		return code, noFixup, false, reason, 0
 	}
+	if function := ast.ExtensionFunctionOf(opcode); function != nil {
+		// A registered function runs on vm only through its vm form.
+		if function.ExtensionFunctionVmRun == nil {
+			return code, noFixup, false, ReasonOpcodeOutsideSubset, uint32(opcode)
+		}
+		code, reason := s.libraryCall(code, cxAtomicOp, operator, ir.Instr{InstrOpcode: ir.OpcodeExtensionCall, InstrN: uint32(opcode - ast.ExtensionFunctionCodeFirst)})
+		return code, noFixup, false, reason, 0
+	}
 	if libraryOpcode := libraryOpcodeOf(opcode); libraryOpcode != ir.OpcodeInvalid {
 		call, reason := s.reflectCall(ir.Instr{InstrOpcode: libraryOpcode}, inputs)
 		if reason != ReasonNone {

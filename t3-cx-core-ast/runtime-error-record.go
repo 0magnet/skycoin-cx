@@ -93,7 +93,7 @@ func errorCode(r interface{}) int {
 		return valuetypes.CXRuntimeStackOverflowError
 	case RuntimeOutOfMemory:
 		return valuetypes.CXRuntimeHeapExhaustedError
-	case RuntimeLibraryDisabled:
+	case RuntimeLibraryDisabled, RuntimeExtensionLibraryDisabled:
 		return valuetypes.CXRuntimeLibraryDisabled
 	case RuntimeOpcodeUnlinked:
 		return valuetypes.CXRuntimeNotImplemented

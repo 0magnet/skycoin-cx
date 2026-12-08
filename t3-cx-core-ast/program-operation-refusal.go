@@ -17,6 +17,12 @@ func (prgrm *CXProgram) CXProgramOperationRefused() int {
 			continue
 		}
 		code := fn.Opcode
+		if function := ExtensionFunctionOf(code); function != nil {
+			if !extensionFunctionEnabled(function) && (refused == 0 || code < refused) {
+				refused = code
+			}
+			continue
+		}
 		if code == 0 || opcodetable.OpcodeLibraryOf(code) == 0 || prgrm.ProgramOperationsEnabled.OpcodeSetContains(code) {
 			continue
 		}
@@ -32,6 +38,9 @@ func (prgrm *CXProgram) CXProgramOperationRefused() int {
 // source position. It names the library when the run enables nothing of it,
 // and the operation otherwise.
 func (prgrm *CXProgram) CXProgramOperationRefusalLine(code int) valuetypes.RuntimeErrorLineText {
+	if function := ExtensionFunctionOf(code); function != nil {
+		return valuetypes.RuntimeErrorLineText("error: " + string(ErrorString(valuetypes.CXRuntimeLibraryDisabled)) + ", " + string(extensionLibraryDisabledText(function.ExtensionFunctionLibrary)))
+	}
 	library := opcodetable.OpcodeLibraryOf(code)
 	description := RuntimeLibraryDisabledText(library)
 	if prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library) {

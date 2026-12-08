@@ -45,6 +45,9 @@ func PackagesRegister(prgrm *ast.CXProgram) {
 	metaopcodes.PackageRegister(prgrm)
 	cxiropcodes.PackageRegister(prgrm)
 	compileropcodes.PackageRegister(prgrm)
+	for _, packageRegister := range ast.ExtensionPackageRegisters {
+		packageRegister(prgrm)
+	}
 }
 
 // ProgramMake returns a new empty program. Call PackagesRegister on it to add

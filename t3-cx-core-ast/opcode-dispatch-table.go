@@ -64,6 +64,9 @@ func NativeFunctionOf(prgrm *CXProgram, code int) *CXNativeFunction {
 			Outputs:             NativeParameters(prgrm, librarySignature.LibraryFunctionSignatureOutputs()),
 		}
 	}
+	if function := ExtensionFunctionOf(code); function != nil {
+		return extensionNativeFunction(prgrm, code, function)
+	}
 	signature := opcodetable.OpcodeSignatureOf(code)
 	if signature.OpcodeSignatureGroup == opcodetable.OpcodeGroupNone {
 		if NativeFunctionHost != nil {

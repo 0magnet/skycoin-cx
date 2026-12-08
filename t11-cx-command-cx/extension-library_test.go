@@ -1,0 +1,107 @@
+package cx
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
+)
+
+// extensionTestRegisterOnce registers the toy library of these tests once,
+// as a binding module registers before cx runs.
+var extensionTestRegisterOnce sync.Once
+
+// extensionTestCalls counts the calls of the old loop handler of
+// toycount.Twice, so a test sees which executor ran it.
+var extensionTestCalls int
+
+func extensionTestRegister(t *testing.T) {
+	t.Helper()
+	extensionTestRegisterOnce.Do(func() {
+		for _, library := range []extension.Library{
+			{LibraryFunctions: []extension.Function{{
+				FunctionName: "toycount.Twice", FunctionInputs: "i32", FunctionOutputs: "i32",
+				FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+					extensionTestCalls++
+					outputs[0].I32Set(prgrm, 2*inputs[0].I32Get(prgrm))
+				},
+				FunctionVmRun: func(memory []byte, block uint32) {
+					valuetypes.I32Write(memory, valuetypes.Pointer(block+4), 2*valuetypes.I32Read(memory, valuetypes.Pointer(block)))
+				},
+			}}},
+			{LibraryName: "toyhost", LibraryFunctions: []extension.Function{{
+				FunctionName: "toyhost.Greeting", FunctionInputs: "str", FunctionOutputs: "str",
+				FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+					outputs[0].StrBytesSet(prgrm, append([]byte("hello "), inputs[0].StrBytesGet(prgrm)...))
+				},
+			}}},
+		} {
+			if err := extension.LibraryRegister(library); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
+	if err := extension.LibraryRegister(extension.Library{LibraryFunctions: []extension.Function{{FunctionName: "toycount.Twice", FunctionRun: func(*ast.CXProgram, []ast.CXValue, []ast.CXValue) {}}}}); err == nil {
+		t.Error("a name was registered twice")
+	}
+}
+
+// extensionTestRun runs source with args through ProgramRun and returns its
+// exit code and its output.
+func extensionTestRun(t *testing.T, source string, args ...string) (int, string) {
+	t.Helper()
+	dir := t.TempDir()
+	program := filepath.Join(dir, "toy.cx")
+	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var output bytes.Buffer
+	code := ProgramRun(append(append([]string{"--sandbox=" + dir}, args...), program), ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output})
+	return code, output.String()
+}
+
+// A function a binding module registers runs by name on the old loop and,
+// through its vm form, on vm, with no change to the switch of the built-ins.
+func TestFunctionalExtensionFunctionOldAndVm(t *testing.T) {
+	extensionTestRegister(t)
+	const source = "package main\n\nimport \"sys/toycount\"\n\nfunc main() {\n\ti32.print(toycount.Twice(21))\n}\n"
+	for _, executor := range []string{"old", "vm"} {
+		calls := extensionTestCalls
+		code, output := extensionTestRun(t, source, "--executor="+executor)
+		if code != 0 || output != "42\n" {
+			t.Errorf("%s: exit %d, output %q", executor, code, output)
+		}
+		if ran := extensionTestCalls - calls; (executor == "old") != (ran == 1) {
+			t.Errorf("%s: the old loop handler ran %d times", executor, ran)
+		}
+	}
+}
+
+// A registered library that reaches the host runs only when --enable names
+// it, and a function without a vm form runs on the old loop and is refused
+// by vm by name.
+func TestFunctionalExtensionLibraryEnable(t *testing.T) {
+	extensionTestRegister(t)
+	const source = "package main\n\nimport \"sys/toyhost\"\n\nfunc main() {\n\tvar text str = toyhost.Greeting(\"world\")\n\tprintf(\"%s\\n\", text)\n}\n"
+	for _, run := range []struct {
+		args   []string
+		code   int
+		output string
+	}{
+		{nil, valuetypes.CXRuntimeLibraryDisabled, "error: CX_RUNTIME_LIBRARY_DISABLED, library toyhost is not enabled, enable it with --enable=toyhost"},
+		{[]string{"--enable=toyhost"}, 0, "hello world\n"},
+		{[]string{"--enable=file,toyhost", "--disable=toyhost"}, valuetypes.CXRuntimeLibraryDisabled, "library toyhost is not enabled"},
+		{[]string{"--enable=toyhost", "--executor=vm"}, valuetypes.CXRuntimeNotImplemented, "cannot run on vm: opcode outside subset toyhost.Greeting"},
+	} {
+		code, output := extensionTestRun(t, source, run.args...)
+		if code != run.code || !strings.Contains(output, run.output) {
+			t.Errorf("%v: exit %d, output %q, want %d and %q", run.args, code, output, run.code, run.output)
+		}
+	}
+}

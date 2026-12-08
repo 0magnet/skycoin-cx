@@ -14,6 +14,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	core "github.com/skycoin/skycoin-cx/t5-cx-runtime-core" // thin: only ExecutorAuto; no depth gain
 )
 
@@ -295,4 +296,17 @@ func libraryNames() []string {
 		names = append(names, string(known.LibraryName))
 	}
 	return names
+}
+
+// extensionLibrariesLeaveOut returns list, an --enable or --disable list,
+// without the libraries binding modules registered, which
+// extension.LibrariesEnabledSet takes.
+func extensionLibrariesLeaveOut(list string) string {
+	var kept []string
+	for _, libraryName := range strings.Split(list, ",") {
+		if ast.ExtensionLibraryByName(syspackages.PackageLibraryName(strings.TrimSpace(libraryName))) < 0 {
+			kept = append(kept, libraryName)
+		}
+	}
+	return strings.Join(kept, ",")
 }

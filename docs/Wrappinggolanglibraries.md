@@ -1,5 +1,90 @@
 # Wrapping a Go library for CX
 
+A Go library reaches CX in one of two ways. A library outside skycoin-cx lives
+in its own Go module and registers its functions with a cx built from a small
+main package, as a Caddy plugin is linked with xcaddy. This is the route for a
+new library. A built-in package lives in skycoin-cx with an opcode row for each
+function, the route the standard packages take, described after it.
+
+## Libraries outside skycoin-cx
+
+A binding module imports
+[t4-cx-runtime-extension](../t4-cx-runtime-extension) and exports a function
+that returns its `extension.Library`.
+
+```go
+func Library() extension.Library {
+	return extension.Library{
+		LibraryName: "toyhost",
+		LibraryFunctions: []extension.Function{{
+			FunctionName:    "toyhost.Greeting",
+			FunctionInputs:  "str",
+			FunctionOutputs: "str",
+			FunctionRun: OpGreeting,
+		}},
+	}
+}
+```
+
+1. **Name each function** as CX calls it, package then function. The package
+   becomes importable as `sys/<package>`.
+
+2. **Give its signature** as text, the CX types separated by spaces: an
+   atomic type such as `i32` or `str`, a slice such as `[]ui8`, or a struct
+   as `name:package.Struct`.
+
+3. **Write the handler** with the signature
+   `func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)`.
+   It reads its inputs and writes its outputs with the `CXValue` getters and
+   setters, as the handlers of the built-in packages do.
+
+4. **Gate it when it reaches the host.** A library with a `LibraryName` runs
+   only when `--enable` names it. Without one its functions are always
+   callable.
+
+5. **Add structs** with a `LibraryPackageRegister` that calls
+   `extension.PackageRegister` and then `StructAdd`, as `PackageRegister` of
+   a built-in package does. Without one each package is registered empty.
+
+A cx that calls the library is built from a main package in any module.
+
+```go
+package main
+
+import (
+	cx "github.com/skycoin/skycoin-cx/t11-cx-command-cx"
+	"example.com/cx-toyhost"
+)
+
+func main() { cx.MainWithLibraries(toyhost.Library()) }
+```
+
+`go build` of that package gives a cx with every built-in and the registered
+functions. `cx.MainWithLibraries` registers each library before the command
+runs and exits with an error when a name is taken or a type is unknown. There
+is no `func init`.
+
+A registered function gets an opcode number from 65536 up when it registers.
+The compiler finds it by name as it finds a built-in. The opcode switch runs
+the built-ins as before and a number it does not handle falls through to the
+registered table, so built-ins run at the same speed. The numbers depend on
+the order of registration, so a serialized program runs only on a cx that
+registers the same libraries in the same order.
+
+The old loop runs every registered function. vm runs one only through its vm
+form, `FunctionVmRun`, a `func(memory []byte, block uint32)` for a
+function of scalars that reads its inputs and then writes its outputs in the
+block from `block`, packed in order. A function without one makes
+`--executor=auto` run the program on the old loop, and `--executor=vm` stops
+with `cannot run on vm: opcode outside subset <name>`. The LLVM executor, the
+`cx build` cores and chain mode run no registered function.
+
+The test in
+[t11-cx-command-cx/extension-library_test.go](../t11-cx-command-cx/extension-library_test.go)
+registers two small libraries and runs them on the old loop and on vm.
+
+## Built-in packages
+
 A CX built-in package wraps Go code as a set of native functions. The steps
 below use [t4-cx-library-regexp](../t4-cx-library-regexp) as the worked example. It is small and has
 every part. A library that reaches the operating system or links a module
@@ -57,7 +142,7 @@ with `noregexp`. Pass concrete Go types to the wrapped library, not
 interfaces. `make check` runs the tier, init, opcode table and object model
 checks.
 
-## System libraries
+### System libraries
 
 A system library function has no opcode row. It is called through
 `LibraryCall`, and the run checks that its library is enabled first, see

@@ -493,4 +493,5 @@ var OpcodeNameTable = [OpcodeCount]OpcodeName{
 	"F64OfBits",
 	"F32Bits",
 	"F32OfBits",
+	"ExtensionCall",
 }
