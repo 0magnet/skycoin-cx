@@ -320,6 +320,8 @@ records: ## Write tests/execution-records.txt from the old loop, see docs/Execut
 check-parser: ## Check that the CX parsers are what make build-parser writes from the .y grammars
 	./check-parser.sh
 
+# A hand-written parser is planned to compare with these and replace goyacc,
+# see https://github.com/skycoin/skycoin-cx/issues/795.
 build-parser: ## Regenerate the CX parsers from the .y grammars
 	mkdir -p bin
 	go tool goyacc -o t5-cx-compiler-partialparsing/partial-parser-yacc.go -v bin/goyacc.output t5-cx-compiler-partialparsing/cxpartialparsing.y
