@@ -6,7 +6,7 @@ It is tracked in [#569](https://github.com/skycoin/skycoin-cx/issues/569).
 How to scan, check, export and rename is in [NamingWorkflow.md](NamingWorkflow.md).
 The rules come from [NamingStandard.md](NamingStandard.md), which gives the
 source behind each one.
-`make check-names` enforces the rules below, and `names-allowlist.txt` lists
+`make check-names` enforces the rules below, and `naming-rule-exceptions.txt` lists
 every finding that is left, so it only shrinks as each phase lands.
 
 ## Rules

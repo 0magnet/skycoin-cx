@@ -285,8 +285,8 @@ check-strhot: ## Check that every string operation on the run path of the old lo
 check-strhot-gui: ## check-strhot, failing when the cxfx build of t6-cx-library-graphics does not compile (needs cgo and X11/GL/OpenAL headers)
 	CX_STRHOT_CXFX=1 ./check-strhot.sh
 
-check-names: ## Check the Go names against the Naming section of AGENTS.md, see names-allowlist.txt
-	go run ./t0-cx-tools-names -check names-allowlist.txt .
+check-names: ## Check the Go names against the Naming section of AGENTS.md, see naming-rule-exceptions.txt
+	go run ./t0-cx-tools-names -check naming-rule-exceptions.txt .
 
 names-csv: ## Write one CSV row per declared Go and CX name to NAMES_CSV, for skycoin-cx and the repositories in REPOS
 	mkdir -p $(dir $(NAMES_CSV))

@@ -67,11 +67,11 @@ own allowlist.
 
 ```
 make check-names
-go run github.com/skycoin/skycoin-cx/t0-cx-tools-names -check names-allowlist.txt .
+go run github.com/skycoin/skycoin-cx/t0-cx-tools-names -check naming-rule-exceptions.txt .
 ```
 
 A finding is keyed as `file|kind|parent|name`, without the line, so an edit
-elsewhere in the file does not move it. `names-allowlist.txt` lists the
+elsewhere in the file does not move it. `naming-rule-exceptions.txt` lists the
 findings that are left, each with its reason in a comment. The check fails on
 a finding that is not listed and on a listed entry that is fixed, so the
 allowlist only shrinks. Never add a new name to it. Rename the name instead.
@@ -90,7 +90,7 @@ repositories, with the function or `Type.Method` each use is in.
 
 ```
 go run ./t0-cx-tools-names -references CXProgramRun,CXProgramStep .
-go run ./t0-cx-tools-names -check names-allowlist.txt . > bin/findings.txt
+go run ./t0-cx-tools-names -check naming-rule-exceptions.txt . > bin/findings.txt
 go run ./t0-cx-tools-names -references-file bin/findings.txt -format csv -out bin/references.csv .
 ```
 
