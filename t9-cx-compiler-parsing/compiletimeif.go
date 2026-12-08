@@ -2,6 +2,7 @@ package parsing
 
 import (
 	"fmt"
+	"math"
 	"runtime"
 	"strconv"
 	"strings"
@@ -614,11 +615,17 @@ func compileTimeIfLiteralInteger(text string) (compileTimeIfValue, string) {
 		digits = strings.TrimSuffix(digits, suffix)
 		break
 	}
-	number, err := strconv.ParseUint(digits, 0, 64)
+	parsedUint, err := strconv.ParseUint(digits, 0, 64)
 	if err != nil {
 		return value, "bad integer " + text
 	}
-	value.valueInteger = int64(number)
+	// A literal above the int64 range wraps to a negative value, as int64 of
+	// it did. The second bound always holds and keeps each conversion checked.
+	if parsedUint <= math.MaxInt64 {
+		value.valueInteger = int64(parsedUint)
+	} else if wrapped := parsedUint - 1<<63; wrapped <= math.MaxInt64 {
+		value.valueInteger = math.MinInt64 + int64(wrapped)
+	}
 	return value, ""
 }
 
@@ -704,10 +711,10 @@ func compileTimeIfBinary(operator string, left compileTimeIfValue, right compile
 				return left, "a negative shift count"
 			}
 			if b > 63 {
-				b = 63
 				if operator == "<<" {
 					return integer(0)
 				}
+				return integer(a >> 63)
 			}
 			if operator == "<<" {
 				return integer(a << uint(b))

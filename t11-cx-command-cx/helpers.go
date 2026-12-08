@@ -192,17 +192,18 @@ func parseMemoryString(s string) valuetypes.Pointer {
 
 	if notSuffix == nil {
 		// then we don't have a suffix
-		num, err := strconv.ParseInt(s, 10, 64)
+		// A negative size or one wider than a pointer is malformed.
+		parsedUint, err := strconv.ParseUint(s, 10, int(valuetypes.PointerSizeBytes)*8)
 
 		if err != nil {
 			// malformed size
 			return valuetypes.InvalidPointer
 		}
 
-		return valuetypes.I64ToPtrCast(num)
+		return valuetypes.UI64ToPtrCast(parsedUint)
 	} else {
 		// then we have a suffix
-		num, err := strconv.ParseFloat(s[:len(s)-1], 64)
+		parsedFloat, err := strconv.ParseFloat(s[:len(s)-1], 64)
 
 		if err != nil {
 			// malformed size
@@ -212,11 +213,11 @@ func parseMemoryString(s string) valuetypes.Pointer {
 		// The user can use suffixes to give as input gigabytes, megabytes or kilobytes.
 		switch suffix {
 		case 'G', 'g':
-			return valuetypes.F64ToPtrCast(num * 1073741824)
+			return valuetypes.F64ToPtrCast(parsedFloat * 1073741824)
 		case 'M', 'm':
-			return valuetypes.F64ToPtrCast(num * 1048576)
+			return valuetypes.F64ToPtrCast(parsedFloat * 1048576)
 		case 'K', 'k':
-			return valuetypes.F64ToPtrCast(num * 1024)
+			return valuetypes.F64ToPtrCast(parsedFloat * 1024)
 		default:
 			return valuetypes.InvalidPointer
 		}
