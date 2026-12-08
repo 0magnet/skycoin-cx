@@ -225,7 +225,7 @@ func TestFunctionalRunVmCipherAllocs(t *testing.T) {
 	machine := vm.MachineNew(&image, core.ExecutorOutputSizeBytes)
 	allocs := testing.AllocsPerRun(3, func() {
 		machine.Reset()
-		if stop, _ := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})

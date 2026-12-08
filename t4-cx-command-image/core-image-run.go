@@ -86,7 +86,7 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 // An error prints the line a native program prints, with no call stack,
 // as the image holds no variable values to print. ended is an os.Exit.
 func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
-	stop, _ := machine.Run(entry, framePointer)
+	stop := machine.Run(entry, framePointer)
 	for {
 		if stop == vm.StopOutputFull {
 			writer.WriterHandOff(machine.MachineOutput)
@@ -105,7 +105,7 @@ func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32,
 			coreImageErrorPrint(machine, stop)
 			return vm.StopExitCodes[stop], false
 		}
-		stop, _ = machine.Resume()
+		stop = machine.Resume()
 	}
 }
 

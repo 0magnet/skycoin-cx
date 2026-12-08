@@ -31,7 +31,7 @@ func (op *CXAtomicOperator) OperatorNameBytesGet(prgrm *CXProgram) []byte {
 //                     `CXAtomicOperator` Member handling
 
 // InputAdd ...
-func (op *CXAtomicOperator) InputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) *CXAtomicOperator {
+func (op *CXAtomicOperator) InputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) {
 	if op.Inputs == nil {
 		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
 		// Now a heap literal, site S0090.
@@ -57,7 +57,6 @@ func (op *CXAtomicOperator) InputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSi
 
 	op.Inputs.FieldCXAtomicOpsAdd(prgrm, typeSignatureIdx)
 
-	return op
 }
 
 func (op *CXAtomicOperator) InputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
@@ -76,7 +75,7 @@ func (op *CXAtomicOperator) InputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
 // }
 
 // OutputAdd ...
-func (op *CXAtomicOperator) OutputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) *CXAtomicOperator {
+func (op *CXAtomicOperator) OutputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) {
 	if op.Outputs == nil {
 		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
 		// Now a heap literal, site S0093.
@@ -101,7 +100,6 @@ func (op *CXAtomicOperator) OutputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeS
 	}
 
 	op.Outputs.FieldCXAtomicOpsAdd(prgrm, typeSignatureIdx)
-	return op
 }
 
 func (op *CXAtomicOperator) OutputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {

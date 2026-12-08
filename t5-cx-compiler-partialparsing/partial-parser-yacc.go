@@ -1452,7 +1452,7 @@ yydefault:
 			if pkg, err := Program.CurrentPackageGet(); err == nil {
 				_, fn := ast.FunctionMake(Program, Program.CXProgramNameIntern(yyDollar[2].identifier), CurrentFile, yyDollar[2].line)
 				fn.FileColumn = yyDollar[2].column
-				_, fnIdx := pkg.FunctionAdd(Program, fn)
+				fnIdx := pkg.FunctionAdd(Program, fn)
 				pkg.CurrentFunction = fnIdx
 
 				yyVAL.functionIndex = fnIdx
@@ -1473,7 +1473,7 @@ yydefault:
 			if pkg, err := Program.CurrentPackageGet(); err == nil {
 				_, fn := ast.FunctionMake(Program, Program.CXProgramMethodNameIntern(receiverName, methodName), CurrentFile, yyDollar[5].line)
 				fn.FileColumn = yyDollar[5].column
-				_, fnIdx := pkg.MethodAdd(Program, fn, receiverName, methodName)
+				fnIdx := pkg.MethodAdd(Program, fn, receiverName, methodName)
 				newFn := Program.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
 				newFn.InputAdd(Program, receiver[0])
 

@@ -159,7 +159,7 @@ func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
 // output is written, so an error or a failed test prints after it. ended is
 // an os.Exit, which ends the run with its code.
 func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
-	stop, _ := machine.Run(entry, framePointer)
+	stop := machine.Run(entry, framePointer)
 	for {
 		if stop == vm.StopOutputFull {
 			writer.WriterHandOff(machine.MachineOutput)
@@ -180,7 +180,7 @@ func executorVmRunEntry(prgrm *ast.CXProgram, machine *vm.Machine, writer *outpu
 			printer.VmErrorPrint(prgrm, machine, stop)
 			return vm.StopExitCodes[stop], false
 		}
-		stop, _ = machine.Resume()
+		stop = machine.Resume()
 	}
 }
 

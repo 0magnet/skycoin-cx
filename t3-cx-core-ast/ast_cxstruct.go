@@ -43,7 +43,7 @@ func StructMake(structName stringpool.StringGid) *CXStruct {
 
 // FieldAdd adds the field cxArgument to strct. It takes a managed cxArgument,
 // which it releases when the signature does not name it.
-func (strct *CXStruct) FieldAdd(prgrm *CXProgram, cxArgument *CXArgument) *CXStruct {
+func (strct *CXStruct) FieldAdd(prgrm *CXProgram, cxArgument *CXArgument) {
 	// Check if field already exist
 	for _, typeSignatureIdx := range strct.Fields {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -52,7 +52,7 @@ func (strct *CXStruct) FieldAdd(prgrm *CXProgram, cxArgument *CXArgument) *CXStr
 		if typeSignature.NameGid == cxArgument.NameGid {
 			prgrm.CXProgramCompileErrorAddDebug(CompileErrorCodeStructFieldDuplicate, cxArgument.ArgDetails, CompileErrorOperands{int64(cxArgument.NameGid)})
 			prgrm.CXArgBuilderRelease(cxArgument)
-			return strct
+			return
 		}
 	}
 
@@ -83,11 +83,10 @@ func (strct *CXStruct) FieldAdd(prgrm *CXProgram, cxArgument *CXArgument) *CXStr
 	// 	}
 	// }
 
-	return strct
 }
 
 // FieldAdd ...
-func (strct *CXStruct) FieldTypeSignatureAdd(prgrm *CXProgram, fieldIdx CXTypeSignatureIndex) *CXStruct {
+func (strct *CXStruct) FieldTypeSignatureAdd(prgrm *CXProgram, fieldIdx CXTypeSignatureIndex) {
 	// Check if field already exist
 	for _, typeSignatureIdx := range strct.Fields {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -98,22 +97,20 @@ func (strct *CXStruct) FieldTypeSignatureAdd(prgrm *CXProgram, fieldIdx CXTypeSi
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIdx)
 		if typeSignature.NameGid == field.NameGid {
 			prgrm.CXProgramCompileErrorAddDebug(CompileErrorCodeStructFieldDuplicate, field.ArgDetails, CompileErrorOperands{int64(field.NameGid)})
-			return strct
+			return
 		}
 	}
 
 	strct.Fields = append(strct.Fields, fieldIdx)
 
-	return strct
 }
 
-func (strct *CXStruct) FieldCXAtomicOpsAdd(prgrm *CXProgram, fieldIdx CXTypeSignatureIndex) *CXStruct {
+func (strct *CXStruct) FieldCXAtomicOpsAdd(prgrm *CXProgram, fieldIdx CXTypeSignatureIndex) {
 	strct.Fields = append(strct.Fields, fieldIdx)
 
-	return strct
 }
 
-func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXArgumentIndex) *CXStruct {
+func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXArgumentIndex) {
 	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 	// Now an arena getter, site S0267.
 	cxArgument := prgrm.CXArgFromArrayGet(cxArgIdx)
@@ -125,7 +122,7 @@ func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXA
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 		if typeSignature.NameGid == cxArgument.NameGid {
 			prgrm.CXProgramCompileErrorAddDebug(CompileErrorCodeStructFieldDuplicate, cxArgument.ArgDetails, CompileErrorOperands{int64(cxArgument.NameGid)})
-			return strct
+			return
 		}
 	}
 
@@ -133,7 +130,6 @@ func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXA
 	prgrm.CXArgUnlessNamedRelease(cxArgument, newCXTypeSignatureIdx)
 	strct.Fields = append(strct.Fields, newCXTypeSignatureIdx)
 
-	return strct
 }
 
 // RemoveField ...

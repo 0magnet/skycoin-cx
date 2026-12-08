@@ -262,9 +262,9 @@ func (machine *Machine) Reset() {
 }
 
 // Run runs function entry with its frame at framePointer until it returns
-// or the run stops. It returns the stop and the pc of the instruction that
-// stopped.
-func (machine *Machine) Run(entry uint32, framePointer uint32) (Stop, uint32) {
+// or the run stops, and returns the stop. machine.MachinePc holds the pc of
+// the instruction that stopped.
+func (machine *Machine) Run(entry uint32, framePointer uint32) Stop {
 	image := machine.MachineImage
 	machine.MachineDepth = 0
 	machine.MachineFunction = entry
@@ -273,14 +273,14 @@ func (machine *Machine) Run(entry uint32, framePointer uint32) (Stop, uint32) {
 	machine.MachineStackPointer = framePointer + image.ImageFuncs[entry].FuncFrameSizeBytes
 	if machine.MachineStackPointer > image.ImageStackSizeBytes || machine.MachineStackPointer < framePointer {
 		machine.MachineStackPointer = framePointer
-		return StopStackOverflow, 0
+		return StopStackOverflow
 	}
 	machine.machineResumePc = 0
 	return machine.Resume()
 }
 
 // Resume continues a run after a resumable stop.
-func (machine *Machine) Resume() (Stop, uint32) {
+func (machine *Machine) Resume() Stop {
 	for {
 		stop := machine.loop()
 		machine.machineResumePc--
@@ -289,7 +289,7 @@ func (machine *Machine) Resume() (Stop, uint32) {
 			stop = machine.slow()
 		}
 		if stop != stopSlow {
-			return stop, machine.MachinePc
+			return stop
 		}
 	}
 }

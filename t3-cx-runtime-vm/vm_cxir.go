@@ -85,11 +85,11 @@ func (runner *ImageRunner) imageRunnerResume() (Stop, bool, int32) {
 	var stop Stop
 	switch {
 	case runner.imageRunnerStarted:
-		stop, _ = machine.Resume()
+		stop = machine.Resume()
 	case runner.imageRunnerMain:
-		stop, _ = machine.Run(image.ImageEntryMain, runner.imageRunnerMainFramePointer())
+		stop = machine.Run(image.ImageEntryMain, runner.imageRunnerMainFramePointer())
 	default:
-		stop, _ = machine.Run(image.ImageEntryInit, 0)
+		stop = machine.Run(image.ImageEntryInit, 0)
 	}
 	runner.imageRunnerStarted = true
 	for {
@@ -97,11 +97,11 @@ func (runner *ImageRunner) imageRunnerResume() (Stop, bool, int32) {
 		case stop == StopOutputFull || stop == StopOutputFlush:
 			return stop, false, 0
 		case stop == StopTestFailed:
-			stop, _ = machine.Resume()
+			stop = machine.Resume()
 			continue
 		case stop == StopReturn && !runner.imageRunnerMain:
 			runner.imageRunnerMain = true
-			stop, _ = machine.Run(image.ImageEntryMain, runner.imageRunnerMainFramePointer())
+			stop = machine.Run(image.ImageEntryMain, runner.imageRunnerMainFramePointer())
 			continue
 		}
 		code := StopExitCodes[stop]
