@@ -1,27 +1,25 @@
 # Wrapping a Go library for CX
 
-A Go library reaches CX in one of two ways. A library outside skycoin-cx lives
-in its own Go module and registers its functions with a cx built from a small
-main package, as a Caddy plugin is linked with xcaddy. This is the route for a
-new library. A built-in package lives in skycoin-cx with an opcode row for each
+A Go library reaches CX in one of two ways. Registered functions come from a
+Go package outside the opcode tables that describes its functions to cx at
+start up. Built-in packages live in skycoin-cx with an opcode row for each
 function, the route the standard packages take, described after it.
 
-## Libraries outside skycoin-cx
+## Registered functions
 
-A binding module imports
-[t4-cx-runtime-extension](../t4-cx-runtime-extension) and exports a function
-that returns its `extension.Library`.
+A binding package imports [t4-cx-runtime-extension](../t4-cx-runtime-extension)
+and describes its library as an `extension.Library`. A plain Go function of a
+common shape is bound with an adapter and needs no handler.
 
 ```go
 func Library() extension.Library {
 	return extension.Library{
 		LibraryName: "toyhost",
-		LibraryFunctions: []extension.Function{{
-			FunctionName:    "toyhost.Greeting",
-			FunctionInputs:  "str",
-			FunctionOutputs: "str",
-			FunctionRun: OpGreeting,
-		}},
+		LibraryFunctions: []extension.Function{
+			extension.Bind("toyhost.Upper", extension.StrToStr(strings.ToUpper)),
+			extension.Bind("toyhost.Read", extension.StrToBytesErr(os.ReadFile)),
+			{FunctionName: "toyhost.Odd", FunctionInputs: "i32 str", FunctionOutputs: "f64", FunctionRun: OpOdd},
+		},
 	}
 }
 ```
@@ -29,14 +27,21 @@ func Library() extension.Library {
 1. **Name each function** as CX calls it, package then function. The package
    becomes importable as `sys/<package>`.
 
-2. **Give its signature** as text, the CX types separated by spaces: an
-   atomic type such as `i32` or `str`, a slice such as `[]ui8`, or a struct
-   as `name:package.Struct`.
+2. **Bind it with an adapter** when its Go signature has a common shape. An
+   adapter is named after the CX types it takes and returns, `None` for no
+   value, `Str` for str, `Bytes` for `[]ui8` and `Err` for a Go error, which
+   CX gets as a str that is `""` when there is none. `StrToStrErr` binds a
+   `func(string) (string, error)`, which CX calls as
+   `func(str) (str, str)`. The adapters are in
+   [function-binding-adapters.go](../t4-cx-runtime-extension/function-binding-adapters.go).
+   They use no reflection and no generics, so TinyGo builds them too.
 
-3. **Write the handler** with the signature
-   `func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)`.
-   It reads its inputs and writes its outputs with the `CXValue` getters and
-   setters, as the handlers of the built-in packages do.
+3. **Write a handler for any other shape**, with the signature
+   `func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)`,
+   and give its CX types as text, separated by spaces: an atomic type such as
+   `i32` or `str`, a slice such as `[]ui8`, or a struct as
+   `name:package.Struct`. It reads its inputs and writes its outputs with the
+   `CXValue` getters and setters, as the handlers of the built-in packages do.
 
 4. **Gate it when it reaches the host.** A library with a `LibraryName` runs
    only when `--enable` names it. Without one its functions are always
@@ -50,23 +55,13 @@ func Library() extension.Library {
    `extension.PackageRegister` and then `StructAdd`, as `PackageRegister` of
    a built-in package does. Without one each package is registered empty.
 
-A cx that calls the library is built from a main package in any module.
-
-```go
-package main
-
-import (
-	cx "github.com/skycoin/skycoin-cx/t11-cx-command-cx"
-	"example.com/cx-toyhost"
-)
-
-func main() { cx.MainWithLibraries(toyhost.Library()) }
-```
-
-`go build` of that package gives a cx with every built-in and the registered
-functions. `cx.MainWithLibraries` registers each library before the command
-runs and exits with an error when a name is taken or a type is unknown. There
-is no `func init`.
+`extension.LibraryRegister` registers a library before any program compiles
+and fails when a name is taken or a type is unknown. There is no
+`func init`. `cx.MainWithLibraries` of t11-cx-command-cx registers libraries
+and then runs the cx command, for tests and hosts that link cx as a library.
+How a CX program gets a Go library it imports, whether cx is built with it
+as Go programs are or loads it at run time as a WebAssembly module, is being
+decided.
 
 A registered function gets an opcode number from 65536 up when it registers.
 The compiler finds it by name as it finds a built-in. The opcode switch runs
@@ -76,18 +71,19 @@ the order of registration, so a serialized program runs only on a cx that
 registers the same libraries in the same order.
 
 The old loop runs every registered function. vm runs one only through its vm
-form, `FunctionVmRun`, a `func(memory []byte, block uint32)` for a
-function of scalars that reads its inputs and then writes its outputs in the
-block from `block`, packed in order. A function without one makes
+form, `FunctionVmRun`, a `func(memory []byte, block uint32)` for a function
+of scalars that reads its inputs and then writes its outputs in the block
+from `block`, packed in order. A function without one makes
 `--executor=auto` run the program on the old loop, and `--executor=vm` stops
 with `cannot run on vm: opcode outside subset <name>`. The LLVM executor, the
 `cx build` cores and chain mode run no registered function.
 
 The test in
 [t11-cx-command-cx/extension-library_test.go](../t11-cx-command-cx/extension-library_test.go)
-registers two small libraries and runs them on the old loop and on vm.
+registers small libraries and runs them on the old loop and on vm.
 
 ## Built-in packages
+
 
 A CX built-in package wraps Go code as a set of native functions. The steps
 below use [t4-cx-library-regexp](../t4-cx-library-regexp) as the worked example. It is small and has

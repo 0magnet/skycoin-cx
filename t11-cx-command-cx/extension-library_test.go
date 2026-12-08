@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -39,6 +41,13 @@ func extensionTestRegister(t *testing.T) {
 					valuetypes.I32Write(memory, valuetypes.Pointer(block+4), 2*valuetypes.I32Read(memory, valuetypes.Pointer(block)))
 				},
 			}}},
+			{LibraryFunctions: []extension.Function{
+				extension.Bind("toybind.Upper", extension.StrToStr(strings.ToUpper)),
+				extension.Bind("toybind.Sum", extension.I32I32ToI32(func(first int32, second int32) int32 { return first + second })),
+				extension.Bind("toybind.Parse", extension.StrToI64Err(func(text string) (int64, error) { return strconv.ParseInt(text, 10, 64) })),
+				extension.Bind("toybind.Reverse", extension.BytesToBytes(func(content []byte) []byte { slices.Reverse(content); return content })),
+				extension.Bind("toybind.Nothing", extension.NoneToErr(func() error { return nil })),
+			}},
 			{LibraryName: "toyhost", LibraryRunEnd: func() { extensionTestRunEnds++ }, LibraryFunctions: []extension.Function{{
 				FunctionName: "toyhost.Greeting", FunctionInputs: "str", FunctionOutputs: "str",
 				FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -111,5 +120,31 @@ func TestFunctionalExtensionLibraryEnable(t *testing.T) {
 		if code != run.code || !strings.Contains(output, run.output) {
 			t.Errorf("%v: exit %d, output %q, want %d and %q", run.args, code, output, run.code, run.output)
 		}
+	}
+}
+
+// A plain Go function bound through an adapter runs with no handler of its
+// own: strings, numbers, []ui8 and a Go error as a str that is "" for none.
+func TestFunctionalExtensionAdapters(t *testing.T) {
+	extensionTestRegister(t)
+	const source = `package main
+
+import "sys/toybind"
+
+func main() {
+	var number i64
+	var problem str
+	printf("%s %d\n", toybind.Upper("abc"), toybind.Sum(2, 3))
+	number, problem = toybind.Parse("42")
+	printf("%d [%s]\n", number, problem)
+	number, problem = toybind.Parse("x")
+	printf("%d [%s]\n", number, problem)
+	var reversed []ui8 = toybind.Reverse([]ui8{1UB, 2UB, 3UB})
+	printf("%d %d %d [%s]\n", reversed[0], reversed[1], reversed[2], toybind.Nothing())
+}
+`
+	const want = "ABC 5\n42 []\n0 [strconv.ParseInt: parsing \"x\": invalid syntax]\n3 2 1 []\n"
+	if code, output := extensionTestRun(t, source, "--executor=old"); code != 0 || output != want {
+		t.Errorf("exit %d, output %q, want %q", code, output, want)
 	}
 }

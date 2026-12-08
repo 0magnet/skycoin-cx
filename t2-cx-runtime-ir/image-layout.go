@@ -553,6 +553,9 @@ const (
 	OpcodeCompilerCxAstPackageGlobalCountGet
 	OpcodeCompilerCxAstPackageGlobalNameGet
 	OpcodeCompilerCxCompilerAstRelease
+	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
+	// the block at sp, through the MachineExtensionCall of the host.
+	OpcodeExtensionCall
 	// OpcodeBoolNot and the rest of the bool family read A and B and write C.
 	OpcodeBoolNot
 	OpcodeBoolAnd
@@ -870,10 +873,6 @@ const (
 	OpcodeF64OfBits
 	OpcodeF32Bits
 	OpcodeF32OfBits
-
-	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
-	// the block at sp, through the MachineExtensionCall of the host.
-	OpcodeExtensionCall
 
 	// OpcodeCount is one past the last opcode.
 	OpcodeCount
