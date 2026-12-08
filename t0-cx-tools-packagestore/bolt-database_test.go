@@ -40,10 +40,10 @@ func TestDatabaseAtGivenPathHeldOpen(t *testing.T) {
 }
 
 func TestInitNeedsPath(t *testing.T) {
-	if err := Init(""); err == nil {
+	if err := Init(testDatabaseFile("")); err == nil {
 		t.Error("Init with an empty path: want an error, got nil")
 	}
-	if err := Init(testDBPath); err == nil {
+	if err := Init(testDatabaseFile(testDBPath)); err == nil {
 		t.Error("Init while open: want an error, got nil")
 	}
 }
