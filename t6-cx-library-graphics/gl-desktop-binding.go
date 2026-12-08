@@ -100,10 +100,6 @@ func cxglBindAttribLocation(program uint32, index uint32, name []byte) {
 	gl.BindAttribLocation(program, index, cxfxTextNulTerminated(name))
 }
 
-func cgxlDeleteProgram(program uint32) {
-	gl.DeleteProgram(program)
-}
-
 func cxglGetAttribLocation(program uint32, name []byte) int32 {
 	return gl.GetAttribLocation(program, cxfxTextNulTerminated(name))
 }

@@ -87,12 +87,6 @@ const (
 	CommandClassOutput CommandClass = 4
 )
 
-// CommandClassRecorded reports whether the record holds the whole result
-// of a command of class, rather than its hash.
-func CommandClassRecorded(class CommandClass) bool {
-	return class == CommandClassHostState || class == CommandClassExternal
-}
-
 // CommandClassValid reports whether class is one of the four classes.
 func CommandClassValid(class CommandClass) bool {
 	return class >= CommandClassPure && class <= CommandClassOutput

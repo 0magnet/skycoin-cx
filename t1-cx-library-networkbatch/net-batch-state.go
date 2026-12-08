@@ -811,11 +811,6 @@ func netTimeoutFire(socketIndex int32) {
 	}
 }
 
-// NetUpdateNumber returns the number of the last update, counted from 1.
-func NetUpdateNumber() int64 {
-	return netState.netUpdateCount
-}
-
 // NetArrivalsPending returns how many events wait on the arrival channel for
 // the next update.
 func NetArrivalsPending() int {
