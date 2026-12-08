@@ -349,7 +349,7 @@ function_header:
 			if pkg, err := Program.CurrentPackageGet(); err == nil {
 				_, fn := ast.FunctionMake(Program, Program.CXProgramNameIntern($2), CurrentFile, $<line>2)
 				fn.FileColumn = $<column>2
-				_,fnIdx:=pkg.FunctionAdd(Program,fn)
+				fnIdx:=pkg.FunctionAdd(Program,fn)
                                 pkg.CurrentFunction=fnIdx
 
                                 $$ = fnIdx
@@ -368,7 +368,7 @@ function_header:
 			if pkg, err := Program.CurrentPackageGet(); err == nil {
 				_, fn := ast.FunctionMake(Program, Program.CXProgramMethodNameIntern(receiverName, methodName), CurrentFile, $<line>5)
 				fn.FileColumn = $<column>5
-				_,fnIdx:=pkg.MethodAdd(Program,fn,receiverName,methodName)
+				fnIdx:=pkg.MethodAdd(Program,fn,receiverName,methodName)
                                 newFn:=Program.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
                                 newFn.InputAdd(Program,receiver[0])
                                 

@@ -348,7 +348,7 @@ func SysInitFunctionAdd(prgrm *ast.CXProgram) error {
 	}
 
 	_, initFn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameSysInit, astbuild.CurrentFile, astbuild.LineNo)
-	_, fnIdx := mainPkg.FunctionAdd(prgrm, initFn)
+	fnIdx := mainPkg.FunctionAdd(prgrm, initFn)
 	globalsMethodResultsDeclare(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx))
 
 	globalsInitializersOrder(prgrm)

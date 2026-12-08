@@ -340,7 +340,7 @@ func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
 		want := vm.StopReturn
 		allocs := testing.AllocsPerRun(3, func() {
 			machine.Reset()
-			if stop, _ := machine.Run(image.ImageEntryMain, 0); stop != want {
+			if stop := machine.Run(image.ImageEntryMain, 0); stop != want {
 				t.Fatalf("enabled %v: stop %d, want %d", enabled, stop, want)
 			}
 		})

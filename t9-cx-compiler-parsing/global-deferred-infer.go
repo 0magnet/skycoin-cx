@@ -235,7 +235,7 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	astbuild.CurrentFile = deferred.GlobalDeferredFile
 	prgrm.CurrentPackage = ast.CXPackageIndex(pkg.Index)
 	_, fn := ast.FunctionMake(prgrm, functionName, deferred.GlobalDeferredFile, 0)
-	_, fnIdx := pkg.FunctionAdd(prgrm, fn)
+	fnIdx := pkg.FunctionAdd(prgrm, fn)
 	astbuild.ScopeGlobalsInitializer = true
 	Passtwo(bytes.NewBufferString(globalDeferredSource(prgrm, pkg, deferred, text, functionName, valueName)))
 	astbuild.ScopeGlobalsInitializer = false

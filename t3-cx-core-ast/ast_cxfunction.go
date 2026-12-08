@@ -67,7 +67,7 @@ func (fn *CXFunction) ExpressionByLineGet(prgrm *CXProgram, line int) (*CXExpres
 
 // InputAdd adds param to the inputs of fn. It takes a managed param, which it
 // releases when the signature does not name it or the input exists.
-func (fn *CXFunction) InputAdd(prgrm *CXProgram, param *CXArgument) *CXFunction {
+func (fn *CXFunction) InputAdd(prgrm *CXProgram, param *CXArgument) {
 	fnInputs := fn.InputsGet(prgrm)
 	for _, inputIdx := range fnInputs {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -75,7 +75,7 @@ func (fn *CXFunction) InputAdd(prgrm *CXProgram, param *CXArgument) *CXFunction 
 		input := prgrm.CXTypeSignatureFromArrayGet(inputIdx)
 		if input.NameGid == param.NameGid {
 			prgrm.CXArgBuilderRelease(param)
-			return fn
+			return
 		}
 	}
 
@@ -90,7 +90,6 @@ func (fn *CXFunction) InputAdd(prgrm *CXProgram, param *CXArgument) *CXFunction 
 
 	fn.Inputs.FieldTypeSignatureAdd(prgrm, newFieldIdx)
 
-	return fn
 }
 
 func (fn *CXFunction) InputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
@@ -120,7 +119,7 @@ func (fn *CXFunction) InputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
 // }
 
 // OutputAdd adds param to the outputs of fn like InputAdd.
-func (fn *CXFunction) OutputAdd(prgrm *CXProgram, param *CXArgument) *CXFunction {
+func (fn *CXFunction) OutputAdd(prgrm *CXProgram, param *CXArgument) {
 	fnOutputs := fn.OutputsGet(prgrm)
 	for _, outputIdx := range fnOutputs {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
@@ -128,7 +127,7 @@ func (fn *CXFunction) OutputAdd(prgrm *CXProgram, param *CXArgument) *CXFunction
 		output := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
 		if output.NameGid == param.NameGid {
 			prgrm.CXArgBuilderRelease(param)
-			return fn
+			return
 		}
 	}
 
@@ -151,7 +150,6 @@ func (fn *CXFunction) OutputAdd(prgrm *CXProgram, param *CXArgument) *CXFunction
 
 	fn.Outputs.FieldTypeSignatureAdd(prgrm, newFieldIdx)
 
-	return fn
 }
 
 func (fn *CXFunction) OutputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
@@ -181,7 +179,7 @@ func (fn *CXFunction) OutputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
 // }
 
 // ExpressionAdd ...
-func (fn *CXFunction) ExpressionAdd(prgrm *CXProgram, expr *CXExpression) *CXFunction {
+func (fn *CXFunction) ExpressionAdd(prgrm *CXProgram, expr *CXExpression) {
 	if expr.Type == CXOperationTypeAtomicOperator {
 		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
 		// Now an arena getter, site S0142.
@@ -196,10 +194,9 @@ func (fn *CXFunction) ExpressionAdd(prgrm *CXProgram, expr *CXExpression) *CXFun
 
 	fn.Expressions = append(fn.Expressions, *expr)
 	fn.ExpressionCount++
-	return fn
 }
 
-func (fn *CXFunction) ExpressionByLineNumberAdd(prgrm *CXProgram, expr *CXExpression, line int) *CXFunction {
+func (fn *CXFunction) ExpressionByLineNumberAdd(prgrm *CXProgram, expr *CXExpression, line int) {
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
 	// Now an arena getter, site S0143.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
@@ -222,8 +219,6 @@ func (fn *CXFunction) ExpressionByLineNumberAdd(prgrm *CXProgram, expr *CXExpres
 	}
 
 	fn.ExpressionCount++
-	return fn
-
 }
 
 // ExpressionRemove ...

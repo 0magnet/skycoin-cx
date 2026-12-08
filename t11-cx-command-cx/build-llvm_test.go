@@ -189,7 +189,7 @@ func llvmTestImage(readOnly bool) *ir.Image {
 // llvmTestVm runs image on vm and returns its output.
 func llvmTestVm(t *testing.T, image *ir.Image) []byte {
 	machine := vm.MachineNew(image, 1<<20)
-	stop, _ := machine.Run(image.ImageEntryMain, 0)
+	stop := machine.Run(image.ImageEntryMain, 0)
 	if stop != vm.StopReturn {
 		t.Fatalf("vm stopped with %d", stop)
 	}
@@ -678,7 +678,7 @@ func main() {
 		}
 	}
 	machine := vm.MachineNew(&recursive, 1<<20)
-	if stop, _ := machine.Run(recursive.ImageEntryMain, 0); stop != vm.StopStackOverflow {
+	if stop := machine.Run(recursive.ImageEntryMain, 0); stop != vm.StopStackOverflow {
 		t.Errorf("vm recursion stopped with %d, want the stack overflow %d", stop, vm.StopStackOverflow)
 	}
 }

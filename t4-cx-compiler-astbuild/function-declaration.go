@@ -69,7 +69,7 @@ func FunctionHeader(prgrm *ast.CXProgram, fnName ast.CXNameText, receiver []*ast
 			} else {
 				_, fn := ast.FunctionMake(prgrm, prgrm.CXProgramMethodNameIntern(receiverName, methodName), CurrentFile, LineNo)
 				fn.InputAdd(prgrm, receiver[0])
-				_, fnIdx := pkg.MethodAdd(prgrm, fn, receiverName, methodName)
+				fnIdx := pkg.MethodAdd(prgrm, fn, receiverName, methodName)
 				pkg.CurrentFunction = fnIdx
 
 				return fnIdx
@@ -87,7 +87,7 @@ func FunctionHeader(prgrm *ast.CXProgram, fnName ast.CXNameText, receiver []*ast
 				return fnIdx
 			} else {
 				_, fn := ast.FunctionMake(prgrm, fnNameGid, CurrentFile, LineNo)
-				_, fnIdx := pkg.FunctionAdd(prgrm, fn)
+				fnIdx := pkg.FunctionAdd(prgrm, fn)
 				pkg.CurrentFunction = fnIdx
 
 				return fnIdx

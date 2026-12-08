@@ -168,7 +168,7 @@ func TestFunctionalRunVmNetAllocs(t *testing.T) {
 	allocs := testing.AllocsPerRun(3, func() {
 		runNetSend(peers, payload)
 		machine.Reset()
-		if stop, _ := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})

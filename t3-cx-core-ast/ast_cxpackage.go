@@ -137,13 +137,12 @@ func PackageMake(packageName stringpool.StringGid) *CXPackage {
 //                     `CXPackage` Member handling
 
 // ImportAdd ...
-func (pkg *CXPackage) ImportAdd(prgrm *CXProgram, imp *CXPackage) *CXPackage {
+func (pkg *CXPackage) ImportAdd(prgrm *CXProgram, imp *CXPackage) {
 	if _, ok := pkg.Imports[imp.NameGid]; !ok {
 		// impIdx := prgrm.PackageInArrayAdd(imp)
 		pkg.Imports[imp.NameGid] = CXPackageIndex(imp.Index)
 	}
 
-	return pkg
 }
 
 // ImportRemove ...
@@ -157,8 +156,8 @@ func (pkg *CXPackage) ImportRemove(impName stringpool.StringGid) {
 
 // FunctionAdd adds fn, allocated by FunctionMake, to pkg. A second function of the same name is an
 // error and stays out of pkg.Functions, so the first keeps the name as in Go.
-func (pkg *CXPackage) FunctionAdd(prgrm *CXProgram, fn *CXFunction) (*CXPackage, CXFunctionGid) {
-	return pkg, pkg.addFunction(prgrm, fn, CompileErrorCodeRedeclaredBlock)
+func (pkg *CXPackage) FunctionAdd(prgrm *CXProgram, fn *CXFunction) CXFunctionGid {
+	return pkg.addFunction(prgrm, fn, CompileErrorCodeRedeclaredBlock)
 }
 
 func (pkg *CXPackage) addFunction(prgrm *CXProgram, fn *CXFunction, code CompileErrorCode) CXFunctionGid {
@@ -182,14 +181,14 @@ func (pkg *CXPackage) addFunction(prgrm *CXProgram, fn *CXFunction, code Compile
 
 // MethodAdd adds fn, the method methodName of the struct receiverName. The
 // name of fn is "receiverName.methodName", see CXProgramMethodNameIntern.
-func (pkg *CXPackage) MethodAdd(prgrm *CXProgram, fn *CXFunction, receiverName stringpool.StringGid, methodName stringpool.StringGid) (*CXPackage, CXFunctionGid) {
+func (pkg *CXPackage) MethodAdd(prgrm *CXProgram, fn *CXFunction, receiverName stringpool.StringGid, methodName stringpool.StringGid) CXFunctionGid {
 	key := CXPackageMethodKey{CXPackageMethodKeyStruct: receiverName, CXPackageMethodKeyMethod: methodName}
 	_, declared := pkg.Methods[key]
 	fnIdx := pkg.addFunction(prgrm, fn, CompileErrorCodeMethodRedeclared)
 	if !declared {
 		pkg.Methods[key] = fnIdx
 	}
-	return pkg, fnIdx
+	return fnIdx
 }
 
 // FunctionDeclarationAt returns the function declared at file, line and
@@ -253,7 +252,7 @@ func (pkg *CXPackage) StructRemove(strctName stringpool.StringGid) {
 }
 
 // GlobalAdd ...
-func (pkg *CXPackage) GlobalAdd(prgrm *CXProgram, defIdx CXArgumentIndex) *CXPackage {
+func (pkg *CXPackage) GlobalAdd(prgrm *CXProgram, defIdx CXArgumentIndex) {
 	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
 	// Now an arena getter, site S0182.
 	defArg := prgrm.CXArgFromArrayGet(defIdx)
@@ -266,13 +265,12 @@ func (pkg *CXPackage) GlobalAdd(prgrm *CXProgram, defIdx CXArgumentIndex) *CXPac
 		// Now an arena getter, site S0183.
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIdx)
 		if field.NameGid == defArg.NameGid && field.Type == TypeCXArgumentDeprecate {
-			return pkg
+			return
 		}
 	}
 
 	pkg.Globals.FieldGlobalsCXAtomicOpsAdd(prgrm, defIdx)
 
-	return pkg
 }
 
 func (pkg *CXPackage) GlobalTypeSignatureAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) *CXPackage {
