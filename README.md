@@ -223,31 +223,64 @@ prints what vm prints. See [docs/LlvmTarget.md](docs/LlvmTarget.md).
 
 ## Performance
 
-`t0-cx-tools-benchmarks/compare` holds twelve long benchmarks, each in CX and
-pure Go with the same algorithm, and each prints a hash of its results that
-`TestFunctionalCompareExpected` derives from the math. `make bench-compare` times them
-and needs taskset and, for the native column, clang. The same programs in C,
-Lua, Python and more, native and in wasm, are timed by
-[github.com/skycoin/cx-bench](https://github.com/skycoin/cx-bench). It is not
-part of `make check`. The numbers below are in milliseconds with the start up
-time taken off, the median of 3 runs pinned to one core.
+Measured 2026-12-08 by [cx-bench](https://github.com/skycoin/cx-bench) on
+an idle Intel Core i7-3770K (8 logical CPUs, Linux 7.2.11), cx at
+20ddcb8a, clang 23.1.3, Go 1.27.4, TinyGo 0.45.0 (LLVM 22.1.4), Lua 5.4.9
+and 5.5.1, LuaJIT 2.1.1792588164, gopher-lua 1.1.2, Python 3.14.8, node
+26.12.1. Each cell is the median time of one round over five runs, with
+the harness defaults. Spread, code placement and phases are in
+[results.md](https://github.com/skycoin/cx-bench/blob/main/results/2026-12-08/results.md)
+and the method in its
+[notes.md](https://github.com/skycoin/cx-bench/blob/main/results/2026-12-08/notes.md).
+The `/turbofan` rows run node with every function compiled by TurboFan.
 
-| benchmark | cx vm | Go |
-|---|---:|---:|
-| count | 838 | 18.0 |
-| fib | 1186 | 35.8 |
-| array | 857 | 6.9 |
-| struct | 974 | 6.6 |
-| memtest | 1396 | 26.4 |
-| primes | 792 | 66.4 |
-| ackermann | 957 | 71.8 |
-| digitalroot | 969 | 20.2 |
-| factorialiter | 982 | 19.0 |
-| factorialrec | 966 | 15.3 |
-| structs | 939 | 15.6 |
-| structserialize | 974 | 7.7 |
+| form | count | fib | fibiter | array | struct | memtest | primes | ackermann | ackermanniter | digitalroot | factorialiter | factorialrec | structs | structserialize |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| c | 291.0 us | 272.4 us | 4.97 ns | 13.4 us | 20 ns | 7.6 ms | 46.7 ms | 35.0 us | 43.5 us | 1.0 ms | 82 ns | 87 ns | 122.5 us | 2.76 ns |
+| go | 545.3 us | 378.2 us | 15 ns | 14.2 us | 77 ns | 21.6 ms | 52.7 ms | 176.5 us | 58.5 us | 1.2 ms | 181 ns | 237 ns | 214.4 us | 87 ns |
+| tinygo | 290.9 us | 272.4 us | 4.98 ns | 13.4 us | 20 ns | 8.3 ms | 46.4 ms | 41.8 us | 39.8 us | 977.8 us | 107 ns | 88 ns | 151.3 us | 4.43 ns |
+| lua/5.4 | 21.5 ms | 6.2 ms | 353 ns | 341.8 us | 3.6 us | 412.4 ms | 362.3 ms | 928.3 us | 1.6 ms | 40.2 ms | 3.6 us | 7.2 us | 4.7 ms | 4.6 us |
+| lua/5.5 | 9.6 ms | 6.2 ms | 344 ns | 348.6 us | 3.8 us | 438.1 ms | 330.5 ms | 948.6 us | 1.5 ms | 38.1 ms | 3.7 us | 7.4 us | 4.7 ms | 4.1 us |
+| luajit | 1.5 ms | 742.7 us | 52 ns | 13.5 us | 281 ns | 27.1 ms | 96.9 ms | 110.5 us | 233.6 us | 8.6 ms | 1.4 us | 2.2 us | 300.9 us | 279 ns |
+| gopher-lua | 201.6 ms | 30.0 ms | 14.0 us | 3.5 ms | 38.9 us | 3651.4 ms | not run (2) | 7.3 ms | 13.2 ms | 1362.3 ms | not run (2) | not run (2) | 51.0 ms | 67.3 us |
+| python | 100.4 ms | 12.4 ms | 1.1 us | 1.2 ms | 6.2 us | 1812.2 ms | 1199.3 ms | 3.3 ms | 3.1 ms | 89.3 ms | 13.3 us | 17.6 us | 18.2 ms | 14.0 us |
+| cx-vm | 29.5 ms | not run (1) | 1.4 us | 2.1 ms | 11.5 us | 1204.1 ms | 716.3 ms | not run (1) | 3.2 ms | 52.3 ms | 7.7 us | not run (1) | 13.1 ms | 10.9 us |
+| cx-image | 41.2 ms | not run (1) | 1.0 us | 1.9 ms | 14.0 us | 1202.1 ms | 660.0 ms | not run (1) | 3.2 ms | 53.5 ms | 7.9 us | not run (1) | 13.0 ms | 10.8 us |
+| cx-llvm | 291.2 us | not run (1) | 5.70 ns | 6.7 us | 21 ns | 7.6 ms | 46.5 ms | not run (1) | 42.1 us | 1.1 ms | 104 ns | not run (1) | 121.0 us | 3.86 ns |
+| c-wasm | 429.4 us | 408.9 us | 8.62 ns | 17.3 us | 87 ns | 22.2 ms | 63.4 ms | 78.4 us | 91.9 us | 3.3 ms | 197 ns | 193 ns | 222.7 us | 5.13 ns |
+| c-wasm/turbofan | 298.7 us | 293.9 us | 5.44 ns | 13.2 us | 59 ns | 14.2 ms | 52.0 ms | 61.8 us | 62.1 us | 1.6 ms | 116 ns | 112 ns | 173.9 us | 4.59 ns |
+| go-wasm | 2.0 ms | 1.5 ms | 75 ns | 48.9 us | 310 ns | 76.0 ms | 89.1 ms | 388.6 us | 315.0 us | 4.4 ms | 639 ns | 926 ns | 542.0 us | 285 ns |
+| go-wasm/turbofan | 1.3 ms | 1.6 ms | 55 ns | 34.3 us | 221 ns | 55.8 ms | 75.8 ms | 405.4 us | 186.9 us | 4.0 ms | 472 ns | 843 ns | 365.4 us | 251 ns |
+| tinygo-wasm | 427.1 us | 408.0 us | 8.60 ns | 17.3 us | 86 ns | 22.8 ms | 62.7 ms | 78.0 us | 91.5 us | 3.3 ms | 240 ns | 192 ns | 254.3 us | 5.98 ns |
+| tinygo-wasm/turbofan | 297.9 us | 254.9 us | 5.69 ns | 13.2 us | 59 ns | 15.4 ms | 51.1 ms | 50.8 us | 62.3 us | 1.6 ms | 98 ns | 112 ns | 197.1 us | 5.38 ns |
+| lua-wasm | 24.1 ms | 13.8 ms | 789 ns | 979.6 us | 5.9 us | 1146.3 ms | 714.1 ms | 2.5 ms | 3.9 ms | 84.5 ms | 6.5 us | 15.8 us | 8.6 ms | 9.7 us |
+| lua-wasm/turbofan | 13.5 ms | 9.7 ms | 511 ns | 717.7 us | 5.6 us | 647.6 ms | 489.1 ms | 1.5 ms | 2.7 ms | 58.2 ms | 4.9 us | 10.6 us | 8.6 ms | 6.7 us |
+| cx-llvm-wasm | 563.6 us | not run (1) | 12 ns | 11.2 us | 131 ns | 24.4 ms | 63.2 ms | not run (1) | 80.7 us | 5.0 ms | 399 ns | not run (1) | 345.1 us | 5.93 ns |
+| cx-llvm-wasm/turbofan | 298.9 us | not run (1) | 5.52 ns | 6.6 us | 68 ns | 14.5 ms | 51.0 ms | not run (1) | 51.2 us | 1.6 ms | 98 ns | not run (1) | 193.3 us | 5.31 ns |
+| cx-wasm | 363.1 ms | not run (1) | 9.3 us | 14.1 ms | 42.8 us | 14801.2 ms | 3323.8 ms | not run (1) | 30.5 ms | 504.6 ms | 80.7 us | not run (1) | 67.1 ms | 50.0 us |
+| cx-wasm/turbofan | 307.3 ms | not run (1) | 7.9 us | 12.9 ms | 94.8 us | 7771.2 ms | 3592.3 ms | not run (1) | 29.2 ms | 456.7 ms | 71.0 us | not run (1) | 129.9 ms | 98.1 us |
 
-See [t0-cx-tools-benchmarks/README.md](t0-cx-tools-benchmarks/README.md).
+(1) not run: the CX forms run only the loop variants fibiter,
+ackermanniter and factorialiter (D145). (2) not run: these need 64 bit
+integers, which Lua 5.1 lacks.
+
+* cx native (`cx-llvm`) is 0.50 (array) to 1.40 (structserialize) times
+  C and 0.04 to 0.92 times gc Go.
+* cx vm (`cx-vm`) is 13.6 (primes) to 149 (struct) times gc Go and 1.3
+  to 6.1 times Lua 5.4. The image runner (`cx-image`) is 12.5 to 182
+  times gc Go.
+* cx native for wasm (`cx-llvm-wasm`) under TurboFan is 0.50 (array) to
+  1.16 (structserialize) times C for wasm under TurboFan.
+* cx vm in cx.wasm (`cx-wasm`) is 37 (primes) to 288 (array) times Go
+  for wasm.
+
+`make bench-compare` times `t0-cx-tools-benchmarks/compare` in cx vm,
+cx native and Go. Its sizes are fixed in the source, so LLVM folds some of
+them (count, ackermann, structserialize). It is a regression check of cx
+against itself, not a comparison between languages. See
+[t0-cx-tools-benchmarks/README.md](t0-cx-tools-benchmarks/README.md).
+
+Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 
 ## Tests and checks
 
