@@ -214,23 +214,17 @@ reason.
 
 ## Performance
 
-`make bench-compare` times the native form as `cx-native`. On one core of an
-x86-64 desktop with clang 23.1.4, net milliseconds, the median of 5 runs:
-
-| benchmark | cx old loop | cx vm | cx native | C -O2 | native over C |
-|---|---:|---:|---:|---:|---:|
-| count | 19631 | 819 | 0 (folded) | 0.1 (folded) | - |
-| fib | 13442 | 1102 | 28.2 | 23.9 | 1.2 |
-| array | 10844 | 862 | 6.6 | 4.9 | 1.3 |
-| struct | 10540 | 951 | 2.4 | 2.0 | 1.2 |
-| memtest | 24034 | 1738 | 9.8 | 15.8 | 0.6 |
-| primes | 12066 | 740 | 55.5 | 57.3 | 1.0 |
+`make bench-compare` times the native form as `cx-native`. Measurements
+against C, Go and the other languages are in the Performance section of
+[README.md](../README.md#performance). The table that stood here, from
+2026-11-25, is in
+[benchmarks-archive/llvmtarget-performance.md](benchmarks-archive/llvmtarget-performance.md).
 
 The stack check of D143 in place of the depth check, the compare programs
 fib (fib(34)) and ackermann (350 times Ackermann(3, 5)), wall time in
 microseconds with process start, the median of 11 runs per build and the
 median over five builds that link padding of 8 to 168 bytes first, on one
-core of the same desktop:
+core of an x86-64 desktop, measured 2026-12-02 (#708):
 
 | benchmark | depth check | stack check |
 |---|---:|---:|
@@ -242,7 +236,7 @@ The stack check was faster in each of the five builds of both.
 The stack check is off by default since requirement 14. The same method,
 median of 11 runs per build over five padded builds, compares the default
 with `--llvm-stack-guard`. This run was on a loaded machine (load average
-about 7), so its absolute times are above the table before. Compare the
+about 7, #710), so its absolute times are above the table before. Compare the
 columns, not the runs:
 
 | benchmark | no guard, the default | `--llvm-stack-guard` |
