@@ -21,7 +21,7 @@
 #
 # Root under TinyGo keeps the method set of os.Root, as
 # FileSystemOs.fileSystemOsRoot is an *os.Root on Go and a *Root under
-# TinyGo, and t1-cx-runtime-sandbox/file-system.go calls its Name.
+# TinyGo, and t0-cx-library-driver/t1-cx-runtime-sandbox/file-system.go calls its Name.
 #
 # The graphics Op functions spell the CX function they run, as every row
 # of t1-cx-core-opcodetable/opcode-definitions.go does: gl.BufferData,
@@ -35,7 +35,6 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompi
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataStartGet
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataWrite
-t1-cx-runtime-sandbox/root-directory_tinygo.go|method|Root|Name
 t2-cx-runtime-ir/ir-opcode.go|enum_value||OpcodeCompilerCxCompilerErrorMessageRead
 t2-cx-runtime-ir/ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataRead
 t2-cx-runtime-ir/ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataStartGet

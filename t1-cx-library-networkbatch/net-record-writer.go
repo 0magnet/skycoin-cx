@@ -6,7 +6,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
 )
 
 // The replay record is a text sections file, see docs/Networking.md. The

@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only LoadCXProgram; no depth gain
 	"github.com/skycoin/skycoin-cx/t5-cx-tools-packagefiles"  // thin: tests use only GetImportFiles; tests only, could move the test to t5-cx-tools-packagefiles, tier 6 to 2
 	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"

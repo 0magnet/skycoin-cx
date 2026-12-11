@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-hostcommand"
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 )
 
 var fileCommandsGoldenWrite = flag.Bool("golden-write", false, "write testdata/file-commands.txt instead of comparing")

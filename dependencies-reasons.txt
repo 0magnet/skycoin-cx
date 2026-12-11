@@ -36,3 +36,4 @@ github.com/mattn/go-colorable the colored output of fatih/color on Windows
 github.com/mattn/go-isatty the terminal check of fatih/color
 github.com/inconshreveable/mousetrap the check of cobra for a cx started from the Windows explorer
 mvdan.cc/sh/v3 the shell parser and interpreter of the sys/cxshell library
+github.com/skycoin/skycoin-cx/t0-cx-library-driver the base library layer of this repository, the file system driver of the sandbox, the host paths and the open file table
