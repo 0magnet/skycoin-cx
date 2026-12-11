@@ -30,6 +30,10 @@ import (
 // and Go type strings.
 const modulePath = "github.com/skycoin/skycoin-cx"
 
+// driverModulePath is the base library module that cx requires, whose
+// packages are on the run path as well, see README.md.
+const driverModulePath = modulePath + "/t0-cx-library-driver"
+
 var codePattern = regexp.MustCompile(`VIOLATION (STRHOT-[0-9]{3}): ([A-Z]?)`)
 
 // reporterMarker in a doc comment makes a function a reporter.
@@ -144,7 +148,7 @@ func load(tags string) (map[functionQualifiedName]*function, error) {
 			return nil, err
 		}
 		exports[p.ImportPath] = p.Export
-		if p.Module != nil && p.Module.Path == modulePath && strings.HasPrefix(string(p.ImportPath), modulePath+"/") {
+		if p.Module != nil && (p.Module.Path == modulePath || p.Module.Path == driverModulePath) && strings.HasPrefix(string(p.ImportPath), modulePath+"/") {
 			own = append(own, p)
 		}
 	}
@@ -178,6 +182,7 @@ func load(tags string) (map[functionQualifiedName]*function, error) {
 		}
 		for _, f := range files {
 			rel, _ := filepath.Rel(wd, fset.Position(f.Pos()).Filename)
+			rel = strings.TrimPrefix(filepath.ToSlash(rel), "vendor/"+modulePath+"/")
 			scanFile(fset, typeFacts, f, sourceFilePathText(filepath.ToSlash(rel)), functions)
 		}
 	}
