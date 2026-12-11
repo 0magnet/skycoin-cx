@@ -2,9 +2,9 @@ package typechecker
 
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: only IsBuiltinImport; no depth gain
+	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
-	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"
 )
 
 func ImportsParse(imports []declarationextractor.ImportDeclaration) error {

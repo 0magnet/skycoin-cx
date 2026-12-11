@@ -10,12 +10,11 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages" // thin: tests use only IsDefaultPackage; no depth gain
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only LoadCXProgram; no depth gain
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only CXProgramLoad and ImportFilesGet
+	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
-	"github.com/skycoin/skycoin-cx/t5-cx-tools-packagefiles" // thin: tests use only GetImportFiles; no depth gain
-	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries" // thin: tests use only MakeProgram, RegisterPackages; could take the program as an argument, tier 8 to 7
 	"github.com/skycoin/skycoin-cx/t8-cx-compiler-typechecker"
 )
@@ -541,7 +540,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			files, err := packagefiles.ImportFilesGet("test")
+			files, err := packageloader.ImportFilesGet("test")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -707,7 +706,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			files, err := packagefiles.ImportFilesGet("test")
+			files, err := packageloader.ImportFilesGet("test")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -886,7 +885,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			files, err := packagefiles.ImportFilesGet("test")
+			files, err := packageloader.ImportFilesGet("test")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1220,7 +1219,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			files, err := packagefiles.ImportFilesGet("test")
+			files, err := packageloader.ImportFilesGet("test")
 			if err != nil {
 				t.Fatal(err)
 			}

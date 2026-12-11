@@ -2,9 +2,9 @@ package typechecker
 
 import (
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: only File; no depth gain
+	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
-	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer" // thin: only CompileErrorsPrint; no depth gain
-	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"
+	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"   // thin: only CompileErrorsPrint; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-runtime-libraries" // thin: only MakeProgram, RegisterPackages; could take the program as an argument, tier 8 to 7
 )
 

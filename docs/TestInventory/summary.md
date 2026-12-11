@@ -167,7 +167,7 @@ These need a replacement functional or integration test before they are deleted.
 - `t4-cx-compiler-astbuild/constcodes_test.go`: TestConstantsHaveTheirOwnCodes
 - `t5-cx-tools-packagefiles/import-files-get-setup_test.go`: TestMain
 - `t6-cx-command-core/program_file_test.go`: TestCoreProgramLoadFile
-- `t6-cx-compiler-declarationextractor/declaration-extract-setup_test.go`: TestMain
+- `t2-cx-compiler-declarationextractor/declaration-extract-setup_test.go`: TestMain
 - `t8-cx-compiler-typechecker/declaration-parse-setup_test.go`: TestMain
 
 ### skycoin-cx-agents (43)

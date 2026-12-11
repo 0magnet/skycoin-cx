@@ -1,4 +1,4 @@
-package packagefiles_test
+package packageloader_test
 
 import (
 	"testing"
@@ -7,8 +7,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
-	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild" // thin: tests use only AST; tests only set actions.AST = nil, could drop it, tier 5 to 2
-	"github.com/skycoin/skycoin-cx/t5-cx-tools-packagefiles"
 )
 
 func TestFile_Output_GetImportFiles(t *testing.T) {
@@ -40,8 +38,6 @@ func TestFile_Output_GetImportFiles(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			astbuild.AST = nil
-
 			_, _, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
@@ -51,7 +47,7 @@ func TestFile_Output_GetImportFiles(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			files, err := packagefiles.ImportFilesGet(tc.programName)
+			files, err := packageloader.ImportFilesGet(tc.programName)
 			if err != nil {
 				t.Fatal(err)
 			}

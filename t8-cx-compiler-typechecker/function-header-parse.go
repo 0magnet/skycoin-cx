@@ -5,9 +5,9 @@ import (
 	"regexp"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: only File; no depth gain
+	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
-	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"
 )
 
 // Parse Function Headers
