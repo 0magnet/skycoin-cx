@@ -1,6 +1,6 @@
 module github.com/skycoin/skycoin-cx
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/0magnet/websh v0.0.1-0.20261202210137-407db2a23c45

@@ -1,6 +1,6 @@
 module github.com/skycoin/skycoin-cx/t12-cx-runtime-cxos
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261211115927-3bec59f2e7d9
