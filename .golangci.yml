@@ -272,17 +272,17 @@ linters:
         linters: [errcheck]
       - path: ^t5-cx-runtime-core/core-trailer\.go$
         linters: [errcheck]
-      - path: ^t5-cx-tools-packagefiles/import-files-get_test\.go$
+      - path: ^t1-cx-tools-packageloader/import-files-get_test\.go$
         linters: [staticcheck]
-      - path: ^t5-cx-tools-packagefiles/import-files-get-setup_test\.go$
+      - path: ^t1-cx-tools-packageloader/import-files-get-setup_test\.go$
         linters: [errcheck]
       - path: ^t6-cx-command-core/core-run\.go$
         linters: [errcheck]
-      - path: ^t6-cx-compiler-declarationextractor/declaration-extract\.go$
+      - path: ^t2-cx-compiler-declarationextractor/declaration-extract\.go$
         linters: [unparam]
-      - path: ^t6-cx-compiler-declarationextractor/declaration-extract_test\.go$
+      - path: ^t2-cx-compiler-declarationextractor/declaration-extract_test\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t6-cx-compiler-declarationextractor/declaration-extract-setup_test\.go$
+      - path: ^t2-cx-compiler-declarationextractor/declaration-extract-setup_test\.go$
         linters: [errcheck]
       - path: ^t8-cx-compiler-fullparsing/lexer-scan\.go$
         linters: [ineffassign, unconvert]

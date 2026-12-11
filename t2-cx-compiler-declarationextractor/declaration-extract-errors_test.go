@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: only File; no depth gain
-	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"
+	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 )
 
 // A bad package line makes every extractor of the file fail. See #123.

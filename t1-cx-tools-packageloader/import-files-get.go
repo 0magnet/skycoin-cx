@@ -1,18 +1,17 @@
-package packagefiles
+package packageloader
 
 import (
 	"errors"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader"
 )
 
 // ImportFilesGet returns every file of the program stored under programName.
-func ImportFilesGet(programName packagestore.BucketKeyText) (files []*packageloader.File, err error) {
+func ImportFilesGet(programName packagestore.BucketKeyText) (files []*File, err error) {
 	if programName == "" {
 		return files, errors.New("GetImportFiles: empty program name")
 	}
-	stored, err := packageloader.ProgramRead(programName)
+	stored, err := ProgramRead(programName)
 	if err != nil {
 		return files, err
 	}

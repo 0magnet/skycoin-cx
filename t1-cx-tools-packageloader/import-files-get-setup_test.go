@@ -1,4 +1,4 @@
-package packagefiles_test
+package packageloader_test
 
 import (
 	"fmt"

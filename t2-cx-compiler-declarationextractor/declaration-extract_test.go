@@ -9,9 +9,8 @@ import (
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only LoadCXProgram; no depth gain
-	"github.com/skycoin/skycoin-cx/t5-cx-tools-packagefiles"  // thin: tests use only GetImportFiles; tests only, could move the test to t5-cx-tools-packagefiles, tier 6 to 2
-	"github.com/skycoin/skycoin-cx/t6-cx-compiler-declarationextractor"
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only CXProgramLoad and ImportFilesGet
+	"github.com/skycoin/skycoin-cx/t2-cx-compiler-declarationextractor"
 )
 
 // Sets the offset for windows or other os
@@ -1441,7 +1440,7 @@ func TestDeclarationExtractor_ExtractAllDeclarations(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			files, err := packagefiles.ImportFilesGet("mypkg1")
+			files, err := packageloader.ImportFilesGet("mypkg1")
 			if err != nil {
 				t.Fatal(err)
 			}
