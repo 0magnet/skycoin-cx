@@ -5,7 +5,7 @@ type TaskServerHealth struct {
 	// TaskServerHealthStatusText is ok while the server takes tasks and
 	// closed after Close.
 	TaskServerHealthStatusText   string `json:"status"`
-	TaskServerHealthTaskCount    int    `json:"processes"`
+	TaskServerHealthTaskCount    int    `json:"tasks"`
 	TaskServerHealthRunningCount int    `json:"running"`
 	TaskServerHealthExitedCount  int    `json:"exited"`
 	TaskServerHealthStoppedCount int    `json:"stopped"`

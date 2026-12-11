@@ -301,25 +301,25 @@ func TestFunctionalTaskServerHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	var hello TaskStatus
-	taskTestHTTP(t, "POST", base+"/processes", string(request), http.StatusCreated, &hello)
+	taskTestHTTP(t, "POST", base+"/tasks", string(request), http.StatusCreated, &hello)
 	taskTestUntil(t, "hello to exit", func() bool {
-		taskTestHTTP(t, "GET", base+"/processes/"+string(hello.TaskStatusIdentifier), "", http.StatusOK, &hello)
+		taskTestHTTP(t, "GET", base+"/tasks/"+string(hello.TaskStatusIdentifier), "", http.StatusOK, &hello)
 		return hello.TaskStatusState == TaskStateExited
 	})
 	var output TaskOutput
-	taskTestHTTP(t, "GET", base+"/processes/"+string(hello.TaskStatusIdentifier)+"/output", "", http.StatusOK, &output)
+	taskTestHTTP(t, "GET", base+"/tasks/"+string(hello.TaskStatusIdentifier)+"/output", "", http.StatusOK, &output)
 	if output.TaskOutputStdoutText != "hello\n" || hello.TaskStatusExitCode != 0 {
 		t.Errorf("hello %+v, output %+v", hello, output)
 	}
 
 	var loop TaskStatus
-	taskTestHTTP(t, "POST", base+"/processes", `{"sources": ["`+filepath.ToSlash(taskTestProgramWrite(t, "loop.cx", taskTestLoopSource))+`"], "arguments": ["++http"]}`, http.StatusCreated, &loop)
+	taskTestHTTP(t, "POST", base+"/tasks", `{"sources": ["`+filepath.ToSlash(taskTestProgramWrite(t, "loop.cx", taskTestLoopSource))+`"], "arguments": ["++http"]}`, http.StatusCreated, &loop)
 	var list []TaskStatus
-	taskTestHTTP(t, "GET", base+"/processes", "", http.StatusOK, &list)
+	taskTestHTTP(t, "GET", base+"/tasks", "", http.StatusOK, &list)
 	if len(list) != 2 || list[0].TaskStatusIdentifier != hello.TaskStatusIdentifier || list[1].TaskStatusIdentifier != loop.TaskStatusIdentifier {
 		t.Errorf("list %+v", list)
 	}
-	taskTestHTTP(t, "POST", base+"/processes/"+string(loop.TaskStatusIdentifier)+"/stop", "", http.StatusAccepted, nil)
+	taskTestHTTP(t, "POST", base+"/tasks/"+string(loop.TaskStatusIdentifier)+"/stop", "", http.StatusAccepted, nil)
 	if status := taskTestWait(t, server, loop.TaskStatusIdentifier); status.TaskStatusState != TaskStateStopped {
 		t.Errorf("loop %+v", status)
 	}
@@ -329,11 +329,11 @@ func TestFunctionalTaskServerHTTP(t *testing.T) {
 	}
 
 	var refusal map[string]string
-	taskTestHTTP(t, "GET", base+"/processes/99", "", http.StatusNotFound, &refusal)
+	taskTestHTTP(t, "GET", base+"/tasks/99", "", http.StatusNotFound, &refusal)
 	if refusal["error"] == "" {
 		t.Errorf("no error text in %v", refusal)
 	}
-	taskTestHTTP(t, "POST", base+"/processes/99/stop", "", http.StatusNotFound, nil)
-	taskTestHTTP(t, "POST", base+"/processes", `{"sources": []}`, http.StatusBadRequest, nil)
-	taskTestHTTP(t, "POST", base+"/processes", `{"unknown": 1}`, http.StatusBadRequest, nil)
+	taskTestHTTP(t, "POST", base+"/tasks/99/stop", "", http.StatusNotFound, nil)
+	taskTestHTTP(t, "POST", base+"/tasks", `{"sources": []}`, http.StatusBadRequest, nil)
+	taskTestHTTP(t, "POST", base+"/tasks", `{"unknown": 1}`, http.StatusBadRequest, nil)
 }
