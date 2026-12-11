@@ -193,6 +193,7 @@
 
 #### Changed
 
+- Go 1.27.5, from 1.27.4, in go.mod and the two module go.mod files, so the release toolchain is go1.27.5. It fixes GO-2026-7038 in encoding/json, which make vulncheck reported
 - The cxos HTTP API serves `/tasks`, `/tasks/{id}`, `/tasks/{id}/stop` and `/tasks/{id}/output` in place of the `/processes` routes, and `GET /health` gives the task count as `tasks` in place of `processes`, so the API says task as the Go API does (NamingStandard R2). Nothing used the old routes
 - Needs action: `t1-cx-runtime-sandbox`, `t0-cx-runtime-hostpath` and `t0-cx-library-filetable` moved into the module `github.com/skycoin/skycoin-cx/t0-cx-library-driver`, the base library layer, which imports nothing from CX. A Go program that imports them, such as skycoin-cx-playground, changes the import path to `github.com/skycoin/skycoin-cx/t0-cx-library-driver/<folder>`. The package names are unchanged. The file log of the sandbox has its own switch, `sandbox.FileLogEnable`, which cx and `os.LogFile` set with `filelog.Enable`
 - The test class guard is now unreachable assert, and its Go tests are named `TestUnreachableAssert<Subject>`, in docs/Testing.md, check-test-names.sh and the tests t0-cx-core-objmodelgen generates (NamingStandard R1 and R2). A `-run` pattern on the old prefix selects nothing now
