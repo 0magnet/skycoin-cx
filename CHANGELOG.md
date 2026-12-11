@@ -95,6 +95,7 @@
 
 #### Added
 
+- Two FileLog conversions. `filelogre.FileLogReOperationSequenceDifferenceCompute(fromTree, toTree)` returns the Re operations that turn one file tree into another, a line delta for a changed text file and a byte remove and insert for a changed binary file. `filelogun.FileLogUnOperationPairSequenceReConvert(sequence)` returns the Redo of each applied pair of a Un sequence as a Re sequence
 - FileLog, the redo and undo journal of file system operations, moved from skycoin-cx-agents into the `t0-cx-library-driver` module as `t0-cx-library-filelogdriver`, `t1-cx-library-filelogre` and `t2-cx-library-filelogun` (packages `filelogdriver`, `filelogre`, `filelogun`, exported names unchanged). It is a different thing from `t0-cx-runtime-filelog`, the `--log-file` text log of file calls
 - cxos, the CX process server, in the new Go module `t12-cx-runtime-cxos`. `cxos.TaskServer` runs CX programs as tasks, each in a child process, with their state, exit code, open files and output, stops them through the stop context of the VM, and serves the same as a JSON HTTP API (`/processes`, `/health`). The `cxos` command serves it alone. See `t12-cx-runtime-cxos/README.md`
 - `cx.ProgramRunOptions.ProgramRunOptionsFileSystem` gives a run of `cx.ProgramRun` the file system backing the host keeps, in place of the one `--file-system` and `--sandbox` open, so the host can watch and read the files of the run
