@@ -7,8 +7,7 @@ import (
 	"sort"
 	"unsafe"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
-	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
 )
 
 // PathLengthMaximum is the longest path a program may pass, in bytes. Synth
@@ -74,7 +73,7 @@ func pathReject(code FileErrorCode, reason FilePathReason, pathBytes []byte) (Pa
 		FileErrorOperation: FileOperationPathValidate,
 		FileErrorReason:    reason,
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationPathValidate, nil, pathBytes, fileError)
 	}
 	return Path{}, fileError
@@ -99,7 +98,7 @@ func FileOpen(fileSystem FileSystem, programPath Path) (filetable.File, *FileErr
 	if fileError := rootCheck(fileSystem, FileOperationOpen); fileError != nil {
 		return nil, fileError
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationOpen, fileSystem, programPath.pathText, nil)
 	}
 	file, err := fileSystem.FileSystemFileOpen(FileSystemPathText(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))), os.O_RDONLY)
@@ -116,7 +115,7 @@ func FileCreate(fileSystem FileSystem, programPath Path) (filetable.File, *FileE
 	if fileError := rootCheck(fileSystem, FileOperationCreate); fileError != nil {
 		return nil, fileError
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationCreate, fileSystem, programPath.pathText, nil)
 	}
 	file, err := fileSystem.FileSystemFileOpen(FileSystemPathText(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))), os.O_RDWR|os.O_CREATE|os.O_TRUNC)
@@ -135,7 +134,7 @@ func FileOpenReadWrite(fileSystem FileSystem, programPath Path) (filetable.File,
 	if fileError := rootCheck(fileSystem, FileOperationOpenReadWrite); fileError != nil {
 		return nil, fileError
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationOpenReadWrite, fileSystem, programPath.pathText, nil)
 	}
 	file, err := fileSystem.FileSystemFileOpen(FileSystemPathText(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))), os.O_RDWR|os.O_CREATE)
@@ -153,7 +152,7 @@ func FileRemove(fileSystem FileSystem, programPath Path) *FileError {
 	if fileError := rootCheck(fileSystem, FileOperationRemove); fileError != nil {
 		return fileError
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationRemove, fileSystem, programPath.pathText, nil)
 	}
 	if err := fileSystem.FileSystemFileRemove(FileSystemPathText(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))); err != nil {
@@ -170,7 +169,7 @@ func DirectoryCreate(fileSystem FileSystem, programPath Path) *FileError {
 	if fileError := rootCheck(fileSystem, FileOperationDirectoryCreate); fileError != nil {
 		return fileError
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationDirectoryCreate, fileSystem, programPath.pathText, nil)
 	}
 	if err := fileSystem.FileSystemDirectoryTreeCreate(FileSystemPathText(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))); err != nil {
@@ -193,12 +192,12 @@ func DirectoryRemove(fileSystem FileSystem, programPath Path) *FileError {
 			FileErrorOperation: FileOperationDirectoryRemove,
 			FileErrorReason:    FilePathReasonSandboxRoot,
 		}
-		if filelog.Enabled() {
+		if fileLogEnabled {
 			fileLogPrint(FileOperationDirectoryRemove, nil, programPath.pathText, fileError)
 		}
 		return fileError
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationDirectoryRemove, fileSystem, programPath.pathText, nil)
 	}
 	if err := fileSystem.FileSystemDirectoryTreeRemove(FileSystemPathText(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText)))); err != nil {
@@ -216,7 +215,7 @@ func DirectoryList(dst []byte, fileSystem FileSystem, programPath Path) ([]byte,
 	if fileError := rootCheck(fileSystem, FileOperationDirectoryList); fileError != nil {
 		return dst, fileError
 	}
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(FileOperationDirectoryList, fileSystem, programPath.pathText, nil)
 	}
 	entries, err := fileSystem.FileSystemDirectoryEntriesRead(FileSystemPathText(unsafe.String(unsafe.SliceData(programPath.pathText), len(programPath.pathText))))
@@ -254,7 +253,7 @@ func FileRead(fileSystem FileSystem, programPath Path) ([]byte, *FileError) {
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func pathFileError(operation FileOperationCode, programPath Path, err error) *FileError {
 	fileError := fileErrorFromFileSystemError(operation, programPath.pathText, err)
-	if filelog.Enabled() {
+	if fileLogEnabled {
 		fileLogPrint(operation, nil, programPath.pathText, fileError)
 	}
 	return fileError

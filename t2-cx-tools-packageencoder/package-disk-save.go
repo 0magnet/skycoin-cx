@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-packagestore"
 	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: only ReadProgram and StoredPackage; no depth gain
 )

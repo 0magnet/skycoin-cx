@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
 )
 
 // shellTestRun runs script on a fresh ram disk with input as standard input.

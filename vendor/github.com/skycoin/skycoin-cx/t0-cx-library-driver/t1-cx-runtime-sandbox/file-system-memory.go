@@ -7,7 +7,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-filetable"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-library-filetable"
 )
 
 // FileSystemMemory is the ram disk backing, a tree of files and directories

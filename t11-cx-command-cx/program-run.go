@@ -11,12 +11,12 @@ import (
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-compiler-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-terminal"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-terminalos"
-	sandbox "github.com/skycoin/skycoin-cx/t1-cx-runtime-sandbox"
 
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-library-networkbatch"
@@ -348,6 +348,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	*/
 	if options.debugFileAccess {
 		filelog.Enable(true)
+		sandbox.FileLogEnable(true)
 	}
 
 	/*

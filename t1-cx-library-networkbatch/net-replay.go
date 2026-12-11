@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
-	"github.com/skycoin/skycoin-cx/t0-cx-runtime-hostpath"
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-runtime-hostpath"
 )
 
 // netReplay is a loaded record and the next update to show.
