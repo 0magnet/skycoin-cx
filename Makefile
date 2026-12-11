@@ -211,11 +211,13 @@ test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the 
 	./check-chain-386.sh ./bin/$(CXEXE) ./bin/cx386$(EXE)
 
 # t11 takes 6 to 9 minutes on the macOS and Windows runners, close to the 10 minute default.
-test-go: ## Run the Go unit tests
+test-go: ## Run the Go unit tests of the cx module and the t0-cx-library-driver module
 	go test -timeout 20m ./...
+	cd t0-cx-library-driver && go test -timeout 20m ./...
 
 vet: ## go vet with default and ptr64 tags, and gofmt
 	go vet ./...
+	cd t0-cx-library-driver && go vet ./... && GOOS=js GOARCH=wasm go vet ./...
 	@files=$$(gofmt -l $$(git ls-files '*.go' | grep -v '^vendor/')); test -z "$$files" || { echo "gofmt -l lists: $$files"; exit 1; }
 	go vet -tags ptr64 ./t0-cx-core-valuetypes ./t3-cx-core-ast
 
@@ -228,8 +230,9 @@ test-gui: ## Run the cxfx Go tests of t6-cx-library-graphics, build cx with cxfx
 	go build -o ./bin/cxtest ./t1-cx-tools-programtest
 	$(if $(DISPLAY),,xvfb-run -a) ./bin/cxtest --cxpath=$(CURDIR)/bin/cx-gui$(EXE) --wdir=./tests --log=fail,stderr --enable-tests=gui
 
-lint: ## golangci-lint with .golangci.yml, the version the lint job of CI pins
+lint: ## golangci-lint with .golangci.yml of the cx module and the t0-cx-library-driver module, the version the lint job of CI pins
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c .golangci.yml ./...
+	cd t0-cx-library-driver && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c ../.golangci.yml ./...
 
 vulncheck: ## govulncheck of the module and the Go standard library
 	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...

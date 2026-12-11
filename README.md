@@ -345,6 +345,12 @@ runner. `tests/` holds the CX test programs, `lib/` CX libraries and
 `t0-cx-tools-benchmarks/` the benchmarks. `CLEANUP.md` lists every file of the former
 CX repositories with a keep, merge or delete recommendation.
 
+`t0-cx-library-driver/` is a Go module of its own, the base library layer
+under CX. It imports nothing from CX, so another program can use it alone.
+It holds the file system driver, the sandbox with its OS, memory and
+browser local storage backings, the host paths and the open file table.
+Its packages sit one level below it and keep the tier of their folder.
+
 The code follows these rules, each listed in
 [docs/Conventions.md](docs/Conventions.md).
 
