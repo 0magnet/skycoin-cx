@@ -351,6 +351,13 @@ It holds the file system driver, the sandbox with its OS, memory and
 browser local storage backings, the host paths and the open file table.
 Its packages sit one level below it and keep the tier of their folder.
 
+`t12-cx-runtime-cxos/` is a Go module of its own too, cxos, the CX process
+server. It runs CX programs as tasks, each in a child process, and reports
+their state, open files and output, as a Go library and as a JSON HTTP API
+that the `cxos` command serves. The layers are base drivers
+(`t0-cx-library-driver`), the CX language and VM, cxos, then agents and
+skills. See [its README](t12-cx-runtime-cxos/README.md).
+
 The code follows these rules, each listed in
 [docs/Conventions.md](docs/Conventions.md).
 

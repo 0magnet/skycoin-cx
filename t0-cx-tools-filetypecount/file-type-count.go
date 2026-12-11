@@ -20,6 +20,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	// The packages of the t0-cx-library-driver and t12-cx-runtime-cxos modules.
+	modulePackageFiles, err := filepath.Glob("t[0-9]*-*/t[0-9]*-*/*.go")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	tierFiles = append(tierFiles, modulePackageFiles...)
 	var multipleTypeFiles []string
 	for _, tierFile := range tierFiles {
 		typeCount, err := fileTypeCount(tierFile)

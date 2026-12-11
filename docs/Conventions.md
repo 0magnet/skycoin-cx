@@ -7,7 +7,8 @@ document or check script.
    `t<N>-<name>`, where N is 1 plus the highest tier it imports. `make
    check-tiers` runs [check-tiers.sh](../check-tiers.sh). See the layout
    section of the [README](../README.md#repository-layout). The packages of
-   the `t0-cx-library-driver` module sit one level below its folder.
+   the `t0-cx-library-driver` and `t12-cx-runtime-cxos` modules sit one
+   level below their folder.
 2. **Explicit Init.** No `func init()` outside package main. Setup is an
    exported Init function that the cx command (`t11-cx-command-cx`) calls in order. `make
    check-inits` runs [check-inits.sh](../check-inits.sh) against
