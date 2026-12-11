@@ -132,6 +132,10 @@ linters:
         linters: [errcheck, staticcheck]
       - path: ^t0-cx-library-driver/t1-cx-runtime-sandbox/path-file-operation\.go$
         linters: [errcheck]
+      # The approved FileLog names keep the error kind last (NamingStandard.md R4).
+      - path: ^t0-cx-library-driver/t0-cx-library-filelogdriver/file-log-operation-conflict-invalid-errors\.go$
+        linters: [staticcheck]
+        text: "ST1012:"
       - path: ^t10-cx-tools-repl/repl-eval\.go$
         linters: [errcheck, staticcheck]
       - path: ^t10-cx-tools-repl/repl-eval_test\.go$
