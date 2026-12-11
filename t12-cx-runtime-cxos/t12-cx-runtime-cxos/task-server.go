@@ -16,12 +16,12 @@ import (
 // the package documentation. Its methods are safe for concurrent use. It
 // serves its HTTP API as an http.Handler:
 //
-//	POST /processes             start a task from a TaskStartRequest, 201 and its TaskStatus
-//	GET  /processes             the TaskStatus of every task, oldest first
-//	GET  /processes/{id}        the TaskStatus of one task
-//	POST /processes/{id}/stop   stop one task, 202 and its TaskStatus
-//	GET  /processes/{id}/output the TaskOutput of one task
-//	GET  /health                the TaskServerHealth
+//	POST /tasks              start a task from a TaskStartRequest, 201 and its TaskStatus
+//	GET  /tasks              the TaskStatus of every task, oldest first
+//	GET  /tasks/{id}         the TaskStatus of one task
+//	POST /tasks/{id}/stop    stop one task, 202 and its TaskStatus
+//	GET  /tasks/{id}/output  the TaskOutput of one task
+//	GET  /health             the TaskServerHealth
 //
 // A failure answers {"error": text} with 400, 404 or 409.
 type TaskServer struct {
@@ -61,11 +61,11 @@ func TaskServerNew(options TaskServerOptions) (*TaskServer, error) {
 	}
 	server := &TaskServer{taskServerOptions: options, taskServerTasks: map[TaskIdentifier]*taskRecord{}}
 	server.taskServerRoutes = http.NewServeMux()
-	server.taskServerRoutes.HandleFunc("POST /processes", server.taskServerStartServe)
-	server.taskServerRoutes.HandleFunc("GET /processes", server.taskServerListServe)
-	server.taskServerRoutes.HandleFunc("GET /processes/{id}", server.taskServerStatusServe)
-	server.taskServerRoutes.HandleFunc("POST /processes/{id}/stop", server.taskServerStopServe)
-	server.taskServerRoutes.HandleFunc("GET /processes/{id}/output", server.taskServerOutputServe)
+	server.taskServerRoutes.HandleFunc("POST /tasks", server.taskServerStartServe)
+	server.taskServerRoutes.HandleFunc("GET /tasks", server.taskServerListServe)
+	server.taskServerRoutes.HandleFunc("GET /tasks/{id}", server.taskServerStatusServe)
+	server.taskServerRoutes.HandleFunc("POST /tasks/{id}/stop", server.taskServerStopServe)
+	server.taskServerRoutes.HandleFunc("GET /tasks/{id}/output", server.taskServerOutputServe)
 	server.taskServerRoutes.HandleFunc("GET /health", server.taskServerHealthServe)
 	return server, nil
 }

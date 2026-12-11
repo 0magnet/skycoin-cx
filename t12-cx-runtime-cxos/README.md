@@ -27,8 +27,8 @@ level below it and keep the tier of their folder.
 cd t12-cx-runtime-cxos
 go build -o cxos ./t13-cx-command-cxos
 ./cxos -address 127.0.0.1:7480
-curl -X POST localhost:7480/processes -d '{"sources": ["/path/hello.cx"]}'
-curl localhost:7480/processes/1/output
+curl -X POST localhost:7480/tasks -d '{"sources": ["/path/hello.cx"]}'
+curl localhost:7480/tasks/1/output
 ```
 
 ## Use it from Go
@@ -50,11 +50,11 @@ names another binary that calls it.
 
 | Go | HTTP |
 |---|---|
-| `TaskStart(TaskStartRequest) (TaskStatus, error)` | `POST /processes`, 201 |
-| `TaskList() []TaskStatus` | `GET /processes` |
-| `TaskStatusRead(id) (TaskStatus, error)` | `GET /processes/{id}` |
-| `TaskStop(id) error` | `POST /processes/{id}/stop`, 202 |
-| `TaskOutputRead(id) (TaskOutput, error)` | `GET /processes/{id}/output` |
+| `TaskStart(TaskStartRequest) (TaskStatus, error)` | `POST /tasks`, 201 |
+| `TaskList() []TaskStatus` | `GET /tasks` |
+| `TaskStatusRead(id) (TaskStatus, error)` | `GET /tasks/{id}` |
+| `TaskStop(id) error` | `POST /tasks/{id}/stop`, 202 |
+| `TaskOutputRead(id) (TaskOutput, error)` | `GET /tasks/{id}/output` |
 | `TaskWait(ctx, id) (TaskStatus, error)` | |
 | `HealthRead() TaskServerHealth` | `GET /health` |
 | `Close(ctx) error` | |
