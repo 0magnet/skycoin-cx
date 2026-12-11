@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -25,6 +26,10 @@ type ProgramRunOptions struct {
 	// vm at its next backward jump. The run prints no error and ProgramRun
 	// returns valuetypes.CXRuntimeStopped. Nil never stops the run.
 	ProgramRunOptionsStopContext context.Context
+	// ProgramRunOptionsFileSystem is the backing of the file library in
+	// place of the one --file-system and --sandbox open. The host keeps it
+	// and closes it after the run. Nil opens the backing as cx does.
+	ProgramRunOptionsFileSystem sandbox.FileSystem
 
 	// programRunStateRelease ends the part of the run that holds
 	// programRunStateLock. ProgramRun sets it.

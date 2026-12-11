@@ -190,18 +190,22 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 // command, and returns the exit code.
 func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *ProgramRunOptions) int {
 	stderr := programRunStderrWriterOf(host)
-	sandboxRoot, err := hostpath.SandboxRootNew(options.sandbox)
-	if err != nil {
-		fmt.Fprintf(stderr, "cannot open the sandbox: --sandbox %v\n", err)
-		return valuetypes.CXCompilationError
+	if host != nil && host.ProgramRunOptionsFileSystem != nil {
+		astbuild.AST.ProgramFileSystem = host.ProgramRunOptionsFileSystem
+	} else {
+		sandboxRoot, err := hostpath.SandboxRootNew(options.sandbox)
+		if err != nil {
+			fmt.Fprintf(stderr, "cannot open the sandbox: --sandbox %v\n", err)
+			return valuetypes.CXCompilationError
+		}
+		fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(options.fileSystem), sandboxRoot)
+		if fileError != nil {
+			fmt.Fprintf(stderr, "cannot open the sandbox: %s\n", fileError.FileErrorText)
+			return valuetypes.CXCompilationError
+		}
+		defer sandbox.FileSystemClose(fileSystem)
+		astbuild.AST.ProgramFileSystem = fileSystem
 	}
-	fileSystem, fileError := sandbox.FileSystemOpen(sandbox.FileSystemBackingName(options.fileSystem), sandboxRoot)
-	if fileError != nil {
-		fmt.Fprintf(stderr, "cannot open the sandbox: %s\n", fileError.FileErrorText)
-		return valuetypes.CXCompilationError
-	}
-	defer sandbox.FileSystemClose(fileSystem)
-	astbuild.AST.ProgramFileSystem = fileSystem
 	traceStop, problem := traceStart(astbuild.AST, options.trace)
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-runtime-sandbox"
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-hosttrace"
 )
 
@@ -123,5 +124,41 @@ func TestFunctionalProgramRunTwice(t *testing.T) {
 		if code := ProgramRun([]string{"--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout}); code != 0 || stdout.String() != "hello\n" {
 			t.Fatalf("run %d returned %d and printed %q", run, code, stdout.String())
 		}
+	}
+}
+
+// A run on the file system the host gives writes its files there, and the
+// host can read them after the run, as it keeps the backing.
+func TestFunctionalProgramRunHostFileSystem(t *testing.T) {
+	dir := t.TempDir()
+	program := filepath.Join(dir, "write.cx")
+	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tf = os.OpenReadWrite(\"host.tmp\")\n\tvar ok bool\n\tok = os.WriteUI32(f, 7U)\n\tok = os.Close(f)\n\tprintf(\"%v\\n\", ok)\n}\n"
+	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fileSystem := sandbox.FileSystemMemoryMake()
+	var stdout, stderr bytes.Buffer
+	code := ProgramRun([]string{"--enable=file", program}, ProgramRunOptions{
+		ProgramRunOptionsStdoutWriter: &stdout,
+		ProgramRunOptionsStderrWriter: &stderr,
+		ProgramRunOptionsFileSystem:   fileSystem,
+	})
+	if code != 0 || stdout.String() != "true\n" {
+		t.Fatalf("ProgramRun returned %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+	file, err := fileSystem.FileSystemFileOpen("host.tmp", os.O_RDONLY)
+	if err != nil {
+		t.Fatalf("the file is not in the host file system: %v", err)
+	}
+	content := make([]byte, 8)
+	count, err := file.Read(content)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count != 4 || content[0] != 7 {
+		t.Errorf("the file holds % x, want 07 00 00 00", content[:count])
+	}
+	if _, err := os.Stat(filepath.Join(dir, "host.tmp")); err == nil {
+		t.Error("the run wrote the file to the OS sandbox")
 	}
 }
