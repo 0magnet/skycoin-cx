@@ -72,6 +72,26 @@ exited, stopped or failed), `exit_code`, `error`, and `open_files` with the
 path, mode and bytes read and written of each file the program has open.
 Output keeps the last 1 MiB of stdout and of stderr.
 
+## Use it from an agent
+
+`cxos -mcp` serves the same tasks over the Model Context Protocol on stdin
+and stdout, in place of HTTP, so a coding agent such as Crush can run CX.
+`TaskServer.MCPServe` is the same from Go. The tools are `task_run` (compile
+and run CX source text or files, wait up to `wait_seconds` and return the
+status and output, with compile errors in stderr), `task_start`,
+`task_list`, `task_status_read`, `task_output_read`, `task_stop` and
+`health_read`. The tasks stop when stdin ends.
+
+In `crush.json`:
+
+```json
+{
+  "mcp": {
+    "cxos": {"type": "stdio", "command": "/path/to/cxos", "args": ["-mcp"]}
+  }
+}
+```
+
 ## Why each task is a child process
 
 The CX VM keeps state per process. The compiler, the library tables and
