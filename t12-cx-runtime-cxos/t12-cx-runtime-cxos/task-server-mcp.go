@@ -34,45 +34,6 @@ const (
 // mcpLineBytesLimit bounds one request line, which carries CX source.
 const mcpLineBytesLimit = 16 << 20
 
-type mcpRequest struct {
-	MCPRequestVersionText string          `json:"jsonrpc"`
-	MCPRequestIdentifier  json.RawMessage `json:"id,omitempty"`
-	MCPRequestMethodText  string          `json:"method"`
-	MCPRequestParameters  json.RawMessage `json:"params,omitempty"`
-}
-
-type mcpResponse struct {
-	MCPResponseVersionText string          `json:"jsonrpc"`
-	MCPResponseIdentifier  json.RawMessage `json:"id"`
-	MCPResponseResult      any             `json:"result,omitempty"`
-	MCPResponseError       *mcpError       `json:"error,omitempty"`
-}
-
-type mcpError struct {
-	MCPErrorCode            int    `json:"code"`
-	MCPErrorDescriptionText string `json:"message"`
-}
-
-type mcpTool struct {
-	MCPToolName            string         `json:"name"`
-	MCPToolDescriptionText string         `json:"description"`
-	MCPToolInputSchema     map[string]any `json:"inputSchema"`
-}
-
-type mcpToolCall struct {
-	MCPToolCallName      string          `json:"name"`
-	MCPToolCallArguments json.RawMessage `json:"arguments,omitempty"`
-}
-
-type mcpToolArguments struct {
-	MCPToolArgumentsSourceText      string   `json:"source,omitempty"`
-	MCPToolArgumentsSourcePathTexts []string `json:"sources,omitempty"`
-	MCPToolArgumentsProgram         []string `json:"arguments,omitempty"`
-	MCPToolArgumentsEnableText      string   `json:"enable,omitempty"`
-	MCPToolArgumentsWaitSeconds     int      `json:"wait_seconds,omitempty"`
-	MCPToolArgumentsIdentifier      string   `json:"id,omitempty"`
-}
-
 type mcpSession struct {
 	mcpSessionServer        *TaskServer
 	mcpSessionSourceFolder  string
