@@ -63,7 +63,7 @@ Go code and the default build has no cgo package.
 | github.com/dustin/go-humanize | v1.1.0 | 1: github.com/dustin/go-humanize | via github.com/u-root/u-root github.com/0magnet/websh | compiler | no | 1213 | the human sizes of the u-root ls |
 | github.com/fatih/color | v1.19.0 | 1: github.com/fatih/color | via github.com/ivanpirog/coloredcobra | cx only | no | 867 | the colors of coloredcobra |
 | github.com/go-gl/gl | v0.0.0-20260331235117-4566fea9a276 | 1: github.com/go-gl/gl/v3.2-compatibility/gl | t6-cx-library-graphics | compiler | cgo | 35590 | OpenGL bindings of sys/gl |
-| github.com/go-gl/glfw/v3.3/glfw | v0.0.0-20260823155953-d41da22a9587 | 1: github.com/go-gl/glfw/v3.3/glfw | t6-cx-library-graphics | compiler | cgo | 3083 | windows and input of sys/glfw |
+| github.com/go-gl/glfw/v3.3/glfw | v0.0.0-20260823155953-d41da22a9587 | 1: github.com/go-gl/glfw/v3.3/glfw | t0-cx-library-glfw | compiler | cgo | 3083 | windows and input of sys/glfw |
 | github.com/golang/freetype | v0.0.0-20170609003504-e2365dfdc4a0 | 3: github.com/golang/freetype/raster github.com/golang/freetype/truetype github.com/golang/freetype | via github.com/skycoin/gltext | compiler | no | 5698 | TrueType fonts of gltext |
 | github.com/itchyny/gojq | v0.12.20 | 1: github.com/itchyny/gojq | via github.com/0magnet/websh | compiler | no | 9385 | the jq command of websh |
 | github.com/itchyny/timefmt-go | v0.1.9 | 1: github.com/itchyny/timefmt-go | via github.com/itchyny/gojq | compiler | no | 969 | the date formats of gojq |
