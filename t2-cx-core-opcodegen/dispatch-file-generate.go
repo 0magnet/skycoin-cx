@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -26,7 +27,8 @@ var dispatchGroups = []dispatchGroup{
 	{opcodetable.OpcodeGroupOsCore, "t5-cx-runtime-core/core-opcode-dispatch-os-core", "core", "coreOpcodeDispatchOsCore", "!nocxos", "nocxos", "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes", "osopcodes"},
 	{opcodetable.OpcodeGroupRegexp, "t5-cx-runtime-core/core-opcode-dispatch-regexp", "core", "coreOpcodeDispatchRegexp", "!noregexp", "noregexp", "github.com/skycoin/skycoin-cx/t4-cx-library-regexp", "regexp"},
 	{opcodetable.OpcodeGroupTerminal, "t5-cx-runtime-core/core-opcode-dispatch-terminal", "core", "coreOpcodeDispatchTerminal", "", "", "github.com/skycoin/skycoin-cx/t4-cx-library-terminalopcodes", "terminalopcodes"},
-	{opcodetable.OpcodeGroupCxfx, "t6-cx-library-graphics/cxfx-opcode-dispatch", "graphics", "CxfxOpcodeDispatch", "cxfx", "!cxfx", "", ""},
+	{opcodetable.OpcodeGroupCxfx, "t6-cx-library-graphics/cxfx-opcode-dispatch", "graphics", "CxfxOpcodeDispatch", "cxfx && !js", "!cxfx", "", ""},
+	{opcodetable.OpcodeGroupCxfx, cxfxDispatchWebglPath, "graphics", "CxfxOpcodeDispatch", "cxfx && js", "", "", ""},
 	{opcodetable.OpcodeGroupCipher, "t4-cx-library-cipher/cipher-opcode-dispatch", "cipher", "CipherOpcodeDispatch", "!nocipher", "nocipher", "", ""},
 	{opcodetable.OpcodeGroupNet, "t4-cx-library-netopcodes/net-opcode-dispatch", "netopcodes", "NetOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupFile, "t5-cx-library-fileopcodes/file-opcode-dispatch", "fileopcodes", "FileOpcodeDispatch", "!nocxos", "nocxos", "", ""},
@@ -37,6 +39,10 @@ var dispatchGroups = []dispatchGroup{
 	{opcodetable.OpcodeGroupCxir, "t4-cx-library-cxiropcodes/cxir-opcode-dispatch", "cxiropcodes", "CxirOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupCompiler, "t4-cx-library-compileropcodes/compiler-opcode-dispatch", "compileropcodes", "CompilerOpcodeDispatch", "", "", "", ""},
 }
+
+// cxfxDispatchWebglPath is the cxfx switch of the js/wasm build, which calls
+// t0-cx-library-webgl where the desktop switch calls go-gl.
+const cxfxDispatchWebglPath generatedFilePathText = "t6-cx-library-graphics/cxfx-opcode-dispatch-webgl"
 
 // coreImports are the handler packages of OpcodeGroupCore.
 var coreImports = map[goPackageName]goImportPathText{
@@ -131,8 +137,17 @@ func (gen *generated) dispatchGroupFile(group dispatchGroup) []byte {
 		importNames = append(importNames, importName)
 	}
 	slices.Sort(importNames)
+	imports := inlineImports
+	if group.path == cxfxDispatchWebglPath {
+		imports = inlineImportsWebgl
+	}
 	for _, importName := range importNames {
-		fmt.Fprintf(&b, "\t%q\n", inlineImports[importName])
+		importPath := imports[importName]
+		if path.Base(string(importPath)) == string(importName) {
+			fmt.Fprintf(&b, "\t%q\n", importPath)
+		} else {
+			fmt.Fprintf(&b, "\t%s %q\n", importName, importPath)
+		}
 	}
 	if len(importNames) > 0 {
 		b.WriteString("\n")
