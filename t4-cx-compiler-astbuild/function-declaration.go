@@ -2012,6 +2012,13 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				argType = expressionInputArg.Type
 				argPointerTargetType = expressionInputArg.PointerTargetType
 				argSizeBytes = expressionInputArg.SizeBytes
+				if len(expressionInputArg.Fields) > 0 {
+					// x := s.f has the size of f, not of s, which it would copy whole.
+					argSizeBytes = ast.ArgSizeGet(prgrm, expressionInputArg)
+					if field := expressionInputArg.AssignmentElementGet(prgrm); field.Type == valuetypes.STRUCT && field.StructType != nil && len(field.Indexes) >= len(field.Lengths) {
+						argStructType = field.StructType
+					}
+				}
 				// A variable declared from a struct literal has the type of a field.
 				if expressionInputArg.StructType != nil && len(expressionInputArg.Fields) == 0 && len(expressionInputArg.Lengths) == 0 && expressionInputArg.Type != valuetypes.POINTER {
 					argType, argSizeBytes, argStructType = valuetypes.STRUCT, expressionInputArg.StructType.StructSizeGet(prgrm), expressionInputArg.StructType

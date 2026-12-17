@@ -1,0 +1,57 @@
+// x := s.f and var x = s.f declare a copy of the field f, not of all of s.
+// A struct field copies that struct, and writing the copy leaves s as it was.
+
+package main
+
+type Inner struct {
+	x i32
+	y i64
+}
+
+type Big struct {
+	n      i32
+	inner  Inner
+	items  [4]i32
+	inners [3]Inner
+	s      []i32
+	name   str
+}
+
+type Outer struct {
+	big Big
+}
+
+var big Big
+var outer Outer
+
+func main() {
+	global big, outer
+	big.n = 7
+	big.inner.y = 9L
+	big.items[2] = 5
+	big.inners[1].x = 11
+	big.s = append(big.s, 17)
+	big.name = "nm"
+	outer.big.inner.x = 21
+
+	a := big.n
+	var b = big.n
+	c := big.inner
+	d := big.items
+	e := big.items[2]
+	f := big.inner.y
+	g := big.inners[1]
+	h := big.s
+	k := big.name
+	m := outer.big.inner.x
+	o := outer.big.inner
+
+	c.y = 99L
+	d[2] = 99
+	g.x = 99
+	o.x = 99
+
+	printf("%d %d %d %d %d %d %d\n", a, b, c.y, d[2], e, f, g.x)
+	printf("%d %s %d %d\n", h[0], k, m, o.x)
+	printf("%d %d %d %d\n", big.inner.y, big.items[2], big.inners[1].x, outer.big.inner.x)
+}
