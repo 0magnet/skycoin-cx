@@ -1334,6 +1334,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--executor=vm issue-726-index-through-pointer.cx", valuetypes.CXSuccess, "array indexes read through a struct pointer, on vm (skycoin-cx#726)", "0 3 7 17\n7 17 9\n")
 	t.RunWant("--executor=old test-index-nested-local.cx", valuetypes.CXSuccess, "a[b[i]] with a local i outside main, on the old loop", "OSLO\nHOME > OSLO > CAIRO\n1\nCAIRO\nOSLO\nCAIRO\n5\n")
 	t.RunWant("--executor=vm test-index-nested-local.cx", valuetypes.CXSuccess, "a[b[i]] with a local i outside main, on vm", "OSLO\nHOME > OSLO > CAIRO\n1\nCAIRO\nOSLO\nCAIRO\n5\n")
+	t.RunWant("--executor=old test-short-declaration-field.cx", valuetypes.CXSuccess, "x := s.f declares a copy of the field f, on the old loop", "7 7 99 99 5 9 99\n17 nm 21 99\n9 5 11 21\n")
+	t.RunWant("--executor=vm test-short-declaration-field.cx", valuetypes.CXSuccess, "x := s.f declares a copy of the field f, on vm", "7 7 99 99 5 9 99\n17 nm 21 99\n9 5 11 21\n")
 	t.Run("--executor=old test-const.cx", valuetypes.CXSuccess, "const declarations with iota, on the old loop (skycoin-cx#683)")
 	t.Run("--executor=vm test-const.cx", valuetypes.CXSuccess, "const declarations with iota, on vm (skycoin-cx#683)")
 	t.Run("test-const-str.cx", valuetypes.CXSuccess, "str consts (skycoin-cx#683)")
