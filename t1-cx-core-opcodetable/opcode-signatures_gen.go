@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1026
+const OpcodeSignatureTableSize = 1027
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2233,6 +2233,8 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.FUNC, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3097,6 +3099,7 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1023: {OpcodeGroupCore, true, 2215, 2, 1},
 	1024: {OpcodeGroupCore, true, 2218, 1, 1},
 	1025: {OpcodeGroupCore, true, 2220, 1, 1},
+	1026: {OpcodeGroupCxfx, true, 2222, 2, 0},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4163,6 +4166,7 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1023: 934,
 	1024: 935,
 	1025: 936,
+	1026: 937,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4536,6 +4540,7 @@ var NativeNameTable = [...]NativeName{
 	{"glfw.SetKeyboardCallback", 744},
 	{"glfw.SetMouseButtonCallback", 750},
 	{"glfw.SetMouseCallback", 745},
+	{"glfw.SetScrollCallback", 1026},
 	{"glfw.SetShouldClose", 734},
 	{"glfw.SetStartCallback", 742},
 	{"glfw.SetStopCallback", 743},

@@ -351,6 +351,7 @@ package opcodetable
 // 2612180001  assigned     1023 f64.atan2
 // 2612180001  assigned     1024 f64.tanh
 // 2612180001  assigned     1025 f64.floor
+// 2612180002  assigned     1026 glfw.SetScrollCallback
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt
