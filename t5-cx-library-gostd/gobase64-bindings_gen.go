@@ -50,6 +50,7 @@ func gobase64Functions() []extension.Function {
 }
 
 // opGobase64CorruptInputErrorError is base64.CorruptInputError.Error, func() string.
+// VIOLATION STRHOT-450: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64CorruptInputErrorError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := base64.CorruptInputError(inputs[0].I64Get(prgrm))
 	output0 := input0.Error()
@@ -89,6 +90,7 @@ func opGobase64RawStdEncodingDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 }
 
 // opGobase64RawStdEncodingDecodeString is base64.RawStdEncoding.DecodeString, func(s string) ([]byte, error).
+// VIOLATION STRHOT-451: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64RawStdEncodingDecodeString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := base64.RawStdEncoding.DecodeString(input0)
@@ -120,6 +122,7 @@ func opGobase64RawStdEncodingEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 }
 
 // opGobase64RawStdEncodingEncodeToString is base64.RawStdEncoding.EncodeToString, func(src []byte) string.
+// VIOLATION STRHOT-452: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64RawStdEncodingEncodeToString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	output0 := base64.RawStdEncoding.EncodeToString(input0)
@@ -174,6 +177,7 @@ func opGobase64RawURLEncodingDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 }
 
 // opGobase64RawURLEncodingDecodeString is base64.RawURLEncoding.DecodeString, func(s string) ([]byte, error).
+// VIOLATION STRHOT-453: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64RawURLEncodingDecodeString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := base64.RawURLEncoding.DecodeString(input0)
@@ -205,6 +209,7 @@ func opGobase64RawURLEncodingEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 }
 
 // opGobase64RawURLEncodingEncodeToString is base64.RawURLEncoding.EncodeToString, func(src []byte) string.
+// VIOLATION STRHOT-454: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64RawURLEncodingEncodeToString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	output0 := base64.RawURLEncoding.EncodeToString(input0)
@@ -259,6 +264,7 @@ func opGobase64StdEncodingDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 }
 
 // opGobase64StdEncodingDecodeString is base64.StdEncoding.DecodeString, func(s string) ([]byte, error).
+// VIOLATION STRHOT-455: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64StdEncodingDecodeString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := base64.StdEncoding.DecodeString(input0)
@@ -290,6 +296,7 @@ func opGobase64StdEncodingEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 }
 
 // opGobase64StdEncodingEncodeToString is base64.StdEncoding.EncodeToString, func(src []byte) string.
+// VIOLATION STRHOT-456: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64StdEncodingEncodeToString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	output0 := base64.StdEncoding.EncodeToString(input0)
@@ -344,6 +351,7 @@ func opGobase64URLEncodingDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 }
 
 // opGobase64URLEncodingDecodeString is base64.URLEncoding.DecodeString, func(s string) ([]byte, error).
+// VIOLATION STRHOT-457: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64URLEncodingDecodeString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := base64.URLEncoding.DecodeString(input0)
@@ -375,6 +383,7 @@ func opGobase64URLEncodingEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 }
 
 // opGobase64URLEncodingEncodeToString is base64.URLEncoding.EncodeToString, func(src []byte) string.
+// VIOLATION STRHOT-458: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobase64URLEncodingEncodeToString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	output0 := base64.URLEncoding.EncodeToString(input0)

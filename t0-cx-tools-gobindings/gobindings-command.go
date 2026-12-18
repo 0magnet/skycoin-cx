@@ -45,6 +45,10 @@ func bindingsGenerate(root string, importPath string) error {
 			return err
 		}
 	}
+	codes, err := strhotCodeTableRead(root)
+	if err != nil {
+		return err
+	}
 	var report strings.Builder
 	var cxNames []string
 	report.WriteString(reportHeader)
@@ -53,11 +57,14 @@ func bindingsGenerate(root string, importPath string) error {
 		if err != nil {
 			return err
 		}
-		if err := bindingsWrite(root, &bindings); err != nil {
+		if err := bindingsWrite(root, &bindings, codes); err != nil {
 			return err
 		}
 		reportPackageWrite(&report, bindings)
 		cxNames = append(cxNames, bindings.BindingsCXName)
+	}
+	if err := codes.write(root); err != nil {
+		return err
 	}
 	if err := libraryWrite(root, cxNames); err != nil {
 		return err

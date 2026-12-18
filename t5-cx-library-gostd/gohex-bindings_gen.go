@@ -60,6 +60,7 @@ func opGohexDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 }
 
 // opGohexDecodeString is hex.DecodeString, func(s string) ([]byte, error).
+// VIOLATION STRHOT-445: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGohexDecodeString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := hex.DecodeString(input0)
@@ -82,6 +83,7 @@ func vmGohexDecodedLen(memory []byte, block uint32) {
 }
 
 // opGohexDump is hex.Dump, func(data []byte) string.
+// VIOLATION STRHOT-446: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGohexDump(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	output0 := hex.Dump(input0)
@@ -100,6 +102,7 @@ func opGohexEncode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 }
 
 // opGohexEncodeToString is hex.EncodeToString, func(src []byte) string.
+// VIOLATION STRHOT-447: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGohexEncodeToString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	output0 := hex.EncodeToString(input0)
@@ -122,12 +125,14 @@ func vmGohexEncodedLen(memory []byte, block uint32) {
 }
 
 // opGohexErrLengthError is hex.ErrLength.Error, func() string.
+// VIOLATION STRHOT-448: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGohexErrLengthError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := hex.ErrLength.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGohexInvalidByteErrorError is hex.InvalidByteError.Error, func() string.
+// VIOLATION STRHOT-449: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGohexInvalidByteErrorError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := hex.InvalidByteError(inputs[0].UI8Get(prgrm))
 	output0 := input0.Error()

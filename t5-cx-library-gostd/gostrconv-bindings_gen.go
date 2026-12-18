@@ -82,6 +82,7 @@ func opGostrconvAppendInt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGostrconvAppendQuote is strconv.AppendQuote, func(dst []byte, s string) []byte.
+// VIOLATION STRHOT-413: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvAppendQuote(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -118,6 +119,7 @@ func opGostrconvAppendQuoteRuneToGraphic(prgrm *ast.CXProgram, inputs []ast.CXVa
 }
 
 // opGostrconvAppendQuoteToASCII is strconv.AppendQuoteToASCII, func(dst []byte, s string) []byte.
+// VIOLATION STRHOT-414: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvAppendQuoteToASCII(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -127,6 +129,7 @@ func opGostrconvAppendQuoteToASCII(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 }
 
 // opGostrconvAppendQuoteToGraphic is strconv.AppendQuoteToGraphic, func(dst []byte, s string) []byte.
+// VIOLATION STRHOT-415: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvAppendQuoteToGraphic(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -146,6 +149,7 @@ func opGostrconvAppendUint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 }
 
 // opGostrconvAtoi is strconv.Atoi, func(s string) (int, error).
+// VIOLATION STRHOT-416: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvAtoi(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := strconv.Atoi(input0)
@@ -154,6 +158,7 @@ func opGostrconvAtoi(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 }
 
 // opGostrconvCanBackquote is strconv.CanBackquote, func(s string) bool.
+// VIOLATION STRHOT-417: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvCanBackquote(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := strconv.CanBackquote(input0)
@@ -161,18 +166,21 @@ func opGostrconvCanBackquote(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 }
 
 // opGostrconvErrRangeError is strconv.ErrRange.Error, func() string.
+// VIOLATION STRHOT-418: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvErrRangeError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := strconv.ErrRange.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGostrconvErrSyntaxError is strconv.ErrSyntax.Error, func() string.
+// VIOLATION STRHOT-419: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvErrSyntaxError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := strconv.ErrSyntax.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGostrconvFormatBool is strconv.FormatBool, func(b bool) string.
+// VIOLATION STRHOT-420: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvFormatBool(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := inputs[0].BoolGet(prgrm)
 	output0 := strconv.FormatBool(input0)
@@ -180,6 +188,7 @@ func opGostrconvFormatBool(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 }
 
 // opGostrconvFormatFloat is strconv.FormatFloat, func(f float64, fmt byte, prec int, bitSize int) string.
+// VIOLATION STRHOT-421: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvFormatFloat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := inputs[0].F64Get(prgrm)
 	input1 := byte(inputs[1].UI8Get(prgrm))
@@ -190,6 +199,7 @@ func opGostrconvFormatFloat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 }
 
 // opGostrconvFormatInt is strconv.FormatInt, func(i int64, base int) string.
+// VIOLATION STRHOT-422: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvFormatInt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := inputs[0].I64Get(prgrm)
 	input1 := int(inputs[1].I32Get(prgrm))
@@ -198,6 +208,7 @@ func opGostrconvFormatInt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGostrconvFormatUint is strconv.FormatUint, func(i uint64, base int) string.
+// VIOLATION STRHOT-423: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvFormatUint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := inputs[0].UI64Get(prgrm)
 	input1 := int(inputs[1].I32Get(prgrm))
@@ -234,6 +245,7 @@ func vmGostrconvIsPrint(memory []byte, block uint32) {
 }
 
 // opGostrconvItoa is strconv.Itoa, func(i int) string.
+// VIOLATION STRHOT-424: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvItoa(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := int(inputs[0].I32Get(prgrm))
 	output0 := strconv.Itoa(input0)
@@ -241,6 +253,7 @@ func opGostrconvItoa(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 }
 
 // opGostrconvParseBool is strconv.ParseBool, func(str string) (bool, error).
+// VIOLATION STRHOT-425: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvParseBool(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := strconv.ParseBool(input0)
@@ -249,6 +262,7 @@ func opGostrconvParseBool(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGostrconvParseFloat is strconv.ParseFloat, func(s string, bitSize int) (float64, error).
+// VIOLATION STRHOT-426: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvParseFloat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := int(inputs[1].I32Get(prgrm))
@@ -258,6 +272,7 @@ func opGostrconvParseFloat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 }
 
 // opGostrconvParseInt is strconv.ParseInt, func(s string, base int, bitSize int) (i int64, err error).
+// VIOLATION STRHOT-427: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvParseInt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := int(inputs[1].I32Get(prgrm))
@@ -268,6 +283,7 @@ func opGostrconvParseInt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 }
 
 // opGostrconvParseUint is strconv.ParseUint, func(s string, base int, bitSize int) (uint64, error).
+// VIOLATION STRHOT-428: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvParseUint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := int(inputs[1].I32Get(prgrm))
@@ -278,6 +294,7 @@ func opGostrconvParseUint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGostrconvQuote is strconv.Quote, func(s string) string.
+// VIOLATION STRHOT-429: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvQuote(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := strconv.Quote(input0)
@@ -285,6 +302,7 @@ func opGostrconvQuote(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 }
 
 // opGostrconvQuoteRune is strconv.QuoteRune, func(r rune) string.
+// VIOLATION STRHOT-430: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvQuoteRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := rune(inputs[0].I32Get(prgrm))
 	output0 := strconv.QuoteRune(input0)
@@ -292,6 +310,7 @@ func opGostrconvQuoteRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGostrconvQuoteRuneToASCII is strconv.QuoteRuneToASCII, func(r rune) string.
+// VIOLATION STRHOT-431: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvQuoteRuneToASCII(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := rune(inputs[0].I32Get(prgrm))
 	output0 := strconv.QuoteRuneToASCII(input0)
@@ -299,6 +318,7 @@ func opGostrconvQuoteRuneToASCII(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 }
 
 // opGostrconvQuoteRuneToGraphic is strconv.QuoteRuneToGraphic, func(r rune) string.
+// VIOLATION STRHOT-432: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvQuoteRuneToGraphic(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := rune(inputs[0].I32Get(prgrm))
 	output0 := strconv.QuoteRuneToGraphic(input0)
@@ -306,6 +326,7 @@ func opGostrconvQuoteRuneToGraphic(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 }
 
 // opGostrconvQuoteToASCII is strconv.QuoteToASCII, func(s string) string.
+// VIOLATION STRHOT-433: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvQuoteToASCII(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := strconv.QuoteToASCII(input0)
@@ -313,6 +334,7 @@ func opGostrconvQuoteToASCII(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 }
 
 // opGostrconvQuoteToGraphic is strconv.QuoteToGraphic, func(s string) string.
+// VIOLATION STRHOT-434: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvQuoteToGraphic(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := strconv.QuoteToGraphic(input0)
@@ -320,6 +342,7 @@ func opGostrconvQuoteToGraphic(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 }
 
 // opGostrconvQuotedPrefix is strconv.QuotedPrefix, func(s string) (string, error).
+// VIOLATION STRHOT-435: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvQuotedPrefix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := strconv.QuotedPrefix(input0)
@@ -328,6 +351,7 @@ func opGostrconvQuotedPrefix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 }
 
 // opGostrconvUnquote is strconv.Unquote, func(s string) (string, error).
+// VIOLATION STRHOT-436: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvUnquote(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := strconv.Unquote(input0)
@@ -336,6 +360,7 @@ func opGostrconvUnquote(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGostrconvUnquoteChar is strconv.UnquoteChar, func(s string, quote byte) (value rune, multibyte bool, tail string, err error).
+// VIOLATION STRHOT-437: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvUnquoteChar(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := byte(inputs[1].UI8Get(prgrm))

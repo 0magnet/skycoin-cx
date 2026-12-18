@@ -10,60 +10,6 @@ import (
 	"strings"
 )
 
-// valueForm is how a value crosses between CX and Go.
-type valueForm int
-
-const (
-	valueFormScalar valueForm = iota
-	valueFormString
-	valueFormError
-	valueFormSlice
-)
-
-// valueBinding is one input or output of a bound function.
-type valueBinding struct {
-	ValueForm valueForm
-	// ValueCXType is the CX type, such as i32, str or []f64.
-	ValueCXType string
-	// ValueGoType is the Go type as the generated code writes it, such as
-	// int, time.Duration or []float64.
-	ValueGoType string
-	// ValueAccessor names the getter and setter of ast.CXValue for a scalar,
-	// such as I32 for I32Get, and the slice helpers for a slice, such as F64
-	// for sliceF64Read. Int is a Go int as a CX i32.
-	ValueAccessor string
-	// ValueAccessorGoType is the Go type the getter returns, such as int32.
-	ValueAccessorGoType string
-	// ValueSizeBytes is the size of a scalar in a vm block.
-	ValueSizeBytes int
-	// ValueSampleKind picks the sample inputs of the test, such as rune for a
-	// rune, which samples a letter.
-	ValueSampleKind string
-}
-
-// functionBinding is one Go function, method of a variable or method of a
-// named type bound as a CX function.
-type functionBinding struct {
-	// FunctionCXName is the name after the package, such as Sqrt or
-	// StdEncodingEncodeToString.
-	FunctionCXName string
-	// FunctionGoCall is the Go expression called, such as math.Sqrt or
-	// base64.StdEncoding.EncodeToString. A method of a named type is
-	// called on its first input, FunctionGoCall is then the method name.
-	FunctionGoCall    string
-	FunctionReceiver  bool
-	FunctionVariadic  bool
-	FunctionInputs    []valueBinding
-	FunctionOutputs   []valueBinding
-	FunctionGoComment string
-}
-
-// functionSkip is a function that is not bound, with the reason.
-type functionSkip struct {
-	SkipName   string
-	SkipReason string
-}
-
 // packageBindings is what gobindings reads of one Go package.
 type packageBindings struct {
 	BindingsImportPath string
