@@ -5071,6 +5071,8 @@ windows. Different fonts can be used by loading font files using `gltext.LoadTru
 A font is an `i32` handle that `gltext.LoadTrueType` returns, -1 when the
 file does not load.
 
+In the browser build the same functions rasterize the font with golang/freetype into a texture laid out as gltext lays it out, so the metrics match, and `gltext.Printf` draws through the WebGL fixed pipeline of `sys/gl`. It leaves the projection, blending and texture state as it found them.
+
 ### `gltext.GlyphBounds (i32) (i32, i32)`
 ### `gltext.LoadTrueType (i32, i32, i32, i32, i32) (i32)`
 ### `gltext.Metrics (i32, str) (i32, i32)`

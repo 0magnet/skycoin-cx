@@ -3,6 +3,8 @@
 package graphics
 
 import (
+	"io"
+
 	"github.com/skycoin/gltext"
 )
 
@@ -10,20 +12,14 @@ import (
 // State.CxfxFontTable.
 type Font = gltext.Font
 
-func cxfxFontGet(fontIndex int32) *Font {
-	if uint32(fontIndex) >= FontCountMax || cxfxState.CxfxFontTable[fontIndex] == nil {
-		cxfxTableIndexAssertFailure(CxfxTableKindFont, fontIndex)
-	}
-	return cxfxState.CxfxFontTable[fontIndex]
+// fontTrueTypeLoad rasterizes the glyphs low to high of a TrueType font at
+// scale points into the atlas texture of gltext.
+func fontTrueTypeLoad(reader io.Reader, scale int32, low, high rune, direction int32, fixedPipeline bool) (*Font, error) {
+	return gltext.LoadTruetype(reader, scale, low, high, gltext.Direction(direction), fixedPipeline)
 }
 
-func cxfxFontAdd(font *Font) int32 {
-	for fontIndex := range cxfxState.CxfxFontTable {
-		if cxfxState.CxfxFontTable[fontIndex] == nil {
-			cxfxState.CxfxFontTable[fontIndex] = font
-			return int32(fontIndex)
-		}
-	}
-	cxfxTableFullAssertFailure(CxfxTableKindFont, FontCountMax)
-	return -1
+// fontGlyphGet returns the atlas rectangle and the advance of a glyph.
+func fontGlyphGet(font *Font, glyphIndex int) (left, top, width, height, advance int) {
+	glyph := font.Glyphs()[glyphIndex]
+	return glyph.X, glyph.Y, glyph.Width, glyph.Height, glyph.Advance
 }
