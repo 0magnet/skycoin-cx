@@ -1,0 +1,85 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gosort that Go
+// does not panic for with the sample inputs. gosort.txt is what Go prints.
+package main
+
+import "sys/gosort"
+import "sys/string"
+
+func callFloat64s() {
+	string.PrintLine("Float64s")
+	var input0 []f64 = []f64{3.5D, -1.0D, 2.0D}
+	gosort.Float64s(input0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		f64.print(input0[index])
+	}
+}
+
+func callFloat64sAreSorted() {
+	string.PrintLine("Float64sAreSorted")
+	var input0 []f64 = []f64{3.5D, -1.0D, 2.0D}
+	var output0 bool
+	output0 = gosort.Float64sAreSorted(input0)
+	bool.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		f64.print(input0[index])
+	}
+}
+
+func callInts() {
+	string.PrintLine("Ints")
+	var input0 []i32 = []i32{5, -2, 9}
+	gosort.Ints(input0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		i32.print(input0[index])
+	}
+}
+
+func callIntsAreSorted() {
+	string.PrintLine("IntsAreSorted")
+	var input0 []i32 = []i32{5, -2, 9}
+	var output0 bool
+	output0 = gosort.IntsAreSorted(input0)
+	bool.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		i32.print(input0[index])
+	}
+}
+
+func callSearchFloat64s() {
+	string.PrintLine("SearchFloat64s")
+	var input0 []f64 = []f64{3.5D, -1.0D, 2.0D}
+	var input1 f64 = 0.75D
+	var output0 i32
+	output0 = gosort.SearchFloat64s(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		f64.print(input0[index])
+	}
+}
+
+func callSearchInts() {
+	string.PrintLine("SearchInts")
+	var input0 []i32 = []i32{5, -2, 9}
+	var input1 i32 = 3
+	var output0 i32
+	output0 = gosort.SearchInts(input0, input1)
+	i32.print(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		i32.print(input0[index])
+	}
+}
+
+func main() {
+	callFloat64s()
+	callFloat64sAreSorted()
+	callInts()
+	callIntsAreSorted()
+	callSearchFloat64s()
+	callSearchInts()
+}

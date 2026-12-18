@@ -1,0 +1,636 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gomath that Go
+// does not panic for with the sample inputs. gomath.txt is what Go prints.
+package main
+
+import "sys/gomath"
+import "sys/string"
+
+func callAbs() {
+	string.PrintLine("Abs")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Abs(input0)
+	f64.print(output0)
+}
+
+func callAcos() {
+	string.PrintLine("Acos")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Acos(input0)
+	f64.print(output0)
+}
+
+func callAcosh() {
+	string.PrintLine("Acosh")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Acosh(input0)
+	f64.print(output0)
+}
+
+func callAsin() {
+	string.PrintLine("Asin")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Asin(input0)
+	f64.print(output0)
+}
+
+func callAsinh() {
+	string.PrintLine("Asinh")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Asinh(input0)
+	f64.print(output0)
+}
+
+func callAtan() {
+	string.PrintLine("Atan")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Atan(input0)
+	f64.print(output0)
+}
+
+func callAtan2() {
+	string.PrintLine("Atan2")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Atan2(input0, input1)
+	f64.print(output0)
+}
+
+func callAtanh() {
+	string.PrintLine("Atanh")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Atanh(input0)
+	f64.print(output0)
+}
+
+func callCbrt() {
+	string.PrintLine("Cbrt")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Cbrt(input0)
+	f64.print(output0)
+}
+
+func callCeil() {
+	string.PrintLine("Ceil")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Ceil(input0)
+	f64.print(output0)
+}
+
+func callCopysign() {
+	string.PrintLine("Copysign")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Copysign(input0, input1)
+	f64.print(output0)
+}
+
+func callCos() {
+	string.PrintLine("Cos")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Cos(input0)
+	f64.print(output0)
+}
+
+func callCosh() {
+	string.PrintLine("Cosh")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Cosh(input0)
+	f64.print(output0)
+}
+
+func callDim() {
+	string.PrintLine("Dim")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Dim(input0, input1)
+	f64.print(output0)
+}
+
+func callErf() {
+	string.PrintLine("Erf")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Erf(input0)
+	f64.print(output0)
+}
+
+func callErfc() {
+	string.PrintLine("Erfc")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Erfc(input0)
+	f64.print(output0)
+}
+
+func callErfcinv() {
+	string.PrintLine("Erfcinv")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Erfcinv(input0)
+	f64.print(output0)
+}
+
+func callErfinv() {
+	string.PrintLine("Erfinv")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Erfinv(input0)
+	f64.print(output0)
+}
+
+func callExp() {
+	string.PrintLine("Exp")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Exp(input0)
+	f64.print(output0)
+}
+
+func callExp2() {
+	string.PrintLine("Exp2")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Exp2(input0)
+	f64.print(output0)
+}
+
+func callExpm1() {
+	string.PrintLine("Expm1")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Expm1(input0)
+	f64.print(output0)
+}
+
+func callFMA() {
+	string.PrintLine("FMA")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var input2 f64 = -1.5D
+	var output0 f64
+	output0 = gomath.FMA(input0, input1, input2)
+	f64.print(output0)
+}
+
+func callFloat32bits() {
+	string.PrintLine("Float32bits")
+	var input0 f32 = 0.75
+	var output0 ui32
+	output0 = gomath.Float32bits(input0)
+	ui32.print(output0)
+}
+
+func callFloat32frombits() {
+	string.PrintLine("Float32frombits")
+	var input0 ui32 = 7U
+	var output0 f32
+	output0 = gomath.Float32frombits(input0)
+	f32.print(output0)
+}
+
+func callFloat64bits() {
+	string.PrintLine("Float64bits")
+	var input0 f64 = 0.75D
+	var output0 ui64
+	output0 = gomath.Float64bits(input0)
+	ui64.print(output0)
+}
+
+func callFloat64frombits() {
+	string.PrintLine("Float64frombits")
+	var input0 ui64 = 42UL
+	var output0 f64
+	output0 = gomath.Float64frombits(input0)
+	f64.print(output0)
+}
+
+func callFloor() {
+	string.PrintLine("Floor")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Floor(input0)
+	f64.print(output0)
+}
+
+func callFrexp() {
+	string.PrintLine("Frexp")
+	var input0 f64 = 0.75D
+	var output0 f64
+	var output1 i32
+	output0, output1 = gomath.Frexp(input0)
+	f64.print(output0)
+	i32.print(output1)
+}
+
+func callGamma() {
+	string.PrintLine("Gamma")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Gamma(input0)
+	f64.print(output0)
+}
+
+func callHypot() {
+	string.PrintLine("Hypot")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Hypot(input0, input1)
+	f64.print(output0)
+}
+
+func callIlogb() {
+	string.PrintLine("Ilogb")
+	var input0 f64 = 0.75D
+	var output0 i32
+	output0 = gomath.Ilogb(input0)
+	i32.print(output0)
+}
+
+func callInf() {
+	string.PrintLine("Inf")
+	var input0 i32 = 3
+	var output0 f64
+	output0 = gomath.Inf(input0)
+	f64.print(output0)
+}
+
+func callIsInf() {
+	string.PrintLine("IsInf")
+	var input0 f64 = 0.75D
+	var input1 i32 = 3
+	var output0 bool
+	output0 = gomath.IsInf(input0, input1)
+	bool.print(output0)
+}
+
+func callIsNaN() {
+	string.PrintLine("IsNaN")
+	var input0 f64 = 0.75D
+	var output0 bool
+	output0 = gomath.IsNaN(input0)
+	bool.print(output0)
+}
+
+func callJ0() {
+	string.PrintLine("J0")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.J0(input0)
+	f64.print(output0)
+}
+
+func callJ1() {
+	string.PrintLine("J1")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.J1(input0)
+	f64.print(output0)
+}
+
+func callJn() {
+	string.PrintLine("Jn")
+	var input0 i32 = 3
+	var input1 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Jn(input0, input1)
+	f64.print(output0)
+}
+
+func callLdexp() {
+	string.PrintLine("Ldexp")
+	var input0 f64 = 0.75D
+	var input1 i32 = 3
+	var output0 f64
+	output0 = gomath.Ldexp(input0, input1)
+	f64.print(output0)
+}
+
+func callLgamma() {
+	string.PrintLine("Lgamma")
+	var input0 f64 = 0.75D
+	var output0 f64
+	var output1 i32
+	output0, output1 = gomath.Lgamma(input0)
+	f64.print(output0)
+	i32.print(output1)
+}
+
+func callLog() {
+	string.PrintLine("Log")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Log(input0)
+	f64.print(output0)
+}
+
+func callLog10() {
+	string.PrintLine("Log10")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Log10(input0)
+	f64.print(output0)
+}
+
+func callLog1p() {
+	string.PrintLine("Log1p")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Log1p(input0)
+	f64.print(output0)
+}
+
+func callLog2() {
+	string.PrintLine("Log2")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Log2(input0)
+	f64.print(output0)
+}
+
+func callLogb() {
+	string.PrintLine("Logb")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Logb(input0)
+	f64.print(output0)
+}
+
+func callMax() {
+	string.PrintLine("Max")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Max(input0, input1)
+	f64.print(output0)
+}
+
+func callMin() {
+	string.PrintLine("Min")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Min(input0, input1)
+	f64.print(output0)
+}
+
+func callMod() {
+	string.PrintLine("Mod")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Mod(input0, input1)
+	f64.print(output0)
+}
+
+func callModf() {
+	string.PrintLine("Modf")
+	var input0 f64 = 0.75D
+	var output0 f64
+	var output1 f64
+	output0, output1 = gomath.Modf(input0)
+	f64.print(output0)
+	f64.print(output1)
+}
+
+func callNaN() {
+	string.PrintLine("NaN")
+	var output0 f64
+	output0 = gomath.NaN()
+	f64.print(output0)
+}
+
+func callNextafter() {
+	string.PrintLine("Nextafter")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Nextafter(input0, input1)
+	f64.print(output0)
+}
+
+func callNextafter32() {
+	string.PrintLine("Nextafter32")
+	var input0 f32 = 0.75
+	var input1 f32 = 2.5
+	var output0 f32
+	output0 = gomath.Nextafter32(input0, input1)
+	f32.print(output0)
+}
+
+func callPow() {
+	string.PrintLine("Pow")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Pow(input0, input1)
+	f64.print(output0)
+}
+
+func callPow10() {
+	string.PrintLine("Pow10")
+	var input0 i32 = 3
+	var output0 f64
+	output0 = gomath.Pow10(input0)
+	f64.print(output0)
+}
+
+func callRemainder() {
+	string.PrintLine("Remainder")
+	var input0 f64 = 0.75D
+	var input1 f64 = 2.5D
+	var output0 f64
+	output0 = gomath.Remainder(input0, input1)
+	f64.print(output0)
+}
+
+func callRound() {
+	string.PrintLine("Round")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Round(input0)
+	f64.print(output0)
+}
+
+func callRoundToEven() {
+	string.PrintLine("RoundToEven")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.RoundToEven(input0)
+	f64.print(output0)
+}
+
+func callSignbit() {
+	string.PrintLine("Signbit")
+	var input0 f64 = 0.75D
+	var output0 bool
+	output0 = gomath.Signbit(input0)
+	bool.print(output0)
+}
+
+func callSin() {
+	string.PrintLine("Sin")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Sin(input0)
+	f64.print(output0)
+}
+
+func callSincos() {
+	string.PrintLine("Sincos")
+	var input0 f64 = 0.75D
+	var output0 f64
+	var output1 f64
+	output0, output1 = gomath.Sincos(input0)
+	f64.print(output0)
+	f64.print(output1)
+}
+
+func callSinh() {
+	string.PrintLine("Sinh")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Sinh(input0)
+	f64.print(output0)
+}
+
+func callSqrt() {
+	string.PrintLine("Sqrt")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Sqrt(input0)
+	f64.print(output0)
+}
+
+func callTan() {
+	string.PrintLine("Tan")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Tan(input0)
+	f64.print(output0)
+}
+
+func callTanh() {
+	string.PrintLine("Tanh")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Tanh(input0)
+	f64.print(output0)
+}
+
+func callTrunc() {
+	string.PrintLine("Trunc")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Trunc(input0)
+	f64.print(output0)
+}
+
+func callY0() {
+	string.PrintLine("Y0")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Y0(input0)
+	f64.print(output0)
+}
+
+func callY1() {
+	string.PrintLine("Y1")
+	var input0 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Y1(input0)
+	f64.print(output0)
+}
+
+func callYn() {
+	string.PrintLine("Yn")
+	var input0 i32 = 3
+	var input1 f64 = 0.75D
+	var output0 f64
+	output0 = gomath.Yn(input0, input1)
+	f64.print(output0)
+}
+
+func main() {
+	callAbs()
+	callAcos()
+	callAcosh()
+	callAsin()
+	callAsinh()
+	callAtan()
+	callAtan2()
+	callAtanh()
+	callCbrt()
+	callCeil()
+	callCopysign()
+	callCos()
+	callCosh()
+	callDim()
+	callErf()
+	callErfc()
+	callErfcinv()
+	callErfinv()
+	callExp()
+	callExp2()
+	callExpm1()
+	callFMA()
+	callFloat32bits()
+	callFloat32frombits()
+	callFloat64bits()
+	callFloat64frombits()
+	callFloor()
+	callFrexp()
+	callGamma()
+	callHypot()
+	callIlogb()
+	callInf()
+	callIsInf()
+	callIsNaN()
+	callJ0()
+	callJ1()
+	callJn()
+	callLdexp()
+	callLgamma()
+	callLog()
+	callLog10()
+	callLog1p()
+	callLog2()
+	callLogb()
+	callMax()
+	callMin()
+	callMod()
+	callModf()
+	callNaN()
+	callNextafter()
+	callNextafter32()
+	callPow()
+	callPow10()
+	callRemainder()
+	callRound()
+	callRoundToEven()
+	callSignbit()
+	callSin()
+	callSincos()
+	callSinh()
+	callSqrt()
+	callTan()
+	callTanh()
+	callTrunc()
+	callY0()
+	callY1()
+	callYn()
+}

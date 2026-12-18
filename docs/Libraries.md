@@ -53,7 +53,7 @@ those of docs/Sandbox.md section 2.
 | `sys/compiler` | utility | `compiler` (10) | no core | none | no |
 | `sys/cx` (language constants) | utility | none | every build | none | yes |
 
-That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx for js/wasm and is not in `LibraryTable`. `sys/os` holds three
+That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx for js/wasm and is not in `LibraryTable`, and so are the `sys/go<package>` bindings of the Go standard library, see [GoStandardLibrary.md](GoStandardLibrary.md). `sys/os` holds three
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
 `i8.rand` to `f64.rand` opcodes are the `random` library (13), off unless
 `--enable=random`, and draw from

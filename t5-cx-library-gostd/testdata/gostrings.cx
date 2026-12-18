@@ -1,0 +1,358 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gostrings that Go
+// does not panic for with the sample inputs. gostrings.txt is what Go prints.
+package main
+
+import "sys/gostrings"
+import "sys/string"
+
+func callClone() {
+	string.PrintLine("Clone")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.Clone(input0)
+	string.PrintLine(output0)
+}
+
+func callCompare() {
+	string.PrintLine("Compare")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 i32
+	output0 = gostrings.Compare(input0, input1)
+	i32.print(output0)
+}
+
+func callContains() {
+	string.PrintLine("Contains")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 bool
+	output0 = gostrings.Contains(input0, input1)
+	bool.print(output0)
+}
+
+func callContainsAny() {
+	string.PrintLine("ContainsAny")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 bool
+	output0 = gostrings.ContainsAny(input0, input1)
+	bool.print(output0)
+}
+
+func callContainsRune() {
+	string.PrintLine("ContainsRune")
+	var input0 str = "Hello, Gopher 42"
+	var input1 i32 = 103
+	var output0 bool
+	output0 = gostrings.ContainsRune(input0, input1)
+	bool.print(output0)
+}
+
+func callCount() {
+	string.PrintLine("Count")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 i32
+	output0 = gostrings.Count(input0, input1)
+	i32.print(output0)
+}
+
+func callCut() {
+	string.PrintLine("Cut")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	var output1 str
+	var output2 bool
+	output0, output1, output2 = gostrings.Cut(input0, input1)
+	string.PrintLine(output0)
+	string.PrintLine(output1)
+	bool.print(output2)
+}
+
+func callCutLast() {
+	string.PrintLine("CutLast")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	var output1 str
+	var output2 bool
+	output0, output1, output2 = gostrings.CutLast(input0, input1)
+	string.PrintLine(output0)
+	string.PrintLine(output1)
+	bool.print(output2)
+}
+
+func callCutPrefix() {
+	string.PrintLine("CutPrefix")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	var output1 bool
+	output0, output1 = gostrings.CutPrefix(input0, input1)
+	string.PrintLine(output0)
+	bool.print(output1)
+}
+
+func callCutSuffix() {
+	string.PrintLine("CutSuffix")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	var output1 bool
+	output0, output1 = gostrings.CutSuffix(input0, input1)
+	string.PrintLine(output0)
+	bool.print(output1)
+}
+
+func callEqualFold() {
+	string.PrintLine("EqualFold")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 bool
+	output0 = gostrings.EqualFold(input0, input1)
+	bool.print(output0)
+}
+
+func callHasPrefix() {
+	string.PrintLine("HasPrefix")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 bool
+	output0 = gostrings.HasPrefix(input0, input1)
+	bool.print(output0)
+}
+
+func callHasSuffix() {
+	string.PrintLine("HasSuffix")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 bool
+	output0 = gostrings.HasSuffix(input0, input1)
+	bool.print(output0)
+}
+
+func callIndex() {
+	string.PrintLine("Index")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 i32
+	output0 = gostrings.Index(input0, input1)
+	i32.print(output0)
+}
+
+func callIndexAny() {
+	string.PrintLine("IndexAny")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 i32
+	output0 = gostrings.IndexAny(input0, input1)
+	i32.print(output0)
+}
+
+func callIndexByte() {
+	string.PrintLine("IndexByte")
+	var input0 str = "Hello, Gopher 42"
+	var input1 ui8 = 103UB
+	var output0 i32
+	output0 = gostrings.IndexByte(input0, input1)
+	i32.print(output0)
+}
+
+func callIndexRune() {
+	string.PrintLine("IndexRune")
+	var input0 str = "Hello, Gopher 42"
+	var input1 i32 = 103
+	var output0 i32
+	output0 = gostrings.IndexRune(input0, input1)
+	i32.print(output0)
+}
+
+func callLastIndex() {
+	string.PrintLine("LastIndex")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 i32
+	output0 = gostrings.LastIndex(input0, input1)
+	i32.print(output0)
+}
+
+func callLastIndexAny() {
+	string.PrintLine("LastIndexAny")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 i32
+	output0 = gostrings.LastIndexAny(input0, input1)
+	i32.print(output0)
+}
+
+func callLastIndexByte() {
+	string.PrintLine("LastIndexByte")
+	var input0 str = "Hello, Gopher 42"
+	var input1 ui8 = 103UB
+	var output0 i32
+	output0 = gostrings.LastIndexByte(input0, input1)
+	i32.print(output0)
+}
+
+func callRepeat() {
+	string.PrintLine("Repeat")
+	var input0 str = "Hello, Gopher 42"
+	var input1 i32 = 3
+	var output0 str
+	output0 = gostrings.Repeat(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callReplace() {
+	string.PrintLine("Replace")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var input2 str = "-"
+	var input3 i32 = 3
+	var output0 str
+	output0 = gostrings.Replace(input0, input1, input2, input3)
+	string.PrintLine(output0)
+}
+
+func callReplaceAll() {
+	string.PrintLine("ReplaceAll")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var input2 str = "-"
+	var output0 str
+	output0 = gostrings.ReplaceAll(input0, input1, input2)
+	string.PrintLine(output0)
+}
+
+func callTitle() {
+	string.PrintLine("Title")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.Title(input0)
+	string.PrintLine(output0)
+}
+
+func callToLower() {
+	string.PrintLine("ToLower")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.ToLower(input0)
+	string.PrintLine(output0)
+}
+
+func callToTitle() {
+	string.PrintLine("ToTitle")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.ToTitle(input0)
+	string.PrintLine(output0)
+}
+
+func callToUpper() {
+	string.PrintLine("ToUpper")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.ToUpper(input0)
+	string.PrintLine(output0)
+}
+
+func callToValidUTF8() {
+	string.PrintLine("ToValidUTF8")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	output0 = gostrings.ToValidUTF8(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callTrim() {
+	string.PrintLine("Trim")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	output0 = gostrings.Trim(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callTrimLeft() {
+	string.PrintLine("TrimLeft")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	output0 = gostrings.TrimLeft(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callTrimPrefix() {
+	string.PrintLine("TrimPrefix")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	output0 = gostrings.TrimPrefix(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callTrimRight() {
+	string.PrintLine("TrimRight")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	output0 = gostrings.TrimRight(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callTrimSpace() {
+	string.PrintLine("TrimSpace")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrings.TrimSpace(input0)
+	string.PrintLine(output0)
+}
+
+func callTrimSuffix() {
+	string.PrintLine("TrimSuffix")
+	var input0 str = "Hello, Gopher 42"
+	var input1 str = "o"
+	var output0 str
+	output0 = gostrings.TrimSuffix(input0, input1)
+	string.PrintLine(output0)
+}
+
+func main() {
+	callClone()
+	callCompare()
+	callContains()
+	callContainsAny()
+	callContainsRune()
+	callCount()
+	callCut()
+	callCutLast()
+	callCutPrefix()
+	callCutSuffix()
+	callEqualFold()
+	callHasPrefix()
+	callHasSuffix()
+	callIndex()
+	callIndexAny()
+	callIndexByte()
+	callIndexRune()
+	callLastIndex()
+	callLastIndexAny()
+	callLastIndexByte()
+	callRepeat()
+	callReplace()
+	callReplaceAll()
+	callTitle()
+	callToLower()
+	callToTitle()
+	callToUpper()
+	callToValidUTF8()
+	callTrim()
+	callTrimLeft()
+	callTrimPrefix()
+	callTrimRight()
+	callTrimSpace()
+	callTrimSuffix()
+}

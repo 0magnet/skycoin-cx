@@ -1,0 +1,397 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gostrconv that Go
+// does not panic for with the sample inputs. gostrconv.txt is what Go prints.
+package main
+
+import "sys/gostrconv"
+import "sys/string"
+
+func callAppendBool() {
+	string.PrintLine("AppendBool")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 bool = true
+	var output0 []ui8
+	output0 = gostrconv.AppendBool(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendInt() {
+	string.PrintLine("AppendInt")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 i64 = 1234567L
+	var input2 i32 = 3
+	var output0 []ui8
+	output0 = gostrconv.AppendInt(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendQuote() {
+	string.PrintLine("AppendQuote")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 str = "Hello, Gopher 42"
+	var output0 []ui8
+	output0 = gostrconv.AppendQuote(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendQuoteRune() {
+	string.PrintLine("AppendQuoteRune")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 i32 = 103
+	var output0 []ui8
+	output0 = gostrconv.AppendQuoteRune(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendQuoteRuneToASCII() {
+	string.PrintLine("AppendQuoteRuneToASCII")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 i32 = 103
+	var output0 []ui8
+	output0 = gostrconv.AppendQuoteRuneToASCII(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendQuoteRuneToGraphic() {
+	string.PrintLine("AppendQuoteRuneToGraphic")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 i32 = 103
+	var output0 []ui8
+	output0 = gostrconv.AppendQuoteRuneToGraphic(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendQuoteToASCII() {
+	string.PrintLine("AppendQuoteToASCII")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 str = "Hello, Gopher 42"
+	var output0 []ui8
+	output0 = gostrconv.AppendQuoteToASCII(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendQuoteToGraphic() {
+	string.PrintLine("AppendQuoteToGraphic")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 str = "Hello, Gopher 42"
+	var output0 []ui8
+	output0 = gostrconv.AppendQuoteToGraphic(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAppendUint() {
+	string.PrintLine("AppendUint")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 ui64 = 42UL
+	var input2 i32 = 3
+	var output0 []ui8
+	output0 = gostrconv.AppendUint(input0, input1, input2)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callAtoi() {
+	string.PrintLine("Atoi")
+	var input0 str = "Hello, Gopher 42"
+	var output0 i32
+	var output1 str
+	output0, output1 = gostrconv.Atoi(input0)
+	i32.print(output0)
+	string.PrintLine(output1)
+}
+
+func callCanBackquote() {
+	string.PrintLine("CanBackquote")
+	var input0 str = "Hello, Gopher 42"
+	var output0 bool
+	output0 = gostrconv.CanBackquote(input0)
+	bool.print(output0)
+}
+
+func callErrRangeError() {
+	string.PrintLine("ErrRangeError")
+	var output0 str
+	output0 = gostrconv.ErrRangeError()
+	string.PrintLine(output0)
+}
+
+func callErrSyntaxError() {
+	string.PrintLine("ErrSyntaxError")
+	var output0 str
+	output0 = gostrconv.ErrSyntaxError()
+	string.PrintLine(output0)
+}
+
+func callFormatBool() {
+	string.PrintLine("FormatBool")
+	var input0 bool = true
+	var output0 str
+	output0 = gostrconv.FormatBool(input0)
+	string.PrintLine(output0)
+}
+
+func callFormatInt() {
+	string.PrintLine("FormatInt")
+	var input0 i64 = 1234567L
+	var input1 i32 = 3
+	var output0 str
+	output0 = gostrconv.FormatInt(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callFormatUint() {
+	string.PrintLine("FormatUint")
+	var input0 ui64 = 42UL
+	var input1 i32 = 3
+	var output0 str
+	output0 = gostrconv.FormatUint(input0, input1)
+	string.PrintLine(output0)
+}
+
+func callIsGraphic() {
+	string.PrintLine("IsGraphic")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gostrconv.IsGraphic(input0)
+	bool.print(output0)
+}
+
+func callIsPrint() {
+	string.PrintLine("IsPrint")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gostrconv.IsPrint(input0)
+	bool.print(output0)
+}
+
+func callItoa() {
+	string.PrintLine("Itoa")
+	var input0 i32 = 3
+	var output0 str
+	output0 = gostrconv.Itoa(input0)
+	string.PrintLine(output0)
+}
+
+func callParseBool() {
+	string.PrintLine("ParseBool")
+	var input0 str = "Hello, Gopher 42"
+	var output0 bool
+	var output1 str
+	output0, output1 = gostrconv.ParseBool(input0)
+	bool.print(output0)
+	string.PrintLine(output1)
+}
+
+func callParseFloat() {
+	string.PrintLine("ParseFloat")
+	var input0 str = "Hello, Gopher 42"
+	var input1 i32 = 3
+	var output0 f64
+	var output1 str
+	output0, output1 = gostrconv.ParseFloat(input0, input1)
+	f64.print(output0)
+	string.PrintLine(output1)
+}
+
+func callParseInt() {
+	string.PrintLine("ParseInt")
+	var input0 str = "Hello, Gopher 42"
+	var input1 i32 = 3
+	var input2 i32 = 2
+	var output0 i64
+	var output1 str
+	output0, output1 = gostrconv.ParseInt(input0, input1, input2)
+	i64.print(output0)
+	string.PrintLine(output1)
+}
+
+func callParseUint() {
+	string.PrintLine("ParseUint")
+	var input0 str = "Hello, Gopher 42"
+	var input1 i32 = 3
+	var input2 i32 = 2
+	var output0 ui64
+	var output1 str
+	output0, output1 = gostrconv.ParseUint(input0, input1, input2)
+	ui64.print(output0)
+	string.PrintLine(output1)
+}
+
+func callQuote() {
+	string.PrintLine("Quote")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrconv.Quote(input0)
+	string.PrintLine(output0)
+}
+
+func callQuoteRune() {
+	string.PrintLine("QuoteRune")
+	var input0 i32 = 103
+	var output0 str
+	output0 = gostrconv.QuoteRune(input0)
+	string.PrintLine(output0)
+}
+
+func callQuoteRuneToASCII() {
+	string.PrintLine("QuoteRuneToASCII")
+	var input0 i32 = 103
+	var output0 str
+	output0 = gostrconv.QuoteRuneToASCII(input0)
+	string.PrintLine(output0)
+}
+
+func callQuoteRuneToGraphic() {
+	string.PrintLine("QuoteRuneToGraphic")
+	var input0 i32 = 103
+	var output0 str
+	output0 = gostrconv.QuoteRuneToGraphic(input0)
+	string.PrintLine(output0)
+}
+
+func callQuoteToASCII() {
+	string.PrintLine("QuoteToASCII")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrconv.QuoteToASCII(input0)
+	string.PrintLine(output0)
+}
+
+func callQuoteToGraphic() {
+	string.PrintLine("QuoteToGraphic")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	output0 = gostrconv.QuoteToGraphic(input0)
+	string.PrintLine(output0)
+}
+
+func callQuotedPrefix() {
+	string.PrintLine("QuotedPrefix")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	var output1 str
+	output0, output1 = gostrconv.QuotedPrefix(input0)
+	string.PrintLine(output0)
+	string.PrintLine(output1)
+}
+
+func callUnquote() {
+	string.PrintLine("Unquote")
+	var input0 str = "Hello, Gopher 42"
+	var output0 str
+	var output1 str
+	output0, output1 = gostrconv.Unquote(input0)
+	string.PrintLine(output0)
+	string.PrintLine(output1)
+}
+
+func callUnquoteChar() {
+	string.PrintLine("UnquoteChar")
+	var input0 str = "Hello, Gopher 42"
+	var input1 ui8 = 103UB
+	var output0 i32
+	var output1 bool
+	var output2 str
+	var output3 str
+	output0, output1, output2, output3 = gostrconv.UnquoteChar(input0, input1)
+	i32.print(output0)
+	bool.print(output1)
+	string.PrintLine(output2)
+	string.PrintLine(output3)
+}
+
+func main() {
+	callAppendBool()
+	callAppendInt()
+	callAppendQuote()
+	callAppendQuoteRune()
+	callAppendQuoteRuneToASCII()
+	callAppendQuoteRuneToGraphic()
+	callAppendQuoteToASCII()
+	callAppendQuoteToGraphic()
+	callAppendUint()
+	callAtoi()
+	callCanBackquote()
+	callErrRangeError()
+	callErrSyntaxError()
+	callFormatBool()
+	callFormatInt()
+	callFormatUint()
+	callIsGraphic()
+	callIsPrint()
+	callItoa()
+	callParseBool()
+	callParseFloat()
+	callParseInt()
+	callParseUint()
+	callQuote()
+	callQuoteRune()
+	callQuoteRuneToASCII()
+	callQuoteRuneToGraphic()
+	callQuoteToASCII()
+	callQuoteToGraphic()
+	callQuotedPrefix()
+	callUnquote()
+	callUnquoteChar()
+}

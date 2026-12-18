@@ -1,0 +1,226 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gounicode that Go
+// does not panic for with the sample inputs. gounicode.txt is what Go prints.
+package main
+
+import "sys/gounicode"
+import "sys/string"
+
+func callAzeriCaseToLower() {
+	string.PrintLine("AzeriCaseToLower")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.AzeriCaseToLower(input0)
+	i32.print(output0)
+}
+
+func callAzeriCaseToTitle() {
+	string.PrintLine("AzeriCaseToTitle")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.AzeriCaseToTitle(input0)
+	i32.print(output0)
+}
+
+func callAzeriCaseToUpper() {
+	string.PrintLine("AzeriCaseToUpper")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.AzeriCaseToUpper(input0)
+	i32.print(output0)
+}
+
+func callIsControl() {
+	string.PrintLine("IsControl")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsControl(input0)
+	bool.print(output0)
+}
+
+func callIsDigit() {
+	string.PrintLine("IsDigit")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsDigit(input0)
+	bool.print(output0)
+}
+
+func callIsGraphic() {
+	string.PrintLine("IsGraphic")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsGraphic(input0)
+	bool.print(output0)
+}
+
+func callIsLetter() {
+	string.PrintLine("IsLetter")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsLetter(input0)
+	bool.print(output0)
+}
+
+func callIsLower() {
+	string.PrintLine("IsLower")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsLower(input0)
+	bool.print(output0)
+}
+
+func callIsMark() {
+	string.PrintLine("IsMark")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsMark(input0)
+	bool.print(output0)
+}
+
+func callIsNumber() {
+	string.PrintLine("IsNumber")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsNumber(input0)
+	bool.print(output0)
+}
+
+func callIsPrint() {
+	string.PrintLine("IsPrint")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsPrint(input0)
+	bool.print(output0)
+}
+
+func callIsPunct() {
+	string.PrintLine("IsPunct")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsPunct(input0)
+	bool.print(output0)
+}
+
+func callIsSpace() {
+	string.PrintLine("IsSpace")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsSpace(input0)
+	bool.print(output0)
+}
+
+func callIsSymbol() {
+	string.PrintLine("IsSymbol")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsSymbol(input0)
+	bool.print(output0)
+}
+
+func callIsTitle() {
+	string.PrintLine("IsTitle")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsTitle(input0)
+	bool.print(output0)
+}
+
+func callIsUpper() {
+	string.PrintLine("IsUpper")
+	var input0 i32 = 103
+	var output0 bool
+	output0 = gounicode.IsUpper(input0)
+	bool.print(output0)
+}
+
+func callSimpleFold() {
+	string.PrintLine("SimpleFold")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.SimpleFold(input0)
+	i32.print(output0)
+}
+
+func callTo() {
+	string.PrintLine("To")
+	var input0 i32 = 3
+	var input1 i32 = 103
+	var output0 i32
+	output0 = gounicode.To(input0, input1)
+	i32.print(output0)
+}
+
+func callToLower() {
+	string.PrintLine("ToLower")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.ToLower(input0)
+	i32.print(output0)
+}
+
+func callToTitle() {
+	string.PrintLine("ToTitle")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.ToTitle(input0)
+	i32.print(output0)
+}
+
+func callToUpper() {
+	string.PrintLine("ToUpper")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.ToUpper(input0)
+	i32.print(output0)
+}
+
+func callTurkishCaseToLower() {
+	string.PrintLine("TurkishCaseToLower")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.TurkishCaseToLower(input0)
+	i32.print(output0)
+}
+
+func callTurkishCaseToTitle() {
+	string.PrintLine("TurkishCaseToTitle")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.TurkishCaseToTitle(input0)
+	i32.print(output0)
+}
+
+func callTurkishCaseToUpper() {
+	string.PrintLine("TurkishCaseToUpper")
+	var input0 i32 = 103
+	var output0 i32
+	output0 = gounicode.TurkishCaseToUpper(input0)
+	i32.print(output0)
+}
+
+func main() {
+	callAzeriCaseToLower()
+	callAzeriCaseToTitle()
+	callAzeriCaseToUpper()
+	callIsControl()
+	callIsDigit()
+	callIsGraphic()
+	callIsLetter()
+	callIsLower()
+	callIsMark()
+	callIsNumber()
+	callIsPrint()
+	callIsPunct()
+	callIsSpace()
+	callIsSymbol()
+	callIsTitle()
+	callIsUpper()
+	callSimpleFold()
+	callTo()
+	callToLower()
+	callToTitle()
+	callToUpper()
+	callTurkishCaseToLower()
+	callTurkishCaseToTitle()
+	callTurkishCaseToUpper()
+}
