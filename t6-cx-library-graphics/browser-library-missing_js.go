@@ -6,164 +6,118 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// browserLibraryMissing ends a program that calls sys/gltext or sys/al in a
-// browser. gltext draws with desktop OpenGL and al needs OpenAL, so the
-// js/wasm build has neither.
-func browserLibraryMissing(library string) {
-	panic(library + " is not in the browser build of cx, which draws sys/gl on WebGL2")
-}
-
-// OpGltextLoadTrueType ends the program, see browserLibraryMissing.
-func OpGltextLoadTrueType(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextLoadTrueTypeCore ends the program, see browserLibraryMissing.
-func OpGltextLoadTrueTypeCore(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextPrintf ends the program, see browserLibraryMissing.
-func OpGltextPrintf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextMetrics ends the program, see browserLibraryMissing.
-func OpGltextMetrics(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextTexture ends the program, see browserLibraryMissing.
-func OpGltextTexture(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextNextGlyph ends the program, see browserLibraryMissing.
-func OpGltextNextGlyph(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextGlyphBounds ends the program, see browserLibraryMissing.
-func OpGltextGlyphBounds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextGlyphMetrics ends the program, see browserLibraryMissing.
-func OpGltextGlyphMetrics(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
-}
-
-// OpGltextGlyphInfo ends the program, see browserLibraryMissing.
-func OpGltextGlyphInfo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/gltext")
+// browserLibraryMissing ends a program that calls sys/al in a browser. al
+// needs OpenAL, which the js/wasm build does not have.
+func browserLibraryMissing() {
+	panic("sys/al is not in the browser build of cx, which draws sys/gl on WebGL2")
 }
 
 // OpAlCloseDevice ends the program, see browserLibraryMissing.
 func OpAlCloseDevice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlDeleteBuffers ends the program, see browserLibraryMissing.
 func OpAlDeleteBuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlDeleteSources ends the program, see browserLibraryMissing.
 func OpAlDeleteSources(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlDeviceError ends the program, see browserLibraryMissing.
 func OpAlDeviceError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlError ends the program, see browserLibraryMissing.
 func OpAlError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlExtensions ends the program, see browserLibraryMissing.
 func OpAlExtensions(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlOpenDevice ends the program, see browserLibraryMissing.
 func OpAlOpenDevice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlPauseSources ends the program, see browserLibraryMissing.
 func OpAlPauseSources(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlPlaySources ends the program, see browserLibraryMissing.
 func OpAlPlaySources(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlRenderer ends the program, see browserLibraryMissing.
 func OpAlRenderer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlRewindSources ends the program, see browserLibraryMissing.
 func OpAlRewindSources(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlStopSources ends the program, see browserLibraryMissing.
 func OpAlStopSources(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlVendor ends the program, see browserLibraryMissing.
 func OpAlVendor(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlVersion ends the program, see browserLibraryMissing.
 func OpAlVersion(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlGenBuffers ends the program, see browserLibraryMissing.
 func OpAlGenBuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlBufferData ends the program, see browserLibraryMissing.
 func OpAlBufferData(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlGenSources ends the program, see browserLibraryMissing.
 func OpAlGenSources(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlSourceBuffersProcessed ends the program, see browserLibraryMissing.
 func OpAlSourceBuffersProcessed(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlSourceBuffersQueued ends the program, see browserLibraryMissing.
 func OpAlSourceBuffersQueued(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlSourceQueueBuffers ends the program, see browserLibraryMissing.
 func OpAlSourceQueueBuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlSourceState ends the program, see browserLibraryMissing.
 func OpAlSourceState(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
 
 // OpAlSourceUnqueueBuffers ends the program, see browserLibraryMissing.
 func OpAlSourceUnqueueBuffers(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	browserLibraryMissing("sys/al")
+	browserLibraryMissing()
 }
