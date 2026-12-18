@@ -25,9 +25,15 @@ tiers_check() {
 	}'
 }
 edges='.ImportPath as $p | ((.Imports//[])+(.TestImports//[])+(.XTestImports//[]))[] | select(startswith($m+"/")) | select(. != $p) | "\($p) \(.)"'
-for tags in "" cxfx ptr64 "nocipher,nocxos,noregexp" cxcore "cxcore,cxcorelibrarynet,cxcorelibraryfile"; do
-	go list -e -tags "$tags" -json ./... | jq -r --arg m "$M" "$edges"
-done | sed "s#$M/##g; s#$D/##g; s#^$M #t12-cx-root #" | sort -u >"$E"
+# js/wasm builds packages of their own, such as sys/js, and other imports.
+{
+	for tags in "" cxfx ptr64 "nocipher,nocxos,noregexp" cxcore "cxcore,cxcorelibrarynet,cxcorelibraryfile"; do
+		go list -e -tags "$tags" -json ./... | jq -r --arg m "$M" "$edges"
+	done
+	for tags in "" cxfx; do
+		GOOS=js GOARCH=wasm go list -e -tags "$tags" -json ./... | jq -r --arg m "$M" "$edges"
+	done
+} | sed "s#$M/##g; s#$D/##g; s#^$M #t12-cx-root #" | sort -u >"$E"
 go list -e ./... | sed "s#^$M/##; s#^${M}\$#t12-cx-root#" | tiers_check
 rc=$?
 (cd $C && go list -e -json ./... | jq -r --arg m "$M" "$edges") | sed "s#$M/##g; s#$D/##g; s#$C/##g" | sort -u >"$E"

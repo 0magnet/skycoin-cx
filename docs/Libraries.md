@@ -42,6 +42,7 @@ those of docs/Sandbox.md section 2.
 | `sys/gltext` | system | `graphics` (14), discouraged | `cxfx`, cgo | graphics 601 to 605 | no |
 | `sys/glfw` | system | `graphics` (14), discouraged | `cxfx`, cgo | graphics 601 and 602, input 701 | no |
 | `sys/al` (OpenAL audio) | system | `graphics` (14), discouraged | `cxfx`, cgo | none yet | no |
+| `sys/js` (JavaScript of the page) | system | `js`, registered, discouraged | js/wasm only | none | no |
 | `sys/cipher` | utility | `cipher` (4) | `cxcorelibrarycipher`, `nocipher` drops | none | no |
 | `sys/string` | utility | none, core | every build | none | yes |
 | `sys/regexp` | utility | none | `noregexp` drops | none | yes |
@@ -52,7 +53,7 @@ those of docs/Sandbox.md section 2.
 | `sys/compiler` | utility | `compiler` (10) | no core | none | no |
 | `sys/cx` (language constants) | utility | none | every build | none | yes |
 
-That is 18 import names, 9 system and 9 utility. `sys/os` holds three
+That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx for js/wasm and is not in `LibraryTable`. `sys/os` holds three
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
 `i8.rand` to `f64.rand` opcodes are the `random` library (13), off unless
 `--enable=random`, and draw from
@@ -67,6 +68,7 @@ default and has a deterministic alternative.
 | `clock` | reads the host clock, nothing is recorded | take the time as a program argument, or read `net.Clock` under `--net-replay` |
 | `random` | draws from `math/rand` unless the run seeds it | a generator written in CX from a seed argument. Chain mode seeds it and allows it |
 | `graphics` | opens host windows and reads host input, nothing is recorded | the `terminal` library for a text interface |
+| `js` | reaches the page, its network, camera and microphone, nothing is recorded | none, it is for programs that run in a browser on purpose, see [JavascriptLibrary.md](JavascriptLibrary.md) |
 
 CX does not load external libraries. Each library is wrapped by hand and
 gated with `--enable`, so every one of the table above, `osproc` included,
