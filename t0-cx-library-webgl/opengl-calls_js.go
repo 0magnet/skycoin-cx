@@ -514,6 +514,15 @@ func DrawArrays(mode uint32, first, count int32) {
 	contextCall("drawArrays", mode, first, count)
 }
 
+// DrawArraysInstanced is glDrawArraysInstanced.
+func DrawArraysInstanced(mode uint32, first, count, instanceCount int32) {
+	programMatricesUpload()
+	contextCall("drawArraysInstanced", mode, first, count, instanceCount)
+}
+
+// VertexAttribDivisor is glVertexAttribDivisor.
+func VertexAttribDivisor(index, divisor uint32) { contextCall("vertexAttribDivisor", index, divisor) }
+
 // DrawElements is glDrawElements with an offset into the bound element
 // buffer, nil for 0.
 func DrawElements(mode uint32, count int32, kind uint32, offset *int) {

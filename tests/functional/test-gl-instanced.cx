@@ -1,0 +1,72 @@
+package main
+
+import "sys/gl"
+import "sys/glfw"
+
+// Draws one triangle four times with gl.DrawArraysInstanced, each copy moved
+// by a per-instance offset that gl.VertexAttribDivisor steps once an instance.
+
+func shaderCompile(kind i32, source str) (shader i32) {
+	shader = gl.CreateShader(kind)
+	gl.ShaderSource(shader, 1, source)
+	gl.CompileShader(shader)
+}
+
+func main() {
+	glfw.Init()
+	var window i32
+	window = glfw.CreateWindow(200, 200, "instanced")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+
+	var program i32
+	program = gl.CreateProgram()
+	gl.AttachShader(program, shaderCompile(gl.VERTEX_SHADER, `
+#version 120
+attribute vec2 position;
+attribute vec2 offset;
+void main() {
+	gl_Position = vec4(position + offset, 0.0, 1.0);
+}
+`))
+	gl.AttachShader(program, shaderCompile(gl.FRAGMENT_SHADER, `
+#version 120
+void main() {
+	gl_FragColor = vec4(1.0, 0.5, 0.0, 1.0);
+}
+`))
+	gl.BindAttribLocation(program, 0, "position")
+	gl.BindAttribLocation(program, 1, "offset")
+	gl.LinkProgram(program)
+	gl.UseProgram(program)
+
+	var triangle []f32 = []f32{0.0, 0.1, -0.1, -0.1, 0.1, -0.1}
+	var offsets []f32 = []f32{-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5}
+
+	var vao i32
+	vao = gl.GenVertexArrays(1, vao)
+	gl.BindVertexArray(vao)
+
+	var triangleBuffer i32
+	triangleBuffer = gl.GenBuffers(1, triangleBuffer)
+	gl.BindBuffer(gl.ARRAY_BUFFER, triangleBuffer)
+	gl.BufferData(gl.ARRAY_BUFFER, 6 * 4, triangle, gl.STATIC_DRAW)
+	gl.EnableVertexAttribArray(0)
+	gl.VertexAttribPointer(0, 2, gl.FLOAT, false, 0)
+
+	var offsetBuffer i32
+	offsetBuffer = gl.GenBuffers(1, offsetBuffer)
+	gl.BindBuffer(gl.ARRAY_BUFFER, offsetBuffer)
+	gl.BufferData(gl.ARRAY_BUFFER, 8 * 4, offsets, gl.STATIC_DRAW)
+	gl.EnableVertexAttribArray(1)
+	gl.VertexAttribPointer(1, 2, gl.FLOAT, false, 0)
+	gl.VertexAttribDivisor(1, 1)
+
+	gl.ClearColor(0.0, 0.0, 0.0, 1.0)
+	gl.Clear(gl.COLOR_BUFFER_BIT)
+	gl.DrawArraysInstanced(gl.TRIANGLES, 0, 3, 4)
+	printf("error %d\n", gl.GetError())
+	glfw.SwapBuffers(window)
+	gl.VertexAttribDivisor(1, 0)
+	printf("error %d\n", gl.GetError())
+}

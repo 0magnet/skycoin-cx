@@ -4963,6 +4963,7 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.DetachShader`
 ### `gl.Disable`
 ### `gl.DrawArrays`
+### `gl.DrawArraysInstanced (mode i32, first i32, count i32, instances i32)`
 ### `gl.EnableClientState`
 ### `gl.EnableVertexAttribArray`
 ### `gl.Enable`
@@ -5004,6 +5005,7 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.Vertex3f`
 ### `gl.VertexAttribPointerI32`
 ### `gl.VertexAttribPointer`
+### `gl.VertexAttribDivisor (index i32, divisor i32)`
 ### `gl.Viewport`
 ### `gl.getUniformLocation`
 

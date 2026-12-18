@@ -977,6 +977,8 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1024, "f64.tanh", 2612180001, 0, 0},
 	{1025, "f64.floor", 2612180001, 0, 0},
 	{1026, "glfw.SetScrollCallback", 2612180002, 0, 0},
+	{1027, "gl.DrawArraysInstanced", 2612180003, 0, 0},
+	{1028, "gl.VertexAttribDivisor", 2612180003, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
