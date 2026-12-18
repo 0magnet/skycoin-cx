@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1014
+const OpcodeSignatureTableSize = 1026
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2207,6 +2207,32 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
 	{OpcodeParameterFormAtomic, valuetypes.BOOL, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3059,6 +3085,18 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1011: {OpcodeGroupTerminal, true, 2190, 3, 0},
 	1012: {OpcodeGroupTerminal, true, 2193, 1, 1},
 	1013: {OpcodeGroupTerminal, true, 2195, 0, 1},
+	1014: {OpcodeGroupCore, true, 2196, 1, 1},
+	1015: {OpcodeGroupCore, true, 2198, 1, 1},
+	1016: {OpcodeGroupCore, true, 2200, 1, 1},
+	1017: {OpcodeGroupCore, true, 2202, 2, 1},
+	1018: {OpcodeGroupCore, true, 2205, 1, 1},
+	1019: {OpcodeGroupCore, true, 2207, 1, 1},
+	1020: {OpcodeGroupCore, true, 2209, 1, 1},
+	1021: {OpcodeGroupCore, true, 2211, 1, 1},
+	1022: {OpcodeGroupCore, true, 2213, 1, 1},
+	1023: {OpcodeGroupCore, true, 2215, 2, 1},
+	1024: {OpcodeGroupCore, true, 2218, 1, 1},
+	1025: {OpcodeGroupCore, true, 2220, 1, 1},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4113,6 +4151,18 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1011: 922,
 	1012: 923,
 	1013: 924,
+	1014: 925,
+	1015: 926,
+	1016: 927,
+	1017: 928,
+	1018: 929,
+	1019: 930,
+	1020: 931,
+	1021: 932,
+	1022: 933,
+	1023: 934,
+	1024: 935,
+	1025: 936,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4246,10 +4296,14 @@ var NativeNameTable = [...]NativeName{
 	{"f32.acos", 521},
 	{"f32.add", 507},
 	{"f32.asin", 523},
+	{"f32.atan", 1016},
+	{"f32.atan2", 1017},
 	{"f32.cos", 522},
 	{"f32.div", 511},
 	{"f32.eq", 505},
+	{"f32.exp", 1014},
 	{"f32.f64", 310},
+	{"f32.floor", 1019},
 	{"f32.gt", 513},
 	{"f32.gteq", 514},
 	{"f32.i16", 303},
@@ -4274,6 +4328,8 @@ var NativeNameTable = [...]NativeName{
 	{"f32.sqrt", 525},
 	{"f32.str", 301},
 	{"f32.sub", 508},
+	{"f32.tan", 1015},
+	{"f32.tanh", 1018},
 	{"f32.ui16", 307},
 	{"f32.ui32", 308},
 	{"f32.ui64", 309},
@@ -4285,10 +4341,14 @@ var NativeNameTable = [...]NativeName{
 	{"f64.acos", 548},
 	{"f64.add", 534},
 	{"f64.asin", 550},
+	{"f64.atan", 1022},
+	{"f64.atan2", 1023},
 	{"f64.cos", 549},
 	{"f64.div", 538},
 	{"f64.eq", 532},
+	{"f64.exp", 1020},
 	{"f64.f32", 320},
+	{"f64.floor", 1025},
 	{"f64.gt", 540},
 	{"f64.gteq", 541},
 	{"f64.i16", 313},
@@ -4313,6 +4373,8 @@ var NativeNameTable = [...]NativeName{
 	{"f64.sqrt", 552},
 	{"f64.str", 311},
 	{"f64.sub", 535},
+	{"f64.tan", 1021},
+	{"f64.tanh", 1024},
 	{"f64.ui16", 317},
 	{"f64.ui32", 318},
 	{"f64.ui64", 319},

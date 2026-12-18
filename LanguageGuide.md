@@ -4575,6 +4575,31 @@ func main () {
 }
 ```
 
+### `f32.exp`
+### `f32.tan`
+### `f32.atan`
+### `f32.atan2`
+### `f32.tanh`
+### `f32.floor`
+
+`f32.exp`, `f32.tan`, `f32.atan`, `f32.tanh` and `f32.floor` are
+`math.Exp`, `math.Tan`, `math.Atan`, `math.Tanh` and `math.Floor` of
+Go, and `f32.atan2(y, x)` is `math.Atan2(y, x)`, the angle of the point
+x, y in the quadrant of its signs. They run on the old loop, as `f32.sin`
+does.
+
+#### Example
+
+```cx
+package main
+
+func main () {
+	f32.print(f32.exp(1.0))
+	f32.print(f32.atan2(1.0, -1.0))
+	f32.print(f32.floor(-2.5))
+}
+```
+
 ### `f32.gt`
 ### `f32.gteq`
 ### `f32.lt`
@@ -4668,6 +4693,31 @@ package main
 func main () {
 	f64.print(f64.sin(1.0D))
 	f64.print(f64.cos(2.0D))
+}
+```
+
+### `f64.exp`
+### `f64.tan`
+### `f64.atan`
+### `f64.atan2`
+### `f64.tanh`
+### `f64.floor`
+
+`f64.exp`, `f64.tan`, `f64.atan`, `f64.tanh` and `f64.floor` are
+`math.Exp`, `math.Tan`, `math.Atan`, `math.Tanh` and `math.Floor` of
+Go, and `f64.atan2(y, x)` is `math.Atan2(y, x)`, the angle of the point
+x, y in the quadrant of its signs. They run on the old loop, as `f64.sin`
+does.
+
+#### Example
+
+```cx
+package main
+
+func main () {
+	f64.print(f64.exp(1.0D))
+	f64.print(f64.atan2(1.0D, -1.0D))
+	f64.print(f64.floor(-2.5D))
 }
 ```
 
