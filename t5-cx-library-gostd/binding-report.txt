@@ -1,0 +1,140 @@
+# Written by t0-cx-tools-gobindings: for each Go package, the CX functions it
+# got, the Go functions it did not get and why, and the functions the test
+# does not call because Go panics for the sample inputs.
+
+math as sys/gomath: 67 bound, 0 skipped
+  bound: Abs Acos Acosh Asin Asinh Atan Atan2 Atanh Cbrt Ceil Copysign Cos Cosh Dim Erf Erfc Erfcinv Erfinv Exp Exp2 Expm1 FMA Float32bits Float32frombits Float64bits Float64frombits Floor Frexp Gamma Hypot Ilogb Inf IsInf IsNaN J0 J1 Jn Ldexp Lgamma Log Log10 Log1p Log2 Logb Max Min Mod Modf NaN Nextafter Nextafter32 Pow Pow10 Remainder Round RoundToEven Signbit Sin Sincos Sinh Sqrt Tan Tanh Trunc Y0 Y1 Yn
+
+strings as sys/gostrings: 34 bound, 24 skipped
+  bound: Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix EqualFold HasPrefix HasSuffix Index IndexAny IndexByte IndexRune LastIndex LastIndexAny LastIndexByte Repeat Replace ReplaceAll Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+  skipped ContainsFunc: input func(rune) bool: a function has no CX type
+  skipped Fields: output []string: a slice of string has no CX type
+  skipped FieldsFunc: input func(rune) bool: a function has no CX type
+  skipped FieldsFuncSeq: input func(rune) bool: a function has no CX type
+  skipped FieldsSeq: output iter.Seq[string]: a function has no CX type
+  skipped IndexFunc: input func(rune) bool: a function has no CX type
+  skipped Join: input []string: a slice of string has no CX type
+  skipped LastIndexFunc: input func(rune) bool: a function has no CX type
+  skipped Lines: output iter.Seq[string]: a function has no CX type
+  skipped Map: input func(rune) rune: a function has no CX type
+  skipped NewReader: output *Reader: a pointer has no CX type
+  skipped NewReplacer: input []string: a slice of string has no CX type
+  skipped Split: output []string: a slice of string has no CX type
+  skipped SplitAfter: output []string: a slice of string has no CX type
+  skipped SplitAfterN: output []string: a slice of string has no CX type
+  skipped SplitAfterSeq: output iter.Seq[string]: a function has no CX type
+  skipped SplitN: output []string: a slice of string has no CX type
+  skipped SplitSeq: output iter.Seq[string]: a function has no CX type
+  skipped ToLowerSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
+  skipped ToTitleSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
+  skipped ToUpperSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
+  skipped TrimFunc: input func(rune) bool: a function has no CX type
+  skipped TrimLeftFunc: input func(rune) bool: a function has no CX type
+  skipped TrimRightFunc: input func(rune) bool: a function has no CX type
+
+strconv as sys/gostrconv: 34 bound, 2 skipped
+  bound: AppendBool AppendFloat AppendInt AppendQuote AppendQuoteRune AppendQuoteRuneToASCII AppendQuoteRuneToGraphic AppendQuoteToASCII AppendQuoteToGraphic AppendUint Atoi CanBackquote ErrRangeError ErrSyntaxError FormatBool FormatFloat FormatInt FormatUint IsGraphic IsPrint Itoa ParseBool ParseFloat ParseInt ParseUint Quote QuoteRune QuoteRuneToASCII QuoteRuneToGraphic QuoteToASCII QuoteToGraphic QuotedPrefix Unquote UnquoteChar
+  skipped FormatComplex: input complex128: a complex128 has no CX type
+  skipped ParseComplex: output complex128: a complex128 has no CX type
+  not in the test, Go panics for the sample inputs: AppendFloat FormatFloat
+
+bytes as sys/gobytes: 37 bound, 25 skipped
+  bound: Clone Compare Contains ContainsAny ContainsRune Count Cut CutLast CutPrefix CutSuffix Equal EqualFold ErrTooLargeError HasPrefix HasSuffix Index IndexAny IndexByte IndexRune LastIndex LastIndexAny LastIndexByte Repeat Replace ReplaceAll Runes Title ToLower ToTitle ToUpper ToValidUTF8 Trim TrimLeft TrimPrefix TrimRight TrimSpace TrimSuffix
+  skipped ContainsFunc: input func(rune) bool: a function has no CX type
+  skipped Fields: output [][]byte: a slice of []byte has no CX type
+  skipped FieldsFunc: input func(rune) bool: a function has no CX type
+  skipped FieldsFuncSeq: input func(rune) bool: a function has no CX type
+  skipped FieldsSeq: output iter.Seq[[]byte]: a function has no CX type
+  skipped IndexFunc: input func(r rune) bool: a function has no CX type
+  skipped Join: input [][]byte: a slice of []byte has no CX type
+  skipped LastIndexFunc: input func(r rune) bool: a function has no CX type
+  skipped Lines: output iter.Seq[[]byte]: a function has no CX type
+  skipped Map: input func(r rune) rune: a function has no CX type
+  skipped NewBuffer: output *Buffer: a pointer has no CX type
+  skipped NewBufferString: output *Buffer: a pointer has no CX type
+  skipped NewReader: output *Reader: a pointer has no CX type
+  skipped Split: output [][]byte: a slice of []byte has no CX type
+  skipped SplitAfter: output [][]byte: a slice of []byte has no CX type
+  skipped SplitAfterN: output [][]byte: a slice of []byte has no CX type
+  skipped SplitAfterSeq: output iter.Seq[[]byte]: a function has no CX type
+  skipped SplitN: output [][]byte: a slice of []byte has no CX type
+  skipped SplitSeq: output iter.Seq[[]byte]: a function has no CX type
+  skipped ToLowerSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
+  skipped ToTitleSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
+  skipped ToUpperSpecial: input unicode.SpecialCase: a slice of unicode.CaseRange has no CX type
+  skipped TrimFunc: input func(r rune) bool: a function has no CX type
+  skipped TrimLeftFunc: input func(r rune) bool: a function has no CX type
+  skipped TrimRightFunc: input func(r rune) bool: a function has no CX type
+
+unicode as sys/gounicode: 24 bound, 3 skipped
+  bound: AzeriCaseToLower AzeriCaseToTitle AzeriCaseToUpper IsControl IsDigit IsGraphic IsLetter IsLower IsMark IsNumber IsPrint IsPunct IsSpace IsSymbol IsTitle IsUpper SimpleFold To ToLower ToTitle ToUpper TurkishCaseToLower TurkishCaseToTitle TurkishCaseToUpper
+  skipped In: input []*RangeTable: a slice of *unicode.RangeTable has no CX type
+  skipped Is: input *RangeTable: a pointer has no CX type
+  skipped IsOneOf: input []*RangeTable: a slice of *unicode.RangeTable has no CX type
+
+sort as sys/gosort: 6 bound, 12 skipped
+  bound: Float64s Float64sAreSorted Ints IntsAreSorted SearchFloat64s SearchInts
+  skipped Find: input func(int) int: a function has no CX type
+  skipped IsSorted: input Interface: an interface has no CX type
+  skipped Reverse: input Interface: an interface has no CX type
+  skipped Search: input func(int) bool: a function has no CX type
+  skipped SearchStrings: input []string: a slice of string has no CX type
+  skipped Slice: input any: an interface has no CX type
+  skipped SliceIsSorted: input any: an interface has no CX type
+  skipped SliceStable: input any: an interface has no CX type
+  skipped Sort: input Interface: an interface has no CX type
+  skipped Stable: input Interface: an interface has no CX type
+  skipped Strings: input []string: a slice of string has no CX type
+  skipped StringsAreSorted: input []string: a slice of string has no CX type
+
+encoding/hex as sys/gohex: 11 bound, 3 skipped
+  bound: AppendDecode AppendEncode Decode DecodeString DecodedLen Dump Encode EncodeToString EncodedLen ErrLengthError InvalidByteErrorError
+  skipped Dumper: input io.Writer: an interface has no CX type
+  skipped NewDecoder: input io.Reader: an interface has no CX type
+  skipped NewEncoder: input io.Writer: an interface has no CX type
+  not in the test, Go panics for the sample inputs: Encode
+
+encoding/base64 as sys/gobase64: 33 bound, 11 skipped
+  bound: CorruptInputErrorError RawStdEncodingAppendDecode RawStdEncodingAppendEncode RawStdEncodingDecode RawStdEncodingDecodeString RawStdEncodingDecodedLen RawStdEncodingEncode RawStdEncodingEncodeToString RawStdEncodingEncodedLen RawURLEncodingAppendDecode RawURLEncodingAppendEncode RawURLEncodingDecode RawURLEncodingDecodeString RawURLEncodingDecodedLen RawURLEncodingEncode RawURLEncodingEncodeToString RawURLEncodingEncodedLen StdEncodingAppendDecode StdEncodingAppendEncode StdEncodingDecode StdEncodingDecodeString StdEncodingDecodedLen StdEncodingEncode StdEncodingEncodeToString StdEncodingEncodedLen URLEncodingAppendDecode URLEncodingAppendEncode URLEncodingDecode URLEncodingDecodeString URLEncodingDecodedLen URLEncodingEncode URLEncodingEncodeToString URLEncodingEncodedLen
+  skipped NewDecoder: input *Encoding: a pointer has no CX type
+  skipped NewEncoder: input *Encoding: a pointer has no CX type
+  skipped NewEncoding: output *Encoding: a pointer has no CX type
+  skipped RawStdEncoding.Strict: output *Encoding: a pointer has no CX type
+  skipped RawStdEncoding.WithPadding: output *Encoding: a pointer has no CX type
+  skipped RawURLEncoding.Strict: output *Encoding: a pointer has no CX type
+  skipped RawURLEncoding.WithPadding: output *Encoding: a pointer has no CX type
+  skipped StdEncoding.Strict: output *Encoding: a pointer has no CX type
+  skipped StdEncoding.WithPadding: output *Encoding: a pointer has no CX type
+  skipped URLEncoding.Strict: output *Encoding: a pointer has no CX type
+  skipped URLEncoding.WithPadding: output *Encoding: a pointer has no CX type
+  not in the test, Go panics for the sample inputs: RawStdEncodingEncode RawURLEncodingEncode StdEncodingEncode URLEncodingEncode
+
+hash/crc32 as sys/gocrc32: 1 bound, 5 skipped
+  bound: ChecksumIEEE
+  skipped Checksum: input *Table: a pointer has no CX type
+  skipped MakeTable: output *Table: a pointer has no CX type
+  skipped New: input *Table: a pointer has no CX type
+  skipped NewIEEE: output hash.Hash32: an interface has no CX type
+  skipped Update: input *Table: a pointer has no CX type
+
+time as sys/gotime: 14 bound, 19 skipped
+  bound: DurationAbs DurationHours DurationMicroseconds DurationMilliseconds DurationMinutes DurationNanoseconds DurationRound DurationSeconds DurationString DurationTruncate MonthString ParseDuration UTCString WeekdayString
+  skipped After: left out by the package list, it reads the host
+  skipped AfterFunc: left out by the package list, it reads the host
+  skipped Date: input *Location: a pointer has no CX type
+  skipped FixedZone: output *Location: a pointer has no CX type
+  skipped LoadLocation: left out by the package list, it reads the host
+  skipped LoadLocationFromTZData: left out by the package list, it reads the host
+  skipped Local: left out by the package list, it reads the host
+  skipped NewTicker: left out by the package list, it reads the host
+  skipped NewTimer: left out by the package list, it reads the host
+  skipped Now: left out by the package list, it reads the host
+  skipped Parse: output Time: a struct is not bound yet
+  skipped ParseInLocation: input *Location: a pointer has no CX type
+  skipped Since: left out by the package list, it reads the host
+  skipped Sleep: left out by the package list, it reads the host
+  skipped Tick: left out by the package list, it reads the host
+  skipped Unix: output Time: a struct is not bound yet
+  skipped UnixMicro: output Time: a struct is not bound yet
+  skipped UnixMilli: output Time: a struct is not bound yet
+  skipped Until: left out by the package list, it reads the host

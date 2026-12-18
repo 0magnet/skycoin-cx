@@ -1,0 +1,454 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gobase64 that Go
+// does not panic for with the sample inputs. gobase64.txt is what Go prints.
+package main
+
+import "sys/gobase64"
+import "sys/string"
+
+func callCorruptInputErrorError() {
+	string.PrintLine("CorruptInputErrorError")
+	var input0 i64 = 1234567L
+	var output0 str
+	output0 = gobase64.CorruptInputErrorError(input0)
+	string.PrintLine(output0)
+}
+
+func callRawStdEncodingAppendDecode() {
+	string.PrintLine("RawStdEncodingAppendDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.RawStdEncodingAppendDecode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callRawStdEncodingAppendEncode() {
+	string.PrintLine("RawStdEncodingAppendEncode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gobase64.RawStdEncodingAppendEncode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callRawStdEncodingDecode() {
+	string.PrintLine("RawStdEncodingDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gobase64.RawStdEncodingDecode(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callRawStdEncodingDecodeString() {
+	string.PrintLine("RawStdEncodingDecodeString")
+	var input0 str = "Hello, Gopher 42"
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.RawStdEncodingDecodeString(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+}
+
+func callRawStdEncodingDecodedLen() {
+	string.PrintLine("RawStdEncodingDecodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.RawStdEncodingDecodedLen(input0)
+	i32.print(output0)
+}
+
+func callRawStdEncodingEncodeToString() {
+	string.PrintLine("RawStdEncodingEncodeToString")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gobase64.RawStdEncodingEncodeToString(input0)
+	string.PrintLine(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callRawStdEncodingEncodedLen() {
+	string.PrintLine("RawStdEncodingEncodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.RawStdEncodingEncodedLen(input0)
+	i32.print(output0)
+}
+
+func callRawURLEncodingAppendDecode() {
+	string.PrintLine("RawURLEncodingAppendDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.RawURLEncodingAppendDecode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callRawURLEncodingAppendEncode() {
+	string.PrintLine("RawURLEncodingAppendEncode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gobase64.RawURLEncodingAppendEncode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callRawURLEncodingDecode() {
+	string.PrintLine("RawURLEncodingDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gobase64.RawURLEncodingDecode(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callRawURLEncodingDecodeString() {
+	string.PrintLine("RawURLEncodingDecodeString")
+	var input0 str = "Hello, Gopher 42"
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.RawURLEncodingDecodeString(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+}
+
+func callRawURLEncodingDecodedLen() {
+	string.PrintLine("RawURLEncodingDecodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.RawURLEncodingDecodedLen(input0)
+	i32.print(output0)
+}
+
+func callRawURLEncodingEncodeToString() {
+	string.PrintLine("RawURLEncodingEncodeToString")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gobase64.RawURLEncodingEncodeToString(input0)
+	string.PrintLine(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callRawURLEncodingEncodedLen() {
+	string.PrintLine("RawURLEncodingEncodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.RawURLEncodingEncodedLen(input0)
+	i32.print(output0)
+}
+
+func callStdEncodingAppendDecode() {
+	string.PrintLine("StdEncodingAppendDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.StdEncodingAppendDecode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callStdEncodingAppendEncode() {
+	string.PrintLine("StdEncodingAppendEncode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gobase64.StdEncodingAppendEncode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callStdEncodingDecode() {
+	string.PrintLine("StdEncodingDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gobase64.StdEncodingDecode(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callStdEncodingDecodeString() {
+	string.PrintLine("StdEncodingDecodeString")
+	var input0 str = "Hello, Gopher 42"
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.StdEncodingDecodeString(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+}
+
+func callStdEncodingDecodedLen() {
+	string.PrintLine("StdEncodingDecodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.StdEncodingDecodedLen(input0)
+	i32.print(output0)
+}
+
+func callStdEncodingEncodeToString() {
+	string.PrintLine("StdEncodingEncodeToString")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gobase64.StdEncodingEncodeToString(input0)
+	string.PrintLine(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callStdEncodingEncodedLen() {
+	string.PrintLine("StdEncodingEncodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.StdEncodingEncodedLen(input0)
+	i32.print(output0)
+}
+
+func callURLEncodingAppendDecode() {
+	string.PrintLine("URLEncodingAppendDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.URLEncodingAppendDecode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callURLEncodingAppendEncode() {
+	string.PrintLine("URLEncodingAppendEncode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 []ui8
+	output0 = gobase64.URLEncodingAppendEncode(input0, input1)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callURLEncodingDecode() {
+	string.PrintLine("URLEncodingDecode")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var input1 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 i32
+	var output1 str
+	output0, output1 = gobase64.URLEncodingDecode(input0, input1)
+	i32.print(output0)
+	string.PrintLine(output1)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+	i32.print(len(input1))
+	for index := 0; index < len(input1); index++ {
+		ui8.print(input1[index])
+	}
+}
+
+func callURLEncodingDecodeString() {
+	string.PrintLine("URLEncodingDecodeString")
+	var input0 str = "Hello, Gopher 42"
+	var output0 []ui8
+	var output1 str
+	output0, output1 = gobase64.URLEncodingDecodeString(input0)
+	i32.print(len(output0))
+	for index := 0; index < len(output0); index++ {
+		ui8.print(output0[index])
+	}
+	string.PrintLine(output1)
+}
+
+func callURLEncodingDecodedLen() {
+	string.PrintLine("URLEncodingDecodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.URLEncodingDecodedLen(input0)
+	i32.print(output0)
+}
+
+func callURLEncodingEncodeToString() {
+	string.PrintLine("URLEncodingEncodeToString")
+	var input0 []ui8 = []ui8{72UB, 105UB, 44UB, 32UB, 67UB, 88UB, 32UB, 55UB, 33UB}
+	var output0 str
+	output0 = gobase64.URLEncodingEncodeToString(input0)
+	string.PrintLine(output0)
+	i32.print(len(input0))
+	for index := 0; index < len(input0); index++ {
+		ui8.print(input0[index])
+	}
+}
+
+func callURLEncodingEncodedLen() {
+	string.PrintLine("URLEncodingEncodedLen")
+	var input0 i32 = 3
+	var output0 i32
+	output0 = gobase64.URLEncodingEncodedLen(input0)
+	i32.print(output0)
+}
+
+func main() {
+	callCorruptInputErrorError()
+	callRawStdEncodingAppendDecode()
+	callRawStdEncodingAppendEncode()
+	callRawStdEncodingDecode()
+	callRawStdEncodingDecodeString()
+	callRawStdEncodingDecodedLen()
+	callRawStdEncodingEncodeToString()
+	callRawStdEncodingEncodedLen()
+	callRawURLEncodingAppendDecode()
+	callRawURLEncodingAppendEncode()
+	callRawURLEncodingDecode()
+	callRawURLEncodingDecodeString()
+	callRawURLEncodingDecodedLen()
+	callRawURLEncodingEncodeToString()
+	callRawURLEncodingEncodedLen()
+	callStdEncodingAppendDecode()
+	callStdEncodingAppendEncode()
+	callStdEncodingDecode()
+	callStdEncodingDecodeString()
+	callStdEncodingDecodedLen()
+	callStdEncodingEncodeToString()
+	callStdEncodingEncodedLen()
+	callURLEncodingAppendDecode()
+	callURLEncodingAppendEncode()
+	callURLEncodingDecode()
+	callURLEncodingDecodeString()
+	callURLEncodingDecodedLen()
+	callURLEncodingEncodeToString()
+	callURLEncodingEncodedLen()
+}

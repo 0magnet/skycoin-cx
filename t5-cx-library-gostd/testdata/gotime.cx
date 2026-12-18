@@ -1,0 +1,138 @@
+// Written by t0-cx-tools-gobindings. Calls each function of sys/gotime that Go
+// does not panic for with the sample inputs. gotime.txt is what Go prints.
+package main
+
+import "sys/gotime"
+import "sys/string"
+
+func callDurationAbs() {
+	string.PrintLine("DurationAbs")
+	var input0 i64 = 1234567L
+	var output0 i64
+	output0 = gotime.DurationAbs(input0)
+	i64.print(output0)
+}
+
+func callDurationHours() {
+	string.PrintLine("DurationHours")
+	var input0 i64 = 1234567L
+	var output0 f64
+	output0 = gotime.DurationHours(input0)
+	f64.print(output0)
+}
+
+func callDurationMicroseconds() {
+	string.PrintLine("DurationMicroseconds")
+	var input0 i64 = 1234567L
+	var output0 i64
+	output0 = gotime.DurationMicroseconds(input0)
+	i64.print(output0)
+}
+
+func callDurationMilliseconds() {
+	string.PrintLine("DurationMilliseconds")
+	var input0 i64 = 1234567L
+	var output0 i64
+	output0 = gotime.DurationMilliseconds(input0)
+	i64.print(output0)
+}
+
+func callDurationMinutes() {
+	string.PrintLine("DurationMinutes")
+	var input0 i64 = 1234567L
+	var output0 f64
+	output0 = gotime.DurationMinutes(input0)
+	f64.print(output0)
+}
+
+func callDurationNanoseconds() {
+	string.PrintLine("DurationNanoseconds")
+	var input0 i64 = 1234567L
+	var output0 i64
+	output0 = gotime.DurationNanoseconds(input0)
+	i64.print(output0)
+}
+
+func callDurationRound() {
+	string.PrintLine("DurationRound")
+	var input0 i64 = 1234567L
+	var input1 i64 = 3L
+	var output0 i64
+	output0 = gotime.DurationRound(input0, input1)
+	i64.print(output0)
+}
+
+func callDurationSeconds() {
+	string.PrintLine("DurationSeconds")
+	var input0 i64 = 1234567L
+	var output0 f64
+	output0 = gotime.DurationSeconds(input0)
+	f64.print(output0)
+}
+
+func callDurationString() {
+	string.PrintLine("DurationString")
+	var input0 i64 = 1234567L
+	var output0 str
+	output0 = gotime.DurationString(input0)
+	string.PrintLine(output0)
+}
+
+func callDurationTruncate() {
+	string.PrintLine("DurationTruncate")
+	var input0 i64 = 1234567L
+	var input1 i64 = 3L
+	var output0 i64
+	output0 = gotime.DurationTruncate(input0, input1)
+	i64.print(output0)
+}
+
+func callMonthString() {
+	string.PrintLine("MonthString")
+	var input0 i32 = 3
+	var output0 str
+	output0 = gotime.MonthString(input0)
+	string.PrintLine(output0)
+}
+
+func callParseDuration() {
+	string.PrintLine("ParseDuration")
+	var input0 str = "Hello, Gopher 42"
+	var output0 i64
+	var output1 str
+	output0, output1 = gotime.ParseDuration(input0)
+	i64.print(output0)
+	string.PrintLine(output1)
+}
+
+func callUTCString() {
+	string.PrintLine("UTCString")
+	var output0 str
+	output0 = gotime.UTCString()
+	string.PrintLine(output0)
+}
+
+func callWeekdayString() {
+	string.PrintLine("WeekdayString")
+	var input0 i32 = 3
+	var output0 str
+	output0 = gotime.WeekdayString(input0)
+	string.PrintLine(output0)
+}
+
+func main() {
+	callDurationAbs()
+	callDurationHours()
+	callDurationMicroseconds()
+	callDurationMilliseconds()
+	callDurationMinutes()
+	callDurationNanoseconds()
+	callDurationRound()
+	callDurationSeconds()
+	callDurationString()
+	callDurationTruncate()
+	callMonthString()
+	callParseDuration()
+	callUTCString()
+	callWeekdayString()
+}

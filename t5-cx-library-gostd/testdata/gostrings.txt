@@ -1,0 +1,74 @@
+Clone
+Hello, Gopher 42
+Compare
+-1
+Contains
+true
+ContainsAny
+true
+ContainsRune
+false
+Count
+2
+Cut
+Hell
+, Gopher 42
+true
+CutLast
+Hello, G
+pher 42
+true
+CutPrefix
+Hello, Gopher 42
+false
+CutSuffix
+Hello, Gopher 42
+false
+EqualFold
+false
+HasPrefix
+false
+HasSuffix
+false
+Index
+4
+IndexAny
+4
+IndexByte
+-1
+IndexRune
+-1
+LastIndex
+8
+LastIndexAny
+8
+LastIndexByte
+-1
+Repeat
+Hello, Gopher 42Hello, Gopher 42Hello, Gopher 42
+Replace
+Hell-, G-pher 42
+ReplaceAll
+Hell-, G-pher 42
+Title
+Hello, Gopher 42
+ToLower
+hello, gopher 42
+ToTitle
+HELLO, GOPHER 42
+ToUpper
+HELLO, GOPHER 42
+ToValidUTF8
+Hello, Gopher 42
+Trim
+Hello, Gopher 42
+TrimLeft
+Hello, Gopher 42
+TrimPrefix
+Hello, Gopher 42
+TrimRight
+Hello, Gopher 42
+TrimSpace
+Hello, Gopher 42
+TrimSuffix
+Hello, Gopher 42
