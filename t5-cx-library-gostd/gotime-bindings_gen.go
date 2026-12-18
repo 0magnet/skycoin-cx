@@ -145,6 +145,7 @@ func vmGotimeDurationSeconds(memory []byte, block uint32) {
 }
 
 // opGotimeDurationString is time.Duration.String, func() string.
+// VIOLATION STRHOT-459: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeDurationString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := time.Duration(inputs[0].I64Get(prgrm))
 	output0 := input0.String()
@@ -168,6 +169,7 @@ func vmGotimeDurationTruncate(memory []byte, block uint32) {
 }
 
 // opGotimeMonthString is time.Month.String, func() string.
+// VIOLATION STRHOT-460: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeMonthString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := time.Month(inputs[0].I32Get(prgrm))
 	output0 := input0.String()
@@ -175,6 +177,7 @@ func opGotimeMonthString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 }
 
 // opGotimeParseDuration is time.ParseDuration, func(s string) (Duration, error).
+// VIOLATION STRHOT-461: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeParseDuration(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := time.ParseDuration(input0)
@@ -183,12 +186,14 @@ func opGotimeParseDuration(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 }
 
 // opGotimeUTCString is time.UTC.String, func() string.
+// VIOLATION STRHOT-462: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeUTCString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := time.UTC.String()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGotimeWeekdayString is time.Weekday.String, func() string.
+// VIOLATION STRHOT-463: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeWeekdayString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := time.Weekday(inputs[0].I32Get(prgrm))
 	output0 := input0.String()

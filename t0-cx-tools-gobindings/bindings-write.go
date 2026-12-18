@@ -19,14 +19,16 @@ const oracleSectionMark = "\x00section "
 // bindingsWrite writes the handlers of bindings, its CX test and the output
 // Go gives for the test, and records in bindings the functions Go panics
 // for.
-func bindingsWrite(root string, bindings *packageBindings) error {
+func bindingsWrite(root string, bindings *packageBindings, codes *strhotCodeTable) error {
 	directory := filepath.Join(root, libraryDirectory)
 	expected, panicked, err := oracleRun(bindings)
 	if err != nil {
 		return err
 	}
 	bindings.BindingsUntested = panicked
-	source, err := format.Source([]byte(handlersSource(bindings)))
+	handlersFile := libraryDirectory + "/" + bindings.BindingsCXName + "-bindings_gen.go"
+	codes.TableWrittenFiles[handlersFile] = true
+	source, err := format.Source([]byte(handlersSource(bindings, codes, handlersFile)))
 	if err != nil {
 		return fmt.Errorf("%s: %w", bindings.BindingsImportPath, err)
 	}
@@ -68,6 +70,19 @@ func vmFormBound(function functionBinding) bool {
 	return true
 }
 
+// stringPassed reports whether an input or output of function is a str,
+// which its handler hands to or takes from Go as a Go string.
+func stringPassed(function functionBinding) bool {
+	for _, values := range [][]valueBinding{function.FunctionInputs, function.FunctionOutputs} {
+		for _, boundValue := range values {
+			if boundValue.ValueForm == valueFormString {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // conversion wraps expression in a conversion to goType unless it already
 // has that type.
 func conversion(goType string, expressionType string, expression string) string {
@@ -95,7 +110,7 @@ func outputNames(count int) []string {
 	return names
 }
 
-func handlersSource(bindings *packageBindings) string {
+func handlersSource(bindings *packageBindings, codes *strhotCodeTable, handlersFile string) string {
 	var text strings.Builder
 	vmForms := false
 	for _, function := range bindings.BindingsFunctions {
@@ -118,7 +133,7 @@ func handlersSource(bindings *packageBindings) string {
 	}
 	text.WriteString("\t}\n}\n")
 	for _, function := range bindings.BindingsFunctions {
-		opFunctionWrite(&text, bindings, function)
+		opFunctionWrite(&text, bindings, function, codes, handlersFile)
 		if vmFormBound(function) {
 			vmFormWrite(&text, bindings, function)
 		}
@@ -126,12 +141,15 @@ func handlersSource(bindings *packageBindings) string {
 	return text.String()
 }
 
-func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function functionBinding) {
+func opFunctionWrite(text *strings.Builder, bindings *packageBindings, function functionBinding, codes *strhotCodeTable, handlersFile string) {
 	goName := strings.TrimPrefix(function.FunctionGoCall, bindings.BindingsGoName+".")
 	if function.FunctionReceiver {
 		goName = function.FunctionInputs[0].ValueGoType + "." + function.FunctionGoCall
 	}
 	fmt.Fprintf(text, "\n// %s is %s.%s, %s.\n", goFunctionName("op", bindings, function), bindings.BindingsGoName, strings.TrimPrefix(goName, bindings.BindingsGoName+"."), function.FunctionGoComment)
+	if stringPassed(function) {
+		fmt.Fprintf(text, "// VIOLATION STRHOT-%d: B, %s, #412.\n", codes.codeOf(handlersFile, goFunctionName("op", bindings, function)), strhotBindingNote)
+	}
 	fmt.Fprintf(text, "func %s(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {\n", goFunctionName("op", bindings, function))
 	arguments := make([]string, len(function.FunctionInputs))
 	for index, boundValue := range function.FunctionInputs {
