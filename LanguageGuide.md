@@ -4874,6 +4874,12 @@ popular desktop and workstation platforms, ensuring wide application
 deployment." This description was extracted from OpenGL's website
 (https://www.opengl.org/).
 
+`gl.BufferData(target, sizeBytes, contents, usage)` and
+`gl.BufferSubData(target, offsetBytes, sizeBytes, contents)` take a slice of
+any element type, such as `[]f32` vertices, `[]ui16` indices or `[]ui8`
+bytes, and upload the bytes of its elements. The sizes are in bytes, so
+36 `f32` vertices are `36 * 4`.
+
 
 ### `gl.ActiveTexture`
 ### `gl.AttachShader`

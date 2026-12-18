@@ -301,8 +301,8 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
     has a STRHOT code, see [docs/StringsHotPath.md](docs/StringsHotPath.md).
 - `make test` runs the stable CX program tests and compiles every complete
   `cx` code block in `LanguageGuide.md`, 786 tests in all.
-- `make test-all` also runs the tests marked as known issues. The only one
-  marked now, `issue-217`, is a GUI test, so it runs the same 786 tests.
+- `make test-all` also runs the tests marked as known issues. None is
+  marked now, so it runs the same 786 tests.
 - `make vet-gui` vets the cxfx build, `make check-strhot-gui` runs the
   STRHOT check on it and `make test-gui` runs the GUI CX program tests
   against it, under `xvfb-run` when `DISPLAY` is unset. CI runs all three.

@@ -346,6 +346,9 @@ func runTestCases(t *testrunner.TestRunner) {
 		"test-append-slice-pointer.cx:8 function 'remove' expected a slice as input argument; '*[]i32' was provided")
 	t.RunWant("test-append-slice-pointer-deref.cx", valuetypes.CXSuccess, "append(*p, v) appends to the slice p points to (skycoin-cx#52)",
 		"3 [4, 5, 6] [4, 5, 6]\n")
+	t.RunWant("test-slice-argument-not-slice.cx", valuetypes.CXCompilationError, "append and resize of a value that is not a slice are compile errors",
+		"test-slice-argument-not-slice.cx:6 function 'append' expected a slice as input argument; 'i32' was provided",
+		"test-slice-argument-not-slice.cx:7 function 'resize' expected a slice as input argument; 'i32' was provided")
 	t.RunWant("test-slice-literal-struct.cx", valuetypes.CXSuccess, "slice literals of structs and empty slice literals (skycoin-cx#47)",
 		"len 1\nlen 1 hmmmm\n4 [{x: 3, y: 1.5}, {x: 9, y: 0}, {x: 7, y: 0}, {x: 0, y: 0}]\nloop 1 2\nmany 7 28\ndecl 1 8\nglobal 2 [{x: 1, y: 0}, {x: 2, y: 2.5}]\nempty 0 0\n")
 	t.RunWant("test-slice-literal-struct-errors.cx", valuetypes.CXCompilationError, "elements of the wrong type in a struct slice literal (skycoin-cx#47)",
@@ -1182,8 +1185,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("issue-215a.cx issue-215.cx", valuetypes.CXSuccess, "Order of files matters for structs")
 	// FAILING: panics, gl and glfw only exist with -tags cxfx; see #31
 	// t.RunEx("issue-216.cx", types.CXCompilationError, "Panic when calling gl.BindBuffer with only one argument.", runner.TestGui|runner.TestStable, 0)
-	// FAILING: gl.BufferData takes []ui8, so a []f32 is a compile error.
-	t.RunEx("--enable=graphics issue-217.cx", valuetypes.CXSuccess, "Panic when giving []f32 argument to gl.BufferData", testrunner.TestGui|testrunner.TestIssue, 0)
+	t.RunEx("--enable=graphics issue-217.cx", valuetypes.CXSuccess, "gl.BufferData of a []f32", testrunner.TestGui|testrunner.TestStable, 0)
 	t.Run("issue-218.cx", valuetypes.CXSuccess, "Struct field crushed")
 	t.Run("issue-219.cx", valuetypes.CXSuccess, "Failed to modify value in an array")
 	t.Run("issue-220.cx", valuetypes.CXSuccess, "Panic when trying to index (using a var) an array, member of a struct passed as a function argument")

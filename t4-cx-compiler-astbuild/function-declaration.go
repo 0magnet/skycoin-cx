@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
@@ -1624,8 +1625,9 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 			}
 		}
 
-		// A pointer where append and the other []T built-ins take a slice (skycoin-cx#52).
-		if inputsChecked && expectedSlice && receivedType != "" && receivedType[0] == '*' {
+		// A pointer or other non-slice where append, gl.BufferData and the other
+		// []T built-ins take a slice (skycoin-cx#52).
+		if inputsChecked && expectedSlice && receivedType != "" && !strings.HasPrefix(string(receivedType), "[]") {
 			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeSliceArgumentType, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, expressionOperatorName(prgrm, expressionOperator)), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 		}
 

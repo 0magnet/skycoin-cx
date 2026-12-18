@@ -1,0 +1,9 @@
+package main
+
+func main() {
+	var count i32
+	var list []i32
+	list = append(count, 1)
+	list = resize(count, 2)
+	i32.print(len(list))
+}
