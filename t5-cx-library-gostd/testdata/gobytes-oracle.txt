@@ -1,0 +1,672 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"bytes"
+)
+
+var _ = printstrconv.Itoa
+
+func callClone() {
+	printfmt.Print("\x00section Clone\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Clone(input0)
+	printfmt.Println("Clone")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callCompare() {
+	printfmt.Print("\x00section Compare\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Compare(input0, input1)
+	printfmt.Println("Compare")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callContains() {
+	printfmt.Print("\x00section Contains\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Contains(input0, input1)
+	printfmt.Println("Contains")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callContainsAny() {
+	printfmt.Print("\x00section ContainsAny\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := bytes.ContainsAny(input0, input1)
+	printfmt.Println("ContainsAny")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callContainsRune() {
+	printfmt.Print("\x00section ContainsRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 rune = 103
+	output0 := bytes.ContainsRune(input0, input1)
+	printfmt.Println("ContainsRune")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callCount() {
+	printfmt.Print("\x00section Count\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Count(input0, input1)
+	printfmt.Println("Count")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callCut() {
+	printfmt.Print("\x00section Cut\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1, output2 := bytes.Cut(input0, input1)
+	printfmt.Println("Cut")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(output1))
+	for _, element := range output1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(bool(output2))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callCutLast() {
+	printfmt.Print("\x00section CutLast\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1, output2 := bytes.CutLast(input0, input1)
+	printfmt.Println("CutLast")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(output1))
+	for _, element := range output1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(bool(output2))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callCutPrefix() {
+	printfmt.Print("\x00section CutPrefix\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := bytes.CutPrefix(input0, input1)
+	printfmt.Println("CutPrefix")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(bool(output1))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callCutSuffix() {
+	printfmt.Print("\x00section CutSuffix\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := bytes.CutSuffix(input0, input1)
+	printfmt.Println("CutSuffix")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(bool(output1))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callEqual() {
+	printfmt.Print("\x00section Equal\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Equal(input0, input1)
+	printfmt.Println("Equal")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callEqualFold() {
+	printfmt.Print("\x00section EqualFold\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.EqualFold(input0, input1)
+	printfmt.Println("EqualFold")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callErrTooLargeError() {
+	printfmt.Print("\x00section ErrTooLargeError\n")
+	output0 := bytes.ErrTooLarge.Error()
+	printfmt.Println("ErrTooLargeError")
+	printfmt.Println(string(output0))
+}
+
+func callHasPrefix() {
+	printfmt.Print("\x00section HasPrefix\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.HasPrefix(input0, input1)
+	printfmt.Println("HasPrefix")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callHasSuffix() {
+	printfmt.Print("\x00section HasSuffix\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.HasSuffix(input0, input1)
+	printfmt.Println("HasSuffix")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callIndex() {
+	printfmt.Print("\x00section Index\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Index(input0, input1)
+	printfmt.Println("Index")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callIndexAny() {
+	printfmt.Print("\x00section IndexAny\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := bytes.IndexAny(input0, input1)
+	printfmt.Println("IndexAny")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callIndexByte() {
+	printfmt.Print("\x00section IndexByte\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 byte = 103
+	output0 := bytes.IndexByte(input0, input1)
+	printfmt.Println("IndexByte")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callIndexRune() {
+	printfmt.Print("\x00section IndexRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 rune = 103
+	output0 := bytes.IndexRune(input0, input1)
+	printfmt.Println("IndexRune")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLastIndex() {
+	printfmt.Print("\x00section LastIndex\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.LastIndex(input0, input1)
+	printfmt.Println("LastIndex")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLastIndexAny() {
+	printfmt.Print("\x00section LastIndexAny\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := bytes.LastIndexAny(input0, input1)
+	printfmt.Println("LastIndexAny")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callLastIndexByte() {
+	printfmt.Print("\x00section LastIndexByte\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 byte = 103
+	output0 := bytes.LastIndexByte(input0, input1)
+	printfmt.Println("LastIndexByte")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callRepeat() {
+	printfmt.Print("\x00section Repeat\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 int = 3
+	output0 := bytes.Repeat(input0, input1)
+	printfmt.Println("Repeat")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReplace() {
+	printfmt.Print("\x00section Replace\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input2 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input3 int = 3
+	output0 := bytes.Replace(input0, input1, input2, input3)
+	printfmt.Println("Replace")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input2))
+	for _, element := range input2 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callReplaceAll() {
+	printfmt.Print("\x00section ReplaceAll\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input2 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.ReplaceAll(input0, input1, input2)
+	printfmt.Println("ReplaceAll")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input2))
+	for _, element := range input2 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callRunes() {
+	printfmt.Print("\x00section Runes\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Runes(input0)
+	printfmt.Println("Runes")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(int64(int32(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTitle() {
+	printfmt.Print("\x00section Title\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.Title(input0)
+	printfmt.Println("Title")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callToLower() {
+	printfmt.Print("\x00section ToLower\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.ToLower(input0)
+	printfmt.Println("ToLower")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callToTitle() {
+	printfmt.Print("\x00section ToTitle\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.ToTitle(input0)
+	printfmt.Println("ToTitle")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callToUpper() {
+	printfmt.Print("\x00section ToUpper\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.ToUpper(input0)
+	printfmt.Println("ToUpper")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callToValidUTF8() {
+	printfmt.Print("\x00section ToValidUTF8\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.ToValidUTF8(input0, input1)
+	printfmt.Println("ToValidUTF8")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTrim() {
+	printfmt.Print("\x00section Trim\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := bytes.Trim(input0, input1)
+	printfmt.Println("Trim")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTrimLeft() {
+	printfmt.Print("\x00section TrimLeft\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := bytes.TrimLeft(input0, input1)
+	printfmt.Println("TrimLeft")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTrimPrefix() {
+	printfmt.Print("\x00section TrimPrefix\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.TrimPrefix(input0, input1)
+	printfmt.Println("TrimPrefix")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTrimRight() {
+	printfmt.Print("\x00section TrimRight\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := bytes.TrimRight(input0, input1)
+	printfmt.Println("TrimRight")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTrimSpace() {
+	printfmt.Print("\x00section TrimSpace\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.TrimSpace(input0)
+	printfmt.Println("TrimSpace")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callTrimSuffix() {
+	printfmt.Print("\x00section TrimSuffix\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := bytes.TrimSuffix(input0, input1)
+	printfmt.Println("TrimSuffix")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callClone()
+	callCompare()
+	callContains()
+	callContainsAny()
+	callContainsRune()
+	callCount()
+	callCut()
+	callCutLast()
+	callCutPrefix()
+	callCutSuffix()
+	callEqual()
+	callEqualFold()
+	callErrTooLargeError()
+	callHasPrefix()
+	callHasSuffix()
+	callIndex()
+	callIndexAny()
+	callIndexByte()
+	callIndexRune()
+	callLastIndex()
+	callLastIndexAny()
+	callLastIndexByte()
+	callRepeat()
+	callReplace()
+	callReplaceAll()
+	callRunes()
+	callTitle()
+	callToLower()
+	callToTitle()
+	callToUpper()
+	callToValidUTF8()
+	callTrim()
+	callTrimLeft()
+	callTrimPrefix()
+	callTrimRight()
+	callTrimSpace()
+	callTrimSuffix()
+}

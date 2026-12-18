@@ -1,0 +1,635 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"math"
+)
+
+var _ = printstrconv.Itoa
+
+func callAbs() {
+	printfmt.Print("\x00section Abs\n")
+	var input0 float64 = 0.75
+	output0 := math.Abs(input0)
+	printfmt.Println("Abs")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callAcos() {
+	printfmt.Print("\x00section Acos\n")
+	var input0 float64 = 0.75
+	output0 := math.Acos(input0)
+	printfmt.Println("Acos")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callAcosh() {
+	printfmt.Print("\x00section Acosh\n")
+	var input0 float64 = 0.75
+	output0 := math.Acosh(input0)
+	printfmt.Println("Acosh")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callAsin() {
+	printfmt.Print("\x00section Asin\n")
+	var input0 float64 = 0.75
+	output0 := math.Asin(input0)
+	printfmt.Println("Asin")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callAsinh() {
+	printfmt.Print("\x00section Asinh\n")
+	var input0 float64 = 0.75
+	output0 := math.Asinh(input0)
+	printfmt.Println("Asinh")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callAtan() {
+	printfmt.Print("\x00section Atan\n")
+	var input0 float64 = 0.75
+	output0 := math.Atan(input0)
+	printfmt.Println("Atan")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callAtan2() {
+	printfmt.Print("\x00section Atan2\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Atan2(input0, input1)
+	printfmt.Println("Atan2")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callAtanh() {
+	printfmt.Print("\x00section Atanh\n")
+	var input0 float64 = 0.75
+	output0 := math.Atanh(input0)
+	printfmt.Println("Atanh")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callCbrt() {
+	printfmt.Print("\x00section Cbrt\n")
+	var input0 float64 = 0.75
+	output0 := math.Cbrt(input0)
+	printfmt.Println("Cbrt")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callCeil() {
+	printfmt.Print("\x00section Ceil\n")
+	var input0 float64 = 0.75
+	output0 := math.Ceil(input0)
+	printfmt.Println("Ceil")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callCopysign() {
+	printfmt.Print("\x00section Copysign\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Copysign(input0, input1)
+	printfmt.Println("Copysign")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callCos() {
+	printfmt.Print("\x00section Cos\n")
+	var input0 float64 = 0.75
+	output0 := math.Cos(input0)
+	printfmt.Println("Cos")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callCosh() {
+	printfmt.Print("\x00section Cosh\n")
+	var input0 float64 = 0.75
+	output0 := math.Cosh(input0)
+	printfmt.Println("Cosh")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callDim() {
+	printfmt.Print("\x00section Dim\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Dim(input0, input1)
+	printfmt.Println("Dim")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callErf() {
+	printfmt.Print("\x00section Erf\n")
+	var input0 float64 = 0.75
+	output0 := math.Erf(input0)
+	printfmt.Println("Erf")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callErfc() {
+	printfmt.Print("\x00section Erfc\n")
+	var input0 float64 = 0.75
+	output0 := math.Erfc(input0)
+	printfmt.Println("Erfc")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callErfcinv() {
+	printfmt.Print("\x00section Erfcinv\n")
+	var input0 float64 = 0.75
+	output0 := math.Erfcinv(input0)
+	printfmt.Println("Erfcinv")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callErfinv() {
+	printfmt.Print("\x00section Erfinv\n")
+	var input0 float64 = 0.75
+	output0 := math.Erfinv(input0)
+	printfmt.Println("Erfinv")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callExp() {
+	printfmt.Print("\x00section Exp\n")
+	var input0 float64 = 0.75
+	output0 := math.Exp(input0)
+	printfmt.Println("Exp")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callExp2() {
+	printfmt.Print("\x00section Exp2\n")
+	var input0 float64 = 0.75
+	output0 := math.Exp2(input0)
+	printfmt.Println("Exp2")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callExpm1() {
+	printfmt.Print("\x00section Expm1\n")
+	var input0 float64 = 0.75
+	output0 := math.Expm1(input0)
+	printfmt.Println("Expm1")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callFMA() {
+	printfmt.Print("\x00section FMA\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	var input2 float64 = -1.5
+	output0 := math.FMA(input0, input1, input2)
+	printfmt.Println("FMA")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callFloat32bits() {
+	printfmt.Print("\x00section Float32bits\n")
+	var input0 float32 = 0.75
+	output0 := math.Float32bits(input0)
+	printfmt.Println("Float32bits")
+	printfmt.Println(uint64(uint32(output0)))
+}
+
+func callFloat32frombits() {
+	printfmt.Print("\x00section Float32frombits\n")
+	var input0 uint32 = 7
+	output0 := math.Float32frombits(input0)
+	printfmt.Println("Float32frombits")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 32))
+}
+
+func callFloat64bits() {
+	printfmt.Print("\x00section Float64bits\n")
+	var input0 float64 = 0.75
+	output0 := math.Float64bits(input0)
+	printfmt.Println("Float64bits")
+	printfmt.Println(uint64(uint64(output0)))
+}
+
+func callFloat64frombits() {
+	printfmt.Print("\x00section Float64frombits\n")
+	var input0 uint64 = 42
+	output0 := math.Float64frombits(input0)
+	printfmt.Println("Float64frombits")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callFloor() {
+	printfmt.Print("\x00section Floor\n")
+	var input0 float64 = 0.75
+	output0 := math.Floor(input0)
+	printfmt.Println("Floor")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callFrexp() {
+	printfmt.Print("\x00section Frexp\n")
+	var input0 float64 = 0.75
+	output0, output1 := math.Frexp(input0)
+	printfmt.Println("Frexp")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+	printfmt.Println(int64(int32(output1)))
+}
+
+func callGamma() {
+	printfmt.Print("\x00section Gamma\n")
+	var input0 float64 = 0.75
+	output0 := math.Gamma(input0)
+	printfmt.Println("Gamma")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callHypot() {
+	printfmt.Print("\x00section Hypot\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Hypot(input0, input1)
+	printfmt.Println("Hypot")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callIlogb() {
+	printfmt.Print("\x00section Ilogb\n")
+	var input0 float64 = 0.75
+	output0 := math.Ilogb(input0)
+	printfmt.Println("Ilogb")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callInf() {
+	printfmt.Print("\x00section Inf\n")
+	var input0 int = 3
+	output0 := math.Inf(input0)
+	printfmt.Println("Inf")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callIsInf() {
+	printfmt.Print("\x00section IsInf\n")
+	var input0 float64 = 0.75
+	var input1 int = 3
+	output0 := math.IsInf(input0, input1)
+	printfmt.Println("IsInf")
+	printfmt.Println(bool(output0))
+}
+
+func callIsNaN() {
+	printfmt.Print("\x00section IsNaN\n")
+	var input0 float64 = 0.75
+	output0 := math.IsNaN(input0)
+	printfmt.Println("IsNaN")
+	printfmt.Println(bool(output0))
+}
+
+func callJ0() {
+	printfmt.Print("\x00section J0\n")
+	var input0 float64 = 0.75
+	output0 := math.J0(input0)
+	printfmt.Println("J0")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callJ1() {
+	printfmt.Print("\x00section J1\n")
+	var input0 float64 = 0.75
+	output0 := math.J1(input0)
+	printfmt.Println("J1")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callJn() {
+	printfmt.Print("\x00section Jn\n")
+	var input0 int = 3
+	var input1 float64 = 0.75
+	output0 := math.Jn(input0, input1)
+	printfmt.Println("Jn")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callLdexp() {
+	printfmt.Print("\x00section Ldexp\n")
+	var input0 float64 = 0.75
+	var input1 int = 3
+	output0 := math.Ldexp(input0, input1)
+	printfmt.Println("Ldexp")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callLgamma() {
+	printfmt.Print("\x00section Lgamma\n")
+	var input0 float64 = 0.75
+	output0, output1 := math.Lgamma(input0)
+	printfmt.Println("Lgamma")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+	printfmt.Println(int64(int32(output1)))
+}
+
+func callLog() {
+	printfmt.Print("\x00section Log\n")
+	var input0 float64 = 0.75
+	output0 := math.Log(input0)
+	printfmt.Println("Log")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callLog10() {
+	printfmt.Print("\x00section Log10\n")
+	var input0 float64 = 0.75
+	output0 := math.Log10(input0)
+	printfmt.Println("Log10")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callLog1p() {
+	printfmt.Print("\x00section Log1p\n")
+	var input0 float64 = 0.75
+	output0 := math.Log1p(input0)
+	printfmt.Println("Log1p")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callLog2() {
+	printfmt.Print("\x00section Log2\n")
+	var input0 float64 = 0.75
+	output0 := math.Log2(input0)
+	printfmt.Println("Log2")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callLogb() {
+	printfmt.Print("\x00section Logb\n")
+	var input0 float64 = 0.75
+	output0 := math.Logb(input0)
+	printfmt.Println("Logb")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callMax() {
+	printfmt.Print("\x00section Max\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Max(input0, input1)
+	printfmt.Println("Max")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callMin() {
+	printfmt.Print("\x00section Min\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Min(input0, input1)
+	printfmt.Println("Min")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callMod() {
+	printfmt.Print("\x00section Mod\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Mod(input0, input1)
+	printfmt.Println("Mod")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callModf() {
+	printfmt.Print("\x00section Modf\n")
+	var input0 float64 = 0.75
+	output0, output1 := math.Modf(input0)
+	printfmt.Println("Modf")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+	printfmt.Println(printstrconv.FormatFloat(float64(output1), 'g', -1, 64))
+}
+
+func callNaN() {
+	printfmt.Print("\x00section NaN\n")
+	output0 := math.NaN()
+	printfmt.Println("NaN")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callNextafter() {
+	printfmt.Print("\x00section Nextafter\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Nextafter(input0, input1)
+	printfmt.Println("Nextafter")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callNextafter32() {
+	printfmt.Print("\x00section Nextafter32\n")
+	var input0 float32 = 0.75
+	var input1 float32 = 2.5
+	output0 := math.Nextafter32(input0, input1)
+	printfmt.Println("Nextafter32")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 32))
+}
+
+func callPow() {
+	printfmt.Print("\x00section Pow\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Pow(input0, input1)
+	printfmt.Println("Pow")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callPow10() {
+	printfmt.Print("\x00section Pow10\n")
+	var input0 int = 3
+	output0 := math.Pow10(input0)
+	printfmt.Println("Pow10")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callRemainder() {
+	printfmt.Print("\x00section Remainder\n")
+	var input0 float64 = 0.75
+	var input1 float64 = 2.5
+	output0 := math.Remainder(input0, input1)
+	printfmt.Println("Remainder")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callRound() {
+	printfmt.Print("\x00section Round\n")
+	var input0 float64 = 0.75
+	output0 := math.Round(input0)
+	printfmt.Println("Round")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callRoundToEven() {
+	printfmt.Print("\x00section RoundToEven\n")
+	var input0 float64 = 0.75
+	output0 := math.RoundToEven(input0)
+	printfmt.Println("RoundToEven")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callSignbit() {
+	printfmt.Print("\x00section Signbit\n")
+	var input0 float64 = 0.75
+	output0 := math.Signbit(input0)
+	printfmt.Println("Signbit")
+	printfmt.Println(bool(output0))
+}
+
+func callSin() {
+	printfmt.Print("\x00section Sin\n")
+	var input0 float64 = 0.75
+	output0 := math.Sin(input0)
+	printfmt.Println("Sin")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callSincos() {
+	printfmt.Print("\x00section Sincos\n")
+	var input0 float64 = 0.75
+	output0, output1 := math.Sincos(input0)
+	printfmt.Println("Sincos")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+	printfmt.Println(printstrconv.FormatFloat(float64(output1), 'g', -1, 64))
+}
+
+func callSinh() {
+	printfmt.Print("\x00section Sinh\n")
+	var input0 float64 = 0.75
+	output0 := math.Sinh(input0)
+	printfmt.Println("Sinh")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callSqrt() {
+	printfmt.Print("\x00section Sqrt\n")
+	var input0 float64 = 0.75
+	output0 := math.Sqrt(input0)
+	printfmt.Println("Sqrt")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callTan() {
+	printfmt.Print("\x00section Tan\n")
+	var input0 float64 = 0.75
+	output0 := math.Tan(input0)
+	printfmt.Println("Tan")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callTanh() {
+	printfmt.Print("\x00section Tanh\n")
+	var input0 float64 = 0.75
+	output0 := math.Tanh(input0)
+	printfmt.Println("Tanh")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callTrunc() {
+	printfmt.Print("\x00section Trunc\n")
+	var input0 float64 = 0.75
+	output0 := math.Trunc(input0)
+	printfmt.Println("Trunc")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callY0() {
+	printfmt.Print("\x00section Y0\n")
+	var input0 float64 = 0.75
+	output0 := math.Y0(input0)
+	printfmt.Println("Y0")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callY1() {
+	printfmt.Print("\x00section Y1\n")
+	var input0 float64 = 0.75
+	output0 := math.Y1(input0)
+	printfmt.Println("Y1")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callYn() {
+	printfmt.Print("\x00section Yn\n")
+	var input0 int = 3
+	var input1 float64 = 0.75
+	output0 := math.Yn(input0, input1)
+	printfmt.Println("Yn")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func main() {
+	callAbs()
+	callAcos()
+	callAcosh()
+	callAsin()
+	callAsinh()
+	callAtan()
+	callAtan2()
+	callAtanh()
+	callCbrt()
+	callCeil()
+	callCopysign()
+	callCos()
+	callCosh()
+	callDim()
+	callErf()
+	callErfc()
+	callErfcinv()
+	callErfinv()
+	callExp()
+	callExp2()
+	callExpm1()
+	callFMA()
+	callFloat32bits()
+	callFloat32frombits()
+	callFloat64bits()
+	callFloat64frombits()
+	callFloor()
+	callFrexp()
+	callGamma()
+	callHypot()
+	callIlogb()
+	callInf()
+	callIsInf()
+	callIsNaN()
+	callJ0()
+	callJ1()
+	callJn()
+	callLdexp()
+	callLgamma()
+	callLog()
+	callLog10()
+	callLog1p()
+	callLog2()
+	callLogb()
+	callMax()
+	callMin()
+	callMod()
+	callModf()
+	callNaN()
+	callNextafter()
+	callNextafter32()
+	callPow()
+	callPow10()
+	callRemainder()
+	callRound()
+	callRoundToEven()
+	callSignbit()
+	callSin()
+	callSincos()
+	callSinh()
+	callSqrt()
+	callTan()
+	callTanh()
+	callTrunc()
+	callY0()
+	callY1()
+	callYn()
+}

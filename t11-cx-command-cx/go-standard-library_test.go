@@ -2,33 +2,66 @@ package cx
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 )
 
+// goStandardLibrarySectionMark starts the output of each call of an oracle,
+// as t0-cx-tools-gobindings writes it.
+const goStandardLibrarySectionMark = "\x00section "
+
 // Each function of the bound Go standard library gives in CX what it gives
 // in Go: testdata/<package>.cx calls each with sample inputs, and
-// testdata/<package>.txt is what Go prints for the same calls, both written
-// by t0-cx-tools-gobindings.
+// testdata/<package>-oracle.txt is the Go program of the same calls, both
+// written by t0-cx-tools-gobindings. The oracle runs with the Go of the host,
+// since math gives other last digits on other CPUs, such as arm64, where Go
+// fuses multiplies and adds. Without go the test compares with
+// testdata/<package>.txt, the oracle's output on the machine that wrote it.
 func TestFunctionalGoStandardLibrary(t *testing.T) {
 	programs, err := filepath.Glob("../t5-cx-library-gostd/testdata/*.cx")
 	if err != nil || len(programs) == 0 {
 		t.Fatalf("no programs: %v", err)
 	}
+	_, goMissing := exec.LookPath("go")
 	for _, program := range programs {
-		want, err := os.ReadFile(strings.TrimSuffix(program, ".cx") + ".txt")
-		if err != nil {
-			t.Fatal(err)
+		base := strings.TrimSuffix(program, ".cx")
+		want := mustRead(t, base+".txt")
+		if goMissing == nil {
+			want = goStandardLibraryOracleRun(t, mustRead(t, base+"-oracle.txt"))
 		}
 		for _, executor := range []string{"old", "auto"} {
 			code, output := extensionTestRun(t, mustRead(t, program), "--executor="+executor)
-			if code != 0 || output != string(want) {
-				t.Errorf("%s on %s: exit %d, first difference: %s", filepath.Base(program), executor, code, firstDifference(output, string(want)))
+			if code != 0 || output != want {
+				t.Errorf("%s on %s: exit %d, first difference: %s", filepath.Base(program), executor, code, firstDifference(output, want))
 			}
 		}
 	}
+}
+
+// goStandardLibraryOracleRun runs the Go source of an oracle and returns its
+// output without the section marks.
+func goStandardLibraryOracleRun(t *testing.T, source string) string {
+	t.Helper()
+	directory := t.TempDir()
+	if err := os.WriteFile(filepath.Join(directory, "oracle.go"), []byte(source), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	command := exec.Command("go", "run", "oracle.go")
+	command.Dir = directory
+	command.Env = append(os.Environ(), "GO111MODULE=off", "GOFLAGS=")
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("oracle: %v\n%s", err, output)
+	}
+	var expected strings.Builder
+	for _, section := range strings.Split(string(output), goStandardLibrarySectionMark)[1:] {
+		_, body, _ := strings.Cut(section, "\n")
+		expected.WriteString(body)
+	}
+	return expected.String()
 }
 
 func mustRead(t *testing.T, path string) string {

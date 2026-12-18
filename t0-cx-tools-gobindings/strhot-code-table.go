@@ -21,8 +21,10 @@ const (
 // marked removed, never deleted.
 type strhotCodeTable struct {
 	TableLines []string
-	// TableLineIndexes finds the line of a code by "file function".
+	// TableLineIndexes finds the line of a code by "file function", and
+	// TableCodes its number.
 	TableLineIndexes map[string]int
+	TableCodes       map[string]int
 	TableNextCode    int
 	// TableWrittenFiles are the files this run wrote, and TableUsedCodes
 	// the "file function" keys of the handlers in them that have a code.
@@ -38,6 +40,7 @@ func strhotCodeTableRead(root string) (*strhotCodeTable, error) {
 	table := &strhotCodeTable{
 		TableLines:        strings.Split(strings.TrimSuffix(string(codesText), "\n"), "\n"),
 		TableLineIndexes:  map[string]int{},
+		TableCodes:        map[string]int{},
 		TableNextCode:     1,
 		TableWrittenFiles: map[string]bool{},
 		TableUsedCodes:    map[string]bool{},
@@ -52,6 +55,7 @@ func strhotCodeTableRead(root string) (*strhotCodeTable, error) {
 			return nil, fmt.Errorf("%s line %d: %w", strhotCodesFileName, index+1, err)
 		}
 		table.TableLineIndexes[fields[3]+" "+fields[4]] = index
+		table.TableCodes[fields[3]+" "+fields[4]] = code
 		if code >= table.TableNextCode {
 			table.TableNextCode = code + 1
 		}
@@ -66,13 +70,14 @@ func (table *strhotCodeTable) codeOf(file string, function string) int {
 	table.TableUsedCodes[key] = true
 	line := fmt.Sprintf("B boundary %s %s %s", file, function, strhotBindingNote)
 	if index, found := table.TableLineIndexes[key]; found {
-		code, _ := strconv.Atoi(strings.TrimPrefix(strings.Fields(table.TableLines[index])[0], "STRHOT-"))
+		code := table.TableCodes[key]
 		table.TableLines[index] = fmt.Sprintf("STRHOT-%d %s", code, line)
 		return code
 	}
 	code := table.TableNextCode
 	table.TableNextCode++
 	table.TableLineIndexes[key] = len(table.TableLines)
+	table.TableCodes[key] = code
 	table.TableLines = append(table.TableLines, fmt.Sprintf("STRHOT-%d %s", code, line))
 	return code
 }

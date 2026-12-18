@@ -1,0 +1,90 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"sort"
+)
+
+var _ = printstrconv.Itoa
+
+func callFloat64s() {
+	printfmt.Print("\x00section Float64s\n")
+	var input0 []float64 = []float64{3.5, -1.0, 2.0}
+	sort.Float64s(input0)
+	printfmt.Println("Float64s")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(printstrconv.FormatFloat(float64(element), 'g', -1, 64))
+	}
+}
+
+func callFloat64sAreSorted() {
+	printfmt.Print("\x00section Float64sAreSorted\n")
+	var input0 []float64 = []float64{3.5, -1.0, 2.0}
+	output0 := sort.Float64sAreSorted(input0)
+	printfmt.Println("Float64sAreSorted")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(printstrconv.FormatFloat(float64(element), 'g', -1, 64))
+	}
+}
+
+func callInts() {
+	printfmt.Print("\x00section Ints\n")
+	var input0 []int = []int{5, -2, 9}
+	sort.Ints(input0)
+	printfmt.Println("Ints")
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(int64(int32(element)))
+	}
+}
+
+func callIntsAreSorted() {
+	printfmt.Print("\x00section IntsAreSorted\n")
+	var input0 []int = []int{5, -2, 9}
+	output0 := sort.IntsAreSorted(input0)
+	printfmt.Println("IntsAreSorted")
+	printfmt.Println(bool(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(int64(int32(element)))
+	}
+}
+
+func callSearchFloat64s() {
+	printfmt.Print("\x00section SearchFloat64s\n")
+	var input0 []float64 = []float64{3.5, -1.0, 2.0}
+	var input1 float64 = 0.75
+	output0 := sort.SearchFloat64s(input0, input1)
+	printfmt.Println("SearchFloat64s")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(printstrconv.FormatFloat(float64(element), 'g', -1, 64))
+	}
+}
+
+func callSearchInts() {
+	printfmt.Print("\x00section SearchInts\n")
+	var input0 []int = []int{5, -2, 9}
+	var input1 int = 3
+	output0 := sort.SearchInts(input0, input1)
+	printfmt.Println("SearchInts")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(int64(int32(element)))
+	}
+}
+
+func main() {
+	callFloat64s()
+	callFloat64sAreSorted()
+	callInts()
+	callIntsAreSorted()
+	callSearchFloat64s()
+	callSearchInts()
+}

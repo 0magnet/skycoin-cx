@@ -1,0 +1,422 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"strconv"
+)
+
+var _ = printstrconv.Itoa
+
+func callAppendBool() {
+	printfmt.Print("\x00section AppendBool\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 bool = true
+	output0 := strconv.AppendBool(input0, input1)
+	printfmt.Println("AppendBool")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendInt() {
+	printfmt.Print("\x00section AppendInt\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 int64 = 1234567
+	var input2 int = 3
+	output0 := strconv.AppendInt(input0, input1, input2)
+	printfmt.Println("AppendInt")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendQuote() {
+	printfmt.Print("\x00section AppendQuote\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := strconv.AppendQuote(input0, input1)
+	printfmt.Println("AppendQuote")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendQuoteRune() {
+	printfmt.Print("\x00section AppendQuoteRune\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 rune = 103
+	output0 := strconv.AppendQuoteRune(input0, input1)
+	printfmt.Println("AppendQuoteRune")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendQuoteRuneToASCII() {
+	printfmt.Print("\x00section AppendQuoteRuneToASCII\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 rune = 103
+	output0 := strconv.AppendQuoteRuneToASCII(input0, input1)
+	printfmt.Println("AppendQuoteRuneToASCII")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendQuoteRuneToGraphic() {
+	printfmt.Print("\x00section AppendQuoteRuneToGraphic\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 rune = 103
+	output0 := strconv.AppendQuoteRuneToGraphic(input0, input1)
+	printfmt.Println("AppendQuoteRuneToGraphic")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendQuoteToASCII() {
+	printfmt.Print("\x00section AppendQuoteToASCII\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := strconv.AppendQuoteToASCII(input0, input1)
+	printfmt.Println("AppendQuoteToASCII")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendQuoteToGraphic() {
+	printfmt.Print("\x00section AppendQuoteToGraphic\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 string = "Hello, Gopher 42"
+	output0 := strconv.AppendQuoteToGraphic(input0, input1)
+	printfmt.Println("AppendQuoteToGraphic")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendUint() {
+	printfmt.Print("\x00section AppendUint\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 uint64 = 42
+	var input2 int = 3
+	output0 := strconv.AppendUint(input0, input1, input2)
+	printfmt.Println("AppendUint")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAtoi() {
+	printfmt.Print("\x00section Atoi\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := strconv.Atoi(input0)
+	printfmt.Println("Atoi")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callCanBackquote() {
+	printfmt.Print("\x00section CanBackquote\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := strconv.CanBackquote(input0)
+	printfmt.Println("CanBackquote")
+	printfmt.Println(bool(output0))
+}
+
+func callErrRangeError() {
+	printfmt.Print("\x00section ErrRangeError\n")
+	output0 := strconv.ErrRange.Error()
+	printfmt.Println("ErrRangeError")
+	printfmt.Println(string(output0))
+}
+
+func callErrSyntaxError() {
+	printfmt.Print("\x00section ErrSyntaxError\n")
+	output0 := strconv.ErrSyntax.Error()
+	printfmt.Println("ErrSyntaxError")
+	printfmt.Println(string(output0))
+}
+
+func callFormatBool() {
+	printfmt.Print("\x00section FormatBool\n")
+	var input0 bool = true
+	output0 := strconv.FormatBool(input0)
+	printfmt.Println("FormatBool")
+	printfmt.Println(string(output0))
+}
+
+func callFormatInt() {
+	printfmt.Print("\x00section FormatInt\n")
+	var input0 int64 = 1234567
+	var input1 int = 3
+	output0 := strconv.FormatInt(input0, input1)
+	printfmt.Println("FormatInt")
+	printfmt.Println(string(output0))
+}
+
+func callFormatUint() {
+	printfmt.Print("\x00section FormatUint\n")
+	var input0 uint64 = 42
+	var input1 int = 3
+	output0 := strconv.FormatUint(input0, input1)
+	printfmt.Println("FormatUint")
+	printfmt.Println(string(output0))
+}
+
+func callIsGraphic() {
+	printfmt.Print("\x00section IsGraphic\n")
+	var input0 rune = 103
+	output0 := strconv.IsGraphic(input0)
+	printfmt.Println("IsGraphic")
+	printfmt.Println(bool(output0))
+}
+
+func callIsPrint() {
+	printfmt.Print("\x00section IsPrint\n")
+	var input0 rune = 103
+	output0 := strconv.IsPrint(input0)
+	printfmt.Println("IsPrint")
+	printfmt.Println(bool(output0))
+}
+
+func callItoa() {
+	printfmt.Print("\x00section Itoa\n")
+	var input0 int = 3
+	output0 := strconv.Itoa(input0)
+	printfmt.Println("Itoa")
+	printfmt.Println(string(output0))
+}
+
+func callParseBool() {
+	printfmt.Print("\x00section ParseBool\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := strconv.ParseBool(input0)
+	printfmt.Println("ParseBool")
+	printfmt.Println(bool(output0))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callParseFloat() {
+	printfmt.Print("\x00section ParseFloat\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 int = 3
+	output0, output1 := strconv.ParseFloat(input0, input1)
+	printfmt.Println("ParseFloat")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callParseInt() {
+	printfmt.Print("\x00section ParseInt\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 int = 3
+	var input2 int = 2
+	output0, output1 := strconv.ParseInt(input0, input1, input2)
+	printfmt.Println("ParseInt")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callParseUint() {
+	printfmt.Print("\x00section ParseUint\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 int = 3
+	var input2 int = 2
+	output0, output1 := strconv.ParseUint(input0, input1, input2)
+	printfmt.Println("ParseUint")
+	printfmt.Println(uint64(uint64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callQuote() {
+	printfmt.Print("\x00section Quote\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := strconv.Quote(input0)
+	printfmt.Println("Quote")
+	printfmt.Println(string(output0))
+}
+
+func callQuoteRune() {
+	printfmt.Print("\x00section QuoteRune\n")
+	var input0 rune = 103
+	output0 := strconv.QuoteRune(input0)
+	printfmt.Println("QuoteRune")
+	printfmt.Println(string(output0))
+}
+
+func callQuoteRuneToASCII() {
+	printfmt.Print("\x00section QuoteRuneToASCII\n")
+	var input0 rune = 103
+	output0 := strconv.QuoteRuneToASCII(input0)
+	printfmt.Println("QuoteRuneToASCII")
+	printfmt.Println(string(output0))
+}
+
+func callQuoteRuneToGraphic() {
+	printfmt.Print("\x00section QuoteRuneToGraphic\n")
+	var input0 rune = 103
+	output0 := strconv.QuoteRuneToGraphic(input0)
+	printfmt.Println("QuoteRuneToGraphic")
+	printfmt.Println(string(output0))
+}
+
+func callQuoteToASCII() {
+	printfmt.Print("\x00section QuoteToASCII\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := strconv.QuoteToASCII(input0)
+	printfmt.Println("QuoteToASCII")
+	printfmt.Println(string(output0))
+}
+
+func callQuoteToGraphic() {
+	printfmt.Print("\x00section QuoteToGraphic\n")
+	var input0 string = "Hello, Gopher 42"
+	output0 := strconv.QuoteToGraphic(input0)
+	printfmt.Println("QuoteToGraphic")
+	printfmt.Println(string(output0))
+}
+
+func callQuotedPrefix() {
+	printfmt.Print("\x00section QuotedPrefix\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := strconv.QuotedPrefix(input0)
+	printfmt.Println("QuotedPrefix")
+	printfmt.Println(string(output0))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callUnquote() {
+	printfmt.Print("\x00section Unquote\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := strconv.Unquote(input0)
+	printfmt.Println("Unquote")
+	printfmt.Println(string(output0))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callUnquoteChar() {
+	printfmt.Print("\x00section UnquoteChar\n")
+	var input0 string = "Hello, Gopher 42"
+	var input1 byte = 103
+	output0, output1, output2, output3 := strconv.UnquoteChar(input0, input1)
+	printfmt.Println("UnquoteChar")
+	printfmt.Println(int64(int32(output0)))
+	printfmt.Println(bool(output1))
+	printfmt.Println(string(output2))
+	if output3 != nil {
+		printfmt.Println(output3.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func main() {
+	callAppendBool()
+	callAppendInt()
+	callAppendQuote()
+	callAppendQuoteRune()
+	callAppendQuoteRuneToASCII()
+	callAppendQuoteRuneToGraphic()
+	callAppendQuoteToASCII()
+	callAppendQuoteToGraphic()
+	callAppendUint()
+	callAtoi()
+	callCanBackquote()
+	callErrRangeError()
+	callErrSyntaxError()
+	callFormatBool()
+	callFormatInt()
+	callFormatUint()
+	callIsGraphic()
+	callIsPrint()
+	callItoa()
+	callParseBool()
+	callParseFloat()
+	callParseInt()
+	callParseUint()
+	callQuote()
+	callQuoteRune()
+	callQuoteRuneToASCII()
+	callQuoteRuneToGraphic()
+	callQuoteToASCII()
+	callQuoteToGraphic()
+	callQuotedPrefix()
+	callUnquote()
+	callUnquoteChar()
+}

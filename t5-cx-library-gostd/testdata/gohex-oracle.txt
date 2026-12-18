@@ -1,0 +1,160 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"encoding/hex"
+)
+
+var _ = printstrconv.Itoa
+
+func callAppendDecode() {
+	printfmt.Print("\x00section AppendDecode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := hex.AppendDecode(input0, input1)
+	printfmt.Println("AppendDecode")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callAppendEncode() {
+	printfmt.Print("\x00section AppendEncode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := hex.AppendEncode(input0, input1)
+	printfmt.Println("AppendEncode")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callDecode() {
+	printfmt.Print("\x00section Decode\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	var input1 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0, output1 := hex.Decode(input0, input1)
+	printfmt.Println("Decode")
+	printfmt.Println(int64(int32(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	printfmt.Println(len(input1))
+	for _, element := range input1 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callDecodeString() {
+	printfmt.Print("\x00section DecodeString\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := hex.DecodeString(input0)
+	printfmt.Println("DecodeString")
+	printfmt.Println(len(output0))
+	for _, element := range output0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callDecodedLen() {
+	printfmt.Print("\x00section DecodedLen\n")
+	var input0 int = 3
+	output0 := hex.DecodedLen(input0)
+	printfmt.Println("DecodedLen")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callDump() {
+	printfmt.Print("\x00section Dump\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := hex.Dump(input0)
+	printfmt.Println("Dump")
+	printfmt.Println(string(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callEncodeToString() {
+	printfmt.Print("\x00section EncodeToString\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := hex.EncodeToString(input0)
+	printfmt.Println("EncodeToString")
+	printfmt.Println(string(output0))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func callEncodedLen() {
+	printfmt.Print("\x00section EncodedLen\n")
+	var input0 int = 3
+	output0 := hex.EncodedLen(input0)
+	printfmt.Println("EncodedLen")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callErrLengthError() {
+	printfmt.Print("\x00section ErrLengthError\n")
+	output0 := hex.ErrLength.Error()
+	printfmt.Println("ErrLengthError")
+	printfmt.Println(string(output0))
+}
+
+func callInvalidByteErrorError() {
+	printfmt.Print("\x00section InvalidByteErrorError\n")
+	var input0 hex.InvalidByteError = 103
+	output0 := input0.Error()
+	printfmt.Println("InvalidByteErrorError")
+	printfmt.Println(string(output0))
+}
+
+func main() {
+	callAppendDecode()
+	callAppendEncode()
+	callDecode()
+	callDecodeString()
+	callDecodedLen()
+	callDump()
+	callEncodeToString()
+	callEncodedLen()
+	callErrLengthError()
+	callInvalidByteErrorError()
+}

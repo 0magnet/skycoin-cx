@@ -21,7 +21,7 @@ const oracleSectionMark = "\x00section "
 // for.
 func bindingsWrite(root string, bindings *packageBindings, codes *strhotCodeTable) error {
 	directory := filepath.Join(root, libraryDirectory)
-	expected, panicked, err := oracleRun(bindings)
+	expected, oracleSourceText, panicked, err := oracleRun(bindings)
 	if err != nil {
 		return err
 	}
@@ -40,6 +40,9 @@ func bindingsWrite(root string, bindings *packageBindings, codes *strhotCodeTabl
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(testDirectory, bindings.BindingsCXName+".cx"), []byte(testProgramSource(bindings, panicked)), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(testDirectory, bindings.BindingsCXName+"-oracle.txt"), []byte(oracleSourceText), 0o644); err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(testDirectory, bindings.BindingsCXName+".txt"), []byte(expected), 0o644)
@@ -356,13 +359,15 @@ func goScalarPrintLine(boundValue valueBinding, variableName string) string {
 
 // oracleRun runs the calls of the test in Go and returns what they print,
 // without the calls Go panics for, and the names of those. A call that
-// panics ends the run, so it is dropped and the rest run again.
-func oracleRun(bindings *packageBindings) (string, []string, error) {
+// panics ends the run, so it is dropped and the rest run again. It also
+// returns the source of the last run, which the test runs again on its host.
+func oracleRun(bindings *packageBindings) (string, string, []string, error) {
 	var panicked []string
 	for {
-		output, failed, err := oracleOnce(bindings, panicked)
+		source := oracleSource(bindings, panicked)
+		output, failed, err := oracleOnce(bindings, source)
 		if err != nil {
-			return "", nil, err
+			return "", "", nil, err
 		}
 		if failed == "" {
 			var expected strings.Builder
@@ -370,15 +375,29 @@ func oracleRun(bindings *packageBindings) (string, []string, error) {
 				_, body, _ := strings.Cut(section, "\n")
 				expected.WriteString(body)
 			}
-			return expected.String(), panicked, nil
+			return expected.String(), source, panicked, nil
 		}
 		panicked = append(panicked, failed)
 	}
 }
 
-// oracleOnce runs the calls not in skipped and returns their output, or the
-// name of the call that panicked.
-func oracleOnce(bindings *packageBindings, skipped []string) (string, string, error) {
+// oracleOnce runs source and returns its output, or the name of the call
+// that panicked.
+func oracleOnce(bindings *packageBindings, source string) (string, string, error) {
+	directory, err := os.MkdirTemp("", "gobindings-oracle-")
+	if err != nil {
+		return "", "", err
+	}
+	output, panicName, err := oracleSourceRun(directory, source, bindings.BindingsImportPath)
+	if removeErr := os.RemoveAll(directory); removeErr != nil && err == nil {
+		err = removeErr
+	}
+	return output, panicName, err
+}
+
+// oracleSource is the Go program that makes the calls not in skipped and
+// prints each output as the CX test does, after a section mark.
+func oracleSource(bindings *packageBindings, skipped []string) string {
 	var text strings.Builder
 	fmt.Fprintf(&text, "package main\n\nimport (\n\tprintfmt \"fmt\"\n\tprintstrconv \"strconv\"\n\t%q\n)\n\nvar _ = printstrconv.Itoa\n", bindings.BindingsImportPath)
 	var calls []string
@@ -420,15 +439,7 @@ func oracleOnce(bindings *packageBindings, skipped []string) (string, string, er
 		text.WriteString("\t" + call + "()\n")
 	}
 	text.WriteString("}\n")
-	directory, err := os.MkdirTemp("", "gobindings-oracle-")
-	if err != nil {
-		return "", "", err
-	}
-	output, panicName, err := oracleSourceRun(directory, text.String(), bindings.BindingsImportPath)
-	if removeErr := os.RemoveAll(directory); removeErr != nil && err == nil {
-		err = removeErr
-	}
-	return output, panicName, err
+	return text.String()
 }
 
 // oracleSourceRun runs the oracle source in directory and returns what it prints,

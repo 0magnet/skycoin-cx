@@ -1,0 +1,229 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"unicode"
+)
+
+var _ = printstrconv.Itoa
+
+func callAzeriCaseToLower() {
+	printfmt.Print("\x00section AzeriCaseToLower\n")
+	var input0 rune = 103
+	output0 := unicode.AzeriCase.ToLower(input0)
+	printfmt.Println("AzeriCaseToLower")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callAzeriCaseToTitle() {
+	printfmt.Print("\x00section AzeriCaseToTitle\n")
+	var input0 rune = 103
+	output0 := unicode.AzeriCase.ToTitle(input0)
+	printfmt.Println("AzeriCaseToTitle")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callAzeriCaseToUpper() {
+	printfmt.Print("\x00section AzeriCaseToUpper\n")
+	var input0 rune = 103
+	output0 := unicode.AzeriCase.ToUpper(input0)
+	printfmt.Println("AzeriCaseToUpper")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callIsControl() {
+	printfmt.Print("\x00section IsControl\n")
+	var input0 rune = 103
+	output0 := unicode.IsControl(input0)
+	printfmt.Println("IsControl")
+	printfmt.Println(bool(output0))
+}
+
+func callIsDigit() {
+	printfmt.Print("\x00section IsDigit\n")
+	var input0 rune = 103
+	output0 := unicode.IsDigit(input0)
+	printfmt.Println("IsDigit")
+	printfmt.Println(bool(output0))
+}
+
+func callIsGraphic() {
+	printfmt.Print("\x00section IsGraphic\n")
+	var input0 rune = 103
+	output0 := unicode.IsGraphic(input0)
+	printfmt.Println("IsGraphic")
+	printfmt.Println(bool(output0))
+}
+
+func callIsLetter() {
+	printfmt.Print("\x00section IsLetter\n")
+	var input0 rune = 103
+	output0 := unicode.IsLetter(input0)
+	printfmt.Println("IsLetter")
+	printfmt.Println(bool(output0))
+}
+
+func callIsLower() {
+	printfmt.Print("\x00section IsLower\n")
+	var input0 rune = 103
+	output0 := unicode.IsLower(input0)
+	printfmt.Println("IsLower")
+	printfmt.Println(bool(output0))
+}
+
+func callIsMark() {
+	printfmt.Print("\x00section IsMark\n")
+	var input0 rune = 103
+	output0 := unicode.IsMark(input0)
+	printfmt.Println("IsMark")
+	printfmt.Println(bool(output0))
+}
+
+func callIsNumber() {
+	printfmt.Print("\x00section IsNumber\n")
+	var input0 rune = 103
+	output0 := unicode.IsNumber(input0)
+	printfmt.Println("IsNumber")
+	printfmt.Println(bool(output0))
+}
+
+func callIsPrint() {
+	printfmt.Print("\x00section IsPrint\n")
+	var input0 rune = 103
+	output0 := unicode.IsPrint(input0)
+	printfmt.Println("IsPrint")
+	printfmt.Println(bool(output0))
+}
+
+func callIsPunct() {
+	printfmt.Print("\x00section IsPunct\n")
+	var input0 rune = 103
+	output0 := unicode.IsPunct(input0)
+	printfmt.Println("IsPunct")
+	printfmt.Println(bool(output0))
+}
+
+func callIsSpace() {
+	printfmt.Print("\x00section IsSpace\n")
+	var input0 rune = 103
+	output0 := unicode.IsSpace(input0)
+	printfmt.Println("IsSpace")
+	printfmt.Println(bool(output0))
+}
+
+func callIsSymbol() {
+	printfmt.Print("\x00section IsSymbol\n")
+	var input0 rune = 103
+	output0 := unicode.IsSymbol(input0)
+	printfmt.Println("IsSymbol")
+	printfmt.Println(bool(output0))
+}
+
+func callIsTitle() {
+	printfmt.Print("\x00section IsTitle\n")
+	var input0 rune = 103
+	output0 := unicode.IsTitle(input0)
+	printfmt.Println("IsTitle")
+	printfmt.Println(bool(output0))
+}
+
+func callIsUpper() {
+	printfmt.Print("\x00section IsUpper\n")
+	var input0 rune = 103
+	output0 := unicode.IsUpper(input0)
+	printfmt.Println("IsUpper")
+	printfmt.Println(bool(output0))
+}
+
+func callSimpleFold() {
+	printfmt.Print("\x00section SimpleFold\n")
+	var input0 rune = 103
+	output0 := unicode.SimpleFold(input0)
+	printfmt.Println("SimpleFold")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTo() {
+	printfmt.Print("\x00section To\n")
+	var input0 int = 3
+	var input1 rune = 103
+	output0 := unicode.To(input0, input1)
+	printfmt.Println("To")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callToLower() {
+	printfmt.Print("\x00section ToLower\n")
+	var input0 rune = 103
+	output0 := unicode.ToLower(input0)
+	printfmt.Println("ToLower")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callToTitle() {
+	printfmt.Print("\x00section ToTitle\n")
+	var input0 rune = 103
+	output0 := unicode.ToTitle(input0)
+	printfmt.Println("ToTitle")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callToUpper() {
+	printfmt.Print("\x00section ToUpper\n")
+	var input0 rune = 103
+	output0 := unicode.ToUpper(input0)
+	printfmt.Println("ToUpper")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTurkishCaseToLower() {
+	printfmt.Print("\x00section TurkishCaseToLower\n")
+	var input0 rune = 103
+	output0 := unicode.TurkishCase.ToLower(input0)
+	printfmt.Println("TurkishCaseToLower")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTurkishCaseToTitle() {
+	printfmt.Print("\x00section TurkishCaseToTitle\n")
+	var input0 rune = 103
+	output0 := unicode.TurkishCase.ToTitle(input0)
+	printfmt.Println("TurkishCaseToTitle")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func callTurkishCaseToUpper() {
+	printfmt.Print("\x00section TurkishCaseToUpper\n")
+	var input0 rune = 103
+	output0 := unicode.TurkishCase.ToUpper(input0)
+	printfmt.Println("TurkishCaseToUpper")
+	printfmt.Println(int64(int32(output0)))
+}
+
+func main() {
+	callAzeriCaseToLower()
+	callAzeriCaseToTitle()
+	callAzeriCaseToUpper()
+	callIsControl()
+	callIsDigit()
+	callIsGraphic()
+	callIsLetter()
+	callIsLower()
+	callIsMark()
+	callIsNumber()
+	callIsPrint()
+	callIsPunct()
+	callIsSpace()
+	callIsSymbol()
+	callIsTitle()
+	callIsUpper()
+	callSimpleFold()
+	callTo()
+	callToLower()
+	callToTitle()
+	callToUpper()
+	callTurkishCaseToLower()
+	callTurkishCaseToTitle()
+	callTurkishCaseToUpper()
+}
