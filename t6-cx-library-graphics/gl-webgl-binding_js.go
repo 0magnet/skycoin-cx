@@ -104,6 +104,10 @@ func cxglBufferSubData(target uint32, offset int, sizeBytes int, buffer []uint8)
 	gl.BufferSubData(target, offset, sizeBytes, buffer)
 }
 
+func cxglVertexAttribDivisor(index, divisor uint32) {
+	gl.VertexAttribDivisor(index, divisor)
+}
+
 // cxglDrawBuffers reads the bufferCount uint32 enums packed in bufs.
 func cxglDrawBuffers(bufferCount int32, bufs []uint8) {
 	buffers := make([]uint32, 0, bufferCount)

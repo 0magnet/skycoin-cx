@@ -92,6 +92,12 @@ func cxglBufferSubData(target uint32, offset int, sizeBytes int, buffer []uint8)
 	gl.BufferSubData(target, offset, sizeBytes, SliceUI8ToPtr(buffer))
 }
 
+// cxglVertexAttribDivisor is glVertexAttribDivisor of OpenGL 3.3, which the
+// 3.2 compatibility profile has as ARB_instanced_arrays.
+func cxglVertexAttribDivisor(index, divisor uint32) {
+	gl.VertexAttribDivisorARB(index, divisor)
+}
+
 func cxglDrawBuffers(bufferCount int32, bufs []uint8) {
 	gl.DrawBuffers(bufferCount, (*uint32)(SliceUI8ToPtr(bufs)))
 }

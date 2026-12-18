@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1027
+const OpcodeSignatureTableSize = 1029
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2235,6 +2235,12 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.F64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 	{OpcodeParameterFormAtomic, valuetypes.FUNC, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3100,6 +3106,8 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1024: {OpcodeGroupCore, true, 2218, 1, 1},
 	1025: {OpcodeGroupCore, true, 2220, 1, 1},
 	1026: {OpcodeGroupCxfx, true, 2222, 2, 0},
+	1027: {OpcodeGroupCxfx, true, 2224, 4, 0},
+	1028: {OpcodeGroupCxfx, true, 2228, 2, 0},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4167,6 +4175,8 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1024: 935,
 	1025: 936,
 	1026: 937,
+	1027: 938,
+	1028: 939,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4432,6 +4442,7 @@ var NativeNameTable = [...]NativeName{
 	{"gl.DetachShader", 673},
 	{"gl.Disable", 640},
 	{"gl.DrawArrays", 650},
+	{"gl.DrawArraysInstanced", 1027},
 	{"gl.DrawBuffers", 662},
 	{"gl.DrawElements", 651},
 	{"gl.Enable", 641},
@@ -4515,6 +4526,7 @@ var NativeNameTable = [...]NativeName{
 	{"gl.UseProgram", 683},
 	{"gl.Vertex2f", 618},
 	{"gl.Vertex3f", 619},
+	{"gl.VertexAttribDivisor", 1028},
 	{"gl.VertexAttribPointer", 706},
 	{"gl.VertexAttribPointerI32", 707},
 	{"gl.Viewport", 649},

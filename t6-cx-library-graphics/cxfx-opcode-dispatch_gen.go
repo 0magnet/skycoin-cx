@@ -414,6 +414,10 @@ func CxfxOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		OpAlSourceUnqueueBuffers(prgrm, inputs, outputs)
 	case 1026:
 		OpGlfwSetScrollCallback(prgrm, inputs, outputs)
+	case 1027:
+		gl.DrawArraysInstanced(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), valuetypes.I32Read(prgrm.Memory, inputs[1].Offset), valuetypes.I32Read(prgrm.Memory, inputs[2].Offset), valuetypes.I32Read(prgrm.Memory, inputs[3].Offset))
+	case 1028:
+		cxglVertexAttribDivisor(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), uint32(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)))
 	default:
 		return false
 	}

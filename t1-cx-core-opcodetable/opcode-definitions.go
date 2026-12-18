@@ -877,4 +877,6 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1024, "f64.tanh", "opcodes.OpF64Tanh", "f64", "f64", ""},
 	{1025, "f64.floor", "opcodes.OpF64Floor", "f64", "f64", ""},
 	{1026, "glfw.SetScrollCallback", "graphics.OpGlfwSetScrollCallback", "i32 func", "", ""},
+	{1027, "gl.DrawArraysInstanced", "graphics.gl.DrawArraysInstanced(uint32(%0), %1, %2, %3)", "i32 i32 i32 i32", "", ""},
+	{1028, "gl.VertexAttribDivisor", "graphics.cxglVertexAttribDivisor(uint32(%0), uint32(%1))", "i32 i32", "", ""},
 }
