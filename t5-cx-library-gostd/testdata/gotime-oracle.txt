@@ -1,0 +1,144 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"time"
+)
+
+var _ = printstrconv.Itoa
+
+func callDurationAbs() {
+	printfmt.Print("\x00section DurationAbs\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.Abs()
+	printfmt.Println("DurationAbs")
+	printfmt.Println(int64(int64(output0)))
+}
+
+func callDurationHours() {
+	printfmt.Print("\x00section DurationHours\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.Hours()
+	printfmt.Println("DurationHours")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callDurationMicroseconds() {
+	printfmt.Print("\x00section DurationMicroseconds\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.Microseconds()
+	printfmt.Println("DurationMicroseconds")
+	printfmt.Println(int64(int64(output0)))
+}
+
+func callDurationMilliseconds() {
+	printfmt.Print("\x00section DurationMilliseconds\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.Milliseconds()
+	printfmt.Println("DurationMilliseconds")
+	printfmt.Println(int64(int64(output0)))
+}
+
+func callDurationMinutes() {
+	printfmt.Print("\x00section DurationMinutes\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.Minutes()
+	printfmt.Println("DurationMinutes")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callDurationNanoseconds() {
+	printfmt.Print("\x00section DurationNanoseconds\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.Nanoseconds()
+	printfmt.Println("DurationNanoseconds")
+	printfmt.Println(int64(int64(output0)))
+}
+
+func callDurationRound() {
+	printfmt.Print("\x00section DurationRound\n")
+	var input0 time.Duration = 1234567
+	var input1 time.Duration = 3
+	output0 := input0.Round(input1)
+	printfmt.Println("DurationRound")
+	printfmt.Println(int64(int64(output0)))
+}
+
+func callDurationSeconds() {
+	printfmt.Print("\x00section DurationSeconds\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.Seconds()
+	printfmt.Println("DurationSeconds")
+	printfmt.Println(printstrconv.FormatFloat(float64(output0), 'g', -1, 64))
+}
+
+func callDurationString() {
+	printfmt.Print("\x00section DurationString\n")
+	var input0 time.Duration = 1234567
+	output0 := input0.String()
+	printfmt.Println("DurationString")
+	printfmt.Println(string(output0))
+}
+
+func callDurationTruncate() {
+	printfmt.Print("\x00section DurationTruncate\n")
+	var input0 time.Duration = 1234567
+	var input1 time.Duration = 3
+	output0 := input0.Truncate(input1)
+	printfmt.Println("DurationTruncate")
+	printfmt.Println(int64(int64(output0)))
+}
+
+func callMonthString() {
+	printfmt.Print("\x00section MonthString\n")
+	var input0 time.Month = 3
+	output0 := input0.String()
+	printfmt.Println("MonthString")
+	printfmt.Println(string(output0))
+}
+
+func callParseDuration() {
+	printfmt.Print("\x00section ParseDuration\n")
+	var input0 string = "Hello, Gopher 42"
+	output0, output1 := time.ParseDuration(input0)
+	printfmt.Println("ParseDuration")
+	printfmt.Println(int64(int64(output0)))
+	if output1 != nil {
+		printfmt.Println(output1.Error())
+	} else {
+		printfmt.Println()
+	}
+}
+
+func callUTCString() {
+	printfmt.Print("\x00section UTCString\n")
+	output0 := time.UTC.String()
+	printfmt.Println("UTCString")
+	printfmt.Println(string(output0))
+}
+
+func callWeekdayString() {
+	printfmt.Print("\x00section WeekdayString\n")
+	var input0 time.Weekday = 3
+	output0 := input0.String()
+	printfmt.Println("WeekdayString")
+	printfmt.Println(string(output0))
+}
+
+func main() {
+	callDurationAbs()
+	callDurationHours()
+	callDurationMicroseconds()
+	callDurationMilliseconds()
+	callDurationMinutes()
+	callDurationNanoseconds()
+	callDurationRound()
+	callDurationSeconds()
+	callDurationString()
+	callDurationTruncate()
+	callMonthString()
+	callParseDuration()
+	callUTCString()
+	callWeekdayString()
+}

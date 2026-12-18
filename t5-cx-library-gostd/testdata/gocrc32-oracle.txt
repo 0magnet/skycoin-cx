@@ -1,0 +1,25 @@
+package main
+
+import (
+	printfmt "fmt"
+	printstrconv "strconv"
+	"hash/crc32"
+)
+
+var _ = printstrconv.Itoa
+
+func callChecksumIEEE() {
+	printfmt.Print("\x00section ChecksumIEEE\n")
+	var input0 []byte = []byte{72, 105, 44, 32, 67, 88, 32, 55, 33}
+	output0 := crc32.ChecksumIEEE(input0)
+	printfmt.Println("ChecksumIEEE")
+	printfmt.Println(uint64(uint32(output0)))
+	printfmt.Println(len(input0))
+	for _, element := range input0 {
+		printfmt.Println(uint64(uint8(element)))
+	}
+}
+
+func main() {
+	callChecksumIEEE()
+}
