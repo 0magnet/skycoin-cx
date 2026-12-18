@@ -935,3 +935,4 @@ number,name,version_assigned,version_deprecated,version_reassignment_allowed,for
 1023,f64.atan2,2612180001,0,0,
 1024,f64.tanh,2612180001,0,0,
 1025,f64.floor,2612180001,0,0,
+1026,glfw.SetScrollCallback,2612180002,0,0,

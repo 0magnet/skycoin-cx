@@ -5023,6 +5023,17 @@ so `glfw.SetKeyboardCallback(window, onKey)` calls `onKey` with the
 window handle as its first input. A name that is not a function is a
 compile error. A handle that was never returned is an assert at run time.
 
+`glfw.SetScrollCallback(window, onScroll)` calls `onScroll(window i32,
+xOffset f64, yOffset f64)` for a turn of the mouse wheel or a scroll of a
+touchpad, y positive when the wheel turns away from the user. In the
+browser one notch is about 1.
+
+In the browser the mouse callbacks also follow touch and pen input, as
+pointer events. The `touch i64` input of the `glfw.SetMouseCallback`
+callback is the pointerId of the touch or pen, and -1 for the mouse. A
+press captures the pointer, so a drag that leaves the canvas keeps
+sending moves until the release.
+
 ### `glfw.CreateWindow`
 ### `glfw.GetCursorPos`
 ### `glfw.GetFramebufferSize`
@@ -5034,6 +5045,7 @@ compile error. A handle that was never returned is an assert at run time.
 ### `glfw.SetInputMode`
 ### `glfw.SetKeyCallback`
 ### `glfw.SetMouseButtonCallback`
+### `glfw.SetScrollCallback`
 ### `glfw.SetShouldClose`
 ### `glfw.SetWindowPos`
 ### `glfw.ShouldClose`

@@ -876,4 +876,5 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1023, "f64.atan2", "opcodes.OpF64Atan2", "f64 f64", "f64", ""},
 	{1024, "f64.tanh", "opcodes.OpF64Tanh", "f64", "f64", ""},
 	{1025, "f64.floor", "opcodes.OpF64Floor", "f64", "f64", ""},
+	{1026, "glfw.SetScrollCallback", "graphics.OpGlfwSetScrollCallback", "i32 func", "", ""},
 }

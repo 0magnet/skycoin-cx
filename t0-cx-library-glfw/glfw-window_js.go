@@ -15,7 +15,10 @@ type Window struct {
 	WindowKeyActions     map[Key]Action
 	WindowCursorX        float64
 	WindowCursorY        float64
-	WindowEventsPending  []func()
+	// WindowPointerIdentifier is the pointerId of the touch or pen that sent
+	// the event being called back, or -1 for the mouse.
+	WindowPointerIdentifier int64
+	WindowEventsPending     []func()
 	// WindowListeners are kept so the DOM can call them for the life of the
 	// program. The page gives each run a new canvas, which drops them.
 	WindowListeners     []js.Func
@@ -28,6 +31,7 @@ type Window struct {
 	WindowFramebufferSizeCallback func(w *Window, width int, height int)
 	WindowSizeCallback            func(w *Window, width int, height int)
 	WindowPositionCallback        func(w *Window, x int, y int)
+	WindowScrollCallback          func(w *Window, xoff float64, yoff float64)
 }
 
 // CanvasProperty is the property of globalThis that names the canvas a
@@ -75,9 +79,12 @@ func CreateWindow(width, height int, title string, monitor *Monitor, share *Wind
 	})
 	window.windowListen("keydown", window.windowKeyEvent)
 	window.windowListen("keyup", window.windowKeyEvent)
-	window.windowListen("mousemove", window.windowMouseMoveEvent)
-	window.windowListen("mousedown", window.windowMouseButtonEvent)
-	window.windowListen("mouseup", window.windowMouseButtonEvent)
+	canvas.Get("style").Set("touchAction", "none")
+	window.windowListen("pointermove", window.windowMouseMoveEvent)
+	window.windowListen("pointerdown", window.windowMouseButtonEvent)
+	window.windowListen("pointerup", window.windowMouseButtonEvent)
+	window.windowListen("pointercancel", window.windowMouseButtonEvent)
+	window.windowListen("wheel", window.windowWheelEvent)
 	window.windowListen("contextmenu", func(event js.Value) { event.Call("preventDefault") })
 	window.windowListen(CanvasCloseEvent, func(event js.Value) { window.WindowCloseRequested = true })
 	canvas.Call("focus")
@@ -126,12 +133,45 @@ func (window *Window) windowKeyEvent(event js.Value) {
 	})
 }
 
+// eventPointerIdentifier is the pointerId of a touch or pen PointerEvent and
+// -1 for the mouse, which GLFW has only one of.
+func eventPointerIdentifier(event js.Value) int64 {
+	if event.Get("pointerType").String() == "mouse" {
+		return -1
+	}
+	return int64(event.Get("pointerId").Int())
+}
+
 func (window *Window) windowMouseMoveEvent(event js.Value) {
 	x, y := event.Get("offsetX").Float(), event.Get("offsetY").Float()
+	pointer := eventPointerIdentifier(event)
 	window.WindowCursorX, window.WindowCursorY = x, y
 	window.WindowEventsPending = append(window.WindowEventsPending, func() {
 		if window.WindowCursorPositionCallback != nil {
+			window.WindowPointerIdentifier = pointer
 			window.WindowCursorPositionCallback(window, x, y)
+		}
+	})
+}
+
+// wheelDeltaModeScale turns the deltaY of a WheelEvent in pixels, lines or
+// pages into the steps of a wheel notch, as the GLFW scroll offsets count.
+var wheelDeltaModeScale = [...]float64{1.0 / 100, 1.0 / 3, 1}
+
+// windowWheelEvent turns a wheel event into scroll offsets, positive y when
+// the wheel turns away from the user as in GLFW, and keeps the page still.
+func (window *Window) windowWheelEvent(event js.Value) {
+	event.Call("preventDefault")
+	scale := wheelDeltaModeScale[0]
+	if mode := event.Get("deltaMode").Int(); mode >= 0 && mode < len(wheelDeltaModeScale) {
+		scale = wheelDeltaModeScale[mode]
+	}
+	// GLFW scrolls up with a positive y, the DOM with a negative deltaY. 0 -
+	// keeps a still axis +0 and not -0.
+	x, y := 0-event.Get("deltaX").Float()*scale, 0-event.Get("deltaY").Float()*scale
+	window.WindowEventsPending = append(window.WindowEventsPending, func() {
+		if window.WindowScrollCallback != nil {
+			window.WindowScrollCallback(window, x, y)
 		}
 	})
 }
@@ -148,13 +188,20 @@ func (window *Window) windowMouseButtonEvent(event js.Value) {
 		button = mouseButtons[domButton]
 	}
 	action := Release
-	if event.Get("type").String() == "mousedown" {
+	if event.Get("type").String() == "pointerdown" {
 		action = Press
+		// A pointer an event of the page made up has no capture to take, and
+		// setPointerCapture throws for it.
+		if event.Get("isTrusted").Bool() {
+			window.WindowCanvas.Call("setPointerCapture", event.Get("pointerId"))
+		}
 	}
 	modifiers := eventModifierKeys(event)
+	pointer := eventPointerIdentifier(event)
 	window.WindowCursorX, window.WindowCursorY = event.Get("offsetX").Float(), event.Get("offsetY").Float()
 	window.WindowEventsPending = append(window.WindowEventsPending, func() {
 		if window.WindowMouseButtonCallback != nil {
+			window.WindowPointerIdentifier = pointer
 			window.WindowMouseButtonCallback(window, button, action, modifiers)
 		}
 	})
@@ -277,6 +324,12 @@ func (window *Window) SetFramebufferSizeCallback(callback func(w *Window, width 
 // SetSizeCallback keeps the callback. A canvas keeps its size.
 func (window *Window) SetSizeCallback(callback func(w *Window, width int, height int)) {
 	window.WindowSizeCallback = callback
+}
+
+// SetScrollCallback sets the function PollEvents calls for a turn of the
+// mouse wheel or a scroll of a touchpad.
+func (window *Window) SetScrollCallback(callback func(w *Window, xoff float64, yoff float64)) {
+	window.WindowScrollCallback = callback
 }
 
 // SetPosCallback keeps the callback. A canvas keeps its place.

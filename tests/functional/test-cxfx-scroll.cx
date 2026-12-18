@@ -1,0 +1,21 @@
+// glfw.SetScrollCallback takes a function of the window and the two
+// offsets. xvfb-run sends no wheel, so the test only registers it.
+package main
+
+import "sys/glfw"
+
+func onScroll(window i32, xOffset f64, yOffset f64) { printf("scroll %d %f %f\n", window, xOffset, yOffset) }
+
+func main() {
+	glfw.Init()
+	var window i32
+	window = glfw.CreateWindow(64, 48, "scroll")
+	glfw.MakeContextCurrent(window)
+	glfw.SetScrollCallback(window, onScroll)
+	var i i32
+	for i = 0; i < 5; i++ {
+		glfw.PollEvents()
+		glfw.SwapBuffers(window)
+	}
+	printf("registered\n")
+}

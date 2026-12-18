@@ -412,6 +412,8 @@ func CxfxOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		OpAlSourceState(prgrm, inputs, outputs)
 	case 791:
 		OpAlSourceUnqueueBuffers(prgrm, inputs, outputs)
+	case 1026:
+		OpGlfwSetScrollCallback(prgrm, inputs, outputs)
 	default:
 		return false
 	}

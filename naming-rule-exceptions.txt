@@ -97,6 +97,7 @@ t0-cx-library-glfw/glfw-window_js.go|method|Window|SetMonitor
 t0-cx-library-glfw/glfw-window_js.go|method|Window|SetMouseButtonCallback
 t0-cx-library-glfw/glfw-window_js.go|method|Window|SetPos
 t0-cx-library-glfw/glfw-window_js.go|method|Window|SetPosCallback
+t0-cx-library-glfw/glfw-window_js.go|method|Window|SetScrollCallback
 t0-cx-library-glfw/glfw-window_js.go|method|Window|SetShouldClose
 t0-cx-library-glfw/glfw-window_js.go|method|Window|SetSizeCallback
 t0-cx-library-webgl/fixed-function-pipeline_js.go|function||LoadIdentity
