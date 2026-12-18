@@ -1,0 +1,10 @@
+pow 1024.0000000000000000 false
+name cx type 6
+length 2 ctor Float32Array
+back 1.5000000 -2.2500000
+called true arg 7
+again false
+threw true TypeError
+promise done true
+frame true
+released 0

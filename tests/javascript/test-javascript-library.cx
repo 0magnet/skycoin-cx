@@ -1,0 +1,53 @@
+// sys/js under Node: properties, calls, typed arrays, a callback queue, a
+// thrown exception, a promise and a frame wait. make test-wasm runs it.
+package main
+
+import "sys/js"
+
+func main() {
+	var page i32 = js.Global()
+	var math i32 = js.PropertyGet(page, "Math")
+	var args []i32
+	args = append(args, js.ValueOfF64(2.0D))
+	args = append(args, js.ValueOfF64(10.0D))
+	var result i32
+	var threw bool
+	result, threw = js.MethodCall(math, "pow", args)
+	printf("pow %f %v\n", js.ValueF64(result), threw)
+	var object i32
+	var noArgs []i32
+	object, threw = js.ConstructorNew(js.PropertyGet(page, "Object"), noArgs)
+	js.PropertySet(object, "name", js.ValueOfStr("cx"))
+	printf("name %s type %d\n", js.ValueStr(js.PropertyGet(object, "name")), js.ValueTypeCode(object))
+	var samples []f32
+	samples = append(samples, 1.5)
+	samples = append(samples, -2.25)
+	var typed i32 = js.ValueOfF32Slice(samples)
+	printf("length %d ctor %s\n", js.ValueLengthCount(typed), js.ValueStr(js.PropertyGet(js.PropertyGet(typed, "constructor"), "name")))
+	var back []f32 = js.ValueF32Slice(typed)
+	printf("back %f %f\n", back[0], back[1])
+	var callback i32 = js.FunctionMake()
+	var callArgs []i32
+	callArgs = append(callArgs, js.ValueOfI32(7))
+	result, threw = js.FunctionInvoke(callback, callArgs)
+	var call i32
+	var called bool
+	call, called = js.FunctionCallNext(callback)
+	printf("called %v arg %d\n", called, js.ValueI32(js.IndexGet(call, 0)))
+	call, called = js.FunctionCallNext(callback)
+	printf("again %v\n", called)
+	result, threw = js.MethodCall(page, "nosuchfunction", noArgs)
+	printf("threw %v %s\n", threw, js.ValueStr(js.PropertyGet(result, "name")))
+	var promise i32
+	var resolveArgs []i32
+	resolveArgs = append(resolveArgs, js.ValueOfStr("done"))
+	promise, threw = js.MethodCall(js.PropertyGet(page, "Promise"), "resolve", resolveArgs)
+	var settled i32
+	var fulfilled bool
+	settled, fulfilled = js.PromiseAwait(promise)
+	printf("promise %s %v\n", js.ValueStr(settled), fulfilled)
+	var time f64 = js.FrameWait()
+	printf("frame %v\n", time > 0.0D)
+	js.ValueRelease(object)
+	printf("released %d\n", js.ValueTypeCode(object))
+}

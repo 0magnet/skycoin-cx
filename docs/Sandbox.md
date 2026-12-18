@@ -44,6 +44,7 @@ that uses an operation that is not enabled is refused at load with
 | `clock` | 12 | off | `sys/time`, 135 to 137 | every core |
 | `random` | 13 | off | `i8.rand` to `f64.rand`, 343 to 558 | every core |
 | `graphics` | 14 | off | the `cxfx` opcodes of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al` | none, needs the `cxfx` build of cx |
+| `js` | registered | off | `sys/js`, see JavascriptLibrary.md | none, cx for js/wasm only |
 
 `nocxos` drops the os opcodes entirely. The graphics opcodes of
 `t6-cx-library-graphics` are linked only with the `cxfx` tag and need cgo.

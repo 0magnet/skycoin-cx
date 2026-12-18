@@ -52,6 +52,7 @@ func MainWithLibraries(libraries ...extension.Library) {
 // Run runs the cx command tree of RootCommand with args. A run that fails
 // ends the process with its exit code.
 func Run(args []string) {
+	libraryBuiltInRegister()
 	commandRun(RootCommand(), args)
 }
 
@@ -76,6 +77,7 @@ var programRunStateLock sync.Mutex
 // core and osproc, run at the same time. A run in the graphics build is not
 // supported.
 func ProgramRun(args []string, options ProgramRunOptions) int {
+	libraryBuiltInRegister()
 	programRunStateLock.Lock()
 	memoryLimits := programRunMemoryLimitsOf()
 	options.programRunStateRelease = sync.OnceFunc(func() {

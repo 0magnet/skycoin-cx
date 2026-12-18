@@ -750,6 +750,7 @@ compile issue-68.cx
 compile issue-683-andnot-errors.cx
 compile issue-683-call-errors.cx
 compile issue-cxfx.cx
+compile javascript/test-javascript-library.cx
 clock main.cx
 compile pending_2.cx
 compile pending_4.cx

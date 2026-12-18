@@ -132,9 +132,10 @@ build-debug: ## Build cx without optimizations
 build-wasm: ## Compile check cx for js/wasm with the default tags, as the playground builds it
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o /dev/null .
 
-test-wasm: ## Build cx for js/wasm, run the hello world example under Node and check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing
+test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js test under Node and check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
 	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
+	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=js tests/javascript/test-javascript-library.cx | diff tests/javascript/test-javascript-library.out -
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
 	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/functional/test-file-system-backing.cx > "$$sandbox.os" && \
