@@ -964,6 +964,18 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1011, "os.TerminalStyleSet", 2612010001, 0, 0},
 	{1012, "os.TerminalRawSet", 2612010001, 0, 0},
 	{1013, "os.TerminalKeyRead", 2612010001, 0, 0},
+	{1014, "f32.exp", 2612180001, 0, 0},
+	{1015, "f32.tan", 2612180001, 0, 0},
+	{1016, "f32.atan", 2612180001, 0, 0},
+	{1017, "f32.atan2", 2612180001, 0, 0},
+	{1018, "f32.tanh", 2612180001, 0, 0},
+	{1019, "f32.floor", 2612180001, 0, 0},
+	{1020, "f64.exp", 2612180001, 0, 0},
+	{1021, "f64.tan", 2612180001, 0, 0},
+	{1022, "f64.atan", 2612180001, 0, 0},
+	{1023, "f64.atan2", 2612180001, 0, 0},
+	{1024, "f64.tanh", 2612180001, 0, 0},
+	{1025, "f64.floor", 2612180001, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
