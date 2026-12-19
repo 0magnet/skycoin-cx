@@ -300,6 +300,8 @@
 
 #### Fixed
 
+- A global used only in an expression that failed to compile, such as a call into a package cx does not know, is no longer also reported as declared and not used. The unused global and shadowing errors now say what to do, `remove it from the global statement` and `rename it`.
+
 - An error in the value of a global is reported with the errors in function bodies. Before, the compiler skipped the values once a body had an error. An operator or extension function without inputs, such as `f32.rand` or `js.Global`, now reports extra arguments instead of ignoring them.
 
 - An index whose own index is a local, `names[route[i]]`, read the local at frame offset 0 instead of `i`, so outside `main` it read the wrong element or failed with `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE`. The compiler gave an offset to the index operands of an argument but not to the operands of those operands. It now resolves them at every depth, also through a field, as in `names[t.stops[i]]`

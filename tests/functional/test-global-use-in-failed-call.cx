@@ -1,0 +1,14 @@
+// A global used only in a call that fails to compile is not also reported
+// as declared and not used.
+
+package main
+
+var handle i32
+
+func Samples() { global handle
+	nosuch.Call(handle)
+}
+
+func main() {
+	Samples()
+}

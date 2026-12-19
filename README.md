@@ -132,7 +132,7 @@ since skycoin/cx are these.
 
 ```
 error: err.cx:6:2 function 'f' uses global 'g' without declaring it, add global g at the top of its body
-error: err.cx:10:6 'g' shadows global declared at err.cx:3:5
+error: err.cx:10:6 'g' shadows global declared at err.cx:3:5, rename it
 error: err.cx:11:7 identifier 'undefinedthing' does not exist
 ```
 

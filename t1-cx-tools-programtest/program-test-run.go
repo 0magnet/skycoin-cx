@@ -1127,26 +1127,28 @@ func runTestCases(t *testrunner.TestRunner) {
 		"test-error-short-declaration-no-new.cx:7:2 cannot assign value of type 'str' to identifier 'x' of type 'i32'")
 	t.RunMissing("test-error-short-declaration-no-new.cx", valuetypes.CXCompilationError, "a := of several names reports no name redeclared", "redeclared")
 	t.RunWant("issue-51.cx", valuetypes.CXCompilationError, "a local named like a global is a compile error (skycoin-cx#25, #486)",
-		"issue-51.cx:8:6 'i' shadows global declared at issue-51.cx:5:5")
+		"issue-51.cx:8:6 'i' shadows global declared at issue-51.cx:5:5, rename it")
 	t.RunWant("test-global-declaration.cx", valuetypes.CXSuccess, "global statements of the package and of an imported package (#486)",
 		"2 1 9 7 14\n")
 	t.RunWant("test-global-declaration-errors.cx", valuetypes.CXCompilationError, "errors of the global statement (#486)",
 		"test-global-declaration-errors.cx:13:2 function 'undeclared' uses global 'counter' without declaring it, add global counter at the top of its body",
 		"test-global-declaration-errors.cx:14:12 function 'undeclared' uses global 'config.Limit' without declaring it",
-		"test-global-declaration-errors.cx:18:18 global 'spare' declared and not used in function 'unused'",
+		"test-global-declaration-errors.cx:18:18 global 'spare' declared and not used in function 'unused', remove it from the global statement",
 		"test-global-declaration-errors.cx:24:2 global declarations must be the first statements of a function body",
 		"test-global-declaration-errors.cx:29:3 global declarations must be the first statements of a function body",
 		"test-global-declaration-errors.cx:34:9 'missing' is not a global of package 'main'",
 		"test-global-declaration-errors.cx:34:18 'config.Missing' is not a global of package 'config'",
 		"test-global-declaration-errors.cx:34:34 package 'other' of global 'other.Limit' is not imported",
 		"test-global-declaration-errors.cx:34:56 global 'counter' declared twice")
+	t.RunWant("test-global-use-in-failed-call.cx", valuetypes.CXCompilationError, "a global used in a call that fails is not reported unused", "test-global-use-in-failed-call.cx:9:2 identifier 'nosuch' does not exist")
+	t.RunMissing("test-global-use-in-failed-call.cx", valuetypes.CXCompilationError, "no unused global after an error in the body", "declared and not used")
 	t.RunWant("test-shadow-errors.cx", valuetypes.CXCompilationError, "a name that shadows another is a compile error (#486)",
-		"test-shadow-errors.cx:11:16 'counter' shadows global declared at test-shadow-errors.cx:5:5",
-		"test-shadow-errors.cx:14:16 'helper' shadows function declared at test-shadow-errors.cx:9:6",
-		"test-shadow-errors.cx:19:6 'os' shadows package imported at test-shadow-errors.cx:3:8",
-		"test-shadow-errors.cx:20:2 'Point' shadows type declared at test-shadow-errors.cx:7:6",
-		"test-shadow-errors.cx:23:3 'x' shadows variable declared at test-shadow-errors.cx:21:2",
-		"test-shadow-errors.cx:26:6 'counter' shadows global declared at test-shadow-errors.cx:5:5")
+		"test-shadow-errors.cx:11:16 'counter' shadows global declared at test-shadow-errors.cx:5:5, rename it",
+		"test-shadow-errors.cx:14:16 'helper' shadows function declared at test-shadow-errors.cx:9:6, rename it",
+		"test-shadow-errors.cx:19:6 'os' shadows package imported at test-shadow-errors.cx:3:8, rename it",
+		"test-shadow-errors.cx:20:2 'Point' shadows type declared at test-shadow-errors.cx:7:6, rename it",
+		"test-shadow-errors.cx:23:3 'x' shadows variable declared at test-shadow-errors.cx:21:2, rename it",
+		"test-shadow-errors.cx:26:6 'counter' shadows global declared at test-shadow-errors.cx:5:5, rename it")
 	t.RunWant("test-import-scoped-module.cx", valuetypes.CXSuccess, "import . brings every name of a package into the package, as types, calls, literals and globals (#487)",
 		"7 7 7 5 8 0\n")
 	t.RunWant("test-import-scoped-names.cx", valuetypes.CXSuccess, "import (names) into the package and the file, of a package and of a built-in package, with a shorthand global statement (#487)",
