@@ -300,6 +300,8 @@
 
 #### Fixed
 
+- An error in the value of a global is reported with the errors in function bodies. Before, the compiler skipped the values once a body had an error. An operator or extension function without inputs, such as `f32.rand` or `js.Global`, now reports extra arguments instead of ignoring them.
+
 - An index whose own index is a local, `names[route[i]]`, read the local at frame offset 0 instead of `i`, so outside `main` it read the wrong element or failed with `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE`. The compiler gave an offset to the index operands of an argument but not to the operands of those operands. It now resolves them at every depth, also through a field, as in `names[t.stops[i]]`
 - The REPL failed every line with "unexpected COLON", as it wrapped each in a `:func main {` the grammar no longer has (#804). It now keeps the program as source, the files given to `cx --repl` and its own, adds a statement to the end of the selected function and a declaration to its own source, then compiles and runs the whole program and prints what the run adds. A block with open braces reads on until they close, a runtime error is printed and the line left out instead of ending cx, and `:func name` and `:dp` work again.
 - The call stack printed the values of a function's expressions at the line that declares the callee's output, `b.cx:3 : helper() : 42` under `main()`, and also read the line entries of the function as operators, which listed the `i32.div` of another function under `main()` (#805). The values now print at the line of their own expression, and line entries are skipped.

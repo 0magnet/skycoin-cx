@@ -1,0 +1,13 @@
+// An error in the value of a global, an error in a body and extra arguments
+// to an operator without inputs are all reported in one compile.
+
+package main
+
+var count i32 = "three"
+
+func main() {
+	var x i32 = 1.5
+	var r f32 = f32.rand(3)
+	i32.print(x)
+	f32.print(r)
+}

@@ -765,6 +765,7 @@ compile test-array-too-large-frame.cx
 compile test-array-too-large-local.cx
 compile test-array-too-large.cx
 compile test-call-result-call.cx
+random test-compile-errors-together.cx
 compile test-compile-time-if-errors.cx
 compile test-compile-time-if-taken-error.cx
 compile test-composite-literal-errors.cx
