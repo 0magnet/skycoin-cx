@@ -177,6 +177,11 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("test-str-compare.cx", valuetypes.CXSuccess, "str ordering with string.OrderingByByteValue (skycoin-cx#87, #183)")
 	t.Run("test-str-functions.cx", valuetypes.CXSuccess, "str comparison functions (skycoin-cx#183)")
 	t.Run("test-vm-strings.cx", valuetypes.CXSuccess, "str concatenation, equality, test, sprintf and printf %v on vm, past the output buffer")
+	t.RunWant("test-compile-errors-together.cx", valuetypes.CXCompilationError, "an error in a global value is reported with the errors in bodies, and extra arguments to an operator without inputs are an error",
+		"test-compile-errors-together.cx:6:17 cannot assign value of type 'str' to identifier 'count' of type 'i32'",
+		"test-compile-errors-together.cx:9:14 cannot assign value of type 'f32' to identifier 'x' of type 'i32'",
+		"test-compile-errors-together.cx:10:14 operator 'f32.rand' expects 0 input/s, but 1 input argument was provided",
+	)
 	t.RunWant("test-str-operators-removed.cx", valuetypes.CXCompilationError, "every operator on str is a compile error (skycoin-cx#183)",
 		"test-str-operators-removed.cx:15 str == str is not allowed, use string.EqualityByByteValue or string.EqualityByHeapPointer",
 		"test-str-operators-removed.cx:16 str != str is not allowed, use string.EqualityByByteValue or string.EqualityByHeapPointer",

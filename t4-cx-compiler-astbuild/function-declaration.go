@@ -1699,14 +1699,14 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 
 // expressionInputCountCheck records a call with a wrong number of inputs and
 // returns false.
-func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, expressionOperatorInputs []ast.CXTypeSignatureIndex, exprCXLine *ast.CXLine, builtIn bool) bool {
+func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, expressionOperatorInputs []ast.CXTypeSignatureIndex, exprCXLine *ast.CXLine, labelTaken bool) bool {
 	// checking if number of inputs is not the same as the required number of inputs
 	if len(expression.InputsGet(prgrm)) == len(expressionOperatorInputs) {
 		return true
 	}
 
-	// built-ins without declared inputs, such as break and goto, take a label
-	if builtIn && len(expressionOperatorInputs) == 0 {
+	// goto, break and continue declare no inputs and take a label
+	if labelTaken && len(expressionOperatorInputs) == 0 {
 		return true
 	}
 
@@ -1762,7 +1762,8 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 		expressionOperatorOutputs := expressionOperator.OutputsGet(prgrm)
 
 		// A call with the wrong inputs reports that alone, not its receivers too.
-		if !expressionInputCountCheck(prgrm, expression, expressionOperatorInputs, exprCXLine, expressionOperator.BuiltIn()) || !expressionOutputCountCheck(prgrm, expression, expressionOperatorOutputs, exprCXLine) {
+		labelTaken := expressionOperator.BuiltIn() && (expressionOperator.Opcode == opcodetable.OpGoto || expressionOperator.Opcode == opcodetable.OpBreak || expressionOperator.Opcode == opcodetable.OpContinue)
+		if !expressionInputCountCheck(prgrm, expression, expressionOperatorInputs, exprCXLine, labelTaken) || !expressionOutputCountCheck(prgrm, expression, expressionOperatorOutputs, exprCXLine) {
 			return false
 		}
 	}
