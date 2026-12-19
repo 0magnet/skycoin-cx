@@ -839,6 +839,7 @@ compile test-global-init-cycle.cx
 compile test-global-init-method-cycle.cx
 compile test-global-multiple-results-errors.cx
 compile test-global-redeclaration.cx
+compile test-global-use-in-failed-call.cx
 compile test-goto-label-missing.cx
 compile test-if-composite-literal.cx
 compile test-import-errors/src/broken/broken.cx

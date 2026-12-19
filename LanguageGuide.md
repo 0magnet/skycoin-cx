@@ -277,8 +277,10 @@ reports each of these as an error:
 * a global the function uses without declaring it, `function 'f' uses
   global 'counter' without declaring it`, at the first use,
 * a declared global the function does not use, `global 'counter'
-  declared and not used in function 'f'`, as Go reports an unused
-  import,
+  declared and not used in function 'f', remove it from the global
+  statement`, as Go reports an unused import. It is not reported in a
+  function whose body has another error, as the use may be in the
+  expression that failed,
 * a `global` statement after another statement or in an inner block,
 * a name that is not a global of its package, a package that is not
   imported, and a global declared twice in one function.
@@ -447,9 +449,9 @@ a name a `:=` declares may not have the name of
 
 The error names the declaration it would hide, for example `'x' shadows
 variable declared at main.cx:4:2` or `'counter' shadows global declared
-at main.cx:3:5`. A `:=` that assigns a name its own block declares hides
-nothing. A name that an import brings into scope may not be masked
-either, see [Imports into scope](#imports-into-scope).
+at main.cx:3:5`, and asks to rename it. A `:=` that assigns a name its own
+block declares hides nothing. A name that an import brings into scope may
+not be masked either, see [Imports into scope](#imports-into-scope).
 
 ```cx compile-error
 package main
