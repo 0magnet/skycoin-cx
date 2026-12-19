@@ -26,7 +26,9 @@ var llvmOperationIdents = map[cxOperationName]goNamePartText{
 	"max": "Max", "min": "Min", "eq": "Eq", "uneq": "Uneq", "lt": "Lt", "lteq": "Lteq", "gt": "Gt",
 	"gteq": "Gteq", "bitand": "BitAnd", "bitor": "BitOr", "bitxor": "BitXor", "bitclear": "BitClear",
 	"bitshl": "BitShl", "bitshr": "BitShr", "bitnot": "BitNot", "print": "Print", "not": "Not", "and": "And", "or": "Or",
-	"Bits": "Bits", "OfBits": "OfBits",
+	"Bits": "Bits", "OfBits": "OfBits", "isnan": "Isnan", "pow": "Pow", "acos": "Acos", "cos": "Cos", "asin": "Asin",
+	"sin": "Sin", "sqrt": "Sqrt", "log": "Log", "log2": "Log2", "log10": "Log10", "exp": "Exp", "tan": "Tan", "atan": "Atan",
+	"atan2": "Atan2", "tanh": "Tanh", "floor": "Floor",
 }
 
 // llvmRows finds the definition rows named type.operation or type.type

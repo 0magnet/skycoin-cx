@@ -46,6 +46,11 @@ func llvmTemplate(row llvmRow) llvmTemplateText {
 			return "{r} = fneg {T} {a}"
 		case "abs":
 			return "{r} = call {T} @llvm.fabs.{F}({T} {a})"
+		case "sqrt", "floor":
+			// Both are exact, so the f32 forms equal float32 of the float64 ones.
+			return "{r} = call {T} @llvm." + llvmTemplateText(operation) + ".{F}({T} {a})"
+		case "isnan":
+			return "{t1} = fcmp uno {T} {a}, {a}\n{r} = zext i1 {t1} to i8"
 		case "eq", "uneq", "lt", "lteq", "gt", "gteq":
 			predicate := map[cxOperationName]llvmPredicateName{"eq": "oeq", "uneq": "une", "lt": "olt", "lteq": "ole", "gt": "ogt", "gteq": "oge"}[operation]
 			return "{t1} = fcmp " + llvmTemplateText(predicate) + " {T} {a}, {b}\n{r} = zext i1 {t1} to i8"

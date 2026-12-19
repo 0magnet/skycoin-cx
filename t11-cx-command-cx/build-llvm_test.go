@@ -96,12 +96,30 @@ func llvmTestSize(code valuetypes.Code) uint32 {
 	return 8
 }
 
+// llvmTestLibraryMath lists the f64 math the native code takes from the C
+// library. Go's math package is not correctly rounded, so the two can
+// differ in the last bit of a finite nonzero result (math.Pow(100.75, 1.5)).
+var llvmTestLibraryMath = map[llvm.OpcodeOperationName]bool{
+	"pow": true, "acos": true, "cos": true, "asin": true, "sin": true, "log": true, "log2": true, "log10": true,
+	"exp": true, "tan": true, "atan": true, "atan2": true, "tanh": true,
+}
+
+// llvmTestFiniteNonzero reports whether the f64 bits are finite and not zero.
+func llvmTestFiniteNonzero(bits uint64) bool {
+	v := math.Float64frombits(bits)
+	return v != 0 && !math.IsInf(v, 0) && !math.IsNaN(v)
+}
+
 // llvmTestSkip reports operands whose result Go leaves to the platform or
 // that stop the run: a division by zero and a float out of the range of the
-// integer it converts to.
+// integer it converts to, and a finite operand of the f64 math that calls
+// the C library.
 func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 	code := fact.OpcodeFactType
 	float := code == valuetypes.F32 || code == valuetypes.F64
+	if code == valuetypes.F64 && fact.OpcodeFactTemplate == "" && llvmTestLibraryMath[fact.OpcodeFactOperation] {
+		return llvmTestFiniteNonzero(a) && (fact.OpcodeFactInputs == 1 || llvmTestFiniteNonzero(b))
+	}
 	if !float && code != valuetypes.BOOL && fact.OpcodeFactInputs == 2 && (fact.OpcodeFactOperation == "div" || fact.OpcodeFactOperation == "mod") {
 		return b&(^uint64(0)>>(64-8*llvmTestSize(code))) == 0
 	}
