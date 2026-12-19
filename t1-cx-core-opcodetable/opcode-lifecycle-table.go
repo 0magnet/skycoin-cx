@@ -979,6 +979,9 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1026, "glfw.SetScrollCallback", 2612180002, 0, 0},
 	{1027, "gl.DrawArraysInstanced", 2612180003, 0, 0},
 	{1028, "gl.VertexAttribDivisor", 2612180003, 0, 0},
+	{1029, "gl.DisableVertexAttribArray", 2612180004, 0, 0},
+	{1030, "gl.DisableClientState", 2612180004, 0, 0},
+	{1031, "gl.VertexAttrib4f", 2612180004, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode

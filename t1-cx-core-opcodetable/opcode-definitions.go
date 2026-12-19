@@ -879,4 +879,7 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1026, "glfw.SetScrollCallback", "graphics.OpGlfwSetScrollCallback", "i32 func", "", ""},
 	{1027, "gl.DrawArraysInstanced", "graphics.gl.DrawArraysInstanced(uint32(%0), %1, %2, %3)", "i32 i32 i32 i32", "", ""},
 	{1028, "gl.VertexAttribDivisor", "graphics.cxglVertexAttribDivisor(uint32(%0), uint32(%1))", "i32 i32", "", ""},
+	{1029, "gl.DisableVertexAttribArray", "graphics.gl.DisableVertexAttribArray(uint32(%0))", "i32", "", ""},
+	{1030, "gl.DisableClientState", "graphics.gl.DisableClientState(uint32(%0))", "i32", "", ""},
+	{1031, "gl.VertexAttrib4f", "graphics.gl.VertexAttrib4f(uint32(%0), %1, %2, %3, %4)", "i32 f32 f32 f32 f32", "", ""},
 }

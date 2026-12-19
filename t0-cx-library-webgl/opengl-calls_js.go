@@ -508,6 +508,15 @@ func VertexAttribPointer(index uint32, componentCount int32, kind uint32, normal
 // EnableVertexAttribArray is glEnableVertexAttribArray.
 func EnableVertexAttribArray(index uint32) { contextCall("enableVertexAttribArray", index) }
 
+// DisableVertexAttribArray is glDisableVertexAttribArray.
+func DisableVertexAttribArray(index uint32) { contextCall("disableVertexAttribArray", index) }
+
+// VertexAttrib4f is glVertexAttrib4f, the value of an attribute whose array
+// is disabled.
+func VertexAttrib4f(index uint32, x, y, z, w float32) {
+	contextCall("vertexAttrib4f", index, x, y, z, w)
+}
+
 // DrawArrays is glDrawArrays.
 func DrawArrays(mode uint32, first, count int32) {
 	programMatricesUpload()

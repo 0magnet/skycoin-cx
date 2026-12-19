@@ -4970,6 +4970,8 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.DepthFunc`
 ### `gl.DepthMask`
 ### `gl.DetachShader`
+### `gl.DisableClientState (array i32)`
+### `gl.DisableVertexAttribArray (index i32)`
 ### `gl.Disable`
 ### `gl.DrawArrays`
 ### `gl.DrawArraysInstanced (mode i32, first i32, count i32, instances i32)`
@@ -5014,6 +5016,7 @@ bytes, and upload the bytes of its elements. The sizes are in bytes, so
 ### `gl.Vertex3f`
 ### `gl.VertexAttribPointerI32`
 ### `gl.VertexAttribPointer`
+### `gl.VertexAttrib4f (index i32, x f32, y f32, z f32, w f32)`
 ### `gl.VertexAttribDivisor (index i32, divisor i32)`
 ### `gl.Viewport`
 ### `gl.getUniformLocation`
@@ -5662,3 +5665,12 @@ touchpad scroll. See [`glfw` Package Functions](#glfw-package-functions).
 copies of the same vertices in one call. On the desktop they are
 `glDrawArraysInstanced` and `glVertexAttribDivisorARB`, in the browser the
 calls of WebGL2.
+
+## Version 2612180004, 2026-12-18
+
+`gl.DisableVertexAttribArray(index)`, opcode 1029, turns off the array of
+an attribute, which then takes the value that
+`gl.VertexAttrib4f(index, x, y, z, w)`, opcode 1031, gives it.
+`gl.DisableClientState(array)`, opcode 1030, undoes
+`gl.EnableClientState`. In the browser they are the calls of WebGL, and
+`gl.DisableClientState` does nothing, as `gl.EnableClientState` does.
