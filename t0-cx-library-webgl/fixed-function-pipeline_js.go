@@ -245,6 +245,9 @@ func Normal3f(x, y, z float32) {}
 // EnableClientState is glEnableClientState. Client arrays are not drawn.
 func EnableClientState(array uint32) {}
 
+// DisableClientState is glDisableClientState. Client arrays are not drawn.
+func DisableClientState(array uint32) {}
+
 // TexEnvi is glTexEnvi for GL_TEXTURE_ENV_MODE.
 func TexEnvi(target uint32, pname uint32, param int32) {
 	if pname == enumTextureEnvMode {

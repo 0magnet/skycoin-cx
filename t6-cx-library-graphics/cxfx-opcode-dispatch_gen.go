@@ -418,6 +418,12 @@ func CxfxOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		gl.DrawArraysInstanced(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), valuetypes.I32Read(prgrm.Memory, inputs[1].Offset), valuetypes.I32Read(prgrm.Memory, inputs[2].Offset), valuetypes.I32Read(prgrm.Memory, inputs[3].Offset))
 	case 1028:
 		cxglVertexAttribDivisor(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), uint32(valuetypes.I32Read(prgrm.Memory, inputs[1].Offset)))
+	case 1029:
+		gl.DisableVertexAttribArray(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)))
+	case 1030:
+		gl.DisableClientState(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)))
+	case 1031:
+		gl.VertexAttrib4f(uint32(valuetypes.I32Read(prgrm.Memory, inputs[0].Offset)), valuetypes.F32Read(prgrm.Memory, inputs[1].Offset), valuetypes.F32Read(prgrm.Memory, inputs[2].Offset), valuetypes.F32Read(prgrm.Memory, inputs[3].Offset), valuetypes.F32Read(prgrm.Memory, inputs[4].Offset))
 	default:
 		return false
 	}

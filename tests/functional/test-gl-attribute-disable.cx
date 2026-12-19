@@ -1,0 +1,82 @@
+package main
+
+import "sys/gl"
+import "sys/glfw"
+
+// Draws a triangle with its color from an array, then disables the array and
+// draws it again with the color gl.VertexAttrib4f gives, and turns the vertex
+// array of the fixed pipeline on and off.
+
+func shaderCompile(kind i32, source str) (shader i32) {
+	shader = gl.CreateShader(kind)
+	gl.ShaderSource(shader, 1, source)
+	gl.CompileShader(shader)
+}
+
+func main() {
+	glfw.Init()
+	var window i32
+	window = glfw.CreateWindow(200, 200, "attribute disable")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+
+	var program i32
+	program = gl.CreateProgram()
+	gl.AttachShader(program, shaderCompile(gl.VERTEX_SHADER, `
+#version 120
+attribute vec2 position;
+attribute vec4 color;
+varying vec4 shade;
+void main() {
+	shade = color;
+	gl_Position = vec4(position, 0.0, 1.0);
+}
+`))
+	gl.AttachShader(program, shaderCompile(gl.FRAGMENT_SHADER, `
+#version 120
+varying vec4 shade;
+void main() {
+	gl_FragColor = shade;
+}
+`))
+	gl.BindAttribLocation(program, 0, "position")
+	gl.BindAttribLocation(program, 1, "color")
+	gl.LinkProgram(program)
+	gl.UseProgram(program)
+
+	var triangle []f32 = []f32{0.0, 0.5, -0.5, -0.5, 0.5, -0.5}
+	var colors []f32 = []f32{1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0}
+
+	var vao i32
+	vao = gl.GenVertexArrays(1, vao)
+	gl.BindVertexArray(vao)
+
+	var triangleBuffer i32
+	triangleBuffer = gl.GenBuffers(1, triangleBuffer)
+	gl.BindBuffer(gl.ARRAY_BUFFER, triangleBuffer)
+	gl.BufferData(gl.ARRAY_BUFFER, 6 * 4, triangle, gl.STATIC_DRAW)
+	gl.EnableVertexAttribArray(0)
+	gl.VertexAttribPointer(0, 2, gl.FLOAT, false, 0)
+
+	var colorBuffer i32
+	colorBuffer = gl.GenBuffers(1, colorBuffer)
+	gl.BindBuffer(gl.ARRAY_BUFFER, colorBuffer)
+	gl.BufferData(gl.ARRAY_BUFFER, 12 * 4, colors, gl.STATIC_DRAW)
+	gl.EnableVertexAttribArray(1)
+	gl.VertexAttribPointer(1, 4, gl.FLOAT, false, 0)
+
+	gl.ClearColor(0.0, 0.0, 0.0, 1.0)
+	gl.Clear(gl.COLOR_BUFFER_BIT)
+	gl.DrawArrays(gl.TRIANGLES, 0, 3)
+	printf("error %d\n", gl.GetError())
+
+	gl.DisableVertexAttribArray(1)
+	gl.VertexAttrib4f(1, 1.0, 0.5, 0.0, 1.0)
+	gl.DrawArrays(gl.TRIANGLES, 0, 3)
+	printf("error %d\n", gl.GetError())
+
+	gl.EnableClientState(gl.VERTEX_ARRAY)
+	gl.DisableClientState(gl.VERTEX_ARRAY)
+	printf("error %d\n", gl.GetError())
+	glfw.SwapBuffers(window)
+}

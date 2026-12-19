@@ -354,6 +354,9 @@ package opcodetable
 // 2612180002  assigned     1026 glfw.SetScrollCallback
 // 2612180003  assigned     1027 gl.DrawArraysInstanced
 // 2612180003  assigned     1028 gl.VertexAttribDivisor
+// 2612180004  assigned     1029 gl.DisableVertexAttribArray
+// 2612180004  assigned     1030 gl.DisableClientState
+// 2612180004  assigned     1031 gl.VertexAttrib4f
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt
