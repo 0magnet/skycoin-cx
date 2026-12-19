@@ -861,7 +861,8 @@ one loop, and vm fails on a program that does not lower.
   or function read. A compiler opcode carries the address of the table in
   `InstrAux`, and the table is not a read only span (D152).
 
-The subset is the bool, integer and float operators, conversions and print,
+The subset is the bool, integer and float operators, the float math of
+package math but `rand`, conversions and print,
 `string.PrintLine`, `printf` and `sprintf` with a str literal format, str
 concatenation, equality and ordering, identity, declarations, the jumps,
 `test` and calls. Anything else gives a
@@ -920,7 +921,8 @@ as `execute.RunCompiled` does.
 * `StopDivideByZero` and `StopStackOverflow` end the run. `printer.VmErrorPrint` prints them as
   the old loop does, the line from `ir.LineAt` and the call stack by copying
   the memory and frames into the program for `StackPrint`. `vm.StopExitCodes` gives the exit code.
-* The loop has no call in it. Prints, `test`, float mod, max and min, address
+* The loop has no call in it. Prints, `test`, float mod, max and min, the
+  float math such as `f32.sin`, address
   dereferences, loads and stores other than 4 bytes and every address error
   return to a slow path outside the loop, which runs the instruction and
   enters the loop again. A call in the loop makes Go spill the loop state on

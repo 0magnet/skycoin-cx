@@ -726,8 +726,8 @@ func (machine *Machine) loop() Stop {
 }
 
 // slow runs the instruction at MachinePc that the loop handed over, the ones
-// that call into Go: prints, test and float mod, max and min. It returns
-// stopSlow to go on, or a stop.
+// that call into Go: prints, test, float mod, max and min and the float
+// math of package math. It returns stopSlow to go on, or a stop.
 func (machine *Machine) slow() Stop {
 	if cap(machine.MachineOutput)-len(machine.MachineOutput) < machinePrintMax {
 		return StopOutputFull
@@ -991,6 +991,70 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeF64Print:
 		machine.MachineOutput = strconv.AppendFloat(machine.MachineOutput, float64(rF64(mem, a)), 'g', -1, 64)
 		machine.MachineOutput = append(machine.MachineOutput, '\n')
+	case ir.OpcodeF32Isnan:
+		wBool(mem, c, math.IsNaN(float64(rF32(mem, a))))
+	case ir.OpcodeF32Pow:
+		wF32(mem, c, float32(math.Pow(float64(rF32(mem, a)), float64(rF32(mem, b)))))
+	case ir.OpcodeF32Atan2:
+		wF32(mem, c, float32(math.Atan2(float64(rF32(mem, a)), float64(rF32(mem, b)))))
+	case ir.OpcodeF32Acos:
+		wF32(mem, c, float32(math.Acos(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Cos:
+		wF32(mem, c, float32(math.Cos(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Asin:
+		wF32(mem, c, float32(math.Asin(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Sin:
+		wF32(mem, c, float32(math.Sin(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Sqrt:
+		wF32(mem, c, float32(math.Sqrt(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Log:
+		wF32(mem, c, float32(math.Log(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Log2:
+		wF32(mem, c, float32(math.Log2(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Log10:
+		wF32(mem, c, float32(math.Log10(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Exp:
+		wF32(mem, c, float32(math.Exp(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Tan:
+		wF32(mem, c, float32(math.Tan(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Atan:
+		wF32(mem, c, float32(math.Atan(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Tanh:
+		wF32(mem, c, float32(math.Tanh(float64(rF32(mem, a)))))
+	case ir.OpcodeF32Floor:
+		wF32(mem, c, float32(math.Floor(float64(rF32(mem, a)))))
+	case ir.OpcodeF64Isnan:
+		wBool(mem, c, math.IsNaN(rF64(mem, a)))
+	case ir.OpcodeF64Pow:
+		wF64(mem, c, math.Pow(rF64(mem, a), rF64(mem, b)))
+	case ir.OpcodeF64Atan2:
+		wF64(mem, c, math.Atan2(rF64(mem, a), rF64(mem, b)))
+	case ir.OpcodeF64Acos:
+		wF64(mem, c, math.Acos(rF64(mem, a)))
+	case ir.OpcodeF64Cos:
+		wF64(mem, c, math.Cos(rF64(mem, a)))
+	case ir.OpcodeF64Asin:
+		wF64(mem, c, math.Asin(rF64(mem, a)))
+	case ir.OpcodeF64Sin:
+		wF64(mem, c, math.Sin(rF64(mem, a)))
+	case ir.OpcodeF64Sqrt:
+		wF64(mem, c, math.Sqrt(rF64(mem, a)))
+	case ir.OpcodeF64Log:
+		wF64(mem, c, math.Log(rF64(mem, a)))
+	case ir.OpcodeF64Log2:
+		wF64(mem, c, math.Log2(rF64(mem, a)))
+	case ir.OpcodeF64Log10:
+		wF64(mem, c, math.Log10(rF64(mem, a)))
+	case ir.OpcodeF64Exp:
+		wF64(mem, c, math.Exp(rF64(mem, a)))
+	case ir.OpcodeF64Tan:
+		wF64(mem, c, math.Tan(rF64(mem, a)))
+	case ir.OpcodeF64Atan:
+		wF64(mem, c, math.Atan(rF64(mem, a)))
+	case ir.OpcodeF64Tanh:
+		wF64(mem, c, math.Tanh(rF64(mem, a)))
+	case ir.OpcodeF64Floor:
+		wF64(mem, c, math.Floor(rF64(mem, a)))
 	default:
 		if ir.OpcodeCxir(in.InstrOpcode) {
 			cxirOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer, machine.MachineImageStore, machine.MachineImage)

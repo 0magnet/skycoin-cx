@@ -110,9 +110,13 @@ with the type and operation of each opcode, from its row of
 `OpcodeDefinitionTable`. Adding a template moves one opcode to inline code
 and changes nothing else.
 
-279 of the 296 scalar opcodes have a template. The 17 without are the 11
-prints and the float mod, max and min, which follow `math.Mod`, `math.Max`
-and `math.Min`. A template keeps Go semantics where LLVM leaves a case
+297 of the 340 scalar opcodes have a template. The 43 without are the 11
+prints, the float mod, max and min, which follow `math.Mod`, `math.Max`
+and `math.Min`, and the float math such as `f64.sin` and `f64.pow`, which
+call the C library. Go's math package is not correctly rounded, so an f64
+result of that math may differ from vm in the last bit. `cx build` refuses a
+program that uses it, and `TestIntegrationLlvmScalarOpcodes` compares it only on zero, infinite and
+NaN operands. A template keeps Go semantics where LLVM leaves a case
 undefined or poison: a shift by the width or more, `MinInt / -1` and the
 modulo of it. A float out of the range of the integer it converts to is left
 to the platform by Go, and `freeze` gives some value.

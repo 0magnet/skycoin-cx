@@ -650,6 +650,42 @@ const (
 	OpcodeF32Bits
 	OpcodeF32OfBits
 
+	// The float math of package math that the old loop runs, f32 in float64
+	// as math takes it. They run in slow. isnan, sqrt and floor are exact, and
+	// OpcodeFloatMathGoFirst to OpcodeFloatMathGoLast are not correctly rounded.
+	OpcodeF32Isnan
+	OpcodeF32Sqrt
+	OpcodeF32Floor
+	OpcodeF64Isnan
+	OpcodeF64Sqrt
+	OpcodeF64Floor
+	OpcodeF32Pow
+	OpcodeF32Acos
+	OpcodeF32Cos
+	OpcodeF32Asin
+	OpcodeF32Sin
+	OpcodeF32Log
+	OpcodeF32Log2
+	OpcodeF32Log10
+	OpcodeF32Exp
+	OpcodeF32Tan
+	OpcodeF32Atan
+	OpcodeF32Atan2
+	OpcodeF32Tanh
+	OpcodeF64Pow
+	OpcodeF64Acos
+	OpcodeF64Cos
+	OpcodeF64Asin
+	OpcodeF64Sin
+	OpcodeF64Log
+	OpcodeF64Log2
+	OpcodeF64Log10
+	OpcodeF64Exp
+	OpcodeF64Tan
+	OpcodeF64Atan
+	OpcodeF64Atan2
+	OpcodeF64Tanh
+
 	// OpcodeCount is one past the last opcode.
 	OpcodeCount
 )
@@ -711,4 +747,10 @@ func OpcodeHost(op Opcode) bool {
 // OpcodeHeap reports whether op is a slice or heap opcode.
 func OpcodeHeap(op Opcode) bool {
 	return op >= OpcodeHeapFirst && op <= OpcodeHeapLast
+}
+
+// OpcodeFloatMathGo reports whether op is float math that follows Go's math
+// package bit for bit, which has no native form.
+func OpcodeFloatMathGo(op Opcode) bool {
+	return op >= OpcodeFloatMathGoFirst && op <= OpcodeFloatMathGoLast
 }
