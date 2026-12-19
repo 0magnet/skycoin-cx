@@ -16,7 +16,7 @@ RUNS=${RUNS:-5}
 CPU=${CPU:-2}
 CX=${CX:-../../bin/cx}
 CXOPCOUNT=${CXOPCOUNT:-../../bin/cx-opcount}
-BENCHES=${BENCHES:-count fib array struct memtest primes ackermann digitalroot factorialiter factorialrec structs structserialize}
+BENCHES=${BENCHES:-count fib array struct memtest primes ackermann digitalroot factorialiter factorialrec structs structserialize henonf32 henonf64}
 LANGS=${LANGS:-cx-old cx-vm cx-native go}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
