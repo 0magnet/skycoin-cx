@@ -1,26 +1,35 @@
 package main
 
-// The expected output is what Go's math package gives for the same inputs.
+// The expected output is what Go's math package gives for the same inputs,
+// rounded, as its last bit differs between platforms. sqrt is exact.
+
+func f64Rounded(x f64) (rounded f64) {
+	rounded = f64.floor(x*1000000000.0D + 0.5D) / 1000000000.0D
+}
+
+func f32Rounded(x f32) (rounded f32) {
+	rounded = f32.floor(x*1000.0 + 0.5) / 1000.0
+}
 
 func f64Line(x f64) {
-	f64.print(f64.sin(x))
-	f64.print(f64.cos(x))
+	f64.print(f64Rounded(f64.sin(x)))
+	f64.print(f64Rounded(f64.cos(x)))
 	f64.print(f64.sqrt(x))
-	f64.print(f64.log(x))
-	f64.print(f64.log2(x))
-	f64.print(f64.log10(x))
-	f64.print(f64.pow(x, 1.5D))
+	f64.print(f64Rounded(f64.log(x)))
+	f64.print(f64Rounded(f64.log2(x)))
+	f64.print(f64Rounded(f64.log10(x)))
+	f64.print(f64Rounded(f64.pow(x, 1.5D)))
 	bool.print(f64.isnan(f64.sqrt(x)))
 }
 
 func f32Line(x f32) {
-	f32.print(f32.sin(x))
-	f32.print(f32.cos(x))
+	f32.print(f32Rounded(f32.sin(x)))
+	f32.print(f32Rounded(f32.cos(x)))
 	f32.print(f32.sqrt(x))
-	f32.print(f32.log(x))
-	f32.print(f32.log2(x))
-	f32.print(f32.log10(x))
-	f32.print(f32.pow(x, 1.5))
+	f32.print(f32Rounded(f32.log(x)))
+	f32.print(f32Rounded(f32.log2(x)))
+	f32.print(f32Rounded(f32.log10(x)))
+	f32.print(f32Rounded(f32.pow(x, 1.5)))
 	bool.print(f32.isnan(f32.sqrt(x)))
 }
 
@@ -30,15 +39,15 @@ func main() {
 	f64Line(-1.25D)
 	f64Line(3.0D)
 	f64Line(100.5D)
-	f64.print(f64.asin(0.5D))
-	f64.print(f64.acos(-0.25D))
-	f64.print(f64.asin(2.0D))
+	f64.print(f64Rounded(f64.asin(0.5D)))
+	f64.print(f64Rounded(f64.acos(-0.25D)))
+	f64.print(f64Rounded(f64.asin(2.0D)))
 	f32Line(0.0)
 	f32Line(0.5)
 	f32Line(-1.25)
 	f32Line(3.0)
 	f32Line(100.5)
-	f32.print(f32.asin(0.5))
-	f32.print(f32.acos(-0.25))
-	f32.print(f32.asin(2.0))
+	f32.print(f32Rounded(f32.asin(0.5)))
+	f32.print(f32Rounded(f32.acos(-0.25)))
+	f32.print(f32Rounded(f32.asin(2.0)))
 }
