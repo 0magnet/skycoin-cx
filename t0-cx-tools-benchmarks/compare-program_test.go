@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"math"
 	"math/big"
 	"os"
 	"strconv"
@@ -26,10 +27,11 @@ type compareScale struct {
 	factorialRecRounds    int
 	structsRounds         int
 	structSerializeRounds int
+	henonSteps            int
 }
 
 var compareScales = map[string]compareScale{
-	"full": {30000000, 34, 400, 80000, 1048576, 65536, 2000000, 300000, 20, 350, 1200000, 120000, 50000, 60, 76000},
+	"full": {30000000, 34, 400, 80000, 1048576, 65536, 2000000, 300000, 20, 350, 1200000, 120000, 50000, 60, 76000, 1000000},
 }
 
 // comparePrimeCount counts the primes below n. Below 2^20 it uses math/big's
@@ -84,6 +86,27 @@ func compareFactorialsFold(hash uint64, rounds int) uint64 {
 		}
 	}
 	return hash
+}
+
+// compareHenonBig iterates Hénon's map from (0, 0) in math/big at prec
+// bits, which rounds each operation as IEEE 754 does in the normal range,
+// and returns x and y as float64.
+func compareHenonBig(prec uint, steps int) (float64, float64) {
+	number := func(value float64) *big.Float { return new(big.Float).SetPrec(prec).SetFloat64(value) }
+	a, b := number(1.4), number(0.3)
+	if prec == 24 {
+		a, b = number(float64(float32(1.4))), number(float64(float32(0.3)))
+	}
+	x, y, one := number(0), number(0), number(1)
+	for i := 0; i < steps; i++ {
+		square := number(0).Mul(number(0).Mul(a, x), x)
+		nextX := number(0).Add(number(0).Sub(one, square), y)
+		y = number(0).Mul(b, x)
+		x = nextX
+	}
+	xValue, _ := x.Float64()
+	yValue, _ := y.Float64()
+	return xValue, yValue
 }
 
 // compareExpected derives the hash each program must print from the math.
@@ -159,6 +182,12 @@ func compareExpected(name string, scale compareScale) uint64 {
 		for round := uint64(0); round < uint64(scale.structSerializeRounds); round++ {
 			hash = compareFnv(hash, 259*round+120)
 		}
+	case "henonf32":
+		x, y := compareHenonBig(24, scale.henonSteps)
+		hash = compareFnv(compareFnv(hash, uint64(math.Float32bits(float32(x)))), uint64(math.Float32bits(float32(y))))
+	case "henonf64":
+		x, y := compareHenonBig(53, scale.henonSteps)
+		hash = compareFnv(compareFnv(hash, math.Float64bits(x)), math.Float64bits(y))
 	}
 	return hash
 }
@@ -202,8 +231,8 @@ func TestFunctionalCompareExpected(t *testing.T) {
 			t.Errorf("%s %s: expected.txt has %d, the math gives %d", key[0], key[1], listed, want)
 		}
 	}
-	if len(hashes) != 12 {
-		t.Errorf("%d hashes in expected.txt, want 12", len(hashes))
+	if len(hashes) != 14 {
+		t.Errorf("%d hashes in expected.txt, want 14", len(hashes))
 	}
 }
 

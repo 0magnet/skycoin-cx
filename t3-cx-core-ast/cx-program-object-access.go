@@ -254,6 +254,11 @@ func (cxprogram *CXProgram) CXArgGet(index CXArgumentIndex) *CXArgument {
 		panic(CXProgramLookupError{CXProgramLookupErrorCodeArgumentIndex, int(index)})
 	}
 
+	// A Gid made from the slot's own generation can only fail on liveness,
+	// as in CXTypeSignatureFromArrayGet (#417).
+	if live := argumentMng.CXArgumentMngLive; uint64(index) < uint64(len(live)) && live[index] {
+		return argumentMng.CXArgumentMngSlot(uint32(index))
+	}
 	gid := objmodel.GidCompose(CXArgumentGidTypeTag, argumentMng.CXArgumentMngGenerations[index], uint32(index))
 	return argumentMng.CXArgumentGet(CXArgumentGid(gid))
 }

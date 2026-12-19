@@ -1,0 +1,34 @@
+package main
+
+// Iterates Hénon's map x' = 1 - a x² + y, y' = b x in f32, the step of
+// chaosrack's henon.Step, and hashes the bits of the last point.
+
+var henonA f32 = 1.4
+var henonB f32 = 0.3
+
+func fnv(h ui64, v ui64) (out ui64) {
+	out = (h ^ v) * 1099511628211UL
+}
+
+func henonStep(x f32, y f32) (nx f32, ny f32) { global henonA, henonB
+	nx = 1.0 - henonA*x*x + y
+	ny = henonB * x
+}
+
+func main() {
+	var x f32
+	var y f32
+	var i i32
+	for i = 0; i < 1000000; i++ {
+		x, y = henonStep(x, y)
+	}
+	var hash ui64 = 14695981039346656037UL
+	hash = fnv(hash, ui32.ui64(f32.Bits(x)))
+	hash = fnv(hash, ui32.ui64(f32.Bits(y)))
+	ui64.print(hash)
+	if x > -1.5 && x < 1.5 && y > -0.5 && y < 0.5 {
+		printf("henonf32 pass\n")
+	} else {
+		printf("henonf32 FAIL\n")
+	}
+}

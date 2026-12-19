@@ -33,6 +33,8 @@ var comparePrograms = map[BenchmarkName]func() (uint64, bool){
 	"factorialiter":   compareFactorialIter,
 	"factorialrec":    compareFactorialRec,
 	"fib":             compareFib,
+	"henonf32":        compareHenonF32,
+	"henonf64":        compareHenonF64,
 	"memtest":         compareMemtest,
 	"primes":          comparePrimes,
 	"struct":          compareStruct,

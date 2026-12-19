@@ -1,6 +1,6 @@
 # Benchmarks
 
-`compare/` holds twelve long benchmarks. Each has a CX version in
+`compare/` holds fourteen long benchmarks. Each has a CX version in
 `compare/cx/` and a pure Go version in this directory, the command
 `t0-cx-tools-benchmarks`, which runs one benchmark by name. Every version
 runs the same algorithm at the same size, folds every result into a 64 bit
@@ -28,6 +28,10 @@ with a harness that times them all, are in
   reads a struct of two 100000 element arrays. CX has no struct serializer,
   so `structserialize` encodes a point and a struct of 16 i32 into a little
   endian byte array and decodes them back by hand.
+- `henonf32` and `henonf64` iterate Hénon's map x' = 1 - a x² + y,
+  y' = b x a million times through a step function that reads a and b from
+  globals, the inner loop of chaosrack's map view, and hash the bits of the
+  last point. math/big derives the hash with one rounding an operation.
 
 `TestFunctionalCompareExpected` derives every hash in `compare/expected.txt` from
 closed forms, math/big and independent tests, and `TestFunctionalComparePrograms` runs
