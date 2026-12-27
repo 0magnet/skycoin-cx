@@ -7,6 +7,6 @@ import (
 // globalsInitializerReference is a global that an initializer or a function
 // refers to, through the functions of globalsInitializerReferenceVia.
 type globalsInitializerReference struct {
-	globalsInitializerReferenceName stringpool.StringGid
-	globalsInitializerReferenceVia  []stringpool.StringGid
+	globalsInitializerReferenceKey globalDeferredKey
+	globalsInitializerReferenceVia []stringpool.StringGid
 }

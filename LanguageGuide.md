@@ -308,6 +308,10 @@ global comes after the globals its value refers to, directly or through
 the functions and methods it calls, as in Go. A global whose value refers back to
 itself is the compile error `initialization cycle`.
 
+The globals of a package come after those of the packages it imports. The
+names of the packages and files do not matter, nor whether cx is given one
+file or a folder.
+
 ```cx
 package main
 
