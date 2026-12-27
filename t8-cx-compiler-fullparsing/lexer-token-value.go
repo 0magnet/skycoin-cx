@@ -95,26 +95,38 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 	lval.yys = tok.yys
 }
 
-// Identifiers returns the identifiers of the expression text that can name a
-// global or a function. A name after a period is a field or a member of a
-// package, and a name before a colon is a key of a struct literal.
-func Identifiers(text string) []ast.CXNameText {
+// Identifiers returns the names of the expression text that can name a
+// global or a function, alone or as a member of a package. The second name
+// after a period is a field, and a name before a colon is a key of a literal.
+func Identifiers(text string) []IdentifierReference {
 	lexer := LexerNew(bytes.NewBufferString(text))
-	var identifierNames []ast.CXNameText
+	var references []IdentifierReference
+	var pending, qualifier ast.CXNameText
 	previous := 0
-	pending := ast.CXNameText("")
 	for {
 		kind := lexer.Next()
 		if pending != "" && kind != COLON {
-			identifierNames = append(identifierNames, pending)
+			references = append(references, IdentifierReference{IdentifierReferenceName: pending})
+		}
+		if kind != PERIOD && kind != IDENTIFIER {
+			qualifier = ""
+		}
+		if kind <= 0 {
+			return references
+		}
+		if kind == IDENTIFIER {
+			if previous != PERIOD {
+				pending = ast.CXNameText(lexer.tok.tok)
+				qualifier = pending
+				previous = kind
+				continue
+			}
+			if qualifier != "" {
+				references = append(references, IdentifierReference{IdentifierReferenceQualifier: qualifier, IdentifierReferenceName: ast.CXNameText(lexer.tok.tok)})
+			}
+			qualifier = ""
 		}
 		pending = ""
-		if kind <= 0 {
-			return identifierNames
-		}
-		if kind == IDENTIFIER && previous != PERIOD {
-			pending = ast.CXNameText(lexer.tok.tok)
-		}
 		previous = kind
 	}
 }

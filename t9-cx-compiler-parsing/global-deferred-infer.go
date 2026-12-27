@@ -43,9 +43,12 @@ func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []as
 	dependencies := make([][]int, len(deferred))
 	for i := range deferred {
 		texts[i] = globalDeferredText(sourceOf[deferred[i].GlobalDeferredFile], &deferred[i])
-		for _, identifierText := range fullparsing.Identifiers(texts[i]) {
-			key := globalDeferredKey{deferred[i].GlobalDeferredPackage, prgrm.CXProgramNameIntern(identifierText)}
-			if j, found := byName[key]; found {
+		pkg, err := prgrm.PackageFromArrayGet(deferred[i].GlobalDeferredPackage)
+		if err != nil {
+			continue
+		}
+		for _, reference := range fullparsing.Identifiers(texts[i]) {
+			if j, found := byName[globalDeferredReferenceKey(prgrm, pkg, deferred[i].GlobalDeferredFile, reference)]; found {
 				dependencies[i] = append(dependencies[i], j)
 			}
 		}
@@ -125,33 +128,40 @@ func sourceOffset(source string, line int, column int) int {
 // cycle, each of which refers to the next and the last to the first, at the
 // first.
 func globalsCycleReport(prgrm *ast.CXProgram, deferred []ast.GlobalDeferred, cycle []int) {
-	globalNameGids := make([]stringpool.StringGid, len(cycle))
+	globalNames := make([]string, len(cycle))
 	for i, index := range cycle {
-		globalNameGids[i] = prgrm.CXArgGet(deferred[index].GlobalDeferredDeclarator).NameGid
+		globalNames[i] = globalsCycleName(prgrm, deferred[cycle[0]].GlobalDeferredPackage, globalDeferredKeyOf(prgrm, &deferred[index]))
 	}
 	first := prgrm.CXArgGet(deferred[cycle[0]].GlobalDeferredDeclarator)
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, first.ArgDetails)
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(first.NameGid), ast.CompileErrorOperandIntern(prgrm, globalsCycleText(prgrm, globalNameGids))})
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(first.NameGid), ast.CompileErrorOperandIntern(prgrm, globalsCycleText(globalNames))})
+}
+
+// globalsCycleName is the name of the global of key in the error of a cycle
+// that starts in the package first, with its package when it is another.
+func globalsCycleName(prgrm *ast.CXProgram, first ast.CXPackageIndex, key globalDeferredKey) string {
+	globalName := string(prgrm.CXProgramNameText(key.globalDeferredKeyName))
+	if key.globalDeferredKeyPackage == first {
+		return globalName
+	}
+	pkg, err := prgrm.PackageFromArrayGet(key.globalDeferredKeyPackage)
+	if err != nil {
+		return globalName
+	}
+	return string(prgrm.CXProgramNameText(pkg.NameGid)) + "." + globalName
 }
 
 // globalsCycleText is the chain of references of the cycle of the globals
-// named by globalNameGids, as Go prints it.
-func globalsCycleText(prgrm *ast.CXProgram, globalNameGids []stringpool.StringGid) string {
-	var text strings.Builder
-	if len(globalNameGids) == 1 {
-		text.Write(prgrm.CXProgramNameBytes(globalNameGids[0]))
-		text.WriteString(" refers to itself")
-		return text.String()
+// globalNames, as Go prints it.
+func globalsCycleText(globalNames []string) string {
+	if len(globalNames) == 1 {
+		return globalNames[0] + " refers to itself"
 	}
-	for i, globalNameGid := range globalNameGids {
-		if i > 0 {
-			text.WriteString(", ")
-		}
-		text.Write(prgrm.CXProgramNameBytes(globalNameGid))
-		text.WriteString(" refers to ")
-		text.Write(prgrm.CXProgramNameBytes(globalNameGids[(i+1)%len(globalNameGids)]))
+	chain := make([]string, len(globalNames))
+	for i, globalName := range globalNames {
+		chain[i] = globalName + " refers to " + globalNames[(i+1)%len(globalNames)]
 	}
-	return text.String()
+	return strings.Join(chain, ", ")
 }
 
 // globalDeferredDeclare declares the global of deferred with the type of its
@@ -168,7 +178,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 	if !failed {
 		var reported bool
 		spec, reported = globalDeferredType(prgrm, pkg, deferred, text)
-		if spec == nil && !reported && !globalsInvalidNamed(prgrm, pkg, text) {
+		if spec == nil && !reported && !globalsInvalidNamed(prgrm, pkg, deferred.GlobalDeferredFile, text) {
 			file, line, column := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
 			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(declarator.NameGid)})
 		}
@@ -183,15 +193,12 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 	prgrm.CxIrState.CxIrStateMngGrowBoundary()
 }
 
-// globalsInvalidNamed reports whether text names a global of pkg whose type
-// is invalid, whose error is recorded.
-func globalsInvalidNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, text string) bool {
-	for _, identifierText := range fullparsing.Identifiers(text) {
-		glbl, err := pkg.GlobalGet(prgrm, prgrm.CXProgramNameIntern(identifierText))
-		if err != nil {
-			continue
-		}
-		if glbl.Type == ast.TypeAtomic && valuetypes.Code(glbl.Meta) == valuetypes.INVALID {
+// globalsInvalidNamed reports whether text, in file of pkg, names a global
+// whose type is invalid, whose error is recorded.
+func globalsInvalidNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, text string) bool {
+	for _, reference := range fullparsing.Identifiers(text) {
+		glbl := globalsKeyGlobal(prgrm, globalDeferredReferenceKey(prgrm, pkg, file, reference))
+		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.Code(glbl.Meta) == valuetypes.INVALID {
 			return true
 		}
 	}
@@ -476,54 +483,61 @@ func globalsPositionBefore(line int, column int, otherLine int, otherColumn int)
 	return line < otherLine || line == otherLine && (column <= otherColumn || column == 0 || otherColumn == 0)
 }
 
-// globalsInitializersOrder orders the initializers of the globals of each
-// package in SysInitExpressions as Go does
-// (https://go.dev/ref/spec#Package_initialization). A global comes after the
-// globals its initializer refers to, directly or through the functions it
-// calls, and the globals that are ready keep their order. A cycle of
-// references is an initialization cycle, recorded here unless a global of it
-// is invalid, whose error is recorded.
+// globalsInitializersOrder orders the initializers of the globals in
+// SysInitExpressions as Go does
+// (https://go.dev/ref/spec#Package_initialization). The globals of a package
+// come after those of the packages it imports, whatever order the files have.
+// A global comes after the globals its initializer refers to, directly or
+// through the functions it calls, and the globals that are ready keep their
+// order. A cycle of references is an initialization cycle, recorded here
+// unless a global of it is invalid, whose error is recorded.
 func globalsInitializersOrder(prgrm *ast.CXProgram) {
 	initializers := prgrm.CxIrState.CxIrStateGlobalInitializers
 	prgrm.CxIrState.CxIrStateGlobalInitializers = nil
 	ordered := make([]ast.CXExpression, 0, len(prgrm.SysInitExpressions))
 	next := 0
-	functions := map[ast.CXFunctionGid][]globalsInitializerReference{}
-	for start := 0; start < len(initializers); {
-		end := start + 1
-		for end < len(initializers) && initializers[end].GlobalInitializerPackage == initializers[start].GlobalInitializerPackage {
-			end++
+	var packages []ast.CXPackageIndex
+	runs := map[ast.CXPackageIndex][]ast.GlobalInitializer{}
+	for _, initializer := range initializers {
+		ordered = append(ordered, prgrm.SysInitExpressions[next:initializer.GlobalInitializerStart]...)
+		next = initializer.GlobalInitializerEnd
+		if _, found := runs[initializer.GlobalInitializerPackage]; !found {
+			packages = append(packages, initializer.GlobalInitializerPackage)
 		}
-		run := initializers[start:end]
-		ordered = append(ordered, prgrm.SysInitExpressions[next:run[0].GlobalInitializerStart]...)
+		runs[initializer.GlobalInitializerPackage] = append(runs[initializer.GlobalInitializerPackage], initializer)
+	}
+	functions := map[ast.CXFunctionGid][]globalsInitializerReference{}
+	for _, group := range globalsPackageOrder(prgrm, packages) {
+		var run []ast.GlobalInitializer
+		for _, pkgIdx := range group {
+			run = append(run, runs[pkgIdx]...)
+		}
 		for _, index := range globalsInitializersRunOrder(prgrm, run, functions) {
 			ordered = append(ordered, prgrm.SysInitExpressions[run[index].GlobalInitializerStart:run[index].GlobalInitializerEnd]...)
 		}
-		next = run[len(run)-1].GlobalInitializerEnd
-		start = end
 	}
 	prgrm.SysInitExpressions = append(ordered, prgrm.SysInitExpressions[next:]...)
 }
 
 // globalsInitializersRunOrder returns the order of the initializers of run,
-// all of one package.
+// of one package or of packages that import each other.
 func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializer, functions map[ast.CXFunctionGid][]globalsInitializerReference) []int {
-	byName := make(map[stringpool.StringGid]int, len(run))
+	byName := make(map[globalDeferredKey]int, len(run))
 	for i, initializer := range run {
-		byName[initializer.GlobalInitializerName] = i
+		byName[globalDeferredKey{initializer.GlobalInitializerPackage, initializer.GlobalInitializerName}] = i
 		for _, other := range initializer.GlobalInitializerOthers {
-			byName[other] = i
+			byName[globalDeferredKey{initializer.GlobalInitializerPackage, other}] = i
 		}
-	}
-	pkg, err := prgrm.PackageFromArrayGet(run[0].GlobalInitializerPackage)
-	if err != nil {
-		astbuild.CompileErrorStatementFailureAdd(prgrm, err)
-		return nil
 	}
 	dependencies := make([][]globalsInitializerReference, len(run))
 	for i, initializer := range run {
+		pkg, err := prgrm.PackageFromArrayGet(initializer.GlobalInitializerPackage)
+		if err != nil {
+			astbuild.CompileErrorStatementFailureAdd(prgrm, err)
+			return nil
+		}
 		for _, reference := range globalsInitializerReferences(prgrm, pkg, prgrm.SysInitExpressions[initializer.GlobalInitializerStart:initializer.GlobalInitializerEnd], functions) {
-			if _, found := byName[reference.globalsInitializerReferenceName]; found {
+			if _, found := byName[reference.globalsInitializerReferenceKey]; found {
 				dependencies[i] = append(dependencies[i], reference)
 			}
 		}
@@ -539,7 +553,7 @@ func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializ
 			}
 			ready := true
 			for _, reference := range dependencies[i] {
-				if j := byName[reference.globalsInitializerReferenceName]; !done[j] {
+				if j := byName[reference.globalsInitializerReferenceKey]; !done[j] {
 					ready = false
 					break
 				}
@@ -554,7 +568,7 @@ func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializ
 		}
 		if !progress {
 			// The globals of the cycle go next, so the others may become ready.
-			for _, i := range globalsInitializersCycleReport(prgrm, pkg, run, byName, dependencies, done) {
+			for _, i := range globalsInitializersCycleReport(prgrm, run, byName, dependencies, done) {
 				done[i] = true
 				order = append(order, i)
 			}
@@ -566,7 +580,7 @@ func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializ
 // globalsInitializersCycleReport records a cycle among the initializers of
 // run that are not done, at its first global, unless a global of it is
 // invalid, and returns the initializers of the cycle.
-func globalsInitializersCycleReport(prgrm *ast.CXProgram, pkg *ast.CXPackage, run []ast.GlobalInitializer, byName map[stringpool.StringGid]int, dependencies [][]globalsInitializerReference, done []bool) []int {
+func globalsInitializersCycleReport(prgrm *ast.CXProgram, run []ast.GlobalInitializer, byName map[globalDeferredKey]int, dependencies [][]globalsInitializerReference, done []bool) []int {
 	first := 0
 	for done[first] {
 		first++
@@ -583,7 +597,7 @@ func globalsInitializersCycleReport(prgrm *ast.CXProgram, pkg *ast.CXPackage, ru
 		position[i] = len(path)
 		path = append(path, i)
 		for _, reference := range dependencies[i] {
-			if j := byName[reference.globalsInitializerReferenceName]; !done[j] {
+			if j := byName[reference.globalsInitializerReferenceKey]; !done[j] {
 				via = append(via, reference.globalsInitializerReferenceVia)
 				i = j
 				break
@@ -600,33 +614,50 @@ func globalsInitializersCycleReport(prgrm *ast.CXProgram, pkg *ast.CXPackage, ru
 	path = append(path[start:], path[:start]...)
 	via = append(via[start:], via[:start]...)
 
+	names := make([]string, len(path))
+	for k, index := range path {
+		names[k] = globalsCycleName(prgrm, run[path[0]].GlobalInitializerPackage, globalDeferredKey{run[index].GlobalInitializerPackage, run[index].GlobalInitializerName})
+	}
 	var chain []string
 	for k, index := range path {
-		initializerNameGid := run[index].GlobalInitializerName
-		glbl, err := pkg.GlobalGet(prgrm, initializerNameGid)
-		if err == nil && glbl.Type == ast.TypeAtomic && valuetypes.Code(glbl.Meta) == valuetypes.INVALID {
+		glbl := globalsInitializerGlobal(prgrm, &run[index])
+		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.Code(glbl.Meta) == valuetypes.INVALID {
 			return path
 		}
-		from := string(prgrm.CXProgramNameText(initializerNameGid))
+		from := names[k]
 		for _, function := range via[k] {
 			chain = append(chain, from+" refers to "+string(prgrm.CXProgramNameText(function)))
 			from = string(prgrm.CXProgramNameText(function))
 		}
-		chain = append(chain, from+" refers to "+string(prgrm.CXProgramNameText(run[path[(k+1)%len(path)]].GlobalInitializerName)))
+		chain = append(chain, from+" refers to "+names[(k+1)%len(path)])
 	}
 	text := strings.Join(chain, ", ")
 	if len(chain) == 1 {
-		text = string(prgrm.CXProgramNameText(run[path[0]].GlobalInitializerName)) + " refers to itself"
+		text = names[0] + " refers to itself"
 	}
-	initializerNameGid := run[path[0]].GlobalInitializerName
-	glbl, err := pkg.GlobalGet(prgrm, initializerNameGid)
+	glbl := globalsInitializerGlobal(prgrm, &run[path[0]])
+	if glbl == nil {
+		return path
+	}
+	file, line, column := ast.CXArgumentDebugPosition(prgrm, globalsArgDetails(prgrm, glbl))
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(run[path[0]].GlobalInitializerName), ast.CompileErrorOperandIntern(prgrm, text)})
+	return path
+}
+
+// globalsInitializerGlobal is the global that initializer sets, or nil after
+// an error, which it records.
+func globalsInitializerGlobal(prgrm *ast.CXProgram, initializer *ast.GlobalInitializer) *ast.CXTypeSignature {
+	pkg, err := prgrm.PackageFromArrayGet(initializer.GlobalInitializerPackage)
 	if err != nil {
 		astbuild.CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
-	file, line, column := ast.CXArgumentDebugPosition(prgrm, globalsArgDetails(prgrm, glbl))
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeInitializationCycle, file, line, column, ast.CompileErrorOperands{int64(initializerNameGid), ast.CompileErrorOperandIntern(prgrm, text)})
-	return path
+	glbl, err := pkg.GlobalGet(prgrm, initializer.GlobalInitializerName)
+	if err != nil {
+		astbuild.CompileErrorStatementFailureAdd(prgrm, err)
+		return nil
+	}
+	return glbl
 }
 
 // globalsArgDetails is the debug record of the global glbl.
@@ -637,9 +668,9 @@ func globalsArgDetails(prgrm *ast.CXProgram, glbl *ast.CXTypeSignature) ast.CXAr
 	return glbl.ArgDetails
 }
 
-// globalsInitializerReferences returns the globals of pkg that the
-// expressions of an initializer, which are not compiled yet, refer to by
-// name, and those that the functions they call refer to.
+// globalsInitializerReferences returns the globals that the expressions of an
+// initializer of pkg, which are not compiled yet, refer to by name, and those
+// that the functions they call refer to.
 func globalsInitializerReferences(prgrm *ast.CXProgram, pkg *ast.CXPackage, exprs []ast.CXExpression, functions map[ast.CXFunctionGid][]globalsInitializerReference) []globalsInitializerReference {
 	var references []globalsInitializerReference
 	for _, expr := range exprs {
@@ -648,9 +679,9 @@ func globalsInitializerReferences(prgrm *ast.CXProgram, pkg *ast.CXPackage, expr
 		}
 		op := &prgrm.CXAtomicOps[expr.Index]
 		for _, input := range op.InputsGet(prgrm) {
-			globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(input), func(globalNameGid stringpool.StringGid, _ valuetypes.Pointer) {
-				if _, err := pkg.GlobalGet(prgrm, globalNameGid); err == nil {
-					references = append(references, globalsInitializerReference{globalsInitializerReferenceName: globalNameGid})
+			globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(input), func(key globalDeferredKey, _ valuetypes.Pointer) {
+				if globalsKeyGlobal(prgrm, key) != nil {
+					references = append(references, globalsInitializerReference{globalsInitializerReferenceKey: key})
 				}
 			})
 		}
@@ -704,8 +735,7 @@ func globalsMethodCalled(prgrm *ast.CXProgram, pkg *ast.CXPackage, op *ast.CXAto
 	return method
 }
 
-// globalsFunctionReferences returns the globals of its package that the
-// compiled function fnIdx refers to, directly or through the functions it
+// globalsFunctionReferences returns the globals that the compiled function fnIdx refers to, directly or through the functions it
 // calls, each through fnIdx.
 func globalsFunctionReferences(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, functions map[ast.CXFunctionGid][]globalsInitializerReference) []globalsInitializerReference {
 	fn := prgrm.CxIrState.CxIrStateFunctionGetOrNil(fnIdx)
@@ -717,13 +747,9 @@ func globalsFunctionReferences(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, fu
 	}
 	// A recursive call meets nil here.
 	functions[fnIdx] = nil
-	pkg, err := prgrm.PackageFromArrayGet(fn.Package)
-	if err != nil {
-		return nil
-	}
 	var direct []globalsInitializerReference
 	var called []globalsInitializerReference
-	seen := map[stringpool.StringGid]bool{}
+	seen := map[globalDeferredKey]bool{}
 	for _, expr := range fn.Expressions {
 		if expr.Type == ast.CXOperationTypeLine {
 			continue
@@ -731,13 +757,13 @@ func globalsFunctionReferences(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, fu
 		op := &prgrm.CXAtomicOps[expr.Index]
 		for _, sigs := range [][]ast.CXTypeSignatureIndex{op.InputsGet(prgrm), op.OutputsGet(prgrm)} {
 			for _, sigIdx := range sigs {
-				globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(sigIdx), func(globalNameGid stringpool.StringGid, offset valuetypes.Pointer) {
-					if seen[globalNameGid] {
+				globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(sigIdx), func(key globalDeferredKey, offset valuetypes.Pointer) {
+					if seen[key] {
 						return
 					}
-					if glbl, err := pkg.GlobalGet(prgrm, globalNameGid); err == nil && globalsOffset(prgrm, glbl) == offset {
-						seen[globalNameGid] = true
-						direct = append(direct, globalsInitializerReference{globalsInitializerReferenceName: globalNameGid})
+					if glbl := globalsKeyGlobal(prgrm, key); glbl != nil && globalsOffset(prgrm, glbl) == offset {
+						seen[key] = true
+						direct = append(direct, globalsInitializerReference{globalsInitializerReferenceKey: key})
 					}
 				})
 			}
@@ -747,21 +773,37 @@ func globalsFunctionReferences(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, fu
 	references := make([]globalsInitializerReference, 0, len(direct)+len(called))
 	for _, reference := range append(direct, called...) {
 		via := append([]stringpool.StringGid{fn.NameGid}, reference.globalsInitializerReferenceVia...)
-		references = append(references, globalsInitializerReference{globalsInitializerReferenceName: reference.globalsInitializerReferenceName, globalsInitializerReferenceVia: via})
+		references = append(references, globalsInitializerReference{globalsInitializerReferenceKey: reference.globalsInitializerReferenceKey, globalsInitializerReferenceVia: via})
 	}
 	functions[fnIdx] = references
 	return references
 }
 
-// globalsSignatureNames calls use with the name and offset of sig and of the
-// indexes it reads.
-func globalsSignatureNames(prgrm *ast.CXProgram, sig *ast.CXTypeSignature, use func(stringpool.StringGid, valuetypes.Pointer)) {
+// globalsKeyGlobal is the global of key, or nil when there is none.
+func globalsKeyGlobal(prgrm *ast.CXProgram, key globalDeferredKey) *ast.CXTypeSignature {
+	if key.globalDeferredKeyPackage < 0 {
+		return nil
+	}
+	pkg, err := prgrm.PackageFromArrayGet(key.globalDeferredKeyPackage)
+	if err != nil {
+		return nil
+	}
+	glbl, err := pkg.GlobalGet(prgrm, key.globalDeferredKeyName)
+	if err != nil {
+		return nil
+	}
+	return glbl
+}
+
+// globalsSignatureNames calls use with the package, name and offset of sig
+// and of the indexes it reads.
+func globalsSignatureNames(prgrm *ast.CXProgram, sig *ast.CXTypeSignature, use func(globalDeferredKey, valuetypes.Pointer)) {
 	if sig.Type != ast.TypeCXArgumentDeprecate {
-		use(sig.NameGid, sig.Offset)
+		use(globalDeferredKey{sig.Package, sig.NameGid}, sig.Offset)
 		return
 	}
 	arg := prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta))
-	use(arg.NameGid, arg.Offset)
+	use(globalDeferredKey{arg.Package, arg.NameGid}, arg.Offset)
 	for _, index := range arg.Indexes {
 		globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(index), use)
 	}
