@@ -1,0 +1,64 @@
+package main
+
+type Sub struct {
+	on bool
+}
+
+type Item struct {
+	open bool
+	flags [3]bool
+	sub Sub
+	next *Item
+}
+
+type List struct {
+	items []Item
+	first *Item
+	arr [2]Item
+}
+
+func ItemSub(l *List, i i32) (r bool) {
+	r = i < 0 || l.items[i].sub.on
+}
+
+func ItemArray(l *List, i i32) (r bool) {
+	r = i >= 0 && l.arr[i].open
+}
+
+func ItemFlag(l *List, i i32) (r bool) {
+	r = i < 0 || l.items[i].flags[i]
+}
+
+func ItemPastEnd(l *List, i i32) (r bool) {
+	r = i < len(l.items) && l.items[i].open
+}
+
+func FirstOpen(l *List, present bool) (r bool) {
+	r = present && l.first.open
+}
+
+func NextOpen(l List, present bool) (r bool) {
+	r = present && l.first.next.sub.on
+}
+
+func ItemOfValue(l List, i i32) (r bool) {
+	r = i >= 0 && l.items[i].open
+}
+
+func ItemIf(l *List, i i32) (r bool) {
+	if i < 0 || l.items[i].open {
+		r = true
+	}
+}
+
+func main() {
+	var l List
+	l.items = append(l.items, Item{open: true})
+	printf("%v %v\n", ItemSub(&l, -1), ItemSub(&l, 0))
+	printf("%v %v\n", ItemArray(&l, -1), ItemArray(&l, 1))
+	printf("%v %v\n", ItemFlag(&l, -1), ItemFlag(&l, 0))
+	printf("%v %v\n", ItemPastEnd(&l, 1), ItemPastEnd(&l, 0))
+	printf("%v %v\n", ItemOfValue(l, -1), ItemOfValue(l, 0))
+	printf("%v %v\n", ItemIf(&l, -1), ItemIf(&l, 0))
+	printf("%v %v\n", FirstOpen(&l, false), NextOpen(l, false))
+}

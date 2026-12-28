@@ -1206,6 +1206,12 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunMissing("test-error-single-value.cx", valuetypes.CXCompilationError, "the single value errors report nothing more", "redeclared", "expects to return")
 	t.RunWant("test-short-circuit-fields.cx", valuetypes.CXSuccess, "&& and || on field, element and pointer field operands, on either side",
 		"true true true\nfalse false false\ntrue true true\ntrue false true\ntrue true\nfalse false\nfalse true\ncalls 9\n")
+	t.RunWant("test-short-circuit-item-fields.cx", valuetypes.CXSuccess, "&& and || guard a field of an indexed element or of a pointer field",
+		"true false\nfalse false\ntrue false\nfalse true\nfalse true\ntrue true\nfalse false\n")
+	t.RunWant("--executor=vm test-short-circuit-item-fields.cx", valuetypes.CXSuccess, "&& and || guard a field of an indexed element or of a pointer field",
+		"true false\nfalse false\ntrue false\nfalse true\nfalse true\ntrue true\nfalse false\n")
+	t.RunWant("--executor=old test-short-circuit-item-fields.cx", valuetypes.CXSuccess, "&& and || guard a field of an indexed element or of a pointer field",
+		"true false\nfalse false\ntrue false\nfalse true\nfalse true\ntrue true\nfalse false\n")
 	t.RunWant("--executor=vm test-short-circuit-fields-vm.cx", valuetypes.CXSuccess, "&& and || on field, element and pointer field operands, on the vm",
 		"true true true\nfalse false false\ntrue true true\ntrue false true\ntrue true\nfalse false\ncalls 10\n")
 	t.RunWant("--executor=old test-short-circuit-fields-vm.cx", valuetypes.CXSuccess, "&& and || on field, element and pointer field operands, on the old loop",
