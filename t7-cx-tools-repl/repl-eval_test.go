@@ -18,8 +18,8 @@ const hello = "package main\nimport \"sys/string\"\nfunc main() {\n\tstring.Prin
 func TestMain(m *testing.M) {
 	astbuild.ConstantsInit()
 	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0011 S0012.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0011 S0012.
 	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	os.Exit(m.Run())

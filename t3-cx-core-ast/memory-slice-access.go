@@ -25,7 +25,7 @@ func SliceIndexValid(prgrm *CXProgram, offset valuetypes.Pointer, index valuetyp
 func SliceOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeSignature) valuetypes.Pointer {
 	var element *CXArgument
 	if argTypeSig.Type == TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0386.
 		arg := prgrm.CXArgFromArrayGet(CXArgumentIndex(argTypeSig.Meta))
 		element = arg.AssignmentElementGet(prgrm)

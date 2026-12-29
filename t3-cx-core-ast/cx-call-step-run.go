@@ -19,14 +19,14 @@ func stepReturnRun(prgrm *CXProgram, call *CXCall) error {
 
 	// copying the outputs to the previous stack frame
 	returnAddr := &prgrm.CallStack[prgrm.CallStackTop]
-	returnOp := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(returnAddr.Function)
+	returnOp := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(returnAddr.Function)
 	returnLine := returnAddr.ExpressionIndex
 	returnFP := returnAddr.FramePointer
 	fp := call.FramePointer
 
 	expr := returnOp.Expressions[returnLine]
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0097.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -35,9 +35,9 @@ func stepReturnRun(prgrm *CXProgram, call *CXCall) error {
 
 	cxAtomicOpOutputs := cxAtomicOp.OutputsGet(prgrm)
 	lenOuts := len(cxAtomicOpOutputs)
-	callOperatorOutputs := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Function).OutputsGet(prgrm)
+	callOperatorOutputs := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).OutputsGet(prgrm)
 	for i, outputIdx := range callOperatorOutputs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0098.
 		output := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
 		// Continuing if there is no receiving variable available.
@@ -45,7 +45,7 @@ func stepReturnRun(prgrm *CXProgram, call *CXCall) error {
 			continue
 		}
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0099.
 		cxAtomicOpOutput := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOpOutputs[i])
 		valuetypes.SliceByteWrite(prgrm.Memory, FinalOffsetGet(prgrm, returnFP, nil, cxAtomicOpOutput),
@@ -65,13 +65,13 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 	newCall := &prgrm.CallStack[prgrm.CallStackTop]
 	newFP := newCall.FramePointer
 	cxAtomicOpOutputs := cxAtomicOp.OutputsGet(prgrm)
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0101.
 	cxAtomicOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOpOutputs[0])
 	outputSizeBytes := cxAtomicOutputTypeSig.SizeGet(prgrm, false)
 	var offset valuetypes.Pointer
 	if cxAtomicOutputTypeSig.Type == TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1630.
 		offset = prgrm.CXArgGet(CXArgumentIndex(cxAtomicOutputTypeSig.Meta)).Offset
 	} else if cxAtomicOutputTypeSig.Type == TypeAtomic || cxAtomicOutputTypeSig.Type == TypePointerAtomic {
@@ -137,7 +137,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 
 	argIndex := 0
 	for inputIndex := 0; inputIndex < inputCount; inputIndex++ {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0104.
 		inputTypeSignature := prgrm.CXTypeSignatureFromArrayGet(inputs[inputIndex])
 		inputValue := &inputValues[inputIndex]
@@ -149,7 +149,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 			inputValue.Offset = frameAddress(prgrm, fp, inputTypeSignature.Offset)
 			inputValue.Type = code
 		} else if inputTypeSignature.Type == TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0106.
 			input := prgrm.CXArgFromArrayGet(CXArgumentIndex(inputTypeSignature.Meta))
 			// What SizeGet and FinalOffsetGet give, with one lookup of the argument.
@@ -171,7 +171,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 	}
 
 	for outputIndex := 0; outputIndex < outputCount; outputIndex++ {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0107.
 		outputTypeSignature := prgrm.CXTypeSignatureFromArrayGet(outputs[outputIndex])
 
@@ -184,7 +184,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 			inputValue.Offset = frameAddress(prgrm, fp, outputTypeSignature.Offset)
 			inputValue.Type = code
 		} else if outputTypeSignature.Type == TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0109.
 			output := prgrm.CXArgFromArrayGet(CXArgumentIndex(outputTypeSignature.Meta))
 			inputValue.SizeBytes = ArgSizeGet(prgrm, output)
@@ -244,13 +244,13 @@ func stepCallRun(prgrm *CXProgram, inputs []CXTypeSignatureIndex, calleeGid CXFu
 
 	newCallOperatorInputs := callee.InputsGet(prgrm)
 	for i, inputIdx := range inputs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0112.
 		input := prgrm.CXTypeSignatureFromArrayGet(inputIdx)
 		// An atomic input is passed by its signature only.
 		inpPassBy := 0
 		if input.Type == TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0114.
 			inpPassBy = prgrm.CXArgFromArrayGet(CXArgumentIndex(input.Meta)).PassBy
 		}
@@ -272,7 +272,7 @@ func stepCallRun(prgrm *CXProgram, inputs []CXTypeSignatureIndex, calleeGid CXFu
 		if prgrm.RuntimeFaultRaised() {
 			return nil
 		}
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0115.
 		newCallOperatorInputTypeSignature := prgrm.CXTypeSignatureFromArrayGet(newCallOperatorInputs[i])
 		// writing inputs to new stack frame
@@ -352,7 +352,7 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, inputScratch *[]CXVal
 		}
 	}
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0116.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -421,12 +421,12 @@ func stepFunctionValueCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, fp
 func FunctionValueTarget(prgrm *CXProgram, gid CXFunctionGid) *CXFunction {
 	functionArena := &prgrm.CxIrState.CXFunctionMng
 	index := objmodel.GidIndex(int64(gid))
-	// The test of CXFunctionGet, which reports a failure instead.
+	// The test of CXFunctionReadFof, which reports a failure instead.
 	if gid == CXFunctionGidNil || objmodel.GidTypeTag(int64(gid)) != CXFunctionGidTypeTag || uint64(index) >= uint64(len(functionArena.CXFunctionMngLive)) ||
 		!functionArena.CXFunctionMngLive[index] || functionArena.CXFunctionMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		return nil
 	}
-	target := functionArena.CXFunctionMngSlot(index)
+	target := functionArena.CXFunctionMngSlotReadFof(index)
 	if target.BuiltIn() {
 		return nil
 	}

@@ -80,7 +80,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 		functions := affordanceFunctionsSorted(pkg.Functions)
 		encoder.serializeEncoderLength(len(functions), false)
 		for _, index := range functions {
-			if serializeFunction(prgrm, &encoder, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(index)) != nil {
+			if serializeFunction(prgrm, &encoder, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(index)) != nil {
 				return nil, false
 			}
 		}

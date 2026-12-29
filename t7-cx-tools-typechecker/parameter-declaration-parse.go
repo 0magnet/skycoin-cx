@@ -40,7 +40,7 @@ func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterDeclarationText []
 	}
 
 	// Merge both CXArgs
-	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(parameterDeclaration.ArgDetails)
+	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(parameterDeclaration.ArgDetails)
 	details.FileName, details.FileLine = fileName, lineno
 	parameterDeclaration.NameGid = declarator.NameGid
 	parameterDeclaration.Package = declarator.Package

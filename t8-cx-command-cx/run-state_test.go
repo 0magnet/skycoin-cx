@@ -25,7 +25,7 @@ func TestFunctionalRunStateHashStatesPerRun(t *testing.T) {
 		t.Errorf("the second run got handle %d, %v, want 0", handle, free)
 	}
 	first.CxRunState.CxRunStateRelease()
-	if first.CxRunState.HashStateMng.HashStateLen() != 0 || second.CxRunState.HashStateMng.HashStateLen() != 1 {
+	if first.CxRunState.HashStateMng.HashStateCountReadFof() != 0 || second.CxRunState.HashStateMng.HashStateCountReadFof() != 1 {
 		t.Error("the release of the first run is not its own")
 	}
 }

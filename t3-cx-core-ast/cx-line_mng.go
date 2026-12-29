@@ -26,8 +26,8 @@ type CXLineMng struct {
 	CXLineMngRunInvariant     *assert.RunInvariantState // the run a failed check ends
 }
 
-// CXLineMngInit sets the Cap and whether the manager may grow.
-func (manager *CXLineMng) CXLineMngInit(run *assert.RunInvariantState, capacity int, growable bool) {
+// CXLineMngInitializeFon sets the Cap and whether the manager may grow.
+func (manager *CXLineMng) CXLineMngInitializeFon(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.CXLineMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(run, CXLineGidTypeTag, manager.CXLineMngLen, capacity)
 	}
@@ -40,37 +40,37 @@ func (manager *CXLineMng) CXLineMngInit(run *assert.RunInvariantState, capacity 
 	}
 }
 
-// CXLineAlloc returns the Gid of a new zero CXLine. It never moves an
+// CXLineAllocateFon returns the Gid of a new zero CXLine. It never moves an
 // object, so a Get pointer stays valid until the next grow boundary. A full
 // growable manager adds an overflow page, a full fixed one asserts.
-func (manager *CXLineMng) CXLineAlloc() CXLineGid {
+func (manager *CXLineMng) CXLineAllocateFon() CXLineGid {
 	var index uint32
 	if free := len(manager.CXLineMngFree); free > 0 {
 		index = manager.CXLineMngFree[free-1]
 		manager.CXLineMngFree = manager.CXLineMngFree[:free-1]
 	} else {
 		if int(manager.CXLineMngNext) == len(manager.CXLineMngGenerations) {
-			manager.CXLineMngOverflowAdd()
+			manager.CXLineMngOverflowPageAddFon()
 		}
 		index = manager.CXLineMngNext
 		manager.CXLineMngNext++
 		manager.CXLineMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	*manager.CXLineMngSlot(index) = CXLine{}
+	*manager.CXLineMngSlotReadFof(index) = CXLine{}
 	manager.CXLineMngLive[index] = true
 	manager.CXLineMngLen++
 	if manager.CXLineMngLen != int(manager.CXLineMngNext)-len(manager.CXLineMngFree)-int(manager.CXLineMngRetired) {
-		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineAlloc: Len %d is not the live slot count", manager.CXLineMngLen)))
+		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineAllocateFon: Len %d is not the live slot count", manager.CXLineMngLen)))
 	}
 	return CXLineGid(objmodel.GidCompose(manager.CXLineMngRunInvariant, CXLineGidTypeTag, manager.CXLineMngGenerations[index], index))
 }
 
-// CXLineMngOverflowAdd adds an overflow page to a full manager. A fixed
+// CXLineMngOverflowPageAddFon adds an overflow page to a full manager. A fixed
 // manager or one at objmodel.GidCapMax asserts.
-func (manager *CXLineMng) CXLineMngOverflowAdd() {
+func (manager *CXLineMng) CXLineMngOverflowPageAddFon() {
 	capacity := len(manager.CXLineMngGenerations)
 	if !manager.CXLineMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineAlloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineAllocateFon on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXLineMngOverflow) == 0 {
 		manager.CXLineMngOverflowPageSize = max(len(manager.CXLineMngObjects)/4, 16)
@@ -82,36 +82,36 @@ func (manager *CXLineMng) CXLineMngOverflowAdd() {
 	manager.CXLineMngLive = append(manager.CXLineMngLive, make([]bool, slots)...)
 }
 
-// CXLineMngSlot returns the object in slot index, below the Cap, without
+// CXLineMngSlotReadFof returns the object in slot index, below the Cap, without
 // checking that it is live.
-func (manager *CXLineMng) CXLineMngSlot(index uint32) *CXLine {
+func (manager *CXLineMng) CXLineMngSlotReadFof(index uint32) *CXLine {
 	if objects := manager.CXLineMngObjects; uint64(index) < uint64(len(objects)) {
 		return &objects[index]
 	}
-	return manager.CXLineMngOverflowSlot(index)
+	return manager.CXLineMngOverflowPageSlotReadFof(index)
 }
 
-// CXLineMngOverflowSlot returns the object in slot index of an overflow page.
-func (manager *CXLineMng) CXLineMngOverflowSlot(index uint32) *CXLine {
+// CXLineMngOverflowPageSlotReadFof returns the object in slot index of an overflow page.
+func (manager *CXLineMng) CXLineMngOverflowPageSlotReadFof(index uint32) *CXLine {
 	offset := int(index) - len(manager.CXLineMngObjects)
 	pageSize := manager.CXLineMngOverflowPageSize
 	return &manager.CXLineMngOverflow[offset/pageSize][offset%pageSize]
 }
 
-// CXLineRelease zeroes the object and frees its slot. The slot's
+// CXLineReleaseFon zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
-func (manager *CXLineMng) CXLineRelease(gid CXLineGid) {
+func (manager *CXLineMng) CXLineReleaseFon(gid CXLineGid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXLineGidTypeTag || uint64(index) >= uint64(len(manager.CXLineMngLive)) ||
 		!manager.CXLineMngLive[index] || manager.CXLineMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(manager.CXLineMngRunInvariant, int64(gid), CXLineGidTypeTag, len(manager.CXLineMngLive))
 		if !manager.CXLineMngLive[index] {
-			assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineRelease of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineReleaseFon of slot %d, which is not live, a double release", index)))
 		}
-		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXLineMngGenerations[index])))
+		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineReleaseFon of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXLineMngGenerations[index])))
 	}
-	*manager.CXLineMngSlot(index) = CXLine{}
+	*manager.CXLineMngSlotReadFof(index) = CXLine{}
 	manager.CXLineMngLive[index] = false
 	manager.CXLineMngGenerations[index]++
 	if manager.CXLineMngGenerations[index] == objmodel.GidGenerationLast {
@@ -121,37 +121,37 @@ func (manager *CXLineMng) CXLineRelease(gid CXLineGid) {
 	}
 	manager.CXLineMngLen--
 	if manager.CXLineMngLen < 0 || manager.CXLineMngLen != int(manager.CXLineMngNext)-len(manager.CXLineMngFree)-int(manager.CXLineMngRetired) {
-		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineRelease: Len %d is not the live slot count", manager.CXLineMngLen)))
+		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineReleaseFon: Len %d is not the live slot count", manager.CXLineMngLen)))
 	}
 }
 
-// CXLineGet returns a borrowed pointer to the object. It is stale after the
+// CXLineReadFof returns a borrowed pointer to the object. It is stale after the
 // next grow boundary or a Release of gid.
-func (manager *CXLineMng) CXLineGet(gid CXLineGid) *CXLine {
+func (manager *CXLineMng) CXLineReadFof(gid CXLineGid) *CXLine {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXLineGidTypeTag || uint64(index) >= uint64(len(manager.CXLineMngLive)) ||
 		!manager.CXLineMngLive[index] || manager.CXLineMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidGetFailureReport(manager.CXLineMngRunInvariant, int64(gid), CXLineGidTypeTag, len(manager.CXLineMngLive), manager.CXLineMngLive, manager.CXLineMngGenerations)
 	}
-	return manager.CXLineMngSlot(index)
+	return manager.CXLineMngSlotReadFof(index)
 }
 
-// CXLineLen is the number of live objects.
-func (manager *CXLineMng) CXLineLen() int {
+// CXLineCountReadFof is the number of live objects.
+func (manager *CXLineMng) CXLineCountReadFof() int {
 	return manager.CXLineMngLen
 }
 
-// CXLineCap is the number of slots, retired ones and overflow pages
+// CXLineSlotCountReadFof is the number of slots, retired ones and overflow pages
 // included.
-func (manager *CXLineMng) CXLineCap() int {
+func (manager *CXLineMng) CXLineSlotCountReadFof() int {
 	return len(manager.CXLineMngGenerations)
 }
 
-// CXLineMngGrowBoundary merges the overflow pages into one array that
+// CXLineMngOverflowPagesMergeFon merges the overflow pages into one array that
 // holds every slot used so far plus a quarter more, and returns the old and
 // new len of the array. It moves the array, so it runs only where no Get
 // pointer is held.
-func (manager *CXLineMng) CXLineMngGrowBoundary() (int, int) {
+func (manager *CXLineMng) CXLineMngOverflowPagesMergeFon() (int, int) {
 	stored := len(manager.CXLineMngObjects)
 	if len(manager.CXLineMngOverflow) == 0 {
 		return stored, stored
@@ -175,11 +175,11 @@ func (manager *CXLineMng) CXLineMngGrowBoundary() (int, int) {
 	return stored, int(grown)
 }
 
-// CXLineMngTeardown asserts that Len is 0 and drops the arrays, which leaves
+// CXLineMngArraysReleaseFon asserts that Len is 0 and drops the arrays, which leaves
 // Cap at 0.
-func (manager *CXLineMng) CXLineMngTeardown() {
+func (manager *CXLineMng) CXLineMngArraysReleaseFon() {
 	if manager.CXLineMngLen != 0 {
-		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineMngTeardown with %d live objects, a leak", manager.CXLineMngLen)))
+		assert.RunInvariantTrue(manager.CXLineMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXLineMngArraysReleaseFon with %d live objects, a leak", manager.CXLineMngLen)))
 	}
 	*manager = CXLineMng{}
 }

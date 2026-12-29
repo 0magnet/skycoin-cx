@@ -13,7 +13,7 @@ func OpSliceLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	var inp0 *ast.CXArgument
 	var elementCount valuetypes.Pointer
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1310.
 		inp0 = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 
@@ -31,7 +31,7 @@ func OpSliceLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 			elementCount = elt.Lengths[len(elt.Indexes)]
 		}
 	} else if inputs[0].TypeSignature.Type == ast.TypeArrayAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1311.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
 		elementCount = arrDetails.Lengths[len(arrDetails.Indexes)]
@@ -41,13 +41,13 @@ func OpSliceLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 			elementCount = ast.SliceLenGet(prgrm, sliceOffset)
 		}
 	} else if inputs[0].TypeSignature.Type == ast.TypeStruct || inputs[0].TypeSignature.Type == ast.TypePointerStruct {
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S1312.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(inputs[0].TypeSignature.Meta)
 
 		fieldCount := len(structDetails.Fields)
 		if fieldCount > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1313.
 			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
@@ -85,7 +85,7 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	var inp0Type, inp1Type, out0Type valuetypes.Code
 	var input0IsSlice, outputIsSlice bool
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1314.
 		inp0 = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 		inp0Type = inp0.Type
@@ -96,7 +96,7 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		eltInp0 := inp0.AssignmentElementGet(prgrm)
 		input0IsSlice = eltInp0.SliceTyped()
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic || inputs[0].TypeSignature.Type == ast.TypePointerSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1315.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
 		inp0Type = valuetypes.Code(sliceDetails.Meta)
@@ -105,12 +105,12 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	} else if inputs[0].TypeSignature.Type == ast.TypeStruct || inputs[0].TypeSignature.Type == ast.TypePointerStruct {
 		inp0Type = valuetypes.STRUCT
 
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S1316.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(inputs[0].TypeSignature.Meta)
 		fieldCount := len(structDetails.Fields)
 		if fieldCount > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1317.
 			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
@@ -127,7 +127,7 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	}
 
 	if inputs[1].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1318.
 		inp1 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[1].TypeSignature.Meta))
 		inp1Type = inp1.Type
@@ -139,7 +139,7 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	}
 
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1319.
 		out0 = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outputs[0].TypeSignature.Meta))
 
@@ -153,7 +153,7 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		outputIsSlice = out0.SliceTyped()
 
 	} else if outputs[0].TypeSignature.Type == ast.TypeSliceAtomic || outputs[0].TypeSignature.Type == ast.TypePointerSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1320.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outputs[0].TypeSignature.Meta)
 		out0Type = valuetypes.Code(sliceDetails.Meta)
@@ -161,12 +161,12 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	} else if outputs[0].TypeSignature.Type == ast.TypeStruct || outputs[0].TypeSignature.Type == ast.TypePointerStruct {
 		out0Type = valuetypes.STRUCT
 
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S1321.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(outputs[0].TypeSignature.Meta)
 		fieldCount := len(structDetails.Fields)
 		if fieldCount > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1322.
 			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
@@ -210,7 +210,7 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		var inp *ast.CXArgument
 		var inpType valuetypes.Code
 		if input.TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1323.
 			inp = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(input.TypeSignature.Meta))
 			inpType = inp.Type
@@ -249,7 +249,7 @@ func OpSliceResize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	var inpType, outType valuetypes.Code
 	var inpIsSlice, outIsSlice bool
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1324.
 		inp0 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 		eltInp0 := inp0.AssignmentElementGet(prgrm)
@@ -257,7 +257,7 @@ func OpSliceResize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 		inpType = inp0.Type
 		inpIsSlice = eltInp0.SliceTyped()
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1325.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
 
@@ -269,13 +269,13 @@ func OpSliceResize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	}
 
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1326.
 		out0 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outputs[0].TypeSignature.Meta))
 		outType = out0.Type
 		outIsSlice = out0.AssignmentElementGet(prgrm).SliceTyped()
 	} else if outputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1327.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outputs[0].TypeSignature.Meta)
 
@@ -310,7 +310,7 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	var inp0Type, inp2Type, out0Type valuetypes.Code
 	var inpIsSlice, outIsSlice bool
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1328.
 		inp0 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 
@@ -325,7 +325,7 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 		inpIsSlice = false
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1329.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
 
@@ -337,7 +337,7 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	}
 
 	if inputs[2].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1330.
 		inp2 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[2].TypeSignature.Meta))
 
@@ -350,7 +350,7 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	}
 
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1331.
 		out0 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outputs[0].TypeSignature.Meta))
 
@@ -365,7 +365,7 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 		outIsSlice = false
 	} else if outputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1332.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outputs[0].TypeSignature.Meta)
 
@@ -410,14 +410,14 @@ func OpSliceRemoveElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	var inpIsSlice, outIsSlice bool
 
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1333.
 		inp0 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 
 		inpType = inp0.Type
 		inpIsSlice = inp0.AssignmentElementGet(prgrm).SliceTyped()
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1334.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
 
@@ -429,14 +429,14 @@ func OpSliceRemoveElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	}
 
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1335.
 		out0 := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outputs[0].TypeSignature.Meta))
 
 		outType = out0.Type
 		outIsSlice = out0.AssignmentElementGet(prgrm).SliceTyped()
 	} else if outputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1336.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outputs[0].TypeSignature.Meta)
 
@@ -471,7 +471,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	var dstSizeBytes valuetypes.Pointer
 	var dstIsSlice bool
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1337.
 		dstInput := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 		dstElem := dstInput.AssignmentElementGet(prgrm)
@@ -480,7 +480,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		dstSizeBytes = dstElem.SizeBytes
 		dstIsSlice = dstElem.SliceTyped()
 	} else if inputs[0].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1338.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[0].TypeSignature.Meta)
 
@@ -496,7 +496,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	var srcSizeBytes valuetypes.Pointer
 	var srcIsSlice bool
 	if inputs[1].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1339.
 		srcInput := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[1].TypeSignature.Meta))
 		srcElem := srcInput.AssignmentElementGet(prgrm)
@@ -505,7 +505,7 @@ func OpSliceCopy(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 		srcSizeBytes = srcElem.SizeBytes
 		srcIsSlice = srcElem.SliceTyped()
 	} else if inputs[1].TypeSignature.Type == ast.TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1340.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[1].TypeSignature.Meta)
 

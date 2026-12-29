@@ -35,21 +35,21 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 	if prevExpressionOperator != nil && len(prgrm.CXAtomicOps[prevExpressionIdx].OutputsGet(prgrm)) == 0 {
 		genName := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S1095.
 		useExprCXLine := ast.CXLineExpressionMake(prgrm, prevExprCXLine.FileName, prevExprCXLine.LineSourceIndex, prevExprCXLine.LineSourceTextGid)
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S1096.
 		useExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 		useExpressionIdx := useExpr.Index
 		prgrm.CXAtomicOps[useExpressionIdx].Package = prgrm.CXAtomicOps[prevExpressionIdx].Package
 
 		prevExpressionOperatorOutputs := prevExpressionOperator.OutputsGet(prgrm)
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1097.
 		prevExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prevExpressionOperatorOutputs[0])
 		if prevExpressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1098.
 			prevExpressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(prevExpressionOperatorOutputTypeSig.Meta))
 
@@ -83,22 +83,22 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			}
 			prgrm.CXAtomicOps[useExpressionIdx].OutputAdd(prgrm, typeSigIdx)
 		} else if prevExpressionOperatorOutputTypeSig.Type == ast.TypeSliceAtomic {
-			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 			// Now an arena getter, site S1103.
 			sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(prevExpressionOperatorOutputTypeSig.Meta)
 
-			newTypeSigSliceGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-			newTypeSigSlice := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(newTypeSigSliceGid)
+			newTypeSigSliceGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+			newTypeSigSlice := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(newTypeSigSliceGid)
 			newTypeSigSlice.Meta = sliceDetails.Meta
 			newTypeSigSlice.Lengths = sliceDetails.Lengths
 			newTypeSigSliceIdx := int(objmodel.GidIndex(int64(newTypeSigSliceGid)))
 
-			argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-			argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
+			argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+			argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(argDetailsGid)
 			argDetails.FileName = prevExprCXLine.FileName
 			argDetails.FileLine = prevExprCXLine.LineSourceIndex - 1
 			argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-			_, newTypeSig := prgrm.CXTypeSignatureAlloc()
+			_, newTypeSig := prgrm.CXTypeSignatureAllocateFon()
 			newTypeSig.ArgDetails = argDetailsGid
 			newTypeSig.NameGid = genName
 			newTypeSig.Package = prevExpressionOperatorOutputTypeSig.Package
@@ -108,18 +108,18 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			outNewTypeSigIdx := newTypeSig.Index
 			prgrm.CXAtomicOps[prevExpressionIdx].OutputAdd(prgrm, outNewTypeSigIdx)
 
-			inpNewTypeSigSliceGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-			inpNewTypeSigSlice := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(inpNewTypeSigSliceGid)
+			inpNewTypeSigSliceGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+			inpNewTypeSigSlice := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(inpNewTypeSigSliceGid)
 			inpNewTypeSigSlice.Meta = sliceDetails.Meta
 			inpNewTypeSigSlice.Lengths = sliceDetails.Lengths
 			inpNewTypeSigSliceIdx := int(objmodel.GidIndex(int64(inpNewTypeSigSliceGid)))
 
-			inpArgDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-			inpArgDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(inpArgDetailsGid)
+			inpArgDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+			inpArgDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(inpArgDetailsGid)
 			inpArgDetails.FileName = prevExprCXLine.FileName
 			inpArgDetails.FileLine = prevExprCXLine.LineSourceIndex - 1
 			inpArgDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(inpArgDetails.FileName, inpArgDetails.FileLine)
-			_, inpNewTypeSig := prgrm.CXTypeSignatureAlloc()
+			_, inpNewTypeSig := prgrm.CXTypeSignatureAllocateFon()
 			inpNewTypeSig.ArgDetails = inpArgDetailsGid
 			inpNewTypeSig.NameGid = genName
 			inpNewTypeSig.Package = prevExpressionOperatorOutputTypeSig.Package
@@ -140,19 +140,19 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		CompileErrorStatementFailureAdd(prgrm, err)
 		return nil
 	}
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S1114.
 	prevExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prevExpression.OutputsGet(prgrm)[0])
 
 	// nil for a slice output, which has no fields.
 	var prevExpressionOutputArg *ast.CXArgument
 	if prevExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1116.
 		prevExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(prevExpressionOutputTypeSig.Meta))
 
 		if len(prevExpressionOutputArg.Fields) > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1117.
 			elt = prgrm.CXArgFromArrayGet(prevExpressionOutputArg.Fields[len(prevExpressionOutputArg.Fields)-1])
 		} else {
@@ -176,7 +176,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		prevExpressionOutputTypeSig.Type = ast.TypeCXArgumentDeprecate
 		prevExpressionOutputTypeSig.Meta = int(argIdx)
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1120.
 		prevExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(prevExpressionOutputTypeSig.Meta))
 
@@ -200,17 +200,17 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 		if postExpressionOperator == nil {
 			postExpressionOutputIndex := prgrm.CXAtomicOps[postExpressionIdx].OutputsGet(prgrm)[0]
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1756.
 			prgrm.CXArgGet(ast.CXArgumentIndex(fldIdx)).Indexes = append(prgrm.CXArgGet(ast.CXArgumentIndex(fldIdx)).Indexes, postExpressionOutputIndex)
 		} else {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1124.
 			postExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(postExpressionOperatorOutputs[0])
 			var typeSigIdx ast.CXTypeSignatureIndex
 			switch postExpressionOperatorOutputTypeSig.Type {
 			case ast.TypeCXArgumentDeprecate:
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1126.
 				postExpressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(postExpressionOperatorOutputTypeSig.Meta))
 				_, sym := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
@@ -228,7 +228,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 			prevExprs = append(postExprs, prevExprs...)
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1757.
 			prgrm.CXArgGet(ast.CXArgumentIndex(fldIdx)).Indexes = append(prgrm.CXArgGet(ast.CXArgumentIndex(fldIdx)).Indexes, typeSigIdx)
 		}
@@ -237,12 +237,12 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			// then it's an expression (e.g. i32.add(0, 0))
 			// we create a gensym for it
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1129.
 			postExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(postExpressionOperatorOutputs[0])
 			var typeSigIdx ast.CXTypeSignatureIndex
 			if postExpressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1130.
 				postExpressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(postExpressionOperatorOutputTypeSig.Meta))
 				_, idxSym := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
@@ -262,12 +262,12 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 			prgrm.CXAtomicOps[postExpressionIdx].OutputAdd(prgrm, typeSigIdx)
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1139.
 			prevExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prevExpression.OutputsGet(prgrm)[0])
 			var prevExpressionOutputArg *ast.CXArgument
 			if prevExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1141.
 				prevExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(prevExpressionOutputTypeSig.Meta))
 			} else {
@@ -281,21 +281,21 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			// we push the index expression
 			prevExprs = append(postExprs, prevExprs...)
 		} else {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1142.
 			prevOutsTypeSig := prgrm.CXTypeSignatureFromArrayGet(prevExpression.OutputsGet(prgrm)[0])
 			if prevOutsTypeSig.Type == ast.TypeCXArgumentDeprecate {
 				prevOutsIdx := ast.CXArgumentIndex(prevOutsTypeSig.Meta)
 
 				postOutsIndex := prgrm.CXAtomicOps[postExpressionIdx].OutputsGet(prgrm)[0]
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1758.
 				prgrm.CXArgGet(ast.CXArgumentIndex(prevOutsIdx)).Indexes = append(prgrm.CXArgGet(ast.CXArgumentIndex(prevOutsIdx)).Indexes, postOutsIndex)
 			} else if prevOutsTypeSig.Type == ast.TypeAtomic || prevOutsTypeSig.Type == ast.TypePointerAtomic {
 				CompileErrorStatementAdd(prgrm, "type is not cx argument deprecate")
 				return nil
 			} else if prevOutsTypeSig.Type == ast.TypeSliceAtomic {
-				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 				// Now an arena getter, site S1143.
 				sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(prevOutsTypeSig.Meta)
 
@@ -336,10 +336,10 @@ func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opS
 		}
 	}
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1144.
 	exprCXLine := CXLineExpressionCurrentMake(prgrm)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1145.
 	var expr *ast.CXExpression
 	if ok {
@@ -348,7 +348,7 @@ func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opS
 		// The call of a missing native is typed by a stand in, see invalidFunctionIndex.
 		expr = ast.AtomicOperatorExpressionMake(prgrm, nil)
 	}
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1146.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -400,12 +400,12 @@ func PostfixExpressionEmptyFunCall(prgrm *ast.CXProgram, prevExprs []ast.CXExpre
 	// nil when there is no output or it is not an argument.
 	var prevExpressionOutputArg *ast.CXArgument
 	if prevExpression.Outputs != nil {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1150.
 		prevExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prevExpression.OutputsGet(prgrm)[0])
 		if prevExpression.Outputs != nil {
 			if prevExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1151.
 				prevExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(prevExpressionOutputTypeSig.Meta))
 			}
@@ -416,7 +416,7 @@ func PostfixExpressionEmptyFunCall(prgrm *ast.CXProgram, prevExprs []ast.CXExpre
 		// then it's a method call or function in field
 
 	} else if prevExpressionOperator == nil {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1153.
 		prevExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prevExpression.OutputsGet(prgrm)[0])
 		if native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, stringpool.StringGidNil, stringpool.StringGidNil, prevExpressionOutputTypeSig.NameGid); ok && !functionDeclared(prgrm, prevExpressionOutputTypeSig) {
@@ -464,12 +464,12 @@ func PostfixExpressionFunCall(prgrm *ast.CXProgram, prevExprs []ast.CXExpression
 	// nil when there is no output or it is atomic.
 	var lastPrevExpressionOutputArg *ast.CXArgument
 	if lastPrevExpression.Outputs != nil {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1157.
 		lastPrevExpressionOutputTypeSig = prgrm.CXTypeSignatureFromArrayGet(lastPrevExpression.OutputsGet(prgrm)[0])
 
 		if lastPrevExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1158.
 			lastPrevExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(lastPrevExpressionOutputTypeSig.Meta))
 		} else if lastPrevExpressionOutputTypeSig.Type == ast.TypeAtomic || lastPrevExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
@@ -515,16 +515,16 @@ func PostfixExpressionIncDec(prgrm *ast.CXProgram, prevExprs []ast.CXExpression,
 		return nil
 	}
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1160.
 	exprCXLine := CXLineExpressionCurrentMake(prgrm)
 	var expr *ast.CXExpression
 	if increment {
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S1161.
 		expr = ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpAdd))
 	} else {
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S1162.
 		expr = ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpSub))
 	}
@@ -585,7 +585,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeFunctionResultMissing, CurrentFile, LineNo, ast.CompileErrorOperands{int64(lastExpressionOperator.NameGid)})
 			return prevExprs
 		}
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1166.
 		lastExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(lastExpressionOperatorOutputs[0])
 
@@ -617,14 +617,14 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			inp.SizeBytes = opOut.SizeBytes
 			inp.Package = prgrm.CXAtomicOps[lastExpressionIdx].Package
 
-			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+			// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 			// Now a constructor call, site S1171.
 			exprCXLine := ast.CXLineExpressionMake(prgrm, lastExprCXLine.FileName, lastExprCXLine.LineSourceIndex, lastExprCXLine.LineSourceTextGid)
-			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+			// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 			// Now a constructor call, site S1172.
 			expr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 
-			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 			// Now an arena getter, site S1173.
 			expression, err := prgrm.CXAtomicOpGet(expr.Index)
 			if err != nil {
@@ -648,7 +648,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S1187.
 	leftExprOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[lastExpressionIdx].OutputsGet(prgrm)[0])
 
@@ -671,7 +671,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				valArg := PrimaryWrite(prgrm, constant.Type, constant.ConstantBytes, false)
 
 				// TODO: to be removed and implemented with correct process to change the index
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S1188.
 				lastExpressionOutputFieldTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[lastExpressionIdx].Outputs.Fields[0])
 				if lastExpressionOutputFieldTypeSig.Type == ast.TypeCXArgumentDeprecate {
@@ -681,7 +681,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				} else if lastExpressionOutputFieldTypeSig.Type == ast.TypeAtomic {
 					// TODO: Review if this is the correct one
 					typeSigIdx := ast.CXTypeSignatureOfCXArgAlloc(prgrm, valArg)
-					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 					// Now an arena getter, site S1778.
 					prgrm.CXTypeSignatureFromArrayGet(typeSigIdx).Offset = valArg.Offset
 					prgrm.CXArgUnlessNamedRelease(valArg, typeSigIdx)
@@ -690,7 +690,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				} else if lastExpressionOutputFieldTypeSig.Type == ast.TypePointerAtomic {
 					// TODO: Review if this is the correct one
 					typeSigIdx := ast.CXTypeSignatureOfCXArgAlloc(prgrm, valArg)
-					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 					// Now an arena getter, site S1779.
 					prgrm.CXTypeSignatureFromArrayGet(typeSigIdx).Offset = valArg.Offset
 					prgrm.CXArgUnlessNamedRelease(valArg, typeSigIdx)
@@ -710,7 +710,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				leftExprOutputTypeSig.NameGid = leftExprOutputTypeSigName
 				if leftExprOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 					leftExprIdx := leftExprOutputTypeSig.Meta
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1759.
 					prgrm.CXArgGet(ast.CXArgumentIndex(leftExprIdx)).NameGid = leftExprOutputTypeSigName
 				}
@@ -722,7 +722,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		leftExprOutputTypeSig.Package = ast.CXPackageIndex(imp.Index)
 		if leftExprOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			leftExprIdx := leftExprOutputTypeSig.Meta
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1760.
 			prgrm.CXArgGet(ast.CXArgumentIndex(leftExprIdx)).Package = ast.CXPackageIndex(imp.Index)
 		}
@@ -731,19 +731,19 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			// then it's a global
 			// prevExprs[len(prevExprs)-1].ProgramOutput[0] = glbl
 			if glbl.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1191.
 				glblArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(glbl.Meta))
 
 				// then it's a global
 				// prevExprs[len(prevExprs)-1].ProgramOutput[0] = glbl
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S1192.
 				lastExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[lastExpressionIdx].OutputsGet(prgrm)[0])
 
 				var lastExpressionOutputArg *ast.CXArgument
 				if lastExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1194.
 					lastExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(lastExpressionOutputTypeSig.Meta))
 					lastExpressionOutputArg.NameGid = glblArg.NameGid
@@ -765,7 +765,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				}
 
 			} else if glbl.Type == ast.TypeAtomic || glbl.Type == ast.TypePointerAtomic {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S1195.
 				lastExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[lastExpressionIdx].OutputsGet(prgrm)[0])
 				lastExpressionOutputTypeSig.NameGid = glbl.NameGid
@@ -791,12 +791,12 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 				prgrm.CXArgGet(ast.CXArgumentIndex(leftExprOutputTypeSig.Meta)).NameGid = identGid
 			}
 		} else if strct, err := prgrm.StructGet(identGid, imp.NameGid); err == nil {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1196.
 			lastExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[lastExpressionIdx].OutputsGet(prgrm)[0])
 			var lastExpressionOutputArg *ast.CXArgument
 			if lastExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1198.
 				lastExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(lastExpressionOutputTypeSig.Meta))
 			} else {
@@ -826,7 +826,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 
 		// then it's a struct
 		_, leftExprField := ast.ArgumentMake(prgrm, identGid, CurrentFile, LineNo)
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S1200.
 		leftPkg, err := prgrm.PackageFromArrayGet(leftExprOutputTypeSig.Package)
 		if err != nil {
@@ -841,7 +841,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		if leftExprOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			leftExprIdx = leftExprOutputTypeSig.Meta
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1761.
 			prgrm.CXArgGet(ast.CXArgumentIndex(leftExprIdx)).Fields = append(prgrm.CXArgGet(ast.CXArgumentIndex(leftExprIdx)).Fields, leftExprFieldIdx)
 		} else if leftExprOutputTypeSig.Type == ast.TypeAtomic || leftExprOutputTypeSig.Type == ast.TypePointerAtomic {
@@ -859,11 +859,11 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			leftExprOutputTypeSig.Meta = int(argIdx)
 
 			leftExprIdx = int(argIdx)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1762.
 			prgrm.CXArgGet(ast.CXArgumentIndex(leftExprIdx)).Fields = append(prgrm.CXArgGet(ast.CXArgumentIndex(leftExprIdx)).Fields, leftExprFieldIdx)
 		} else if leftExprOutputTypeSig.Type == ast.TypeStruct {
-			// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+			// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 			// Now an arena getter, site S1204.
 			structDetails := prgrm.CXTypeSignatureStructFromArrayGet(leftExprOutputTypeSig.Meta)
 			structDetails.Fields = append(structDetails.Fields, leftExprFieldIdx)
@@ -1023,7 +1023,7 @@ func ArgumentReadCopy(prgrm *ast.CXProgram, sigIdx ast.CXTypeSignatureIndex) ast
 
 // argumentCopy copies arg with its fields and indexes into new arguments.
 func argumentCopy(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgument {
-	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails)
+	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails)
 	_, argCopy := ast.ArgumentMake(prgrm, arg.NameGid, details.FileName, details.FileLine)
 	index, argDetails := argCopy.Index, argCopy.ArgDetails
 	*argCopy = *arg
@@ -1075,12 +1075,12 @@ func postfixFieldInvalidate(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 // postfixIndexTemporaryOfAtomic returns a new temporary that holds the atomic
 // output of the index expression postExpressionIdx.
 func postfixIndexTemporaryOfAtomic(prgrm *ast.CXProgram, postExpressionIdx int, outputTypeSig *ast.CXTypeSignature) ast.CXTypeSignatureIndex {
-	argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-	argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
+	argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+	argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(argDetailsGid)
 	argDetails.FileName = CurrentFile
 	argDetails.FileLine = LineNo
 	argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-	_, newTypeSig := prgrm.CXTypeSignatureAlloc()
+	_, newTypeSig := prgrm.CXTypeSignatureAllocateFon()
 	newTypeSig.ArgDetails = argDetailsGid
 	newTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 	newTypeSig.Package = prgrm.CXAtomicOps[postExpressionIdx].Package

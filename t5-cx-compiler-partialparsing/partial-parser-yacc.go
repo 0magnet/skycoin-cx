@@ -45,7 +45,7 @@ func PreFunctionDeclaration(fnIdx ast.CXFunctionGid, inputs []*ast.CXArgument, o
 	if fnIdx == ast.CXFunctionGidNil {
 		return
 	}
-	fn := astbuild.AST.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	// adding inputs, outputs
 	for _, inp := range inputs {
 		fn.InputAdd(astbuild.AST, inp)
@@ -1478,7 +1478,7 @@ yydefault:
 				_, fn := ast.FunctionMake(Program, Program.CXProgramMethodNameIntern(receiverName, methodName), CurrentFile, yyDollar[5].line)
 				fn.FileColumn = yyDollar[5].column
 				fnIdx := pkg.MethodAdd(Program, fn, receiverName, methodName)
-				newFn := Program.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+				newFn := Program.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 				newFn.InputAdd(Program, receiver[0])
 
 				pkg.CurrentFunction = fnIdx
@@ -1561,7 +1561,7 @@ yydefault:
 		yyDollar = yyS[yypt-2 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:452
 		{
-			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(yyDollar[2].argument.ArgDetails)
+			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(yyDollar[2].argument.ArgDetails)
 			// The parameter is at its name.
 			details.FileName, details.FileLine, details.FileColumn = CurrentFile, yyDollar[1].line, yyDollar[1].column
 			yyDollar[2].argument.NameGid = yyDollar[1].argument.NameGid
@@ -1627,10 +1627,10 @@ yydefault:
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.FUNC)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[2].arguments)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
 			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
@@ -1713,10 +1713,10 @@ yydefault:
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.FUNC)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[2].arguments)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
 			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)

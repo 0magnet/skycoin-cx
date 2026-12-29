@@ -37,7 +37,7 @@ func FunctionHeader(prgrm *ast.CXProgram, fnName ast.CXNameText, receiver []*ast
 
 			if fnIdx, ok := pkg.Methods[ast.CXPackageMethodKey{CXPackageMethodKeyStruct: receiverName, CXPackageMethodKeyMethod: methodName}]; ok {
 				fnIdx = prgrm.FunctionDeclarationAt(fnIdx, CurrentFile, nameLine, nameColumn)
-				fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+				fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 				fn.InputAdd(prgrm, receiver[0])
 				pkg.CurrentFunction = fnIdx
 				return fnIdx
@@ -151,17 +151,17 @@ func FunctionResultsUnnamed(prgrm *ast.CXProgram, results []*ast.CXArgument) []*
 //	 inputs - parameters to be added in the function as input.
 //	 outputs - parameters to be added in the function as output.
 func FunctionAddParameters(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, outputs []*ast.CXArgument) {
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 	fnInputs := fn.InputsGet(prgrm)
 	if len(fnInputs) != len(inputs) {
 		// it must be a method declaration
 		// so we save the first input
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureRelease(gid), phase 4 #331.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReleaseFon(gid), phase 4 #331.
 		// Now a dropped object, site S0726.
 		fn.Inputs.Fields = fn.Inputs.Fields[:1]
 	} else {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureRelease(gid), phase 4 #331.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReleaseFon(gid), phase 4 #331.
 		// Now a dropped object, site S0727.
 		fn.Inputs.Fields = nil
 	}
@@ -182,7 +182,7 @@ func FunctionAddParameters(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs
 }
 
 func parseOperator(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0728.
 	exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -223,7 +223,7 @@ func UndValidTypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currInde
 //	 fnIdx - the index of the function in the main CXFunction array.
 //	 params - function parameters to be processed.
 func FunctionParametersDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, offset *valuetypes.Pointer, fnIdx ast.CXFunctionGid, params []ast.CXTypeSignatureIndex) {
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 	for _, paramIdx := range params {
 		SymbolsTableUpdate(prgrm, symbolTable, paramIdx, offset, false)
@@ -238,12 +238,12 @@ func FunctionParametersDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, o
 		GiveOffset(prgrm, symbolTable, paramIdx)
 		PointerAdd(prgrm, fn, paramIdx)
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0732.
 		typeSig := prgrm.CXTypeSignatureFromArrayGet(paramIdx)
 		var param *ast.CXArgument
 		if typeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0733.
 			param = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta))
 		} else {
@@ -289,7 +289,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 	}
 
 	pkg.CurrentFunction = fnIdx
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 	scopeGlobalsCheckBegin(fnIdx)
 	symbolTable.escaped, exprs = escapeFunction(prgrm, fn, inputs, outputs, exprs)
@@ -298,7 +298,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 	GoTosResolve(prgrm, exprs)
 	LoopJumpsOutsideLoopReport(prgrm, exprs)
 	FunctionExpressionsAdd(prgrm, fnIdx, exprs)
-	fn = prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn = prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	FunctionParametersDeclare(prgrm, symbolTable, &offset, fnIdx, fn.InputsGet(prgrm))
 	FunctionParametersDeclare(prgrm, symbolTable, &offset, fnIdx, fn.OutputsGet(prgrm))
 
@@ -306,7 +306,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 		if expr.Type == ast.CXOperationTypeLine {
 			continue
 		}
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 		// Now an arena getter, site S0736.
 		exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
@@ -360,7 +360,7 @@ func FunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs, 
 		symbolsScopeClose(symbolTable, expr)
 	}
 
-	fn = prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn = prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	for _, slot := range symbolTable.escapedSlots {
 		gcRootAddEscapeSlot(fn, slot.escapeSlotOffset)
 	}
@@ -391,7 +391,7 @@ func symbolsScopeClose(symbolTable *SymbolTable, expr ast.CXExpression) {
 //	exprs, currIndex - the expressions and the index of the one to process.
 func TypedOperatorResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
 	expr := &exprs[currIndex]
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0737.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -423,7 +423,7 @@ func TypedOperatorResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIn
 // operatorOperandType returns the type an operator dispatches on for one
 // operand. A pointer that is not dereferenced dispatches as types.POINTER.
 func operatorOperandType(prgrm *ast.CXProgram, sigIdx ast.CXTypeSignatureIndex) valuetypes.Code {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0739.
 	sig := prgrm.CXTypeSignatureFromArrayGet(sigIdx)
 	if sig.Type != ast.TypeCXArgumentDeprecate {
@@ -433,7 +433,7 @@ func operatorOperandType(prgrm *ast.CXProgram, sigIdx ast.CXTypeSignatureIndex) 
 		return sig.TypeGet(prgrm)
 	}
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S0740.
 	arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(sig.Meta))
 	if declaredAsPointer(arg.AssignmentElementGet(prgrm).DeclarationSpecifiers) {
@@ -534,7 +534,7 @@ func checkOperatorOperands(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 
 	file, line := expressionLine(prgrm, exprs, currIndex)
 	column := prgrm.CXProgramCompileErrorColumn(file, line)
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0742.
 	if sig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0]); sig.ArgDetails != ast.CXArgumentDebugGidNil {
 		if sigFile, sigLine, sigColumn := ast.CXArgumentDebugPosition(prgrm, sig.ArgDetails); sigLine > 0 {
@@ -603,7 +603,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 	}
 	expr := exprs[len(exprs)-1]
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0743.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -612,13 +612,13 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
 	if expressionOperator == nil {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0745.
 		expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		// A possible method call has fields, an atomic output has none.
 		fieldless := true
 		if expressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0747.
 			fieldless = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta)).Fields == nil
 		}
@@ -626,7 +626,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 		opName := expressionOutputTypeSig.NameGid
 		opPkgIdx := expressionOutputTypeSig.Package
 
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S0749.
 		opPkg, err := prgrm.PackageFromArrayGet(opPkgIdx)
 		if err != nil {
@@ -685,7 +685,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 			inpExpr.ExpressionType = ast.CXExpressionTypeUnused
 		}
 
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 		// Now an arena getter, site S0750.
 		inpExprAtomicOp, err := prgrm.CXAtomicOpGet(inpExpr.Index)
 		if err != nil {
@@ -745,12 +745,12 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 				var out *ast.CXArgument
 
 				inpExprAtomicOpOperatorOutputs := inpExprAtomicOpOperator.OutputsGet(prgrm)
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0753.
 				inpExprAtomicOpOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(inpExprAtomicOpOperatorOutputs[0])
 				var inpExprAtomicOpOperatorOutputArg *ast.CXArgument
 				if inpExprAtomicOpOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S0755.
 					inpExprAtomicOpOperatorOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inpExprAtomicOpOperatorOutputTypeSig.Meta))
 
@@ -758,13 +758,13 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 
 					// if undefined type, then adopt argument's type
 					if inpExprAtomicOpOperatorOutputArg.Type == valuetypes.UNDEFINED {
-						// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+						// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 						// Now an arena getter, site S0756.
 						inpExprAtomicOpInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(inpExprAtomicOp.InputsGet(prgrm)[0])
 
 						var inpExprAtomicOpInputArg *ast.CXArgument
 						if inpExprAtomicOpInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-							// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+							// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 							// Now an arena getter, site S0758.
 							inpExprAtomicOpInputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inpExprAtomicOpInputTypeSig.Meta))
 
@@ -785,12 +785,12 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 
 							typeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 						} else if inpExprAtomicOpInputTypeSig.Type == ast.TypeAtomic || inpExprAtomicOpInputTypeSig.Type == ast.TypeSliceAtomic && operandIndexed(prgrm, inpExprAtomicOpInputTypeSig) {
-							argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-							argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
+							argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+							argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(argDetailsGid)
 							argDetails.FileName = CurrentFile
 							argDetails.FileLine = inpExprCXLine.LineSourceIndex
 							argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-							_, outTypeSig := prgrm.CXTypeSignatureAlloc()
+							_, outTypeSig := prgrm.CXTypeSignatureAllocateFon()
 							outTypeSig.ArgDetails = argDetailsGid
 							outTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 							outTypeSig.Type = ast.TypeAtomic
@@ -804,12 +804,12 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 
 							typeSigIdx = outTypeSig.Index
 						} else if inpExprAtomicOpInputTypeSig.Type == ast.TypePointerAtomic {
-							argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-							argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
+							argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+							argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(argDetailsGid)
 							argDetails.FileName = CurrentFile
 							argDetails.FileLine = inpExprCXLine.LineSourceIndex
 							argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-							_, outTypeSig := prgrm.CXTypeSignatureAlloc()
+							_, outTypeSig := prgrm.CXTypeSignatureAllocateFon()
 							outTypeSig.ArgDetails = argDetailsGid
 							outTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 							outTypeSig.Type = ast.TypePointerAtomic
@@ -836,7 +836,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 						out.PassBy = opcodetable.PassByValue
 
 						if specs := inpExprAtomicOpOperatorOutputArg.DeclarationSpecifiers; inpExprAtomicOpOperatorOutputArg.StructType != nil && (len(specs) < 2 || specs[1] != opcodetable.DeclarationPointer) {
-							// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+							// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 							// Now an arena getter, site S0768.
 							inpExprPkg, err := prgrm.PackageFromArrayGet(inpExprAtomicOp.Package)
 							if err != nil {
@@ -861,8 +861,8 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 					newTypeSig.Package = inpExprAtomicOp.Package
 					if newTypeSig.Type == ast.TypeSliceAtomic && newTypeSig.ArgDetails == ast.CXArgumentDebugGidNil {
 						// A native []T result has no position, so it takes the call's.
-						argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-						argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
+						argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+						argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(argDetailsGid)
 						argDetails.FileName = CurrentFile
 						argDetails.FileLine = inpExprCXLine.LineSourceIndex
 						argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
@@ -909,7 +909,7 @@ func FunctionCall(prgrm *ast.CXProgram, exprs []ast.CXExpression, arguments [][]
 // checkSameNativeType checks if all the inputs of an expression are of the same type.
 // It is used mainly to prevent implicit castings in arithmetic operations
 func checkSameNativeType(prgrm *ast.CXProgram, expr *ast.CXExpression) error {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0776.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -922,11 +922,11 @@ func checkSameNativeType(prgrm *ast.CXProgram, expr *ast.CXExpression) error {
 	}
 
 	var typeCode valuetypes.Code
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0777.
 	expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 	if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0778.
 		expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 
@@ -939,13 +939,13 @@ func checkSameNativeType(prgrm *ast.CXProgram, expr *ast.CXExpression) error {
 	}
 
 	for _, inputIdx := range expression.InputsGet(prgrm) {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0779.
 		input := prgrm.CXTypeSignatureFromArrayGet(inputIdx)
 
 		var inpType valuetypes.Code
 		if input.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0780.
 			inp := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(input.Meta))
 
@@ -970,7 +970,7 @@ func checkSameNativeType(prgrm *ast.CXProgram, expr *ast.CXExpression) error {
 // OperatorExpressionOutputsSize sizes the untyped outputs of an operator from its
 // inputs. checkOperatorSameType checks that the inputs have one type.
 func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0781.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -981,7 +981,7 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 
 	if expr.UndTyped(prgrm) {
 		for _, outputIdx := range expression.OutputsGet(prgrm) {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0783.
 			output := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
 
@@ -989,19 +989,19 @@ func OperatorExpressionOutputsSize(prgrm *ast.CXProgram, expr *ast.CXExpression)
 			if output.Type == ast.TypeCXArgumentDeprecate {
 				outIdx = ast.CXArgumentIndex(output.Meta)
 
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0784.
 				out := prgrm.CXArgFromArrayGet(outIdx)
 
 				sizeBytes := valuetypes.Pointer(1)
 				if !ast.OpcodeOperatorComparison(expressionOperator.Opcode) {
-					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 					// Now an arena getter, site S0785.
 					expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 
 					var expressionInputArg *ast.CXArgument
 					if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S0787.
 						expressionInputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 
@@ -1068,7 +1068,7 @@ func sliceResultTemporaryTypeAdopt(prgrm *ast.CXProgram, expression *ast.CXAtomi
 //	prgrm - a CXProgram that contains all the data and arrays of the program.
 //	expr - the operator expression.
 func PointerStructsResolve(prgrm *ast.CXProgram, expr *ast.CXExpression) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0788.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -1087,14 +1087,14 @@ func PointerStructsResolve(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 // index it or its fields, read their fields through a struct pointer. It
 // returns false after an operand of an unknown type.
 func pointerStructResolve(prgrm *ast.CXProgram, argTypeSigIdx ast.CXTypeSignatureIndex) bool {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0789.
 	argTypeSig := prgrm.CXTypeSignatureFromArrayGet(argTypeSigIdx)
 
 	var arg *ast.CXArgument
 	switch argTypeSig.Type {
 	case ast.TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0791.
 		arg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(argTypeSig.Meta))
 	case ast.TypeAtomic, ast.TypePointerAtomic:
@@ -1102,13 +1102,13 @@ func pointerStructResolve(prgrm *ast.CXProgram, argTypeSigIdx ast.CXTypeSignatur
 	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic, ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
 		return pointerStructIndexesResolve(prgrm, prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta).Indexes)
 	case ast.TypeStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
 		pointerFieldsDeref(prgrm, structDetails.Fields)
 		return pointerStructFieldIndexesResolve(prgrm, structDetails.Fields)
 	case ast.TypePointerStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0792.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
 		if len(structDetails.Fields) > 0 {
@@ -1130,7 +1130,7 @@ func pointerStructResolve(prgrm *ast.CXProgram, argTypeSigIdx ast.CXTypeSignatur
 		}
 	}
 	if arg.StructTyped() && arg.PointerTyped() && len(arg.Fields) > 0 && !doesArgHaveDerefPointer && !pointerTypeOfLastField(prgrm, arg) {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1679.
 		prgrm.CXArgGet(ast.CXArgumentIndex(arg.Index)).DereferenceOperations = append(arg.DereferenceOperations, opcodetable.DerefPointer)
 	}
@@ -1163,7 +1163,7 @@ func pointerStructFieldIndexesResolve(prgrm *ast.CXProgram, fields []ast.CXArgum
 // field follows, so a.p.x reads x of *a.p while a.p stays the pointer.
 func pointerFieldsDeref(prgrm *ast.CXProgram, fields []ast.CXArgumentIndex) {
 	for _, fldIdx := range fields[:max(len(fields)-1, 0)] {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0793.
 		fld := prgrm.CXArgFromArrayGet(fldIdx)
 		if fld.PointerTyped() && !derefOpFound(fld, opcodetable.DerefPointer) {
@@ -1182,7 +1182,7 @@ func pointerFieldsDeref(prgrm *ast.CXProgram, fields []ast.CXArgumentIndex) {
 //	exprs - the function's expressions.
 //	currIndex - the index of the operator expression in exprs.
 func testExpressionResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0795.
 	expression, err := prgrm.CXAtomicOpGet(exprs[currIndex].Index)
 	if err != nil {
@@ -1197,12 +1197,12 @@ func testExpressionResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 		if (opCode == opcodetable.OpAssert || opCode == opcodetable.OpTest || opCode == opcodetable.OpPanic) && len(expression.InputsGet(prgrm)) >= 2 {
 			var inp1Type, inp2Type valuetypes.CXTypeName
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0797.
 			expressionInputFirstTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 			inp1Type = ast.FormattedTypeGet(prgrm, expressionInputFirstTypeSig)
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0798.
 			expressionInputSecondTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[1])
 			inp2Type = ast.FormattedTypeGet(prgrm, expressionInputSecondTypeSig)
@@ -1216,7 +1216,7 @@ func testExpressionResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression, currI
 
 // checkIndexType throws an error if the type of `idx` is not `i32` or `i64`.
 func checkIndexType(prgrm *ast.CXProgram, idxIdx ast.CXTypeSignatureIndex) {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0799.
 	idxTypeSig := prgrm.CXTypeSignatureFromArrayGet(idxIdx)
 	var idxType valuetypes.CXTypeName
@@ -1278,10 +1278,10 @@ func indexOperandResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, offset 
 //	 expr - the expression.
 //	 isInput - true if args are input arguments, false if they are output args.
 func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, offset *valuetypes.Pointer, fnIdx ast.CXFunctionGid, args []ast.CXTypeSignatureIndex, expr *ast.CXExpression, inputArguments bool) {
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 	for _, typeSignatureIdx := range args {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0801.
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 		var argIdx ast.CXArgumentIndex
@@ -1291,7 +1291,7 @@ func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, 
 			argIdx = -1
 		}
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0802.
 		arg := prgrm.CXArgFromArrayGet(argIdx)
 
@@ -1325,7 +1325,7 @@ func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, 
 				checkIndexType(prgrm, idxIdx)
 			}
 			for _, fldIdx := range arg.Fields {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0803.
 				fld := prgrm.CXArgFromArrayGet(fldIdx)
 				for _, idxIdx := range fld.Indexes {
@@ -1361,7 +1361,7 @@ func pointerAdded(prgrm *ast.CXProgram, fn *ast.CXFunction, sym *ast.CXArgument)
 			// be considered by the garbage collector.
 			if len(sym.Fields) > 0 &&
 				len(sym.Fields) == len(ptr.Fields) &&
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now arena getters, sites S1680 S1681.
 				prgrm.CXArgGet(ast.CXArgumentIndex(sym.Fields[len(sym.Fields)-1])).NameGid == prgrm.CXArgGet(ast.CXArgumentIndex(ptr.Fields[len(ptr.Fields)-1])).NameGid {
 				found = true
@@ -1386,12 +1386,12 @@ func pointerAdded(prgrm *ast.CXProgram, fn *ast.CXFunction, sym *ast.CXArgument)
 // GCREACH: adds GC roots to ListOfPointers,
 // see docs/GarbageCollector.md.
 func PointerAdd(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSigIdx ast.CXTypeSignatureIndex) {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0804.
 	typeSig := prgrm.CXTypeSignatureFromArrayGet(typeSigIdx)
 	var sym *ast.CXArgument
 	if typeSig.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0806.
 		sym = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta))
 	} else {
@@ -1411,7 +1411,7 @@ func PointerAdd(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSigIdx ast.CXTypeS
 	// Checking if it is a pointer candidate and if it was already
 	// added to the list.
 	if len(sym.Fields) > 0 {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0807.
 		field := prgrm.CXArgFromArrayGet(sym.Fields[len(sym.Fields)-1])
 		if field.PointerTyped() && !pointerAdded(prgrm, fn, sym) {
@@ -1424,11 +1424,11 @@ func PointerAdd(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSigIdx ast.CXTypeS
 	if sym.PointerTyped() && !pointerAdded(prgrm, fn, sym) {
 		if len(sym.Fields) > 0 {
 			// A copy of sym without its fields, owned by fn.
-			_, fieldlessSym := prgrm.CXArgumentAlloc()
+			_, fieldlessSym := prgrm.CXArgumentAllocateFon()
 			fieldlessSymIndex := fieldlessSym.Index
 			*fieldlessSym = *sym
 			fieldlessSym.Index = fieldlessSymIndex
-			// OBJMODEL: state.CXArgumentMng.CXArgumentRelease(gid), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReleaseFon(gid), phase 4 #326.
 			// Now a dropped object, site S0809.
 			fieldlessSym.Fields = nil
 			fn.ListOfPointers = append(fn.ListOfPointers, fieldlessSym)
@@ -1477,11 +1477,11 @@ func fieldPointerDeref(sym *ast.CXArgument, arg *ast.CXArgument) {
 //	 expr - the expression.
 //	 typeSigIdx - the index of the type signature from the main CXTypeSignature array.
 func RedeclaredCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, expr *ast.CXExpression, typeSigIdx ast.CXTypeSignatureIndex) {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0810.
 	typeSig := prgrm.CXTypeSignatureFromArrayGet(typeSigIdx)
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0811.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -1497,7 +1497,7 @@ func RedeclaredCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, expr *ast.C
 		}
 		lastIdx := len(symbolTable.symbolsIndex) - 1
 
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S0813.
 		symPkg, err := prgrm.PackageFromArrayGet(typeSig.Package)
 		if err != nil {
@@ -1578,7 +1578,7 @@ func GoTosResolve(prgrm *ast.CXProgram, exprs []ast.CXExpression) {
 
 // FunctionExpressionsAdd add all expressions to the function.
 func FunctionExpressionsAdd(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, exprs []ast.CXExpression) {
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	for _, expr := range exprs {
 		fn.ExpressionAdd(prgrm, &expr)
 	}
@@ -1593,7 +1593,7 @@ func expressionOperatorName(prgrm *ast.CXProgram, operator *ast.CXFunction) ast.
 }
 
 func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected, received []ast.CXTypeSignatureIndex, inputsChecked bool) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0816.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -1605,13 +1605,13 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 	for i, expectedTypeSigIdx := range expected {
 		var receivedType, expectedType valuetypes.CXTypeName
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0818.
 		expectedTypeSig := prgrm.CXTypeSignatureFromArrayGet(expectedTypeSigIdx)
 		// An atomic expected type is neither a pointer argument nor undefined.
 		var expectedPointer, expectedUndefined, expectedSlice bool
 		if expectedTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0820.
 			expectedArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expectedTypeSig.Meta))
 			expectedPointer = expectedArg.PointerTyped()
@@ -1624,7 +1624,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 		}
 		expectedType = ast.FormattedTypeGet(prgrm, expectedTypeSig)
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0821.
 		receivedTypeSig := prgrm.CXTypeSignatureFromArrayGet(received[i])
 		receivedType = ast.FormattedTypeGet(prgrm, receivedTypeSig)
@@ -1651,7 +1651,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 			if inputsChecked {
 				prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeFunctionInputType, receivedTypeSig.ArgDetails, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, opName), ast.CompileErrorOperandIntern(prgrm, expectedType), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 			} else {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0822.
 				expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[i])
 				// A call element of a []T literal writes its result to the element.
@@ -1667,7 +1667,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 
 		var expressionOutputTypeSig *ast.CXTypeSignature
 		if expressionOperator.Opcode == opcodetable.OpIdentity {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0823.
 			expressionOutputTypeSig = prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		}
@@ -1678,7 +1678,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 		if expressionOperator.Opcode == opcodetable.OpIdentity && !TemporaryVariable(prgrm, expressionOutputTypeSig.NameGid) {
 			var outType, inpType valuetypes.CXTypeName
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0824.
 			expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 			inpType = valueFormattedType(prgrm, expressionInputTypeSig)
@@ -1686,7 +1686,7 @@ func checkMatchParamTypes(prgrm *ast.CXProgram, expr *ast.CXExpression, expected
 			var expressionOutputArg *ast.CXArgument
 			expressionOutputTypeSigName := expressionOutputTypeSig.NameGid
 			if expressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0826.
 				expressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta))
 				expressionOutputTypeSigName = expressionOutputArg.AssignmentElementGet(prgrm).NameGid
@@ -1726,12 +1726,12 @@ func expressionInputCountCheck(prgrm *ast.CXProgram, expression *ast.CXAtomicOpe
 
 	// if the last input is of type undefined then it might be a variadic function, such as printf
 	if len(expressionOperatorInputs) > 0 && len(expression.InputsGet(prgrm)) > len(expressionOperatorInputs) {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0827.
 		lastTypeSig := prgrm.CXTypeSignatureFromArrayGet(expressionOperatorInputs[len(expressionOperatorInputs)-1])
 		switch lastTypeSig.Type {
 		case ast.TypeCXArgumentDeprecate:
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0828.
 			if prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(lastTypeSig.Meta)).Type == valuetypes.UNDEFINED {
 				return true
@@ -1792,11 +1792,11 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 			var expectedType valuetypes.CXTypeName
 			var receivedType valuetypes.CXTypeName
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0830.
 			expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[i])
 			if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0831.
 				expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 
@@ -1816,14 +1816,14 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 				receivedType = expressionInputTypeSig.TypeStringGet(prgrm)
 			}
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0832.
 			expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[i])
 			var expressionOutputArg *ast.CXArgument
 			// baseOutputArg is the struct of a struct literal, expressionOutputArg its field.
 			var baseOutputArg *ast.CXArgument
 			if expressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0834.
 				expressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta))
 				baseOutputArg = expressionOutputArg
@@ -1846,7 +1846,7 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 
 			if receivedType != expectedType {
 				if exprs[currIndex].TypeStructLiteral() && baseOutputArg != nil && baseOutputArg.StructType != nil && len(baseOutputArg.Fields) > 0 {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S0835.
 					prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeStructLiteralFieldType, expressionOutputTypeSig.ArgDetails, ast.CompileErrorOperands{int64(prgrm.CXArgFromArrayGet(baseOutputArg.Fields[len(baseOutputArg.Fields)-1]).NameGid), int64(baseOutputArg.StructType.NameGid), ast.CompileErrorOperandIntern(prgrm, expectedType), ast.CompileErrorOperandIntern(prgrm, receivedType)})
 				} else if TemporaryVariable(prgrm, expressionOutputTypeSig.NameGid) || ShortCircuitJumpCheck(prgrm, exprs, currIndex) {
@@ -1871,7 +1871,7 @@ func TypesCheck(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex int) b
 
 // StringAssignmentPassBySet sets the args PassBy to PassByValue if the type is string.
 func StringAssignmentPassBySet(prgrm *ast.CXProgram, expr *ast.CXExpression) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0836.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -1889,7 +1889,7 @@ func StringAssignmentPassBySet(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	}
 	if opIdent {
 		for i, outputIdx := range expression.OutputsGet(prgrm) {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0838.
 			output := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
 
@@ -1897,18 +1897,18 @@ func StringAssignmentPassBySet(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 			if output.Type != ast.TypeCXArgumentDeprecate {
 				continue
 			}
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0839.
 			out := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(output.Meta))
 
 			if len(expression.InputsGet(prgrm)) > i {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0840.
 				expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[i])
 				if expressionInputTypeSig.Type != ast.TypeCXArgumentDeprecate {
 					continue
 				}
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0841.
 				expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 
@@ -1950,7 +1950,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 		return
 	}
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0842.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -1960,11 +1960,11 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 
 	var expressionOutputArgType valuetypes.Code
 	if len(expression.OutputsGet(prgrm)) > 0 {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0843.
 		expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		if expressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0844.
 			expressionOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta))
 			expressionOutputArgType = expressionOutputArg.Type
@@ -1996,12 +1996,12 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			if len(expressionOperatorOutputs) == 0 {
 				return
 			}
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0846.
 			expressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expressionOperatorOutputs[0])
 
 			if expressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0847.
 				expressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOperatorOutputTypeSig.Meta))
 				argType = expressionOperatorOutputArg.Type
@@ -2018,7 +2018,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				return
 			}
 		} else {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0848.
 			expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 			if t, ok := shortDeclarationPointerType(prgrm, expressionInputTypeSig); ok && shortDeclarationCollectionSet(prgrm, prevExpression, expression, t, offset) {
@@ -2028,7 +2028,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				return
 			}
 			if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0849.
 				expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 				argType = expressionInputArg.Type
@@ -2052,13 +2052,13 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 				argType = valuetypes.Code(expressionInputTypeSig.Meta)
 				argSizeBytes = valuetypes.Code(expressionInputTypeSig.Meta).Size()
 			} else if expressionInputTypeSig.Type == ast.TypeArrayAtomic {
-				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 				// Now an arena getter, site S0850.
 				arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 				argType = valuetypes.Code(arrDetails.Meta)
 				argSizeBytes = valuetypes.Code(arrDetails.Meta).Size()
 			} else if expressionInputTypeSig.Type == ast.TypeSliceAtomic {
-				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 				// Now an arena getter, site S0851.
 				sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 				argType = valuetypes.Code(sliceDetails.Meta)
@@ -2074,7 +2074,7 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 		// x := &v declares a pointer to the type of v.
 		reference := !expr.TypeMethodCall() && shortDeclarationReference(prgrm, prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0]), argType)
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0852.
 		prevExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prevExpression.OutputsGet(prgrm)[0])
 		var relocatedOffset valuetypes.Pointer
@@ -2084,13 +2084,13 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			prevExpressionOutputIdx = ast.CXArgumentIndex(prevExpressionOutputTypeSig.Meta)
 			reservedSizeBytes := ast.ArgSizeGet(prgrm, prgrm.CXArgGet(prevExpressionOutputIdx))
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1682.
 			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).Type = argType
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1683.
 			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).PointerTargetType = argPointerTargetType
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1684.
 			prgrm.CXArgGet(ast.CXArgumentIndex(prevExpressionOutputIdx)).SizeBytes = argSizeBytes
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(prevExpressionOutputIdx), argType, argStructType)
@@ -2112,13 +2112,13 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 		} else if prevExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
 			prevExpressionOutputTypeSig.Meta = int(argType)
 		} else if prevExpressionOutputTypeSig.Type == ast.TypeArrayAtomic {
-			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 			// Now an arena getter, site S0853.
 			arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(prevExpressionOutputTypeSig.Meta)
 			arrDetails.Meta = int(argType)
 
 		} else if prevExpressionOutputTypeSig.Type == ast.TypeSliceAtomic {
-			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 			// Now an arena getter, site S0854.
 			sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(prevExpressionOutputTypeSig.Meta)
 			sliceDetails.Meta = int(argType)
@@ -2128,19 +2128,19 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 			return
 		}
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0855.
 		expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		if expressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			expressionOutputIdx := ast.CXArgumentIndex(expressionOutputTypeSig.Meta)
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1685.
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).Type = argType
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1686.
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).PointerTargetType = argPointerTargetType
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1687.
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).SizeBytes = argSizeBytes
 			shortDeclarationStructTypeSet(prgrm.CXArgGet(expressionOutputIdx), argType, argStructType)
@@ -2159,12 +2159,12 @@ func ShortDeclarationComplete(prgrm *ast.CXProgram, expr *ast.CXExpression, expr
 		} else if expressionOutputTypeSig.Type == ast.TypePointerAtomic {
 			expressionOutputTypeSig.Meta = int(argType)
 		} else if expressionOutputTypeSig.Type == ast.TypeArrayAtomic {
-			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 			// Now an arena getter, site S0856.
 			arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionOutputTypeSig.Meta)
 			arrDetails.Meta = int(argType)
 		} else if expressionOutputTypeSig.Type == ast.TypeSliceAtomic {
-			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 			// Now an arena getter, site S0857.
 			sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionOutputTypeSig.Meta)
 			sliceDetails.Meta = int(argType)
@@ -2181,13 +2181,13 @@ func SliceDereferenceSet(prgrm *ast.CXProgram, inpIdx ast.CXArgumentIndex) {
 		return
 	}
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S0858.
 	inp := prgrm.CXArgFromArrayGet(inpIdx)
 
 	var elt *ast.CXArgument
 	if len(inp.Fields) > 0 {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0860.
 		elt = prgrm.CXArgFromArrayGet(inp.Fields[len(inp.Fields)-1])
 	} else {
@@ -2208,7 +2208,7 @@ func SliceDereferenceSet(prgrm *ast.CXProgram, inpIdx ast.CXArgumentIndex) {
 
 // ProcessSliceAssignent sets correct values for slice assignment expressions.
 func SliceAssignmentComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0861.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -2229,12 +2229,12 @@ func SliceAssignmentComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 		var inp *ast.CXArgument
 		var out *ast.CXArgument
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0865.
 		expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 		var expressionInputArg *ast.CXArgument
 		if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0867.
 			expressionInputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 		} else {
@@ -2242,12 +2242,12 @@ func SliceAssignmentComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 			return
 		}
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0868.
 		expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		var expressionOutputArg *ast.CXArgument
 		if expressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0870.
 			expressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta))
 		} else {
@@ -2265,7 +2265,7 @@ func SliceAssignmentComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	if expressionOperator != nil && !expressionOperator.BuiltIn() {
 		// then it's a function call
 		for _, inputIdx := range expression.InputsGet(prgrm) {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0871.
 			input := prgrm.CXTypeSignatureFromArrayGet(inputIdx)
 
@@ -2273,7 +2273,7 @@ func SliceAssignmentComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 			if input.Type != ast.TypeCXArgumentDeprecate {
 				continue
 			}
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0872.
 			inp := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(input.Meta))
 
@@ -2293,7 +2293,7 @@ func lookupSymbol(prgrm *ast.CXProgram, pkgName stringpool.StringGid, ident stri
 	fullName := SymbolTableKey{SymbolTableKeyPackage: pkgName, SymbolTableKeyName: StripNameNumber(prgrm, ident)}
 	for c := len(symbolTable.symbolsIndex) - 1; c >= 0; c-- {
 		if symIdx, found := (symbolTable.symbolsIndex)[c][fullName]; found {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1776.
 			return prgrm.CXTypeSignatureFromArrayGet(symbolTable.symbols[symIdx]), nil
 		}
@@ -2318,7 +2318,7 @@ func lookupSymbol(prgrm *ast.CXProgram, pkgName stringpool.StringGid, ident stri
 	fnArg.Package = ast.CXPackageIndex(pkg.Index)
 
 	fnArgIdx := ast.CXArgumentIndex(fnArg.Index)
-	_, fnArgTypeSig := prgrm.CXTypeSignatureAlloc()
+	_, fnArgTypeSig := prgrm.CXTypeSignatureAllocateFon()
 	fnArgTypeSig.NameGid = fnArg.NameGid
 	fnArgTypeSig.Offset = fnArg.Offset
 	fnArgTypeSig.Package = fnArg.Package
@@ -2332,13 +2332,13 @@ func lookupSymbol(prgrm *ast.CXProgram, pkgName stringpool.StringGid, ident stri
 
 // SymbolsTableUpdate adds `sym` to the innermost scope (last element of slice) in `symbols`.
 func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigIdx ast.CXTypeSignatureIndex, offset *valuetypes.Pointer, shouldAlreadyExist bool) {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0876.
 	typeSig := prgrm.CXTypeSignatureFromArrayGet(typeSigIdx)
 
 	var sym *ast.CXArgument
 	if typeSig.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0878.
 		sym = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta))
 		if sym.Type == valuetypes.UNDEFINED && !TemporaryVariable(prgrm, typeSig.NameGid) {
@@ -2351,7 +2351,7 @@ func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigI
 	}
 
 	if typeSig.NameGid != stringpool.StringGidNil {
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S0879.
 		typeSigPkg, err := prgrm.PackageFromArrayGet(typeSig.Package)
 		if err != nil {
@@ -2523,7 +2523,7 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 	expression = &prgrm.CXAtomicOps[expr.Index]
 	expression.Callee = fnIdx
 	receiver.Fields = receiver.Fields[:len(receiver.Fields)-1]
-	methodInputs := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx).InputsGet(prgrm)
+	methodInputs := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx).InputsGet(prgrm)
 	methodPointer := len(methodInputs) > 0 && typeSignaturePointer(prgrm, prgrm.CXTypeSignatureFromArrayGet(methodInputs[0]))
 	if !receiverPointer && methodPointer {
 		if !indirect && receiver.PassBy != opcodetable.PassByReference && len(receiver.Indexes) == 0 && TemporaryVariable(prgrm, receiver.NameGid) {
@@ -2641,12 +2641,12 @@ func callResultsType(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator) boo
 
 // GiveOffset
 func GiveOffset(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigIdx ast.CXTypeSignatureIndex) {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0925.
 	symTypeSig := prgrm.CXTypeSignatureFromArrayGet(typeSigIdx)
 	symTypeSigName := StripNameNumber(prgrm, symTypeSig.NameGid)
 	if symTypeSigName != stringpool.StringGidNil {
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S0926.
 		symPkg, err := prgrm.PackageFromArrayGet(symTypeSig.Package)
 		if err != nil {
@@ -2678,7 +2678,7 @@ func GiveOffset(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigIdx ast.C
 
 // TemporaryVariableComplete completes the temp variable expression.
 func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0927.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -2696,7 +2696,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 	}
 
 	if expressionOperator != nil && (opIdent || ast.OpcodeOperatorArithmetic(expressionOperator.Opcode)) && len(expression.OutputsGet(prgrm)) > 0 && len(expression.InputsGet(prgrm)) > 0 {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0929.
 		outputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		// An element of a literal of pointers or mixed dimensions, tmp[i], has
@@ -2705,58 +2705,58 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 			if outputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 				outputArgIdx := ast.CXArgumentIndex(outputTypeSig.Meta)
 
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0930.
 				expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 				if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S0931.
 					expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 
 					// x.f is sized by its field, not by the element of x.
 					expressionInput := expressionInputArg.AssignmentElementGet(prgrm)
 					// then it's a temporary variable and it needs to adopt its input's type
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1728.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInput.Type
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1729.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).PointerTargetType = expressionInput.PointerTargetType
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1730.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = expressionInput.SizeBytes
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1731.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).PreviouslyDeclared = true
 				} else if expressionInputTypeSig.Type == ast.TypeAtomic {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1732.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1733.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = valuetypes.Code(expressionInputTypeSig.Meta).Size()
 				} else if expressionInputTypeSig.Type == ast.TypePointerAtomic {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1734.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1735.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = valuetypes.Code(expressionInputTypeSig.Meta).Size()
 				} else if expressionInputTypeSig.Type == ast.TypeArrayAtomic || expressionInputTypeSig.Type == ast.TypeSliceAtomic || expressionInputTypeSig.Type == ast.TypePointerArrayAtomic || expressionInputTypeSig.Type == ast.TypePointerSliceAtomic {
-					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 					// Now an arena getter, site S0932.
 					arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1736.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1737.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = valuetypes.Code(arrDetails.Meta).Size()
 				} else if expressionInputTypeSig.Type == ast.TypeStruct || expressionInputTypeSig.Type == ast.TypePointerStruct {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1738.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).Type = expressionInputTypeSig.TypeGet(prgrm)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1739.
 					prgrm.CXArgGet(ast.CXArgumentIndex(outputArgIdx)).SizeBytes = expressionInputTypeSig.SizeGet(prgrm, false)
 				} else {
@@ -2765,11 +2765,11 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 				}
 
 			} else if outputTypeSig.Type == ast.TypeAtomic || outputTypeSig.Type == ast.TypePointerAtomic {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0933.
 				expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 				if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S0934.
 					expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 					outputTypeSig.Meta = int(expressionInputArg.Type)
@@ -2778,7 +2778,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 				} else if expressionInputTypeSig.Type == ast.TypePointerAtomic {
 					outputTypeSig.Meta = expressionInputTypeSig.Meta
 				} else if expressionInputTypeSig.Type == ast.TypeSliceAtomic || expressionInputTypeSig.Type == ast.TypeArrayAtomic || expressionInputTypeSig.Type == ast.TypePointerArrayAtomic || expressionInputTypeSig.Type == ast.TypePointerSliceAtomic {
-					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 					// Now an arena getter, site S0935.
 					sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 					outputTypeSig.Meta = sliceDetails.Meta
@@ -2790,14 +2790,14 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 					return
 				}
 			} else if outputTypeSig.Type == ast.TypeArrayAtomic {
-				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 				// Now an arena getter, site S0936.
 				outputArrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outputTypeSig.Meta)
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0937.
 				expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 				if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S0938.
 					expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 					outputArrDetails.Meta = int(expressionInputArg.Type)
@@ -2806,7 +2806,7 @@ func TemporaryVariableComplete(prgrm *ast.CXProgram, expr *ast.CXExpression) {
 				} else if expressionInputTypeSig.Type == ast.TypePointerAtomic {
 					outputArrDetails.Meta = expressionInputTypeSig.Meta
 				} else if expressionInputTypeSig.Type == ast.TypeArrayAtomic {
-					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 					// Now an arena getter, site S0939.
 					arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionInputTypeSig.Meta)
 					outputArrDetails.Meta = arrDetails.Meta
@@ -2845,7 +2845,7 @@ func copyArgFieldsIndexesCheck(prgrm *ast.CXProgram, sym *ast.CXArgument, typeSi
 func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast.CXTypeSignature) {
 	var sym *ast.CXArgument
 	if symTypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0941.
 		sym = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(symTypeSignature.Meta))
 	} else {
@@ -2854,7 +2854,7 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 
 	var arg *ast.CXArgument
 	if argTypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0943.
 		arg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(argTypeSignature.Meta))
 	} else {
@@ -2918,11 +2918,11 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 
 		return
 	} else if sym != nil && arg == nil && (len(sym.DeclarationSpecifiers) > 0 || len(sym.DereferenceOperations) > 0) && argTypeSignature.Type == ast.TypeArrayAtomic {
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0944.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSignature.Meta)
-		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		newArrDetails.Meta = arrDetails.Meta
 		newArrDetails.Lengths = arrDetails.Lengths
 		newArrDetails.Indexes = sym.Indexes
@@ -2937,11 +2937,11 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 
 		return
 	} else if sym != nil && arg == nil && (len(sym.DeclarationSpecifiers) > 0 || len(sym.DereferenceOperations) > 0) && argTypeSignature.Type == ast.TypePointerArrayAtomic {
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0947.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSignature.Meta)
-		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		newArrDetails.Meta = arrDetails.Meta
 		newArrDetails.Lengths = arrDetails.Lengths
 		newArrDetails.Indexes = sym.Indexes
@@ -2963,11 +2963,11 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 
 		return
 	} else if sym != nil && arg == nil && argTypeSignature.Type == ast.TypeSliceAtomic {
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0950.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSignature.Meta)
-		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		newArrDetails.Meta = arrDetails.Meta
 		newArrDetails.Lengths = arrDetails.Lengths
 		newArrDetails.Indexes = sym.Indexes
@@ -2999,11 +2999,11 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 		if len(sym.Indexes) > 0 && pointerIndexedBeforeDeref(sym.DeclarationSpecifiers) {
 			prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeInvalidIndexing, sym.ArgDetails, ast.CompileErrorOperands{})
 		}
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0953.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSignature.Meta)
-		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		newArrDetails := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		newArrDetails.Meta = arrDetails.Meta
 		newArrDetails.Lengths = arrDetails.Lengths
 		newArrDetails.Indexes = sym.Indexes
@@ -3032,11 +3032,11 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 
 		return
 	} else if sym != nil && arg == nil && argTypeSignature.Type == ast.TypeStruct || argTypeSignature.Type == ast.TypePointerStruct {
-		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAlloc()
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAllocateFon()
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0956.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSignature.Meta)
-		newStructDetails := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructGet(structGid)
+		newStructDetails := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(structGid)
 		newStructDetails.StructType = structDetails.StructType
 		newStructDetails.Fields = sym.Fields
 		newStructDetailsIdx := int(objmodel.GidIndex(int64(structGid)))
@@ -3250,7 +3250,7 @@ func ArgFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *ast
 	}
 
 	if len(sym.Fields) > 0 {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0959.
 		symField := prgrm.CXArgFromArrayGet(sym.Fields[len(sym.Fields)-1])
 		if sym.Type == valuetypes.POINTER && arg.StructType != nil {
@@ -3285,17 +3285,17 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 	}
 	var argStructType *ast.CXStruct
 	if argTypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0960.
 		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(argTypeSignature.Meta))
 		argStructType = arg.StructType
 	} else if argTypeSignature.Type == ast.TypeStruct {
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0961.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSignature.Meta)
 		argStructType = structDetails.StructType
 	} else if argTypeSignature.Type == ast.TypePointerStruct {
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0962.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSignature.Meta)
 		argStructType = structDetails.StructType
@@ -3308,17 +3308,17 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 	var sym *ast.CXArgument
 	var symFields []ast.CXArgumentIndex
 	if symTypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0964.
 		sym = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(symTypeSignature.Meta))
 		symFields = sym.Fields
 	} else if symTypeSignature.Type == ast.TypeStruct {
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0965.
 		symStructDetails := prgrm.CXTypeSignatureStructFromArrayGet(symTypeSignature.Meta)
 		symFields = symStructDetails.Fields
 	} else if symTypeSignature.Type == ast.TypePointerStruct {
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0966.
 		symStructDetails := prgrm.CXTypeSignatureStructFromArrayGet(symTypeSignature.Meta)
 		symFields = symStructDetails.Fields
@@ -3338,7 +3338,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 		// checking if fields do exist in their StructType
 		// and assigning that StructType to the sym.Field
 		strct := argStructType
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S0967.
 		strctPkg, err := prgrm.PackageFromArrayGet(strct.Package)
 		if err != nil {
@@ -3347,7 +3347,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 		}
 
 		for fieldIndex, fldIdx := range symFields {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0968.
 			field := prgrm.CXArgFromArrayGet(fldIdx)
 			if inFld, err := strct.FieldGet(prgrm, field.NameGid); err == nil {
@@ -3359,21 +3359,21 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 					return
 				}
 			} else {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S0969.
 				methodName := prgrm.CXArgFromArrayGet(symFields[len(symFields)-1]).NameGid
 				receiverType := strct.NameGid
 
 				if methodIdx, methodErr := strctPkg.MethodGet(prgrm, receiverType, methodName); methodErr == nil {
-					method := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(methodIdx)
+					method := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(methodIdx)
 					methodOutputs := method.OutputsGet(prgrm)
-					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 					// Now an arena getter, site S0971.
 					methodOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(methodOutputs[0])
 
 					var methodOutputArg *ast.CXArgument
 					if methodOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S0973.
 						methodOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(methodOutputTypeSig.Meta))
 
@@ -3394,7 +3394,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 		// then we copy all the type struct fields
 		// to the respective symFields
 		for _, nameFldIdx := range symFields {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0974.
 			nameField := prgrm.CXArgFromArrayGet(nameFldIdx)
 			if nameField.StructType != nil {
@@ -3402,13 +3402,13 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 			}
 
 			for _, typeSignatureIdx := range strct.Fields {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0975.
 				typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 
 				if typeSignature.Type == ast.TypeCXArgumentDeprecate {
 					fieldIdx := typeSignature.Meta
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1740.
 					field := prgrm.CXArgGet(ast.CXArgumentIndex(fieldIdx))
 
@@ -3450,7 +3450,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 
 					break
 				} else if nameField.NameGid == typeSignature.NameGid && typeSignature.Type == ast.TypeArrayAtomic {
-					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 					// Now an arena getter, site S0976.
 					typeSignatureArray := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.Code(typeSignatureArray.Meta)
@@ -3469,7 +3469,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 					}
 					break
 				} else if nameField.NameGid == typeSignature.NameGid && typeSignature.Type == ast.TypeSliceAtomic {
-					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+					// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 					// Now an arena getter, site S0977.
 					sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.Code(sliceDetails.Meta)
@@ -3500,7 +3500,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 
 					break
 				} else if nameField.NameGid == typeSignature.NameGid && typeSignature.Type == ast.TypeStruct {
-					// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+					// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 					// Now an arena getter, site S0978.
 					structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.STRUCT
@@ -3519,7 +3519,7 @@ func SymbolFieldsCopy(prgrm *ast.CXProgram, symTypeSignature, argTypeSignature *
 
 					break
 				} else if nameField.NameGid == typeSignature.NameGid && typeSignature.Type == ast.TypePointerStruct {
-					// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+					// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 					// Now an arena getter, site S0979.
 					structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 					nameField.Type = valuetypes.POINTER
@@ -3574,13 +3574,13 @@ func expressionLine(prgrm *ast.CXProgram, exprs []ast.CXExpression, currIndex in
 // the lookup that made one ever reads it.
 func releaseFunctionSymbols(prgrm *ast.CXProgram, symbolTable *SymbolTable) {
 	for _, typeSigIdx := range symbolTable.functionSymbols {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1777.
 		typeSig := prgrm.CXTypeSignatureFromArrayGet(typeSigIdx)
 		argDetails := typeSig.ArgDetails
 		prgrm.CXArgRelease(ast.CXArgumentIndex(typeSig.Meta))
-		prgrm.CXTypeSignatureRelease(typeSigIdx)
-		prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugRelease(argDetails)
+		prgrm.CXTypeSignatureReleaseFon(typeSigIdx)
+		prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReleaseFon(argDetails)
 	}
 	symbolTable.functionSymbols = nil
 }
@@ -3602,7 +3602,7 @@ func LoopJumpsOutsideLoopReport(prgrm *ast.CXProgram, exprs []ast.CXExpression) 
 		}
 		file, line := CurrentFile, LineNo
 		if i > 0 && exprs[i-1].Type == ast.CXOperationTypeLine {
-			if cxLine, err := prgrm.CXLineGet(exprs[i-1].Index); err == nil {
+			if cxLine, err := prgrm.CXLineReadFof(exprs[i-1].Index); err == nil {
 				file, line = cxLine.FileName, cxLine.LineSourceIndex
 			}
 		}
@@ -4235,8 +4235,8 @@ func copyArgFieldsDeclarationSite(prgrm *ast.CXProgram, sym *ast.CXArgument, arg
 	if sym.ArgDetails == ast.CXArgumentDebugGidNil || arg.ArgDetails == ast.CXArgumentDebugGidNil {
 		return true
 	}
-	symColumn := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(sym.ArgDetails).FileColumn
-	argColumn := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails).FileColumn
+	symColumn := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(sym.ArgDetails).FileColumn
+	argColumn := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn
 	return symColumn == argColumn
 }
 

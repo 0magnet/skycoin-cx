@@ -26,8 +26,8 @@ type CXPackageMng struct {
 	CXPackageMngRunInvariant     *assert.RunInvariantState // the run a failed check ends
 }
 
-// CXPackageMngInit sets the Cap and whether the manager may grow.
-func (manager *CXPackageMng) CXPackageMngInit(run *assert.RunInvariantState, capacity int, growable bool) {
+// CXPackageMngInitializeFon sets the Cap and whether the manager may grow.
+func (manager *CXPackageMng) CXPackageMngInitializeFon(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.CXPackageMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(run, CXPackageGidTypeTag, manager.CXPackageMngLen, capacity)
 	}
@@ -40,37 +40,37 @@ func (manager *CXPackageMng) CXPackageMngInit(run *assert.RunInvariantState, cap
 	}
 }
 
-// CXPackageAlloc returns the Gid of a new zero CXPackage. It never moves an
+// CXPackageAllocateFon returns the Gid of a new zero CXPackage. It never moves an
 // object, so a Get pointer stays valid until the next grow boundary. A full
 // growable manager adds an overflow page, a full fixed one asserts.
-func (manager *CXPackageMng) CXPackageAlloc() CXPackageGid {
+func (manager *CXPackageMng) CXPackageAllocateFon() CXPackageGid {
 	var index uint32
 	if free := len(manager.CXPackageMngFree); free > 0 {
 		index = manager.CXPackageMngFree[free-1]
 		manager.CXPackageMngFree = manager.CXPackageMngFree[:free-1]
 	} else {
 		if int(manager.CXPackageMngNext) == len(manager.CXPackageMngGenerations) {
-			manager.CXPackageMngOverflowAdd()
+			manager.CXPackageMngOverflowPageAddFon()
 		}
 		index = manager.CXPackageMngNext
 		manager.CXPackageMngNext++
 		manager.CXPackageMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	*manager.CXPackageMngSlot(index) = CXPackage{}
+	*manager.CXPackageMngSlotReadFof(index) = CXPackage{}
 	manager.CXPackageMngLive[index] = true
 	manager.CXPackageMngLen++
 	if manager.CXPackageMngLen != int(manager.CXPackageMngNext)-len(manager.CXPackageMngFree)-int(manager.CXPackageMngRetired) {
-		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageAlloc: Len %d is not the live slot count", manager.CXPackageMngLen)))
+		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageAllocateFon: Len %d is not the live slot count", manager.CXPackageMngLen)))
 	}
 	return CXPackageGid(objmodel.GidCompose(manager.CXPackageMngRunInvariant, CXPackageGidTypeTag, manager.CXPackageMngGenerations[index], index))
 }
 
-// CXPackageMngOverflowAdd adds an overflow page to a full manager. A fixed
+// CXPackageMngOverflowPageAddFon adds an overflow page to a full manager. A fixed
 // manager or one at objmodel.GidCapMax asserts.
-func (manager *CXPackageMng) CXPackageMngOverflowAdd() {
+func (manager *CXPackageMng) CXPackageMngOverflowPageAddFon() {
 	capacity := len(manager.CXPackageMngGenerations)
 	if !manager.CXPackageMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageAlloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageAllocateFon on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXPackageMngOverflow) == 0 {
 		manager.CXPackageMngOverflowPageSize = max(len(manager.CXPackageMngObjects)/4, 16)
@@ -82,36 +82,36 @@ func (manager *CXPackageMng) CXPackageMngOverflowAdd() {
 	manager.CXPackageMngLive = append(manager.CXPackageMngLive, make([]bool, slots)...)
 }
 
-// CXPackageMngSlot returns the object in slot index, below the Cap, without
+// CXPackageMngSlotReadFof returns the object in slot index, below the Cap, without
 // checking that it is live.
-func (manager *CXPackageMng) CXPackageMngSlot(index uint32) *CXPackage {
+func (manager *CXPackageMng) CXPackageMngSlotReadFof(index uint32) *CXPackage {
 	if objects := manager.CXPackageMngObjects; uint64(index) < uint64(len(objects)) {
 		return &objects[index]
 	}
-	return manager.CXPackageMngOverflowSlot(index)
+	return manager.CXPackageMngOverflowPageSlotReadFof(index)
 }
 
-// CXPackageMngOverflowSlot returns the object in slot index of an overflow page.
-func (manager *CXPackageMng) CXPackageMngOverflowSlot(index uint32) *CXPackage {
+// CXPackageMngOverflowPageSlotReadFof returns the object in slot index of an overflow page.
+func (manager *CXPackageMng) CXPackageMngOverflowPageSlotReadFof(index uint32) *CXPackage {
 	offset := int(index) - len(manager.CXPackageMngObjects)
 	pageSize := manager.CXPackageMngOverflowPageSize
 	return &manager.CXPackageMngOverflow[offset/pageSize][offset%pageSize]
 }
 
-// CXPackageRelease zeroes the object and frees its slot. The slot's
+// CXPackageReleaseFon zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
-func (manager *CXPackageMng) CXPackageRelease(gid CXPackageGid) {
+func (manager *CXPackageMng) CXPackageReleaseFon(gid CXPackageGid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXPackageGidTypeTag || uint64(index) >= uint64(len(manager.CXPackageMngLive)) ||
 		!manager.CXPackageMngLive[index] || manager.CXPackageMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(manager.CXPackageMngRunInvariant, int64(gid), CXPackageGidTypeTag, len(manager.CXPackageMngLive))
 		if !manager.CXPackageMngLive[index] {
-			assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageRelease of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageReleaseFon of slot %d, which is not live, a double release", index)))
 		}
-		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXPackageMngGenerations[index])))
+		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageReleaseFon of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXPackageMngGenerations[index])))
 	}
-	*manager.CXPackageMngSlot(index) = CXPackage{}
+	*manager.CXPackageMngSlotReadFof(index) = CXPackage{}
 	manager.CXPackageMngLive[index] = false
 	manager.CXPackageMngGenerations[index]++
 	if manager.CXPackageMngGenerations[index] == objmodel.GidGenerationLast {
@@ -121,37 +121,37 @@ func (manager *CXPackageMng) CXPackageRelease(gid CXPackageGid) {
 	}
 	manager.CXPackageMngLen--
 	if manager.CXPackageMngLen < 0 || manager.CXPackageMngLen != int(manager.CXPackageMngNext)-len(manager.CXPackageMngFree)-int(manager.CXPackageMngRetired) {
-		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageRelease: Len %d is not the live slot count", manager.CXPackageMngLen)))
+		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageReleaseFon: Len %d is not the live slot count", manager.CXPackageMngLen)))
 	}
 }
 
-// CXPackageGet returns a borrowed pointer to the object. It is stale after the
+// CXPackageReadFof returns a borrowed pointer to the object. It is stale after the
 // next grow boundary or a Release of gid.
-func (manager *CXPackageMng) CXPackageGet(gid CXPackageGid) *CXPackage {
+func (manager *CXPackageMng) CXPackageReadFof(gid CXPackageGid) *CXPackage {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXPackageGidTypeTag || uint64(index) >= uint64(len(manager.CXPackageMngLive)) ||
 		!manager.CXPackageMngLive[index] || manager.CXPackageMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidGetFailureReport(manager.CXPackageMngRunInvariant, int64(gid), CXPackageGidTypeTag, len(manager.CXPackageMngLive), manager.CXPackageMngLive, manager.CXPackageMngGenerations)
 	}
-	return manager.CXPackageMngSlot(index)
+	return manager.CXPackageMngSlotReadFof(index)
 }
 
-// CXPackageLen is the number of live objects.
-func (manager *CXPackageMng) CXPackageLen() int {
+// CXPackageCountReadFof is the number of live objects.
+func (manager *CXPackageMng) CXPackageCountReadFof() int {
 	return manager.CXPackageMngLen
 }
 
-// CXPackageCap is the number of slots, retired ones and overflow pages
+// CXPackageSlotCountReadFof is the number of slots, retired ones and overflow pages
 // included.
-func (manager *CXPackageMng) CXPackageCap() int {
+func (manager *CXPackageMng) CXPackageSlotCountReadFof() int {
 	return len(manager.CXPackageMngGenerations)
 }
 
-// CXPackageMngGrowBoundary merges the overflow pages into one array that
+// CXPackageMngOverflowPagesMergeFon merges the overflow pages into one array that
 // holds every slot used so far plus a quarter more, and returns the old and
 // new len of the array. It moves the array, so it runs only where no Get
 // pointer is held.
-func (manager *CXPackageMng) CXPackageMngGrowBoundary() (int, int) {
+func (manager *CXPackageMng) CXPackageMngOverflowPagesMergeFon() (int, int) {
 	stored := len(manager.CXPackageMngObjects)
 	if len(manager.CXPackageMngOverflow) == 0 {
 		return stored, stored
@@ -175,11 +175,11 @@ func (manager *CXPackageMng) CXPackageMngGrowBoundary() (int, int) {
 	return stored, int(grown)
 }
 
-// CXPackageMngTeardown asserts that Len is 0 and drops the arrays, which leaves
+// CXPackageMngArraysReleaseFon asserts that Len is 0 and drops the arrays, which leaves
 // Cap at 0.
-func (manager *CXPackageMng) CXPackageMngTeardown() {
+func (manager *CXPackageMng) CXPackageMngArraysReleaseFon() {
 	if manager.CXPackageMngLen != 0 {
-		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageMngTeardown with %d live objects, a leak", manager.CXPackageMngLen)))
+		assert.RunInvariantTrue(manager.CXPackageMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXPackageMngArraysReleaseFon with %d live objects, a leak", manager.CXPackageMngLen)))
 	}
 	*manager = CXPackageMng{}
 }

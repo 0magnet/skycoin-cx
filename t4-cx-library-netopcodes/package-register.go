@@ -10,10 +10,10 @@ import (
 // are the opcodes of constants.OpcodeGroupNet, which NetOpcodeDispatch runs
 // on the old loop and the vm runs itself, see docs/Networking.md.
 func PackageRegister(prgrm *ast.CXProgram) {
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 	// Now a constructor call, site S1427.
 	netPkg := ast.PackageMake(prgrm.CXProgramNameIntern("net"))
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 	// Now an arena insert, site S1428.
 	prgrm.PackageAdd(netPkg)
 }

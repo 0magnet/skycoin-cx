@@ -517,8 +517,8 @@ func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmd
 	// Init 4-6: the constants of cx, os, net, gl, glfw and al.
 	embedding.LibrariesPrepare()
 	// Init 7: actions.AST, the program state
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0062 S0063.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0062 S0063.
 	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	// Init 8: native packages in the program and the global opcode tables
 	registry.PackagesRegister(astbuild.AST)

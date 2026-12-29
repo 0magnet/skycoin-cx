@@ -39,7 +39,7 @@
 		if fnIdx == ast.CXFunctionGidNil {
 			return
 		}
-                fn:=astbuild.AST.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+                fn:=astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 		// adding inputs, outputs
 		for _, inp := range inputs {
 			fn.InputAdd(astbuild.AST,inp)
@@ -368,7 +368,7 @@ function_header:
 				_, fn := ast.FunctionMake(Program, Program.CXProgramMethodNameIntern(receiverName, methodName), CurrentFile, $<line>5)
 				fn.FileColumn = $<column>5
 				fnIdx:=pkg.MethodAdd(Program,fn,receiverName,methodName)
-                                newFn:=Program.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+                                newFn:=Program.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
                                 newFn.InputAdd(Program,receiver[0])
                                 
                                 pkg.CurrentFunction=fnIdx
@@ -450,7 +450,7 @@ parameter_list:
 parameter_declaration:
                 declarator declaration_specifiers
                 {
-			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet($2.ArgDetails)
+			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($2.ArgDetails)
 			// The parameter is at its name.
 			details.FileName, details.FileLine, details.FileColumn = CurrentFile, $<line>1, $<column>1
 			$2.NameGid = $1.NameGid
@@ -518,10 +518,10 @@ element_specifiers:
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.FUNC)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd($2)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
@@ -583,10 +583,10 @@ array_element:
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.FUNC)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd($2)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)

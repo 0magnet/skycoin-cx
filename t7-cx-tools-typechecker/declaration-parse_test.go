@@ -134,20 +134,20 @@ func TestTypeChecker_ParseDeclarationSpecifier(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1528 S1529.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1528 S1529.
 			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			if tc.strctName != "" {
 
-				// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+				// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 				// Now a constructor call, site S1530.
 				pkg := ast.PackageMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.pkgName)))
-				// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+				// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 				// Now an arena insert, site S1531.
 				pkgIdx := astbuild.AST.PackageAdd(pkg)
-				// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+				// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 				// Now a constructor call, site S1532.
 				strct := ast.StructMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.strctName)))
 				strct.Package = ast.CXPackageIndex(pkgIdx)
@@ -262,21 +262,21 @@ func TestTypeChecker_ParseParameterDeclaration(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1533 S1534.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1533 S1534.
 			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			var pkg *ast.CXPackage
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now a constructor call, site S1535.
 			pkg = ast.PackageMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.pkgName)))
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1536.
 			pkgIdx := astbuild.AST.PackageAdd(pkg)
 
 			if tc.strctName != "" {
-				// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+				// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 				// Now a constructor call, site S1537.
 				strct := ast.StructMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.strctName)))
 				strct.Package = ast.CXPackageIndex(pkgIdx)
@@ -341,8 +341,8 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1538 S1539.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1538 S1539.
 			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
@@ -367,7 +367,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 				var match bool
 				var gotImport string
 				for _, pkgIdx := range program.Packages {
-					// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+					// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 					// Now an arena getter, site S1540.
 					pkg, err := program.PackageFromArrayGet(pkgIdx)
 					if err != nil {
@@ -379,7 +379,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 					}
 
 					for _, impIdx := range pkg.Imports {
-						// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+						// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 						// Now an arena getter, site S1541.
 						impPkg, err := program.PackageFromArrayGet(impIdx)
 						if err != nil {
@@ -525,8 +525,8 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1542 S1543.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1542 S1543.
 			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
@@ -574,7 +574,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 				gotIndex := -1
 				var gotGlobalType string
 				for i, globalIdx := range pkg.Globals.Fields {
-					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 					// Now an arena getter, site S1544.
 					gotGlobal := program.CXTypeSignatureFromArrayGet(globalIdx)
 					if string(program.CXProgramNameText(gotGlobal.NameGid)) == wantGlobal.Name {
@@ -691,8 +691,8 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1545 S1546.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1545 S1546.
 			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
@@ -725,13 +725,13 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 
 				var match bool
 				var ast3 string
-				// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+				// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 				// Now a local object, site S1547.
 				var gotStruct ast.CXStruct
 
 				for _, pkgIdx := range program.Packages {
 
-					// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+					// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 					// Now an arena getter, site S1548.
 					pkg, err := program.PackageFromArrayGet(pkgIdx)
 					gotPkgName := pkg.NameGid
@@ -760,7 +760,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 
 								for _, gotFieldIdx := range gotStruct.Fields {
 
-									// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+									// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 									// Now an arena getter, site S1549.
 									gotField := program.CXTypeSignatureFromArrayGet(gotFieldIdx)
 									var gotFieldType string
@@ -870,8 +870,8 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1550 S1551.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1550 S1551.
 			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
@@ -917,7 +917,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 				for _, pkgIdx := range program.Packages {
 
-					// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+					// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 					// Now an arena getter, site S1552.
 					pkg, err := program.PackageFromArrayGet(pkgIdx)
 
@@ -926,7 +926,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 					}
 
 					for _, gotFuncIdx := range pkg.Functions {
-						gotFunc = program.CxIrState.CXFunctionMng.CXFunctionGet(gotFuncIdx)
+						gotFunc = program.CxIrState.CXFunctionMng.CXFunctionReadFof(gotFuncIdx)
 						gotFuncName = string(astbuild.AST.CXProgramNameText(gotFunc.NameGid))
 
 						var inps bytes.Buffer
@@ -1252,7 +1252,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					var gotGlobalType string
 					var match bool
 					for _, globalIdx := range gotPkg.Globals.Fields {
-						// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+						// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 						// Now an arena getter, site S1554.
 						gotGlobal := program.CXTypeSignatureFromArrayGet(globalIdx)
 						gotGlobalName = string(program.CXProgramNameText(gotGlobal.NameGid))
@@ -1279,7 +1279,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 				for _, wantStruct := range wantPkg.Structs {
 					var match bool
 					var fields string
-					// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+					// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 					// Now a local object, site S1555.
 					var gotStruct ast.CXStruct
 					for _, structIdx := range gotPkg.Structs {
@@ -1292,7 +1292,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 								for _, gotFieldIdx := range gotStruct.Fields {
 
-									// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+									// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 									// Now an arena getter, site S1556.
 									gotField := program.CXTypeSignatureFromArrayGet(gotFieldIdx)
 									var gotFieldType string
@@ -1340,7 +1340,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					var gotFuncInputs string
 					var gotFuncOutputs string
 					for _, gotFuncIdx := range gotPkg.Functions {
-						gotFunc := program.CxIrState.CXFunctionMng.CXFunctionGet(gotFuncIdx)
+						gotFunc := program.CxIrState.CXFunctionMng.CXFunctionReadFof(gotFuncIdx)
 						gotFuncName = string(astbuild.AST.CXProgramNameText(gotFunc.NameGid))
 
 						var inps bytes.Buffer
@@ -1375,7 +1375,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 func getFormattedParam(prgrm *ast.CXProgram, paramTypeSigIdxs []ast.CXTypeSignatureIndex, pkg *ast.CXPackage, buf *bytes.Buffer) {
 	for i, paramTypeSigIdx := range paramTypeSigIdxs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1558.
 		paramTypeSig := prgrm.CXTypeSignatureFromArrayGet(paramTypeSigIdx)
 
@@ -1386,7 +1386,7 @@ func getFormattedParam(prgrm *ast.CXProgram, paramTypeSigIdxs []ast.CXTypeSignat
 		}
 
 		if paramTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1559.
 			param := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(paramTypeSig.Meta))
 

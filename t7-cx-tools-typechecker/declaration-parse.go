@@ -14,8 +14,8 @@ func AllDeclarationsParse(files []*packageloader.File, imports []declarationextr
 	// VIOLATION: init chaining. Init 7-8 again when actions.AST is nil, called
 	// from AllDeclarationsParse. The caller should pass the program in.
 	if astbuild.AST == nil {
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1526 S1527.
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+		// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1526 S1527.
 		astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(astbuild.AST)
 	}

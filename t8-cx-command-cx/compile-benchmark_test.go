@@ -28,10 +28,10 @@ var compileBenchmarkPrograms = []string{
 // up.
 func compileBenchmarkObjectCount() int {
 	program := astbuild.AST
-	return len(program.CXPackages) + program.CxIrState.CXFunctionMng.CXFunctionLen() + len(program.CXStructs) +
-		len(program.CXAtomicOps) + program.CxIrState.CXLineMng.CXLineLen() + program.CxIrState.CXArgumentMng.CXArgumentLen() +
-		program.CxIrState.CXTypeSignatureMng.CXTypeSignatureLen() + program.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayLen() +
-		program.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructLen()
+	return len(program.CXPackages) + program.CxIrState.CXFunctionMng.CXFunctionCountReadFof() + len(program.CXStructs) +
+		len(program.CXAtomicOps) + program.CxIrState.CXLineMng.CXLineCountReadFof() + program.CxIrState.CXArgumentMng.CXArgumentCountReadFof() +
+		program.CxIrState.CXTypeSignatureMng.CXTypeSignatureCountReadFof() + program.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayCountReadFof() +
+		program.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructCountReadFof()
 }
 
 // BenchmarkCompile measures the compiler alone, parse passes one and two
@@ -51,8 +51,8 @@ func BenchmarkCompile(b *testing.B) {
 			objectCount := 0
 			for i := 0; i < b.N; i++ {
 				b.StopTimer()
-				// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-				// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0054 S0055.
+				// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+				// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0054 S0055.
 				astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 				registry.PackagesRegister(astbuild.AST)
 				b.StartTimer()

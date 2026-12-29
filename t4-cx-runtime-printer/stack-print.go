@@ -58,7 +58,7 @@ func printerStackShown(sig *ast.CXTypeSignature, operator *ast.CXFunction, outpu
 
 // printerStackAtomicOp returns the atomic operator of expr and its function.
 func printerStackAtomicOp(cxprogram *ast.CXProgram, expr *ast.CXExpression) (*ast.CXAtomicOperator, *ast.CXFunction) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0469.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -112,7 +112,7 @@ func StackPrint(cxprogram *ast.CXProgram) {
 	fp := cxprogram.Stack.Pointer
 
 	for c := cxprogram.CallStackTop; c != valuetypes.InvalidPointer; c-- {
-		op := cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(cxprogram.CallStack[c].Function)
+		op := cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(cxprogram.CallStack[c].Function)
 		fp -= op.FrameSizeBytes
 		opName := cxprogram.CXProgramNameBytes(op.NameGid)
 
@@ -123,7 +123,7 @@ func StackPrint(cxprogram *ast.CXProgram) {
 
 		for k, params := range [2][]ast.CXTypeSignatureIndex{op.InputsGet(cxprogram), op.OutputsGet(cxprogram)} {
 			for _, paramIdx := range params {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0465.
 				param := cxprogram.CXTypeSignatureFromArrayGet(paramIdx)
 				if k == 0 {
@@ -133,7 +133,7 @@ func StackPrint(cxprogram *ast.CXProgram) {
 				}
 				fileName, fileLine := ast.CXArgumentDebugFileLine(cxprogram, param.ArgDetails)
 				text = printerStackValueLine(text, cxprogram, fp, param, opName, fileName, fileLine)
-				// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+				// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 				// Now an arena getter, site S0466.
 				if _, err := cxprogram.PackageFromArrayGet(param.Package); err != nil {
 					cxprogram.RunInvariantErrorReport(err)
@@ -150,7 +150,7 @@ func StackPrint(cxprogram *ast.CXProgram) {
 		exprFileLine := -1
 		for e := range op.Expressions {
 			if op.Expressions[e].Type == ast.CXOperationTypeLine {
-				if cxLine, err := cxprogram.CXLineGet(op.Expressions[e].Index); err == nil {
+				if cxLine, err := cxprogram.CXLineReadFof(op.Expressions[e].Index); err == nil {
 					exprFileName, exprFileLine = cxprogram.CXProgramSourceFileBytes(cxLine.FileName), cxLine.LineSourceIndex
 				}
 				continue
@@ -161,13 +161,13 @@ func StackPrint(cxprogram *ast.CXProgram) {
 				for _, argIdx := range args {
 					index := arg
 					arg++
-					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 					// Now an arena getter, site S0471.
 					sig := cxprogram.CXTypeSignatureFromArrayGet(argIdx)
 					if !printerStackShown(sig, operator, k == 1) {
 						continue
 					}
-					// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+					// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 					// Now an arena getter, site S0472.
 					if _, err := cxprogram.PackageFromArrayGet(sig.Package); err != nil {
 						cxprogram.RunInvariantErrorReport(err)

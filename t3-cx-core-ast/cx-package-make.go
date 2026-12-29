@@ -11,7 +11,7 @@ import (
 // is reached as pkg.name or through an import into scope, see #487.
 func (pkg *CXPackage) FunctionGet(prgrm *CXProgram, fnName stringpool.StringGid) (*CXFunction, error) {
 	if fnIdx, ok := pkg.Functions[fnName]; ok {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 		return fn, nil
 	}
@@ -25,7 +25,7 @@ func (pkg *CXPackage) ImportGet(prgrm *CXProgram, impName stringpool.StringGid) 
 		return nil, fmt.Errorf("package '%s' not imported", prgrm.CXProgramNameText(impName))
 	}
 
-	// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 	// Now an arena getter, site S0161.
 	imp, err := prgrm.PackageFromArrayGet(pkg.Imports[impName])
 	if err != nil {
@@ -53,7 +53,7 @@ func (pkg *CXPackage) MethodGet(prgrm *CXProgram, receiverName stringpool.String
 // StructGet returns the struct strctName of pkg, not one of its imports.
 func (pkg *CXPackage) StructGet(prgrm *CXProgram, strctName stringpool.StringGid) (*CXStruct, error) {
 	if strctIdx, ok := pkg.Structs[strctName]; ok {
-		// OBJMODEL: state.CXStructMng.CXStructGet(gid), phase 5 #337.
+		// OBJMODEL: state.CXStructMng.CXStructReadFof(gid), phase 5 #337.
 		// Now a pointer into an arena, site S0168.
 		return &prgrm.CXStructs[strctIdx], nil
 	}
@@ -65,7 +65,7 @@ func (pkg *CXPackage) StructGet(prgrm *CXProgram, strctName stringpool.StringGid
 // GlobalGet ...
 func (pkg *CXPackage) GlobalGet(prgrm *CXProgram, defName stringpool.StringGid) (*CXTypeSignature, error) {
 	for _, fieldIdx := range pkg.Globals.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0171.
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIdx)
 		if field.NameGid == defName {
@@ -82,7 +82,7 @@ func (pkg *CXPackage) CurrentFunctionGet(prgrm *CXProgram) (*CXFunction, error) 
 		return nil, errors.New("current function is nil")
 	}
 
-	return prgrm.CxIrState.CXFunctionMng.CXFunctionGet(pkg.CurrentFunction), nil
+	return prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(pkg.CurrentFunction), nil
 }
 
 // ----------------------------------------------------------------
@@ -97,20 +97,20 @@ func (pkg *CXPackage) SelectFunction(prgrm *CXProgram, functionName stringpool.S
 	idx := pkg.Functions[functionName]
 	pkg.CurrentFunction = idx
 
-	return prgrm.CxIrState.CXFunctionMng.CXFunctionGet(idx), nil
+	return prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(idx), nil
 }
 
 // PackageMake creates a new empty CXPackage.
 //
 // It can be filled in later with imports, structs, globals and functions.
-// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 // Now a constructor, site S0174.
 func PackageMake(packageName stringpool.StringGid) *CXPackage {
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 	// Now a heap literal, site S0175.
 	return &CXPackage{
 		NameGid: packageName,
-		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+		// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 		// Now a heap literal, site S0176.
 		Globals:         &CXStruct{},
 		Imports:         make(map[stringpool.StringGid]CXPackageIndex, 0),
@@ -139,7 +139,7 @@ func (pkg *CXPackage) ImportAdd(prgrm *CXProgram, imp *CXPackage) {
 // ImportRemove ...
 func (pkg *CXPackage) ImportRemove(impName stringpool.StringGid) {
 	if _, ok := pkg.Imports[impName]; ok {
-		// OBJMODEL: state.CXPackageMng.CXPackageRelease(gid), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageReleaseFon(gid), phase 4 #361.
 		// Now a dropped object, site S0177.
 		delete(pkg.Imports, impName)
 	}
@@ -156,7 +156,7 @@ func (pkg *CXPackage) addFunction(prgrm *CXProgram, fn *CXFunction, code Compile
 
 	fnIdx := prgrm.CXProgramFunctionGid(fn)
 	if firstIdx, ok := pkg.Functions[fn.NameGid]; ok {
-		first := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(firstIdx)
+		first := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(firstIdx)
 		column := fn.FileColumn
 		if column == 0 {
 			column = prgrm.CXProgramCompileErrorColumn(fn.FileName, fn.FileLine)
@@ -186,7 +186,7 @@ func (pkg *CXPackage) MethodAdd(prgrm *CXProgram, fn *CXFunction, receiverName s
 // column with the name and package of fnIdx. It is fnIdx unless the name was
 // declared twice, or for a line of 0.
 func (prgrm *CXProgram) FunctionDeclarationAt(fnIdx CXFunctionGid, file SourceFileGid, line int, column int) CXFunctionGid {
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	if line == 0 || fn.FileName == file && fn.FileLine == line && fn.FileColumn == column {
 		return fnIdx
 	}
@@ -205,7 +205,7 @@ func (pkg *CXPackage) StructAdd(prgrm *CXProgram, strct *CXStruct) *CXPackage {
 		return pkg
 	}
 	strct.Package = CXPackageIndex(pkg.Index)
-	// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 	// Now an arena insert, site S0180.
 	strctIdx := prgrm.StructInArrayAdd(strct)
 	pkg.Structs[strct.NameGid] = strctIdx
@@ -218,22 +218,22 @@ func (pkg *CXPackage) StructRemove(strctName stringpool.StringGid) {
 	if _, ok := pkg.Structs[strctName]; !ok {
 		return
 	}
-	// OBJMODEL: state.CXStructMng.CXStructRelease(gid), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructReleaseFon(gid), phase 4 #336.
 	// Now a dropped object, site S0181.
 	delete(pkg.Structs, strctName)
 }
 
 // GlobalAdd ...
 func (pkg *CXPackage) GlobalAdd(prgrm *CXProgram, defIdx CXArgumentIndex) {
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S0182.
 	defArg := prgrm.CXArgFromArrayGet(defIdx)
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S1631.
 	prgrm.CXArgGet(CXArgumentIndex(defIdx)).Package = CXPackageIndex(pkg.Index)
 
 	for _, fieldIdx := range pkg.Globals.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0183.
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIdx)
 		if field.NameGid == defArg.NameGid && field.Type == TypeCXArgumentDeprecate {
@@ -246,12 +246,12 @@ func (pkg *CXPackage) GlobalAdd(prgrm *CXProgram, defIdx CXArgumentIndex) {
 }
 
 func (pkg *CXPackage) GlobalTypeSignatureAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) *CXPackage {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0184.
 	typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 	typeSignature.Package = CXPackageIndex(pkg.Index)
 	for _, fieldIdx := range pkg.Globals.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0185.
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIdx)
 		if field.NameGid == typeSignature.NameGid {

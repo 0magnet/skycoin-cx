@@ -16,9 +16,9 @@ type HashStateMng struct {
 	HashStateMngLen         int                     // live objects
 }
 
-// HashStateAlloc returns the Gid of a new zero HashState in the lowest free
+// HashStateAllocateFon returns the Gid of a new zero HashState in the lowest free
 // slot, or HashStateGidNil when there is none.
-func (manager *HashStateMng) HashStateAlloc() HashStateGid {
+func (manager *HashStateMng) HashStateAllocateFon() HashStateGid {
 	for index := range manager.HashStateMngObjects {
 		if manager.HashStateMngLive[index] || manager.HashStateMngGenerations[index] == gidtag.GidGenerationLast {
 			continue
@@ -34,9 +34,9 @@ func (manager *HashStateMng) HashStateAlloc() HashStateGid {
 	return HashStateGidNil
 }
 
-// HashStateGet returns a borrowed pointer to the object, or nil when gid names
-// no live object, which HashStateGidFault explains. Do not keep it over a call.
-func (manager *HashStateMng) HashStateGet(gid HashStateGid) *HashState {
+// HashStateReadFof returns a borrowed pointer to the object, or nil when gid names
+// no live object, which HashStateGidFaultReadFof explains. Do not keep it over a call.
+func (manager *HashStateMng) HashStateReadFof(gid HashStateGid) *HashState {
 	index := gidtag.GidSlotIndex(int64(gid))
 	if gidtag.GidTag(int64(gid)) != HashStateGidTypeTag || index >= HashStateMngCap ||
 		!manager.HashStateMngLive[index] || manager.HashStateMngGenerations[index] != gidtag.GidSlotGeneration(int64(gid)) {
@@ -45,10 +45,10 @@ func (manager *HashStateMng) HashStateGet(gid HashStateGid) *HashState {
 	return &manager.HashStateMngObjects[index]
 }
 
-// HashStateRelease frees the object, and raises the generation of its slot so
+// HashStateReleaseFon frees the object, and raises the generation of its slot so
 // gid names nothing. It reports false when gid names no live object.
-func (manager *HashStateMng) HashStateRelease(gid HashStateGid) bool {
-	object := manager.HashStateGet(gid)
+func (manager *HashStateMng) HashStateReleaseFon(gid HashStateGid) bool {
+	object := manager.HashStateReadFof(gid)
 	if object == nil {
 		return false
 	}
@@ -60,21 +60,21 @@ func (manager *HashStateMng) HashStateRelease(gid HashStateGid) bool {
 	return true
 }
 
-// HashStateGidFault says why gid names no live object.
-func (manager *HashStateMng) HashStateGidFault(gid HashStateGid) gidtag.GidFault {
+// HashStateGidFaultReadFof says why gid names no live object.
+func (manager *HashStateMng) HashStateGidFaultReadFof(gid HashStateGid) gidtag.GidFault {
 	return gidtag.GidFaultOf(int64(gid), HashStateGidTypeTag, manager.HashStateMngLive[:], manager.HashStateMngGenerations[:])
 }
 
-// HashStateGidOfIndex returns the Gid of the live object in slot index, for an
+// HashStateGidOfIndexFindFof returns the Gid of the live object in slot index, for an
 // opcode whose handle is the bare slot number, or HashStateGidNil.
-func (manager *HashStateMng) HashStateGidOfIndex(index int32) HashStateGid {
+func (manager *HashStateMng) HashStateGidOfIndexFindFof(index int32) HashStateGid {
 	if uint32(index) >= HashStateMngCap || !manager.HashStateMngLive[index] {
 		return HashStateGidNil
 	}
 	return HashStateGid(gidtag.GidOfSlot(HashStateGidTypeTag, manager.HashStateMngGenerations[index], uint32(index)))
 }
 
-// HashStateLen is the number of live objects.
-func (manager *HashStateMng) HashStateLen() int {
+// HashStateCountReadFof is the number of live objects.
+func (manager *HashStateMng) HashStateCountReadFof() int {
 	return manager.HashStateMngLen
 }

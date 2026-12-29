@@ -19,7 +19,7 @@ compiler sees it. This page gives the same rules for the program as it runs.
   an object is not kept over a call. The gid is kept.
 
 A gid that is too old, or that belongs to another type, finds nothing.
-`HashStateGidFault` then gives an error that names the gid, the type and the
+`HashStateGidFaultReadFof` then gives an error that names the gid, the type and the
 slot, such as `HashState gid 0x2400000100000000 is too old, slot 0 is at
 generation 2`.
 
@@ -28,7 +28,7 @@ generation 2`.
 run differs in two ways. It has a fixed number of slots, so a run cannot take
 memory without end. A bad gid gives nil and no failed assert, because a CX
 program can pass any number. Some opcodes give a program an `i32` and not a
-gid. `HashStateGidOfIndex` turns that number into the gid of the live object.
+gid. `HashStateGidOfIndexFindFof` turns that number into the gid of the live object.
 
 ## The state of a library
 

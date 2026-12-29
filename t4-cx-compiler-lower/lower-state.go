@@ -95,7 +95,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 
 		switch expr.Type {
 		case ast.CXOperationTypeLine:
-			cxLine, err := s.stateProgram.CXLineGet(expr.Index)
+			cxLine, err := s.stateProgram.CXLineReadFof(expr.Index)
 			assert.RunInvariantTrue(&s.stateProgram.CxIrState.CxIrStateRunInvariant, err == nil, "lower: CX_LINE index out of range")
 			lines = append(lines, ir.Line{
 				LinePc:          uint32(len(code)),

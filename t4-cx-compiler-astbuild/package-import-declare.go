@@ -15,10 +15,10 @@ func PackageDeclare(prgrm *ast.CXProgram, pkgName ast.CXNameText) {
 	pkgNameGid := prgrm.CXProgramNameIntern(pkgName)
 	// Add a new package to the program if it's not previously defined.
 	if _, err := prgrm.PackageGet(pkgNameGid); err != nil {
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now a constructor call, site S1088.
 		pkg := ast.PackageMake(pkgNameGid)
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now an arena insert, site S1089.
 		prgrm.PackageAdd(pkg)
 	}
@@ -83,13 +83,13 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName syspackages.PackageImportPath
 	// if we get here during the 2nd pass, it's either a core package or
 	// something is panic-level wrong.
 	if syspackages.PackageDefault(syspackages.PackageName(ident)) {
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now a constructor call, site S1090.
 		imp := ast.PackageMake(identGid)
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now an arena insert, site S1091.
 		impIdx := prgrm.PackageAdd(imp)
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S1092.
 		newImp, err := prgrm.PackageFromArrayGet(impIdx)
 		if err != nil {

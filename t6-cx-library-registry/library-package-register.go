@@ -54,13 +54,13 @@ func PackagesRegister(prgrm *ast.CXProgram) {
 
 // CxAstWithoutPackagesMakeFof returns a new empty program. Call PackagesRegister on it to add
 // the native packages.
-// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 // Now a constructor, site S1460.
 func CxAstWithoutPackagesMakeFof() *ast.CXProgram {
 	heapSizeMinBytes := ast.MinHeapSize()
 	state := &ast.CxIrState{}
 	state.CxIrStateInit()
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a heap literal, site S1461.
 	newPrgrm := &ast.CXProgram{
 		Packages:       make(map[stringpool.StringGid]ast.CXPackageIndex, 0),

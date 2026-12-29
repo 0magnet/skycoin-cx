@@ -69,13 +69,13 @@ func (mng *CxAbiHostStateMng) cxAbiHostStateMngSlotRelease(index uint32) {
 	mng.cxAbiHostStateMngStateCount--
 }
 
-// CxAbiHostStateLen is the number of live states.
-func (mng *CxAbiHostStateMng) CxAbiHostStateLen() int {
+// CxAbiHostStateCountReadFof is the number of live states.
+func (mng *CxAbiHostStateMng) CxAbiHostStateCountReadFof() int {
 	return mng.cxAbiHostStateMngStateCount
 }
 
-// CxAbiHostStateCap is the number of slots.
-func (mng *CxAbiHostStateMng) CxAbiHostStateCap() int {
+// CxAbiHostStateSlotCountReadFof is the number of slots.
+func (mng *CxAbiHostStateMng) CxAbiHostStateSlotCountReadFof() int {
 	return len(mng.cxAbiHostStateMngStates)
 }
 

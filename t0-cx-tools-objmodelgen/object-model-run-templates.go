@@ -35,9 +35,9 @@ type {{.ObjectTypeName}}Mng struct {
 	{{.ObjectTypeName}}MngLen int // live objects
 }
 
-// {{.ObjectTypeName}}Alloc returns the Gid of a new zero {{.ObjectTypeName}} in the lowest free
+// {{.ObjectTypeName}}AllocateFon returns the Gid of a new zero {{.ObjectTypeName}} in the lowest free
 // slot, or {{.ObjectTypeName}}GidNil when there is none.
-func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}Alloc() {{.ObjectTypeName}}Gid {
+func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}AllocateFon() {{.ObjectTypeName}}Gid {
 	for index := range manager.{{.ObjectTypeName}}MngObjects {
 		if manager.{{.ObjectTypeName}}MngLive[index] || manager.{{.ObjectTypeName}}MngGenerations[index] == gidtag.GidGenerationLast {
 			continue
@@ -53,9 +53,9 @@ func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}Alloc() {{.ObjectTypeN
 	return {{.ObjectTypeName}}GidNil
 }
 
-// {{.ObjectTypeName}}Get returns a borrowed pointer to the object, or nil when gid names
-// no live object, which {{.ObjectTypeName}}GidFault explains. Do not keep it over a call.
-func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}Get(gid {{.ObjectTypeName}}Gid) *{{.ObjectTypeName}} {
+// {{.ObjectTypeName}}ReadFof returns a borrowed pointer to the object, or nil when gid names
+// no live object, which {{.ObjectTypeName}}GidFaultReadFof explains. Do not keep it over a call.
+func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}ReadFof(gid {{.ObjectTypeName}}Gid) *{{.ObjectTypeName}} {
 	index := gidtag.GidSlotIndex(int64(gid))
 	if gidtag.GidTag(int64(gid)) != {{.ObjectTypeName}}GidTypeTag || index >= {{.ObjectTypeName}}MngCap ||
 		!manager.{{.ObjectTypeName}}MngLive[index] || manager.{{.ObjectTypeName}}MngGenerations[index] != gidtag.GidSlotGeneration(int64(gid)) {
@@ -64,10 +64,10 @@ func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}Get(gid {{.ObjectTypeN
 	return &manager.{{.ObjectTypeName}}MngObjects[index]
 }
 
-// {{.ObjectTypeName}}Release frees the object, and raises the generation of its slot so
+// {{.ObjectTypeName}}ReleaseFon frees the object, and raises the generation of its slot so
 // gid names nothing. It reports false when gid names no live object.
-func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}Release(gid {{.ObjectTypeName}}Gid) bool {
-	object := manager.{{.ObjectTypeName}}Get(gid)
+func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}ReleaseFon(gid {{.ObjectTypeName}}Gid) bool {
+	object := manager.{{.ObjectTypeName}}ReadFof(gid)
 	if object == nil {
 		return false
 	}
@@ -79,22 +79,22 @@ func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}Release(gid {{.ObjectT
 	return true
 }
 
-// {{.ObjectTypeName}}GidFault says why gid names no live object.
-func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}GidFault(gid {{.ObjectTypeName}}Gid) gidtag.GidFault {
+// {{.ObjectTypeName}}GidFaultReadFof says why gid names no live object.
+func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}GidFaultReadFof(gid {{.ObjectTypeName}}Gid) gidtag.GidFault {
 	return gidtag.GidFaultOf(int64(gid), {{.ObjectTypeName}}GidTypeTag, manager.{{.ObjectTypeName}}MngLive[:], manager.{{.ObjectTypeName}}MngGenerations[:])
 }
 
-// {{.ObjectTypeName}}GidOfIndex returns the Gid of the live object in slot index, for an
+// {{.ObjectTypeName}}GidOfIndexFindFof returns the Gid of the live object in slot index, for an
 // opcode whose handle is the bare slot number, or {{.ObjectTypeName}}GidNil.
-func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}GidOfIndex(index int32) {{.ObjectTypeName}}Gid {
+func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}GidOfIndexFindFof(index int32) {{.ObjectTypeName}}Gid {
 	if uint32(index) >= {{.ObjectTypeName}}MngCap || !manager.{{.ObjectTypeName}}MngLive[index] {
 		return {{.ObjectTypeName}}GidNil
 	}
 	return {{.ObjectTypeName}}Gid(gidtag.GidOfSlot({{.ObjectTypeName}}GidTypeTag, manager.{{.ObjectTypeName}}MngGenerations[index], uint32(index)))
 }
 
-// {{.ObjectTypeName}}Len is the number of live objects.
-func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}Len() int {
+// {{.ObjectTypeName}}CountReadFof is the number of live objects.
+func (manager *{{.ObjectTypeName}}Mng) {{.ObjectTypeName}}CountReadFof() int {
 	return manager.{{.ObjectTypeName}}MngLen
 }
 {{end}}
@@ -113,18 +113,18 @@ func TestFunctional{{.ObjectTypeName}}Mng(t *testing.T) {
 	manager := &{{.ObjectTypeName}}Mng{}
 	var gids [{{.ObjectTypeName}}MngCap]{{.ObjectTypeName}}Gid
 	for index := range gids {
-		gids[index] = manager.{{.ObjectTypeName}}Alloc()
-		if manager.{{.ObjectTypeName}}Get(gids[index]) == nil || manager.{{.ObjectTypeName}}GidOfIndex(int32(index)) != gids[index] {
+		gids[index] = manager.{{.ObjectTypeName}}AllocateFon()
+		if manager.{{.ObjectTypeName}}ReadFof(gids[index]) == nil || manager.{{.ObjectTypeName}}GidOfIndexFindFof(int32(index)) != gids[index] {
 			t.Fatalf("slot %d is not live after its Alloc", index)
 		}
 	}
-	if gid := manager.{{.ObjectTypeName}}Alloc(); gid != {{.ObjectTypeName}}GidNil || manager.{{.ObjectTypeName}}Len() != {{.ObjectTypeName}}MngCap {
-		t.Fatalf("Alloc of a full manager gives %#x, Len %d", int64(gid), manager.{{.ObjectTypeName}}Len())
+	if gid := manager.{{.ObjectTypeName}}AllocateFon(); gid != {{.ObjectTypeName}}GidNil || manager.{{.ObjectTypeName}}CountReadFof() != {{.ObjectTypeName}}MngCap {
+		t.Fatalf("Alloc of a full manager gives %#x, Len %d", int64(gid), manager.{{.ObjectTypeName}}CountReadFof())
 	}
-	if !manager.{{.ObjectTypeName}}Release(gids[0]) || manager.{{.ObjectTypeName}}Release(gids[0]) || manager.{{.ObjectTypeName}}GidOfIndex(0) != {{.ObjectTypeName}}GidNil {
+	if !manager.{{.ObjectTypeName}}ReleaseFon(gids[0]) || manager.{{.ObjectTypeName}}ReleaseFon(gids[0]) || manager.{{.ObjectTypeName}}GidOfIndexFindFof(0) != {{.ObjectTypeName}}GidNil {
 		t.Fatal("a release frees a slot once")
 	}
-	if manager.{{.ObjectTypeName}}Alloc() == gids[0] {
+	if manager.{{.ObjectTypeName}}AllocateFon() == gids[0] {
 		t.Fatal("a reused slot gives the old Gid")
 	}
 	for want, gid := range map[string]{{.ObjectTypeName}}Gid{
@@ -133,17 +133,17 @@ func TestFunctional{{.ObjectTypeName}}Mng(t *testing.T) {
 		"of type": {{.ObjectTypeName}}Gid(gidtag.GidOfSlot({{.ObjectTypeName}}GidTypeTag+1, 1, 0)),
 		"has no slot": {{.ObjectTypeName}}Gid(gidtag.GidOfSlot({{.ObjectTypeName}}GidTypeTag, 1, {{.ObjectTypeName}}MngCap)),
 	} {
-		if text := manager.{{.ObjectTypeName}}GidFault(gid).Error(); manager.{{.ObjectTypeName}}Get(gid) != nil || !strings.Contains(text, want) || !strings.Contains(text, "{{.ObjectTypeName}}") {
+		if text := manager.{{.ObjectTypeName}}GidFaultReadFof(gid).Error(); manager.{{.ObjectTypeName}}ReadFof(gid) != nil || !strings.Contains(text, want) || !strings.Contains(text, "{{.ObjectTypeName}}") {
 			t.Errorf("the fault of %#x is %q, want %q", int64(gid), text, want)
 		}
 	}
-	if manager.{{.ObjectTypeName}}GidOfIndex(-1) != {{.ObjectTypeName}}GidNil || manager.{{.ObjectTypeName}}GidOfIndex({{.ObjectTypeName}}MngCap) != {{.ObjectTypeName}}GidNil {
+	if manager.{{.ObjectTypeName}}GidOfIndexFindFof(-1) != {{.ObjectTypeName}}GidNil || manager.{{.ObjectTypeName}}GidOfIndexFindFof({{.ObjectTypeName}}MngCap) != {{.ObjectTypeName}}GidNil {
 		t.Error("an index outside the slots has a Gid")
 	}
 	// A slot at the last generation is never used again.
 	manager = &{{.ObjectTypeName}}Mng{}
 	manager.{{.ObjectTypeName}}MngGenerations[0] = gidtag.GidGenerationLast
-	if gid := manager.{{.ObjectTypeName}}Alloc(); gidtag.GidSlotIndex(int64(gid)) == 0 {
+	if gid := manager.{{.ObjectTypeName}}AllocateFon(); gidtag.GidSlotIndex(int64(gid)) == 0 {
 		t.Error("Alloc reuses a slot of the last generation")
 	}
 }

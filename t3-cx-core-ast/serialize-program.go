@@ -43,7 +43,7 @@ func SerializedSizesOf(prgrm *CXProgram, includeMemory, wholeMemory bool) (Seria
 // Deserialize deserializes a serialized CX program back to its golang struct representation.
 // A nil codec reads b as uncompressed. A non-nil codec must be initialized.
 // The program's CompileErrorPrint is left nil for the caller to set.
-// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 // Now a constructor, site S0461.
 func Deserialize(b []byte, codec SerializeCodec) (*CXProgram, error) {
 	if codec != nil {
@@ -56,7 +56,7 @@ func Deserialize(b []byte, codec SerializeCodec) (*CXProgram, error) {
 		return nil, err
 	}
 	decoder := serializeDecoder{serializeDecoderBytes: b, serializeDecoderPosition: serializeHeaderSizeBytes}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a heap literal, site S0462.
 	prgrm := &CXProgram{CxIrState: &CxIrState{}}
 	prgrm.CxIrState.CxIrStateInit()
@@ -211,7 +211,7 @@ func deserializeStructReference(prgrm *CXProgram, decoder *serializeDecoder) *CX
 	if index < 0 || decoder.serializeDecoderError != nil {
 		return nil
 	}
-	// OBJMODEL: state.CXStructMng.CXStructGet(gid), phase 5 #337.
+	// OBJMODEL: state.CXStructMng.CXStructReadFof(gid), phase 5 #337.
 	// Now a pointer into an arena, as compiled programs hold it.
 	return &prgrm.CXStructs[index]
 }
@@ -229,7 +229,7 @@ func deserializeOwnedStruct(decoder *serializeDecoder) *CXStruct {
 	if !decoder.serializeDecoderBool() {
 		return nil
 	}
-	// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 	// Now a heap literal, as compiled programs hold it.
 	strct := &CXStruct{}
 	deserializeStruct(decoder, strct)
@@ -694,8 +694,8 @@ func deserializeStructs(prgrm *CXProgram, decoder *serializeDecoder) {
 
 func serializeFunctions(prgrm *CXProgram, encoder *serializeEncoder) error {
 	functionMng := &prgrm.CxIrState.CXFunctionMng
-	return serializeMng(encoder, functionMng.CXFunctionMngSlot, serializeMngSlots{
-		functionMng.CXFunctionCap(), functionMng.CXFunctionMngGenerations, functionMng.CXFunctionMngLive, functionMng.CXFunctionMngFree,
+	return serializeMng(encoder, functionMng.CXFunctionMngSlotReadFof, serializeMngSlots{
+		functionMng.CXFunctionSlotCountReadFof(), functionMng.CXFunctionMngGenerations, functionMng.CXFunctionMngLive, functionMng.CXFunctionMngFree,
 		functionMng.CXFunctionMngNext, functionMng.CXFunctionMngRetired, functionMng.CXFunctionMngLen, functionMng.CXFunctionMngGrowable,
 	}, func(fn *CXFunction) error {
 		return serializeFunction(prgrm, encoder, fn)
@@ -805,7 +805,7 @@ func deserializeFunction(prgrm *CXProgram, decoder *serializeDecoder, fn *CXFunc
 		fn.ListOfPointers = make([]*CXArgument, elementCount)
 		for i := range fn.ListOfPointers {
 			if decoder.serializeDecoderBool() {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 				// Now a heap literal, as compiled programs hold the GC roots.
 				fn.ListOfPointers[i] = &CXArgument{}
 				deserializeArgument(prgrm, decoder, fn.ListOfPointers[i])
@@ -869,8 +869,8 @@ func serializeExpressions(prgrm *CXProgram, encoder *serializeEncoder) error {
 		encoder.serializeEncoderInt(int64(op.ElseDelta))
 	}
 	lineMng := &prgrm.CxIrState.CXLineMng
-	return serializeMng(encoder, lineMng.CXLineMngSlot, serializeMngSlots{
-		lineMng.CXLineCap(), lineMng.CXLineMngGenerations, lineMng.CXLineMngLive, lineMng.CXLineMngFree,
+	return serializeMng(encoder, lineMng.CXLineMngSlotReadFof, serializeMngSlots{
+		lineMng.CXLineSlotCountReadFof(), lineMng.CXLineMngGenerations, lineMng.CXLineMngLive, lineMng.CXLineMngFree,
 		lineMng.CXLineMngNext, lineMng.CXLineMngRetired, lineMng.CXLineMngLen, lineMng.CXLineMngGrowable,
 	}, func(line *CXLine) error {
 		encoder.serializeEncoderInt(int64(line.FileName))
@@ -985,16 +985,16 @@ func deserializeArgument(prgrm *CXProgram, decoder *serializeDecoder, arg *CXArg
 
 func serializeArguments(prgrm *CXProgram, encoder *serializeEncoder) error {
 	arguments := &prgrm.CxIrState.CXArgumentMng
-	err := serializeMng(encoder, arguments.CXArgumentMngSlot, serializeMngSlots{
-		arguments.CXArgumentCap(), arguments.CXArgumentMngGenerations, arguments.CXArgumentMngLive, arguments.CXArgumentMngFree,
+	err := serializeMng(encoder, arguments.CXArgumentMngSlotReadFof, serializeMngSlots{
+		arguments.CXArgumentSlotCountReadFof(), arguments.CXArgumentMngGenerations, arguments.CXArgumentMngLive, arguments.CXArgumentMngFree,
 		arguments.CXArgumentMngNext, arguments.CXArgumentMngRetired, arguments.CXArgumentMngLen, arguments.CXArgumentMngGrowable,
 	}, func(arg *CXArgument) error { return serializeArgument(prgrm, encoder, arg) })
 	if err != nil {
 		return err
 	}
 	debug := &prgrm.CxIrState.CXArgumentDebugMng
-	return serializeMng(encoder, debug.CXArgumentDebugMngSlot, serializeMngSlots{
-		debug.CXArgumentDebugCap(), debug.CXArgumentDebugMngGenerations, debug.CXArgumentDebugMngLive, debug.CXArgumentDebugMngFree,
+	return serializeMng(encoder, debug.CXArgumentDebugMngSlotReadFof, serializeMngSlots{
+		debug.CXArgumentDebugSlotCountReadFof(), debug.CXArgumentDebugMngGenerations, debug.CXArgumentDebugMngLive, debug.CXArgumentDebugMngFree,
 		debug.CXArgumentDebugMngNext, debug.CXArgumentDebugMngRetired, debug.CXArgumentDebugMngLen, debug.CXArgumentDebugMngGrowable,
 	}, func(details *CXArgumentDebug) error {
 		encoder.serializeEncoderInt(int64(details.FileName))
@@ -1033,8 +1033,8 @@ func deserializeArguments(prgrm *CXProgram, decoder *serializeDecoder) {
 func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error {
 	state := prgrm.CxIrState
 	signatures := &state.CXTypeSignatureMng
-	err := serializeMng(encoder, signatures.CXTypeSignatureMngSlot, serializeMngSlots{
-		signatures.CXTypeSignatureCap(), signatures.CXTypeSignatureMngGenerations, signatures.CXTypeSignatureMngLive, signatures.CXTypeSignatureMngFree,
+	err := serializeMng(encoder, signatures.CXTypeSignatureMngSlotReadFof, serializeMngSlots{
+		signatures.CXTypeSignatureSlotCountReadFof(), signatures.CXTypeSignatureMngGenerations, signatures.CXTypeSignatureMngLive, signatures.CXTypeSignatureMngFree,
 		signatures.CXTypeSignatureMngNext, signatures.CXTypeSignatureMngRetired, signatures.CXTypeSignatureMngLen, signatures.CXTypeSignatureMngGrowable,
 	}, func(signature *CXTypeSignature) error {
 		encoder.serializeEncoderInt(int64(signature.Index))
@@ -1052,8 +1052,8 @@ func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error 
 		return err
 	}
 	arrays := &state.CXTypeSignatureArrayMng
-	err = serializeMng(encoder, arrays.CXTypeSignatureArrayMngSlot, serializeMngSlots{
-		arrays.CXTypeSignatureArrayCap(), arrays.CXTypeSignatureArrayMngGenerations, arrays.CXTypeSignatureArrayMngLive, arrays.CXTypeSignatureArrayMngFree,
+	err = serializeMng(encoder, arrays.CXTypeSignatureArrayMngSlotReadFof, serializeMngSlots{
+		arrays.CXTypeSignatureArraySlotCountReadFof(), arrays.CXTypeSignatureArrayMngGenerations, arrays.CXTypeSignatureArrayMngLive, arrays.CXTypeSignatureArrayMngFree,
 		arrays.CXTypeSignatureArrayMngNext, arrays.CXTypeSignatureArrayMngRetired, arrays.CXTypeSignatureArrayMngLen, arrays.CXTypeSignatureArrayMngGrowable,
 	}, func(array *CXTypeSignatureArray) error {
 		encoder.serializeEncoderInt(int64(array.Meta))
@@ -1068,8 +1068,8 @@ func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error 
 		return err
 	}
 	structs := &state.CXTypeSignatureStructMng
-	return serializeMng(encoder, structs.CXTypeSignatureStructMngSlot, serializeMngSlots{
-		structs.CXTypeSignatureStructCap(), structs.CXTypeSignatureStructMngGenerations, structs.CXTypeSignatureStructMngLive, structs.CXTypeSignatureStructMngFree,
+	return serializeMng(encoder, structs.CXTypeSignatureStructMngSlotReadFof, serializeMngSlots{
+		structs.CXTypeSignatureStructSlotCountReadFof(), structs.CXTypeSignatureStructMngGenerations, structs.CXTypeSignatureStructMngLive, structs.CXTypeSignatureStructMngFree,
 		structs.CXTypeSignatureStructMngNext, structs.CXTypeSignatureStructMngRetired, structs.CXTypeSignatureStructMngLen, structs.CXTypeSignatureStructMngGrowable,
 	}, func(signature *CXTypeSignatureStruct) error {
 		encoder.serializeEncoderLength(len(signature.Fields), signature.Fields == nil)
@@ -1237,7 +1237,7 @@ func deserializeOpcodeSet(decoder *serializeDecoder, set *opcodetable.OpcodeSet)
 }
 
 // serializeFunctionGidValid reports whether gid is CXFunctionGidNil or names
-// a live function of prgrm, the checks CXFunctionGet asserts.
+// a live function of prgrm, the checks CXFunctionReadFof asserts.
 func serializeFunctionGidValid(prgrm *CXProgram, gid CXFunctionGid) bool {
 	if gid == CXFunctionGidNil {
 		return true

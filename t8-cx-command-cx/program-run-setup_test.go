@@ -51,8 +51,8 @@ func initProgram() {
 	astbuild.ConstantsInit()
 	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
 	netopcodes.ConstantsInit(astbuild.ConstI32Add)
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0064 S0065.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0064 S0065.
 	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 }

@@ -33,12 +33,12 @@ func (op *CXAtomicOperator) OperatorNameBytesGet(prgrm *CXProgram) []byte {
 // InputAdd ...
 func (op *CXAtomicOperator) InputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) {
 	if op.Inputs == nil {
-		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+		// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 		// Now a heap literal, site S0090.
 		op.Inputs = &CXStruct{Package: op.Package}
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0091.
 	typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 	if typeSignature.Package == -1 {
@@ -47,7 +47,7 @@ func (op *CXAtomicOperator) InputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSi
 
 	// Add Package if arg has no package
 	if typeSignature.Type == TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0092.
 		arg := prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSignature.Meta))
 		if arg.Package == -1 {
@@ -77,12 +77,12 @@ func (op *CXAtomicOperator) InputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
 // OutputAdd ...
 func (op *CXAtomicOperator) OutputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeSignatureIndex) {
 	if op.Outputs == nil {
-		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+		// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 		// Now a heap literal, site S0093.
 		op.Outputs = &CXStruct{Package: op.Package}
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0094.
 	typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 	if typeSignature.Package == -1 {
@@ -91,7 +91,7 @@ func (op *CXAtomicOperator) OutputAdd(prgrm *CXProgram, typeSignatureIdx CXTypeS
 
 	// Add Package if arg has no package
 	if typeSignature.Type == TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0095.
 		arg := prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSignature.Meta))
 		if arg.Package == -1 {

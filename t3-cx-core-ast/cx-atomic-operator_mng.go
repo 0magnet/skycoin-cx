@@ -26,8 +26,8 @@ type CXAtomicOperatorMng struct {
 	CXAtomicOperatorMngRunInvariant     *assert.RunInvariantState // the run a failed check ends
 }
 
-// CXAtomicOperatorMngInit sets the Cap and whether the manager may grow.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngInit(run *assert.RunInvariantState, capacity int, growable bool) {
+// CXAtomicOperatorMngInitializeFon sets the Cap and whether the manager may grow.
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngInitializeFon(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.CXAtomicOperatorMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(run, CXAtomicOperatorGidTypeTag, manager.CXAtomicOperatorMngLen, capacity)
 	}
@@ -40,37 +40,37 @@ func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngInit(run *assert.RunInvar
 	}
 }
 
-// CXAtomicOperatorAlloc returns the Gid of a new zero CXAtomicOperator. It never moves an
+// CXAtomicOperatorAllocateFon returns the Gid of a new zero CXAtomicOperator. It never moves an
 // object, so a Get pointer stays valid until the next grow boundary. A full
 // growable manager adds an overflow page, a full fixed one asserts.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorAlloc() CXAtomicOperatorGid {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorAllocateFon() CXAtomicOperatorGid {
 	var index uint32
 	if free := len(manager.CXAtomicOperatorMngFree); free > 0 {
 		index = manager.CXAtomicOperatorMngFree[free-1]
 		manager.CXAtomicOperatorMngFree = manager.CXAtomicOperatorMngFree[:free-1]
 	} else {
 		if int(manager.CXAtomicOperatorMngNext) == len(manager.CXAtomicOperatorMngGenerations) {
-			manager.CXAtomicOperatorMngOverflowAdd()
+			manager.CXAtomicOperatorMngOverflowPageAddFon()
 		}
 		index = manager.CXAtomicOperatorMngNext
 		manager.CXAtomicOperatorMngNext++
 		manager.CXAtomicOperatorMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	*manager.CXAtomicOperatorMngSlot(index) = CXAtomicOperator{}
+	*manager.CXAtomicOperatorMngSlotReadFof(index) = CXAtomicOperator{}
 	manager.CXAtomicOperatorMngLive[index] = true
 	manager.CXAtomicOperatorMngLen++
 	if manager.CXAtomicOperatorMngLen != int(manager.CXAtomicOperatorMngNext)-len(manager.CXAtomicOperatorMngFree)-int(manager.CXAtomicOperatorMngRetired) {
-		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorAlloc: Len %d is not the live slot count", manager.CXAtomicOperatorMngLen)))
+		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorAllocateFon: Len %d is not the live slot count", manager.CXAtomicOperatorMngLen)))
 	}
 	return CXAtomicOperatorGid(objmodel.GidCompose(manager.CXAtomicOperatorMngRunInvariant, CXAtomicOperatorGidTypeTag, manager.CXAtomicOperatorMngGenerations[index], index))
 }
 
-// CXAtomicOperatorMngOverflowAdd adds an overflow page to a full manager. A fixed
+// CXAtomicOperatorMngOverflowPageAddFon adds an overflow page to a full manager. A fixed
 // manager or one at objmodel.GidCapMax asserts.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngOverflowAdd() {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngOverflowPageAddFon() {
 	capacity := len(manager.CXAtomicOperatorMngGenerations)
 	if !manager.CXAtomicOperatorMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorAlloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorAllocateFon on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXAtomicOperatorMngOverflow) == 0 {
 		manager.CXAtomicOperatorMngOverflowPageSize = max(len(manager.CXAtomicOperatorMngObjects)/4, 16)
@@ -82,36 +82,36 @@ func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngOverflowAdd() {
 	manager.CXAtomicOperatorMngLive = append(manager.CXAtomicOperatorMngLive, make([]bool, slots)...)
 }
 
-// CXAtomicOperatorMngSlot returns the object in slot index, below the Cap, without
+// CXAtomicOperatorMngSlotReadFof returns the object in slot index, below the Cap, without
 // checking that it is live.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngSlot(index uint32) *CXAtomicOperator {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngSlotReadFof(index uint32) *CXAtomicOperator {
 	if objects := manager.CXAtomicOperatorMngObjects; uint64(index) < uint64(len(objects)) {
 		return &objects[index]
 	}
-	return manager.CXAtomicOperatorMngOverflowSlot(index)
+	return manager.CXAtomicOperatorMngOverflowPageSlotReadFof(index)
 }
 
-// CXAtomicOperatorMngOverflowSlot returns the object in slot index of an overflow page.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngOverflowSlot(index uint32) *CXAtomicOperator {
+// CXAtomicOperatorMngOverflowPageSlotReadFof returns the object in slot index of an overflow page.
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngOverflowPageSlotReadFof(index uint32) *CXAtomicOperator {
 	offset := int(index) - len(manager.CXAtomicOperatorMngObjects)
 	pageSize := manager.CXAtomicOperatorMngOverflowPageSize
 	return &manager.CXAtomicOperatorMngOverflow[offset/pageSize][offset%pageSize]
 }
 
-// CXAtomicOperatorRelease zeroes the object and frees its slot. The slot's
+// CXAtomicOperatorReleaseFon zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorRelease(gid CXAtomicOperatorGid) {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorReleaseFon(gid CXAtomicOperatorGid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXAtomicOperatorGidTypeTag || uint64(index) >= uint64(len(manager.CXAtomicOperatorMngLive)) ||
 		!manager.CXAtomicOperatorMngLive[index] || manager.CXAtomicOperatorMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(manager.CXAtomicOperatorMngRunInvariant, int64(gid), CXAtomicOperatorGidTypeTag, len(manager.CXAtomicOperatorMngLive))
 		if !manager.CXAtomicOperatorMngLive[index] {
-			assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorRelease of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorReleaseFon of slot %d, which is not live, a double release", index)))
 		}
-		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXAtomicOperatorMngGenerations[index])))
+		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorReleaseFon of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXAtomicOperatorMngGenerations[index])))
 	}
-	*manager.CXAtomicOperatorMngSlot(index) = CXAtomicOperator{}
+	*manager.CXAtomicOperatorMngSlotReadFof(index) = CXAtomicOperator{}
 	manager.CXAtomicOperatorMngLive[index] = false
 	manager.CXAtomicOperatorMngGenerations[index]++
 	if manager.CXAtomicOperatorMngGenerations[index] == objmodel.GidGenerationLast {
@@ -121,37 +121,37 @@ func (manager *CXAtomicOperatorMng) CXAtomicOperatorRelease(gid CXAtomicOperator
 	}
 	manager.CXAtomicOperatorMngLen--
 	if manager.CXAtomicOperatorMngLen < 0 || manager.CXAtomicOperatorMngLen != int(manager.CXAtomicOperatorMngNext)-len(manager.CXAtomicOperatorMngFree)-int(manager.CXAtomicOperatorMngRetired) {
-		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorRelease: Len %d is not the live slot count", manager.CXAtomicOperatorMngLen)))
+		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorReleaseFon: Len %d is not the live slot count", manager.CXAtomicOperatorMngLen)))
 	}
 }
 
-// CXAtomicOperatorGet returns a borrowed pointer to the object. It is stale after the
+// CXAtomicOperatorReadFof returns a borrowed pointer to the object. It is stale after the
 // next grow boundary or a Release of gid.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorGet(gid CXAtomicOperatorGid) *CXAtomicOperator {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorReadFof(gid CXAtomicOperatorGid) *CXAtomicOperator {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXAtomicOperatorGidTypeTag || uint64(index) >= uint64(len(manager.CXAtomicOperatorMngLive)) ||
 		!manager.CXAtomicOperatorMngLive[index] || manager.CXAtomicOperatorMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidGetFailureReport(manager.CXAtomicOperatorMngRunInvariant, int64(gid), CXAtomicOperatorGidTypeTag, len(manager.CXAtomicOperatorMngLive), manager.CXAtomicOperatorMngLive, manager.CXAtomicOperatorMngGenerations)
 	}
-	return manager.CXAtomicOperatorMngSlot(index)
+	return manager.CXAtomicOperatorMngSlotReadFof(index)
 }
 
-// CXAtomicOperatorLen is the number of live objects.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorLen() int {
+// CXAtomicOperatorCountReadFof is the number of live objects.
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorCountReadFof() int {
 	return manager.CXAtomicOperatorMngLen
 }
 
-// CXAtomicOperatorCap is the number of slots, retired ones and overflow pages
+// CXAtomicOperatorSlotCountReadFof is the number of slots, retired ones and overflow pages
 // included.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorCap() int {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorSlotCountReadFof() int {
 	return len(manager.CXAtomicOperatorMngGenerations)
 }
 
-// CXAtomicOperatorMngGrowBoundary merges the overflow pages into one array that
+// CXAtomicOperatorMngOverflowPagesMergeFon merges the overflow pages into one array that
 // holds every slot used so far plus a quarter more, and returns the old and
 // new len of the array. It moves the array, so it runs only where no Get
 // pointer is held.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngGrowBoundary() (int, int) {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngOverflowPagesMergeFon() (int, int) {
 	stored := len(manager.CXAtomicOperatorMngObjects)
 	if len(manager.CXAtomicOperatorMngOverflow) == 0 {
 		return stored, stored
@@ -175,11 +175,11 @@ func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngGrowBoundary() (int, int)
 	return stored, int(grown)
 }
 
-// CXAtomicOperatorMngTeardown asserts that Len is 0 and drops the arrays, which leaves
+// CXAtomicOperatorMngArraysReleaseFon asserts that Len is 0 and drops the arrays, which leaves
 // Cap at 0.
-func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngTeardown() {
+func (manager *CXAtomicOperatorMng) CXAtomicOperatorMngArraysReleaseFon() {
 	if manager.CXAtomicOperatorMngLen != 0 {
-		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorMngTeardown with %d live objects, a leak", manager.CXAtomicOperatorMngLen)))
+		assert.RunInvariantTrue(manager.CXAtomicOperatorMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXAtomicOperatorMngArraysReleaseFon with %d live objects, a leak", manager.CXAtomicOperatorMngLen)))
 	}
 	*manager = CXAtomicOperatorMng{}
 }

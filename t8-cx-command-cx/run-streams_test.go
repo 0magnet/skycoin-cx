@@ -31,7 +31,7 @@ func TestFunctionalObjectModelGrowWarningWriter(t *testing.T) {
 	state.CxIrStateMngGrowBoundary(io.Discard)
 	lineMng := &state.CXLineMng
 	for len(lineMng.CXLineMngOverflow) == 0 {
-		lineMng.CXLineAlloc()
+		lineMng.CXLineAllocateFon()
 	}
 	var stderr strings.Builder
 	state.CxIrStateMngGrowBoundary(&stderr)

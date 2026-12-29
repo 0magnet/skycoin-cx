@@ -11,8 +11,8 @@ import (
 func TestFunctionalCxAbiHostStateMng(t *testing.T) {
 	mng := CxAbiHostStateMngMakeFof(1)
 	first := mng.CxAbiHostStateCreateFon()
-	if mng.CxAbiHostStateFindFof(first) == nil || mng.CxAbiHostStateCreateFon() != CxAbiHostStateGidNil || mng.CxAbiHostStateLen() != 1 || mng.CxAbiHostStateCap() != 1 {
-		t.Fatalf("gid %#x, length %d", int64(first), mng.CxAbiHostStateLen())
+	if mng.CxAbiHostStateFindFof(first) == nil || mng.CxAbiHostStateCreateFon() != CxAbiHostStateGidNil || mng.CxAbiHostStateCountReadFof() != 1 || mng.CxAbiHostStateSlotCountReadFof() != 1 {
+		t.Fatalf("gid %#x, length %d", int64(first), mng.CxAbiHostStateCountReadFof())
 	}
 	mng.CxAbiHostStateFindFof(first).CxAbiHostStateClockMonotonicNanoseconds = 5
 	mng.CxAbiHostStateRemoveFon(first)
@@ -33,7 +33,7 @@ func TestFunctionalCxAbiHostStateMng(t *testing.T) {
 	}
 	mng.cxAbiHostStateMngGenerations[0] = gidtag.GidGenerationLast - 1
 	mng.CxAbiHostStateMngTeardownFon()
-	if mng.CxAbiHostStateLen() != 0 || mng.CxAbiHostStateCreateFon() != CxAbiHostStateGidNil {
+	if mng.CxAbiHostStateCountReadFof() != 0 || mng.CxAbiHostStateCreateFon() != CxAbiHostStateGidNil {
 		t.Error("a slot at the last generation is used again")
 	}
 }

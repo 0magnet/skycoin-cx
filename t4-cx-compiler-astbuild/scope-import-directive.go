@@ -388,7 +388,7 @@ func importScopedCheckName(prgrm *ast.CXProgram, pkg *ast.CXPackage, index int, 
 		return
 	}
 	if fnIdx, found := pkg.Functions[importedName]; found {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 		importScopedMaskReport(prgrm, importedName, fn.FileName, fn.FileLine, fn.FileColumn, position)
 		return
 	}

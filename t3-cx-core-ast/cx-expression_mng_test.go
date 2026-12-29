@@ -12,27 +12,27 @@ import (
 
 func CXExpressionMngTestCheck(t *testing.T, manager *CXExpressionMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXExpressionLen() != wantLen || manager.CXExpressionCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXExpressionLen(), manager.CXExpressionCap(), wantLen, wantCap)
+	if manager.CXExpressionCountReadFof() != wantLen || manager.CXExpressionSlotCountReadFof() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXExpressionCountReadFof(), manager.CXExpressionSlotCountReadFof(), wantLen, wantCap)
 	}
 }
 
 func TestUnreachableAssertCXExpressionMngRetirement(t *testing.T) {
 	var manager CXExpressionMng
-	manager.CXExpressionMngInit(&assert.RunInvariantState{}, 2, false)
-	manager.CXExpressionAlloc()
+	manager.CXExpressionMngInitializeFon(&assert.RunInvariantState{}, 2, false)
+	manager.CXExpressionAllocateFon()
 	manager.CXExpressionMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXExpressionRelease(CXExpressionGid(objmodel.GidCompose(nil, CXExpressionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXExpressionReleaseFon(CXExpressionGid(objmodel.GidCompose(nil, CXExpressionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXExpressionMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXExpressionMngRetired != 1 || len(manager.CXExpressionMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXExpressionMngRetired, len(manager.CXExpressionMngFree))
 	}
-	next := manager.CXExpressionAlloc()
+	next := manager.CXExpressionAllocateFon()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXExpressionRelease(next)
-	manager.CXExpressionMngTeardown()
+	manager.CXExpressionReleaseFon(next)
+	manager.CXExpressionMngArraysReleaseFon()
 	CXExpressionMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
@@ -42,55 +42,55 @@ var CXExpressionMngTestAsserts = map[string]struct {
 	run  func(manager *CXExpressionMng)
 	want string
 }{
-	"get nil":      {func(manager *CXExpressionMng) { manager.CXExpressionGet(CXExpressionGidNil) }, "is nil or negative"},
-	"get negative": {func(manager *CXExpressionMng) { manager.CXExpressionGet(-1) }, "is nil or negative"},
+	"get nil":      {func(manager *CXExpressionMng) { manager.CXExpressionReadFof(CXExpressionGidNil) }, "is nil or negative"},
+	"get negative": {func(manager *CXExpressionMng) { manager.CXExpressionReadFof(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXExpressionMng) {
-		manager.CXExpressionAlloc()
-		manager.CXExpressionGet(CXExpressionGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
+		manager.CXExpressionAllocateFon()
+		manager.CXExpressionReadFof(CXExpressionGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXExpressionMng) {
-		manager.CXExpressionAlloc()
-		manager.CXExpressionGet(CXExpressionGid(objmodel.GidCompose(nil, CXExpressionGidTypeTag, 1, 1)))
+		manager.CXExpressionAllocateFon()
+		manager.CXExpressionReadFof(CXExpressionGid(objmodel.GidCompose(nil, CXExpressionGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXExpressionMng) {
-		gid := manager.CXExpressionAlloc()
-		manager.CXExpressionRelease(gid)
-		manager.CXExpressionGet(gid)
+		gid := manager.CXExpressionAllocateFon()
+		manager.CXExpressionReleaseFon(gid)
+		manager.CXExpressionReadFof(gid)
 	}, "which is not live"},
 	"get stale": {func(manager *CXExpressionMng) {
-		gid := manager.CXExpressionAlloc()
-		manager.CXExpressionRelease(gid)
-		manager.CXExpressionAlloc()
-		manager.CXExpressionGet(gid)
+		gid := manager.CXExpressionAllocateFon()
+		manager.CXExpressionReleaseFon(gid)
+		manager.CXExpressionAllocateFon()
+		manager.CXExpressionReadFof(gid)
 	}, "stale Gid"},
 	"release double": {func(manager *CXExpressionMng) {
-		gid := manager.CXExpressionAlloc()
-		manager.CXExpressionRelease(gid)
-		manager.CXExpressionRelease(gid)
+		gid := manager.CXExpressionAllocateFon()
+		manager.CXExpressionReleaseFon(gid)
+		manager.CXExpressionReleaseFon(gid)
 	}, "a double release"},
 	"release stale": {func(manager *CXExpressionMng) {
-		gid := manager.CXExpressionAlloc()
-		manager.CXExpressionRelease(gid)
-		manager.CXExpressionAlloc()
-		manager.CXExpressionRelease(gid)
+		gid := manager.CXExpressionAllocateFon()
+		manager.CXExpressionReleaseFon(gid)
+		manager.CXExpressionAllocateFon()
+		manager.CXExpressionReleaseFon(gid)
 	}, "stale Gid"},
 	"alloc full": {func(manager *CXExpressionMng) {
-		manager.CXExpressionAlloc()
-		manager.CXExpressionAlloc()
+		manager.CXExpressionAllocateFon()
+		manager.CXExpressionAllocateFon()
 	}, "on a full manager"},
 	"alloc retired full": {func(manager *CXExpressionMng) {
-		manager.CXExpressionAlloc()
+		manager.CXExpressionAllocateFon()
 		manager.CXExpressionMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXExpressionRelease(CXExpressionGid(objmodel.GidCompose(nil, CXExpressionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXExpressionAlloc()
+		manager.CXExpressionReleaseFon(CXExpressionGid(objmodel.GidCompose(nil, CXExpressionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXExpressionAllocateFon()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXExpressionMng) {
-		manager.CXExpressionAlloc()
-		manager.CXExpressionMngInit(manager.CXExpressionMngRunInvariant, 1, false)
+		manager.CXExpressionAllocateFon()
+		manager.CXExpressionMngInitializeFon(manager.CXExpressionMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXExpressionMng) {
-		manager.CXExpressionAlloc()
-		manager.CXExpressionMngTeardown()
+		manager.CXExpressionAllocateFon()
+		manager.CXExpressionMngArraysReleaseFon()
 	}, "invariant violated"},
 }
 
@@ -100,7 +100,7 @@ func TestUnreachableAssertCXExpressionMngAsserts(t *testing.T) {
 			run := &assert.RunInvariantState{}
 			objmodelTestRunInvariant(t, run, testCase.want, func() {
 				var manager CXExpressionMng
-				manager.CXExpressionMngInit(run, 1, false)
+				manager.CXExpressionMngInitializeFon(run, 1, false)
 				testCase.run(&manager)
 			})
 		})

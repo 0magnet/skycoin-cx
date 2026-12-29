@@ -38,7 +38,7 @@ func OpcodeOperatorComparison(opCode int) bool {
 // does not link its library. An opcode's parameters come from
 // constants.OpcodeSignatureTable and a library function's from
 // constants.LibraryFunctionSignatureTable.
-// OBJMODEL: state.CXNativeFunctionMng.CXNativeFunctionAlloc(), phase 4 #356.
+// OBJMODEL: state.CXNativeFunctionMng.CXNativeFunctionAllocateFon(), phase 4 #356.
 // Now a constructor, site S1785.
 func NativeFunctionOf(prgrm *CXProgram, code int) *CXNativeFunction {
 	if code < 0 {
@@ -47,7 +47,7 @@ func NativeFunctionOf(prgrm *CXProgram, code int) *CXNativeFunction {
 			return nil
 		}
 		librarySignature := opcodetable.LibraryFunctionSignatureOf(library, function)
-		// OBJMODEL: state.CXNativeFunctionMng.CXNativeFunctionAlloc(), phase 4 #356.
+		// OBJMODEL: state.CXNativeFunctionMng.CXNativeFunctionAllocateFon(), phase 4 #356.
 		// Now a heap literal, site S1789.
 		return &CXNativeFunction{
 			Opcode:              opcodetable.OpLibraryCall,
@@ -67,7 +67,7 @@ func NativeFunctionOf(prgrm *CXProgram, code int) *CXNativeFunction {
 		}
 		return nil
 	}
-	// OBJMODEL: state.CXNativeFunctionMng.CXNativeFunctionAlloc(), phase 4 #356.
+	// OBJMODEL: state.CXNativeFunctionMng.CXNativeFunctionAllocateFon(), phase 4 #356.
 	// Now a heap literal, site S1786.
 	return &CXNativeFunction{
 		Opcode:  code,
@@ -78,7 +78,7 @@ func NativeFunctionOf(prgrm *CXProgram, code int) *CXNativeFunction {
 
 // NativeParameters makes the arguments of signature parameters. A native has
 // no frame, so their Offset stays 0.
-// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 // Now a constructor, site S1787.
 func NativeParameters(prgrm *CXProgram, parameters []opcodetable.OpcodeParameter) []*CXArgument {
 	// OBJMODEL: state.CXArgumentMng (manager storage) or []CXArgumentGid, phase 4 #326.

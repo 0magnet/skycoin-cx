@@ -26,13 +26,13 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 		// If package not in AST
 		if err != nil || pkg == nil {
 
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now a constructor call, site S1510.
 			newPkg := ast.PackageMake(pkgNameGid)
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1511.
 			pkgIdx := astbuild.AST.PackageAdd(newPkg)
-			// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 			// Now an arena getter, site S1512.
 			newPkg, err := astbuild.AST.PackageFromArrayGet(pkgIdx)
 
@@ -71,7 +71,7 @@ func GlobalsParse(files []*packageloader.File, globals []declarationextractor.Gl
 			return err
 		}
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1515.
 		astbuild.GlobalInPackageDeclare(astbuild.AST, nil, astbuild.AST.CXArgFromArrayGet(globalArgIdx), declarationSpecifier, nil, false)
 
