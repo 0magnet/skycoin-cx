@@ -160,7 +160,7 @@ uses a library that is not enabled is refused with
 
 ```
 cx --enable=file,net program.cx
-cx --enable=cipher.HashStateNew program.cx   # one operation of a library
+cx --enable=cipher.Blake3HashStateCreateFon program.cx   # one operation of a library
 ```
 
 File paths are relative and confined to the working directory, or to the

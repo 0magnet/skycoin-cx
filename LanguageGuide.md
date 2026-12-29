@@ -1184,14 +1184,14 @@ error: CX_RUNTIME_LIBRARY_DISABLED, library cipher is not enabled, enable it wit
 
 An entry of `--enable` is a library, which enables every operation of
 the library, or one operation, the library name and the function name
-after its package, such as `cipher.HashStateNew`. A list mixes both,
-`--enable=file,cipher.HashStateNew,cipher.HashStateRelease`, and an entry
+after its package, such as `cipher.Blake3HashStateCreateFon`. A list mixes both,
+`--enable=file,cipher.Blake3HashStateCreateFon,cipher.Blake3HashStateReleaseFon`, and an entry
 that names neither is an error. A program that uses an operation of
 `cipher` that is not enabled, while other operations of the library are,
 is refused before it runs and the message names the operation.
 
 ```
-error: CX_RUNTIME_LIBRARY_DISABLED, operation cipher.HashStateRelease is not enabled, enable it with --enable=cipher.HashStateRelease
+error: CX_RUNTIME_LIBRARY_DISABLED, operation cipher.Blake3HashStateReleaseFon is not enabled, enable it with --enable=cipher.Blake3HashStateReleaseFon
 ```
 
 The enabled operations are a fixed size bit set over the opcode table,
@@ -1476,26 +1476,26 @@ is the system library `cipher`, so a run enables it with
 
 | function | returns |
 |---|---|
-| `cipher.HashOfBytes(data []ui8)` | the 32 byte digest of `data` |
-| `cipher.HashStateNew()` | an `i32` state for data that arrives in parts |
-| `cipher.HashStateWrite(state i32, data []ui8)` | nothing, adds `data` to the state |
-| `cipher.HashStateSum(state i32)` | the digest of what was written, the state keeps it |
-| `cipher.HashStateRelease(state i32)` | nothing, frees the state |
-| `cipher.SignatureVerify(hash, signature, pubKey []ui8)` | `bool`, whether `pubKey` signed `hash` |
-| `cipher.SignatureRecoverPubKey(hash, signature []ui8)` | the public key that signed, and a `bool` |
-| `cipher.SignatureSign(hash, secKey []ui8)` | the signature, and a `bool` |
-| `cipher.KeyPairGenerate()` | a new public key and secret key |
-| `cipher.Sha256OfBytes(data []ui8)` | the 32 byte SHA-256 digest of `data` |
-| `cipher.HmacSha256OfBytes(key, message []ui8)` | the 32 byte HMAC-SHA256 of `message` |
-| `cipher.ChaCha20Poly1305Seal(key, nonce, associatedBytes, plaintext []ui8)` | the sealed text with its 16 byte tag, and a `bool` |
-| `cipher.ChaCha20Poly1305Open(key, nonce, associatedBytes, ciphertext []ui8)` | the plaintext, and a `bool` that is false when the tag does not verify |
-| `cipher.PubKeyOfSecKey(secKey []ui8)` | the public key of a secret key, and a `bool` |
-| `cipher.EcdhSharedSecret(pubKey, secKey []ui8)` | the 32 byte ECDH secret of Skycoin, and a `bool` |
-| `cipher.MlKem768KeyPairGenerate()` | a new ML-KEM-768 encapsulation key and the 64 byte seed of its decapsulation key |
-| `cipher.MlKem768EncapsulationKeyOfSeed(seed []ui8)` | the encapsulation key of a seed, and a `bool` |
-| `cipher.MlKem768Encapsulate(encapsulationKey []ui8)` | a shared key, its ciphertext, and a `bool` |
-| `cipher.MlKem768EncapsulateDerandomized(encapsulationKey, random []ui8)` | the same from 32 given random bytes, for known answer tests |
-| `cipher.MlKem768Decapsulate(seed, ciphertext []ui8)` | the shared key, and a `bool` |
+| `cipher.Blake3DigestOfBytesComputeFof(data []ui8)` | the 32 byte digest of `data` |
+| `cipher.Blake3HashStateCreateFon()` | an `i32` state for data that arrives in parts |
+| `cipher.Blake3HashStateBytesAppendFon(state i32, data []ui8)` | nothing, adds `data` to the state |
+| `cipher.Blake3HashStateDigestComputeFof(state i32)` | the digest of what was written, the state keeps it |
+| `cipher.Blake3HashStateReleaseFon(state i32)` | nothing, frees the state |
+| `cipher.Secp256k1SignatureVerifyFof(hash, signature, pubKey []ui8)` | `bool`, whether `pubKey` signed `hash` |
+| `cipher.Secp256k1PublicKeyFromSignatureRecoverFof(hash, signature []ui8)` | the public key that signed, and a `bool` |
+| `cipher.Secp256k1SignatureCreateFon(hash, secKey []ui8)` | the signature, and a `bool` |
+| `cipher.Secp256k1KeyPairGenerateFon()` | a new public key and secret key |
+| `cipher.Sha256DigestOfBytesComputeFof(data []ui8)` | the 32 byte SHA-256 digest of `data` |
+| `cipher.HmacSha256AuthenticationCodeComputeFof(key, message []ui8)` | the 32 byte HMAC-SHA256 of `message` |
+| `cipher.ChaCha20Poly1305PlaintextEncryptFof(key, nonce, associatedBytes, plaintext []ui8)` | the sealed text with its 16 byte tag, and a `bool` |
+| `cipher.ChaCha20Poly1305CiphertextDecryptFof(key, nonce, associatedBytes, ciphertext []ui8)` | the plaintext, and a `bool` that is false when the tag does not verify |
+| `cipher.Secp256k1PublicKeyFromSecretKeyDeriveFof(secKey []ui8)` | the public key of a secret key, and a `bool` |
+| `cipher.Secp256k1SharedSecretDeriveFof(pubKey, secKey []ui8)` | the 32 byte ECDH secret of Skycoin, and a `bool` |
+| `cipher.MlKem768KeyPairGenerateFon()` | a new ML-KEM-768 encapsulation key and the 64 byte seed of its decapsulation key |
+| `cipher.MlKem768EncapsulationKeyFromSeedDeriveFof(seed []ui8)` | the encapsulation key of a seed, and a `bool` |
+| `cipher.MlKem768SharedKeyEncapsulateFon(encapsulationKey []ui8)` | a shared key, its ciphertext, and a `bool` |
+| `cipher.MlKem768SharedKeyFromRandomBytesEncapsulateFof(encapsulationKey, random []ui8)` | the same from 32 given random bytes, for known answer tests |
+| `cipher.MlKem768SharedKeyDecapsulateFof(seed, ciphertext []ui8)` | the shared key, and a `bool` |
 
 The hash is BLAKE3 with a 256 bit output (decision D23), see
 [docs/CipherLibrary.md](docs/CipherLibrary.md). Signatures are those of the `cipher` package of Skycoin (decision
@@ -1511,12 +1511,12 @@ import "sys/string"
 func main() {
 	var pubKey []ui8
 	var secKey []ui8
-	pubKey, secKey = cipher.KeyPairGenerate()
-	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("Hello World!"))
+	pubKey, secKey = cipher.Secp256k1KeyPairGenerateFon()
+	var digest []ui8 = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("Hello World!"))
 	var signature []ui8
 	var signed bool
-	signature, signed = cipher.SignatureSign(digest, secKey)
-	printf("%v %v\n", signed, cipher.SignatureVerify(digest, signature, pubKey)) // true true
+	signature, signed = cipher.Secp256k1SignatureCreateFon(digest, secKey)
+	printf("%v %v\n", signed, cipher.Secp256k1SignatureVerifyFof(digest, signature, pubKey)) // true true
 }
 ```
 
@@ -1927,39 +1927,39 @@ func main() {
 
 `sys/net` is the system library `net`, so a run enables it with
 `--enable=net`. A program never reads a socket and never waits on one.
-The runtime reads every socket in the background, and `net.Update` makes
+The runtime reads every socket in the background, and `net.SocketEventBatchUpdateFon` makes
 everything that arrived since the last update one batch, which does not
 change until the next update. The program then takes the entries of the
-batch with `net.ReadyNext`, each a socket handle, a trigger, a message id
-and a detail, and reads a payload with `net.Read` into a `ui8` array it
+batch with `net.SocketEventNextReadFon`, each a socket, a trigger, a message id
+and a detail, and reads a payload with `net.SocketEventBytesReadFon` into a `ui8` array it
 owns. Writes are queued and sent at the next update.
 
 | function | does |
 |---|---|
-| `net.Update(waitMilliseconds i32)` | makes the new batch and returns its entry count, waiting up to `waitMilliseconds` when nothing has arrived |
-| `net.ReadyCount()` | the entries not taken yet |
-| `net.ReadyNext()` | the next entry: `handle, trigger, messageId, detail` |
-| `net.Clock()` | the `i64` milliseconds of the last update since the run started |
-| `net.Read(handle, messageId i32, buffer [N]ui8, offset i32)` | copies the payload into `buffer` and returns its length |
-| `net.Write(handle i32, buffer [N]ui8, length i32)` | queues `length` bytes and returns how many fit |
-| `net.Close(handle i32)` | closes the socket, `bool` |
-| `net.TimeoutSet(handle, milliseconds i32)` | a timeout entry after `milliseconds`, 0 stops it, `bool` |
-| `net.TCPListen(host str, port i32)`, `net.TCPDial(host str, port i32)` | a TCP listener or connection handle |
-| `net.UDPListen(host str, port i32)`, `net.UDPDial(host str, port i32)` | a UDP socket handle |
-| `net.UDPReadFrom(handle, messageId i32, buffer [N]ui8, offset i32)` | `net.Read`, and the peer of the datagram |
-| `net.UDPWriteTo(handle, peer i32, buffer [N]ui8, length i32)` | queues one datagram to the peer |
-| `net.UDPPeerResolve(host str, port i32)` | the peer of an address |
-| `net.WriteWaitSet(handle i32, wait bool)` | with `false`, a TCP peer that stops reading holds up no other socket, and `net.Write` returns 0 until `net.TriggerSent`, `bool` |
-| `net.ReadPauseSet(handle i32, paused bool)` | stops or resumes the reads of a TCP connection, `bool` |
+| `net.SocketEventBatchUpdateFon(waitMilliseconds i32)` | makes the new batch and returns its entry count, waiting up to `waitMilliseconds` when nothing has arrived |
+| `net.SocketEventUnreadCountReadFof()` | the entries not taken yet |
+| `net.SocketEventNextReadFon()` | the next entry: `socket, trigger, messageId, detail` |
+| `net.SocketEventBatchTimeInMillisecondsReadFof()` | the `i64` milliseconds of the last update since the run started |
+| `net.SocketEventBytesReadFon(socket, messageId i32, buffer [N]ui8, offset i32)` | copies the payload into `buffer` and returns its length |
+| `net.SocketSendQueueBytesAppendFon(socket i32, buffer [N]ui8, length i32)` | queues `length` bytes and returns how many fit |
+| `net.SocketCloseFon(socket i32)` | closes the socket, `bool` |
+| `net.SocketTimeoutInMillisecondsSetFon(socket, milliseconds i32)` | a timeout entry after `milliseconds`, 0 stops it, `bool` |
+| `net.TcpSocketListenFon(host str, port i32)`, `net.TcpSocketConnectFon(host str, port i32)` | a TCP listener or connection socket |
+| `net.UdpSocketBindFon(host str, port i32)`, `net.UdpSocketConnectFon(host str, port i32)` | a UDP socket |
+| `net.UdpSocketEventDatagramReadFon(socket, messageId i32, buffer [N]ui8, offset i32)` | `net.SocketEventBytesReadFon`, and the peer of the datagram |
+| `net.UdpSocketSendQueueDatagramAppendFon(socket, peer i32, buffer [N]ui8, length i32)` | queues one datagram to the peer |
+| `net.UdpPeerTableAddressAddFon(host str, port i32)` | the peer of an address |
+| `net.TcpSocketSendWaitEnabledSetFon(socket i32, wait bool)` | with `false`, a TCP peer that stops reading holds up no other socket, and `net.SocketSendQueueBytesAppendFon` returns 0 until `net.TriggerSent`, `bool` |
+| `net.TcpSocketReceivePauseEnabledSetFon(socket i32, paused bool)` | stops or resumes the reads of a TCP connection, `bool` |
 
 The triggers are the constants `net.TriggerData` (detail: length),
-`net.TriggerAccepted` (detail: the new connection's handle),
+`net.TriggerAccepted` (detail: the new connection's socket),
 `net.TriggerConnected`, `net.TriggerListening` (detail: port),
 `net.TriggerClosed`, `net.TriggerError` (detail: a `net.Error*` constant),
 `net.TriggerTimeout`, `net.TriggerSent` and `net.TriggerDropped` (detail: UDP datagrams
 dropped), and `net.TriggerNone` after the last entry. The entries are in
-the order of the socket handles, and in arrival order within a socket.
-Opening a socket returns its handle at once, and the result is a
+the order of the sockets, and in arrival order within a socket.
+Opening a socket returns its number at once, and the result is a
 listening, connected or error entry of a later update.
 
 ```cx
@@ -1970,9 +1970,9 @@ import "sys/net"
 var buffer [1024]ui8
 
 func main() { global buffer
-	var listener i32 = net.TCPListen("127.0.0.1", 9000)
+	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 9000)
 	var count i32
-	var handle i32
+	var socket i32
 	var trigger i32
 	var message i32
 	var detail i32
@@ -1980,12 +1980,12 @@ func main() { global buffer
 	var queued i32
 	var i i32
 	for true {
-		count = net.Update(1000)
+		count = net.SocketEventBatchUpdateFon(1000)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.ReadyNext()
+			socket, trigger, message, detail = net.SocketEventNextReadFon()
 			if trigger == net.TriggerData {
-				length = net.Read(handle, message, buffer, 0)
-				queued = net.Write(handle, buffer, length) // echo
+				length = net.SocketEventBytesReadFon(socket, message, buffer, 0)
+				queued = net.SocketSendQueueBytesAppendFon(socket, buffer, length) // echo
 			}
 		}
 	}
@@ -6073,3 +6073,52 @@ new one. `string.PrintLine` keeps its name.
 | 792 | `string.ByteLength` | `string.ByteCountReadFof` |
 | 793 | `string.BytesOfString` | `string.StringToBytesConvertFof` |
 | 794 | `string.StringOfBytes` | `string.BytesToStringConvertFof` |
+
+## Version 2612290006, 2026-12-29
+
+The 37 functions of `sys/cipher` and `sys/net` have a new name. Each ends with its verb and then
+`Fof`, when it changes no data, or `Fon`, when it does. A function of `sys/cipher` says its
+algorithm. A function that takes random numbers ends with `Fon`. A function of `sys/net` says
+socket, the word of Linux, and says event for what a socket received. The opcodes, parameters
+and results stay the same. An old name is a compile error that says the new one, also in
+`--enable` and `--disable`. The constants such as `net.TriggerNone` keep their names.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 796 | `cipher.HashOfBytes` | `cipher.Blake3DigestOfBytesComputeFof` |
+| 797 | `cipher.HashStateNew` | `cipher.Blake3HashStateCreateFon` |
+| 798 | `cipher.HashStateWrite` | `cipher.Blake3HashStateBytesAppendFon` |
+| 799 | `cipher.HashStateSum` | `cipher.Blake3HashStateDigestComputeFof` |
+| 800 | `cipher.HashStateRelease` | `cipher.Blake3HashStateReleaseFon` |
+| 801 | `cipher.SignatureVerify` | `cipher.Secp256k1SignatureVerifyFof` |
+| 802 | `cipher.SignatureRecoverPubKey` | `cipher.Secp256k1PublicKeyFromSignatureRecoverFof` |
+| 803 | `cipher.SignatureSign` | `cipher.Secp256k1SignatureCreateFon` |
+| 804 | `cipher.KeyPairGenerate` | `cipher.Secp256k1KeyPairGenerateFon` |
+| 805 | `net.Update` | `net.SocketEventBatchUpdateFon` |
+| 806 | `net.ReadyCount` | `net.SocketEventUnreadCountReadFof` |
+| 807 | `net.ReadyNext` | `net.SocketEventNextReadFon` |
+| 808 | `net.Clock` | `net.SocketEventBatchTimeInMillisecondsReadFof` |
+| 809 | `net.Read` | `net.SocketEventBytesReadFon` |
+| 810 | `net.Write` | `net.SocketSendQueueBytesAppendFon` |
+| 811 | `net.Close` | `net.SocketCloseFon` |
+| 812 | `net.TimeoutSet` | `net.SocketTimeoutInMillisecondsSetFon` |
+| 813 | `net.TCPListen` | `net.TcpSocketListenFon` |
+| 814 | `net.TCPDial` | `net.TcpSocketConnectFon` |
+| 815 | `net.UDPListen` | `net.UdpSocketBindFon` |
+| 816 | `net.UDPDial` | `net.UdpSocketConnectFon` |
+| 817 | `net.UDPReadFrom` | `net.UdpSocketEventDatagramReadFon` |
+| 818 | `net.UDPWriteTo` | `net.UdpSocketSendQueueDatagramAppendFon` |
+| 819 | `net.UDPPeerResolve` | `net.UdpPeerTableAddressAddFon` |
+| 984 | `cipher.Sha256OfBytes` | `cipher.Sha256DigestOfBytesComputeFof` |
+| 985 | `cipher.HmacSha256OfBytes` | `cipher.HmacSha256AuthenticationCodeComputeFof` |
+| 986 | `cipher.ChaCha20Poly1305Seal` | `cipher.ChaCha20Poly1305PlaintextEncryptFof` |
+| 987 | `cipher.ChaCha20Poly1305Open` | `cipher.ChaCha20Poly1305CiphertextDecryptFof` |
+| 988 | `cipher.PubKeyOfSecKey` | `cipher.Secp256k1PublicKeyFromSecretKeyDeriveFof` |
+| 989 | `cipher.EcdhSharedSecret` | `cipher.Secp256k1SharedSecretDeriveFof` |
+| 990 | `cipher.MlKem768KeyPairGenerate` | `cipher.MlKem768KeyPairGenerateFon` |
+| 991 | `cipher.MlKem768EncapsulationKeyOfSeed` | `cipher.MlKem768EncapsulationKeyFromSeedDeriveFof` |
+| 992 | `cipher.MlKem768Encapsulate` | `cipher.MlKem768SharedKeyEncapsulateFon` |
+| 993 | `cipher.MlKem768EncapsulateDerandomized` | `cipher.MlKem768SharedKeyFromRandomBytesEncapsulateFof` |
+| 994 | `cipher.MlKem768Decapsulate` | `cipher.MlKem768SharedKeyDecapsulateFof` |
+| 1043 | `net.WriteWaitSet` | `net.TcpSocketSendWaitEnabledSetFon` |
+| 1044 | `net.ReadPauseSet` | `net.TcpSocketReceivePauseEnabledSetFon` |

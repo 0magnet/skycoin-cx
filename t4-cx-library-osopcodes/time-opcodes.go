@@ -22,7 +22,7 @@ func OpTimeUnixNano(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 }
 
 // OpTimeSleep waits on the host clock for the clock library, discouraged as it
-// breaks self-containment. Count steps or net.Update batches instead.
+// breaks self-containment. Count steps or net.SocketEventBatchUpdateFon batches instead.
 func OpTimeSleep(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramTimeSleep(inputs[0].I32Get(prgrm))
 }

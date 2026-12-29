@@ -89,8 +89,8 @@ directory holds when it starts.
 ### Networking (#508, D48 to D53, D82, D86)
 
 `t1-cx-core-networkbatch` reads every socket in the background. The
-program only sees a fixed batch made by `net.Update`, and nothing it sees
-changes between two updates. `net.Clock` is the monotonic clock read once
+program only sees a fixed batch made by `net.SocketEventBatchUpdateFon`, and nothing it sees
+changes between two updates. `net.SocketEventBatchTimeInMillisecondsReadFof` is the monotonic clock read once
 per update (D51). `--net-record` writes every batch to a text sections replay
 record, and `--net-replay` runs from it and opens no socket (D53). A replay
 discards what the program sends (D82). Built programs and LLVM executables

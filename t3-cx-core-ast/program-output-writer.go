@@ -42,7 +42,7 @@ func (prgrm *CXProgram) ProgramExitHalt(exitCode int32) {
 
 // ProgramStopRequest asks the run of prgrm to stop. It may be called from
 // any goroutine once the run plan of prgrm is built. It ends the wait of a
-// net.Update or of the clock. The old loop stops before its next step and vm at its next
+// net.SocketEventBatchUpdateFon or of the clock. The old loop stops before its next step and vm at its next
 // backward jump, and the run ends with valuetypes.CXRuntimeStopped.
 func (prgrm *CXProgram) ProgramStopRequest() {
 	prgrm.ProgramStopRequested.Store(true)

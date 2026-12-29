@@ -14,6 +14,6 @@ func main() {
 	failed = offset - i32.i64(1)
 	test(position, failed, "os.FileDescriptorOffsetSetFon of a handle that is not open")
 	test(os.FileDescriptorCloseFon(-1), false, "os.FileDescriptorCloseFon of a handle that is not open")
-	test(net.Close(-1), false, "net.Close of a handle that is not open")
+	test(net.SocketCloseFon(-1), false, "net.SocketCloseFon of a handle that is not open")
 	i32.print(7)
 }
