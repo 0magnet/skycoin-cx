@@ -137,10 +137,16 @@ func executionRecordPrograms(t *testing.T, tests string) []string {
 // executionRecordProcess runs executable in dir with stdin and returns its
 // stdout, stderr and exit code.
 func executionRecordProcess(t *testing.T, executable string, env []string, dir string, stdin string, args ...string) executionRecordRun {
+	t.Helper()
+	return executionRecordProcessEnvironment(t, executable, append(os.Environ(), env...), dir, stdin, args...)
+}
+
+// executionRecordProcessEnvironment runs executable with env as its whole environment.
+func executionRecordProcessEnvironment(t *testing.T, executable string, env []string, dir string, stdin string, args ...string) executionRecordRun {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, executable, args...)
-	cmd.Env = append(os.Environ(), env...)
+	cmd.Env = env
 	cmd.Dir = dir
 	cmd.Stdin = strings.NewReader(stdin)
 	var stdout, stderr bytes.Buffer

@@ -136,8 +136,10 @@ func hostAbiTargetWasmRunMake(t *testing.T, dir string, node string) func(*testi
 			t.Fatal(err)
 		}
 		var runs [2]executionRecordRun
+		// wasm_exec.js refuses a long environment, such as that of Windows in CI.
+		environment := []string{"HOME=" + sandbox, "TEMP=" + sandbox, "TMPDIR=" + sandbox}
 		for index, executor := range []string{"old", "vm"} {
-			runs[index] = executionRecordProcess(t, node, nil, sandbox, "", launcher, executable, "--executor="+executor, "--enable="+program.hostAbiTargetProgramLibraries, "p.cx")
+			runs[index] = executionRecordProcessEnvironment(t, node, environment, sandbox, "", launcher, executable, "--executor="+executor, "--enable="+program.hostAbiTargetProgramLibraries, "p.cx")
 		}
 		if fmt.Sprint(runs[0]) != fmt.Sprint(runs[1]) {
 			t.Errorf("the old loop gives exit %d and\n%s%s\nvm exit %d and\n%s%s", runs[0].exitCode, runs[0].stdout, runs[0].stderr, runs[1].exitCode, runs[1].stdout, runs[1].stderr)
