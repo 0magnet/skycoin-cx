@@ -32,10 +32,10 @@ func main() {
 	if err != nil {
 		log.Fatal("-db: ", err)
 	}
-	if err := packagestore.Init(databaseFile); err != nil {
+	if err := packagestore.PackageDatabaseOpenFon(databaseFile); err != nil {
 		log.Fatal(err)
 	}
-	defer packagestore.Close()
+	defer packagestore.PackageDatabaseCloseFon()
 
 	if flag.NArg() > 0 {
 		log.Fatalf("Unexpected arguments %q. Type -help for more information", flag.Args())
@@ -83,7 +83,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		err = packageloader.CXProgramLoad(programKey, sourceCodes)
+		err = packageloader.StoredPackagesFromSourceFilesWriteFon(programKey, sourceCodes)
 		if err != nil {
 			log.Fatal(err)
 		}

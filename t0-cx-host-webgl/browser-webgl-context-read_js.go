@@ -4,9 +4,9 @@ import (
 	"syscall/js"
 )
 
-// ContextObject is the WebGL2 context of the window made current, undefined
+// BrowserWebglContextReadFof is the WebGL2 context of the window made current, undefined
 // before Init.
-func ContextObject() js.Value { return webglState.WebglContext }
+func BrowserWebglContextReadFof() js.Value { return webglState.WebglContext }
 
 // TextureObject is the WebGLTexture of a texture name GenTextures returned,
 // null for a name it did not.

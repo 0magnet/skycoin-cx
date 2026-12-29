@@ -134,7 +134,7 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 }
 
 func printVersion(stdout io.Writer) {
-	fmt.Fprintf(stdout, "CX version %v %v/%v\n", buildversion.Version(), runtime.GOOS, runtime.GOARCH)
+	fmt.Fprintf(stdout, "CX version %v %v/%v\n", buildversion.CxVersionReadFof(), runtime.GOOS, runtime.GOARCH)
 }
 
 func checkHelp(args []string) bool {
@@ -180,7 +180,7 @@ func printEnv(stdout io.Writer) {
 	fmt.Fprintln(stdout, "GOBIN: ", os.Getenv("GOBIN"))
 	fmt.Fprintln(stdout, "GO version: ", runtime.Version())
 	fmt.Fprintln(stdout, "Operating system: ", runtime.GOOS)
-	fmt.Fprintln(stdout, "CX version: ", buildversion.Version())
+	fmt.Fprintln(stdout, "CX version: ", buildversion.CxVersionReadFof())
 	fmt.Fprintln(stdout, "CX binary location: ", filepath.Dir(ex))
 }
 
@@ -230,9 +230,9 @@ func netSourceOf(options cxCmdFlags) (source networkbatch.NetSource, problem str
 	case options.netRecord != "" && options.netReplay != "":
 		return source, "--net-record and --net-replay cannot both be given"
 	case options.netRecord != "":
-		mode, flagName, recordPathText = networkbatch.NetModeRecord, "--net-record", options.netRecord
+		mode, flagName, recordPathText = networkbatch.NetModeCommandOutputFileWrite, "--net-record", options.netRecord
 	case options.netReplay != "":
-		mode, flagName, recordPathText = networkbatch.NetModeReplay, "--net-replay", options.netReplay
+		mode, flagName, recordPathText = networkbatch.NetModeCommandOutputFileRead, "--net-replay", options.netReplay
 	default:
 		return source, ""
 	}

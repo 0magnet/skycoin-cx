@@ -103,11 +103,11 @@ func TestIntegrationPackageLoadStoresTextForm(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := packagestore.Init(databaseFile); err != nil {
+	if err := packagestore.PackageDatabaseOpenFon(databaseFile); err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
-		if err := packagestore.Close(); err != nil {
+		if err := packagestore.PackageDatabaseCloseFon(); err != nil {
 			t.Error(err)
 		}
 	}()
@@ -243,7 +243,7 @@ func packageStorePut(t *testing.T, key string, value interface{ MarshalBinary() 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := packagestore.Add(packagestore.BucketKeyText(key), encoded); err != nil {
+	if err := packagestore.PackageDatabaseBytesAddFon(packagestore.BucketKeyText(key), encoded); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -264,13 +264,13 @@ func TestIntegrationPackageSaveRefusesUnsafeNames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := packagestore.Init(databaseFile); err != nil {
+		if err := packagestore.PackageDatabaseOpenFon(databaseFile); err != nil {
 			t.Fatal(err)
 		}
 		packageStorePut(t, "file", packageloader.File{FileName: packageloader.SourceFileName(testCase.fileName), Content: []byte("package main\n")})
 		packageStorePut(t, "package", packageloader.Package{PackageName: syspackages.PackageImportPathText(testCase.packageName), Files: []string{"file"}})
 		packageStorePut(t, "P", packageloader.PackageList{Packages: []packagestore.BucketKeyText{"package"}})
-		if err := packagestore.Close(); err != nil {
+		if err := packagestore.PackageDatabaseCloseFon(); err != nil {
 			t.Fatal(err)
 		}
 		outside := t.TempDir()

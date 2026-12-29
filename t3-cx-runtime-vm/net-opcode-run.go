@@ -77,7 +77,7 @@ func netOpcodeRun(netState *MachineNetState, op ir.Opcode, memory []byte, offset
 	block := netBlock{memory, offset}
 	switch op {
 	case ir.OpcodeNetUpdate:
-		count := netState.NetUpdate(block.blockI32())
+		count := netState.NetSocketEventBatchUpdateFon(block.blockI32())
 		if count < 0 {
 			return false
 		}

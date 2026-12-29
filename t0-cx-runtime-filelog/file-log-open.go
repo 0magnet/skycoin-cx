@@ -19,18 +19,18 @@ type validatedHostPath interface {
 // VIOLATION: state outside State. Owner: t0-cx-runtime-filelog; moves to ConfigMng in phase 2.
 var enabled bool
 
-// Enable turns the logging of file calls on or off.
-func Enable(enable bool) {
+// HostFileAccessLogEnabledSetFon turns the logging of file calls on or off.
+func HostFileAccessLogEnabledSetFon(enable bool) {
 	enabled = enable
 }
 
-// Enabled reports whether file calls are logged.
-func Enabled() bool {
+// HostFileAccessLogEnabledCheckFof reports whether file calls are logged.
+func HostFileAccessLogEnabledCheckFof() bool {
 	return enabled
 }
 
-// Open opens path for reading.
-func Open[HostPath validatedHostPath](path HostPath) (*os.File, error) {
+// HostFileWithReadAccessOpenFon opens path for reading.
+func HostFileWithReadAccessOpenFon[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 	if enabled {
 		fmt.Printf("CXOpenFile: Opening '%s'\n", path.HostPathTextReadFof())
 	}
@@ -41,8 +41,8 @@ func Open[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 	return file, err
 }
 
-// Create creates or truncates path.
-func Create[HostPath validatedHostPath](path HostPath) (*os.File, error) {
+// HostFileCreateFon creates or truncates path.
+func HostFileCreateFon[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 	if enabled {
 		fmt.Printf("Creating file : '', '%s'\n", path.HostPathTextReadFof())
 	}
@@ -53,8 +53,8 @@ func Create[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 	return file, err
 }
 
-// Stat returns the file information of path.
-func Stat[HostPath validatedHostPath](path HostPath) (os.FileInfo, error) {
+// HostFileAttributesReadFof returns the file information of path.
+func HostFileAttributesReadFof[HostPath validatedHostPath](path HostPath) (os.FileInfo, error) {
 	if enabled {
 		fmt.Printf("Stating file : '', '%s'\n", path.HostPathTextReadFof())
 	}

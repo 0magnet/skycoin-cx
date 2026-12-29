@@ -25,12 +25,12 @@ const (
 	importsStatePath
 )
 
-// Imports returns the paths of the import statements in CX source, in order
+// StoredPackageImportPathsReadFof returns the paths of the import statements in CX source, in order
 // and each once, of the forms import "p", import . "p", import file . "p",
 // import (a, b) "p" and import file (a, b) "p". Comments and string literals
 // are skipped. It is not a syntax check, an unterminated comment or string
 // only ends the scan.
-func Imports(src []byte) ([]syspackages.PackageImportPathText, error) {
+func CxSourceImportPathsReadFof(src []byte) ([]syspackages.PackageImportPathText, error) {
 	var imports []syspackages.PackageImportPathText
 	state := importsStateNone
 	for i := 0; i < len(src); {
@@ -79,7 +79,7 @@ func Imports(src []byte) ([]syspackages.PackageImportPathText, error) {
 					return nil, fmt.Errorf("import path %s: %w", src[start:i], err)
 				}
 				path := syspackages.PackageImportPathText(unquoted)
-				if !Contains(imports, path) {
+				if !ListElementContainedCheckFof(imports, path) {
 					imports = append(imports, path)
 				}
 				state = importsStateNone

@@ -18,7 +18,7 @@ const ArgPrefix = "++"
 // ArgsSet makes args the arguments the program reads, without the name of
 // the program or of cx.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func (state *ProgramState) ArgsSet(args []string) {
+func (state *CxIrRunTerminalState) ArgsSet(args []string) {
 	state.terminalArgs = make([][]byte, len(args))
 	for index, arg := range args {
 		state.terminalArgs[index] = []byte(strings.TrimPrefix(arg, ArgPrefix))
@@ -26,13 +26,13 @@ func (state *ProgramState) ArgsSet(args []string) {
 }
 
 // ArgCount returns the number of program arguments.
-func (state *ProgramState) ArgCount() int32 {
+func (state *CxIrRunTerminalState) ArgCount() int32 {
 	return int32(len(state.terminalArgs))
 }
 
 // ArgRead copies argument index into buffer and returns the bytes copied,
 // or -1 when there is no such argument. A longer argument is cut to buffer.
-func (state *ProgramState) ArgRead(index int32, buffer []byte) int32 {
+func (state *CxIrRunTerminalState) ArgRead(index int32, buffer []byte) int32 {
 	if index < 0 || int(index) >= len(state.terminalArgs) {
 		return -1
 	}
@@ -43,7 +43,7 @@ func (state *ProgramState) ArgRead(index int32, buffer []byte) int32 {
 // buffered reader that read() of the old loop shares, so both read one
 // stream.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func (state *ProgramState) InputSet(reader io.Reader) *bufio.Reader {
+func (state *CxIrRunTerminalState) InputSet(reader io.Reader) *bufio.Reader {
 	state.terminalInput = bufio.NewReader(reader)
 	return state.terminalInput
 }
@@ -54,7 +54,7 @@ func (state *ProgramState) InputSet(reader io.Reader) *bufio.Reader {
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 // VIOLATION HOST-008: S, reads the stdin of the host.
 // It needs the new command cx-host-abi.standard-input_bytes-read.
-func (state *ProgramState) InputLineRead(buffer []byte) int32 {
+func (state *CxIrRunTerminalState) InputLineRead(buffer []byte) int32 {
 	if state.terminalInput == nil {
 		state.terminalInput = bufio.NewReader(os.Stdin)
 	}

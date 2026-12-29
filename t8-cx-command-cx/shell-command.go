@@ -131,12 +131,12 @@ func shellRun(command *cobra.Command, args []string) int {
 			fmt.Fprintf(os.Stderr, "cx shell: %v\n", err)
 		}
 	}()
-	return cxshell.Run(context.Background(), text, cxshell.Options{
-		OptionsFileSystem: fileSystem,
-		OptionsStdin:      stdin,
-		OptionsStdout:     os.Stdout,
-		OptionsStderr:     os.Stderr,
-		OptionsArguments:  arguments,
-		OptionsClock:      *clock,
+	return cxshell.ShellScriptExecuteFon(context.Background(), text, cxshell.ShellScriptOptions{
+		ShellScriptOptionsFileSystem: fileSystem,
+		ShellScriptOptionsStdin:      stdin,
+		ShellScriptOptionsStdout:     os.Stdout,
+		ShellScriptOptionsStderr:     os.Stderr,
+		ShellScriptOptionsArguments:  arguments,
+		ShellScriptOptionsClock:      *clock,
 	})
 }

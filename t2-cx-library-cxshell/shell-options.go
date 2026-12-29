@@ -27,15 +27,15 @@ const CommandBudgetDefault = 1_000_000
 // error a run keeps before it stops with ExitCodeBudget.
 const OutputLimitDefault = 16 << 20
 
-// Identity is what hostname and uname print in cxshell.
-const Identity = "cxshell"
+// ShellScriptComputerNameText is what hostname and uname print in cxshell.
+const ShellScriptComputerNameText = "cxshell"
 
 // RunText runs script with options and returns its exit code, standard
 // output and standard error, for a host that wants them as text.
 // VIOLATION STRHOT-372: B, the shell script, paths and output are Go strings inside websh, #412.
-func RunText(ctx context.Context, script ScriptText, options Options) (int, RunOutputText, RunOutputText) {
+func RunText(ctx context.Context, script ScriptText, options ShellScriptOptions) (int, RunOutputText, RunOutputText) {
 	var stdout, stderr bytes.Buffer
-	options.OptionsStdout, options.OptionsStderr = &stdout, &stderr
-	code := Run(ctx, script, options)
+	options.ShellScriptOptionsStdout, options.ShellScriptOptionsStderr = &stdout, &stderr
+	code := ShellScriptExecuteFon(ctx, script, options)
 	return code, RunOutputText(stdout.String()), RunOutputText(stderr.String())
 }

@@ -13,9 +13,9 @@ import (
 	"mvdan.cc/sh/v3/interp"
 )
 
-// run is the state of one Run shared by its hooks.
+// run is the state of one script shared by its hooks.
 type run struct {
-	runOptions  Options
+	runOptions  ShellScriptOptions
 	runCommands atomic.Int64
 	runOutputs  [2]*outputLimited
 	runClock    atomic.Int64
@@ -42,7 +42,7 @@ func (cxRun *run) runUnavailable(ctx context.Context, args []string) (int, bool)
 // counts the budget, refuses the builtins that read the host, wait on time
 // or run jobs, and checks the code eval, source and trap are about to run.
 func (cxRun *run) runCall(ctx context.Context, args []string) ([]string, error) {
-	if cxRun.runCommands.Add(1) > int64(cxRun.runOptions.OptionsCommandBudget) {
+	if cxRun.runCommands.Add(1) > int64(cxRun.runOptions.ShellScriptOptionsCommandBudget) {
 		return nil, errBudget
 	}
 	if cxRun.runOutputs[0].outputLimitedReached.Load() || cxRun.runOutputs[1].outputLimitedReached.Load() {
@@ -84,7 +84,7 @@ func (cxRun *run) runScriptRefusal(ctx context.Context, args []string) refusalRe
 	case len(args) > 2 && args[1] == "-c":
 		return refusalOfText(ScriptText(args[2]))
 	case len(args) > 1 && !strings.HasPrefix(args[1], "-"):
-		filesystem := backingfs.New(fileSystemBacking{fileSystem: cxRun.runOptions.OptionsFileSystem})
+		filesystem := backingfs.New(fileSystemBacking{fileSystem: cxRun.runOptions.ShellScriptOptionsFileSystem})
 		scriptPath := args[1]
 		if !strings.HasPrefix(scriptPath, "/") {
 			scriptPath = interp.HandlerCtx(ctx).Dir + "/" + scriptPath

@@ -183,7 +183,7 @@ func Eval(code string) string {
 // Repl reads CX from stdin, a line or a block with open braces at a time,
 // and adds it to the session, see sessionInputRun.
 func Repl() {
-	fmt.Println("CX", buildversion.Version())
+	fmt.Println("CX", buildversion.CxVersionReadFof())
 	fmt.Println("More information about CX is available at https://github.com/skycoin/skycoin-cx")
 
 	fi := bufio.NewReader(os.Stdin)

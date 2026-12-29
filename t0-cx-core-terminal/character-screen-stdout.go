@@ -31,15 +31,15 @@ const (
 	StyleReverse   int32 = 32
 )
 
-// ScreenStdout is the screen before ScreenSet, which the cores keep. It
+// CharacterScreenStdout is the screen before ScreenSet, which the cores keep. It
 // writes the control sequences to standard output and has no size, no raw
 // mode, so only turning raw mode off succeeds, and no input.
-type ScreenStdout struct{}
+type CharacterScreenStdout struct{}
 
-func (ScreenStdout) ScreenSizeGet() (int32, int32) { return 0, 0 }
-func (ScreenStdout) ScreenWrite(sequence []byte)   { ScreenStdoutWrite(sequence) }
-func (ScreenStdout) ScreenRawSet(raw bool) bool    { return !raw }
-func (ScreenStdout) ScreenInputRead([]byte) int    { return 0 }
+func (CharacterScreenStdout) ScreenSizeGet() (int32, int32) { return 0, 0 }
+func (CharacterScreenStdout) ScreenWrite(sequence []byte)   { ScreenStdoutWrite(sequence) }
+func (CharacterScreenStdout) ScreenRawSet(raw bool) bool    { return !raw }
+func (CharacterScreenStdout) ScreenInputRead([]byte) int    { return 0 }
 
 // screenKeyDecode returns the first key of input and its length in bytes.
 func screenKeyDecode(input []byte) (int32, int) {

@@ -16,14 +16,14 @@ func ImportTreeGet(programKey packagestore.BucketKeyText) (output ImportTreeText
 	if programKey == "" {
 		return output, errors.New("GetImportTree: empty program name")
 	}
-	stored, err := packageloader.ProgramRead(programKey)
+	stored, err := packageloader.StoredPackagesReadFof(programKey)
 	if err != nil {
 		return output, err
 	}
 
 	var importMap = make(map[syspackages.PackageImportPathText][]syspackages.PackageImportPathText)
 	for _, pkg := range stored {
-		imports, err := pkg.Imports()
+		imports, err := pkg.StoredPackageImportPathsReadFof()
 		if err != nil {
 			return output, err
 		}

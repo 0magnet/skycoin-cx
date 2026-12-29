@@ -5696,7 +5696,7 @@ The `terminal` library draws a text interface and reads its keys,
 ## Version 2612010002, 2026-12-01
 
 The system library `cxshell` (11), `sys/cxshell`, runs a shell script
-inside the executor with `cxshell.Run(script str) (exitCode i32, stdout
+inside the executor with `cxshell.ShellScriptExecuteFon(script str) (exitCode i32, stdout
 str, stderr str)` (decision D172). It is off unless `--enable=cxshell`
 names it. See [The cxshell library](#the-cxshell-library).
 

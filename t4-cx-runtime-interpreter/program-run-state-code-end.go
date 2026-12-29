@@ -22,7 +22,7 @@ func programRunStateCodeEnd(cxprogram *ast.CXProgram, err error) runstate.CxRunS
 	case cxprogram.RuntimeError.RuntimeErrorRecordRaised:
 		return cxprogram.RuntimeErrorRunStateCode()
 	case cxprogram.CallStack[0].Function != ast.CXFunctionGidNil:
-		return runstate.CxRunStateCodeTurnWait
+		return runstate.CxRunStateCodeNextStepsWait
 	}
 	return runstate.CxRunStateCodeEndedReturn
 }

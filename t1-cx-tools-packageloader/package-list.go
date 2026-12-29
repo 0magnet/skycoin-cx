@@ -51,7 +51,7 @@ func (pl *PackageList) appendPackage(newPackage *Package) error {
 		return err
 	}
 	key := packagestore.BucketKeyText(fmt.Sprintf("%x", hash[:]))
-	if Contains(pl.Packages, key) {
+	if ListElementContainedCheckFof(pl.Packages, key) {
 		return nil
 	}
 	pl.Packages = append(pl.Packages, key)

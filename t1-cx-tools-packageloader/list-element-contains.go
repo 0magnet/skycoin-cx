@@ -1,7 +1,7 @@
 package packageloader
 
-// Contains reports whether list holds element.
-func Contains[Element comparable](list []Element, element Element) bool {
+// ListElementContainedCheckFof reports whether list holds element.
+func ListElementContainedCheckFof[Element comparable](list []Element, element Element) bool {
 	for _, elem := range list {
 		if elem == element {
 			return true
@@ -14,7 +14,7 @@ func Contains[Element comparable](list []Element, element Element) bool {
 func DuplicatesRemove[Element comparable](list []Element) []Element {
 	var newList []Element
 	for _, elem := range list {
-		if !Contains(newList, elem) {
+		if !ListElementContainedCheckFof(newList, elem) {
 			newList = append(newList, elem)
 		}
 	}

@@ -10,7 +10,7 @@ import (
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-host-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only CXProgramLoad and ImportFilesGet
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only StoredPackagesFromSourceFilesWriteFon and ImportFilesGet
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t2-cx-tools-declarationextractor"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -530,12 +530,12 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 			astbuild.AST = registry.ProgramMake()
 			registry.PackagesRegister(astbuild.AST)
 
-			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
+			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
 
-			err := packageloader.CXProgramLoad("test", sourceCode)
+			err := packageloader.StoredPackagesFromSourceFilesWriteFon("test", sourceCode)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -696,12 +696,12 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 			astbuild.AST = registry.ProgramMake()
 			registry.PackagesRegister(astbuild.AST)
 
-			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
+			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
 
-			err := packageloader.CXProgramLoad("test", sourceCode)
+			err := packageloader.StoredPackagesFromSourceFilesWriteFon("test", sourceCode)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -875,12 +875,12 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 			astbuild.AST = registry.ProgramMake()
 			registry.PackagesRegister(astbuild.AST)
 
-			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
+			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
 
-			err := packageloader.CXProgramLoad("test", sourceCode)
+			err := packageloader.StoredPackagesFromSourceFilesWriteFon("test", sourceCode)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1209,12 +1209,12 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 			astbuild.AST = nil
 
-			_, _, sourceCode, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
+			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
 
-			err := packageloader.CXProgramLoad("test", sourceCode)
+			err := packageloader.StoredPackagesFromSourceFilesWriteFon("test", sourceCode)
 			if err != nil {
 				t.Fatal(err)
 			}

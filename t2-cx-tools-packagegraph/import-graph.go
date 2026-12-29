@@ -17,7 +17,7 @@ func ImportGraphGet(programKey packagestore.BucketKeyText) (output ImportGraphTe
 	if programKey == "" {
 		return output, errors.New("GetImportGraph: empty program name")
 	}
-	stored, err := packageloader.ProgramRead(programKey)
+	stored, err := packageloader.StoredPackagesReadFof(programKey)
 	if err != nil {
 		return output, err
 	}
@@ -26,7 +26,7 @@ func ImportGraphGet(programKey packagestore.BucketKeyText) (output ImportGraphTe
 	var indexList = make([]syspackages.PackageImportPathText, 0)
 	var importIndexMap = make(map[syspackages.PackageImportPathText]int)
 	for _, pkg := range stored {
-		imports, err := pkg.Imports()
+		imports, err := pkg.StoredPackageImportPathsReadFof()
 		if err != nil {
 			return output, err
 		}

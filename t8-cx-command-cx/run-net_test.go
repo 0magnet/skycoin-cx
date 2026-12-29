@@ -82,7 +82,7 @@ func runNetPeers(t *testing.T, count int) (*networkbatch.NetState, []net.Conn) {
 	connected := 0
 	deadline := time.Now().Add(5 * time.Second)
 	for connected < count && time.Now().Before(deadline) {
-		netState.NetUpdate(20)
+		netState.NetSocketEventBatchUpdateFon(20)
 		for {
 			_, trigger, _, _ := netState.NetReadyNext()
 			if trigger == networkbatch.NetTriggerNone {

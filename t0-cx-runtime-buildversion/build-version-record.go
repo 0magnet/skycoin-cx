@@ -13,15 +13,15 @@ import (
 // handed to the go command.
 const ModulePath = "github.com/skycoin/skycoin-cx"
 
-// Version returns the version of cx in this binary: the tag of a build at a
+// CxVersionReadFof returns the version of cx in this binary: the tag of a build at a
 // tag, the pseudo-version of go install ...@main or of a build in a git
 // checkout, or (devel) and the commit when the toolchain stamped none.
-func Version() VersionText {
+func CxVersionReadFof() VersionText {
 	buildRecord, found := debug.ReadBuildInfo()
 	if !found {
 		return VersionText(versionDevelopment)
 	}
-	return VersionOfBuildRecord(buildRecord)
+	return CxVersionFromGoBuildReadFof(buildRecord)
 }
 
 // ModuleVersion returns the module version of cx the toolchain stamped into
@@ -32,14 +32,14 @@ func ModuleVersion() ModuleVersionText {
 	if !found {
 		return ""
 	}
-	return ModuleVersionOfBuildRecord(buildRecord)
+	return CxModuleVersionFromGoBuildReadFof(buildRecord)
 }
 
-// ModuleVersionOfBuildRecord returns the module version of cx in
+// CxModuleVersionFromGoBuildReadFof returns the module version of cx in
 // buildRecord: the main module when it is cx, or else cx as a dependency, as
 // when skywire links the cx commands. A dependency replaced by a directory
 // has the version "".
-func ModuleVersionOfBuildRecord(buildRecord *debug.BuildInfo) ModuleVersionText {
+func CxModuleVersionFromGoBuildReadFof(buildRecord *debug.BuildInfo) ModuleVersionText {
 	if buildRecord.Main.Path == ModulePath {
 		return ModuleVersionText(buildRecord.Main.Version)
 	}
@@ -55,11 +55,11 @@ func ModuleVersionOfBuildRecord(buildRecord *debug.BuildInfo) ModuleVersionText 
 	return ""
 }
 
-// VersionOfBuildRecord returns the version of cx that buildRecord stamps,
-// the module version of ModuleVersionOfBuildRecord, or else (devel) and the
+// CxVersionFromGoBuildReadFof returns the version of cx that buildRecord stamps,
+// the module version of CxModuleVersionFromGoBuildReadFof, or else (devel) and the
 // commit of vcs.revision when there is one.
-func VersionOfBuildRecord(buildRecord *debug.BuildInfo) VersionText {
-	version := ModuleVersionOfBuildRecord(buildRecord)
+func CxVersionFromGoBuildReadFof(buildRecord *debug.BuildInfo) VersionText {
+	version := CxModuleVersionFromGoBuildReadFof(buildRecord)
 	if version != "" && version != versionDevelopment {
 		return VersionText(version)
 	}

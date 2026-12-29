@@ -10,7 +10,7 @@ import (
 // gl.Init, so a program can call what sys/gl does not have, such as
 // texImage2D of a video.
 func opWebglContext(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, valueReferenceAdd(webgl.ContextObject()))
+	outputs[0].I32Set(prgrm, valueReferenceAdd(webgl.BrowserWebglContextReadFof()))
 }
 
 // opWebglTexture is the WebGLTexture of a texture name of gl.GenTextures.

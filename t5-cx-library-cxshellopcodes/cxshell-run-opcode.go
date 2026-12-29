@@ -30,7 +30,7 @@ func OpCxshellShellScriptExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 		return
 	}
 	script := cxshell.ScriptText(inputs[0].StrBytesGet(prgrm))
-	code, stdout, stderr := cxshell.RunText(context.Background(), script, cxshell.Options{OptionsFileSystem: prgrm.ProgramFileSystem})
+	code, stdout, stderr := cxshell.RunText(context.Background(), script, cxshell.ShellScriptOptions{ShellScriptOptionsFileSystem: prgrm.ProgramFileSystem})
 	outputs[0].I32Set(prgrm, int32(code))
 	outputs[1].StrBytesSet(prgrm, []byte(stdout))
 	outputs[2].StrBytesSet(prgrm, []byte(stderr))

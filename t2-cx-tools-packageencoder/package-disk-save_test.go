@@ -11,11 +11,11 @@ import (
 )
 
 func TestFunctionalSavePackage(t *testing.T) {
-	_, _, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true, hostpath.SourceFileNew)
+	_, _, sourceCodes, perr := sourceargs.SourceFileArgumentsParseFof([]string{"test_tree"}, true, hostpath.SourceFileNew)
 	if perr != nil {
 		t.Fatal(perr)
 	}
-	if err := packageloader.CXProgramLoad("Test", sourceCodes); err != nil {
+	if err := packageloader.StoredPackagesFromSourceFilesWriteFon("Test", sourceCodes); err != nil {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(t.TempDir(), "out") + "/"

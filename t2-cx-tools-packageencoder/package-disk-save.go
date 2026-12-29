@@ -17,7 +17,7 @@ func PackagesToDiskSave(programKey packagestore.BucketKeyText, outputDirectory h
 	if outputDirectory == (hostpath.OutputDirectory{}) {
 		return fmt.Errorf("save packages %s: empty output path", programKey)
 	}
-	stored, err := packageloader.ProgramRead(programKey)
+	stored, err := packageloader.StoredPackagesReadFof(programKey)
 	if err != nil {
 		return err
 	}

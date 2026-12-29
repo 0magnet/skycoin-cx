@@ -36,7 +36,7 @@ func coreNetSourceSet(prgrm *ast.CXProgram) string {
 	if err != nil {
 		return fmt.Sprintf("%s: %v", coreNetReplayEnv, err)
 	}
-	prgrm.CxRunState.CxRunStateNetSource = networkbatch.NetSource{NetSourceMode: networkbatch.NetModeReplay, NetSourceRecordFile: recordFile}
+	prgrm.CxRunState.CxRunStateNetSource = networkbatch.NetSource{NetSourceMode: networkbatch.NetModeCommandOutputFileRead, NetSourceRecordFile: recordFile}
 	return ""
 }
 
