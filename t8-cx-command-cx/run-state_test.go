@@ -12,7 +12,7 @@ import (
 // handle of each run is the same, and one run cannot use up the slots of
 // another.
 func TestFunctionalRunStateHashStatesPerRun(t *testing.T) {
-	first, second := registry.ProgramMake(), registry.ProgramMake()
+	first, second := registry.CxAstWithoutPackagesMakeFof(), registry.CxAstWithoutPackagesMakeFof()
 	for range cipherstate.HashStateMngCap {
 		if _, free := first.CxRunState.HashStateMng.HashStateNew(); !free {
 			t.Fatal("the first run has fewer hash states than HashStateMngCap")
@@ -36,7 +36,7 @@ func TestFunctionalRunStateNetSourcePerRun(t *testing.T) {
 	if problem != "" || recording.NetSourceMode != networkbatch.NetModeCommandOutputFileWrite {
 		t.Fatalf("source %v, problem %q", recording, problem)
 	}
-	first, second := registry.ProgramMake(), registry.ProgramMake()
+	first, second := registry.CxAstWithoutPackagesMakeFof(), registry.CxAstWithoutPackagesMakeFof()
 	first.CxRunState.CxRunStateNetSource = recording
 	if second.CxRunState.CxRunStateNetSource.NetSourceMode != networkbatch.NetModeLive {
 		t.Error("the second run records too")

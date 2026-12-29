@@ -224,7 +224,7 @@ func main() {
 `
 
 // BenchmarkServerRunCommands runs 3000000 commands of CX code, inside of the server and
-// with ProgramRun alone.
+// with SourceFilesExecuteFon alone.
 func BenchmarkServerRunCommands(b *testing.B) {
 	b.Run("server", func(b *testing.B) {
 		address, keys := serverCommandTestStart(b, 1, 1)
@@ -238,7 +238,7 @@ func BenchmarkServerRunCommands(b *testing.B) {
 		for b.Loop() {
 			host, _ := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMakeFof(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{})
 			var stdout bytes.Buffer
-			if code := ProgramRun([]string{"--enable=" + cxAbiHostServerLibraries}, ProgramRunOptions{ProgramRunOptionsSourceText: serverCommandBenchmarkSource, ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsCxAbiHost: host}); code != valuetypes.CXSuccess {
+			if code := SourceFilesExecuteFon([]string{"--enable=" + cxAbiHostServerLibraries}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsSourceText: serverCommandBenchmarkSource, SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsCxAbiHost: host}); code != valuetypes.CXSuccess {
 				b.Fatalf("exit %d %s", code, stdout.String())
 			}
 		}

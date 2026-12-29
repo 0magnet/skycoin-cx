@@ -139,11 +139,11 @@ func TestFunctionalLlmOutputOrder(t *testing.T) {
 	}
 }
 
-// llmProgramRun runs the program at path with ProgramRun.
+// llmProgramRun runs the program at path with SourceFilesExecuteFon.
 func llmProgramRun(t *testing.T, path string, executor cxabi.CxAbiLlmDecodeExecutor, arguments ...string) (string, int) {
 	t.Helper()
 	var output bytes.Buffer
-	code := ProgramRun(append(append([]string{"--sandbox=" + t.TempDir(), llmLibraries}, arguments...), path), ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsDecodeExecutor: executor})
+	code := SourceFilesExecuteFon(append(append([]string{"--sandbox=" + t.TempDir(), llmLibraries}, arguments...), path), SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output, SourceFilesExecuteOptionsDecodeExecutor: executor})
 	return output.String(), code
 }
 
@@ -317,12 +317,12 @@ func TestFunctionalLlmDecodeWaitStop(t *testing.T) {
 		t.Run(executor, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			var reader ProgramRunStateReader
+			var reader SourceFilesExecuteStateReader
 			var output bytes.Buffer
 			ended := make(chan int, 1)
 			decodeExecutor := decodeExecutorScriptedMake(2, 1)
 			go func() {
-				ended <- ProgramRun([]string{"--executor=" + executor, llmLibraries, "--sandbox=" + t.TempDir(), path}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStopContext: ctx, ProgramRunOptionsStateReader: &reader, ProgramRunOptionsDecodeExecutor: decodeExecutor})
+				ended <- SourceFilesExecuteFon([]string{"--executor=" + executor, llmLibraries, "--sandbox=" + t.TempDir(), path}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStopContext: ctx, SourceFilesExecuteOptionsStateReader: &reader, SourceFilesExecuteOptionsDecodeExecutor: decodeExecutor})
 			}()
 			// The run is in the same state during the waits that bring an answer.
 			select {

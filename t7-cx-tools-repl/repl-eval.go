@@ -33,7 +33,7 @@ func programReset(debugGoStack bool) {
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0001 S0002.
 	compileHost, compileTarget := astbuild.AST.CxIrState.CxIrStateCompileHost, astbuild.AST.CxIrState.CxIrStateCompileTarget
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	astbuild.AST.ProgramDebugGoStack = debugGoStack
 	astbuild.AST.CxIrState.CxIrStateCompileHost, astbuild.AST.CxIrState.CxIrStateCompileTarget = compileHost, compileTarget
@@ -173,16 +173,16 @@ func programEvaluateTimed(sources []string, sourceNames []ast.CXSourceFilePathTe
 	}
 }
 
-// Eval runs code as a CX program and returns its output. The caller must
-// first run the init in t8-cx-command-cx Run: ConstantsInit, ProgramMake, PackagesRegister.
-func Eval(code string) string {
+// CxSourceInReplExecuteFon runs code as a CX program and returns its output. The caller must
+// first run the init in CommandWithArgumentsExecuteFon of t8-cx-command-cx: ConstantsInit, CxAstWithoutPackagesMakeFof, PackagesRegister.
+func CxSourceInReplExecuteFon(code string) string {
 	outputText, _ := programEvaluateTimed([]string{code}, []ast.CXSourceFilePathText{""}, false)
 	return outputText
 }
 
-// Repl reads CX from stdin, a line or a block with open braces at a time,
+// StandardInputInReplExecuteFon reads CX from stdin, a line or a block with open braces at a time,
 // and adds it to the session, see sessionInputRun.
-func Repl() {
+func StandardInputInReplExecuteFon() {
 	fmt.Println("CX", buildversion.CxVersionReadFof())
 	fmt.Println("More information about CX is available at https://github.com/skycoin/skycoin-cx")
 

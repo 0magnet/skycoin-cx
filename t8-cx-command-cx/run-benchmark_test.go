@@ -158,7 +158,7 @@ func compileRunProgram(tb testing.TB, p runBenchProgram) {
 func compileRunSources(tb testing.TB, names []string, sources []string) {
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1780 S1781.
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	fileNames := make([]ast.CXSourceFilePathText, len(names))
 	for index, name := range names {

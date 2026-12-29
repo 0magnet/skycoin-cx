@@ -16,7 +16,7 @@ import (
 // ExecutorRunProgress is a run of a plan that returns to its caller while the
 // program waits for a time, so one goroutine or a browser timer can serve many
 // runs. A caller that drops one first ends it with ProgramStopRequest and
-// ExecutorRunProgressContinue.
+// ExecutorRunProgressRunResumeFon.
 type ExecutorRunProgress struct {
 	executorRunProgressProgram   *ast.CXProgram
 	executorRunProgressArguments []string
@@ -31,7 +31,7 @@ type ExecutorRunProgress struct {
 }
 
 // ExecutorRunProgressStart prepares the run of plan, which executes nothing
-// before the first ExecutorRunProgressContinue.
+// before the first ExecutorRunProgressRunResumeFon.
 func ExecutorRunProgressStart(prgrm *ast.CXProgram, plan *ExecutorRunPlan, cxArgs []string) *ExecutorRunProgress {
 	progress := &ExecutorRunProgress{executorRunProgressProgram: prgrm, executorRunProgressArguments: cxArgs}
 	switch {
@@ -44,11 +44,11 @@ func ExecutorRunProgressStart(prgrm *ast.CXProgram, plan *ExecutorRunPlan, cxArg
 	return progress
 }
 
-// ExecutorRunProgressContinue runs the program until it ends or waits for a
+// ExecutorRunProgressRunResumeFon runs the program until it ends or waits for a
 // time. It returns the exit code and true at the end. After false the caller
 // waits for ExecutorRunProgressWaitNanosecondsRead and calls it again. It waits
 // itself for what is left.
-func (progress *ExecutorRunProgress) ExecutorRunProgressContinue() (exitCode int32, ended bool) {
+func (progress *ExecutorRunProgress) ExecutorRunProgressRunResumeFon() (exitCode int32, ended bool) {
 	switch {
 	case progress.executorRunProgressEnded:
 	case progress.executorRunProgressMachine != nil:

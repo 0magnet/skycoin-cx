@@ -53,7 +53,7 @@ func BenchmarkCompile(b *testing.B) {
 				b.StopTimer()
 				// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 				// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0054 S0055.
-				astbuild.AST = registry.ProgramMake()
+				astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 				registry.PackagesRegister(astbuild.AST)
 				b.StartTimer()
 				if err := parsing.SourceStringsParse([]string{string(source)}, []ast.CXSourceFilePathText{ast.CXSourceFilePathText(programPath)}); err != nil {

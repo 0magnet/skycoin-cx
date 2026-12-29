@@ -47,7 +47,7 @@ func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []as
 		if err != nil {
 			continue
 		}
-		for _, reference := range fullparsing.Identifiers(texts[i]) {
+		for _, reference := range fullparsing.ExpressionIdentifiersReadFof(texts[i]) {
 			if j, found := byName[globalDeferredReferenceKey(prgrm, pkg, deferred[i].GlobalDeferredFile, reference)]; found {
 				dependencies[i] = append(dependencies[i], j)
 			}
@@ -196,7 +196,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 // globalsInvalidNamed reports whether text, in file of pkg, names a global
 // whose type is invalid, whose error is recorded.
 func globalsInvalidNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, text string) bool {
-	for _, reference := range fullparsing.Identifiers(text) {
+	for _, reference := range fullparsing.ExpressionIdentifiersReadFof(text) {
 		glbl := globalsKeyGlobal(prgrm, globalDeferredReferenceKey(prgrm, pkg, file, reference))
 		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.Code(glbl.Meta) == valuetypes.INVALID {
 			return true
@@ -236,7 +236,7 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	_, fn := ast.FunctionMake(prgrm, functionName, deferred.GlobalDeferredFile, 0)
 	fnIdx := pkg.FunctionAdd(prgrm, fn)
 	astbuild.ScopeGlobalsInitializer = true
-	Passtwo(bytes.NewBufferString(globalDeferredSource(prgrm, pkg, deferred, text, functionName, valueName)))
+	CxFullSourcePassExecuteFon(bytes.NewBufferString(globalDeferredSource(prgrm, pkg, deferred, text, functionName, valueName)))
 	astbuild.ScopeGlobalsInitializer = false
 
 	spec := globalValueSpec(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx), valueName)

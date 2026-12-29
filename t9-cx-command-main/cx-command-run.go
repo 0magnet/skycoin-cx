@@ -8,5 +8,5 @@ package main
 import cx "github.com/skycoin/skycoin-cx/t8-cx-command-cx"
 
 func main() {
-	cx.Main()
+	cx.CommandExecuteFon()
 }

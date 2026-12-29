@@ -8,7 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild" // thin: only AST, WritePrimary; no depth gain
 )
 
-// ExpressionNativeInputAdd adds native input to an expression
+// ExpressionInputOfBasicTypeAddFon adds native input to an expression
 // in a function in cx program.
 //
 // The inputs are
@@ -27,7 +27,7 @@ import (
 //	    0.- Function: TestFunction (inputOne i32) (outputOne i16)
 //	        0.- Expression: z i16 = add(x i16)
 //
-// We use ExpressionNativeInputAdd(cxprogram, "main", "TestFunction", "y", cxtypes.I16, 0).
+// We use ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", cxtypes.I16, 0).
 // The Result will be:
 // 0.- Package: main
 //
@@ -36,7 +36,7 @@ import (
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the y i16 added as an input to the expression in line 0.
-func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code, expressionIndex int) error {
+func ExpressionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -114,7 +114,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 // 	return nil
 // }
 
-// ExpressionNativeOutputAdd adds native output to
+// ExpressionOutputOfBasicTypeAddFon adds native output to
 // an expression in a function in cx program.
 //
 // The inputs are
@@ -133,7 +133,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 //	    0.- Function: TestFunction (inputOne i32) (outputOne i16)
 //	        0.- Expression: add(x i16, y i16)
 //
-// We use ExpressionNativeOutputAdd(cxprogram, "main", "TestFunction", "z", cxtypes.I16, 0).
+// We use ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", cxtypes.I16, 0).
 // The Result will be:
 // 0.- Package: main
 //
@@ -142,7 +142,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the z i16 added as an output of the expression in line 0.
-func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code, expressionIndex int) error {
+func ExpressionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err

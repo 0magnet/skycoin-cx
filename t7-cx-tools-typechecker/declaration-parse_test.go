@@ -136,7 +136,7 @@ func TestTypeChecker_ParseDeclarationSpecifier(t *testing.T) {
 		t.Run(tc.scenario, func(t *testing.T) {
 			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1528 S1529.
-			astbuild.AST = registry.ProgramMake()
+			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			if tc.strctName != "" {
@@ -264,7 +264,7 @@ func TestTypeChecker_ParseParameterDeclaration(t *testing.T) {
 		t.Run(tc.scenario, func(t *testing.T) {
 			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1533 S1534.
-			astbuild.AST = registry.ProgramMake()
+			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			var pkg *ast.CXPackage
@@ -343,7 +343,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1538 S1539.
-			astbuild.AST = registry.ProgramMake()
+			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			srcBytes, err := os.ReadFile(tc.testDir)
@@ -527,7 +527,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1542 S1543.
-			astbuild.AST = registry.ProgramMake()
+			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
@@ -693,7 +693,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1545 S1546.
-			astbuild.AST = registry.ProgramMake()
+			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
@@ -872,7 +872,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1550 S1551.
-			astbuild.AST = registry.ProgramMake()
+			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 			registry.PackagesRegister(astbuild.AST)
 
 			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)

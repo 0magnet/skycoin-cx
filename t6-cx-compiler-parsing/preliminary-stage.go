@@ -23,7 +23,7 @@ var preliminaryImportName = regexp.MustCompile(`(^|[\s])import\s+(?:[_a-zA-Z][_a
 // preliminarystage performs a first pass for the CX cxgo. Globals, packages and
 // custom types are added to `cxpartialparsing.Program`.
 // It returns the number of syntax errors and the packages the files declare.
-func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (int, []*ast.CXPackage) {
+func CxPreliminaryPassExecuteFon(srcStrs []string, srcNames []ast.CXSourceFilePathText) (int, []*ast.CXPackage) {
 	var prePkg *ast.CXPackage
 	var packages []*ast.CXPackage
 	parseErrors := 0
@@ -325,7 +325,7 @@ func Preliminarystage(srcStrs []string, srcNames []ast.CXSourceFilePathText) (in
 		/*
 			passone
 		*/
-		parseErrors += Passone(source)
+		parseErrors += CxDeclarationsPassExecuteFon(source)
 		compileHost.StageEnd(ast.CompileStageText(srcNames[i]))
 	}
 

@@ -32,15 +32,15 @@ func OpCxCompilerSourceFilesParseFon(prgrm *ast.CXProgram, inputs []ast.CXValue,
 }
 
 func OpCxCompilerAstErrorCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.ProgramTypeCheck(inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, Library.CxCompilerAstErrorCountReadFof(inputs[0].I64Get(prgrm)))
 }
 
 func OpCxCompilerAstToCxIrImageConvertFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.ProgramLower(Library.LibraryImageStore, inputs[0].I64Get(prgrm)))
+	outputs[0].I64Set(prgrm, Library.CxCompilerAstToCxIrImageConvertFon(Library.LibraryImageStore, inputs[0].I64Get(prgrm)))
 }
 
 func OpCxCompilerSourceFilesCompileFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.ProgramCompile(Library.LibraryImageStore))
+	outputs[0].I64Set(prgrm, Library.CxCompilerSourceFilesCompileFon(Library.LibraryImageStore))
 }
 
 func OpCxCompilerErrorCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

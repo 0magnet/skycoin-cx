@@ -14,7 +14,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-type Lexer struct {
+type CxDeclarationsLexer struct {
 	line, column                       int    //line and column numbers
 	bufferBegin, bufferRead, bufferEnd int    //used for buffer mechanics
 	buf                                []byte //buffer
@@ -44,7 +44,7 @@ type Lexer struct {
 }
 
 /* the following code is provided */
-func (s *Lexer) init(r io.Reader, errh func(l, c int, problem lexerProblemText)) {
+func (s *CxDeclarationsLexer) init(r io.Reader, errh func(l, c int, problem lexerProblemText)) {
 	s.scan = r
 	s.line, s.column, s.bufferBegin, s.bufferRead, s.bufferEnd = 0, 1, -1, 0, 0
 	s.buf = make([]byte, 1<<LexerBufferMin)
@@ -55,20 +55,20 @@ func (s *Lexer) init(r io.Reader, errh func(l, c int, problem lexerProblemText))
 	s.bsize = LexerBufferMin
 }
 
-func (s *Lexer) start() { s.bufferBegin = s.bufferRead - s.chw }
+func (s *CxDeclarationsLexer) start() { s.bufferBegin = s.bufferRead - s.chw }
 
-func (s *Lexer) stop() { s.bufferBegin = -1 }
+func (s *CxDeclarationsLexer) stop() { s.bufferBegin = -1 }
 
-func (s *Lexer) segment() []byte {
+func (s *CxDeclarationsLexer) segment() []byte {
 	return s.buf[s.bufferBegin : s.bufferRead-s.chw]
 }
 
-func (s *Lexer) errorf(problem lexerProblemText) {
+func (s *CxDeclarationsLexer) errorf(problem lexerProblemText) {
 	s.errh(s.line+1, s.column+1, problem)
 	//panic("")
 }
 
-func (s *Lexer) rewind() {
+func (s *CxDeclarationsLexer) rewind() {
 	// ok to verify precondition - rewind is rarely called
 	if s.bufferBegin < 0 {
 		s.errorf("lexer rewind without an active segment")
@@ -79,7 +79,7 @@ func (s *Lexer) rewind() {
 	s.nextch()
 }
 
-func (s *Lexer) nextch() {
+func (s *CxDeclarationsLexer) nextch() {
 redo:
 	s.column += int(s.chw)
 	if s.ch == '\n' {
@@ -129,7 +129,7 @@ redo:
 	}
 }
 
-func (s *Lexer) fill() {
+func (s *CxDeclarationsLexer) fill() {
 	b := s.bufferRead
 	if s.bufferBegin >= 0 {
 		b = s.bufferBegin
@@ -164,7 +164,7 @@ func (s *Lexer) fill() {
 	s.ioerr = io.ErrNoProgress
 }
 
-func (s *Lexer) next() {
+func (s *CxDeclarationsLexer) next() {
 	nlsemi := s.nlsemi
 	s.nlsemi = false
 	if s.eof {
@@ -420,7 +420,7 @@ redonext:
 	//fmt.Printf("%s\n", tokenName(s.tok.yys))
 }
 
-func (s *Lexer) ident() {
+func (s *CxDeclarationsLexer) ident() {
 	// accelerate common case (7bit ASCII)
 	for runeLetter(s.ch) || runeDecimal(s.ch) {
 		s.nextch()
@@ -466,7 +466,7 @@ func (s *Lexer) ident() {
 	s.tok.identifier = ast.CXNameText(lit)
 }
 
-func (s *Lexer) atIdentChar(first bool) bool {
+func (s *CxDeclarationsLexer) atIdentChar(first bool) bool {
 	switch {
 	case s.ch == -1 || s.ch == 0:
 		return false
@@ -483,7 +483,7 @@ func (s *Lexer) atIdentChar(first bool) bool {
 	return true
 }
 
-func (s *Lexer) number(seenPoint bool) {
+func (s *CxDeclarationsLexer) number(seenPoint bool) {
 	ok := true
 	base := 10        // number base
 	prefix := rune(0) // one of 0 (decimal), '0' (0-octal), 'x', 'o', or 'b'
@@ -683,7 +683,7 @@ func (s *Lexer) number(seenPoint bool) {
 }
 
 // fullComment reads a /* */ comment and reports whether it holds a newline.
-func (s *Lexer) fullComment() bool {
+func (s *CxDeclarationsLexer) fullComment() bool {
 	newline := false
 	for s.ch >= 0 {
 		for s.ch == '*' {
@@ -702,7 +702,7 @@ func (s *Lexer) fullComment() bool {
 	return newline
 }
 
-func (s *Lexer) lineComment() {
+func (s *CxDeclarationsLexer) lineComment() {
 	// don't consume '\n' - needed for nlsemi logic
 	for s.ch >= 0 && s.ch != '\n' {
 		s.nextch()
@@ -711,7 +711,7 @@ func (s *Lexer) lineComment() {
 
 // rawString reads a raw string literal. As Go, its value drops the carriage
 // returns (https://go.dev/ref/spec#String_literals).
-func (s *Lexer) rawString() {
+func (s *CxDeclarationsLexer) rawString() {
 	s.stop()
 	s.nextch()
 	s.start()
@@ -734,7 +734,7 @@ func (s *Lexer) rawString() {
 
 // stdString reads an interpreted string literal, whose escapes follow
 // https://go.dev/ref/spec#Rune_literals.
-func (s *Lexer) stdString() {
+func (s *CxDeclarationsLexer) stdString() {
 	valid := true
 	s.nextch()
 
@@ -782,7 +782,7 @@ func (s *Lexer) stdString() {
 
 // escape reads the escape after a backslash as the Go scanner does, quote
 // being the quote of the literal, and reports whether it is valid.
-func (s *Lexer) escape(quote rune) bool {
+func (s *CxDeclarationsLexer) escape(quote rune) bool {
 	var n int
 	var base, max uint32
 
@@ -845,7 +845,7 @@ func (s *Lexer) escape(quote rune) bool {
 // the digits without the sign, so the magnitude of the lowest value, such as
 // 2147483648 for i32, is accepted only after a unary minus, where it becomes
 // that lowest value and the negation keeps it.
-func (s *Lexer) numberSignedParse(text string, base int, bitCount int) (int64, error) {
+func (s *CxDeclarationsLexer) numberSignedParse(text string, base int, bitCount int) (int64, error) {
 	parsedInt, err := strconv.ParseInt(text, base, bitCount)
 	if err == nil || !s.numberNegated() {
 		return parsedInt, err
@@ -859,7 +859,7 @@ func (s *Lexer) numberSignedParse(text string, base int, bitCount int) (int64, e
 
 // numberNegated reports whether the number being read follows a unary minus,
 // a minus that does not follow an operand.
-func (s *Lexer) numberNegated() bool {
+func (s *CxDeclarationsLexer) numberNegated() bool {
 	if s.tokenBefore.lexerTokenKind != SUB_OP {
 		return false
 	}
@@ -875,7 +875,7 @@ func (s *Lexer) numberNegated() bool {
 
 // tokenClear zeroes tok for the next token. Lex copies tok into the parser's
 // value before the next token, so the storage is reused, not allocated.
-func (s *Lexer) tokenClear() {
+func (s *CxDeclarationsLexer) tokenClear() {
 	if s.tok == nil {
 		s.tok = &yySymType{}
 		return

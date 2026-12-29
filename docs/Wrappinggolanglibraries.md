@@ -69,7 +69,7 @@ func Library() extension.Library {
 
 `extension.LibraryRegister` registers a library before any program compiles
 and fails when a name is taken or a type is unknown. There is no
-`func init`. `cx.MainWithLibraries` of t8-cx-command-cx registers libraries
+`func init`. `cx.CommandWithLibrariesExecuteFon` of t8-cx-command-cx registers libraries
 and then runs the cx command, for tests and hosts that link cx as a library.
 How a CX program gets a Go library it imports, whether cx is built with it
 as Go programs are or loads it at run time as a WebAssembly module, is being

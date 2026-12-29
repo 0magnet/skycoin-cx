@@ -13,15 +13,15 @@ import (
 	parsing "github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"
 )
 
-// Compiler is the Go compiler of sys/compiler (decision D152), which
+// CxSourceCompilerInGo is the Go compiler of sys/compiler (decision D152), which
 // LibrariesPrepare installs. It compiles a program as cx does, into a fresh
 // program of its own, and keeps the compiler state of the program that runs.
-type Compiler struct{}
+type CxSourceCompilerInGo struct{}
 
 // CompilerSourcesParse compiles sources named by names as cx compiles the
 // files of its command line, with the operations and output mode of the
 // program that runs.
-func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode) (parse compileropcodes.CompilerParse) {
+func (CxSourceCompilerInGo) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode) (parse compileropcodes.CompilerParse) {
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
 	// The compiled program is a run of its own, so its failed check is an error
@@ -29,7 +29,7 @@ func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operation
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
 		parse = compileropcodes.CompilerParse{CompilerParseErrors: []compileropcodes.CompilerError{{CompilerErrorText: []byte("error: " + failure.Error())}}}
 	})
-	prgrm := ProgramNew()
+	prgrm := CxAstWithPackagesMakeFof()
 	if saved.compilerStateProgram != nil {
 		prgrm.ProgramSourcePath = saved.compilerStateProgram.ProgramSourcePath
 		prgrm.ProgramDebugGoStack = saved.compilerStateProgram.ProgramDebugGoStack
@@ -74,9 +74,9 @@ func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operation
 	return parse
 }
 
-// CompilerProgramLower lowers prgrm to the image cx build --target=image
+// CxSourceCompilerAstToCxIrImageFileConvertFof lowers prgrm to the image cx build --target=image
 // writes, byte for byte.
-func (Compiler) CompilerProgramLower(prgrm *ast.CXProgram) (imageFile []byte, errorText []byte) {
+func (CxSourceCompilerInGo) CxSourceCompilerAstToCxIrImageFileConvertFof(prgrm *ast.CXProgram) (imageFile []byte, errorText []byte) {
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
 	// The compiled program is a run of its own, so its failed check is an error

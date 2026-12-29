@@ -26,13 +26,13 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 )
 
-// Register adds the native packages of the core to prgrm, registers the
+// CxLanguagePackagesRegisterFon adds the native packages of the core to prgrm, registers the
 // system libraries that libraryRegisters register and sets the opcode switch
-// to CoreOpcodeDispatch. It leaves out every other library (t5-cx-library-fileopcodes,
+// to CxLanguageOpcodeExecuteFon. It leaves out every other library (t5-cx-library-fileopcodes,
 // t4-cx-library-netopcodes, t4-cx-library-cipher) and the opcodes that need a module outside the
 // standard library (t5-cx-library-graphics).
-func Register(prgrm *ast.CXProgram, libraryRegisters ...func(prgrm *ast.CXProgram)) {
-	ast.OpcodeDispatch = CoreOpcodeDispatch
+func CxLanguagePackagesRegisterFon(prgrm *ast.CXProgram, libraryRegisters ...func(prgrm *ast.CXProgram)) {
+	ast.OpcodeDispatch = CxLanguageOpcodeExecuteFon
 	printer.CompileErrorsRegister(prgrm)
 	regexp.PackageRegister(prgrm)
 	reflectopcodes.PackageRegister(prgrm)
@@ -46,9 +46,9 @@ func Register(prgrm *ast.CXProgram, libraryRegisters ...func(prgrm *ast.CXProgra
 	}
 }
 
-// ProgramMake returns an empty program to register the libraries in. A
+// CxAstForLibraryRegistrationMakeFof returns an empty program to register the libraries in. A
 // program to run comes from ast.Deserialize instead.
-func ProgramMake() *ast.CXProgram {
+func CxAstForLibraryRegistrationMakeFof() *ast.CXProgram {
 	state := &ast.CxIrState{}
 	state.CxIrStateInit()
 	return &ast.CXProgram{

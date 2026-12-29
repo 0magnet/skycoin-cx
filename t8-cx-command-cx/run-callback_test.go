@@ -63,7 +63,7 @@ func TestFunctionalRunCallbackAllocs(t *testing.T) {
 	prgrm, fn, inputs := runCallbackPrepare(t)
 	stackPointer := prgrm.Stack.Pointer
 	allocs := testing.AllocsPerRun(100, func() {
-		interpreter.Callback(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
+		interpreter.CxFunctionInNestedLoopExecuteFon(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
 	})
 	if allocs != 0 {
 		t.Errorf("%.0f allocations per callback, want 0", allocs)
@@ -81,6 +81,6 @@ func BenchmarkRunCallback(b *testing.B) {
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		interpreter.Callback(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
+		interpreter.CxFunctionInNestedLoopExecuteFon(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
 	}
 }

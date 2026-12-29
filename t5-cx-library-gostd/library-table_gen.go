@@ -8,10 +8,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension"
 )
 
-// Library is the bound Go packages as one library with no --enable name,
+// GoStandardLibraryMakeFof is the bound Go packages as one library with no --enable name,
 // as each function reads only its inputs. The object references of a run
 // are dropped when it ends.
-func Library() extension.Library {
+func GoStandardLibraryMakeFof() extension.Library {
 	var functions []extension.Function
 	functions = append(functions, goadler32Functions()...)
 	functions = append(functions, gobase64Functions()...)

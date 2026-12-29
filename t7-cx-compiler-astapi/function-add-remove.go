@@ -40,7 +40,7 @@ func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName
 	return nil
 }
 
-// FunctionNativeInputAdd adds a native input to a function in cx program.
+// FunctionInputOfBasicTypeAddFon adds a native input to a function in cx program.
 //
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
@@ -62,7 +62,7 @@ func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName
 //	Functions
 //	    0.- Function: TestFunction()()
 //
-// We use FunctionNativeInputAdd(cxprogram, "main", "TestFunction", "inputOne", cxtypes.I32).
+// We use FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", cxtypes.I32).
 // The Result will be:
 // 0.- Package: main
 //
@@ -70,7 +70,7 @@ func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName
 //	    0.- Function: TestFunction(inputOne i32) ()
 //
 // Note the new inputOne i32 input to the TestFunction.
-func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code) error {
+func FunctionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -120,7 +120,7 @@ func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName,
 // 	return nil
 // }
 
-// FunctionNativeOutputAdd adds a native output to a function in cx program.
+// FunctionOutputOfBasicTypeAddFon adds a native output to a function in cx program.
 //
 // The inputs are
 // cxprogram - in the form of cxast.CXProgram.
@@ -142,7 +142,7 @@ func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName,
 //	Functions
 //	    0.- Function: TestFunction()()
 //
-// We use FunctionNativeOutputAdd(cxprogram, "main", "TestFunction", "outputOne", cxtypes.I32).
+// We use FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", cxtypes.I32).
 // The Result will be:
 // 0.- Package: main
 //
@@ -150,7 +150,7 @@ func FunctionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName,
 //	    0.- Function: TestFunction() (outputOne i32)
 //
 // Note the new outputOne i32 output of the TestFunction.
-func FunctionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code) error {
+func FunctionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err

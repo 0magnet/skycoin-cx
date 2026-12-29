@@ -139,7 +139,7 @@ func commandRootRun(command *cobra.Command, args []string) {
 	// The graphics library runs GL and GLFW on the main thread.
 	runtime.LockOSThread()
 	runtime.GOMAXPROCS(2)
-	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
+	compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 	if code := runMain(args, nil); code != valuetypes.CXSuccess {
 		os.Exit(code)
 	}
@@ -165,7 +165,7 @@ func commandRootAlias(aliasName, short string) *cobra.Command {
 func commandExitRun(run func(*cobra.Command, []string) int) func(*cobra.Command, []string) {
 	return func(command *cobra.Command, args []string) {
 		commandRootRunning = commandRootOf(command)
-		compileropcodes.LibraryCompilerSet(embedding.Compiler{})
+		compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 		os.Exit(commandCodeOf(run, command, args))
 	}
 }

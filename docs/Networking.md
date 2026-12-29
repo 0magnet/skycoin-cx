@@ -162,7 +162,7 @@ The update drains the channel into the batch. Handles, the ring, the send
 buffers and the batch are fixed in size and made once, when the run of a
 program with the library starts or when a socket opens. Each run has its own
 `networkbatch.NetState`, so programs that run at the same time in one process,
-as with `cx.ProgramRun`, share no socket, batch or clock, and the end of one
+as with `cx.SourceFilesExecuteFon`, share no socket, batch or clock, and the end of one
 closes only its own sockets. A program its host stops leaves its `net.SocketEventBatchUpdateFon`
 at once.
 

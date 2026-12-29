@@ -19,7 +19,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"     // thin: only AddInitFunction, ErrCompilation, ParseSourceStrings; no depth gain
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"     // thin: only MakeProgram, RegisterPackages; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
-	"github.com/skycoin/skycoin-cx/t7-cx-tools-repl" // thin: only Repl, TargetFunctionName, SessionSourceFilesSet; only user of cxrepl, could merge it here
+	"github.com/skycoin/skycoin-cx/t7-cx-tools-repl" // thin: only Repl, TargetFunctionName, CxSourceFilesOfReplSetFon; only user of cxrepl, could merge it here
 )
 
 // parseProgram compiles the source files as parseProgramCode does and ends
@@ -35,7 +35,7 @@ func parseProgram(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, sour
 // parseProgramCode compiles the source files into astbuild.AST. It reports
 // false with the exit code when they do not compile. host is nil for the cx
 // command.
-func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, sourceCode []*os.File, host *ProgramRunOptions) (run bool, code int) {
+func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, sourceCode []*os.File, host *SourceFilesExecuteOptions) (run bool, code int) {
 	stderr := programRunStderrWriterOf(host)
 	stopCPUProfile, err := profiling.CPUProfileStart("parse", profiling.DebugProfileRate)
 	if err != nil {
@@ -63,7 +63,7 @@ func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, 
 	if astbuild.AST == nil {
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0056 S0057.
-		astbuild.AST = registry.ProgramMake()
+		astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(astbuild.AST)
 	}
 
@@ -77,13 +77,13 @@ func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, 
 		sources[i] = string(source)
 	}
 
-	if host != nil && host.ProgramRunOptionsSourceText != "" {
-		fileNames, sources = []ast.CXSourceFilePathText{programRunSourceName}, []string{host.ProgramRunOptionsSourceText}
+	if host != nil && host.SourceFilesExecuteOptionsSourceText != "" {
+		fileNames, sources = []ast.CXSourceFilePathText{programRunSourceName}, []string{host.SourceFilesExecuteOptionsSourceText}
 	}
 
 	// Setting what function to start in if using the REPL.
 	repl.TargetFunctionName = opcodetable.MainFunction
-	repl.SessionSourceFilesSet(fileNames, sources)
+	repl.CxSourceFilesOfReplSetFon(fileNames, sources)
 
 	if err := compileSourceStrings(fileNames, sources); err != nil {
 		if err != parsing.ErrCompilation {
@@ -183,7 +183,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 		w = tokenFile
 	}
 
-	fullparsing.Tokenize(r, w, lines, sourceFilePathText)
+	fullparsing.CxSourceTokensWriteFon(r, w, lines, sourceFilePathText)
 }
 
 // printProgramAST prints the program, or starts the REPL without source
@@ -193,7 +193,7 @@ func printProgramAST(options cxCmdFlags, cxArgs []string, sourceCode []*os.File)
 	defer profiling.ProfileStop("run")
 
 	if options.replMode || len(sourceCode) == 0 {
-		repl.Repl()
+		repl.StandardInputInReplExecuteFon()
 		return valuetypes.CXSuccess
 	}
 

@@ -9,7 +9,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-func Tokenize(r io.Reader, w io.Writer, lines []string, sourceFileName ast.CXSourceFilePathText) {
+func CxSourceTokensWriteFon(r io.Reader, w io.Writer, lines []string, sourceFileName ast.CXSourceFilePathText) {
 	var sym yySymType
 
 	lex := LexerNew(r)

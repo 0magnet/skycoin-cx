@@ -18,7 +18,7 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	t.Run("make program", func(t *testing.T) {
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 		// Now a constructor call, site S1585.
-		cxprogram = registry.ProgramMake()
+		cxprogram = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(cxprogram)
 	})
 
@@ -39,21 +39,21 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	})
 
 	t.Run("add input to function", func(t *testing.T) {
-		err := astapi.FunctionNativeInputAdd(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32)
+		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add output to function", func(t *testing.T) {
-		err := astapi.FunctionNativeOutputAdd(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16)
+		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add expression to function", func(t *testing.T) {
-		err := astapi.FunctionNativeExpressionAdd(cxprogram, "TestFunction", opcodetable.OpAdd)
+		err := astapi.FunctionBuiltinExpressionAddFon(cxprogram, "TestFunction", opcodetable.OpAdd)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
@@ -70,14 +70,14 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	})
 
 	t.Run("add second input to expression", func(t *testing.T) {
-		err := astapi.ExpressionNativeInputAdd(cxprogram, "main", "TestFunction", "y", valuetypes.I16, 1)
+		err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", valuetypes.I16, 1)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add output to expression", func(t *testing.T) {
-		err := astapi.ExpressionNativeOutputAdd(cxprogram, "main", "TestFunction", "z", valuetypes.I16, 1)
+		err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", valuetypes.I16, 1)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}

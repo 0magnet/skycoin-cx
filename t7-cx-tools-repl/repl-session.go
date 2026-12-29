@@ -13,9 +13,9 @@ import (
 var sessionSourceFileNames []ast.CXSourceFilePathText
 var sessionSourceFileTexts []string
 
-// SessionSourceFilesSet gives the REPL the files the cx command compiled, so
+// CxSourceFilesOfReplSetFon gives the REPL the files the cx command compiled, so
 // the lines typed at it compile and run together with them.
-func SessionSourceFilesSet(fileNames []ast.CXSourceFilePathText, fileTexts []string) {
+func CxSourceFilesOfReplSetFon(fileNames []ast.CXSourceFilePathText, fileTexts []string) {
 	sessionSourceFileNames, sessionSourceFileTexts = fileNames, fileTexts
 }
 

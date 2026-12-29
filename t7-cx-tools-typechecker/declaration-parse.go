@@ -16,7 +16,7 @@ func AllDeclarationsParse(files []*packageloader.File, imports []declarationextr
 	if astbuild.AST == nil {
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1526 S1527.
-		astbuild.AST = registry.ProgramMake()
+		astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(astbuild.AST)
 	}
 	defer printer.CompileErrorsPrint(astbuild.AST)

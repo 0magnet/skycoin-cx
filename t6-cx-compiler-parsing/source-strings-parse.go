@@ -62,7 +62,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 	parseErrors := 0
 	var packages []*ast.CXPackage
 	if len(sourceCodeStrings) > 0 {
-		parseErrors, packages = Preliminarystage(sourceCodeStrings, fileNames)
+		parseErrors, packages = CxPreliminaryPassExecuteFon(sourceCodeStrings, fileNames)
 	}
 
 	astbuild.AST = partialparsing.Program
@@ -134,7 +134,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 		compileHost.StageBegin(ast.CompileStageText(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
 
 		astbuild.ImportScopedDirectivesRead(astbuild.CurrentFile, b.Bytes())
-		parseErrors += Passtwo(b)
+		parseErrors += CxFullSourcePassExecuteFon(b)
 
 		compileHost.StageEnd(ast.CompileStageText(astbuild.AST.CXProgramSourceFileText(astbuild.CurrentFile)))
 	}

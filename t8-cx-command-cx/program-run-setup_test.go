@@ -15,10 +15,10 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
+	compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 	if os.Getenv("CX_TEST_RUN_MAIN") == "1" {
 		os.Args = append([]string{"cx"}, os.Args[1:]...)
-		Main()
+		CommandExecuteFon()
 		os.Exit(0)
 	}
 	// The children of TestIntegrationExecutionRecords run outside the test framework,
@@ -56,6 +56,6 @@ func initProgram() {
 	netopcodes.ConstantsInit(astbuild.ConstI32Add)
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0064 S0065.
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 }

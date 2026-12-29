@@ -8,12 +8,12 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// Callback runs the function gid names with inputs written to its frame in a
+// CxFunctionInNestedLoopExecuteFon runs the function gid names with inputs written to its frame in a
 // nested loop, for the callbacks of t5-cx-library-graphics and the function
 // values a Go function of t5-cx-library-gostd calls. It returns the frame
 // pointer of the call, whose results stay in the frame until the next call.
 // A call that does not fit raises a stack overflow and runs nothing.
-func Callback(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) valuetypes.Pointer {
+func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) valuetypes.Pointer {
 	fn := cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(gid)
 	if !ast.CallPushCheck(cxprogram, fn) {
 		return 0

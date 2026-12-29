@@ -18,7 +18,7 @@ func TestFunctionalCompileHostPackages(t *testing.T) {
 	packageText := "package shape\n\nfunc Side() (side i32) {\n\tside = 4\n}\n"
 	stages := 0
 	compile := func() (*ast.CXProgram, []string, error) {
-		prgrm := ProgramNew()
+		prgrm := CxAstWithPackagesMakeFof()
 		prgrm.ProgramLibrariesEnabled = LibrariesDefault()
 		prgrm.CxIrState.CxIrStateCompileTarget.CompileTargetOS = "plan9"
 		prgrm.CxIrState.CxIrStateCompileHost = ast.CompileHost{
@@ -32,7 +32,7 @@ func TestFunctionalCompileHostPackages(t *testing.T) {
 			CompileHostStageEnd:   func(ast.CompileStageText) { stages-- },
 		}
 		source := "package main\n\nimport \"memory/shape\"\n\nfunc main() {\n\t#if cx.OS == \"plan9\" {\n\t\ti32.print(shape.Side())\n\t}\n}\n"
-		lines, err := ProgramCompile(prgrm, []ast.CXSourceFilePathText{"main.cx"}, []string{source})
+		lines, err := CxSourcesIntoCxAstCompileFon(prgrm, []ast.CXSourceFilePathText{"main.cx"}, []string{source})
 		return prgrm, lines, err
 	}
 	prgrm, lines, err := compile()
@@ -59,7 +59,7 @@ func TestFunctionalCompileHostMissing(t *testing.T) {
 		"package main\n\nimport \"shape\"\n\nfunc main() {\n}\n":              "the caller of the compiler reads no packages",
 		"package main\n\nfunc main() {\n\t#if cx.OS == \"linux\" {\n\t}\n}\n": "the caller of the compiler gives no cx.OS",
 	} {
-		prgrm := ProgramNew()
+		prgrm := CxAstWithPackagesMakeFof()
 		CompilerStateReset(prgrm)
 		prgrm.CxIrState.CxIrStateCompileHost, prgrm.CxIrState.CxIrStateCompileTarget = ast.CompileHost{}, ast.CompileTarget{}
 		err := parsing.SourceStringsParseQuiet([]string{source}, []ast.CXSourceFilePathText{"main.cx"})

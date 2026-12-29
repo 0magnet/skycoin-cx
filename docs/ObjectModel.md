@@ -456,7 +456,7 @@ type CxIrStateMngLen struct {
 
 The compiler passes `prgrm *CXProgram` to almost every function today,
 and stage 4 does not change that. Each program points at its state
-through `CXProgram.CxIrState`, which `ProgramMake`, `Deserialize`
+through `CXProgram.CxIrState`, which `CxAstWithoutPackagesMakeFof`, `Deserialize`
 and the test helpers that build a program set to a new, initialized
 `CxIrState`. A site reaches its manager as `prgrm.CxIrState.<Obj>Mng`,
 so stage 4 changes no signature except to give a constructor a program,
@@ -651,7 +651,7 @@ No object model function returns an error value.
 
 `BenchmarkCompile` in `t8-cx-command-cx/compile-benchmark_test.go` compiles seven programs
 from `tests/` with no run. It registers the opcodes once, as `cx` does.
-Each iteration makes a fresh program with `cxinit.ProgramMake` and
+Each iteration makes a fresh program with `registry.CxAstWithoutPackagesMakeFof` and
 `cxinit.PackagesRegister` outside the timer, then times
 `cxparsing.SourceStringsParse` (passes one and two) and
 `cxparsing.SysInitFunctionAdd`. It reports ns/op,

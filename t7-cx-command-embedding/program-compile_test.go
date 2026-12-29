@@ -17,9 +17,9 @@ import (
 // loop, returning the compile errors, the exit code and what it printed.
 func embeddingRun(t *testing.T, fileNames []ast.CXSourceFilePathText, sources []string) ([]string, int32, string) {
 	t.Helper()
-	prgrm := ProgramNew()
+	prgrm := CxAstWithPackagesMakeFof()
 	prgrm.ProgramLibrariesEnabled = LibrariesDefault()
-	errorLines, err := ProgramCompile(prgrm, fileNames, sources)
+	errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, fileNames, sources)
 	if err != nil {
 		return errorLines, valuetypes.CXCompilationError, ""
 	}
@@ -107,10 +107,10 @@ func main() {
 
 func TestFunctionalCompilerStateReset(t *testing.T) {
 	LibrariesPrepare()
-	if _, err := ProgramCompile(ProgramNew(), []ast.CXSourceFilePathText{"a.cx", "b.cx", "c.cx"}, []string{"package main\n", "package main\n", "package main\nfunc main() {}\n"}); err != nil {
+	if _, err := CxSourcesIntoCxAstCompileFon(CxAstWithPackagesMakeFof(), []ast.CXSourceFilePathText{"a.cx", "b.cx", "c.cx"}, []string{"package main\n", "package main\n", "package main\nfunc main() {}\n"}); err != nil {
 		t.Fatal(err)
 	}
-	prgrm := ProgramNew()
+	prgrm := CxAstWithPackagesMakeFof()
 	CompilerStateReset(prgrm)
 	if astbuild.CurrentFile != ast.SourceFileGidNil {
 		t.Fatalf("the current file %v of the compile before is kept", astbuild.CurrentFile)
@@ -126,7 +126,7 @@ func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
 		t.Fatal(err)
 	}
 	for round := 0; round < 2; round++ {
-		prgrm := ProgramNew()
+		prgrm := CxAstWithPackagesMakeFof()
 		prgrm.ProgramLibrariesEnabled = LibrariesDefault()
 		for _, name := range []syspackages.PackageLibraryName{"compiler", "cxir"} {
 			library, found := opcodetable.LibraryByName(name)
@@ -135,7 +135,7 @@ func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
 			}
 			prgrm.ProgramLibrariesEnabled[library.LibraryCode] = true
 		}
-		if errorLines, err := ProgramCompile(prgrm, []ast.CXSourceFilePathText{"test-compiler-compile.cx"}, []string{string(source)}); err != nil {
+		if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, []ast.CXSourceFilePathText{"test-compiler-compile.cx"}, []string{string(source)}); err != nil {
 			t.Fatalf("round %d: %v %q", round, err, errorLines)
 		}
 		prgrm.ProgramStdinInit(strings.NewReader("package main\n\nfunc main() {\n\ti32.print(6 * 7)\n}\n"))

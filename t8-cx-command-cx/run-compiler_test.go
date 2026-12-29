@@ -150,7 +150,7 @@ func runCompilerPrepare(t *testing.T, table []byte) *ir.ImageStore {
 		t.Fatal(problem)
 	}
 	store := ir.ImageStoreNew(ir.ImageStoreRoomDefault)
-	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
+	compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 	compileropcodes.LibraryPrepare(&operations, output.CxIrRunOutputModeBatch, table, store)
 	return store
 }
@@ -164,8 +164,8 @@ func TestFunctionalRunCompilerErrors(t *testing.T) {
 	name := store.ImageStoreStringPoolTextAppend([]byte("errors.cx"))
 	state.SourceFileAppend(store, name, []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
 	ast := state.SourceParse(store)
-	if ast <= 0 || state.ProgramTypeCheck(ast) != 2 || state.ErrorCountGet() != 2 {
-		t.Fatalf("parse gives %#x with %d errors, %d kept, want 2", ast, state.ProgramTypeCheck(ast), state.ErrorCountGet())
+	if ast <= 0 || state.CxCompilerAstErrorCountReadFof(ast) != 2 || state.ErrorCountGet() != 2 {
+		t.Fatalf("parse gives %#x with %d errors, %d kept, want 2", ast, state.CxCompilerAstErrorCountReadFof(ast), state.ErrorCountGet())
 	}
 	want := []struct {
 		line int32
@@ -181,7 +181,7 @@ func TestFunctionalRunCompilerErrors(t *testing.T) {
 			t.Errorf("error %d at line %d: %q, want line %d: %q", i, state.ErrorSourceLineGet(int32(i)), got, w.line, w.text)
 		}
 	}
-	if state.ProgramLower(store, ast) != -1 {
+	if state.CxCompilerAstToCxIrImageConvertFon(store, ast) != -1 {
 		t.Errorf("a program with errors lowered")
 	}
 	broken := "package main\nfunc main( {\n"
@@ -197,7 +197,7 @@ func TestFunctionalRunCompilerErrors(t *testing.T) {
 	first := store.ImageStoreStringPoolTextAppend([]byte("first.cx"))
 	state.SourceFileAppend(store, first, []byte("package main\n"), int32(len("package main\n")))
 	state.SourceFileAppend(store, name, []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
-	if ast := state.SourceParse(store); ast <= 0 || state.ProgramTypeCheck(ast) != 2 {
+	if ast := state.SourceParse(store); ast <= 0 || state.CxCompilerAstErrorCountReadFof(ast) != 2 {
 		t.Fatalf("two files parse to %#x with %d errors, want 2", ast, state.ErrorCountGet())
 	}
 	size = state.ErrorDescriptionRead(0, buffer)
@@ -358,7 +358,7 @@ func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
 			t.Fatal(err)
 		}
 		state.SourceFileAppend(store, store.ImageStoreStringPoolTextAppend([]byte(name)), source, int32(len(source)))
-		image := state.ProgramCompile(store)
+		image := state.CxCompilerSourceFilesCompileFon(store)
 		size := store.ImageStoreFileEncode(nil, image, encoded)
 		if size < 0 || !bytes.Equal(encoded[:size], want) {
 			t.Errorf("%s: compile %d of the run gives %d bytes, cx build %d", name, i, size, len(want))

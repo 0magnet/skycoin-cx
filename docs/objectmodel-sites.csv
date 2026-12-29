@@ -615,7 +615,7 @@ S1242,CXArgument,get-call,t4-cx-compiler-astbuild/variable-declare.go,436,Declar
 S1244,CXExpression,make-slice,t4-cx-compiler-astbuild/variable-declare.go,451,DeclareLocal,"[]ast.CXExpression{*declCXLine, *decl}",state.CXExpressionMng (manager storage) or []CXExpressionGid,4-alloc,346,CXExpression phase 2-mng
 S1245,CXExpression,ctor-call,t4-cx-compiler-astbuild/variable-declare.go,456,DeclareLocal,"ast.MakeAtomicOperatorExpression(prgrm, nil)",state.CXExpressionMng.CXExpressionAlloc(),4-alloc,346,CXExpression phase 2-mng
 S1246,CXExpression,make-slice,t4-cx-compiler-astbuild/variable-declare.go,464,DeclareLocal,"[]ast.CXExpression{*declCXLine, *expr}",state.CXExpressionMng (manager storage) or []CXExpressionGid,4-alloc,346,CXExpression phase 2-mng
-S1247,CXTypeSignature,get-call,t4-cx-runtime-interpreter/callback-run.go,37,Callback,cxprogram.GetCXTypeSignatureFromArray(newCallOperatorInputs[i]),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
+S1247,CXTypeSignature,get-call,t4-cx-runtime-interpreter/cx-function-in-nested-loop-execute.go,37,CxFunctionInNestedLoopExecuteFon,cxprogram.GetCXTypeSignatureFromArray(newCallOperatorInputs[i]),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
 S1249,CXCall,ctor-call,t4-cx-runtime-interpreter/program-run.go,49,runSysInitFunc,"MakeCall(cxprogram, fn)",state.CXCallMng.CXCallAlloc(),4-alloc,366,CXCall phase 2-mng
 S1250,CXCall,ctor-call,t4-cx-runtime-interpreter/program-run.go,122,RunCompiled,"MakeCall(cxprogram, fn)",state.CXCallMng.CXCallAlloc(),4-alloc,366,CXCall phase 2-mng
 S1251,CXCall,ctor-def,t4-cx-runtime-interpreter/program-run.go,159,MakeCall,func MakeCall,state.CXCallMng.CXCallAlloc(),4-alloc,366,CXCall phase 2-mng

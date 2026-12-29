@@ -158,7 +158,7 @@ func oldLoopOperatorTestRun(t *testing.T, source string, args []string) (oldCode
 	run := func(executor string) (int, string) {
 		var output bytes.Buffer
 		arguments := append(append([]string{"--sandbox=" + dir, "--executor=" + executor}, args...), program)
-		code := ProgramRun(arguments, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output})
+		code := SourceFilesExecuteFon(arguments, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output})
 		return code, output.String()
 	}
 	oldCode, oldOutput = run("old")

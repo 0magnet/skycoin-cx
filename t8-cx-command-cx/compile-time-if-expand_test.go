@@ -117,7 +117,7 @@ func TestFunctionalCompileTimeIfHostIndependentConstants(t *testing.T) {
 // library --enable names, so every host compiles the same program.
 func TestFunctionalCompileTimeIfHostIndependentLibraryEnabled(t *testing.T) {
 	initProgram()
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	astbuild.AST.CxIrState.CxIrStateCompileTarget = ast.CompileTarget{CompileTargetHostIndependent: true}
 	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
@@ -165,7 +165,7 @@ func TestFunctionalCompileTimeIfLibraryOperationEnabled(t *testing.T) {
 // consts of its own package, so two packages may declare the same name.
 func TestFunctionalCompileTimeIfPackageConstants(t *testing.T) {
 	initProgram()
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	astbuild.TemporaryVariableCounter = 0
 	librarySource := "package lib\nconst N = 1\nconst M = N + 10\nfunc Zero() (zero i32) {\n\treturn 0\n}\n"

@@ -26,9 +26,9 @@
 	// CXSourceText is the source text of a CX file.
 	type CXSourceText string
 
-	// Parse() is the function that is called from main().
+	// CxDeclarationsParseFon() is the function that is called from main().
 	// It is needed because yyParse is not exported.
-	func Parse(code CXSourceText) int {
+	func CxDeclarationsParseFon(code CXSourceText) int {
 		yyErrorVerbose = true
 		codeBuf := bytes.NewBuffer([]byte(code))
 		return yyParse(LexerNew(codeBuf))

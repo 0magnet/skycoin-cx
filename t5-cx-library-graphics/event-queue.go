@@ -25,7 +25,7 @@ func cxfxAppCallbackCall(prgrm *ast.CXProgram, eventType EventType, count int) {
 		return
 	}
 	cxfxCallbackInputsI32(prgrm, 0, callback.WindowEventCallbackWindow)
-	interpreter.Callback(prgrm, callback.WindowEventCallbackFunction, runStateOf(prgrm).CxfxCallbackInputs[:count+1])
+	interpreter.CxFunctionInNestedLoopExecuteFon(prgrm, callback.WindowEventCallbackFunction, runStateOf(prgrm).CxfxCallbackInputs[:count+1])
 }
 
 func WindowSizeEventPush(prgrm *ast.CXProgram, width float64, height float64) {

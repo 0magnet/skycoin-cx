@@ -55,7 +55,7 @@ const astImport goSourceText = "\t// GCREACH: t3-cx-core-ast owns the heap. The 
 
 const dispatchParameters goSourceText = "(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool"
 
-// dispatchFiles returns the switch files: CoreOpcodeDispatch for the core
+// dispatchFiles returns the switch files: CxLanguageOpcodeExecuteFon for the core
 // group, with the opcodes of the tagged core groups in their own files, and
 // CxfxOpcodeDispatch in t5-cx-library-graphics.
 func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
@@ -66,8 +66,8 @@ func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
 	for _, packageName := range []goPackageName{"opcodes", "printer"} {
 		fmt.Fprintf(&b, "\t%s %q\n", packageName, coreImports[packageName])
 	}
-	b.WriteString(")\n\n// CoreOpcodeDispatch runs opcode code of the core on its operands, the\n// handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for\n// an opcode the core does not link (decision D21).\n")
-	b.WriteString("func CoreOpcodeDispatch" + string(dispatchParameters) + " {\n\tswitch code {\n")
+	b.WriteString(")\n\n// CxLanguageOpcodeExecuteFon runs opcode code of the core on its operands, the\n// handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for\n// an opcode the core does not link (decision D21).\n")
+	b.WriteString("func CxLanguageOpcodeExecuteFon" + string(dispatchParameters) + " {\n\tswitch code {\n")
 	for _, row := range opcodetable.OpcodeDefinitionTable {
 		pkg, function, _ := goFunctionSplit(row.GoFunction)
 		if goFunctionPackages[pkg] == opcodetable.OpcodeGroupCore && row.GoFunction != "" {

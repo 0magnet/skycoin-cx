@@ -22,7 +22,7 @@ build-parser: ## Generate lexer and parser for CX grammar
         
 	// var astbuild.AST = ProgramMake(CallStackFrameCount, StackSizeBytes, HeapSizeInit)
 	
-	func Parse (lexer *Lexer) int {
+	func CxSourceTokensParseFon(lexer *CxSourceLexer) int {
 		yyErrorVerbose = true
 		return yyParse(lexer)
 	}

@@ -14,7 +14,7 @@ import (
 // Each name given to the API is the name of what it adds, and a name that
 // was never added finds nothing.
 func TestFunctionalASTAPINames(t *testing.T) {
-	cxprogram := registry.ProgramMake()
+	cxprogram := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(cxprogram)
 	if err := astapi.EmptyPackageAdd(cxprogram, "main"); err != nil {
 		t.Fatal(err)
@@ -22,10 +22,10 @@ func TestFunctionalASTAPINames(t *testing.T) {
 	if err := astapi.PackageEmptyFunctionAdd(cxprogram, "main", "TestFunction"); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.FunctionNativeInputAdd(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32); err != nil {
+	if err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.FunctionNativeOutputAdd(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16); err != nil {
+	if err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16); err != nil {
 		t.Fatal(err)
 	}
 
@@ -54,13 +54,13 @@ func TestFunctionalASTAPINames(t *testing.T) {
 		t.Errorf("outputs %q, want outputOne", outputNames)
 	}
 
-	if err := astapi.FunctionNativeExpressionAdd(cxprogram, "TestFunction", opcodetable.OpAdd); err != nil {
+	if err := astapi.FunctionBuiltinExpressionAddFon(cxprogram, "TestFunction", opcodetable.OpAdd); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.ExpressionNativeInputAdd(cxprogram, "main", "TestFunction", "y", valuetypes.I16, 1); err != nil {
+	if err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", valuetypes.I16, 1); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.ExpressionNativeOutputAdd(cxprogram, "main", "TestFunction", "z", valuetypes.I16, 1); err != nil {
+	if err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", valuetypes.I16, 1); err != nil {
 		t.Fatal(err)
 	}
 	expression, err := fn.ExpressionByLineGet(cxprogram, 1)
@@ -80,11 +80,11 @@ func TestFunctionalASTAPINames(t *testing.T) {
 	if _, err := astapi.FunctionAccessibleArgsByTypeGet(cxprogram, "missingPackage", "TestFunction", valuetypes.I16); err == nil {
 		t.Error("FunctionAccessibleArgsByTypeGet(missingPackage) found the package")
 	}
-	if err := astapi.ExpressionNativeInputAdd(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.I16, 1); err == nil {
-		t.Error("ExpressionNativeInputAdd(missingPackage) found the package")
+	if err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.I16, 1); err == nil {
+		t.Error("ExpressionInputOfBasicTypeAddFon(missingPackage) found the package")
 	}
-	if err := astapi.ExpressionNativeOutputAdd(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.I16, 1); err == nil {
-		t.Error("ExpressionNativeOutputAdd(missingPackage) found the package")
+	if err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.I16, 1); err == nil {
+		t.Error("ExpressionOutputOfBasicTypeAddFon(missingPackage) found the package")
 	}
 	if err := astapi.ExpressionLiteralInputAdd(cxprogram, "missingPackage", "TestFunction", []byte{1, 0}, valuetypes.I16, 1); err == nil {
 		t.Error("ExpressionLiteralInputAdd(missingPackage) found the package")

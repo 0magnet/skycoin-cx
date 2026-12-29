@@ -73,7 +73,7 @@ func main() {
 func compileTimeIfCompile(t *testing.T, target ast.CompileTarget, source string) []string {
 	t.Helper()
 	initProgram()
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	astbuild.AST.CxIrState.CxIrStateCompileTarget = target
 	astbuild.TemporaryVariableCounter = 0
@@ -186,7 +186,7 @@ func main() {
 		{ast.CompileTarget{CompileTargetOS: "plan9", CompileTargetArch: "386", CompileTargetExecutor: "vm"}, false, "3\n"},
 	} {
 		initProgram()
-		astbuild.AST = registry.ProgramMake()
+		astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(astbuild.AST)
 		astbuild.AST.CxIrState.CxIrStateCompileTarget = test.target
 		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = test.cipher
