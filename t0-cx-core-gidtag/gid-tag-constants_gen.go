@@ -4,38 +4,38 @@ package gidtag
 
 // The tags of Table, untyped so they convert to objmodel.TypeTag and uint8.
 const (
-	CXProgram             = 0x01
-	CXPackage             = 0x02
-	CXFunction            = 0x03
-	CXNativeFunction      = 0x04
-	CXStruct              = 0x05
-	CXExpression          = 0x06
-	CXAtomicOperator      = 0x07
-	CXLine                = 0x08
-	CXArgument            = 0x09
-	CXArgumentDebug       = 0x0A
-	CXTypeSignature       = 0x0B
-	CXTypeSignatureArray  = 0x0C
-	CXTypeSignatureStruct = 0x0D
-	CXCall                = 0x0E
-	String                = 0x0F
-	SourceFile            = 0x10
-	ReflectTypeName       = 0x11
-	CxirName              = 0x12
-	CommandRun            = 0x20
-	HostAbiString         = 0x21
-	HostAbiBuffer         = 0x22
-	HostAbiFile           = 0x23
-	HashState             = 0x24
-	LlmContext            = 0x25
-	LlmDecode             = 0x26
-	CxAbiHostState        = 0x27
-	CxAbiHostConnection   = 0x28
-	ReflectType           = 0x40
-	ReflectFunction       = 0x41
-	MetaPackage           = 0x42
-	CxirImage             = 0x43
-	CompilerAst           = 0x44
+	CXProgram               = 0x01
+	CXPackage               = 0x02
+	CXFunction              = 0x03
+	CXNativeFunction        = 0x04
+	CXStruct                = 0x05
+	CXExpression            = 0x06
+	CXAtomicOperator        = 0x07
+	CXLine                  = 0x08
+	CXArgument              = 0x09
+	CXArgumentDebug         = 0x0A
+	CXTypeSignature         = 0x0B
+	CXTypeSignatureArray    = 0x0C
+	CXTypeSignatureStruct   = 0x0D
+	CXCall                  = 0x0E
+	String                  = 0x0F
+	SourceFile              = 0x10
+	ReflectTypeName         = 0x11
+	CxirName                = 0x12
+	CommandRun              = 0x20
+	HostAbiString           = 0x21
+	HostAbiBuffer           = 0x22
+	HostAbiOsFileDescriptor = 0x23
+	HashState               = 0x24
+	LlmContext              = 0x25
+	LlmDecode               = 0x26
+	CxAbiHostState          = 0x27
+	CxAbiHostConnection     = 0x28
+	ReflectType             = 0x40
+	ReflectFunction         = 0x41
+	MetaPackage             = 0x42
+	CxirImage               = 0x43
+	CompilerAst             = 0x44
 )
 
 // NameTable names each tag of Table. An unused tag has an empty name.
@@ -61,7 +61,7 @@ var NameTable = [256]TagConstantName{
 	0x20: "CommandRun",
 	0x21: "HostAbiString",
 	0x22: "HostAbiBuffer",
-	0x23: "HostAbiFile",
+	0x23: "HostAbiOsFileDescriptor",
 	0x24: "HashState",
 	0x25: "LlmContext",
 	0x26: "LlmDecode",

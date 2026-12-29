@@ -12,8 +12,8 @@ type cxAbiHostImageClock struct{}
 
 // CxAbiHostCommandExecuteFon answers command in place. It never ends the program.
 func (cxAbiHostImageClock) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
-	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead {
-		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset, time.Now().UnixNano())
+	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds {
+		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockWallReadNanosecondsOutputClockWallNanosecondsSince1970UtcOffset, time.Now().UnixNano())
 	} else {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeCommandUnsupported)
 	}

@@ -25,14 +25,14 @@ func (store *cxAbiHostOperatingSystemFileSystem) commandRun(command hostcommand.
 
 // CxAbiHostFileSystemFileOpenFon opens path. The read and write mode creates a missing file, so
 // a read only open checks before that there is one.
-func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileOpenFon(path []byte, access cxabi.CxAbiFileAccessCode, created bool) (int64, cxabi.CxAbiCommandStructErrorCode) {
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileOpenFon(path []byte, access cxabi.CxAbiOsFileDescriptorAccessCode, created bool) (int64, cxabi.CxAbiCommandStructErrorCode) {
 	mode := hostcommand.CommandFileOpenModeRead
 	switch {
 	case created:
 		mode = hostcommand.CommandFileOpenModeCreate
-	case access != cxabi.CxAbiFileAccessCodeRead:
+	case access != cxabi.CxAbiOsFileDescriptorAccessCodeRead:
 		mode = hostcommand.CommandFileOpenModeReadWrite
-		resource, commandError := store.CxAbiHostFileSystemFileOpenFon(path, cxabi.CxAbiFileAccessCodeRead, false)
+		resource, commandError := store.CxAbiHostFileSystemFileOpenFon(path, cxabi.CxAbiOsFileDescriptorAccessCodeRead, false)
 		if commandError == cxabi.CxAbiCommandStructErrorCodeNone {
 			commandError = store.CxAbiHostFileSystemFileCloseFon(resource)
 		}

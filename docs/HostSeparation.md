@@ -16,7 +16,7 @@ the columns. A comment above the place names the code:
 
 ```go
 // VIOLATION HOST-094: T, reads the clock of the host in the executor.
-// It needs the new command cx-host-abi.clock-wall_nanoseconds-read.
+// It needs the new command cx-host-abi.clock-wall_read-nanoseconds.
 ```
 
 A comment above a function, a field or a variable covers it. A comment above

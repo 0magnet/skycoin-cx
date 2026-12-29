@@ -1,5 +1,5 @@
 // VIOLATION HOST-088: F, opens textures and sounds beside the command layer, so no record holds them.
-// cx-host-abi.file_read-access-open replaces it.
+// cx-host-abi.os-file_open-with-read-access replaces it.
 
 package ast
 

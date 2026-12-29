@@ -32,7 +32,7 @@ func errorCommandError(operation sandbox.FileOperationCode, err error) cxabi.CxA
 
 // CxAbiHostFileSystemFileOpenFon opens path. The read and write mode creates a missing file, so
 // a read only open checks before that there is one.
-func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileOpenFon(path []byte, access cxabi.CxAbiFileAccessCode, created bool) (int64, cxabi.CxAbiCommandStructErrorCode) {
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileOpenFon(path []byte, access cxabi.CxAbiOsFileDescriptorAccessCode, created bool) (int64, cxabi.CxAbiCommandStructErrorCode) {
 	programPath, fileError := sandbox.PathClean(nil, path)
 	if fileError != nil {
 		return 0, fileErrorCommandError(fileError)
@@ -43,7 +43,7 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileOpenFon(pa
 	} else {
 		file, fileError = sandbox.FileOpen(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	}
-	if fileError == nil && !created && access != cxabi.CxAbiFileAccessCodeRead {
+	if fileError == nil && !created && access != cxabi.CxAbiOsFileDescriptorAccessCodeRead {
 		if err := file.Close(); err != nil {
 			return 0, errorCommandError(sandbox.FileOperationOpenReadWrite, err)
 		}

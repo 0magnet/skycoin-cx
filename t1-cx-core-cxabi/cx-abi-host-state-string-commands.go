@@ -1,18 +1,18 @@
 package cxabi
 
 func (state *CxAbiHostState) stringCreate(command CxAbiCommandStructBytes) {
-	text, inside := commandBytes(command, CxAbiCommandStructStringCreateBytesOffset, command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructStringCreateByteCountOffset))
+	text, inside := commandBytes(command, CxAbiCommandStructStringCreateInputStringBytesOffset, command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructStringCreateInputStringByteCountOffset))
 	if !inside {
 		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeInputOutOfRange)
 		return
 	}
 	gid, commandError := state.cxAbiHostStateStrings.CxAbiStringMngStringCreateFon(text)
-	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructStringCreateStringGidOffset, gid)
+	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructStringCreateOutputStringGidOffset, gid)
 	command.CxAbiCommandStructErrorCodeWriteFon(commandError)
 }
 
 func (state *CxAbiHostState) stringReferenceRemove(command CxAbiCommandStructBytes) {
-	command.CxAbiCommandStructErrorCodeWriteFon(state.cxAbiHostStateStrings.CxAbiStringMngReferenceRemoveFon(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructStringReferenceRemoveStringGidOffset)))
+	command.CxAbiCommandStructErrorCodeWriteFon(state.cxAbiHostStateStrings.CxAbiStringMngReferenceRemoveFon(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructStringRemoveReferenceInputStringGidOffset)))
 }
 
 // commandBytes returns count bytes of command from offset on, false when the

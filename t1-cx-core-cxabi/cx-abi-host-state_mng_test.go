@@ -23,7 +23,7 @@ func TestFunctionalCxAbiHostStateMng(t *testing.T) {
 	for name, gid := range map[string]CxAbiHostStateGid{
 		"nil":      CxAbiHostStateGidNil,
 		"stale":    first,
-		"tag":      CxAbiHostStateGid(gidtag.GidOfSlot(gidtag.HostAbiFile, 2, 0)),
+		"tag":      CxAbiHostStateGid(gidtag.GidOfSlot(gidtag.HostAbiOsFileDescriptor, 2, 0)),
 		"outside":  CxAbiHostStateGid(gidtag.GidOfSlot(CxAbiHostStateGidTypeTag, 2, 1)),
 		"negative": -1,
 	} {

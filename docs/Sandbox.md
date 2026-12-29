@@ -139,10 +139,10 @@ and the order of events depends on the window system.
 ### Time, randomness and the environment
 
 `time.UnixMilli`, `time.UnixNano` and `time.Sleep` are the `clock` library. The
-first two ask the host with the command `clock-wall_nanoseconds-read` of the
-host ABI and `time.Sleep` with `clock-monotonic_nanoseconds-wait`, so a record
+first two ask the host with the command `clock-wall_read-nanoseconds` of the
+host ABI and `time.Sleep` with `clock-monotonic_wait-nanoseconds`, so a record
 holds them and a replay does not wait. The rand opcodes are the `random` library and ask with
-`random-number_i64-generate`. A host that needs the same numbers on every run gives
+`random-number_generate-i64`. A host that needs the same numbers on every run gives
 `CXProgram.ProgramHostAbiHost` a host with a seeded source and sets
 `ProgramRandomSeeded`, and the program may then draw without
 `--enable=random`. `CXProgram.ProgramStepCount`

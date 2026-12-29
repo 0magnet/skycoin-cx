@@ -70,8 +70,8 @@ const (
 // OpcodeHostAbiFirst and OpcodeHostAbiLast bound the commands of the host
 // ABI, in the order of opcodetable.OpcodeHostAbiFirst on.
 const (
-	OpcodeHostAbiFirst = OpcodeHostAbiTestSumProductCalculate
-	OpcodeHostAbiLast  = OpcodeHostAbiLlmAsynchronousDecodeQueueContextRemove
+	OpcodeHostAbiFirst = OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct
+	OpcodeHostAbiLast  = OpcodeHostAbiLlmDecodeQueueRemoveLlmDecode
 )
 
 // OpcodeStrFirst and OpcodeStrLast bound the str opcodes that allocate

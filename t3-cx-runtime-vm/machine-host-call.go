@@ -16,11 +16,11 @@ func (machine *Machine) timeRead(op ir.Opcode, c uint32) Stop {
 	if reference == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
-	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, 0)
+	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds, 0)
 	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
 		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 	}
-	now := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset)
+	now := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockWallReadNanosecondsOutputClockWallNanosecondsSince1970UtcOffset)
 	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
 	if op == ir.OpcodeTimeUnixMilli {
 		now /= int64(time.Millisecond)

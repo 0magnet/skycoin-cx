@@ -10,7 +10,7 @@ import (
 // cxAbiLlmDecode is one decode that the program added and did not remove.
 type cxAbiLlmDecode struct {
 	cxAbiLlmDecodeOutput cxabi.CxAbiLlmDecodeOutput
-	// cxAbiLlmDecodeTokensGid is 0 until decode_tokens-read gave the output a place.
+	// cxAbiLlmDecodeTokensGid is 0 until llm-decode_read-decoded-tokens gave the output a place.
 	cxAbiLlmDecodeTokensGid     int64
 	cxAbiLlmDecodeTokenAddress  int64
 	cxAbiLlmDecodeGeneration    uint32
@@ -21,7 +21,7 @@ type cxAbiLlmDecode struct {
 // decodeQueueContextAdd gives the executor a copy of the context, so later writes of
 // the program do not reach the decode.
 func (host *CxAbiHostLlmServer) decodeQueueContextAdd(command cxabi.CxAbiCommandStructBytes, tokenMemory []byte) {
-	context := host.cxAbiLlmContextFindFof(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmAsynchronousDecodeQueueContextAddContextGidOffset))
+	context := host.cxAbiLlmContextFindFof(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmDecodeQueueAddLlmContextInputLlmContextGidOffset))
 	if context == nil {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeLlmContextGidInvalid)
 		return
@@ -50,14 +50,14 @@ func (host *CxAbiHostLlmServer) decodeQueueContextAdd(command cxabi.CxAbiCommand
 	row := &host.cxAbiHostLlmServerDecodes[index]
 	*row = cxAbiLlmDecode{cxAbiLlmDecodeGeneration: cxabi.CxAbiGidGenerationIncrementFof(row.cxAbiLlmDecodeGeneration), cxAbiLlmDecodeUsed: true}
 	decodeGid := cxabi.CxAbiGidMakeFof(gidtag.LlmDecode, index, row.cxAbiLlmDecodeGeneration)
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmAsynchronousDecodeQueueContextAddDecodeGidOffset, decodeGid)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmDecodeQueueAddLlmContextOutputLlmDecodeGidOffset, decodeGid)
 	host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorDecodeStartFon(decodeGid, contextTokens)
 }
 
 // decodeTokensRead gives the output its place in token_memory at the first read, so
 // the order in which outputs arrive does not change an address.
 func (host *CxAbiHostLlmServer) decodeTokensRead(command cxabi.CxAbiCommandStructBytes, tokenMemory []byte) {
-	decodeGid := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmAsynchronousDecodeTokensReadDecodeGidOffset)
+	decodeGid := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmDecodeReadDecodedTokensInputLlmDecodeGidOffset)
 	row := host.cxAbiLlmDecodeFindFof(decodeGid)
 	if row == nil || !host.decodeOutputTake(decodeGid, row) {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeLlmDecodeGidInvalid)
@@ -79,12 +79,12 @@ func (host *CxAbiHostLlmServer) decodeTokensRead(command cxabi.CxAbiCommandStruc
 	for tokenIndex, token := range tokens {
 		binary.LittleEndian.PutUint32(tokenMemory[(row.cxAbiLlmDecodeTokenAddress+int64(tokenIndex))*cxabi.CxAbiLlmTokenSizeBytes:], uint32(token))
 	}
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmAsynchronousDecodeTokensReadTokenCountOffset, int64(len(tokens)))
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmAsynchronousDecodeTokensReadTokenAddressOffset, row.cxAbiLlmDecodeTokenAddress)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmDecodeReadDecodedTokensOutputLlmDecodedTokenCountOffset, int64(len(tokens)))
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmDecodeReadDecodedTokensOutputLlmDecodedFirstTokenOffsetFromTokenMemoryStartOffset, row.cxAbiLlmDecodeTokenAddress)
 }
 
 func (host *CxAbiHostLlmServer) decodeQueueContextRemove(command cxabi.CxAbiCommandStructBytes) {
-	decodeGid := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmAsynchronousDecodeQueueContextRemoveDecodeGidOffset)
+	decodeGid := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmDecodeQueueRemoveLlmDecodeInputLlmDecodeGidOffset)
 	row := host.cxAbiLlmDecodeFindFof(decodeGid)
 	if row == nil {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeLlmDecodeGidInvalid)

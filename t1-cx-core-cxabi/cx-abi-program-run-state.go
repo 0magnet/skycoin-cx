@@ -2,7 +2,7 @@ package cxabi
 
 import "encoding/binary"
 
-// CxAbiBufferMemorySizeBytes is the size of cx_host_abi.buffer_memory, the global
+// CxAbiBufferMemorySizeBytes is the size of cx_host_abi.byte_buffer_memory, the global
 // that holds the bytes of every buffer of a program.
 const CxAbiBufferMemorySizeBytes = 1 << 20
 
@@ -19,7 +19,7 @@ type CxAbiProgramRunState struct {
 	cxAbiProgramRunStateRing CxAbiCommandStructRing
 	// cxAbiProgramRunStateLlmDecodeGid is the decode that the run waits for.
 	cxAbiProgramRunStateLlmDecodeGid int64
-	// CxAbiProgramRunStateBufferMemoryAddress is the address of buffer_memory in the
+	// CxAbiProgramRunStateBufferMemoryAddress is the address of byte_buffer_memory in the
 	// memory of the program, 0 without it.
 	CxAbiProgramRunStateBufferMemoryAddress uint32
 	// CxAbiProgramRunStateLlmTokenMemoryAddress is the address of token_memory, 0 without it.
@@ -44,7 +44,7 @@ func (state *CxAbiProgramRunState) CxAbiProgramRunStateCommandStructReserveFon(c
 		return state.cxAbiProgramRunStateRing.CxAbiCommandStructRingBytesReserveFon(commandType, sizeBytes+bytesCount)
 	}
 	command := CxAbiCommandStructBytes(state.cxAbiProgramRunStateCommand[:sizeBytes:sizeBytes])
-	binary.LittleEndian.PutUint64(command[CxAbiCommandStructHeaderLengthOffset:], uint64(sizeBytes)|uint64(commandType)<<(8*CxAbiCommandStructHeaderTypeCodeOffset))
+	binary.LittleEndian.PutUint64(command[CxAbiCommandStructHeaderCommandStructByteCountOffset:], uint64(sizeBytes)|uint64(commandType)<<(8*CxAbiCommandStructHeaderTypeCodeOffset))
 	command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeNone)
 	for offset := CxAbiCommandStructHeaderSizeBytes + CxAbiCommandStructFieldSizeBytes*CxAbiCommandStructInputFieldCountTable[index]; offset < sizeBytes; offset += CxAbiCommandStructFieldSizeBytes {
 		command.CxAbiCommandStructFieldWriteFon(offset, 0)

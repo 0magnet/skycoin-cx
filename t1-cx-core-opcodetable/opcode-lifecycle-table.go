@@ -995,32 +995,32 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1042, "FunctionValueCall", 2612190002, 0, 0},
 	{1043, "net.WriteWaitSet", 2612230001, 0, 0},
 	{1044, "net.ReadPauseSet", 2612230001, 0, 0},
-	{1045, "cx-host-abi.test_sum-product-calculate", 2612280001, 0, 0},
+	{1045, "cx-host-abi.command-struct-test_calculate-i64-sum-and-product", 2612280001, 0, 0},
 	{1046, "cx-host-abi.string_create", 2612280001, 0, 0},
-	{1047, "cx-host-abi.string_reference-remove", 2612280001, 0, 0},
+	{1047, "cx-host-abi.string_remove-reference", 2612280001, 0, 0},
 	{1048, "cx-host-abi.byte-buffer_create", 2612280001, 0, 0},
-	{1049, "cx-host-abi.byte-buffer_reference-add", 2612280001, 0, 0},
-	{1050, "cx-host-abi.byte-buffer_reference-remove", 2612280001, 0, 0},
-	{1051, "cx-host-abi.byte-buffer_bytes-write", 2612280001, 0, 0},
-	{1052, "cx-host-abi.byte-buffer_bytes-read", 2612280001, 0, 0},
-	{1053, "cx-host-abi.file_read-access-open", 2612280002, 0, 0},
-	{1054, "cx-host-abi.file_write-access-open", 2612280002, 0, 0},
-	{1055, "cx-host-abi.file_append-access-open", 2612280002, 0, 0},
-	{1056, "cx-host-abi.file_create", 2612280002, 0, 0},
-	{1057, "cx-host-abi.file_close", 2612280002, 0, 0},
-	{1058, "cx-host-abi.file_bytes-read", 2612280002, 0, 0},
-	{1059, "cx-host-abi.file_bytes-write", 2612280002, 0, 0},
-	{1060, "cx-host-abi.file_byte-count-read", 2612280002, 0, 0},
-	{1061, "cx-host-abi.file_remove", 2612280002, 0, 0},
-	{1062, "cx-host-abi.clock-monotonic_nanoseconds-read", 2612280003, 0, 0},
-	{1063, "cx-host-abi.random-number_i64-generate", 2612280003, 0, 0},
-	{1064, "cx-host-abi.clock-wall_nanoseconds-read", 2612280003, 0, 0},
-	{1065, "cx-host-abi.clock-monotonic_nanoseconds-wait", 2612280004, 0, 0},
-	{1066, "cx-host-abi-llm-context.context_create", 2612280005, 0, 0},
-	{1067, "cx-host-abi-llm-context.context_remove", 2612280005, 0, 0},
-	{1068, "cx-host-abi-llm-asynchronous.decode-queue_context-add", 2612280005, 0, 0},
-	{1069, "cx-host-abi-llm-asynchronous.decode_tokens-read", 2612280005, 0, 0},
-	{1070, "cx-host-abi-llm-asynchronous.decode-queue_context-remove", 2612280005, 0, 0},
+	{1049, "cx-host-abi.byte-buffer_add-reference", 2612280001, 0, 0},
+	{1050, "cx-host-abi.byte-buffer_remove-reference", 2612280001, 0, 0},
+	{1051, "cx-host-abi.byte-buffer_write-bytes-from-command-struct", 2612280001, 0, 0},
+	{1052, "cx-host-abi.byte-buffer_read-bytes-to-command-struct", 2612280001, 0, 0},
+	{1053, "cx-host-abi.os-file_open-with-read-access", 2612280002, 0, 0},
+	{1054, "cx-host-abi.os-file_open-with-write-access", 2612280002, 0, 0},
+	{1055, "cx-host-abi.os-file_open-with-append-access", 2612280002, 0, 0},
+	{1056, "cx-host-abi.os-file_create", 2612280002, 0, 0},
+	{1057, "cx-host-abi.os-file-descriptor_close", 2612280002, 0, 0},
+	{1058, "cx-host-abi.os-file-descriptor_read-bytes-to-byte-buffer", 2612280002, 0, 0},
+	{1059, "cx-host-abi.os-file-descriptor_write-bytes-from-byte-buffer", 2612280002, 0, 0},
+	{1060, "cx-host-abi.os-file-descriptor_read-file-byte-count", 2612280002, 0, 0},
+	{1061, "cx-host-abi.os-file_remove", 2612280002, 0, 0},
+	{1062, "cx-host-abi.clock-monotonic_read-nanoseconds", 2612280003, 0, 0},
+	{1063, "cx-host-abi.random-number_generate-i64", 2612280003, 0, 0},
+	{1064, "cx-host-abi.clock-wall_read-nanoseconds", 2612280003, 0, 0},
+	{1065, "cx-host-abi.clock-monotonic_wait-nanoseconds", 2612280004, 0, 0},
+	{1066, "cx-host-abi-llm-context.llm-context_create", 2612280005, 0, 0},
+	{1067, "cx-host-abi-llm-context.llm-context_remove", 2612280005, 0, 0},
+	{1068, "cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context", 2612280005, 0, 0},
+	{1069, "cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens", 2612280005, 0, 0},
+	{1070, "cx-host-abi-llm-asynchronous.llm-decode-queue_remove-llm-decode", 2612280005, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1066,18 +1066,43 @@ var OpcodeRenameTable = [...]OpcodeRename{
 	{1055, "cx-host-abi.file_open-append", "cx-host-abi.file_append-access-open", 2612290001},
 	{1060, "cx-host-abi.file_size-read", "cx-host-abi.file_byte-count-read", 2612290001},
 	{1063, "cx-host-abi.random_i64-generate", "cx-host-abi.random-number_i64-generate", 2612290001},
+	{1045, "cx-host-abi.test_sum-product-calculate", "cx-host-abi.command-struct-test_calculate-i64-sum-and-product", 2612290002},
+	{1047, "cx-host-abi.string_reference-remove", "cx-host-abi.string_remove-reference", 2612290002},
+	{1049, "cx-host-abi.byte-buffer_reference-add", "cx-host-abi.byte-buffer_add-reference", 2612290002},
+	{1050, "cx-host-abi.byte-buffer_reference-remove", "cx-host-abi.byte-buffer_remove-reference", 2612290002},
+	{1051, "cx-host-abi.byte-buffer_bytes-write", "cx-host-abi.byte-buffer_write-bytes-from-command-struct", 2612290002},
+	{1052, "cx-host-abi.byte-buffer_bytes-read", "cx-host-abi.byte-buffer_read-bytes-to-command-struct", 2612290002},
+	{1053, "cx-host-abi.file_read-access-open", "cx-host-abi.os-file_open-with-read-access", 2612290002},
+	{1054, "cx-host-abi.file_write-access-open", "cx-host-abi.os-file_open-with-write-access", 2612290002},
+	{1055, "cx-host-abi.file_append-access-open", "cx-host-abi.os-file_open-with-append-access", 2612290002},
+	{1056, "cx-host-abi.file_create", "cx-host-abi.os-file_create", 2612290002},
+	{1057, "cx-host-abi.file_close", "cx-host-abi.os-file-descriptor_close", 2612290002},
+	{1058, "cx-host-abi.file_bytes-read", "cx-host-abi.os-file-descriptor_read-bytes-to-byte-buffer", 2612290002},
+	{1059, "cx-host-abi.file_bytes-write", "cx-host-abi.os-file-descriptor_write-bytes-from-byte-buffer", 2612290002},
+	{1060, "cx-host-abi.file_byte-count-read", "cx-host-abi.os-file-descriptor_read-file-byte-count", 2612290002},
+	{1061, "cx-host-abi.file_remove", "cx-host-abi.os-file_remove", 2612290002},
+	{1062, "cx-host-abi.clock-monotonic_nanoseconds-read", "cx-host-abi.clock-monotonic_read-nanoseconds", 2612290002},
+	{1063, "cx-host-abi.random-number_i64-generate", "cx-host-abi.random-number_generate-i64", 2612290002},
+	{1064, "cx-host-abi.clock-wall_nanoseconds-read", "cx-host-abi.clock-wall_read-nanoseconds", 2612290002},
+	{1065, "cx-host-abi.clock-monotonic_nanoseconds-wait", "cx-host-abi.clock-monotonic_wait-nanoseconds", 2612290002},
+	{1066, "cx-host-abi-llm-context.context_create", "cx-host-abi-llm-context.llm-context_create", 2612290002},
+	{1067, "cx-host-abi-llm-context.context_remove", "cx-host-abi-llm-context.llm-context_remove", 2612290002},
+	{1068, "cx-host-abi-llm-asynchronous.decode-queue_context-add", "cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context", 2612290002},
+	{1069, "cx-host-abi-llm-asynchronous.decode_tokens-read", "cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens", 2612290002},
+	{1070, "cx-host-abi-llm-asynchronous.decode-queue_context-remove", "cx-host-abi-llm-asynchronous.llm-decode-queue_remove-llm-decode", 2612290002},
 }
 
 // OpcodeRenamed follows the renames of the former opcode name old and returns
-// the last one, so its NewName is the current name.
+// the last one, so its NewName is the current name. Both are names as a program writes them.
 func OpcodeRenamed(old CXBuiltinName) (OpcodeRename, bool) {
 	var last OpcodeRename
 	found := false
 	for _, rename := range OpcodeRenameTable {
-		if rename.BuiltinNameOld == old || (found && rename.BuiltinNameOld == last.BuiltinNameNew && rename.Code == last.Code) {
+		if OpcodeNativeNameMakeFof(rename.BuiltinNameOld) == old || (found && rename.BuiltinNameOld == last.BuiltinNameNew && rename.Code == last.Code) {
 			last, found = rename, true
 		}
 	}
+	last.BuiltinNameOld, last.BuiltinNameNew = OpcodeNativeNameMakeFof(last.BuiltinNameOld), OpcodeNativeNameMakeFof(last.BuiltinNameNew)
 	return last, found
 }
 

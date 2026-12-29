@@ -337,32 +337,32 @@ const (
 	// per output or error taken. One with bytes has a packed block at sp.
 	// The random command with M set is a rand opcode: M is the type of the
 	// number it writes at C, from the range A to B. An image file refuses it.
-	OpcodeHostAbiTestSumProductCalculate
+	OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct
 	OpcodeHostAbiStringCreate
-	OpcodeHostAbiStringReferenceRemove
+	OpcodeHostAbiStringRemoveReference
 	OpcodeHostAbiByteBufferCreate
-	OpcodeHostAbiByteBufferReferenceAdd
-	OpcodeHostAbiByteBufferReferenceRemove
-	OpcodeHostAbiByteBufferBytesWrite
-	OpcodeHostAbiByteBufferBytesRead
-	OpcodeHostAbiFileReadAccessOpen
-	OpcodeHostAbiFileWriteAccessOpen
-	OpcodeHostAbiFileAppendAccessOpen
-	OpcodeHostAbiFileCreate
-	OpcodeHostAbiFileClose
-	OpcodeHostAbiFileBytesRead
-	OpcodeHostAbiFileBytesWrite
-	OpcodeHostAbiFileByteCountRead
-	OpcodeHostAbiFileRemove
-	OpcodeHostAbiClockMonotonicNanosecondsRead
-	OpcodeHostAbiRandomNumberI64Generate
-	OpcodeHostAbiClockWallNanosecondsRead
-	OpcodeHostAbiClockMonotonicNanosecondsWait
-	OpcodeHostAbiLlmContextContextCreate
-	OpcodeHostAbiLlmContextContextRemove
-	OpcodeHostAbiLlmAsynchronousDecodeQueueContextAdd
-	OpcodeHostAbiLlmAsynchronousDecodeTokensRead
-	OpcodeHostAbiLlmAsynchronousDecodeQueueContextRemove
+	OpcodeHostAbiByteBufferAddReference
+	OpcodeHostAbiByteBufferRemoveReference
+	OpcodeHostAbiByteBufferWriteBytesFromCommandStruct
+	OpcodeHostAbiByteBufferReadBytesToCommandStruct
+	OpcodeHostAbiOsFileOpenWithReadAccess
+	OpcodeHostAbiOsFileOpenWithWriteAccess
+	OpcodeHostAbiOsFileOpenWithAppendAccess
+	OpcodeHostAbiOsFileCreate
+	OpcodeHostAbiOsFileDescriptorClose
+	OpcodeHostAbiOsFileDescriptorReadBytesToByteBuffer
+	OpcodeHostAbiOsFileDescriptorWriteBytesFromByteBuffer
+	OpcodeHostAbiOsFileDescriptorReadFileByteCount
+	OpcodeHostAbiOsFileRemove
+	OpcodeHostAbiClockMonotonicReadNanoseconds
+	OpcodeHostAbiRandomNumberGenerateI64
+	OpcodeHostAbiClockWallReadNanoseconds
+	OpcodeHostAbiClockMonotonicWaitNanoseconds
+	OpcodeHostAbiLlmContextCreate
+	OpcodeHostAbiLlmContextRemove
+	OpcodeHostAbiLlmDecodeQueueAddLlmContext
+	OpcodeHostAbiLlmDecodeReadDecodedTokens
+	OpcodeHostAbiLlmDecodeQueueRemoveLlmDecode
 	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall

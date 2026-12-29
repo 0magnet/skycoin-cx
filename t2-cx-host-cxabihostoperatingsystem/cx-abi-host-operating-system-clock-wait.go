@@ -10,7 +10,7 @@ import (
 // clockMonotonicNanosecondsWait starts a wait on the monotonic clock. The run
 // ends it with CxAbiHostClockWaitBlockFon, or its caller waits for it.
 func (host *CxAbiHostOperatingSystem) clockMonotonicNanosecondsWait(command cxabi.CxAbiCommandStructBytes) {
-	waitNanoseconds := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset)
+	waitNanoseconds := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockMonotonicWaitNanosecondsInputClockMonotonicNanosecondsToWaitOffset)
 	host.cxAbiHostOperatingSystemWaitEndNanoseconds = 0
 	if waitNanoseconds < 0 {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeInputOutOfRange)

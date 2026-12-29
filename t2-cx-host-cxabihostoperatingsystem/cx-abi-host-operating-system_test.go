@@ -23,13 +23,13 @@ func TestFunctionalRandomSeededEqual(t *testing.T) {
 	want := rand.NewChaCha8([32]byte([]byte(seed)))
 	host := CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte([]byte(seed))).Uint64)
 	for range 3 {
-		if got, number := cxAbiHostOperatingSystemTestRun(t, host, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate), int64(want.Uint64()); got != number {
+		if got, number := cxAbiHostOperatingSystemTestRun(t, host, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64), int64(want.Uint64()); got != number {
 			t.Errorf("a seeded host gives %d, the source %d", got, number)
 		}
 	}
 	unseeded := CxAbiHostOperatingSystemMakeFof(nil, nil)
-	first := cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate)
-	if cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate) == first {
+	first := cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64)
+	if cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64) == first {
 		t.Error("two random numbers are equal")
 	}
 }
@@ -38,7 +38,7 @@ func TestFunctionalClockMonotonicOrder(t *testing.T) {
 	host := CxAbiHostOperatingSystemMakeFof(nil, nil)
 	previous := int64(0)
 	for range 1000 {
-		now := cxAbiHostOperatingSystemTestRun(t, host, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead)
+		now := cxAbiHostOperatingSystemTestRun(t, host, cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds)
 		if now < previous {
 			t.Fatalf("the monotonic clock went from %d to %d", previous, now)
 		}

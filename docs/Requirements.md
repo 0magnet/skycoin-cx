@@ -128,8 +128,8 @@ tokens.
 | host ABI | command | what it does |
 |---|---|---|
 | attended | `context_decode-start` | takes the gid of a context and returns the gid of the decode |
-| attended | `decode_tokens-read` | waits for the next tokens |
+| attended | `llm-decode_read-decoded-tokens` | waits for the next tokens |
 | attended | `decode_stop` | stops the decode |
-| asynchronous | `decode-queue_context-add` | takes the gid of a context and returns the gid of the decode |
-| asynchronous | `decode_tokens-read` | returns all tokens of the decode, and the program is suspended until they are there |
-| asynchronous | `decode-queue_context-remove` | removes the decode. Reading its tokens is then always an error, also when they were there already |
+| asynchronous | `llm-decode-queue_add-llm-context` | takes the gid of a context and returns the gid of the decode |
+| asynchronous | `llm-decode_read-decoded-tokens` | returns all tokens of the decode, and the program is suspended until they are there |
+| asynchronous | `llm-decode-queue_remove-llm-decode` | removes the decode. Reading its tokens is then always an error, also when they were there already |

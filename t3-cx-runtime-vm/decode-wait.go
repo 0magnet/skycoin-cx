@@ -6,7 +6,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// decodeTokensReadRun runs decode_tokens-read with operands, its gid first. Without
+// decodeTokensReadRun runs llm-decode_read-decoded-tokens with operands, its gid first. Without
 // an output it stops before the command, which then runs after Resume.
 func (machine *Machine) decodeTokensReadRun(reference *cxabi.CxAbiProgramRunHostReference, operands []ir.Instr) Stop {
 	decodeGidOperand := &operands[0]
@@ -17,7 +17,7 @@ func (machine *Machine) decodeTokensReadRun(reference *cxabi.CxAbiProgramRunHost
 		return StopDecodeWait
 	}
 	machine.machineResumePc += uint32(len(operands))
-	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeTokensRead, 0)
+	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeLlmDecodeReadDecodedTokens, 0)
 	stop := machine.hostAbiCommandOperandsRun(reference, command, operands)
 	if stop != stopSlow {
 		return stop

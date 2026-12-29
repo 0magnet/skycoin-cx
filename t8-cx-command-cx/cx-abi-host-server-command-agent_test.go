@@ -29,7 +29,7 @@ func serverCommandTestAgentConnect(t testing.TB, address string, key []byte) *se
 		t.Fatal(err)
 	}
 	agent := &serverCommandTestAgent{tcpSocket}
-	agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeAgentKeyCompare, 0, key, int64(len(key)))
+	agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeAgentIdentifyByAgentKey, 0, key, int64(len(key)))
 	return agent
 }
 
@@ -72,23 +72,23 @@ func (agent *serverCommandTestAgent) serverCommandTestAgentOutputWant(t testing.
 func (agent *serverCommandTestAgent) serverCommandTestAgentHostStateCreate(t testing.TB, randomSeed int64) int64 {
 	t.Helper()
 	return agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeHostStateCreate, 1, nil, randomSeed, 1700000000000000000).
-		CxAbiCommandStructFieldReadFof(cxabihostserver.CxAbiHostServerHostStateCreateHostStateGidOffset)
+		CxAbiCommandStructFieldReadFof(cxabihostserver.CxAbiHostServerHostStateCreateOutputHostStateGidOffset)
 }
 
 func (agent *serverCommandTestAgent) serverCommandTestAgentRunStart(t testing.TB, hostStateGid int64, source string) {
 	t.Helper()
-	agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunStart, 0, []byte(source), hostStateGid, int64(len(source)))
+	agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, 0, []byte(source), hostStateGid, int64(len(source)))
 }
 
 // serverCommandTestAgentRunEnd waits for the end of the run and returns its exit code and
 // what it printed.
 func (agent *serverCommandTestAgent) serverCommandTestAgentRunEnd(t testing.TB, hostStateGid int64) (int64, string) {
 	t.Helper()
-	exitCode := agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, 1, nil, hostStateGid).
-		CxAbiCommandStructFieldReadFof(cxabihostserver.CxAbiHostServerCxIrRunExitCodeReadExitCodeOffset)
-	output := agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead, 1, nil, hostStateGid, 0, 1<<16)
-	byteCount := output.CxAbiCommandStructFieldReadFof(cxabihostserver.CxAbiHostServerCxIrRunPrintedBytesReadByteCountReadOffset)
-	return exitCode, string(output[cxabihostserver.CxAbiHostServerCxIrRunPrintedBytesReadBytesOffset:][:byteCount])
+	exitCode := agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, 1, nil, hostStateGid).
+		CxAbiCommandStructFieldReadFof(cxabihostserver.CxAbiHostServerCxIrRunWaitForExitCodeOutputCxIrRunExitCodeOffset)
+	output := agent.serverCommandTestAgentOutputWant(t, 0, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, 1, nil, hostStateGid, 0, 1<<16)
+	byteCount := output.CxAbiCommandStructFieldReadFof(cxabihostserver.CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedByteCountReadOffset)
+	return exitCode, string(output[cxabihostserver.CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedBytesReadOffset:][:byteCount])
 }
 
 func (agent *serverCommandTestAgent) serverCommandTestAgentRunWant(t testing.TB, hostStateGid int64, source string) string {

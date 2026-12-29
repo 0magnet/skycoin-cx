@@ -21,7 +21,7 @@ const clockWaitSource = `package main
 import "sys/cx_host_abi"
 
 func waitMilliseconds(milliseconds i64) (error i64) {
-	error = cx_host_abi.clock_monotonic_nanoseconds_wait(milliseconds * 1000000L)
+	error = cx_host_abi.clock_monotonic_wait_nanoseconds(milliseconds * 1000000L)
 }
 
 var initError i64 = waitMilliseconds(20L)
@@ -33,12 +33,12 @@ func main() {
 	var error i64
 	printf("init %d\n", initError)
 	for i := 0; i < 3; i++ {
-		start, error = cx_host_abi.clock_monotonic_nanoseconds_read()
+		start, error = cx_host_abi.clock_monotonic_read_nanoseconds()
 		error = waitMilliseconds(30L)
-		end, error = cx_host_abi.clock_monotonic_nanoseconds_read()
+		end, error = cx_host_abi.clock_monotonic_read_nanoseconds()
 		printf("%d waited %v\n", i, end - start >= 30000000L)
 	}
-	error = cx_host_abi.clock_monotonic_nanoseconds_wait(-5L)
+	error = cx_host_abi.clock_monotonic_wait_nanoseconds(-5L)
 	printf("error %d\n", error)
 }
 `
@@ -101,7 +101,7 @@ func TestFunctionalClockWaitProgressStop(t *testing.T) {
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		t.Run(string(executor), func(t *testing.T) {
 			var stdout bytes.Buffer
-			prgrm, plan := clockWaitProgramCompile(t, "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tprintf(\"before\\n\")\n\terror := cx_host_abi.clock_monotonic_nanoseconds_wait(3600000000000L)\n\tprintf(\"after\\n\")\n}\n", executor, &stdout)
+			prgrm, plan := clockWaitProgramCompile(t, "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tprintf(\"before\\n\")\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n\tprintf(\"after\\n\")\n}\n", executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			if _, ended := progress.ExecutorRunProgressContinue(); ended {
 				t.Fatal("the run ended")
@@ -130,7 +130,7 @@ func TestFunctionalClockWaitProgramRunStop(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
 			dir := t.TempDir()
-			program := programRunTestProgramWrite(t, dir, "wait.cx", "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\terror := cx_host_abi.clock_monotonic_nanoseconds_wait(3600000000000L)\n}\n")
+			program := programRunTestProgramWrite(t, dir, "wait.cx", "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n}\n")
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			var reader ProgramRunStateReader

@@ -33,7 +33,7 @@ func contextMake(tokenCount i64, firstToken i32) (context i64) {
 	global cx_host_abi_llm_context.token_memory
 	var address i64
 	var error i64
-	context, address, error = cx_host_abi_llm_context.context_create(tokenCount)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(tokenCount)
 	for index := 0L; index < tokenCount; index++ {
 		cx_host_abi_llm_context.token_memory[address + index] = firstToken + i64.i32(index)
 	}
@@ -44,7 +44,7 @@ func decodeOutputPrint(decode i64) {
 	var count i64
 	var address i64
 	var error i64
-	count, address, error = cx_host_abi_llm_asynchronous.decode_tokens_read(decode)
+	count, address, error = cx_host_abi_llm_asynchronous.llm_decode_read_decoded_tokens(decode)
 	printf("%d at %d, error %d:", count, address, error)
 	for index := 0L; index < count; index++ {
 		printf(" %d", cx_host_abi_llm_context.token_memory[address + index])
@@ -61,8 +61,8 @@ func main() {
 	var error i64
 	for index := 0; index < 3; index++ {
 		context := contextMake(i32.i64(index) + 2L, 100 * (index + 1))
-		decodes[index], error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
-		error = cx_host_abi_llm_context.context_remove(context)
+		decodes[index], error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
+		error = cx_host_abi_llm_context.llm_context_remove(context)
 	}
 	decodeOutputPrint(decodes[2])
 	decodeOutputPrint(decodes[0])
@@ -162,7 +162,7 @@ func TestIntegrationLlmReplayEqual(t *testing.T) {
 		}
 		// A context with another token is another program.
 		other := hostAbiProgramWrite(t, strings.ReplaceAll(llmOrderSource, "100 * (index + 1)", "101 * (index + 1)"))
-		if output, code := llmProgramRun(t, other, nil, "--executor="+executor, "--host-abi-replay="+outputFile); code != valuetypes.CXRuntimeError || !strings.Contains(output, "decode-queue_context-add, has other inputs than the output file") {
+		if output, code := llmProgramRun(t, other, nil, "--executor="+executor, "--host-abi-replay="+outputFile); code != valuetypes.CXRuntimeError || !strings.Contains(output, "llm-decode-queue_add-llm-context, has other inputs than the output file") {
 			t.Errorf("%s: another context, exit %d\n%s", executor, code, output)
 		}
 		content, err := os.ReadFile(outputFile)
@@ -183,7 +183,7 @@ func TestIntegrationLlmReplayEqual(t *testing.T) {
 func TestIntegrationLlmRunEnds(t *testing.T) {
 	path := hostAbiProgramWrite(t, llmHelperSource+`
 func main() {
-	decode, error := cx_host_abi_llm_asynchronous.decode_queue_context_add(contextMake(3L, 0))
+	decode, error := cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(contextMake(3L, 0))
 	printf("added %d\n", error)
 	decodeOutputPrint(decode)
 	printf("not reached\n")
@@ -227,36 +227,36 @@ func main() {
 	var error i64
 	var decode i64
 	context = contextMake(2L, 5)
-	decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
+	decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
 	decodeOutputPrint(decode)
-	error = cx_host_abi_llm_asynchronous.decode_queue_context_remove(decode)
+	error = cx_host_abi_llm_asynchronous.llm_decode_queue_remove_llm_decode(decode)
 	printf("removed after the output %d\n", error)
 	decodeOutputPrint(decode)
-	decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
-	error = cx_host_abi_llm_asynchronous.decode_queue_context_remove(decode)
+	decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
+	error = cx_host_abi_llm_asynchronous.llm_decode_queue_remove_llm_decode(decode)
 	printf("removed before the output %d\n", error)
 	decodeOutputPrint(decode)
-	error = cx_host_abi_llm_asynchronous.decode_queue_context_remove(decode)
+	error = cx_host_abi_llm_asynchronous.llm_decode_queue_remove_llm_decode(decode)
 	printf("removed twice %d\n", error)
 	decodeOutputPrint(context)
 	added := 0
 	for error = 0L; error == 0L; added++ {
-		decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
+		decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
 	}
 	printf("add %d gives %d, error %d\n", added, decode, error)
-	error = cx_host_abi_llm_context.context_remove(context)
+	error = cx_host_abi_llm_context.llm_context_remove(context)
 	printf("context removed %d\n", error)
-	decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
+	decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
 	printf("removed context added %d\n", error)
-	error = cx_host_abi_llm_context.context_remove(context)
+	error = cx_host_abi_llm_context.llm_context_remove(context)
 	printf("context removed twice %d\n", error)
-	context, address, error = cx_host_abi_llm_context.context_create(0L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(0L)
 	printf("context of 0 tokens %d %d %d\n", context, address, error)
-	context, address, error = cx_host_abi_llm_context.context_create(262145L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(262145L)
 	printf("context too large %d\n", error)
-	context, address, error = cx_host_abi_llm_context.context_create(262144L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(262144L)
 	printf("context of the whole memory %d\n", error)
-	context, address, error = cx_host_abi_llm_context.context_create(1L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(1L)
 	printf("context after it %d\n", error)
 }
 `)
@@ -296,7 +296,7 @@ context after it 14
 func TestIntegrationLlmExecutorMissing(t *testing.T) {
 	path := hostAbiProgramWrite(t, llmHelperSource+`
 func main() {
-	decode, error := cx_host_abi_llm_asynchronous.decode_queue_context_add(contextMake(1L, 1))
+	decode, error := cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(contextMake(1L, 1))
 	printf("%d %d\n", decode, error)
 }
 `)

@@ -54,7 +54,7 @@ func commandsTime(rounds i64) {
 
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
-		sum, product, error = cx_host_abi.test_sum_product_calculate(i, 3L)
+		sum, product, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(i, 3L)
 		total = total + sum
 	}
 	resultPrint("sum-product-command", start, rounds)
@@ -76,14 +76,14 @@ func commandsTime(rounds i64) {
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
 		gid, error = cx_host_abi.string_create("data/input.bin")
-		error = cx_host_abi.string_reference_remove(gid)
+		error = cx_host_abi.string_remove_reference(gid)
 	}
 	resultPrint("string-create-remove", start, rounds)
 
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
 		gid, address, error = cx_host_abi.byte_buffer_create(64L)
-		error = cx_host_abi.byte_buffer_reference_remove(gid)
+		error = cx_host_abi.byte_buffer_remove_reference(gid)
 	}
 	resultPrint("buffer-create-remove", start, rounds)
 	if total == 1L {
@@ -101,29 +101,29 @@ func filesTime(rounds i64, byteCount i64) {
 
 	path, stored := cx_host_abi.string_create("host-abi-benchmark.tmp")
 	buffer, address, created := cx_host_abi.byte_buffer_create(65536L)
-	file, opened := cx_host_abi.file_create(path)
+	file, opened := cx_host_abi.os_file_create(path)
 	start := time.UnixNano()
 	for i = 0L; i < rounds; i++ {
-		done, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, byteCount)
+		done, error = cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(file, 0L, buffer, 0L, byteCount)
 		if done != byteCount {
 			wrong++
 		}
 	}
 	printf("%d-", byteCount)
 	resultPrint("write-command", start, rounds)
-	error = cx_host_abi.file_close(file)
+	error = cx_host_abi.os_file_descriptor_close(file)
 
-	file, opened = cx_host_abi.file_read_access_open(path)
+	file, opened = cx_host_abi.os_file_open_with_read_access(path)
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
-		done, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, byteCount)
+		done, error = cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer(file, 0L, buffer, 0L, byteCount)
 		if done != byteCount {
 			wrong++
 		}
 	}
 	printf("%d-", byteCount)
 	resultPrint("read-command", start, rounds)
-	error = cx_host_abi.file_close(file)
+	error = cx_host_abi.os_file_descriptor_close(file)
 
 	var bytes []ui8
 	for i = 0L; i < byteCount; i++ {
@@ -152,7 +152,7 @@ func filesTime(rounds i64, byteCount i64) {
 	resultPrint("read-os", start, rounds)
 	ok = os.Close(handle)
 	ok = os.Remove("host-abi-benchmark.tmp")
-	error = cx_host_abi.byte_buffer_reference_remove(buffer)
+	error = cx_host_abi.byte_buffer_remove_reference(buffer)
 	if wrong != 0L {
 		printf("wrong %d\n", wrong)
 	}

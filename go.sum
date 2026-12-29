@@ -70,6 +70,8 @@ github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5 h1:Jov4ZojsFjbt
 github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5/go.mod h1:+4Ft+vipxtNaC8XgJ2XBAcpt3cOhaJbY7k8GTshdMkM=
 github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261229143603-715146190b49 h1:lEVLs8P8sPPFZWUXWUADJyFRWdzcoPFzuSGsBgJMngQ=
 github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261229143603-715146190b49/go.mod h1:CSThBdyHdlx3L/f/EzXpoUf5SeMv77Nd7kSH+DX/Mro=
+github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261229181605-45cf6929a1b4 h1:z/s5SZi/kqZqBFhhu1z+NG/Un29Lqv7P/RFsVdd1mzQ=
+github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261229181605-45cf6929a1b4/go.mod h1:CSThBdyHdlx3L/f/EzXpoUf5SeMv77Nd7kSH+DX/Mro=
 github.com/spf13/cobra v1.4.0/go.mod h1:Wo4iy3BUC+X2Fybo0PDqwJIv3dNRiZLHQymsfxlB84g=
 github.com/spf13/cobra v1.10.2 h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=
 github.com/spf13/cobra v1.10.2/go.mod h1:7C1pvHqHw5A4vrJfjNwvOdzYu0Gml16OCs2GRiTUUS4=

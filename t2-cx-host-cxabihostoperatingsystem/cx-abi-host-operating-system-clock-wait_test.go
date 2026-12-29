@@ -10,11 +10,11 @@ import (
 
 func clockWaitTestRun(t *testing.T, reference *cxabi.CxAbiProgramRunHostReference, waitNanoseconds int64) cxabi.CxAbiCommandStructErrorCode {
 	t.Helper()
-	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
+	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, 0)
 	if !taken {
 		t.Fatal("no struct")
 	}
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, waitNanoseconds)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicWaitNanosecondsInputClockMonotonicNanosecondsToWaitOffset, waitNanoseconds)
 	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, nil) {
 		t.Fatal("the host ended the program")
 	}

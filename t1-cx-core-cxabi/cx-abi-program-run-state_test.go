@@ -9,7 +9,7 @@ type cxAbiProgramRunStateTestHost struct{ commands []CxAbiCommandStructTypeCode 
 
 func (host *cxAbiProgramRunStateTestHost) CxAbiHostCommandExecuteFon(command CxAbiCommandStructBytes, _ []byte) bool {
 	host.commands = append(host.commands, command.CxAbiCommandStructTypeCodeReadFof())
-	for offset := CxAbiCommandStructHeaderErrorCodeOffset; offset < len(command); offset += CxAbiCommandStructFieldSizeBytes {
+	for offset := CxAbiCommandStructHeaderOutputErrorCodeOffset; offset < len(command); offset += CxAbiCommandStructFieldSizeBytes {
 		command.CxAbiCommandStructFieldWriteFon(offset, -1)
 	}
 	return true
