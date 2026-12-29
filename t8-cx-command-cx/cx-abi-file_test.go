@@ -106,6 +106,12 @@ func TestIntegrationHostAbiFileStaysInSandbox(t *testing.T) {
 		if out, code := hostAbiFileRun(t, sandbox, program, "--executor="+executor, "--file-system=os", "--enable=file,cx-host-abi"); code != valuetypes.CXSuccess {
 			t.Errorf("%s: exit %d\n%s", executor, code, out)
 		}
+		if symlinkErr == nil {
+			// The next executor needs the link that this one removed.
+			if err := os.Symlink(outside, filepath.Join(sandbox, "linkdir")); err != nil {
+				t.Errorf("%s: linkdir was not removed: %v", executor, err)
+			}
+		}
 	}
 	entries, err := os.ReadDir(outside)
 	if err != nil || len(entries) != 1 {
