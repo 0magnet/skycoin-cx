@@ -86,12 +86,12 @@ func TestIntegrationSourceFileNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	image, problem := ir.ImageFileDecode(file)
-	if problem != ir.ImageFileProblemNone {
-		t.Fatal(ir.ImageFileProblemMessages[problem])
+	image, problem := ir.CxIrImageFromFileBytesDecodeFof(file)
+	if problem != ir.CxIrImageFileProblemNone {
+		t.Fatal(ir.CxIrImageFileProblemDescriptionTexts[problem])
 	}
 	var fileNames []string
-	for _, fileName := range image.ImageFileNames {
+	for _, fileName := range image.CxIrImageFileNames {
 		fileNames = append(fileNames, string(fileName))
 	}
 	slices.Sort(fileNames)

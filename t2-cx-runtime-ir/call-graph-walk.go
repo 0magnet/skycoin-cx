@@ -3,7 +3,7 @@ package ir
 // callGraphWalk is the state of the depth first walk of CallGraphBuild,
 // Tarjan's strongly connected components with the walk stack kept apart.
 type callGraphWalk struct {
-	image     *Image
+	image     *CxIrImage
 	graph     *CallGraph
 	index     []uint32
 	low       []uint32
@@ -21,12 +21,12 @@ func (walk *callGraphWalk) visit(funcIndex uint32) {
 	walk.index[funcIndex], walk.low[funcIndex] = walk.nextIndex, walk.nextIndex
 	walk.stack = append(walk.stack, funcIndex)
 	walk.onStack[funcIndex], walk.walking[funcIndex] = true, true
-	code := walk.image.ImageFuncs[funcIndex].FuncCode
+	code := walk.image.CxIrImageFunctions[funcIndex].CxIrFunctionCode
 	for pc := range code {
-		if code[pc].InstrOpcode != OpcodeCall {
+		if code[pc].CxIrInstructionOpcode != OpcodeCall {
 			continue
 		}
-		callee := code[pc].InstrM
+		callee := code[pc].CxIrInstructionM
 		if callee == funcIndex {
 			walk.graph.CallGraphCycle[funcIndex] = true
 		}
@@ -64,30 +64,30 @@ func (walk *callGraphWalk) visit(funcIndex uint32) {
 // measure sets the depth and stack of funcIndex once its callees have theirs.
 func (walk *callGraphWalk) measure(funcIndex uint32) {
 	graph := walk.graph
-	fn := &walk.image.ImageFuncs[funcIndex]
-	graph.CallGraphNext[funcIndex] = ImageFuncNone
+	fn := &walk.image.CxIrImageFunctions[funcIndex]
+	graph.CallGraphNext[funcIndex] = CxIrImageFunctionIndexNone
 	if graph.CallGraphCycle[funcIndex] {
 		graph.CallGraphReachesCycle[funcIndex] = true
 		return
 	}
 	depth, below := uint32(0), uint32(0)
-	for pc := range fn.FuncCode {
-		in := &fn.FuncCode[pc]
-		switch in.InstrOpcode {
+	for pc := range fn.CxIrFunctionCode {
+		in := &fn.CxIrFunctionCode[pc]
+		switch in.CxIrInstructionOpcode {
 		case OpcodeCallFrame:
-			below = max(below, in.InstrN)
+			below = max(below, in.CxIrInstructionN)
 		case OpcodeCall:
-			callee := in.InstrM
+			callee := in.CxIrInstructionM
 			if graph.CallGraphReachesCycle[callee] {
 				graph.CallGraphReachesCycle[funcIndex] = true
 				return
 			}
 			below = max(below, graph.CallGraphStackOf[callee])
-			if graph.CallGraphNext[funcIndex] == ImageFuncNone || graph.CallGraphDepthOf[callee]+1 > depth {
+			if graph.CallGraphNext[funcIndex] == CxIrImageFunctionIndexNone || graph.CallGraphDepthOf[callee]+1 > depth {
 				depth, graph.CallGraphNext[funcIndex] = graph.CallGraphDepthOf[callee]+1, callee
 			}
 		}
 	}
 	graph.CallGraphDepthOf[funcIndex] = depth
-	graph.CallGraphStackOf[funcIndex] = fn.FuncFrameSizeBytes + below
+	graph.CallGraphStackOf[funcIndex] = fn.CxIrFunctionFrameSizeBytes + below
 }

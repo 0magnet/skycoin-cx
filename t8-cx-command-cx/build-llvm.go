@@ -36,22 +36,22 @@ const (
 
 // buildLlvmStops maps each stop of the emitted code to the vm stop it
 // copies.
-var buildLlvmStops = [llvm.CxIrLlvmModuleRunStopCodeCount]vm.Stop{
-	llvm.CxIrLlvmModuleRunStopCodeDivideByZero:                   vm.StopDivideByZero,
-	llvm.CxIrLlvmModuleRunStopCodeStackOverflow:                  vm.StopStackOverflow,
-	llvm.CxIrLlvmModuleRunStopCodeIndexNegative:                  vm.StopIndexNegative,
-	llvm.CxIrLlvmModuleRunStopCodeAddressInvalid:                 vm.StopAddressInvalid,
-	llvm.CxIrLlvmModuleRunStopCodeIndexOutOfRange:                vm.StopIndexOutOfRange,
-	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateInvalid:         vm.StopCipherHashStateInvalid,
-	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateTableFull:       vm.StopCipherHashStateTableFull,
-	llvm.CxIrLlvmModuleRunStopCodeNetCommandOutputFileDifference: vm.StopNetReplayRecordMismatch,
+var buildLlvmStops = [llvm.CxIrLlvmModuleRunStopCodeCount]vm.CxIrRunStopCode{
+	llvm.CxIrLlvmModuleRunStopCodeDivideByZero:                   vm.CxIrRunStopCodeDivideByZero,
+	llvm.CxIrLlvmModuleRunStopCodeStackOverflow:                  vm.CxIrRunStopCodeStackOverflow,
+	llvm.CxIrLlvmModuleRunStopCodeIndexNegative:                  vm.CxIrRunStopCodeIndexNegative,
+	llvm.CxIrLlvmModuleRunStopCodeAddressInvalid:                 vm.CxIrRunStopCodeAddressInvalid,
+	llvm.CxIrLlvmModuleRunStopCodeIndexOutOfRange:                vm.CxIrRunStopCodeIndexOutOfRange,
+	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateInvalid:         vm.CxIrRunStopCodeCipherHashStateInvalid,
+	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateTableFull:       vm.CxIrRunStopCodeCipherHashStateTableFull,
+	llvm.CxIrLlvmModuleRunStopCodeNetCommandOutputFileDifference: vm.CxIrRunStopCodeNetCommandOutputFileDifference,
 }
 
 // buildLlvmOptions gives the emitted code the exit codes and messages of vm.
 func buildLlvmOptions() llvm.CxIrLlvmModuleOptions {
 	options := llvm.CxIrLlvmModuleOptions{CxIrLlvmModuleOptionsAssertFailureExitCode: valuetypes.CXAssert}
 	for stop, vmStop := range buildLlvmStops {
-		code := vm.StopExitCodes[vmStop]
+		code := vm.CxIrRunStopExitCodes[vmStop]
 		options.CxIrLlvmModuleOptionsStopExitCodes[stop] = code
 		options.CxIrLlvmModuleOptionsStopLineTexts[stop] = llvm.CxIrLlvmModuleRunStopLineText(ast.ErrorString(int(code))) + ", " + llvm.CxIrLlvmModuleRunStopLineText(printer.VmStopDescription(vmStop))
 	}
@@ -91,13 +91,13 @@ func buildLlvm(options buildOptions) int {
 		// The program is refused before it runs, as cx refuses it, so its
 		// code needs no native form.
 		llvmOptions.CxIrLlvmModuleOptionsRefusalLineText, llvmOptions.CxIrLlvmModuleOptionsRefusalExitCode = core.OperationRefusalLine(prgrm, code), valuetypes.CXRuntimeLibraryDisabled
-		image, outside = ir.Image{ImageEntryInit: ir.ImageFuncNone, ImageEntryMain: ir.ImageFuncNone}, ""
+		image, outside = ir.CxIrImage{CxIrImageEntryInit: ir.CxIrImageFunctionIndexNone, CxIrImageEntryMain: ir.CxIrImageFunctionIndexNone}, ""
 	}
 	if outside != "" {
 		fmt.Fprintf(os.Stderr, "cx build: cannot run on vm: %s\n", outside)
 		return valuetypes.CXRuntimeNotImplemented
 	}
-	if tinygoLink && image.ImageOperationsEnabled.OpcodeSetLibraryAny(opcodetable.LibraryCodeNet) {
+	if tinygoLink && image.CxIrImageOperationsEnabled.OpcodeSetLibraryAny(opcodetable.LibraryCodeNet) {
 		return buildFail("the program uses the net library, which --llvm-linker=tinygo leaves out")
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCompiler) {
@@ -109,7 +109,7 @@ func buildLlvm(options buildOptions) int {
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCxir) {
 		return buildFail(buildLlvmCxirRefusal)
 	}
-	if image.ImageHeapSizeBytes != 0 || buildLlvmOpcodeUsed(&image, ir.OpcodeStr) {
+	if image.CxIrImageHeapSizeBytes != 0 || buildLlvmOpcodeUsed(&image, ir.OpcodeStr) {
 		return buildFail(buildLlvmHeapRefusal)
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeHost) {
@@ -150,7 +150,7 @@ func buildLlvm(options buildOptions) int {
 	if tinygoLink {
 		return buildLlvmTinygoNative(modulePath, output, options.buildOptionsLlvmTinygoTarget, options.buildOptionsDebug)
 	}
-	return buildLlvmNative(modulePath, output, options.buildOptionsDebug, buildLlvmOutputThread(image.ImageOutputMode))
+	return buildLlvmNative(modulePath, output, options.buildOptionsDebug, buildLlvmOutputThread(image.CxIrImageOutputMode))
 }
 
 // buildLlvmExtension ends the file name of LLVM IR.
@@ -232,7 +232,7 @@ func buildLlvmNative(modulePath hostpath.CxBuildOutputFile, output hostpath.CxBu
 // buildLlvmStatsPrint lists each scalar opcode of the module by how it was
 // emitted, inline or as a runtime call, then the totals.
 func buildLlvmStatsPrint(stats llvm.CxIrLlvmModuleInstructionCounts) {
-	seen := map[ir.Opcode]bool{}
+	seen := map[ir.CxIrOpcode]bool{}
 	for op := range stats.CxIrLlvmModuleInstructionCountsInline {
 		seen[op] = true
 	}
@@ -246,7 +246,7 @@ func buildLlvmStatsPrint(stats llvm.CxIrLlvmModuleInstructionCounts) {
 	sort.Ints(ops)
 	inline, fallback := 0, 0
 	for _, op := range ops {
-		o := ir.Opcode(op)
+		o := ir.CxIrOpcode(op)
 		inline += stats.CxIrLlvmModuleInstructionCountsInline[o]
 		fallback += stats.CxIrLlvmModuleInstructionCountsFallback[o]
 		fmt.Fprintf(os.Stderr, "llvm %s inline %d runtime %d\n", llvm.OpcodeName(o), stats.CxIrLlvmModuleInstructionCountsInline[o], stats.CxIrLlvmModuleInstructionCountsFallback[o])
@@ -341,10 +341,10 @@ const buildLlvmCompilerRefusal = "the program uses the compiler library, which h
 
 // buildLlvmOpcodeUsed reports whether image has an opcode of library, which
 // reports whether an opcode is one of its own.
-func buildLlvmOpcodeUsed(image *ir.Image, library func(ir.Opcode) bool) bool {
-	for i := range image.ImageFuncs {
-		for _, in := range image.ImageFuncs[i].FuncCode {
-			if library(in.InstrOpcode) {
+func buildLlvmOpcodeUsed(image *ir.CxIrImage, library func(ir.CxIrOpcode) bool) bool {
+	for i := range image.CxIrImageFunctions {
+		for _, in := range image.CxIrImageFunctions[i].CxIrFunctionCode {
+			if library(in.CxIrInstructionOpcode) {
 				return true
 			}
 		}

@@ -13,7 +13,7 @@ import (
 // vm copies between the variables and the struct, see docs/IR.md. Every field
 // is an i64. The outputs find their addresses before the command runs, as on
 // the old loop.
-func (s *state) hostAbiCommand(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, callee *ast.CXFunction, op ir.Opcode) ([]ir.Instr, ReasonCode) {
+func (s *state) hostAbiCommand(code []ir.CxIrInstruction, cxAtomicOp *ast.CXAtomicOperator, callee *ast.CXFunction, op ir.CxIrOpcode) ([]ir.CxIrInstruction, ReasonCode) {
 	prgrm := s.stateProgram
 	inputs := cxAtomicOp.InputsGet(prgrm)
 	outputs := cxAtomicOp.OutputsGet(prgrm)
@@ -21,7 +21,7 @@ func (s *state) hostAbiCommand(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator
 	if len(inputs) != len(callee.InputsGet(prgrm)) || len(outputs) > calleeOutputCount {
 		return code, ReasonOperandCount
 	}
-	operands := make([]ir.Instr, 0, len(inputs)+len(outputs))
+	operands := make([]ir.CxIrInstruction, 0, len(inputs)+len(outputs))
 	for i, signatureIndex := range inputs {
 		if ast.CXTypeSignaturePassBy(prgrm, prgrm.CXTypeSignatureFromArrayGet(signatureIndex)) == opcodetable.PassByReference {
 			return code, ReasonOperandByReference
@@ -34,13 +34,13 @@ func (s *state) hostAbiCommand(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator
 		if input.operandSizeBytes != cxabi.CxAbiCommandStructFieldSizeBytes {
 			return code, ReasonOperandCount
 		}
-		in := ir.Instr{InstrOpcode: ir.OpcodeCallArg, InstrC: hostAbiFieldOffset(i), InstrN: cxabi.CxAbiCommandStructFieldSizeBytes}
+		in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCallArg, CxIrInstructionC: hostAbiFieldOffset(i), CxIrInstructionN: cxabi.CxAbiCommandStructFieldSizeBytes}
 		operandSet(prgrm, &in, 0, input)
 		operands = append(operands, in)
 	}
 	// From the first output that needs a store on, every output goes through
 	// scratch, so the outputs reach the variables in order.
-	var stores []ir.Instr
+	var stores []ir.CxIrInstruction
 	for i, signatureIndex := range outputs {
 		lowered, output, store, reason := s.writeBegin(code, signatureIndex, cxabi.CxAbiCommandStructFieldSizeBytes)
 		if code = lowered; reason != ReasonNone {
@@ -50,20 +50,20 @@ func (s *state) hostAbiCommand(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator
 		case store.pendingStoreActive:
 			stores = append(stores, store.pendingStoreInstr)
 		case len(stores) > 0:
-			move := ir.Instr{InstrOpcode: ir.OpcodeMove, InstrN: cxabi.CxAbiCommandStructFieldSizeBytes}
+			move := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeMove, CxIrInstructionN: cxabi.CxAbiCommandStructFieldSizeBytes}
 			operandSet(prgrm, &move, 2, output)
 			output = operand{operandOffset: s.scratch(cxabi.CxAbiCommandStructFieldSizeBytes), operandSizeBytes: cxabi.CxAbiCommandStructFieldSizeBytes}
 			operandSet(prgrm, &move, 0, output)
 			stores = append(stores, move)
 		}
-		in := ir.Instr{InstrOpcode: ir.OpcodeCallResult, InstrA: hostAbiFieldOffset(len(inputs) + i), InstrN: cxabi.CxAbiCommandStructFieldSizeBytes}
+		in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCallResult, CxIrInstructionA: hostAbiFieldOffset(len(inputs) + i), CxIrInstructionN: cxabi.CxAbiCommandStructFieldSizeBytes}
 		if i == calleeOutputCount-1 {
-			in.InstrA = cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset
+			in.CxIrInstructionA = cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset
 		}
 		operandSet(prgrm, &in, 2, output)
 		operands = append(operands, in)
 	}
-	code = append(code, ir.Instr{InstrOpcode: op, InstrN: uint32(len(operands))})
+	code = append(code, ir.CxIrInstruction{CxIrInstructionOpcode: op, CxIrInstructionN: uint32(len(operands))})
 	return append(append(code, operands...), stores...), ReasonNone
 }
 
@@ -74,6 +74,6 @@ func hostAbiFieldOffset(index int) uint32 {
 
 // hostAbiCommandFixedSize reports whether op is a command that hostAbiCommand lowers.
 // A command with bytes uses the block at sp.
-func hostAbiCommandFixedSize(op ir.Opcode) bool {
+func hostAbiCommandFixedSize(op ir.CxIrOpcode) bool {
 	return ir.OpcodeHostAbi(op) && !ir.OpcodeCxAbiCommandStructTypeCodeFindFof(op).CxAbiCommandStructTypeCodeVariableSizeCheckFof()
 }

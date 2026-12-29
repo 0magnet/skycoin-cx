@@ -215,7 +215,7 @@ stack, which takes longer.
 
 - `ExecutorRun`, `ExecutorRunPlanRun` and `SourceFilesExecuteFon` wait in place, so a Go
   program that embeds cx changes nothing.
-- The vm returns to its caller with `StopTimeWait`. `Machine.Resume` waits for
+- The vm returns to its caller with `CxIrRunStopCodeTimeWait`. `CxIrVirtualMachine.CxIrVirtualMachineRunResumeFon` waits for
   the rest, so a caller that only resumes also works without a change.
 - `ExecutorRunProgressStart` and `ExecutorRunProgressRunResumeFon` of
   `t6-cx-command-programrun` give the run back at each wait of `main` on both

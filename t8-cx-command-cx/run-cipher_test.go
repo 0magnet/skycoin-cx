@@ -227,10 +227,10 @@ func TestFunctionalRunVmCipherAllocs(t *testing.T) {
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 	allocs := testing.AllocsPerRun(3, func() {
-		machine.Reset()
-		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		machine.CxIrVirtualMachineResetFon()
+		if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})

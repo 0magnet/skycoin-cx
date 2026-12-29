@@ -590,4 +590,4 @@ STRHOT-573 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberIn
 STRHOT-574 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberString the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-575 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF32 strconv.ParseFloat takes a string, a view of the program bytes held for the call
 STRHOT-576 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF64 strconv.ParseFloat takes a string, a view of the program bytes held for the call
-STRHOT-577 B boundary t3-cx-runtime-vm/machine-string-format.go *Machine.strParse strconv.ParseFloat takes a string, a view of the program bytes held for the call
+STRHOT-577 B boundary t3-cx-runtime-vm/machine-string-format.go *CxIrVirtualMachine.strParse strconv.ParseFloat takes a string, a view of the program bytes held for the call

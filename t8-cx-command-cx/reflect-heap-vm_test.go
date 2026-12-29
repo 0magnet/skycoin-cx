@@ -396,10 +396,10 @@ func TestFunctionalReflectHeapVmMemoryMatchesOldLoop(t *testing.T) {
 			if outside != "" {
 				t.Fatalf("%s does not lower: %s", name, outside)
 			}
-			if len(image.ImageTypeTable) == 0 {
+			if len(image.CxIrImageTypeTable) == 0 {
 				t.Fatalf("%s has no type table after its heap", name)
 			}
-			machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+			machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 			vmOutput := lowerCompareCaptureStdout(t, func() {
 				if code := programrun.ExecutorVmRunMachine(prgrm, machine); code != valuetypes.CXSuccess {
 					t.Errorf("%s: vm exits %d", name, code)
@@ -415,8 +415,8 @@ func TestFunctionalReflectHeapVmMemoryMatchesOldLoop(t *testing.T) {
 				t.Errorf("%s, initial heap %d: vm printed %q, the old loop %q", name, initial, vmOutput, oldOutput)
 			}
 			// vm runs a library operator on a block above the frame of main.
-			clear(machine.MachineMemory[machine.MachineStackPointer:image.ImageStackSizeBytes])
-			clear(prgrm.Memory[machine.MachineStackPointer:image.ImageStackSizeBytes])
+			clear(machine.CxIrVirtualMachineMemory[machine.CxIrVirtualMachineStackPointer:image.CxIrImageStackSizeBytes])
+			clear(prgrm.Memory[machine.CxIrVirtualMachineStackPointer:image.CxIrImageStackSizeBytes])
 			if difference := lowerCompareDiff(prgrm, machine); difference != "" {
 				t.Errorf("%s, initial heap %d: %s", name, initial, difference)
 			}

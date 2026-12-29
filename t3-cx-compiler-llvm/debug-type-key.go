@@ -9,6 +9,6 @@ import (
 // name of a type that is not scalar and its size.
 type debugTypeKey struct {
 	debugTypeKeyCode      valuetypes.CxTypeCode
-	debugTypeKeyName      ir.ImageNameText
+	debugTypeKeyName      ir.CxIrImageNameText
 	debugTypeKeySizeBytes uint32
 }

@@ -12,14 +12,14 @@ import (
 // llvmFile is the generated opcode table of the LLVM target, decision D10.
 const llvmFile generatedFilePathText = "t3-cx-compiler-llvm/llvm-opcode-facts_gen.go"
 
-// llvmScalarIdents spells each scalar type as the ir.Opcode names do.
+// llvmScalarIdents spells each scalar type as the ir.CxIrOpcode names do.
 var llvmScalarIdents = map[valuetypes.CxTypeCode]goNamePartText{
 	valuetypes.CxTypeCodeBool: "Bool", valuetypes.CxTypeCodeI8: "I8", valuetypes.CxTypeCodeI16: "I16", valuetypes.CxTypeCodeI32: "I32", valuetypes.CxTypeCodeI64: "I64",
 	valuetypes.CxTypeCodeUi8: "UI8", valuetypes.CxTypeCodeUi16: "UI16", valuetypes.CxTypeCodeUi32: "UI32", valuetypes.CxTypeCodeUi64: "UI64", valuetypes.CxTypeCodeF32: "F32", valuetypes.CxTypeCodeF64: "F64",
 }
 
 // llvmOperationIdents spells each operation of the scalar opcode families of
-// the image as the ir.Opcode names do. A row whose operation is not here and
+// the image as the ir.CxIrOpcode names do. A row whose operation is not here and
 // is not a conversion has no image opcode.
 var llvmOperationIdents = map[cxOperationName]goNamePartText{
 	"add": "Add", "sub": "Sub", "mul": "Mul", "div": "Div", "mod": "Mod", "neg": "Neg", "abs": "Abs",

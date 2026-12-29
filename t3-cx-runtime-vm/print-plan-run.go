@@ -9,7 +9,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// The print plans of printf %v, see ir.PrintPlanKind. A plan prints what
+// The print plans of printf %v, see ir.CxIrPrintPlanNodeTypeCode. A plan prints what
 // PrintableValueAppend in t3-cx-core-ast/printable-value-append.go prints for the same
 // type, with the same checks against the end of memory.
 
@@ -31,11 +31,11 @@ const printPlanDepthMax = 1 << 16
 const printPlanValueMax = 32
 
 // printPlanSink takes the text of a plan. Printed to the output, the first
-// printPlanSinkSkip bytes went out before an earlier StopOutputFull and the
+// printPlanSinkSkip bytes went out before an earlier CxIrRunStopCodeOutputFull and the
 // text stops when the output is full. Formatted, it goes to the format
 // buffer of sprintf.
 type printPlanSink struct {
-	printPlanSinkMachine   *Machine
+	printPlanSinkMachine   *CxIrVirtualMachine
 	printPlanSinkFormatted bool
 	printPlanSinkSkip      uint64
 	printPlanSinkWritten   uint64
@@ -55,9 +55,9 @@ func (sink *printPlanSink) write(text []byte) {
 	if sink.printPlanSinkWritten < sink.printPlanSinkSkip {
 		start = min(sink.printPlanSinkSkip-sink.printPlanSinkWritten, uint64(len(text)))
 	}
-	out := machine.MachineOutput
+	out := machine.CxIrVirtualMachineOutput
 	n := min(uint64(len(text))-start, uint64(cap(out)-len(out)))
-	machine.MachineOutput = append(out, text[start:start+n]...)
+	machine.CxIrVirtualMachineOutput = append(out, text[start:start+n]...)
 	sink.printPlanSinkWritten += start + n
 	if start+n < uint64(len(text)) {
 		sink.printPlanSinkFull = true
@@ -65,42 +65,42 @@ func (sink *printPlanSink) write(text []byte) {
 }
 
 func (sink *printPlanSink) writeByte(text byte) {
-	sink.write(append(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], text))
+	sink.write(append(sink.printPlanSinkMachine.cxIrVirtualMachinePrintPlanScratch[:0], text))
 }
 
 // printPlanRun runs OpcodePrintPlan and OpcodeFormatPlan.
-func (machine *Machine) printPlanRun(in *ir.Instr, a uint32) Stop {
-	text := machine.MachineImage.ImageText[in.InstrN : in.InstrN+in.InstrM]
+func (machine *CxIrVirtualMachine) printPlanRun(in *ir.CxIrInstruction, a uint32) CxIrRunStopCode {
+	text := machine.CxIrVirtualMachineImage.CxIrImageText[in.CxIrInstructionN : in.CxIrInstructionN+in.CxIrInstructionM]
 	if len(text) < 5 {
 		return stopSlow
 	}
 	address := uint64(a)
 	if text[0] == 1 {
-		address = uint64(rUI32(machine.MachineMemory, a)) + uint64(binary.LittleEndian.Uint32(text[1:]))
+		address = uint64(rUI32(machine.CxIrVirtualMachineMemory, a)) + uint64(binary.LittleEndian.Uint32(text[1:]))
 	}
 	sink := printPlanSink{
 		printPlanSinkMachine:   machine,
-		printPlanSinkFormatted: in.InstrOpcode == ir.OpcodeFormatPlan,
-		printPlanSinkSkip:      uint64(machine.machinePrintCursor),
+		printPlanSinkFormatted: in.CxIrInstructionOpcode == ir.OpcodeFormatPlan,
+		printPlanSinkSkip:      uint64(machine.cxIrVirtualMachinePrintCursor),
 	}
 	machine.printPlanNode(&sink, text[5:], 0, address, 0)
 	if sink.printPlanSinkFull {
-		machine.machinePrintCursor = uint32(sink.printPlanSinkWritten)
-		machine.machineResumePc = machine.MachinePc
-		return StopOutputFull
+		machine.cxIrVirtualMachinePrintCursor = uint32(sink.printPlanSinkWritten)
+		machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+		return CxIrRunStopCodeOutputFull
 	}
-	machine.machinePrintCursor = 0
+	machine.cxIrVirtualMachinePrintCursor = 0
 	return stopSlow
 }
 
 // printPlanFits is printMemoryFits of the old loop.
-func (machine *Machine) printPlanFits(address uint64, sizeBytes uint64) bool {
-	end := uint64(machine.machineHeapEnd)
+func (machine *CxIrVirtualMachine) printPlanFits(address uint64, sizeBytes uint64) bool {
+	end := uint64(machine.cxIrVirtualMachineHeapEnd)
 	return address <= end && sizeBytes <= end-address
 }
 
 // printPlanNode prints the node at at of plan for the value at address.
-func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint32, address uint64, depth int) {
+func (machine *CxIrVirtualMachine) printPlanNode(sink *printPlanSink, plan []byte, at uint32, address uint64, depth int) {
 	if depth > printPlanDepthMax || uint64(at)+5 > uint64(len(plan)) {
 		return
 	}
@@ -115,27 +115,27 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 		}
 		return binary.LittleEndian.Uint32(node[i:])
 	}
-	mem := machine.MachineMemory
-	switch ir.PrintPlanKind(plan[at]) {
-	case ir.PrintPlanKindAtomic:
+	mem := machine.CxIrVirtualMachineMemory
+	switch ir.CxIrPrintPlanNodeTypeCode(plan[at]) {
+	case ir.CxIrPrintPlanNodeTypeCodeAtomic:
 		if len(node) < 1 {
 			return
 		}
 		machine.printPlanAtomic(sink, valuetypes.CxTypeCode(node[0]), address)
-	case ir.PrintPlanKindPointer:
+	case ir.CxIrPrintPlanNodeTypeCodePointer:
 		if !machine.printPlanFits(address, uint64(valuetypes.PointerSizeBytes)) {
 			sink.write(printPlanTextInvalid)
 			return
 		}
 		machine.printPlanPointer(sink, rPointer(mem, uint32(address)))
-	case ir.PrintPlanKindAddress:
-		sink.write(strconv.AppendUint(append(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], '0', 'x'), address, 16))
-	case ir.PrintPlanKindAmpersand:
+	case ir.CxIrPrintPlanNodeTypeCodeAddress:
+		sink.write(strconv.AppendUint(append(sink.printPlanSinkMachine.cxIrVirtualMachinePrintPlanScratch[:0], '0', 'x'), address, 16))
+	case ir.CxIrPrintPlanNodeTypeCodeAmpersand:
 		sink.writeByte('&')
 		machine.printPlanNode(sink, plan, at+5, address, depth+1)
-	case ir.PrintPlanKindArray:
+	case ir.CxIrPrintPlanNodeTypeCodeArray:
 		machine.printPlanElements(sink, plan, at+5+9, address, uint64(word(0)), uint64(word(4)), len(node) > 8 && node[8] == 1, depth)
-	case ir.PrintPlanKindSlice:
+	case ir.CxIrPrintPlanNodeTypeCodeSlice:
 		if !machine.printPlanFits(address, uint64(valuetypes.PointerSizeBytes)) {
 			sink.write(printPlanTextInvalid)
 			return
@@ -151,9 +151,9 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 			count = rPointer(mem, uint32(heapObjectAddress)+uint32(valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes))
 		}
 		machine.printPlanElements(sink, plan, at+5+5, heapObjectAddress+headers, count, uint64(word(0)), len(node) > 4 && node[4] == 1, depth)
-	case ir.PrintPlanKindStruct:
+	case ir.CxIrPrintPlanNodeTypeCodeStruct:
 		machine.printPlanStruct(sink, plan, at, address, depth)
-	case ir.PrintPlanKindStructPointer:
+	case ir.CxIrPrintPlanNodeTypeCodeStructPointer:
 		if !machine.printPlanFits(address, uint64(valuetypes.PointerSizeBytes)) {
 			sink.write(printPlanTextInvalid)
 			return
@@ -163,7 +163,7 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 			machine.printPlanPointer(sink, 0)
 			return
 		}
-		if pointer >= uint64(machine.machineDataEnd) {
+		if pointer >= uint64(machine.cxIrVirtualMachineHeapStart) {
 			pointer += uint64(valuetypes.ObjectHeaderSizeBytes)
 		}
 		if !machine.printPlanFits(pointer, uint64(word(0))) {
@@ -172,15 +172,15 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 		}
 		sink.writeByte('&')
 		machine.printPlanNode(sink, plan, at+5+4, pointer, depth+1)
-	case ir.PrintPlanKindReference:
+	case ir.CxIrPrintPlanNodeTypeCodeReference:
 		machine.printPlanNode(sink, plan, word(0), address, depth+1)
 	}
 }
 
 // printPlanElements is the loop of appendValueAt over count elements of the
 // child node at child, stride bytes apart from address.
-func (machine *Machine) printPlanElements(sink *printPlanSink, plan []byte, child uint32, address uint64, count uint64, stride uint64, spaced bool, depth int) {
-	end := uint64(machine.machineHeapEnd)
+func (machine *CxIrVirtualMachine) printPlanElements(sink *printPlanSink, plan []byte, child uint32, address uint64, count uint64, stride uint64, spaced bool, depth int) {
+	end := uint64(machine.cxIrVirtualMachineHeapEnd)
 	if count > 0 && stride > 0 && (!machine.printPlanFits(address, 0) || count > (end-address)/stride) {
 		sink.write(printPlanTextInvalid)
 		return
@@ -203,7 +203,7 @@ func (machine *Machine) printPlanElements(sink *printPlanSink, plan []byte, chil
 }
 
 // printPlanStruct is appendStructAt for the struct node at at.
-func (machine *Machine) printPlanStruct(sink *printPlanSink, plan []byte, at uint32, address uint64, depth int) {
+func (machine *CxIrVirtualMachine) printPlanStruct(sink *printPlanSink, plan []byte, at uint32, address uint64, depth int) {
 	end := binary.LittleEndian.Uint32(plan[at+1:])
 	position := at + 5
 	if uint64(position)+4 > uint64(end) {
@@ -243,16 +243,16 @@ func (machine *Machine) printPlanStruct(sink *printPlanSink, plan []byte, at uin
 }
 
 // printPlanPointer is appendPointer of the old loop.
-func (machine *Machine) printPlanPointer(sink *printPlanSink, pointer uint64) {
+func (machine *CxIrVirtualMachine) printPlanPointer(sink *printPlanSink, pointer uint64) {
 	if pointer == 0 {
 		sink.write(printPlanTextNil)
 		return
 	}
-	sink.write(strconv.AppendUint(append(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], '0', 'x'), pointer, 16))
+	sink.write(strconv.AppendUint(append(sink.printPlanSinkMachine.cxIrVirtualMachinePrintPlanScratch[:0], '0', 'x'), pointer, 16))
 }
 
 // printPlanAtomic is appendAtomic of the old loop.
-func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.CxTypeCode, address uint64) {
+func (machine *CxIrVirtualMachine) printPlanAtomic(sink *printPlanSink, typ valuetypes.CxTypeCode, address uint64) {
 	switch typ {
 	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeText, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64, valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64, valuetypes.CxTypeCodeF32, valuetypes.CxTypeCodeF64:
 		if !machine.printPlanFits(address, uint64(typ.CxTypeCodeSizeInBytesReadFof())) {
@@ -262,9 +262,9 @@ func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.CxTy
 	default:
 		return
 	}
-	mem := machine.MachineMemory
+	mem := machine.CxIrVirtualMachineMemory
 	if typ != valuetypes.CxTypeCodeText {
-		sink.write(printValue(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], mem, uint32(address), typ, 'v'))
+		sink.write(printValue(sink.printPlanSinkMachine.cxIrVirtualMachinePrintPlanScratch[:0], mem, uint32(address), typ, 'v'))
 		return
 	}
 	heapObjectAddress := rPointer(mem, uint32(address))

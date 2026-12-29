@@ -10,7 +10,7 @@ import (
 // decision D150. table is the address of the type table in memory
 // and typeIndex the type number of OpcodeReflectCxTypeOfValueGet. A
 // value or buffer is the address and size the lowering wrote.
-func reflectOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, typeIndex uint32) {
+func reflectOpcodeRun(op ir.CxIrOpcode, memory []byte, offset uint32, table uint32, typeIndex uint32) {
 	var types []byte
 	if table < uint32(len(memory)) {
 		types = memory[table:]

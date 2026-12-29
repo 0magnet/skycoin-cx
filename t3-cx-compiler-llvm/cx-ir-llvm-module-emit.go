@@ -1,15 +1,15 @@
-// Package llvm turns an ir.Image into textual LLVM IR, the LLVM target of
+// Package llvm turns an ir.CxIrImage into textual LLVM IR, the LLVM target of
 // cx build, decisions D8, D9 and D10. It is pure Go and links no LLVM.
 //
 // A scalar opcode becomes its template from the generated opcode table, or a
 // call of its runtime function when it has none. Prints, test and stops call
 // the runtime too. A frame variable whose address is never taken becomes an
-// alloca that LLVM keeps in registers, with its extent from ImageLocals. A
+// alloca that LLVM keeps in registers, with its extent from CxIrImageLocalVariables. A
 // variable whose address is taken stays in a shadow stack inside cx_mem at
 // its vm offset, so every pointer keeps its vm value. An indexed array whose
 // address stays in its function is an alloca too, and a global whose address
 // is never taken is its own LLVM global, see address-region-analyze.go. A load of a literal of
-// ImageReadOnly becomes a constant. Stack, index, address and divide checks
+// CxIrImageReadOnly becomes a constant. Stack, index, address and divide checks
 // stop the run with the exit code and message of the vm. A recursive function
 // compiles like C, with no depth or stack check: the stack limit of the host
 // stops a runaway. CxIrLlvmModuleOptionsStackOverflowCheck adds the native stack pointer check of
@@ -57,49 +57,49 @@ func llvmListJoin[Text llvmOperandText | llvmTypeText](list []Text) string {
 // CxIrLlvmModuleEmitFof returns the LLVM IR module of image, or an error for an instruction
 // the target does not compile. Every function of image that has code is
 // compiled, and main runs *init and then main as the vm does.
-func CxIrLlvmModuleEmitFof(image *ir.Image, options CxIrLlvmModuleOptions) ([]byte, CxIrLlvmModuleInstructionCounts, error) {
+func CxIrLlvmModuleEmitFof(image *ir.CxIrImage, options CxIrLlvmModuleOptions) ([]byte, CxIrLlvmModuleInstructionCounts, error) {
 	e := &emitter{
 		image:        image,
 		options:      options,
 		declarations: map[SymbolName]llvmDeclarationText{},
 		strs:         map[llvmStringConstantText]llvmValueText{},
-		dataEnd:      ir.ImageDataEnd(image),
-		stats:        CxIrLlvmModuleInstructionCounts{CxIrLlvmModuleInstructionCountsInline: map[ir.Opcode]int{}, CxIrLlvmModuleInstructionCountsFallback: map[ir.Opcode]int{}},
+		dataEnd:      ir.CxIrImageHeapStartReadFof(image),
+		stats:        CxIrLlvmModuleInstructionCounts{CxIrLlvmModuleInstructionCountsInline: map[ir.CxIrOpcode]int{}, CxIrLlvmModuleInstructionCountsFallback: map[ir.CxIrOpcode]int{}},
 	}
 	e.readOnlyMark()
 	if options.CxIrLlvmModuleOptionsDebugMetadata {
 		e.debug = debugMetadataNew()
 	}
-	e.layouts = make([]funcLayout, len(image.ImageFuncs))
-	for funcIndex := range image.ImageFuncs {
-		fn := &image.ImageFuncs[funcIndex]
-		if len(fn.FuncCode) == 0 {
+	e.layouts = make([]funcLayout, len(image.CxIrImageFunctions))
+	for funcIndex := range image.CxIrImageFunctions {
+		fn := &image.CxIrImageFunctions[funcIndex]
+		if len(fn.CxIrFunctionCode) == 0 {
 			continue
 		}
 		if err := e.analyze(fn); err != nil {
-			return nil, e.stats, fmt.Errorf("%s: %w", image.ImageFuncNames[funcIndex], err)
+			return nil, e.stats, fmt.Errorf("%s: %w", image.CxIrImageFunctionNames[funcIndex], err)
 		}
 		e.layouts[funcIndex] = funcLayout{funcLayoutFrame: e.frame, funcLayoutScratch: e.scratch}
 	}
 	e.globalsPartition()
-	for funcIndex := range image.ImageFuncs {
-		if len(image.ImageFuncs[funcIndex].FuncCode) > 0 {
-			e.addressAnalyze(&image.ImageFuncs[funcIndex], &e.layouts[funcIndex])
+	for funcIndex := range image.CxIrImageFunctions {
+		if len(image.CxIrImageFunctions[funcIndex].CxIrFunctionCode) > 0 {
+			e.addressAnalyze(&image.CxIrImageFunctions[funcIndex], &e.layouts[funcIndex])
 		}
 	}
-	for funcIndex := range image.ImageFuncs {
-		if len(image.ImageFuncs[funcIndex].FuncCode) > 0 {
-			e.regionsName(&image.ImageFuncs[funcIndex], &e.layouts[funcIndex])
+	for funcIndex := range image.CxIrImageFunctions {
+		if len(image.CxIrImageFunctions[funcIndex].CxIrFunctionCode) > 0 {
+			e.regionsName(&image.CxIrImageFunctions[funcIndex], &e.layouts[funcIndex])
 		}
 	}
 	e.framePointerPlan()
-	for funcIndex := range image.ImageFuncs {
-		fn := &image.ImageFuncs[funcIndex]
-		if len(fn.FuncCode) == 0 {
+	for funcIndex := range image.CxIrImageFunctions {
+		fn := &image.CxIrImageFunctions[funcIndex]
+		if len(fn.CxIrFunctionCode) == 0 {
 			continue
 		}
 		if err := e.emitFunction(uint32(funcIndex), fn); err != nil {
-			return nil, e.stats, fmt.Errorf("%s: %w", image.ImageFuncNames[funcIndex], err)
+			return nil, e.stats, fmt.Errorf("%s: %w", image.CxIrImageFunctionNames[funcIndex], err)
 		}
 	}
 	if options.CxIrLlvmModuleOptionsRefusalLineText != "" {
@@ -186,9 +186,9 @@ func typeFloat(code valuetypes.CxTypeCode) bool {
 }
 
 // accesses lists the operands of in with their sizes.
-func accesses(in *ir.Instr) []access {
-	n, m := in.InstrN, in.InstrM
-	switch in.InstrOpcode {
+func accesses(in *ir.CxIrInstruction) []access {
+	n, m := in.CxIrInstructionN, in.CxIrInstructionM
+	switch in.CxIrInstructionOpcode {
 	case ir.OpcodeJumpIf:
 		return []access{{0, 1, false}}
 	case ir.OpcodeZero:
@@ -224,7 +224,7 @@ func accesses(in *ir.Instr) []access {
 	case ir.OpcodeI32Constant:
 		return []access{{2, 4, false}}
 	}
-	fact := &opcodeFacts[in.InstrOpcode]
+	fact := &opcodeFacts[in.CxIrInstructionOpcode]
 	if fact.OpcodeFactName == "" {
 		return nil
 	}
@@ -238,16 +238,16 @@ func accesses(in *ir.Instr) []access {
 	return list
 }
 
-func operand(in *ir.Instr, which int) (uint32, bool) {
+func operand(in *ir.CxIrInstruction, which int) (uint32, bool) {
 	switch which {
 	case 0:
-		return in.InstrA, in.InstrMode&ir.InstrModeFrameA != 0
+		return in.CxIrInstructionA, in.CxIrInstructionMode&ir.CxIrInstructionModeFrameA != 0
 	case 1:
-		return in.InstrB, in.InstrMode&ir.InstrModeFrameB != 0
+		return in.CxIrInstructionB, in.CxIrInstructionMode&ir.CxIrInstructionModeFrameB != 0
 	case 2:
-		return in.InstrC, in.InstrMode&ir.InstrModeFrameC != 0
+		return in.CxIrInstructionC, in.CxIrInstructionMode&ir.CxIrInstructionModeFrameC != 0
 	}
-	return in.InstrD, in.InstrMode&ir.InstrModeFrameD != 0
+	return in.CxIrInstructionD, in.CxIrInstructionMode&ir.CxIrInstructionModeFrameD != 0
 }
 
 // partition merges overlapping byte ranges into regions.
@@ -283,13 +283,13 @@ func fallbackStops(fact *OpcodeFact) bool {
 
 // FallbackName is the runtime function a scalar opcode calls when it has
 // no template, cx_rt_ and its language name with _ for the dot.
-func FallbackName(op ir.Opcode) SymbolName {
+func FallbackName(op ir.CxIrOpcode) SymbolName {
 	return SymbolName("cx_rt_" + strings.ReplaceAll(string(opcodeFacts[op].OpcodeFactName), ".", "_"))
 }
 
 // OpcodeName names an image opcode, by its language name for a scalar
 // opcode.
-func OpcodeName(op ir.Opcode) OpcodeDescriptionText {
+func OpcodeName(op ir.CxIrOpcode) OpcodeDescriptionText {
 	if op < ir.OpcodeCount && opcodeFacts[op].OpcodeFactName != "" {
 		return OpcodeDescriptionText(opcodeFacts[op].OpcodeFactName)
 	}

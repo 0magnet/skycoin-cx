@@ -13,47 +13,47 @@ import (
 // executorRunProgressVmPrepare gives the machine the state and the host of its program.
 func (progress *ExecutorRunProgress) executorRunProgressVmPrepare() {
 	prgrm, machine := progress.executorRunProgressProgram, progress.executorRunProgressMachine
-	image := machine.MachineImage
-	machine.Reset()
-	machine.MachineHostProvider = prgrm.ProgramHostProviderOf()
-	machine.MachineStopRequested = &prgrm.ProgramStopRequested
-	machine.MachineTerminal = &prgrm.ProgramTerminal
-	machine.MachineNet = prgrm.ProgramNet
-	machine.MachineRunState = &prgrm.CxRunState
-	machine.MachineCxAbiCxIrRunHostReference, machine.MachineClockCxAbiCxIrRunHostReference = prgrm.ProgramCxAbiCxIrRunHostReference, prgrm.ProgramCxAbiCxIrRunHostReference
-	machine.MachineFiles = &prgrm.ProgramFiles
-	machine.MachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
-	machine.MachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()
-	if machine.MachineExtensionCall == nil {
-		machine.MachineExtensionCall = prgrm.ProgramExtensionVmCall
+	image := machine.CxIrVirtualMachineImage
+	machine.CxIrVirtualMachineResetFon()
+	machine.CxIrVirtualMachineHostProvider = prgrm.ProgramHostProviderOf()
+	machine.CxIrVirtualMachineStopRequested = &prgrm.ProgramStopRequested
+	machine.CxIrVirtualMachineTerminal = &prgrm.ProgramTerminal
+	machine.CxIrVirtualMachineNet = prgrm.ProgramNet
+	machine.CxIrVirtualMachineRunState = &prgrm.CxRunState
+	machine.CxIrVirtualMachineCxAbiCxIrRunHostReference, machine.CxIrVirtualMachineClockCxAbiCxIrRunHostReference = prgrm.ProgramCxAbiCxIrRunHostReference, prgrm.ProgramCxAbiCxIrRunHostReference
+	machine.CxIrVirtualMachineFiles = &prgrm.ProgramFiles
+	machine.CxIrVirtualMachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
+	machine.CxIrVirtualMachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()
+	if machine.CxIrVirtualMachineExtensionCall == nil {
+		machine.CxIrVirtualMachineExtensionCall = prgrm.ProgramExtensionVmCall
 	}
-	if machine.MachineProgramRun == nil {
-		machine.MachineProgramRun = vm.ProgramRunner(prgrm.ProgramOsprocRun)
+	if machine.CxIrVirtualMachineProgramRun == nil {
+		machine.CxIrVirtualMachineProgramRun = vm.OsCommandExecutor(prgrm.ProgramOsprocRun)
 	}
-	if machine.MachineOldLoopOperatorRun == nil && image.ImageHeapSizeBytes != 0 {
-		machine.MachineOldLoopOperatorRun = executorOldLoopOperatorRunner(prgrm)
+	if machine.CxIrVirtualMachineOldLoopOperatorRun == nil && image.CxIrImageHeapSizeBytes != 0 {
+		machine.CxIrVirtualMachineOldLoopOperatorRun = executorOldLoopOperatorRunner(prgrm)
 	}
-	if image.ImageHeapSizeBytes != 0 && (len(image.ImageTypeTable) != 0 || machine.MachineImageStore != nil) {
+	if image.CxIrImageHeapSizeBytes != 0 && (len(image.CxIrImageTypeTable) != 0 || machine.CxIrVirtualMachineImageStore != nil) {
 		progress.executorRunProgressLibrariesEnd = executorOldLoopLibrariesShare(prgrm, machine)
 	}
-	if image.ImageHeapSizeBytes != 0 && machine.MachineHeapCollector == nil {
-		heapStart := ir.ImageDataEnd(image)
-		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.CxMemoryAddress(image.ImageHeapSizeBytes), valuetypes.CxMemoryAddress(heapStart+image.ImageHeapSizeBytes))
-		machine.MachineHeapCollector = executorHeapCollector(prgrm)
+	if image.CxIrImageHeapSizeBytes != 0 && machine.CxIrVirtualMachineHeapCollector == nil {
+		heapStart := ir.CxIrImageHeapStartReadFof(image)
+		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.CxMemoryAddress(image.CxIrImageHeapSizeBytes), valuetypes.CxMemoryAddress(heapStart+image.CxIrImageHeapSizeBytes))
+		machine.CxIrVirtualMachineHeapCollector = executorHeapCollector(prgrm)
 	}
-	progress.executorRunProgressWriter = executorWriter(prgrm, image.ImageOutputMode)
+	progress.executorRunProgressWriter = executorWriter(prgrm, image.CxIrImageOutputMode)
 }
 
 // executorRunProgressVmContinue runs *init and main, or goes on with the one
 // that waited.
 func (progress *ExecutorRunProgress) executorRunProgressVmContinue() (exitCode int32, ended bool) {
 	machine := progress.executorRunProgressMachine
-	var stop vm.Stop
-	switch initEntry := machine.MachineImage.ImageEntryInit; {
+	var stop vm.CxIrRunStopCode
+	switch initEntry := machine.CxIrVirtualMachineImage.CxIrImageEntryInit; {
 	case progress.executorRunProgressStarted:
-		stop = machine.Resume()
-	case initEntry != ir.ImageFuncNone:
-		stop = machine.Run(initEntry, 0)
+		stop = machine.CxIrVirtualMachineRunResumeFon()
+	case initEntry != ir.CxIrImageFunctionIndexNone:
+		stop = machine.CxIrVirtualMachineFunctionExecuteFon(initEntry, 0)
 	default:
 		stop = progress.executorRunProgressVmMainRun()
 	}
@@ -63,13 +63,13 @@ func (progress *ExecutorRunProgress) executorRunProgressVmContinue() (exitCode i
 			return code, true
 		}
 		switch {
-		case stop == vm.StopTimeWait || stop == vm.StopDecodeWait:
+		case stop == vm.CxIrRunStopCodeTimeWait || stop == vm.CxIrRunStopCodeLlmDecodeWait:
 			return valuetypes.CXSuccess, false
-		case stop != vm.StopReturn:
-			stop = machine.Resume()
+		case stop != vm.CxIrRunStopCodeReturn:
+			stop = machine.CxIrVirtualMachineRunResumeFon()
 		case !progress.executorRunProgressMainStarted:
 			stop = progress.executorRunProgressVmMainRun()
-		case machine.MachineTestFailures > 0:
+		case machine.CxIrVirtualMachineTestFailures > 0:
 			return valuetypes.CXAssert, true
 		default:
 			return valuetypes.CXSuccess, true
@@ -79,17 +79,17 @@ func (progress *ExecutorRunProgress) executorRunProgressVmContinue() (exitCode i
 
 // executorRunProgressVmMainRun gives the program os.Args and starts main, with
 // its frame after the frame of *init.
-func (progress *ExecutorRunProgress) executorRunProgressVmMainRun() vm.Stop {
+func (progress *ExecutorRunProgress) executorRunProgressVmMainRun() vm.CxIrRunStopCode {
 	machine := progress.executorRunProgressMachine
-	image := machine.MachineImage
+	image := machine.CxIrVirtualMachineImage
 	progress.executorRunProgressMainStarted = true
-	if stop := machine.ArgumentsWrite(); stop != vm.StopReturn {
+	if stop := machine.ArgumentsWrite(); stop != vm.CxIrRunStopCodeReturn {
 		progress.executorRunProgressProgram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
 		return stop
 	}
 	framePointer := uint32(0)
-	if image.ImageEntryInit != ir.ImageFuncNone {
-		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes
+	if image.CxIrImageEntryInit != ir.CxIrImageFunctionIndexNone {
+		framePointer = image.CxIrImageFunctions[image.CxIrImageEntryInit].CxIrFunctionFrameSizeBytes
 	}
-	return machine.Run(image.ImageEntryMain, framePointer)
+	return machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, framePointer)
 }

@@ -246,13 +246,13 @@ func TestFunctionalRunAllocs(t *testing.T) {
 
 // vmBenchMachine compiles and lowers p for vm. It returns nil when p does not
 // lower.
-func vmBenchMachine(tb testing.TB, p runBenchProgram) *vm.Machine {
+func vmBenchMachine(tb testing.TB, p runBenchProgram) *vm.CxIrVirtualMachine {
 	compileRunProgram(tb, p)
 	image, _, outside := programrun.ExecutorLower(astbuild.AST)
 	if outside != "" {
 		return nil
 	}
-	return vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	return vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 }
 
 // BenchmarkRunVm times vm on the BenchmarkRun programs that lower, as cx
@@ -343,11 +343,11 @@ func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
 		if outside != "" {
 			t.Fatalf("does not lower: %s", outside)
 		}
-		machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
-		want := vm.StopReturn
+		machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
+		want := vm.CxIrRunStopCodeReturn
 		allocs := testing.AllocsPerRun(3, func() {
-			machine.Reset()
-			if stop := machine.Run(image.ImageEntryMain, 0); stop != want {
+			machine.CxIrVirtualMachineResetFon()
+			if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != want {
 				t.Fatalf("enabled %v: stop %d, want %d", enabled, stop, want)
 			}
 		})

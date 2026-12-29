@@ -9,8 +9,8 @@ import (
 // the other instructions that call the runtime. CxIrLlvmModuleInstructionCountsAlloca and CxIrLlvmModuleInstructionCountsShadow
 // count the frame regions kept in registers and in cx_mem.
 type CxIrLlvmModuleInstructionCounts struct {
-	CxIrLlvmModuleInstructionCountsInline   map[ir.Opcode]int
-	CxIrLlvmModuleInstructionCountsFallback map[ir.Opcode]int
+	CxIrLlvmModuleInstructionCountsInline   map[ir.CxIrOpcode]int
+	CxIrLlvmModuleInstructionCountsFallback map[ir.CxIrOpcode]int
 	CxIrLlvmModuleInstructionCountsRuntime  int
 	CxIrLlvmModuleInstructionCountsAlloca   int
 	CxIrLlvmModuleInstructionCountsShadow   int

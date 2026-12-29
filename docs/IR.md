@@ -784,37 +784,37 @@ moved with build tags
 ## The runtime image
 
 `lower.CxAstToCxIrImageConvertFof` (`t4-cx-compiler-lower`) turns a compiled program into an
-`ir.Image` (`t2-cx-runtime-ir`), the flat form that `vm.Machine`
+`ir.CxIrImage` (`t2-cx-runtime-ir`), the flat form that `vm.CxIrVirtualMachine`
 (`t3-cx-runtime-vm`) runs, steps 4 and 5 of
 [#408](https://github.com/skycoin/skycoin-cx/issues/408). cx lowers every
 program after compiling it. When every function lowers it runs the image on
 vm, otherwise on the old loop. `cx --executor=old` or `--executor=vm` forces
 one loop, and vm fails on a program that does not lower.
 
-* `ir.Instr` is a fixed 32 byte record. `InstrOpcode` is an `ir.Opcode`,
+* `ir.CxIrInstruction` is a fixed 32 byte record. `InstrOpcode` is an `ir.CxIrOpcode`,
   `InstrA` to `InstrD` are operand byte offsets, `InstrN` and `InstrM` hold
   a size, a jump target or a function id, and `InstrAux` indexes a side
-  table. Bit i of `InstrMode` adds the frame pointer to operand i.
-* `ir.Opcode` numbers are dense and grouped by family, and exist only in an
+  table. Bit i of `CxIrInstructionMode` adds the frame pointer to operand i.
+* `ir.CxIrOpcode` numbers are dense and grouped by family, and exist only in an
   image. They are not the language opcode numbers above, which are sparse,
   fixed for serialized programs and have no number for moves, calls or
   returns. The lowering maps a language opcode to an image opcode by its
   live name.
-* `ir.Func` holds the code, the frame size and the input and output slots.
-  `ImageFuncs` is indexed by the slots of `CxIrState.CXFunctionMng`, so a function id is
+* `ir.CxIrFunction` holds the code, the frame size and the input and output slots.
+  `CxIrImageFunctions` is indexed by the slots of `CxIrState.CXFunctionMng`, so a function id is
   the same in both. A function that does not lower has no code.
-* `ir.Image` holds the data segment bytes and where they start, the stack
+* `ir.CxIrImage` holds the data segment bytes and where they start, the stack
   size, the ids of `*init` and `main`, and the line and name tables. It
   holds no pointer to an IR object.
 * Three side tables serve a compiler of the image, decision D8.
-  `ImageLocals` gives the offset, size, name and type of every input,
-  output and declared variable of a function, from `FuncLocalFirst`, so a
+  `CxIrImageLocalVariables` gives the offset, size, name and type of every input,
+  output and declared variable of a function, from `CxIrFunctionLocalVariableFirst`, so a
   compiler can keep a variable whose address is never taken in a register
-  and a debugger can name it. `ImageLocalNames` holds the names, without the
+  and a debugger can name it. `CxIrImageLocalVariableNames` holds the names, without the
   `n:` scope prefix. `ImageReadOnly` lists the literals of the data segment
   that no instruction writes or takes the address of, which a compiler may
   read as constants.
-* `CX_LINE` expressions become `ir.Line` entries, a pc where a source line
+* `CX_LINE` expressions become `ir.CxIrSourceLine` entries, a pc where a source line
   starts. A jump target, counted in expressions by `ThenDelta` and
   `ElseDelta`, becomes a pc. A target at or past `ExpressionCount` becomes the
   final `OpcodeReturn`.
@@ -846,7 +846,7 @@ one loop, and vm fails on a program that does not lower.
   struct of the command, then one `OpcodeCallResult` per output the program
   takes, which copies a field of the struct back. The inputs find their
   addresses before the command, and an output with a computed address goes
-  through scratch. `ImageCheck` refuses any other list, and a jump into it. The
+  through scratch. `CxIrImageCheckFon` refuses any other list, and a jump into it. The
   loop hands these commands and the clock opcodes to `hostAbiOpcodeRun`, past
   the slow path. A command with bytes uses the block at sp.
 * The opcodes `i8.rand` to `f64.rand` are the random command with the type of the
@@ -909,32 +909,32 @@ after the old loop and vm. `TestIntegrationExecutionRecords` checks stdout and t
 code of both against the execution records, see
 [ExecutionRecords.md](ExecutionRecords.md).
 
-`vm.Machine` holds the memory (stack, data segment, heap, then scratch), a fixed array
-of `ir.ImageCallDepthMax` frames and an output buffer, all sized before the
-run. `Run` runs one entry function and returns a `vm.Stop` code and a pc,
+`vm.CxIrVirtualMachine` holds the memory (stack, data segment, heap, then scratch), a fixed array
+of `ir.CxIrImageCallDepthMax` frames and an output buffer, all sized before the
+run. `Run` runs one entry function and returns a `vm.CxIrRunStopCode` code and a pc,
 never a string. The caller runs `*init`, then `main` in the frame after it,
 as `execute.RunCompiled` does.
 
-* `StopOutputFull` and `StopTestFailed` are resumable. The caller writes the
+* `CxIrRunStopCodeOutputFull` and `CxIrRunStopCodeTestFailed` are resumable. The caller writes the
   output buffer, prints a failed test from the line table and
-  `Machine.TestDescriptionBytes`, the str bytes read from memory, then calls `Resume`.
+  `Machine.TestDescriptionBytes`, the str bytes read from memory, then calls `CxIrVirtualMachineRunResumeFon`.
 * A str print that does not fit the output keeps its place and stops with
-  `StopOutputFull`, and the same instruction goes on after `Resume`.
-* `OpcodeOutputHandOff` stops with `StopOutputFull` and `OpcodeOutputFlush`
-  with the resumable `StopOutputFlush`, after which the caller waits until
+  `CxIrRunStopCodeOutputFull`, and the same instruction goes on after `CxIrVirtualMachineRunResumeFon`.
+* `OpcodeOutputHandOff` stops with `CxIrRunStopCodeOutputFull` and `OpcodeOutputFlush`
+  with the resumable `CxIrRunStopCodeOutputFlush`, after which the caller waits until
   the output is written. The lowering adds a hand off after every print in
   the output modes `instant` and `thread`, and `ImageOutputMode` tells the
   caller which writer to use (decision D142).
 * An index is checked against the length of its array dimension, `Aux` of
   `OpcodeAddressIndex`, with one unsigned compare, so a negative index fails
-  the same compare (optimization 0007). `StopIndexNegative` is a negative
+  the same compare (optimization 0007). `CxIrRunStopCodeIndexNegative` is a negative
   index, `CX_RUNTIME_INVALID_CAST` as in `types.I32ToPtrCast`, and
-  `StopIndexOutOfRange` an index at or past the length,
-  `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` as for a slice. `StopAddressInvalid` is a computed address or str
+  `CxIrRunStopCodeIndexOutOfRange` an index at or past the length,
+  `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` as for a slice. `CxIrRunStopCodeAddressInvalid` is a computed address or str
   outside the stack, the data segment and the heap.
-* `StopDivideByZero` and `StopStackOverflow` end the run. `printer.VmErrorPrint` prints them as
-  the old loop does, the line from `ir.LineAt` and the call stack by copying
-  the memory and frames into the program for `StackPrint`. `vm.StopExitCodes` gives the exit code.
+* `CxIrRunStopCodeDivideByZero` and `CxIrRunStopCodeStackOverflow` end the run. `printer.VmErrorPrint` prints them as
+  the old loop does, the line from `ir.CxIrSourceLineAtProgramCounterReadFof` and the call stack by copying
+  the memory and frames into the program for `StackPrint`. `vm.CxIrRunStopExitCodes` gives the exit code.
 * The loop has no call in it. Prints, `test`, float mod, max and min, the
   float math such as `f32.sin`, address
   dereferences, loads and stores other than 4 bytes and every address error
@@ -944,21 +944,21 @@ as `execute.RunCompiled` does.
   inlining the memory accessors into it.
 * A run allocates nothing (`TestFunctionalRunVmAllocs`).
 * `Machine.MachineImageStore` holds the images of sys/cxir in an
-  `ir.ImageStore`, made by `MachineNew` with its room when the image
+  `ir.CxIrImageStore`, made by `CxIrVirtualMachineMakeFof` with its room when the image
   enables the library (D153). `OpcodeCxirCxProgramImageRun` runs an image on
-  the second machine of `vm.ImageRunner`, made at the same time, and shares
+  the second machine of `vm.CxIrImageExecutor`, made at the same time, and shares
   the output buffer, so a full output or a flush of the image stops the
   first machine at that instruction, which goes on with the image after
-  `Resume`. That machine has no runner, so an image cannot run another.
+  `CxIrVirtualMachineRunResumeFon`. That machine has no runner, so an image cannot run another.
 * `Machine.MachineCompiler` runs the opcodes of sys/compiler, a
-  `vm.CompilerOpcodeRunner` cx gives the machine, since vm does not link the
+  `vm.CompilerOpcodeExecutor` cx gives the machine, since vm does not link the
   Go compiler (D152). A machine without one stops at a compiler opcode with
-  `StopOpcodeInvalid`. The store is made for an image that enables
-  `compiler` as for `cxir`, and `vm.ImageRunner` refuses an image that
+  `CxIrRunStopCodeOpcodeInvalid`. The store is made for an image that enables
+  `compiler` as for `cxir`, and `vm.CxIrImageExecutor` refuses an image that
   enables `compiler`, so its machine never needs a runner.
   `cxir.CxIrImageReleaseFon` frees a slot of the store, whose next image
   Gid takes the next generation.
-* The memory of a machine ends with `ir.ImageCheckTailSizeBytes` zero bytes
+* The memory of a machine ends with `ir.CxIrImageCheckTailSizeBytes` zero bytes
   after the scratch, which no instruction of a lowered program reaches.
 
 ### Heap
@@ -978,14 +978,14 @@ collect after every expression that allocates.
 * `OpcodeAddressSliceIndexStatic` and `OpcodeAddressSliceIndex` read the
   slice object a slice variable points to and write the address of an
   element, after the index check of `finalOffsetSliceIndexes`. A negative
-  index is `StopIndexNegative` and an index at or past the length
-  `StopIndexOutOfRange`, the codes of the old loop.
+  index is `CxIrRunStopCodeIndexNegative` and an index at or past the length
+  `CxIrRunStopCodeIndexOutOfRange`, the codes of the old loop.
 * The compiler gives the index of a slice field, as in `t.nodes[i]`, a
   pointer step and an array step of length 0. The old loop adds the index
   unchecked and then moves into the slice object and checks it, which is the
   address and the check of `OpcodeAddressSliceIndex`, so the lowering emits
   that. A nil slice field differs: the old loop reads memory near address 0
-  with no error, and vm stops with `StopIndexOutOfRange`.
+  with no error, and vm stops with `CxIrRunStopCodeIndexOutOfRange`.
 * `OpcodeSliceLength` reads the length of a slice and `OpcodeStrLength` the
   size of a str. `len` of an array is `OpcodeI32Constant`, as its type gives
   it.
@@ -1006,12 +1006,12 @@ collect after every expression that allocates.
   collector is the `vm.HeapCollector` the host gives the machine, which
   builds the root table from its frames, see
   [GarbageCollector.md](GarbageCollector.md#the-vm).
-* An allocation past the heap cap is `StopHeapExhausted`, printed with the
+* An allocation past the heap cap is `CxIrRunStopCodeHeapExhausted`, printed with the
   message of the out of memory error of the old loop.
 * The type table of reflect lies after the heap cap, `ImageTypeTable`, as the
   heap starts where the data segment of the program ends.
 * An image file holds no root table, so `cx build --target=image` refuses a
-  program with a heap, and `ImageCheck` refuses a heap opcode in an image
+  program with a heap, and `CxIrImageCheckFon` refuses a heap opcode in an image
   without one. `cx build --target=llvm` refuses it too, as the C runtime has
   no heap yet.
 
@@ -1031,7 +1031,7 @@ executor tells the str operations apart by image opcode, never by a name.
 * `string.ByteCountReadFof` is `OpcodeStrLength`, `string.SubstringFirstByteIndexFindFof`
   is `OpcodeStrIndex`, and `string.DecimalStringToI32ConvertFof`, `string.DecimalStringToI64ConvertFof`
   and `string.NumberStringToF64ConvertFof` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
-  and `OpcodeStrParseF64`. Text that does not parse is `StopStrParseInvalid`,
+  and `OpcodeStrParseF64`. Text that does not parse is `CxIrRunStopCodeStrParseInvalid`,
   the code and message of the old loop.
 * `string.StringToBytesConvertFof` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
   is its length, or a nil slice for an empty str, as `OpStrBytesOfString`.
@@ -1048,13 +1048,13 @@ executor tells the str operations apart by image opcode, never by a name.
   leaving the bytes `StrBytesSet` would leave. Its output address is
   computed before the pieces, as the old loop computes it before it runs.
 * `%v` of a whole array, slice, struct or pointer is a print plan, the nodes
-  of `ir.PrintPlanKind` that `PrintableValueAppend` walks for the type of
+  of `ir.CxIrPrintPlanNodeTypeCode` that `PrintableValueAppend` walks for the type of
   the value, built at lower time and kept in `ImageText`.
   `OpcodePrintPlan` and `OpcodeFormatPlan` follow the plan from the address
   of the value and print what the old loop prints, with the same checks
   against the end of memory. A struct a field points back to is a
   reference to its node. A print longer than the room in the output stops
-  with `StopOutputFull` and prints the rest after the caller drains it.
+  with `CxIrRunStopCodeOutputFull` and prints the rest after the caller drains it.
 * A program that prints a plan gets a heap, so image files and
   `--target=llvm` refuse it, and `--target=llvm` refuses the other str
   opcodes, which have no native form yet.
@@ -1066,7 +1066,7 @@ Each is its own image opcode, and the fast loop does not change.
 
 * `time.UnixTimeInNanosecondsReadFof` and `time.UnixTimeInMillisecondsReadFof` are `OpcodeTimeUnixNano` and
   `OpcodeTimeUnixMilli`, which read the host clock as the old loop does.
-  `os.CxIrRunExitFon` is `OpcodeOsExit`, which stops with `StopProgramExit`. The host
+  `os.CxIrRunExitFon` is `OpcodeOsExit`, which stops with `CxIrRunStopCodeExit`. The host
   writes the output and ends the run with its code, also from `*init`.
   These three are the host opcodes, `ir.OpcodeHost`, and
   `cx build --target=llvm` refuses them.
@@ -1097,7 +1097,7 @@ and the rest of the program runs on vm.
   followed by `OpcodeHeapCollect`.
   `programrun.ExecutorLowerWithOldLoopOperators` uses it for
   `--executor=auto` and `vm`. `cx build`, cxir and `--target=llvm` use
-  `lower.CxAstToCxIrImageConvertFof`, and `ImageCheck` refuses the opcode, as an image file has
+  `lower.CxAstToCxIrImageConvertFof`, and `CxIrImageCheckFon` refuses the opcode, as an image file has
   no program whose old loop could run it.
 * The image keeps the memory layout of the old loop: the same stack size,
   data segment and heap start, and frames at the same addresses. So the slow
@@ -1117,7 +1117,7 @@ and the rest of the program runs on vm.
   memory of vm, which `ExecutorVmRunMachine` gives the reflect, serialize and
   meta libraries of the old loop for the run, and the images of sys/cxir.
 * A runtime error or a panic in the handler stops vm with
-  `StopOldLoopOperatorFault`, and the error the old loop recorded prints at
+  `CxIrRunStopCodeOldLoopOperatorFault`, and the error the old loop recorded prints at
   the line of vm with its code. `os.CxIrRunExitFon` and a stop request in a callback
   stop vm as they do on vm.
 * Output vm buffered is written before the call, so what the operator or a
@@ -1139,18 +1139,18 @@ its type.
   shares. Two functions of that signature with other slots fail the
   lowering with `ReasonCalleeLayout`. vm runs the opcode on its slow path:
   it reads the gid, checks the slot of the function, pushes a frame as
-  `OpcodeCall` does and stops with `StopFunctionValueNil` for a bad gid.
+  `OpcodeCall` does and stops with `CxIrRunStopCodeFunctionValueNil` for a bad gid.
 * `lower.CxAstToCxIrImageConvertFof`, used by `cx build`, cxir and `--target=llvm`, fails with
-  `ReasonFunctionValueCallImage`, and `ImageCheck` refuses the opcode, as an
+  `ReasonFunctionValueCallImage`, and `CxIrImageCheckFon` refuses the opcode, as an
   image keeps no table of gids to call through.
 
 ### Constant size
 
 Every record the vm reads while it runs has a size fixed before the run
-([#418](https://github.com/skycoin/skycoin-cx/issues/418)). `ir.Instr` is
-32 bytes and `vm.Frame` 12, and the build fails when either changes. The
-frames are a fixed array of `ir.ImageCallDepthMax`, and the memory and output
-buffer are sized by `MachineNew`. The sizes are checked when the program is
+([#418](https://github.com/skycoin/skycoin-cx/issues/418)). `ir.CxIrInstruction` is
+32 bytes and `vm.CxIrVirtualMachineCallFrame` 12, and the build fails when either changes. The
+frames are a fixed array of `ir.CxIrImageCallDepthMax`, and the memory and output
+buffer are sized by `CxIrVirtualMachineMakeFof`. The sizes are checked when the program is
 built or loaded, never per instruction.
 
 The old loop still reads compiler records. Each field it reads that is a
@@ -1185,7 +1185,7 @@ field or the program runs on vm.
 ### The image check
 
 vm trusts its image: an operand, a jump or a call outside the image would
-make Go panic. `ir.ImageCheck` is the loader check of an image that did
+make Go panic. `ir.CxIrImageCheckFon` is the loader check of an image that did
 not come from the compiler, which `cx-core-image` runs on every file and
 `cxir.CxIrImageExecuteFon` on every image (decision D153). It allocates
 nothing and refuses an image when
@@ -1204,10 +1204,10 @@ nothing and refuses an image when
 * a print reads text outside `ImageText`, or a library opcode is not in
   `ImageOperationsEnabled` (D119).
 
-`ir.ImageCheckNames`, which `cx-core-image` runs as well, checks that every
+`ir.CxIrImageNamesCheckFof`, which `cx-core-image` runs as well, checks that every
 line and variable names an entry of its name table, which only an error
 message reads. An image of sys/cxir keeps its names as name Gids of its
-`ir.ImageStore`, not in the string tables of `ir.Image`, so the run path of
+`ir.CxIrImageStore`, not in the string tables of `ir.CxIrImage`, so the run path of
 the library has no string (D139).
 
 Every program of `tests/` that lowers passes both.

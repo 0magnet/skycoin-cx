@@ -109,20 +109,20 @@ HOST-088 F open 9 R M cx-host-abi.os-file_open-with-read-access t3-cx-core-ast/p
 HOST-089 E accepted 1 - S - t3-cx-core-ast/runtime-error-record.go runtimeErrorRecordSet gives the Go stack to the writer of the run for --debug, no program sees it
 HOST-090 F open 14 R M cx-host-abi.os-file-descriptor_read-bytes-to-byte-buffer t3-cx-runtime-vm/file-opcode-run.go * the executor makes and runs commands of the old layer
 HOST-091 H open 1 - S host t3-cx-runtime-vm/file-opcode-run_nocxos.go * the executor names the old command layer
-HOST-092 H open 1 - S host t3-cx-runtime-vm/image-runner.go ImageRunner.ImageRunnerRun gives an image a terminal state of the host
-HOST-093 H open 3 SR M host t3-cx-runtime-vm/machine-file-state.go * the machine holds the open files and the file log
+HOST-092 H open 1 - S host t3-cx-runtime-vm/cx-ir-image-executor.go CxIrImageExecutor.CxIrImageExecuteFon gives an image a terminal state of the host
+HOST-093 H open 3 SR M host t3-cx-runtime-vm/cx-ir-virtual-machine-file-state.go * the machine holds the open files and the file log
 HOST-094 T removed 0 DR S new:clock-wall_read-nanoseconds t3-cx-runtime-vm/machine-host-call.go Machine.timeRead reads the clock of the host in the executor
 HOST-095 M open 26 DR M - t3-cx-runtime-vm/machine-loop.go Machine.slow sin, pow and others of Go differ by processor in the last bit, needs one own implementation
-HOST-096 H open 1 DR M host t3-cx-runtime-vm/machine-net-state.go * the machine holds the sockets of the host
+HOST-096 H open 1 DR M host t3-cx-runtime-vm/cx-ir-virtual-machine-net-state.go * the machine holds the sockets of the host
 HOST-097 N open 1 DR M cx-host-abi.tcp-socket_bytes-receive t3-cx-runtime-vm/net-opcode-run.go * the executor calls the sockets of the host itself
 HOST-098 S open 1 DR M new:terminal_bytes-write t3-cx-runtime-vm/terminal-opcode-run.go * the executor calls the terminal of the host itself
-HOST-099 H open 1 SR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineHostProvider the machine holds the old command layer beside the ABI
-HOST-100 H open 1 - S host t3-cx-runtime-vm/vm-machine.go Machine.machineCommand the machine holds a command of the old layer
-HOST-101 H open 1 - S host t3-cx-runtime-vm/vm-machine.go Machine.machineCommandResult the machine holds a result of the old layer
-HOST-102 H open 0 D S - t3-cx-runtime-vm/vm-machine.go Machine.MachineStopRequested another goroutine stops the run at a step that differs by run, needs that step in the record
-HOST-103 H open 1 DR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineTerminal the machine holds the terminal of the host
-HOST-104 H open 0 DSR M host t3-cx-runtime-vm/vm-machine.go Machine.MachineProgramRun the machine holds a function that starts a process
-HOST-105 H open 1 - S host t3-cx-runtime-vm/vm-machine.go MachineNew makes a terminal state of the host for every machine
+HOST-099 H open 1 SR M host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineHostProvider the machine holds the old command layer beside the ABI
+HOST-100 H open 1 - S host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.machineCommand the machine holds a command of the old layer
+HOST-101 H open 1 - S host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.machineCommandResult the machine holds a result of the old layer
+HOST-102 H open 0 D S - t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineStopRequested another goroutine stops the run at a step that differs by run, needs that step in the record
+HOST-103 H open 1 DR M host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineTerminal the machine holds the terminal of the host
+HOST-104 H open 0 DSR M host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineProgramRun the machine holds a function that starts a process
+HOST-105 H open 1 - S host t3-cx-runtime-vm/cx-ir-virtual-machine.go CxIrVirtualMachineMakeFof makes a terminal state of the host for every machine
 HOST-106 P removed 0 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsCxIrRunExitFon os.CxIrRunExitFon ends the process, needs the exit code in the result of the run
 HOST-107 T removed 0 DR S new:clock-wall_read-nanoseconds t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
 HOST-108 T removed 0 DR S new:clock-wall_read-nanoseconds t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host

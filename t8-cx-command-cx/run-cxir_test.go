@@ -76,25 +76,25 @@ func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	built, problem := ir.ImageFileDecode(file)
-	if problem != ir.ImageFileProblemNone {
-		t.Fatal(ir.ImageFileProblemMessages[problem])
+	built, problem := ir.CxIrImageFromFileBytesDecodeFof(file)
+	if problem != ir.CxIrImageFileProblemNone {
+		t.Fatal(ir.CxIrImageFileProblemDescriptionTexts[problem])
 	}
-	store := ir.ImageStoreNew(ir.ImageStoreRoomDefault)
+	store := ir.CxIrImageStoreMakeFof(ir.CxIrImageStoreRoomDefault)
 	again := make([]byte, len(file))
-	if size := store.ImageStoreFileEncode(nil, store.ImageStoreFileDecode(file), again); size != int32(len(file)) || string(again) != string(file) {
+	if size := store.CxIrImageStoreImageToFileBytesEncodeFon(nil, store.CxIrImageStoreImageFromFileBytesDecodeFon(file), again); size != int32(len(file)) || string(again) != string(file) {
 		t.Errorf("the built image decoded into a store encodes to %d bytes that differ from its %d", size, len(file))
 	}
 	add := -1
-	for i, name := range built.ImageFuncNames {
+	for i, name := range built.CxIrImageFunctionNames {
 		if name == "add" {
 			add = i
 		}
 	}
-	want := fmt.Sprintf("functions %d main %d init %d add %d\n", len(built.ImageFuncs), int32(built.ImageEntryMain), int32(built.ImageEntryInit), add)
-	for pc, in := range built.ImageFuncs[add].FuncCode {
-		line, _ := ir.LineAt(&built, uint32(add), uint32(pc))
-		want += fmt.Sprintf("%d %d %d %d %d %d %d %d %d %d line %d status 0\n", pc, in.InstrOpcode, in.InstrMode, in.InstrA, in.InstrB, in.InstrC, in.InstrD, in.InstrN, in.InstrM, in.InstrAux, line.LineSourceIndex)
+	want := fmt.Sprintf("functions %d main %d init %d add %d\n", len(built.CxIrImageFunctions), int32(built.CxIrImageEntryMain), int32(built.CxIrImageEntryInit), add)
+	for pc, in := range built.CxIrImageFunctions[add].CxIrFunctionCode {
+		line, _ := ir.CxIrSourceLineAtProgramCounterReadFof(&built, uint32(add), uint32(pc))
+		want += fmt.Sprintf("%d %d %d %d %d %d %d %d %d %d line %d status 0\n", pc, in.CxIrInstructionOpcode, in.CxIrInstructionMode, in.CxIrInstructionA, in.CxIrInstructionB, in.CxIrInstructionC, in.CxIrInstructionD, in.CxIrInstructionN, in.CxIrInstructionM, in.CxIrInstructionAux, line.CxIrSourceLineSourceIndex)
 	}
 	want += "sum 5\n"
 
@@ -103,11 +103,11 @@ func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
-	if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
+	if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 		t.Fatalf("stop %d", stop)
 	}
-	if got := string(machine.MachineOutput); got != want {
+	if got := string(machine.CxIrVirtualMachineOutput); got != want {
 		t.Errorf("the program reads\n%s\nthe built image holds\n%s", got, want)
 	}
 	if !strings.Contains(want, "line ") || add < 0 {
@@ -221,17 +221,17 @@ func TestFunctionalRunVmCxirAllocs(t *testing.T) {
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 	allocs := testing.AllocsPerRun(3, func() {
-		machine.Reset()
-		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		machine.CxIrVirtualMachineResetFon()
+		if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})
 	if allocs != 0 {
 		t.Errorf("%.0f allocations per run, want 0", allocs)
 	}
-	if lines := strings.Count(string(machine.MachineOutput), "42\n"); lines != 100 {
+	if lines := strings.Count(string(machine.CxIrVirtualMachineOutput), "42\n"); lines != 100 {
 		t.Errorf("the image printed %d times in the last run, want 100", lines)
 	}
 }

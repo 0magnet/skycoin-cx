@@ -11,7 +11,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-library-cxiropcodes"
 )
 
-// executorOldLoopOperatorRunner returns the vm.OldLoopOperatorRunner of a vm
+// executorOldLoopOperatorRunner returns the vm.OldLoopOperatorExecutor of a vm
 // run of prgrm. The image keeps the memory layout of the old loop, so the
 // operator runs on the memory of the machine: prgrm.Memory is that memory up
 // to the heap size, with room up to the heap cap, and the heap pointer, size
@@ -23,65 +23,65 @@ import (
 // See docs/IR.md "Old loop operators".
 // GCREACH: the heap pressure of the machine goes to the old loop and back, so
 // the collector of the machine sees what the operator allocated.
-func executorOldLoopOperatorRunner(prgrm *ast.CXProgram) vm.OldLoopOperatorRunner {
-	return func(machine *vm.Machine, atomicOperatorIndex uint32, expressionIndex uint32) vm.Stop {
-		image := machine.MachineImage
-		heapStart := uint64(ir.ImageDataEnd(image))
+func executorOldLoopOperatorRunner(prgrm *ast.CXProgram) vm.OldLoopOperatorExecutor {
+	return func(machine *vm.CxIrVirtualMachine, atomicOperatorIndex uint32, expressionIndex uint32) vm.CxIrRunStopCode {
+		image := machine.CxIrVirtualMachineImage
+		heapStart := uint64(ir.CxIrImageHeapStartReadFof(image))
 		memory, heap, stackPointer := prgrm.Memory, prgrm.Heap, prgrm.Stack.Pointer
 		call, callStackTop := prgrm.CallStack[0], prgrm.CallStackTop
-		prgrm.CallStack[0] = ast.CXCall{Function: prgrm.CXProgramFunctionSlotGid(machine.MachineFunction), ExpressionIndex: int(expressionIndex), FramePointer: valuetypes.CxMemoryAddress(machine.MachineFramePointer)}
+		prgrm.CallStack[0] = ast.CXCall{Function: prgrm.CXProgramFunctionSlotGid(machine.CxIrVirtualMachineFunction), ExpressionIndex: int(expressionIndex), FramePointer: valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineFramePointer)}
 		prgrm.CallStackTop = 0
-		prgrm.Memory = machine.MachineMemory[: heapStart+uint64(machine.MachineHeapSizeBytes) : heapStart+uint64(image.ImageHeapSizeBytes)]
-		prgrm.Heap.Pointer = machine.MachineHeapPointer
-		prgrm.Heap.SizeBytes = machine.MachineHeapSizeBytes
-		prgrm.Heap.Pressure = machine.MachineHeapPressure
-		prgrm.Heap.Max = valuetypes.CxMemoryAddress(image.ImageHeapSizeBytes)
-		prgrm.Stack.Pointer = valuetypes.CxMemoryAddress(machine.MachineStackPointer)
-		ast.AtomicOperatorNativeRun(prgrm, int(atomicOperatorIndex), valuetypes.CxMemoryAddress(machine.MachineFramePointer))
-		machine.MachineHeapPointer = prgrm.Heap.Pointer
-		machine.MachineHeapSizeBytes = prgrm.Heap.SizeBytes
-		machine.MachineHeapPressure = prgrm.Heap.Pressure
+		prgrm.Memory = machine.CxIrVirtualMachineMemory[: heapStart+uint64(machine.CxIrVirtualMachineHeapSizeBytes) : heapStart+uint64(image.CxIrImageHeapSizeBytes)]
+		prgrm.Heap.Pointer = machine.CxIrVirtualMachineHeapPointer
+		prgrm.Heap.SizeBytes = machine.CxIrVirtualMachineHeapSizeBytes
+		prgrm.Heap.Pressure = machine.CxIrVirtualMachineHeapPressure
+		prgrm.Heap.Max = valuetypes.CxMemoryAddress(image.CxIrImageHeapSizeBytes)
+		prgrm.Stack.Pointer = valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineStackPointer)
+		ast.AtomicOperatorNativeRun(prgrm, int(atomicOperatorIndex), valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineFramePointer))
+		machine.CxIrVirtualMachineHeapPointer = prgrm.Heap.Pointer
+		machine.CxIrVirtualMachineHeapSizeBytes = prgrm.Heap.SizeBytes
+		machine.CxIrVirtualMachineHeapPressure = prgrm.Heap.Pressure
 		prgrm.Memory, prgrm.Heap, prgrm.Stack.Pointer = memory, heap, stackPointer
 		prgrm.CallStack[0], prgrm.CallStackTop = call, callStackTop
 
 		switch {
 		case prgrm.RuntimeFaultRaised():
-			return vm.StopOldLoopOperatorFault
+			return vm.CxIrRunStopCodeOldLoopOperatorFault
 		case prgrm.ProgramExitCalled:
-			machine.MachineExitCode = prgrm.ProgramExitCode
-			return vm.StopProgramExit
+			machine.CxIrVirtualMachineExitCode = prgrm.ProgramExitCode
+			return vm.CxIrRunStopCodeExit
 		case prgrm.ProgramStopped:
-			return vm.StopProgramStopped
+			return vm.CxIrRunStopCodeStopRequest
 		}
 		if prgrm.ProgramAssertFailed {
 			// A failed test in a callback, which the old loop printed.
 			prgrm.ProgramAssertFailed = false
-			machine.MachineTestFailures++
+			machine.CxIrVirtualMachineTestFailures++
 		}
-		return vm.StopReturn
+		return vm.CxIrRunStopCodeReturn
 	}
 }
 
 // executorOldLoopLibrariesShare gives the old loop the type table, image store
 // and image of machine, so a callback an operator makes finds the types and
 // images the program made on vm. It returns what takes them back.
-func executorOldLoopLibrariesShare(prgrm *ast.CXProgram, machine *vm.Machine) (end func()) {
-	image, state := machine.MachineImage, compileropcodes.LibraryStateOf(prgrm)
-	if tableStart := ir.ImageTypeTableStart(image); len(image.ImageTypeTable) != 0 {
-		tableEnd := ir.ImageScratchStart(image)
-		prgrm.ProgramReflectTableSet(ast.ReflectTable{ReflectTableBytes: machine.MachineMemory[tableStart:tableEnd:tableEnd], ReflectTableTypes: ast.ReflectTableBuild(prgrm).ReflectTableTypes})
+func executorOldLoopLibrariesShare(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine) (end func()) {
+	image, state := machine.CxIrVirtualMachineImage, compileropcodes.LibraryStateOf(prgrm)
+	if tableStart := ir.CxIrImageTypeTableStartReadFof(image); len(image.CxIrImageTypeTable) != 0 {
+		tableEnd := ir.CxIrImageScratchSegmentStartReadFof(image)
+		prgrm.ProgramReflectTableSet(ast.ReflectTable{ReflectTableBytes: machine.CxIrVirtualMachineMemory[tableStart:tableEnd:tableEnd], ReflectTableTypes: ast.ReflectTableBuild(prgrm).ReflectTableTypes})
 	}
-	if machine.MachineImageStore != nil {
-		*cxiropcodes.LibraryStateOf(prgrm) = cxiropcodes.LibraryState{LibraryImageStore: machine.MachineImageStore, LibraryImageRunner: machine.MachineImageRunner, LibraryImageCurrent: image}
+	if machine.CxIrVirtualMachineImageStore != nil {
+		*cxiropcodes.LibraryStateOf(prgrm) = cxiropcodes.LibraryState{LibraryImageStore: machine.CxIrVirtualMachineImageStore, LibraryImageRunner: machine.CxIrVirtualMachineImageRunner, LibraryImageCurrent: image}
 	}
-	if machine.MachineCompiler != nil {
+	if machine.CxIrVirtualMachineCompiler != nil {
 		state.LibraryTypeTable = prgrm.ProgramReflectTableOf().ReflectTableBytes
-		state.LibraryImageStore = machine.MachineImageStore
+		state.LibraryImageStore = machine.CxIrVirtualMachineImageStore
 	}
 	return func() {
 		prgrm.ProgramReflectTableSet(ast.ReflectTable{})
 		*cxiropcodes.LibraryStateOf(prgrm) = cxiropcodes.LibraryState{}
-		if machine.MachineCompiler != nil {
+		if machine.CxIrVirtualMachineCompiler != nil {
 			state.LibraryTypeTable, state.LibraryImageStore = nil, nil
 		}
 	}

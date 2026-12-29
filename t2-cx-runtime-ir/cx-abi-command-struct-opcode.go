@@ -34,14 +34,14 @@ var opcodeHostAbiCommandTypes = [...]cxabi.CxAbiCommandStructTypeCode{
 
 // OpcodeHostAbiCommandType returns the command of op, for which OpcodeHostAbi
 // is true.
-func OpcodeCxAbiCommandStructTypeCodeFindFof(op Opcode) cxabi.CxAbiCommandStructTypeCode {
+func OpcodeCxAbiCommandStructTypeCodeFindFof(op CxIrOpcode) cxabi.CxAbiCommandStructTypeCode {
 	return opcodeHostAbiCommandTypes[op-OpcodeHostAbiFirst]
 }
 
-// imageCheckHostAbiOperands checks operands, the InstrN instructions after a fixed
+// imageCheckHostAbiOperands checks operands, the CxIrInstructionN instructions after a fixed
 // size command: an OpcodeCallArg for each input of its struct in order, then an
 // OpcodeCallResult for each output or error the program takes.
-func imageCheckHostAbiOperands(op Opcode, operands []Instr) bool {
+func imageCheckHostAbiOperands(op CxIrOpcode, operands []CxIrInstruction) bool {
 	index := OpcodeCxAbiCommandStructTypeCodeFindFof(op).CxAbiCommandStructTypeCodeTableIndexReadFof()
 	inputCount := cxabi.CxAbiCommandStructInputFieldCountTable[index]
 	outputsStart := uint32(cxabi.CxAbiCommandStructHeaderSizeBytes + cxabi.CxAbiCommandStructFieldSizeBytes*inputCount)
@@ -50,17 +50,17 @@ func imageCheckHostAbiOperands(op Opcode, operands []Instr) bool {
 	}
 	for i := range operands {
 		in := &operands[i]
-		if in.InstrN != cxabi.CxAbiCommandStructFieldSizeBytes {
+		if in.CxIrInstructionN != cxabi.CxAbiCommandStructFieldSizeBytes {
 			return false
 		}
 		if i < inputCount {
-			if in.InstrOpcode != OpcodeCallArg || in.InstrC != uint32(cxabi.CxAbiCommandStructHeaderSizeBytes+cxabi.CxAbiCommandStructFieldSizeBytes*i) {
+			if in.CxIrInstructionOpcode != OpcodeCallArg || in.CxIrInstructionC != uint32(cxabi.CxAbiCommandStructHeaderSizeBytes+cxabi.CxAbiCommandStructFieldSizeBytes*i) {
 				return false
 			}
 			continue
 		}
-		output := in.InstrA >= outputsStart && in.InstrA < uint32(cxabi.CxAbiCommandStructFixedSizeBytesTable[index]) && in.InstrA%cxabi.CxAbiCommandStructFieldSizeBytes == 0
-		if in.InstrOpcode != OpcodeCallResult || !output && in.InstrA != cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset {
+		output := in.CxIrInstructionA >= outputsStart && in.CxIrInstructionA < uint32(cxabi.CxAbiCommandStructFixedSizeBytesTable[index]) && in.CxIrInstructionA%cxabi.CxAbiCommandStructFieldSizeBytes == 0
+		if in.CxIrInstructionOpcode != OpcodeCallResult || !output && in.CxIrInstructionA != cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset {
 			return false
 		}
 	}

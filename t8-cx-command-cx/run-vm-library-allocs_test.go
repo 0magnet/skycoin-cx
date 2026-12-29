@@ -32,7 +32,7 @@ func runVmLibraryLoopAllocs(t *testing.T, source string, count int, stdinText st
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 	return testing.AllocsPerRun(3, func() {
 		if code := programrun.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
 			t.Fatalf("count %d: code %d", count, code)

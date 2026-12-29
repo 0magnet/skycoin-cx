@@ -18,7 +18,7 @@ import (
 type printfStep struct {
 	printfStepText      []byte
 	printfStepInput     int
-	printfStepInstr     ir.Instr
+	printfStepInstr     ir.CxIrInstruction
 	printfStepSizeBytes uint32
 	// printfStepPlan is the print plan of a whole value, printed from its
 	// address by OpcodePrintPlan.
@@ -28,7 +28,7 @@ type printfStep struct {
 // printf lowers a printf whose format is a str literal. The format is read
 // at lower time as buildString in t4-cx-runtime-opcodes reads it, so the image holds
 // constant text and one print per value.
-func (s *state) printf(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+func (s *state) printf(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) == 0 || len(outputs) != 0 {
 		return code, ReasonOperandCount
 	}
@@ -41,7 +41,7 @@ func (s *state) printf(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outpu
 
 // printfValues reads the format of a printf or sprintf and lowers its
 // values. The old loop computes the address of every input before printing.
-func (s *state) printfValues(code []ir.Instr, inputs []ast.CXTypeSignatureIndex) ([]ir.Instr, []printfStep, []operand, ReasonCode) {
+func (s *state) printfValues(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, []printfStep, []operand, ReasonCode) {
 	format, reason := s.printfFormat(inputs[0])
 	if reason != ReasonNone {
 		return code, nil, nil, reason
@@ -68,7 +68,7 @@ func (s *state) printfValues(code []ir.Instr, inputs []ast.CXTypeSignatureIndex)
 		}
 		if planned >= 0 {
 			// A plan reads the value from its address, a static place or the
-			// address slot of a computed one, see ir.PrintPlanKind.
+			// address slot of a computed one, see ir.CxIrPrintPlanNodeTypeCode.
 			header := []byte{0, 0, 0, 0, 0}
 			if p.placeComputed {
 				header[0] = 1
@@ -96,7 +96,7 @@ func (s *state) printfValues(code []ir.Instr, inputs []ast.CXTypeSignatureIndex)
 
 // printfFormatOpcodes are the opcodes that write a piece of a sprintf to its
 // format buffer, by the print opcode of a printf.
-var printfFormatOpcodes = map[ir.Opcode]ir.Opcode{
+var printfFormatOpcodes = map[ir.CxIrOpcode]ir.CxIrOpcode{
 	ir.OpcodePrintText:  ir.OpcodeFormatText,
 	ir.OpcodePrintValue: ir.OpcodeFormatValue,
 	ir.OpcodePrintStr:   ir.OpcodeFormatStr,
@@ -105,21 +105,21 @@ var printfFormatOpcodes = map[ir.Opcode]ir.Opcode{
 
 // printfEmit appends the prints of steps, or with formatted the writes to the
 // format buffer of a sprintf.
-func (s *state) printfEmit(code []ir.Instr, steps []printfStep, values []operand, formatted bool) []ir.Instr {
+func (s *state) printfEmit(code []ir.CxIrInstruction, steps []printfStep, values []operand, formatted bool) []ir.CxIrInstruction {
 	for _, step := range steps {
 		in := step.printfStepInstr
 		if step.printfStepText != nil {
-			in = ir.Instr{InstrOpcode: ir.OpcodePrintText, InstrN: uint32(len(s.stateImage.ImageText)), InstrM: uint32(len(step.printfStepText))}
-			s.stateImage.ImageText = append(s.stateImage.ImageText, step.printfStepText...)
+			in = ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintText, CxIrInstructionN: uint32(len(s.stateImage.CxIrImageText)), CxIrInstructionM: uint32(len(step.printfStepText))}
+			s.stateImage.CxIrImageText = append(s.stateImage.CxIrImageText, step.printfStepText...)
 		} else {
 			operandSet(s.stateProgram, &in, 0, values[step.printfStepInput])
 		}
 		if step.printfStepPlan != nil {
-			in.InstrN, in.InstrM = uint32(len(s.stateImage.ImageText)), uint32(len(step.printfStepPlan))
-			s.stateImage.ImageText = append(s.stateImage.ImageText, step.printfStepPlan...)
+			in.CxIrInstructionN, in.CxIrInstructionM = uint32(len(s.stateImage.CxIrImageText)), uint32(len(step.printfStepPlan))
+			s.stateImage.CxIrImageText = append(s.stateImage.CxIrImageText, step.printfStepPlan...)
 		}
 		if formatted {
-			in.InstrOpcode = printfFormatOpcodes[in.InstrOpcode]
+			in.CxIrInstructionOpcode = printfFormatOpcodes[in.CxIrInstructionOpcode]
 		}
 		code = append(code, in)
 	}
@@ -230,13 +230,13 @@ func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (
 	typ := s.printfType(signatureIndex)
 	printValueStepMake := func(typ valuetypes.CxTypeCode, verb byte) (printfStep, bool, ReasonCode) {
 		return printfStep{
-			printfStepInstr:     ir.Instr{InstrOpcode: ir.OpcodePrintValue, InstrM: uint32(typ), InstrN: uint32(verb)},
+			printfStepInstr:     ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintValue, CxIrInstructionM: uint32(typ), CxIrInstructionN: uint32(verb)},
 			printfStepSizeBytes: pointerToUint32(s.stateProgram, typ.CxTypeCodeSizeInBytesReadFof()),
 		}, true, ReasonNone
 	}
 	str := func(mode ir.PrintStrMode) (printfStep, bool, ReasonCode) {
 		return printfStep{
-			printfStepInstr:     ir.Instr{InstrOpcode: ir.OpcodePrintStr, InstrN: uint32(mode)},
+			printfStepInstr:     ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintStr, CxIrInstructionN: uint32(mode)},
 			printfStepSizeBytes: machinePointerSizeBytes,
 		}, true, ReasonNone
 	}
@@ -275,7 +275,7 @@ func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (
 			return printValueStepMake(printable, 'v')
 		}
 		s.stateHeapUsed = true
-		return printfStep{printfStepInstr: ir.Instr{InstrOpcode: ir.OpcodePrintPlan}, printfStepPlan: plan}, true, ReasonNone
+		return printfStep{printfStepInstr: ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintPlan}, printfStepPlan: plan}, true, ReasonNone
 	}
 	return printfStep{}, false, ReasonNone
 }

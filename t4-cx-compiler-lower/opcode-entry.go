@@ -9,7 +9,7 @@ import (
 // operands, inputs then outputs as A, B and C.
 type opcodeEntry struct {
 	opcodeEntryName    opcodetable.CXBuiltinName
-	opcodeEntryOpcode  ir.Opcode
+	opcodeEntryOpcode  ir.CxIrOpcode
 	opcodeEntryInputs  int
 	opcodeEntryOutputs int
 }

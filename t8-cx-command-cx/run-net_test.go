@@ -167,13 +167,13 @@ func TestFunctionalRunVmNetAllocs(t *testing.T) {
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
-	machine.MachineNet = netState
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
+	machine.CxIrVirtualMachineNet = netState
 	payload := []byte("ab")
 	allocs := testing.AllocsPerRun(3, func() {
 		runNetSend(netState, peers, payload)
-		machine.Reset()
-		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		machine.CxIrVirtualMachineResetFon()
+		if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})

@@ -42,7 +42,7 @@ func (writer *imageFileWriter) bytesWrite(bytes []byte) {
 	writer.imageFileWriterAt += len(bytes)
 }
 
-func (writer *imageFileWriter) stringsWrite(strs []ImageNameText) {
+func (writer *imageFileWriter) stringsWrite(strs []CxIrImageNameText) {
 	writer.uint32Write(uint32(len(strs)))
 	for _, imageNameText := range strs {
 		writer.uint32Write(uint32(len(imageNameText)))
@@ -53,91 +53,91 @@ func (writer *imageFileWriter) stringsWrite(strs []ImageNameText) {
 	}
 }
 
-func (writer *imageFileWriter) slotsWrite(slots []Slot) {
+func (writer *imageFileWriter) slotsWrite(slots []CxIrFunctionSlot) {
 	writer.uint32Write(uint32(len(slots)))
 	for _, slot := range slots {
-		writer.uint32Write(slot.SlotOffset)
-		writer.uint32Write(slot.SlotSizeBytes)
+		writer.uint32Write(slot.CxIrFunctionSlotOffset)
+		writer.uint32Write(slot.CxIrFunctionSlotSizeBytes)
 	}
 }
 
 // imageWrite writes every field of image.
-func (writer *imageFileWriter) imageWrite(image *Image) {
+func (writer *imageFileWriter) imageWrite(image *CxIrImage) {
 	writer.imageWriteHead(image)
-	writer.stringsWrite(image.ImageFileNames)
-	writer.stringsWrite(image.ImageFuncNames)
+	writer.stringsWrite(image.CxIrImageFileNames)
+	writer.stringsWrite(image.CxIrImageFunctionNames)
 	writer.imageWriteLocals(image)
-	writer.stringsWrite(image.ImageLocalNames)
+	writer.stringsWrite(image.CxIrImageLocalVariableNames)
 	writer.imageWriteTail(image)
 }
 
 // imageWriteHead writes the fields before the file names. With
 // imageWriteLocals and imageWriteTail it writes every field but the name
-// tables, so ImageStore writes those from its names without a string.
-func (writer *imageFileWriter) imageWriteHead(image *Image) {
+// tables, so CxIrImageStore writes those from its names without a string.
+func (writer *imageFileWriter) imageWriteHead(image *CxIrImage) {
 	if writer.imageFileWriterBytes != nil {
 		copy(writer.imageFileWriterBytes, imageFileMagicBytes[:])
 	}
 	writer.imageFileWriterAt += len(imageFileMagicBytes)
-	writer.uint32Write(ImageFileVersion)
+	writer.uint32Write(CxIrImageFileVersion)
 	writer.uint32Write(uint32(OpcodeCount))
-	writer.uint32Write(InstrSizeBytes)
-	writer.uint32Write(uint32(len(image.ImageFuncs)))
-	for i := range image.ImageFuncs {
-		fn := &image.ImageFuncs[i]
-		writer.uint32Write(uint32(len(fn.FuncCode)))
-		for j := range fn.FuncCode {
-			in := &fn.FuncCode[j]
-			writer.uint16Write(uint16(in.InstrOpcode))
-			writer.uint16Write(uint16(in.InstrMode))
-			for _, operand := range [...]uint32{in.InstrA, in.InstrB, in.InstrC, in.InstrD, in.InstrN, in.InstrM, in.InstrAux} {
+	writer.uint32Write(CxIrInstructionSizeBytes)
+	writer.uint32Write(uint32(len(image.CxIrImageFunctions)))
+	for i := range image.CxIrImageFunctions {
+		fn := &image.CxIrImageFunctions[i]
+		writer.uint32Write(uint32(len(fn.CxIrFunctionCode)))
+		for j := range fn.CxIrFunctionCode {
+			in := &fn.CxIrFunctionCode[j]
+			writer.uint16Write(uint16(in.CxIrInstructionOpcode))
+			writer.uint16Write(uint16(in.CxIrInstructionMode))
+			for _, operand := range [...]uint32{in.CxIrInstructionA, in.CxIrInstructionB, in.CxIrInstructionC, in.CxIrInstructionD, in.CxIrInstructionN, in.CxIrInstructionM, in.CxIrInstructionAux} {
 				writer.uint32Write(operand)
 			}
 		}
-		writer.uint32Write(fn.FuncFrameSizeBytes)
-		writer.slotsWrite(fn.FuncInputs)
-		writer.slotsWrite(fn.FuncOutputs)
-		for _, headerWord := range [...]uint32{fn.FuncLineFirst, fn.FuncLineCount, fn.FuncLocalFirst, fn.FuncLocalCount} {
+		writer.uint32Write(fn.CxIrFunctionFrameSizeBytes)
+		writer.slotsWrite(fn.CxIrFunctionInputs)
+		writer.slotsWrite(fn.CxIrFunctionOutputs)
+		for _, headerWord := range [...]uint32{fn.CxIrFunctionLineFirst, fn.CxIrFunctionLineCount, fn.CxIrFunctionLocalVariableFirst, fn.CxIrFunctionLocalVariableCount} {
 			writer.uint32Write(headerWord)
 		}
 	}
-	writer.bytesWrite(image.ImageData)
-	for _, headerWord := range [...]uint32{image.ImageDataStart, image.ImageStackSizeBytes, image.ImageScratchSizeBytes} {
+	writer.bytesWrite(image.CxIrImageInitialMemory)
+	for _, headerWord := range [...]uint32{image.CxIrImageInitialMemoryStart, image.CxIrImageStackSizeBytes, image.CxIrImageScratchSizeBytes} {
 		writer.uint32Write(headerWord)
 	}
-	writer.bytesWrite(image.ImageText)
-	writer.uint32Write(image.ImageEntryInit)
-	writer.uint32Write(image.ImageEntryMain)
-	writer.uint32Write(uint32(len(image.ImageLines)))
-	for _, line := range image.ImageLines {
-		writer.uint32Write(line.LinePc)
-		writer.uint32Write(line.LineFile)
-		writer.uint32Write(line.LineSourceIndex)
+	writer.bytesWrite(image.CxIrImageText)
+	writer.uint32Write(image.CxIrImageEntryInit)
+	writer.uint32Write(image.CxIrImageEntryMain)
+	writer.uint32Write(uint32(len(image.CxIrImageLines)))
+	for _, line := range image.CxIrImageLines {
+		writer.uint32Write(line.CxIrSourceLineProgramCounter)
+		writer.uint32Write(line.CxIrSourceLineFile)
+		writer.uint32Write(line.CxIrSourceLineSourceIndex)
 	}
 }
 
 // imageWriteLocals writes the variables, after the function names.
-func (writer *imageFileWriter) imageWriteLocals(image *Image) {
-	writer.uint32Write(uint32(len(image.ImageLocals)))
-	for _, local := range image.ImageLocals {
-		writer.uint32Write(local.LocalOffset)
-		writer.uint32Write(local.LocalSizeBytes)
-		writer.uint32Write(local.LocalName)
-		writer.uint32Write(local.LocalTypeName)
-		writer.uint32Write(uint32(int32(local.LocalType)))
+func (writer *imageFileWriter) imageWriteLocals(image *CxIrImage) {
+	writer.uint32Write(uint32(len(image.CxIrImageLocalVariables)))
+	for _, local := range image.CxIrImageLocalVariables {
+		writer.uint32Write(local.CxIrLocalVariableOffset)
+		writer.uint32Write(local.CxIrLocalVariableSizeBytes)
+		writer.uint32Write(local.CxIrLocalVariableName)
+		writer.uint32Write(local.CxIrLocalVariableTypeName)
+		writer.uint32Write(uint32(int32(local.CxIrLocalVariableType)))
 	}
 }
 
 // imageWriteTail writes the fields after the variable names.
-func (writer *imageFileWriter) imageWriteTail(image *Image) {
-	writer.uint32Write(uint32(len(image.ImageReadOnly)))
-	for _, span := range image.ImageReadOnly {
-		writer.uint32Write(span.SpanStart)
-		writer.uint32Write(span.SpanEnd)
+func (writer *imageFileWriter) imageWriteTail(image *CxIrImage) {
+	writer.uint32Write(uint32(len(image.CxIrImageReadOnly)))
+	for _, span := range image.CxIrImageReadOnly {
+		writer.uint32Write(span.CxIrAddressRangeStart)
+		writer.uint32Write(span.CxIrAddressRangeEnd)
 	}
 	writer.uint32Write(opcodetable.OpcodeSetWordCount)
-	for _, word := range image.ImageOperationsEnabled {
+	for _, word := range image.CxIrImageOperationsEnabled {
 		writer.uint64Write(word)
 	}
-	writer.uint32Write(uint32(image.ImageOutputMode))
+	writer.uint32Write(uint32(image.CxIrImageOutputMode))
 }

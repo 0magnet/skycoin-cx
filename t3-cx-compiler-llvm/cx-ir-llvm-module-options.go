@@ -7,7 +7,7 @@ import (
 // CxIrLlvmModuleOptions holds what the emitted code prints and returns, which the caller
 // takes from the vm and its printer so a native run prints what vm prints.
 type CxIrLlvmModuleOptions struct {
-	// CxIrLlvmModuleOptionsStopExitCodes is the exit code of each stop, as vm.StopExitCodes.
+	// CxIrLlvmModuleOptionsStopExitCodes is the exit code of each stop, as vm.CxIrRunStopExitCodes.
 	CxIrLlvmModuleOptionsStopExitCodes [CxIrLlvmModuleRunStopCodeCount]int32
 	// CxIrLlvmModuleOptionsStopLineTexts is the first line vm prints for each stop, without the
 	// error header, as printer.VmErrorPrint writes it.

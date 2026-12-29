@@ -1,7 +1,7 @@
 package cxabi
 
 // CxAbiLlmDecodeRunEndError is the runtime error of a run that an error of a decode ends.
-// vm.StopDescriptions holds the same texts.
+// vm.CxIrRunStopDescriptions holds the same texts.
 type CxAbiLlmDecodeRunEndError CxAbiCommandStructErrorCode
 
 func (runEnded CxAbiLlmDecodeRunEndError) Error() string {

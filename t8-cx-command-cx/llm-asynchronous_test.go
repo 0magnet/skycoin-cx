@@ -98,11 +98,11 @@ func llmStateRun(t *testing.T, source string, vmUsed bool, executor cxabi.CxAbiL
 	plan := programrun.ExecutorRunPlanBuild(prgrm, executorName)
 	var memory []byte
 	if vmUsed {
-		machine := vm.MachineNew(&plan.ExecutorRunPlanImage, programrun.ExecutorOutputSizeBytes)
+		machine := vm.CxIrVirtualMachineMakeFof(&plan.ExecutorRunPlanImage, programrun.ExecutorOutputSizeBytes)
 		if code := programrun.ExecutorVmRunMachine(prgrm, machine); code != valuetypes.CXSuccess {
 			t.Fatalf("exit code %d\n%s", code, stdout.String())
 		}
-		memory = machine.MachineMemory
+		memory = machine.CxIrVirtualMachineMemory
 	} else {
 		if code := programrun.ExecutorRunPlanRun(prgrm, &plan, nil); code != valuetypes.CXSuccess {
 			t.Fatalf("exit code %d\n%s", code, stdout.String())
