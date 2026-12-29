@@ -317,7 +317,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 	return prevExprs
 }
 
-// PostfixExpressionNative handles native postfix expression function calls.
+// BuiltinFunctionCallExpressionsMakeFon handles native postfix expression function calls.
 //
 // Input arguments description:
 //
@@ -325,7 +325,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 //		typeCode - type code of the native expression.
 //	 opStrCode - name of the function to be called that belongs to the native
 //					expression.
-func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, opStrCode ast.CXNameText) []ast.CXExpression {
+func BuiltinFunctionCallExpressionsMakeFon(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, opStrCode ast.CXNameText) []ast.CXExpression {
 	// these will always be native functions
 	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(ast.CXNameText(typeCode.TypeName())), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
 	var builtinName opcodetable.CXBuiltinName

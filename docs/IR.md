@@ -88,7 +88,7 @@ A function is finished by `actions.FunctionHeader`, which adds the
 * appends the expressions with `FunctionExpressionsAdd`,
 * gives every parameter and local a frame offset through
   `FunctionParametersDeclare`, `ExpressionArgumentsResolve` and
-  `SymbolsTableUpdate`, renaming each local to `<n>:<name>`,
+  `SymbolTableSymbolAddFon`, renaming each local to `<n>:<name>`,
 * type checks each expression (`TypesCheck`, `checkOperatorOperands`) and
   replaces untyped operators with typed ones in `TypedOperatorResolve`,
   so `+` on `i32` becomes `i32.add`,

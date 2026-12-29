@@ -935,7 +935,7 @@ func StructLiteralField(prgrm *ast.CXProgram, fieldName ast.CXNameText, line int
 	if structLiteralReference(fieldExpressions) {
 		assignExpressions = StructLiteralAssignment(prgrm, field, fieldExpressions)
 	} else {
-		assignExpressions = Assignment(prgrm, field, "=", fieldExpressions)
+		assignExpressions = AssignmentExpressionsMakeFon(prgrm, field, "=", fieldExpressions)
 	}
 	for i := len(assignExpressions) - 1; i >= 0; i-- {
 		if assignExpressions[i].Type != ast.CXOperationTypeLine {

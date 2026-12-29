@@ -911,7 +911,7 @@ func checkIfFunctionCallNeedsAnOutput(prgrm *ast.CXProgram, fromExpressionOperat
 	return false
 }
 
-// Assignment handles assignment statements with different operators,
+// AssignmentExpressionsMakeFon handles assignment statements with different operators,
 // like =, :=, +=, *=.
 //
 // Input arguments description:
@@ -921,7 +921,7 @@ func checkIfFunctionCallNeedsAnOutput(prgrm *ast.CXProgram, fromExpressionOperat
 //			  		  	 expression will be added.
 //	assignOp - the assignment operator, "=", ":=", ">>=","<<=",
 //			   "+=","-=","*=","/=","%=","&=","^=", and "|=".
-func Assignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, assignOp CXOperatorSymbolText, fromExprs []ast.CXExpression) []ast.CXExpression {
+func AssignmentExpressionsMakeFon(prgrm *ast.CXProgram, toExprs []ast.CXExpression, assignOp CXOperatorSymbolText, fromExprs []ast.CXExpression) []ast.CXExpression {
 	if len(toExprs) == 0 || len(fromExprs) == 0 {
 		CompileErrorStatementAdd(prgrm, "assignment without a target or a value")
 		return nil
@@ -1125,7 +1125,7 @@ func AssignmentStatement(prgrm *ast.CXProgram, toExprs []ast.CXExpression, assig
 			return append(toExprs[:len(toExprs)-1], callExprs...)
 		}
 	}
-	return Assignment(prgrm, toExprs, assignOp, fromExprs)
+	return AssignmentExpressionsMakeFon(prgrm, toExprs, assignOp, fromExprs)
 }
 
 // MultipleValueName returns a new name for the variable that holds one value
