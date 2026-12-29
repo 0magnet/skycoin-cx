@@ -130,7 +130,8 @@ Five error records exist.
   expected format such as a damaged `cx build` trailer. 1008
   `FileErrorCodeResourceNotOpen`, 1009 `FileErrorCodeCommandInvalid` and 1010
   `FileErrorCodeEndOfFile` appear only in host command results (T55b,
-  docs/Sandbox.md). Its operation
+  docs/Sandbox.md). 1011 `FileErrorCodeEntryCountMaximum` and 1012
+  `FileErrorCodeByteCountMaximum` are the limits of a ram disk. Its operation
   codes are `FileOperationOpen` (1501) to `FileOperationDirectoryList` (1511).
   `FileErrorWrap` wraps a Go error of another package at its boundary.
 - `CompileErrorRecord` in `t3-cx-core-ast/compile-error-list.go` holds one compile error.
