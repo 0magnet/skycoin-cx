@@ -14,7 +14,7 @@ const recordHeader = "cx-host-abi record 1\n"
 
 // An entry is the command type as u16, the checksum of the inputs and of the
 // output bytes as u32, the error and the outputs as i64, all little endian. The
-// bytes file_bytes-read put into a buffer follow. The last entry is
+// bytes file_bytes-read put into a buffer or the tokens of a decode follow. The last entry is
 // recordEntryEnd and the count of commands as i64.
 const (
 	recordEntryEnd             = 0

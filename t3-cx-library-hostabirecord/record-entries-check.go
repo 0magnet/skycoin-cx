@@ -35,6 +35,13 @@ func recordEntriesCheck(entries []byte) error {
 			}
 			sizeBytes += int(byteCount)
 		}
+		if commandTokensRecorded(commandType) {
+			tokens := entries[sizeBytes:]
+			if len(tokens) < recordTokensSizeBytes || uint64(binary.LittleEndian.Uint32(tokens)) > uint64(len(tokens)-recordTokensSizeBytes) {
+				return replayError("the record is cut off")
+			}
+			sizeBytes += recordTokensSizeBytes + int(binary.LittleEndian.Uint32(tokens))
+		}
 		entries = entries[sizeBytes:]
 	}
 }

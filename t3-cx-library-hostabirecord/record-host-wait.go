@@ -24,3 +24,15 @@ func (host *RecordHost) CommandHostWaitEnd() {
 		host.recordHostInnerWait.CommandHostWaitEnd()
 	}
 }
+
+// CommandHostDecodeWaiting reports whether decodeGid names a decode without an answer.
+func (host *RecordHost) CommandHostDecodeWaiting(decodeGid int64) bool {
+	return host.recordHostInnerDecode != nil && host.recordHostInnerDecode.CommandHostDecodeWaiting(decodeGid)
+}
+
+// CommandHostDecodeWaitRun returns when there is an answer or after CommandHostWaitEnd.
+func (host *RecordHost) CommandHostDecodeWaitRun(decodeGid int64) {
+	if host.recordHostInnerDecode != nil {
+		host.recordHostInnerDecode.CommandHostDecodeWaitRun(decodeGid)
+	}
+}

@@ -20,22 +20,24 @@ package opcodetable
 // Library numbers. LibraryCount is one past the highest and sizes the per
 // library tables.
 const (
-	LibraryCodeFile      = 1
-	LibraryCodeNet       = 2
-	LibraryCodeOsproc    = 3
-	LibraryCodeCipher    = 4
-	LibraryCodeTerminal  = 5
-	LibraryCodeReflect   = 6
-	LibraryCodeSerialize = 7
-	LibraryCodeMeta      = 8
-	LibraryCodeCxir      = 9
-	LibraryCodeCompiler  = 10
-	LibraryCodeCxshell   = 11
-	LibraryCodeClock     = 12
-	LibraryCodeRandom    = 13
-	LibraryCodeGraphics  = 14
-	LibraryCodeHostAbi   = 15
-	LibraryCount         = 16
+	LibraryCodeFile            = 1
+	LibraryCodeNet             = 2
+	LibraryCodeOsproc          = 3
+	LibraryCodeCipher          = 4
+	LibraryCodeTerminal        = 5
+	LibraryCodeReflect         = 6
+	LibraryCodeSerialize       = 7
+	LibraryCodeMeta            = 8
+	LibraryCodeCxir            = 9
+	LibraryCodeCompiler        = 10
+	LibraryCodeCxshell         = 11
+	LibraryCodeClock           = 12
+	LibraryCodeRandom          = 13
+	LibraryCodeGraphics        = 14
+	LibraryCodeHostAbi         = 15
+	LibraryCodeLlmContext      = 16
+	LibraryCodeLlmAsynchronous = 17
+	LibraryCount               = 18
 )
 
 // LibraryPolicyEnabledWhenImported is the default policy for a library that
@@ -67,6 +69,8 @@ var LibraryTable = [...]Library{
 	{LibraryCodeRandom, "random", 2612020001, false, true},
 	{LibraryCodeGraphics, "graphics", 2612020001, false, false},
 	{LibraryCodeHostAbi, "cx-host-abi", 2612280001, false, true},
+	{LibraryCodeLlmContext, "cx-host-abi-llm-context", 2612280005, false, false},
+	{LibraryCodeLlmAsynchronous, "cx-host-abi-llm-asynchronous", 2612280005, false, false},
 }
 
 // LibraryFunctionLifecycleTable is every function number ever assigned in a

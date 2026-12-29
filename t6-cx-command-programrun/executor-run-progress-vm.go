@@ -63,7 +63,7 @@ func (progress *ExecutorRunProgress) executorRunProgressVmContinue() (exitCode i
 			return code, true
 		}
 		switch {
-		case stop == vm.StopTimeWait:
+		case stop == vm.StopTimeWait || stop == vm.StopDecodeWait:
 			return valuetypes.CXSuccess, false
 		case stop != vm.StopReturn:
 			stop = machine.Resume()

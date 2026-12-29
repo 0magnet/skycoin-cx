@@ -92,6 +92,9 @@ func buildRun(command *cobra.Command, args []string) int {
 	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
 		return buildFail(buildCoreCompilerRefusal)
 	}
+	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
+		return buildFail(buildCoreLlmRefusal)
+	}
 
 	if missing := core.OpcodesMissingListJoin(astbuild.AST); missing != "" {
 		return buildFail(fmt.Sprintf("the core has no module outside the Go standard library, and the program uses opcodes it does not include: %s", missing))
@@ -271,3 +274,7 @@ const buildCoreCompilerRefusal = "the program uses the compiler library, which n
 // buildCxshellRefusal is why cx build makes no executable, image or native
 // program that calls sys/cxshell: no core links the shell (decision D172).
 const buildCxshellRefusal = "the program uses the cxshell library, which no cx build core links, run it with cx"
+
+// buildCoreLlmRefusal is why cx build makes no executable of a program of the host
+// ABIs of the LLM: a core has no LLM executor.
+const buildCoreLlmRefusal = "the program uses a host ABI of the LLM, which no cx build core links, run it from a Go program with cx.ProgramRun"

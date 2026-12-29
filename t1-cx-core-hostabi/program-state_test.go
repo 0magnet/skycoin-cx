@@ -21,29 +21,31 @@ func TestFunctionalProgramStateFixedCommand(t *testing.T) {
 	host := &programStateTestHost{}
 	state := ProgramStateMake(host, 0)
 	count := 0
-	for _, definition := range CommandDefinitionTable {
-		commandType := definition.CommandDefinitionType
-		if commandType.CommandTypeVariable() {
-			continue
-		}
-		count++
-		command, taken := state.ProgramStateCommandTake(commandType, 0)
-		index := commandType.CommandTypeIndex()
-		if !taken || len(command) != CommandSizeTable[index] || command.CommandTypeOf() != commandType || reflect.ValueOf(&command[0]).Pointer()%8 != 0 {
-			t.Fatalf("command %#x: %v, taken %v", uint16(commandType), command, taken)
-		}
-		if command.CommandErrorOf() != CommandErrorNone {
-			t.Errorf("command %#x holds an older error", uint16(commandType))
-		}
-		for offset := CommandHeaderSizeBytes + CommandFieldSizeBytes*CommandInputCountTable[index]; offset < len(command); offset += CommandFieldSizeBytes {
-			if command.CommandField(offset) != 0 {
-				t.Errorf("command %#x holds an older output at %d", uint16(commandType), offset)
+	for _, commandAbi := range CommandAbiTable {
+		for _, definition := range commandAbi.CommandAbiDefinitions {
+			commandType := definition.CommandDefinitionType
+			if commandType.CommandTypeVariable() {
+				continue
 			}
+			count++
+			command, taken := state.ProgramStateCommandTake(commandType, 0)
+			index := commandType.CommandTypeIndex()
+			if !taken || len(command) != CommandSizeTable[index] || command.CommandTypeOf() != commandType || reflect.ValueOf(&command[0]).Pointer()%8 != 0 {
+				t.Fatalf("command %#x: %v, taken %v", uint16(commandType), command, taken)
+			}
+			if command.CommandErrorOf() != CommandErrorNone {
+				t.Errorf("command %#x holds an older error", uint16(commandType))
+			}
+			for offset := CommandHeaderSizeBytes + CommandFieldSizeBytes*CommandInputCountTable[index]; offset < len(command); offset += CommandFieldSizeBytes {
+				if command.CommandField(offset) != 0 {
+					t.Errorf("command %#x holds an older output at %d", uint16(commandType), offset)
+				}
+			}
+			if !state.ProgramStateCommandRun(command, nil) || len(host.commands) != count || host.commands[count-1] != commandType {
+				t.Fatalf("command %#x ran as %v", uint16(commandType), host.commands)
+			}
+			state.ProgramStateCommandsReclaim()
 		}
-		if !state.ProgramStateCommandRun(command, nil) || len(host.commands) != count || host.commands[count-1] != commandType {
-			t.Fatalf("command %#x ran as %v", uint16(commandType), host.commands)
-		}
-		state.ProgramStateCommandsReclaim()
 	}
 }
 

@@ -34,6 +34,16 @@ func HostAbiOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue,
 		OpClockWallNanosecondsRead(prgrm, inputs, outputs)
 	case 1065:
 		OpClockMonotonicNanosecondsWait(prgrm, inputs, outputs)
+	case 1066:
+		OpLlmContextContextCreate(prgrm, inputs, outputs)
+	case 1067:
+		OpLlmContextContextRemove(prgrm, inputs, outputs)
+	case 1068:
+		OpLlmAsynchronousDecodeQueueContextAdd(prgrm, inputs, outputs)
+	case 1069:
+		OpLlmAsynchronousDecodeTokensRead(prgrm, inputs, outputs)
+	case 1070:
+		OpLlmAsynchronousDecodeQueueContextRemove(prgrm, inputs, outputs)
 	default:
 		return false
 	}

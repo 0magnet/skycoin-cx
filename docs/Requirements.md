@@ -80,9 +80,10 @@ or pull request is named.
 ## LLM execution
 
 A program sends a request to an LLM in one of two modes. In the attended mode a
-person waits for the answer. In the asynchronous mode nobody waits. Nothing of
-this section is built yet, except the turn failure of the attended mode, which
-is in progress in
+person waits for the answer. In the asynchronous mode nobody waits. The commands of
+the asynchronous mode exist, see [CxHostAbiLlm.md](CxHostAbiLlm.md). The LLM
+executor that repeats, reschedules and escalates is not built yet. Of the attended
+mode only the turn failure exists, in
 [skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents).
 
 15. **Each mode has its own host ABI.** (2026-12-28) The commands of the
@@ -109,10 +110,11 @@ is in progress in
     program error is escalated in the same way. The request is not repeated and
     the context is not shortened.
 
-The planned commands follow the rules of [CxHostAbi.md](CxHostAbi.md) and
-[NamingStandard.md](NamingStandard.md). Their names are a proposal. The host ABI
-of the attended mode is `cx-host-abi-llm-attended`, that of the asynchronous mode
-is `cx-host-abi-llm-asynchronous`, and neither imports the other.
+The commands follow the rules of [CxHostAbi.md](CxHostAbi.md) and
+[NamingStandard.md](NamingStandard.md). The names of the attended mode are a
+proposal. The host ABI of the attended mode is `cx-host-abi-llm-attended`, that of
+the asynchronous mode is `cx-host-abi-llm-asynchronous`, and neither imports the
+other. `cx-host-abi-llm-context` makes the contexts of both.
 
 A program passes a context and gets tokens. It does not see JSON, HTTP or bytes.
 The LLM executor makes the request for the server and turns the answer into

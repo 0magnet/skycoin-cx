@@ -4,7 +4,6 @@ t0-cx-host-glfw/glfw-functions_js.go|timeStartMilliseconds
 t0-cx-host-glfw/glfw-window_js.go|windowsOpen
 t0-cx-host-webgl/context-state_js.go|webglState
 t0-cx-runtime-filelog/file-log-open.go|enabled
-t1-cx-core-hostabi/command-definition-table.go|CommandDefinitionTable
 t1-cx-core-networkbatch/net-socket-errno_windows.go|netErrnoAddressInUse
 t1-cx-core-networkbatch/net-socket-errno_windows.go|netErrnoBrokenPipe
 t1-cx-core-networkbatch/net-socket-errno_windows.go|netErrnoRefused

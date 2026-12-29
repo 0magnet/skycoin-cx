@@ -16,3 +16,11 @@ func (commandType CommandType) CommandTypeVariable() bool {
 func (commandType CommandType) CommandTypeIndex() int {
 	return int(commandType &^ commandTypeVariable)
 }
+
+// commandTypeLlmFirst is where the numbers of the host ABIs of the LLM start.
+const commandTypeLlmFirst = 0x0100
+
+// CommandTypeLlm reports whether the command works on token_memory.
+func (commandType CommandType) CommandTypeLlm() bool {
+	return commandType.CommandTypeIndex() >= commandTypeLlmFirst
+}

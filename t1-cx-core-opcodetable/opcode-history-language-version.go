@@ -391,6 +391,11 @@ package opcodetable
 // 2612280003  assigned     1063 cx-host-abi.random_i64-generate
 // 2612280003  assigned     1064 cx-host-abi.clock-wall_nanoseconds-read
 // 2612280004  assigned     1065 cx-host-abi.clock-monotonic_nanoseconds-wait
+// 2612280005  assigned     1066 cx-host-abi-llm-context.context_create
+// 2612280005  assigned     1067 cx-host-abi-llm-context.context_remove
+// 2612280005  assigned     1068 cx-host-abi-llm-asynchronous.decode-queue_context-add
+// 2612280005  assigned     1069 cx-host-abi-llm-asynchronous.decode_tokens-read
+// 2612280005  assigned     1070 cx-host-abi-llm-asynchronous.decode-queue_context-remove
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

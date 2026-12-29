@@ -14,6 +14,7 @@ type ReplayHost struct {
 	replayHostInner        hostabi.CommandHost
 	replayHostEntries      []byte
 	replayHostAddresses    bufferAddresses
+	replayHostContexts     contextTokenPlaces
 	replayHostCommandCount int64
 	replayHostError        error
 }
@@ -47,7 +48,8 @@ func (host *ReplayHost) replayHostCommandAnswer(command hostabi.Command, bufferM
 	if recordedType != commandType {
 		return replayError(fmt.Sprintf("command %d is %s, the record has %s", host.replayHostCommandCount, commandNameOf(commandType), commandNameOf(recordedType)))
 	}
-	if host.replayHostAddresses.inputChecksum(command, bufferMemory) != binary.LittleEndian.Uint32(entry[2:]) {
+	inputs := host.replayHostContexts.tokenChecksum(host.replayHostAddresses.inputChecksum(command, bufferMemory), command, bufferMemory)
+	if inputs != binary.LittleEndian.Uint32(entry[2:]) {
 		return replayError(fmt.Sprintf("command %d, %s, has other inputs than the record", host.replayHostCommandCount, commandNameOf(commandType)))
 	}
 	outputs := commandOutputs(command)
@@ -66,6 +68,8 @@ func (host *ReplayHost) replayHostCommandAnswer(command hostabi.Command, bufferM
 	}
 	copy(outputs, recordedOutputs)
 	command.CommandErrorSet(recordedError)
+	host.replayHostContexts.contextTokenPlaceLearn(command)
+	host.replayHostEntries = host.replayHostContexts.commandTokensReplay(host.replayHostEntries, command, bufferMemory)
 	if commandType == hostabi.CommandTypeFileBytesRead {
 		byteCount := command.CommandField(hostabi.FileBytesReadByteCountReadOffset)
 		copy(host.replayHostAddresses.fileBytes(command, byteCount, bufferMemory), host.replayHostEntries[:byteCount])

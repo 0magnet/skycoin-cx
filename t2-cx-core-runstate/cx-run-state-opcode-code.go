@@ -47,7 +47,7 @@ func cxRunStateOpcodeCodeOfRow(opcode int, builtinName opcodetable.CXBuiltinName
 	switch opcodetable.OpcodeLibraryOf(opcode) {
 	case opcodetable.LibraryCodeFile, opcodetable.LibraryCodeNet, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeTerminal:
 		return CxRunStateCodeHostCommandExecute, false
-	case opcodetable.LibraryCodeGraphics, opcodetable.LibraryCodeHostAbi, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom:
+	case opcodetable.LibraryCodeGraphics, opcodetable.LibraryCodeHostAbi, opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom:
 		return CxRunStateCodeHostCommandExecute, true
 	case opcodetable.LibraryCodeCompiler:
 		return CxRunStateCodeImageCompile, false

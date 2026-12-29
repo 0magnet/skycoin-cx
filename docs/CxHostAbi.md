@@ -88,7 +88,8 @@ Every field is a little endian `i64`. The header is 16 bytes:
 | 8 | 8 | `error` | output |
 
 `make generate-hostabi` writes the tables above and the Go offsets from
-`CommandDefinitionTable` in `t1-cx-core-hostabi`.
+`CommandAbiTable` in `t1-cx-core-hostabi`. [CxHostAbiLlm.md](CxHostAbiLlm.md) has the
+host ABIs of the LLM.
 
 ## Where a struct lies
 

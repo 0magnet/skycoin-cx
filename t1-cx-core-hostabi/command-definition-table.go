@@ -4,7 +4,7 @@ package hostabi
 
 //go:generate go run ../t2-cx-tools-hostabigen -root ..
 
-// CommandDefinitionTable is every command in number order. The numbers left out
+// CommandDefinitionTable is every command of cx-host-abi in number order. The numbers left out
 // are planned for directories, network, sound and graphics. Run make
 // generate-hostabi after a change. Read only.
 var CommandDefinitionTable = [...]CommandDefinition{
@@ -29,14 +29,4 @@ var CommandDefinitionTable = [...]CommandDefinition{
 	{0x001B, "random_i64-generate", nil, []CommandFieldName{"number"}, CommandBytesNone},
 	{0x0029, "clock-wall_nanoseconds-read", nil, []CommandFieldName{"nanoseconds"}, CommandBytesNone},
 	{0x002A, "clock-monotonic_nanoseconds-wait", []CommandFieldName{"wait_nanoseconds"}, nil, CommandBytesNone},
-}
-
-// CommandDefinitionOf returns the row of commandType, nil for an unknown one.
-func CommandDefinitionOf(commandType CommandType) *CommandDefinition {
-	for index := range CommandDefinitionTable {
-		if CommandDefinitionTable[index].CommandDefinitionType == commandType {
-			return &CommandDefinitionTable[index]
-		}
-	}
-	return nil
 }

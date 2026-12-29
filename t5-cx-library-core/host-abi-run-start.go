@@ -11,11 +11,13 @@ import (
 )
 
 // HostAbiRunStart gives prgrm a host ABI of its own when it calls the
-// library cx-host-abi, clock or random. ProgramHostAbiHost answers it, or a live
-// host, with files when the run enables the library file.
+// library cx-host-abi, clock, random or one of the LLM. ProgramHostAbiHost answers
+// it, or a live host, with files when the run enables the library file. A live host
+// alone refuses the commands of the LLM.
 func HostAbiRunStart(prgrm *ast.CXProgram) {
 	active := LibrariesActive(prgrm)
-	if !active[opcodetable.LibraryCodeHostAbi] && !active[opcodetable.LibraryCodeClock] && !active[opcodetable.LibraryCodeRandom] && !prgrm.ProgramRandomSeeded {
+	llmActive := active[opcodetable.LibraryCodeLlmContext] || active[opcodetable.LibraryCodeLlmAsynchronous]
+	if !active[opcodetable.LibraryCodeHostAbi] && !active[opcodetable.LibraryCodeClock] && !active[opcodetable.LibraryCodeRandom] && !llmActive && !prgrm.ProgramRandomSeeded {
 		return
 	}
 	host := prgrm.ProgramHostAbiHost
@@ -26,14 +28,15 @@ func HostAbiRunStart(prgrm *ast.CXProgram) {
 		}
 		host = hostabilive.LiveHostMake(fileProviderOf, nil)
 	}
-	prgrm.ProgramHostAbi = hostabi.ProgramStateMake(host, hostAbiBufferMemoryStart(prgrm))
+	prgrm.ProgramHostAbi = hostabi.ProgramStateMake(host, hostAbiGlobalAddress(prgrm, hostabi.PackageNameText, hostabi.BufferMemoryNameText))
+	prgrm.ProgramHostAbi.ProgramStateTokenMemoryStart = hostAbiGlobalAddress(prgrm, hostabi.PackageLlmContextNameText, hostabi.TokenMemoryNameText)
 }
 
-// hostAbiBufferMemoryStart returns the address of
-// cx_host_abi.buffer_memory, 0 for a program that does not import the package.
-func hostAbiBufferMemoryStart(prgrm *ast.CXProgram) uint32 {
-	packageName, packageFound := prgrm.CXProgramNameFind(hostabi.PackageNameText)
-	globalName, globalFound := prgrm.CXProgramNameFind(hostabi.BufferMemoryNameText)
+// hostAbiGlobalAddress returns the address of a global of a host ABI package, 0 for
+// a program that does not import the package.
+func hostAbiGlobalAddress(prgrm *ast.CXProgram, packageNameText ast.CXNameText, globalNameText ast.CXNameText) uint32 {
+	packageName, packageFound := prgrm.CXProgramNameFind(packageNameText)
+	globalName, globalFound := prgrm.CXProgramNameFind(globalNameText)
 	if !packageFound || !globalFound {
 		return 0
 	}

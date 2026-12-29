@@ -36,6 +36,9 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 		machine.MachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	}
+	if op == ir.OpcodeHostAbiLlmAsynchronousDecodeTokensRead {
+		return machine.decodeTokensReadRun(state, code[machine.machineResumePc:machine.machineResumePc+in.InstrN])
+	}
 	if op == ir.OpcodeHostAbiClockMonotonicNanosecondsWait {
 		return machine.clockWaitRun(state, in, code[machine.machineResumePc:machine.machineResumePc+in.InstrN])
 	}
@@ -56,9 +59,14 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 // hostAbiOperandsRun runs a command of fixed size with operands, its inputs and
 // then the outputs the program takes, all i64. ImageCheck checked their offsets.
 func (machine *Machine) hostAbiOperandsRun(state *hostabi.ProgramState, commandType hostabi.CommandType, operands []ir.Instr) Stop {
+	command, _ := state.ProgramStateCommandTake(commandType, 0)
+	return machine.hostAbiCommandOperandsRun(state, command, operands)
+}
+
+// hostAbiCommandOperandsRun runs command, which the caller took.
+func (machine *Machine) hostAbiCommandOperandsRun(state *hostabi.ProgramState, command hostabi.Command, operands []ir.Instr) Stop {
 	memory := machine.MachineMemory
 	framePointer := machine.MachineFramePointer
-	command, _ := state.ProgramStateCommandTake(commandType, 0)
 	for len(operands) > 0 && operands[0].InstrOpcode == ir.OpcodeCallArg {
 		in := &operands[0]
 		wUI64(command, in.InstrC, rUI64(memory, in.InstrA+framePointer&-uint32(in.InstrMode&ir.InstrModeFrameA)))

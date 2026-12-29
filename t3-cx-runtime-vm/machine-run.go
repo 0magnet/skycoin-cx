@@ -48,6 +48,9 @@ var StopExitCodes = [StopCount]int32{
 	StopFunctionValueNil:         valuetypes.CXRuntimeError,
 	StopHostAbiEnded:             valuetypes.CXRuntimeError,
 	StopTimeWait:                 valuetypes.CXSuccess,
+	StopDecodeWait:               valuetypes.CXSuccess,
+	StopDecodeContextTooLong:     valuetypes.CXRuntimeError,
+	StopDecodeRequestInvalid:     valuetypes.CXRuntimeError,
 }
 
 // StopDescriptions is what vm prints after the error string for each error
@@ -65,13 +68,15 @@ var StopDescriptions = [StopCount]StopDescriptionText{
 	StopHeapExhausted:            "out of memory",
 	StopStrParseInvalid:          StopDescriptionText(strconv.Itoa(valuetypes.CXRuntimeError)),
 	// The text of ast.RuntimeFunctionValueNil, which the old loop prints.
-	StopFunctionValueNil: "runtime error: call of a nil function value",
-	StopHostAbiEnded:     StopDescriptionText(hostabi.CommandHostEnded{}.Error()),
+	StopFunctionValueNil:     "runtime error: call of a nil function value",
+	StopHostAbiEnded:         StopDescriptionText(hostabi.CommandHostEnded{}.Error()),
+	StopDecodeContextTooLong: StopDescriptionText(hostabi.DecodeRunEnded(hostabi.CommandErrorDecodeContextTooLong).Error()),
+	StopDecodeRequestInvalid: StopDescriptionText(hostabi.DecodeRunEnded(hostabi.CommandErrorDecodeRequestInvalid).Error()),
 }
 
 // Resumable reports whether the caller may Resume after stop.
 func Resumable(stop Stop) bool {
-	return stop == StopOutputFull || stop == StopTestFailed || stop == StopOutputFlush || stop == StopTimeWait
+	return stop == StopOutputFull || stop == StopTestFailed || stop == StopOutputFlush || stop == StopTimeWait || stop == StopDecodeWait
 }
 
 // The build fails here when Frame is not three uint32, 12 bytes (#418).
