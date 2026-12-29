@@ -242,7 +242,7 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 func timeWaitFinish(cxprogram *ast.CXProgram) {
 	cxprogram.ProgramTimeWaiting = false
 	previous := cxprogram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
-	cxprogram.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceClockWaitBlockFon()
+	cxprogram.ProgramCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitBlockFon()
 	cxprogram.CxRunState.CxRunStateCodeSet(previous)
 }
 

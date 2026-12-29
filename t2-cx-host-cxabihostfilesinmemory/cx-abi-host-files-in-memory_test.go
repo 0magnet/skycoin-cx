@@ -11,9 +11,9 @@ import (
 // host and returns its first output and its error.
 func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []byte, commandType cxabi.CxAbiCommandStructTypeCode, text string, inputs ...int64) (int64, cxabi.CxAbiCommandStructErrorCode) {
 	t.Helper()
-	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
-	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateBufferMemoryAddress = 8
-	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, len(text))
+	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
+	reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateBufferMemoryAddress = 8
+	command, taken := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(commandType, len(text))
 	if !taken {
 		t.Fatal("no struct")
 	}
@@ -22,7 +22,7 @@ func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []b
 	}
 	fieldsEnd := cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]
 	copy(command[fieldsEnd:], text)
-	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
+	if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, memory) {
 		t.Fatal("the host ended the program")
 	}
 	output := cxabi.CxAbiCommandStructHeaderSizeBytes + cxabi.CxAbiCommandStructFieldSizeBytes*len(inputs)
@@ -116,7 +116,7 @@ func TestFunctionalFilesInMemoryStates(t *testing.T) {
 	}
 	for _, host := range hosts {
 		state := states.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
-		if reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host); state.CxAbiHostStateProgramRunState != reference.CxAbiProgramRunHostReferenceState {
+		if reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(host); state.CxAbiHostStateCxIrRunState != reference.CxAbiCxIrRunHostReferenceState {
 			t.Error("the state does not hold its program run")
 		}
 	}

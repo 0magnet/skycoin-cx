@@ -29,49 +29,49 @@ func fileScriptSteps() []fileScriptStep {
 	none := fileScriptResourceNone
 	length := binary.LittleEndian.AppendUint64(nil, 7)
 	return []fileScriptStep{
-		{hostcommand.CommandDirectoryTreeCreateMake([]byte("d/e")), none},
-		{hostcommand.CommandFileOpenMake([]byte("d/a.bin"), hostcommand.CommandFileOpenModeCreate), none},
-		{hostcommand.CommandFileWriteMake(0, []byte("hello\r\nworld")), 1},
-		{hostcommand.CommandFileWriteMake(0, length), 1},
-		{hostcommand.CommandFileSyncMake(0), 1},
-		{hostcommand.CommandFileSeekMake(0, 0, io.SeekStart), 1},
-		{hostcommand.CommandFileReadMake(0, 5), 1},
-		{hostcommand.CommandFileSeekMake(0, -1, io.SeekStart), 1},
-		{hostcommand.CommandFileSeekMake(0, -8, io.SeekEnd), 1},
-		{hostcommand.CommandFileReadMake(0, 8), 1},
-		{hostcommand.CommandFileReadMake(0, 1), 1},
-		{hostcommand.CommandFileReadMake(0, -1), 1},
-		{hostcommand.CommandFileCloseMake(0), 1},
-		{hostcommand.CommandFileCloseMake(0), 1},
-		{hostcommand.CommandFileReadMake(0, 1), 1},
-		{hostcommand.CommandFileWriteMake(0, []byte("x")), 1},
-		{hostcommand.CommandFileSeekMake(0, 0, io.SeekStart), 1},
-		{hostcommand.CommandFileSyncMake(0), 1},
-		{hostcommand.CommandFileOpenMake([]byte("d/a.bin"), hostcommand.CommandFileOpenModeRead), none},
-		{hostcommand.CommandFileWriteMake(0, []byte("x")), 18},
-		{hostcommand.CommandFileCloseMake(0), 18},
-		{hostcommand.CommandFileOpenMake([]byte("d/./a.bin"), hostcommand.CommandFileOpenModeReadWrite), none},
-		{hostcommand.CommandFileSeekMake(0, 0, io.SeekEnd), 21},
-		{hostcommand.CommandFileCloseMake(0), 21},
-		{hostcommand.CommandFileReadWholeMake([]byte("d/a.bin")), none},
-		{hostcommand.CommandDirectoryEntriesReadMake([]byte("d")), none},
-		{hostcommand.CommandDirectoryEntriesReadMake([]byte("d/a.bin")), none},
-		{hostcommand.CommandFileOpenMake([]byte("missing"), hostcommand.CommandFileOpenModeRead), none},
-		{hostcommand.CommandFileOpenMake([]byte("../escape"), hostcommand.CommandFileOpenModeRead), none},
-		{hostcommand.CommandFileOpenMake([]byte("/absolute"), hostcommand.CommandFileOpenModeCreate), none},
-		{hostcommand.CommandFileOpenMake([]byte("d/a.bin"), 9), none},
-		{hostcommand.CommandFileRemoveMake([]byte("d")), none},
-		{hostcommand.CommandDirectoryTreeRemoveMake([]byte("d")), none},
-		{hostcommand.CommandDirectoryTreeRemoveMake([]byte(".")), none},
-		{hostcommand.CommandDirectoryTreeRemoveMake([]byte("d")), none},
-		{hostcommand.CommandFileRemoveMake([]byte("d")), none},
-		{hostcommand.CommandWorkingDirectoryReadMake(), none},
-		{hostcommand.Command{CommandKind: hostcommand.CommandKindNetUpdate}, none},
+		{hostcommand.HostCommandDirectoryTreeCreateMakeFof([]byte("d/e")), none},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("d/a.bin"), hostcommand.HostCommandFileOpenModeCreate), none},
+		{hostcommand.HostCommandFileWriteMakeFof(0, []byte("hello\r\nworld")), 1},
+		{hostcommand.HostCommandFileWriteMakeFof(0, length), 1},
+		{hostcommand.HostCommandFileSyncMakeFof(0), 1},
+		{hostcommand.HostCommandFileSeekMakeFof(0, 0, io.SeekStart), 1},
+		{hostcommand.HostCommandFileReadMakeFof(0, 5), 1},
+		{hostcommand.HostCommandFileSeekMakeFof(0, -1, io.SeekStart), 1},
+		{hostcommand.HostCommandFileSeekMakeFof(0, -8, io.SeekEnd), 1},
+		{hostcommand.HostCommandFileReadMakeFof(0, 8), 1},
+		{hostcommand.HostCommandFileReadMakeFof(0, 1), 1},
+		{hostcommand.HostCommandFileReadMakeFof(0, -1), 1},
+		{hostcommand.HostCommandFileCloseMakeFof(0), 1},
+		{hostcommand.HostCommandFileCloseMakeFof(0), 1},
+		{hostcommand.HostCommandFileReadMakeFof(0, 1), 1},
+		{hostcommand.HostCommandFileWriteMakeFof(0, []byte("x")), 1},
+		{hostcommand.HostCommandFileSeekMakeFof(0, 0, io.SeekStart), 1},
+		{hostcommand.HostCommandFileSyncMakeFof(0), 1},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("d/a.bin"), hostcommand.HostCommandFileOpenModeRead), none},
+		{hostcommand.HostCommandFileWriteMakeFof(0, []byte("x")), 18},
+		{hostcommand.HostCommandFileCloseMakeFof(0), 18},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("d/./a.bin"), hostcommand.HostCommandFileOpenModeReadWrite), none},
+		{hostcommand.HostCommandFileSeekMakeFof(0, 0, io.SeekEnd), 21},
+		{hostcommand.HostCommandFileCloseMakeFof(0), 21},
+		{hostcommand.HostCommandFileReadWholeMakeFof([]byte("d/a.bin")), none},
+		{hostcommand.HostCommandDirectoryEntriesReadMakeFof([]byte("d")), none},
+		{hostcommand.HostCommandDirectoryEntriesReadMakeFof([]byte("d/a.bin")), none},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("missing"), hostcommand.HostCommandFileOpenModeRead), none},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("../escape"), hostcommand.HostCommandFileOpenModeRead), none},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("/absolute"), hostcommand.HostCommandFileOpenModeCreate), none},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("d/a.bin"), 9), none},
+		{hostcommand.HostCommandFileRemoveMakeFof([]byte("d")), none},
+		{hostcommand.HostCommandDirectoryTreeRemoveMakeFof([]byte("d")), none},
+		{hostcommand.HostCommandDirectoryTreeRemoveMakeFof([]byte(".")), none},
+		{hostcommand.HostCommandDirectoryTreeRemoveMakeFof([]byte("d")), none},
+		{hostcommand.HostCommandFileRemoveMakeFof([]byte("d")), none},
+		{hostcommand.HostCommandWorkingDirectoryReadMakeFof(), none},
+		{hostcommand.HostCommand{HostCommandTypeCode: hostcommand.HostCommandTypeCodeNetSocketEventBatchUpdate}, none},
 	}
 }
 
 // fileScriptRun runs the script on provider and closes what it left open.
-func fileScriptRun(t *testing.T, provider hostcommand.Provider) []fileScriptEntry {
+func fileScriptRun(t *testing.T, provider hostcommand.HostCommandExecutor) []fileScriptEntry {
 	t.Helper()
 	steps := fileScriptSteps()
 	resources := make([]int64, len(steps))
@@ -79,17 +79,17 @@ func fileScriptRun(t *testing.T, provider hostcommand.Provider) []fileScriptEntr
 	for index, step := range steps {
 		command := step.fileScriptStepCommand
 		if step.fileScriptStepResource != fileScriptResourceNone {
-			command.CommandResource = resources[step.fileScriptStepResource]
+			command.HostCommandResource = resources[step.fileScriptStepResource]
 		}
-		var result hostcommand.CommandResult
-		provider.ProviderCommandRun(&command, &result)
-		resources[index] = result.CommandResultResource
-		result.CommandResultBytes = bytes.Clone(result.CommandResultBytes)
+		var result hostcommand.HostCommandResult
+		provider.HostCommandExecutorCommandExecuteFon(&command, &result)
+		resources[index] = result.HostCommandResultResource
+		result.HostCommandResultBytes = bytes.Clone(result.HostCommandResultBytes)
 		if step.fileScriptStepResource != fileScriptResourceNone {
-			command.CommandResource = int64(step.fileScriptStepResource)
+			command.HostCommandResource = int64(step.fileScriptStepResource)
 		}
-		if command.CommandKind == hostcommand.CommandKindFileOpen && result.CommandResultCode == 0 {
-			result.CommandResultResource = int64(index)
+		if command.HostCommandTypeCode == hostcommand.HostCommandTypeCodeFileOpen && result.HostCommandResultCode == 0 {
+			result.HostCommandResultResource = int64(index)
 		}
 		entries[index] = fileScriptEntry{command, result}
 	}
@@ -104,16 +104,16 @@ func fileScriptTranscript(entries []fileScriptEntry) string {
 	var out strings.Builder
 	for _, entry := range entries {
 		result := &entry.fileScriptEntryResult
-		content := result.CommandResultBytes
-		if entry.fileScriptEntryCommand.CommandKind == hostcommand.CommandKindWorkingDirectoryRead {
+		content := result.HostCommandResultBytes
+		if entry.fileScriptEntryCommand.HostCommandTypeCode == hostcommand.HostCommandTypeCodeWorkingDirectoryRead {
 			content = nil
 		}
-		fmt.Fprintf(&out, "%s worked=%v resource=%d integers=%v bytes=%q\n", hostcommand.CommandKindName(entry.fileScriptEntryCommand.CommandKind), result.CommandResultCode == 0, result.CommandResultResource, result.CommandResultIntegers, content)
+		fmt.Fprintf(&out, "%s worked=%v resource=%d integers=%v bytes=%q\n", hostcommand.HostCommandTypeNameReadFof(entry.fileScriptEntryCommand.HostCommandTypeCode), result.HostCommandResultCode == 0, result.HostCommandResultResource, result.HostCommandResultIntegers, content)
 	}
 	return out.String()
 }
 
-func fileProviderOsMake(t *testing.T) *fileprovider.FileSystemProvider {
+func fileProviderOsMake(t *testing.T) *fileprovider.HostCommandFileExecutor {
 	t.Helper()
 	sandboxRoot, err := hostpath.SandboxRootNew(t.TempDir())
 	if err != nil {
@@ -128,14 +128,14 @@ func fileProviderOsMake(t *testing.T) *fileprovider.FileSystemProvider {
 			t.Error(err)
 		}
 	})
-	return fileprovider.FileSystemProviderMake(fileSystem)
+	return fileprovider.HostCommandFileExecutorMakeFof(fileSystem)
 }
 
 // Every file command gives a program the same results on the OS backing
 // and on the ram disk, decision D170.
 func TestFunctionalFileSystemProviderBackingsAgree(t *testing.T) {
 	want := fileScriptTranscript(fileScriptRun(t, fileProviderOsMake(t)))
-	if got := fileScriptTranscript(fileScriptRun(t, fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake()))); got != want {
+	if got := fileScriptTranscript(fileScriptRun(t, fileprovider.HostCommandFileExecutorMakeFof(sandbox.FileSystemMemoryMake()))); got != want {
 		t.Errorf("ram disk gave\n%s\nOS backing gave\n%s", got, want)
 	}
 	for _, line := range []string{
@@ -158,13 +158,13 @@ func TestFunctionalFileSystemProviderBackingsAgree(t *testing.T) {
 func fileCommandsGolden(entries []fileScriptEntry) []byte {
 	var out bytes.Buffer
 	for _, entry := range entries {
-		fmt.Fprintf(&out, "%s %x %x\n", hostcommand.CommandKindName(entry.fileScriptEntryCommand.CommandKind), hostcommand.CommandAppend(nil, &entry.fileScriptEntryCommand), hostcommand.CommandResultAppend(nil, &entry.fileScriptEntryResult))
+		fmt.Fprintf(&out, "%s %x %x\n", hostcommand.HostCommandTypeNameReadFof(entry.fileScriptEntryCommand.HostCommandTypeCode), hostcommand.HostCommandEncodeFon(nil, &entry.fileScriptEntryCommand), hostcommand.HostCommandResultEncodeFon(nil, &entry.fileScriptEntryResult))
 	}
 	return out.Bytes()
 }
 
 func TestFunctionalFileSystemProviderGolden(t *testing.T) {
-	got := fileCommandsGolden(fileScriptRun(t, fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake())))
+	got := fileCommandsGolden(fileScriptRun(t, fileprovider.HostCommandFileExecutorMakeFof(sandbox.FileSystemMemoryMake())))
 	path := filepath.Join("testdata", "file-commands.txt")
 	if *fileCommandsGoldenWrite {
 		if err := os.WriteFile(path, got, 0o644); err != nil {
@@ -186,8 +186,8 @@ func TestFunctionalFileSystemProviderGolden(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var command hostcommand.Command
-		if used, code := hostcommand.CommandDecode(encoded, &command); code != hostcommand.RecordErrorCodeNone || used != len(encoded) || string(hostcommand.CommandKindName(command.CommandKind)) != fields[0] {
+		var command hostcommand.HostCommand
+		if used, code := hostcommand.HostCommandDecodeFon(encoded, &command); code != hostcommand.HostCommandDecodeErrorCodeNone || used != len(encoded) || string(hostcommand.HostCommandTypeNameReadFof(command.HostCommandTypeCode)) != fields[0] {
 			t.Errorf("%s: decodes with code %d, %d of %d bytes", line, code, used, len(encoded))
 		}
 	}
@@ -195,22 +195,22 @@ func TestFunctionalFileSystemProviderGolden(t *testing.T) {
 
 func TestFunctionalFileSystemProviderClass(t *testing.T) {
 	providers := []struct {
-		provider *fileprovider.FileSystemProvider
+		provider *fileprovider.HostCommandFileExecutor
 		name     string
-		class    hostcommand.CommandClass
+		class    hostcommand.HostCommandClass
 	}{
-		{fileProviderOsMake(t), "host", hostcommand.CommandClassHostState},
-		{fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake()), "memory", hostcommand.CommandClassPure},
-		{&fileprovider.FileSystemProvider{}, "none", hostcommand.CommandClassPure},
+		{fileProviderOsMake(t), "host", hostcommand.HostCommandClassHostState},
+		{fileprovider.HostCommandFileExecutorMakeFof(sandbox.FileSystemMemoryMake()), "memory", hostcommand.HostCommandClassPure},
+		{&fileprovider.HostCommandFileExecutor{}, "none", hostcommand.HostCommandClassPure},
 	}
 	for _, test := range providers {
-		for _, row := range hostcommand.CommandKindTable {
-			want := row.CommandKindRowClass
-			if row.CommandKindRowGroup == hostcommand.CommandGroupFile {
+		for _, row := range hostcommand.HostCommandTypeTable {
+			want := row.HostCommandTypeTableRowClass
+			if row.HostCommandTypeTableRowGroup == hostcommand.HostCommandGroupFile {
 				want = test.class
 			}
-			if got := test.provider.ProviderCommandClass(row.CommandKindRowKind); got != want {
-				t.Errorf("%s: %s is %s, want %s", test.name, row.CommandKindRowName, hostcommand.CommandClassName(got), hostcommand.CommandClassName(want))
+			if got := test.provider.HostCommandExecutorCommandClassReadFof(row.HostCommandTypeTableRowTypeCode); got != want {
+				t.Errorf("%s: %s is %s, want %s", test.name, row.HostCommandTypeTableRowName, hostcommand.HostCommandClassNameReadFof(got), hostcommand.HostCommandClassNameReadFof(want))
 			}
 		}
 	}
@@ -218,19 +218,21 @@ func TestFunctionalFileSystemProviderClass(t *testing.T) {
 
 // fileProviderMemoryResource opens a file of 8 bytes on a ram disk and
 // returns its provider and handle.
-func fileProviderMemoryResource(t testing.TB) (*fileprovider.FileSystemProvider, int64) {
-	provider := fileprovider.FileSystemProviderMake(sandbox.FileSystemMemoryMake())
-	provider.FileSystemProviderFiles = &fileprovider.ProgramFileState{}
-	var result hostcommand.CommandResult
-	command := hostcommand.CommandFileOpenMake([]byte("a"), hostcommand.CommandFileOpenModeCreate)
-	provider.ProviderCommandRun(&command, &result)
-	if result.CommandResultCode != 0 {
-		t.Fatalf("open gives code %d", result.CommandResultCode)
+func fileProviderMemoryResource(t testing.TB) (*fileprovider.HostCommandFileExecutor, int64) {
+	provider := fileprovider.HostCommandFileExecutorMakeFof(sandbox.FileSystemMemoryMake())
+	provider.HostCommandFileExecutorFiles = &fileprovider.HostCommandFileExecutorState{}
+	var result hostcommand.HostCommandResult
+	command := hostcommand.HostCommandFileOpenMakeFof([]byte("a"), hostcommand.HostCommandFileOpenModeCreate)
+	provider.HostCommandExecutorCommandExecuteFon(&command, &result)
+	if result.HostCommandResultCode != 0 {
+		t.Fatalf("open gives code %d", result.HostCommandResultCode)
 	}
-	resource := result.CommandResultResource
-	command = hostcommand.CommandFileWriteMake(resource, make([]byte, 8))
-	provider.ProviderCommandRun(&command, &result)
-	t.Cleanup(func() { provider.FileSystemProviderFiles.ProgramFileStateTable.FileClose(int32(resource)) })
+	resource := result.HostCommandResultResource
+	command = hostcommand.HostCommandFileWriteMakeFof(resource, make([]byte, 8))
+	provider.HostCommandExecutorCommandExecuteFon(&command, &result)
+	t.Cleanup(func() {
+		provider.HostCommandFileExecutorFiles.HostCommandFileExecutorStateTable.FileClose(int32(resource))
+	})
 	return provider, resource
 }
 
@@ -238,7 +240,7 @@ func fileProviderMemoryResource(t testing.TB) (*fileprovider.FileSystemProvider,
 // did them before commands: binary.Write and binary.Read on the handle.
 func BenchmarkFileI32Direct(b *testing.B) {
 	provider, resource := fileProviderMemoryResource(b)
-	table := &provider.FileSystemProviderFiles.ProgramFileStateTable
+	table := &provider.HostCommandFileExecutorFiles.HostCommandFileExecutorStateTable
 	file := table.FileGet(int32(resource))
 	var value int32
 	b.ReportAllocs()
@@ -258,28 +260,28 @@ func BenchmarkFileI32Direct(b *testing.B) {
 // on the provider, as the file opcodes run them now.
 func BenchmarkFileI32Command(b *testing.B) {
 	provider, resource := fileProviderMemoryResource(b)
-	var command hostcommand.Command
-	var result hostcommand.CommandResult
+	var command hostcommand.HostCommand
+	var result hostcommand.HostCommandResult
 	encoded := make([]byte, 0, 8)
 	var value int32
 	b.ReportAllocs()
 	for b.Loop() {
-		command = hostcommand.CommandFileSeekMake(resource, 0, io.SeekStart)
-		provider.ProviderCommandRun(&command, &result)
+		command = hostcommand.HostCommandFileSeekMakeFof(resource, 0, io.SeekStart)
+		provider.HostCommandExecutorCommandExecuteFon(&command, &result)
 		encoded = binary.LittleEndian.AppendUint32(encoded[:0], 7)
-		command = hostcommand.CommandFileWriteMake(resource, encoded)
-		provider.ProviderCommandRun(&command, &result)
-		if result.CommandResultCode != 0 {
+		command = hostcommand.HostCommandFileWriteMakeFof(resource, encoded)
+		provider.HostCommandExecutorCommandExecuteFon(&command, &result)
+		if result.HostCommandResultCode != 0 {
 			b.Fatal("write")
 		}
-		command = hostcommand.CommandFileSeekMake(resource, 0, io.SeekStart)
-		provider.ProviderCommandRun(&command, &result)
-		command = hostcommand.CommandFileReadMake(resource, 4)
-		provider.ProviderCommandRun(&command, &result)
-		if result.CommandResultCode != 0 {
+		command = hostcommand.HostCommandFileSeekMakeFof(resource, 0, io.SeekStart)
+		provider.HostCommandExecutorCommandExecuteFon(&command, &result)
+		command = hostcommand.HostCommandFileReadMakeFof(resource, 4)
+		provider.HostCommandExecutorCommandExecuteFon(&command, &result)
+		if result.HostCommandResultCode != 0 {
 			b.Fatal("read")
 		}
-		value = int32(binary.LittleEndian.Uint32(result.CommandResultBytes))
+		value = int32(binary.LittleEndian.Uint32(result.HostCommandResultBytes))
 	}
 	_ = value
 }

@@ -28,7 +28,7 @@ type CxAbiHostOperatingSystem struct {
 
 // CxAbiHostOperatingSystemMakeFof returns an empty host whose monotonic clock starts now. Without
 // fileProviderOf it has no files, without randomBitsNext its numbers are unseeded.
-func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.Provider, randomBitsNext func() uint64) *CxAbiHostOperatingSystem {
+func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.HostCommandExecutor, randomBitsNext func() uint64) *CxAbiHostOperatingSystem {
 	stopped := make(chan struct{})
 	host := &CxAbiHostOperatingSystem{cxAbiHostOperatingSystemRandomBitsNext: randomBitsNext, cxAbiHostOperatingSystemClockStart: clockMonotonicStart(), cxAbiHostOperatingSystemWaitStopped: stopped, cxAbiHostOperatingSystemWaitStop: sync.OnceFunc(func() { close(stopped) })}
 	if fileProviderOf != nil {

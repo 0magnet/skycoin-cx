@@ -82,7 +82,7 @@ func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 				t.Fatal(err)
 			}
 			lines := strings.Split(strings.TrimSuffix(string(content), "\n"), "\n")
-			if len(lines) != 2 || hosttrace.TraceHeaderText(lines[0]+"\n") != hosttrace.TraceTextHeader {
+			if len(lines) != 2 || hosttrace.HostTraceHeaderText(lines[0]+"\n") != hosttrace.HostTraceTextHeader {
 				t.Fatalf("trace:\n%s", content)
 			}
 			fields := strings.Split(lines[1], "\t")

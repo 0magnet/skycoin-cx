@@ -31,7 +31,7 @@ func TestIntegrationTraceFilePathAscii(t *testing.T) {
 	}
 	output, succeeded := sourceFilePathRun(t, dir, nil, "--trace=run.trace", "main.cx")
 	trace, err := os.ReadFile(filepath.Join(dir, "run.trace"))
-	if !succeeded || !strings.Contains(output, "1234567") || err != nil || !strings.HasPrefix(string(trace), string(hosttrace.TraceTextHeader)) {
+	if !succeeded || !strings.Contains(output, "1234567") || err != nil || !strings.HasPrefix(string(trace), string(hosttrace.HostTraceTextHeader)) {
 		t.Errorf("cx --trace=run.trace succeeded %v, printed\n%s\nwrote %q, %v", succeeded, output, trace, err)
 	}
 }

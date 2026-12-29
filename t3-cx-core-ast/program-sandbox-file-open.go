@@ -31,7 +31,7 @@ func ProgramFileSystemPathRead(prgrm *CXProgram, cxValue *CXValue, pool *stringp
 // ProgramHostProviderOf returns the provider the host opcodes of prgrm run
 // their commands on: ProgramHostProvider when the host set one, otherwise
 // the file system provider over ProgramFileSystem as it is now.
-func (prgrm *CXProgram) ProgramHostProviderOf() hostcommand.Provider {
+func (prgrm *CXProgram) ProgramHostProviderOf() hostcommand.HostCommandExecutor {
 	if prgrm.ProgramHostProvider != nil {
 		return prgrm.ProgramHostProvider
 	}

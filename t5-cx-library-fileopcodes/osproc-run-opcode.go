@@ -50,7 +50,7 @@ func OsprocRunBytes(command []byte, outputSizeMaxBytes int32, timeoutMillisecond
 // one. prgrm is nil for OsprocRunBytes, which has no trace.
 // The output is cut to outputSizeMaxBytes bytes when outputSizeMaxBytes is above 0.
 func osprocRunTraced(prgrm *ast.CXProgram, run ast.OsprocCommandRunFunction, command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte) {
-	var sink hosttrace.TraceSink
+	var sink hosttrace.HostTraceSink
 	var pool *stringpool.StringPool
 	var words []stringpool.StringGid
 	if prgrm != nil {
@@ -77,7 +77,7 @@ func osprocRunTraced(prgrm *ast.CXProgram, run ast.OsprocCommandRunFunction, com
 	if sink == nil {
 		return runError, exitCode, output
 	}
-	sink.TraceProgramRunWrite(&hosttrace.TraceProgramRun{TraceProgramRunStartNano: start.UnixNano(), TraceProgramRunDurationNano: int64(time.Since(start)), TraceProgramRunCommand: command, TraceProgramRunDirectory: directory, TraceProgramRunError: runError, TraceProgramRunExitCode: exitCode, TraceProgramRunOutput: output})
+	sink.HostTraceOsCommandWriteFon(&hosttrace.HostTraceOsCommand{HostTraceOsCommandStartNano: start.UnixNano(), HostTraceOsCommandDurationNano: int64(time.Since(start)), HostTraceOsCommandLineBytes: command, HostTraceOsCommandDirectory: directory, HostTraceOsCommandErrorCode: runError, HostTraceOsCommandExitCode: exitCode, HostTraceOsCommandOutputBytes: output})
 	return runError, exitCode, output
 }
 

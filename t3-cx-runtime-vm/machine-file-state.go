@@ -10,14 +10,14 @@ import (
 )
 
 // MachineFileState is the open files and the file log of one program run.
-type MachineFileState = fileprovider.ProgramFileState
+type MachineFileState = fileprovider.HostCommandFileExecutorState
 
 // machineFileLog returns the file log of the program, nil without one.
 func (machine *Machine) machineFileLog() *sandbox.FileLog {
 	if machine.MachineFiles == nil {
 		return nil
 	}
-	return &machine.MachineFiles.ProgramFileStateLog
+	return &machine.MachineFiles.HostCommandFileExecutorStateLog
 }
 
 // machineFilesSet gives machine, which runs an image of a program, the open
@@ -25,7 +25,7 @@ func (machine *Machine) machineFileLog() *sandbox.FileLog {
 // the image reaches the open handles and no path.
 func (machine *Machine) machineFilesSet(files *MachineFileState) {
 	machine.MachineFiles = files
-	if provider, found := machine.MachineHostProvider.(*fileprovider.FileSystemProvider); found {
-		provider.FileSystemProviderFiles = files
+	if provider, found := machine.MachineHostProvider.(*fileprovider.HostCommandFileExecutor); found {
+		provider.HostCommandFileExecutorFiles = files
 	}
 }

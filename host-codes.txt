@@ -57,7 +57,7 @@ HOST-036 E accepted 6 - S - t0-cx-runtime-buildversion/build-version-record.go *
 HOST-037 F open 6 - M host t0-cx-runtime-filelog/file-log-open.go * opens files outside the sandbox for the cx command and keeps one switch per process
 HOST-038 F removed 0 S M host t1-cx-compiler-packageloader/program-load.go * the compiler reads source files itself
 HOST-039 F removed 0 - S tools t1-cx-core-gidtaggen/gid-tag-generate.go * a program for developers sits in the core and writes files
-HOST-040 T open 2 - S host t1-cx-core-hosttrace/trace-provider.go TraceProvider.ProviderCommandRun reads the clock of the host to time a command
+HOST-040 T open 2 - S host t1-cx-core-hosttrace/host-trace-command-executor.go HostTraceCommandExecutor.HostCommandExecutorCommandExecuteFon reads the clock of the host to time a command
 HOST-041 C open 5 DR M host t1-cx-core-networkbatch/net-arrival.go * takes arrivals from goroutines in the order they come
 HOST-042 T open 13 DR M host t1-cx-core-networkbatch/net-batch-state.go * reads the clock and waits on a timer and a channel
 HOST-043 H removed 0 R S host t1-cx-core-networkbatch/net-batch-state.go NetRunMode one record or replay mode for all programs of the process

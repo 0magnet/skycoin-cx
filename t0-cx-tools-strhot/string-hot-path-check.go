@@ -1,6 +1,6 @@
 // Command strhot finds the string operations reachable from the run loop of
 // the old executor and checks that each one has a STRHOT code (#412). The
-// run path is RunCxAst, every opcode handler and every ProviderCommandRun,
+// run path is RunCxAst, every opcode handler and every HostCommandExecutorCommandExecuteFon,
 // followed through static calls into this module, except into a STRHOT
 // REPORTER. check-strhot.sh runs it, see docs/StringsHotPath.md.
 package main
@@ -204,7 +204,7 @@ func scanFile(fset *token.FileSet, typeFacts *types.Info, f *ast.File, rel sourc
 		if !ok {
 			continue
 		}
-		fn := &function{qualifiedName: functionQualifiedName(obj.FullName()), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)), providerCommandRun: obj.Name() == "ProviderCommandRun" && obj.Type().(*types.Signature).Recv() != nil,
+		fn := &function{qualifiedName: functionQualifiedName(obj.FullName()), opcodeGoFunction: opcodeGoFunctionSignature(obj.Type().(*types.Signature)), hostCommandExecute: obj.Name() == "HostCommandExecutorCommandExecuteFon" && obj.Type().(*types.Signature).Recv() != nil,
 			position: declarationPositionText(fmt.Sprintf("%s:%d-%d", rel, fset.Position(fd.Pos()).Line, fset.Position(fd.End()).Line))}
 		functions[fn.qualifiedName] = fn
 		var funcCode codeIdentifier
@@ -525,7 +525,7 @@ func reachable(functions map[functionQualifiedName]*function) []*function {
 	}
 	add(runRoot)
 	for functionName, fn := range functions {
-		if fn.opcodeGoFunction || fn.providerCommandRun {
+		if fn.opcodeGoFunction || fn.hostCommandExecute {
 			add(functionName)
 		}
 	}

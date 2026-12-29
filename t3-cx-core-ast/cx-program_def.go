@@ -79,7 +79,7 @@ type CXProgram struct {
 	// before the run, such as a recorder, see docs/Sandbox.md. Nil runs the
 	// file commands on ProgramFileSystem, see ProgramHostProviderOf.
 	// VIOLATION HOST-071: H, the program holds the old command layer beside the ABI. It moves to a host package.
-	ProgramHostProvider hostcommand.Provider
+	ProgramHostProvider hostcommand.HostCommandExecutor
 	// ProgramOsprocRun runs osproc.CommandWithJoinedOutputExecuteFon for vm, set by the osproc library when it
 	// links, see fileopcodes.OsprocProgramCommandRun. Nil in a build without it.
 	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to a host package.
@@ -133,13 +133,13 @@ type CXProgram struct {
 	// ProgramOsprocCallPool and ProgramOsprocCommandWords hold the words of
 	// the command of one osproc call and are reset when the call starts.
 	// VIOLATION HOST-076: H, the program holds the trace of the host. It moves to a host package.
-	ProgramOsprocTraceSink    hosttrace.TraceSink
+	ProgramOsprocTraceSink    hosttrace.HostTraceSink
 	ProgramOsprocCallPool     stringpool.StringPool
 	ProgramOsprocCommandWords []stringpool.StringGid
 	// programFileProvider is the provider ProgramHostProviderOf gives when
 	// ProgramHostProvider is nil.
 	// VIOLATION HOST-077: H, the program holds the old command layer beside the ABI. It moves to a host package.
-	programFileProvider fileprovider.FileSystemProvider
+	programFileProvider fileprovider.HostCommandFileExecutor
 	// ProgramFiles is the file library of the run, its open files and its file
 	// log, and ProgramOsLibrary what its opcodes keep on the old loop.
 	ProgramFiles     ProgramFileState
@@ -180,9 +180,9 @@ type CXProgram struct {
 	// VIOLATION HOST-080: H, the program holds the sockets of the host. It moves to a host package.
 	ProgramNet *ProgramNetState
 
-	// ProgramCxAbiProgramRunHostReference names the ring of the run and its host, set by
+	// ProgramCxAbiCxIrRunHostReference names the ring of the run and its host, set by
 	// the executor when the program uses the library, nil otherwise.
-	ProgramCxAbiProgramRunHostReference *cxabi.CxAbiProgramRunHostReference
+	ProgramCxAbiCxIrRunHostReference *cxabi.CxAbiCxIrRunHostReference
 	// ProgramCxAbiHost answers the commands of the host ABI, set by the host
 	// before the run, such as a recorder. Nil is a live host.
 	ProgramCxAbiHost cxabi.CxAbiHost

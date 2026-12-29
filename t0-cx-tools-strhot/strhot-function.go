@@ -6,9 +6,9 @@ type function struct {
 	calls            []functionQualifiedName
 	sites            []site
 	opcodeGoFunction bool
-	// providerCommandRun is a ProviderCommandRun method, which the host
-	// opcodes reach through hostcommand.Provider, so a root as well.
-	providerCommandRun bool
+	// hostCommandExecute is a HostCommandExecutorCommandExecuteFon method, which the host
+	// opcodes reach through hostcommand.HostCommandExecutor, so a root as well.
+	hostCommandExecute bool
 	// reporter is a function whose doc comment says STRHOT REPORTER. The
 	// walk does not enter it, see docs/StringsHotPath.md.
 	reporter bool

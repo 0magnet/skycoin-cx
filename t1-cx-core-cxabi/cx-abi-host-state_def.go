@@ -10,9 +10,9 @@ type CxAbiHostState struct {
 	cxAbiHostStateOsFileDescriptors CxAbiOsFileDescriptorMng
 	// CxAbiHostStateFileSystem holds the files, nil for a host without any.
 	CxAbiHostStateFileSystem CxAbiHostFileSystem
-	// CxAbiHostStateProgramRunState is the state of the last program that started, nil
+	// CxAbiHostStateCxIrRunState is the state of the last program that started, nil
 	// before one. A program that outlives its environment keeps its own.
-	CxAbiHostStateProgramRunState *CxAbiProgramRunState
+	CxAbiHostStateCxIrRunState *CxAbiCxIrRunState
 	// CxAbiHostStateClockMonotonicNanoseconds is the monotonic clock. The wall clock is
 	// always CxAbiHostStateClockWallStartNanoseconds ahead of it.
 	CxAbiHostStateClockMonotonicNanoseconds int64
