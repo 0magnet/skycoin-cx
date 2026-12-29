@@ -43,7 +43,7 @@ for a code whose uses fell until the list has the lower number. A fixed code
 becomes `removed` and stays in the list. `go run
 ./t0-cx-tools-hostseparation -l` prints every use with its code.
 
-`t2-cx-host-sandboxmemory` keeps everything in memory, so the check reads it like a
+`t2-cx-host-cxabihostfilesinmemory` keeps everything in memory, so the check reads it like a
 library. It also refuses the imports `os`, `net`, `time`, `syscall`, `runtime` and
 `unsafe` there, and every package of CX that is not a core package.
 

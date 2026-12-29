@@ -4,7 +4,7 @@ import (
 	"sync/atomic"
 
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
+	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 )
 
 // ProgramRunStateReader reads what one run of ProgramRun does, from any
@@ -40,7 +40,7 @@ func (reader *ProgramRunStateReader) ProgramRunStateReaderCountRead(code runstat
 // programRunStateReaderStart gives the reader the state of its run.
 func (reader *ProgramRunStateReader) programRunStateReaderStart(state *runstate.CxRunState) {
 	if reader.ProgramRunStateReaderCounted {
-		state.CxRunStateProfileStart(hostabilive.ClockMonotonicMake())
+		state.CxRunStateProfileStart(cxabihostoperatingsystem.CxAbiHostOperatingSystemClockMonotonicMakeFof())
 	}
 	state.CxRunStateShortCommandsShow()
 	reader.programRunStateReaderState.Store(state)

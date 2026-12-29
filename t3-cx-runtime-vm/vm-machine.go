@@ -6,7 +6,7 @@ import (
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
@@ -92,10 +92,10 @@ type Machine struct {
 	machineDecodeWaiting bool
 	// MachineHostAbi is the host ABI of the program, nil for a program without
 	// it. The host sets it.
-	MachineHostAbi *hostabi.ProgramState
+	MachineCxAbiProgramRunState *cxabi.CxAbiProgramRunState
 	// MachineClockHostAbi is the host ABI that the clock opcodes read. An image
 	// of sys/cxir has it too and no MachineHostAbi. The host sets it.
-	MachineClockHostAbi *hostabi.ProgramState
+	MachineClockCxAbiProgramRunState *cxabi.CxAbiProgramRunState
 	// MachineExitCode is the code of the os.Exit that stopped the run with
 	// StopProgramExit.
 	MachineExitCode int32

@@ -152,7 +152,7 @@ func TestFunctionalClockWaitProgramRunStop(t *testing.T) {
 func TestIntegrationClockWaitReplayEqual(t *testing.T) {
 	program := hostAbiProgramWrite(t, clockWaitSource)
 	for _, executor := range []string{"old", "vm"} {
-		record := filepath.Join(t.TempDir(), "run.hostabi")
+		record := filepath.Join(t.TempDir(), "run.cxabi")
 		if recorded, code := hostAbiFileRun(t, t.TempDir(), program, "--executor="+executor, "--enable=clock", "--host-abi-record="+record); code != valuetypes.CXSuccess || recorded != clockWaitOutput {
 			t.Fatalf("%s: exit %d\n%s", executor, code, recorded)
 		}

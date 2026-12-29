@@ -22,7 +22,7 @@ five ways to put the two together, and a server that offers many hosts.
 1. The source of a CX program is the same for B to F. The caller that starts
    the program picks the way, and the program cannot ask which one it has.
 2. B to F have the same commands with the same inputs, outputs and error
-   numbers. The table in `t1-cx-core-hostabi` is the only place that defines
+   numbers. The table in `t1-cx-core-cxabi` is the only place that defines
    them, and the code of every way is generated from it or reads it.
 3. The same commands on the same host give the same results in B to F. One test
    program runs on every way, and the test compares the outputs.
@@ -63,7 +63,7 @@ command are the arguments, the outputs and the error are the results.
 
 ## C. ABI struct in the same process
 
-The CX executor fills the struct and calls `CommandHostRun` of the host.
+The CX executor fills the struct and calls `CxAbiHostCommandStructAnswerFon` of the host.
 
 1. The host reads the inputs in place and writes the outputs and the error in
    place. No field is copied a second time.

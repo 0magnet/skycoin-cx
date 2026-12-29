@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
+	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	astbuild "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
@@ -28,7 +28,7 @@ func main() {
 func TestIntegrationClockRandomOpcodesReplayEqual(t *testing.T) {
 	path := hostAbiProgramWrite(t, clockRandomOldOpcodeSource)
 	for _, executor := range []string{"old", "vm"} {
-		recordPath := filepath.Join(t.TempDir(), "run.hostabi")
+		recordPath := filepath.Join(t.TempDir(), "run.cxabi")
 		recorded, code := hostAbiFileRun(t, t.TempDir(), path, "--enable=clock,random", "--executor="+executor, "--host-abi-record="+recordPath)
 		if code != valuetypes.CXSuccess {
 			t.Fatalf("%s: exit %d\n%s", executor, code, recorded)
@@ -52,7 +52,7 @@ func TestFunctionalRandomSeededHost(t *testing.T) {
 		compileRunSources(t, []string{"seeded.cx"}, []string{source})
 		prgrm := astbuild.AST
 		prgrm.ProgramRandomSeeded = true
-		prgrm.ProgramHostAbiHost = hostabilive.LiveHostMake(nil, rand.NewChaCha8([32]byte{seed}).Uint64)
+		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{seed}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {
 			if code := programrun.ExecutorRun(prgrm, programrun.ExecutorAuto, nil); code != valuetypes.CXSuccess {
 				t.Errorf("seed %d: exit %d", seed, code)
@@ -97,7 +97,7 @@ func main() {
 		compileRunSources(t, []string{"random-loops.cx"}, []string{source})
 		prgrm := astbuild.AST
 		prgrm.ProgramRandomSeeded = true
-		prgrm.ProgramHostAbiHost = hostabilive.LiveHostMake(nil, rand.NewChaCha8([32]byte{7}).Uint64)
+		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{7}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {
 			if code := programrun.ExecutorRun(prgrm, executor, nil); code != valuetypes.CXSuccess {
 				t.Errorf("%s: exit %d", executor, code)

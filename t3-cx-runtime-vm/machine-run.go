@@ -12,7 +12,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-cipherstate"
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
 
@@ -27,30 +27,30 @@ const stopHostAbi = StopCount + 1
 // StopExitCodes is the process exit code of each Stop, the code the old loop
 // exits with for the same failure. Read only.
 var StopExitCodes = [StopCount]int32{
-	StopReturn:                   valuetypes.CXSuccess,
-	StopOutputFull:               valuetypes.CXSuccess,
-	StopTestFailed:               valuetypes.CXSuccess,
-	StopDivideByZero:             valuetypes.CXRuntimeError,
-	StopStackOverflow:            valuetypes.CXRuntimeStackOverflowError,
-	StopOpcodeInvalid:            valuetypes.CXRuntimeNotImplemented,
-	StopIndexNegative:            valuetypes.CXRuntimeInvalidCast,
-	StopIndexOutOfRange:          valuetypes.CXRuntimeSliceIndexOutOfRange,
-	StopAddressInvalid:           valuetypes.CXRuntimeError,
-	StopOutputFlush:              valuetypes.CXSuccess,
-	StopCipherHashStateInvalid:   valuetypes.CXRuntimeError,
-	StopCipherHashStateTableFull: valuetypes.CXRuntimeError,
-	StopNetReplayRecordMismatch:  valuetypes.CXRuntimeError,
-	StopHeapExhausted:            valuetypes.CXRuntimeHeapExhaustedError,
-	StopStrParseInvalid:          valuetypes.CXRuntimeError,
-	StopProgramExit:              valuetypes.CXSuccess,
-	StopProgramStopped:           valuetypes.CXRuntimeStopped,
-	StopOldLoopOperatorFault:     valuetypes.CXRuntimeError,
-	StopFunctionValueNil:         valuetypes.CXRuntimeError,
-	StopHostAbiEnded:             valuetypes.CXRuntimeError,
-	StopTimeWait:                 valuetypes.CXSuccess,
-	StopDecodeWait:               valuetypes.CXSuccess,
-	StopDecodeContextTooLong:     valuetypes.CXRuntimeError,
-	StopDecodeRequestInvalid:     valuetypes.CXRuntimeError,
+	StopReturn:                        valuetypes.CXSuccess,
+	StopOutputFull:                    valuetypes.CXSuccess,
+	StopTestFailed:                    valuetypes.CXSuccess,
+	StopDivideByZero:                  valuetypes.CXRuntimeError,
+	StopStackOverflow:                 valuetypes.CXRuntimeStackOverflowError,
+	StopOpcodeInvalid:                 valuetypes.CXRuntimeNotImplemented,
+	StopIndexNegative:                 valuetypes.CXRuntimeInvalidCast,
+	StopIndexOutOfRange:               valuetypes.CXRuntimeSliceIndexOutOfRange,
+	StopAddressInvalid:                valuetypes.CXRuntimeError,
+	StopOutputFlush:                   valuetypes.CXSuccess,
+	StopCipherHashStateInvalid:        valuetypes.CXRuntimeError,
+	StopCipherHashStateTableFull:      valuetypes.CXRuntimeError,
+	StopNetReplayRecordMismatch:       valuetypes.CXRuntimeError,
+	StopHeapExhausted:                 valuetypes.CXRuntimeHeapExhaustedError,
+	StopStrParseInvalid:               valuetypes.CXRuntimeError,
+	StopProgramExit:                   valuetypes.CXSuccess,
+	StopProgramStopped:                valuetypes.CXRuntimeStopped,
+	StopOldLoopOperatorFault:          valuetypes.CXRuntimeError,
+	StopFunctionValueNil:              valuetypes.CXRuntimeError,
+	StopCxAbiHostAnswerFileDifference: valuetypes.CXRuntimeError,
+	StopTimeWait:                      valuetypes.CXSuccess,
+	StopDecodeWait:                    valuetypes.CXSuccess,
+	StopDecodeContextTooLong:          valuetypes.CXRuntimeError,
+	StopDecodeRequestInvalid:          valuetypes.CXRuntimeError,
 }
 
 // StopDescriptions is what vm prints after the error string for each error
@@ -68,10 +68,10 @@ var StopDescriptions = [StopCount]StopDescriptionText{
 	StopHeapExhausted:            "out of memory",
 	StopStrParseInvalid:          StopDescriptionText(strconv.Itoa(valuetypes.CXRuntimeError)),
 	// The text of ast.RuntimeFunctionValueNil, which the old loop prints.
-	StopFunctionValueNil:     "runtime error: call of a nil function value",
-	StopHostAbiEnded:         StopDescriptionText(hostabi.CommandHostEnded{}.Error()),
-	StopDecodeContextTooLong: StopDescriptionText(hostabi.LlmDecodeRunEnded(hostabi.CommandErrorDecodeContextTooLong).Error()),
-	StopDecodeRequestInvalid: StopDescriptionText(hostabi.LlmDecodeRunEnded(hostabi.CommandErrorDecodeRequestInvalid).Error()),
+	StopFunctionValueNil:              "runtime error: call of a nil function value",
+	StopCxAbiHostAnswerFileDifference: StopDescriptionText(cxabi.CxAbiHostAnswerFileDifferenceError{}.Error()),
+	StopDecodeContextTooLong:          StopDescriptionText(cxabi.CxAbiLlmDecodeRunEndError(cxabi.CxAbiCommandStructErrorCodeLlmDecodeContextTooLong).Error()),
+	StopDecodeRequestInvalid:          StopDescriptionText(cxabi.CxAbiLlmDecodeRunEndError(cxabi.CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid).Error()),
 }
 
 // Resumable reports whether the caller may Resume after stop.

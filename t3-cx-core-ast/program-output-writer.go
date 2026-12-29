@@ -47,8 +47,8 @@ func (prgrm *CXProgram) ProgramExitHalt(exitCode int32) {
 func (prgrm *CXProgram) ProgramStopRequest() {
 	prgrm.ProgramStopRequested.Store(true)
 	programNetStop(prgrm)
-	if prgrm.ProgramHostAbi != nil {
-		prgrm.ProgramHostAbi.ProgramStateWaitEnd()
+	if prgrm.ProgramCxAbiProgramRunState != nil {
+		prgrm.ProgramCxAbiProgramRunState.CxAbiProgramRunStateClockWaitEndFon()
 	}
 }
 

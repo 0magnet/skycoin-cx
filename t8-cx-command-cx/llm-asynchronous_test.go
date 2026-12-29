@@ -11,12 +11,12 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
-	hostabillm "github.com/skycoin/skycoin-cx/t2-cx-host-hostabillm"
-	hostabirecord "github.com/skycoin/skycoin-cx/t3-cx-library-hostabirecord"
+	cxabihostllmserver "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostllmserver"
+	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
+	cxabihostanswerfile "github.com/skycoin/skycoin-cx/t3-cx-library-cxabihostanswerfile"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
@@ -77,7 +77,7 @@ const llmLibraries = "--enable=cx-host-abi-llm-context,cx-host-abi-llm-asynchron
 
 // llmStateRun runs source on one loop and returns its output, the hash of its whole
 // memory at the end, and the record of its commands.
-func llmStateRun(t *testing.T, source string, vmUsed bool, executor hostabi.LlmDecodeExecutor) (output string, memoryHash uint32, record string) {
+func llmStateRun(t *testing.T, source string, vmUsed bool, executor cxabi.CxAbiLlmDecodeExecutor) (output string, memoryHash uint32, record string) {
 	t.Helper()
 	initProgram()
 	compileRunSources(t, []string{"llm.cx"}, []string{source})
@@ -88,8 +88,8 @@ func llmStateRun(t *testing.T, source string, vmUsed bool, executor hostabi.LlmD
 		prgrm.ProgramLibrariesEnabled[library] = true
 		prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAdd(library)
 	}
-	recorder := hostabirecord.RecordHostMake(hostabillm.LlmHostMake(hostabilive.LiveHostMake(nil, nil), executor), &recorded)
-	prgrm.ProgramHostAbiHost = recorder
+	recorder := cxabihostanswerfile.CxAbiHostAnswerFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), executor), &recorded)
+	prgrm.ProgramCxAbiHost = recorder
 	executorName := programrun.ExecutorOld
 	if vmUsed {
 		executorName = programrun.ExecutorVm
@@ -108,7 +108,7 @@ func llmStateRun(t *testing.T, source string, vmUsed bool, executor hostabi.LlmD
 		}
 		memory = prgrm.Memory
 	}
-	if err := recorder.RecordHostEnd(); err != nil {
+	if err := recorder.CxAbiHostAnswerFileWriterEndWriteFon(); err != nil {
 		t.Fatal(err)
 	}
 	return stdout.String(), crc32.ChecksumIEEE(memory), recorded.String()
@@ -139,7 +139,7 @@ func TestFunctionalLlmAnswerOrder(t *testing.T) {
 }
 
 // llmProgramRun runs the program at path with ProgramRun.
-func llmProgramRun(t *testing.T, path string, executor hostabi.LlmDecodeExecutor, arguments ...string) (string, int) {
+func llmProgramRun(t *testing.T, path string, executor cxabi.CxAbiLlmDecodeExecutor, arguments ...string) (string, int) {
 	t.Helper()
 	var output bytes.Buffer
 	code := ProgramRun(append(append([]string{"--sandbox=" + t.TempDir(), llmLibraries}, arguments...), path), ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsDecodeExecutor: executor})
@@ -150,7 +150,7 @@ func llmProgramRun(t *testing.T, path string, executor hostabi.LlmDecodeExecutor
 func TestIntegrationLlmReplayEqual(t *testing.T) {
 	path := hostAbiProgramWrite(t, llmOrderSource)
 	for _, executor := range []string{"old", "vm"} {
-		record := filepath.Join(t.TempDir(), "run.hostabi")
+		record := filepath.Join(t.TempDir(), "run.cxabi")
 		if output, code := llmProgramRun(t, path, decodeExecutorScriptedMake(1, 0, 2), "--executor="+executor, "--host-abi-record="+record); code != valuetypes.CXSuccess || output != llmOrderOutput {
 			t.Fatalf("%s: exit %d\n%s", executor, code, output)
 		}
@@ -189,15 +189,15 @@ func main() {
 }
 `)
 	for _, ended := range []struct {
-		commandError hostabi.CommandError
+		commandError cxabi.CxAbiCommandStructErrorCode
 		want         string
 	}{
-		{hostabi.CommandErrorDecodeContextTooLong, "the context of a decode is too long for the LLM"},
-		{hostabi.CommandErrorDecodeRequestInvalid, "the request of a decode is not valid"},
+		{cxabi.CxAbiCommandStructErrorCodeLlmDecodeContextTooLong, "the context of a decode is too long for the LLM"},
+		{cxabi.CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid, "the request of a decode is not valid"},
 	} {
 		var outputs []string
 		for _, executor := range []string{"old", "vm"} {
-			record := filepath.Join(t.TempDir(), "run.hostabi")
+			record := filepath.Join(t.TempDir(), "run.cxabi")
 			answers := decodeExecutorScriptedMake(0)
 			answers.decodeExecutorScriptedError = ended.commandError
 			output, code := llmProgramRun(t, path, answers, "--executor="+executor, "--host-abi-record="+record)
@@ -276,7 +276,7 @@ context of the whole memory 0
 context after it 14
 `
 	for _, executor := range []string{"old", "vm"} {
-		record := filepath.Join(t.TempDir(), "run.hostabi")
+		record := filepath.Join(t.TempDir(), "run.cxabi")
 		answers := decodeExecutorScriptedMake(0)
 		if output, code := llmProgramRun(t, path, answers, "--executor="+executor, "--host-abi-record="+record); code != valuetypes.CXSuccess || output != want {
 			t.Errorf("%s: exit %d\n%s", executor, code, output)

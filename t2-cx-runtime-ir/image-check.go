@@ -162,7 +162,7 @@ func imageCheckFunction(image *Image, function uint32, memory uint64, labels []u
 			if returned < 0 || uint64(in.InstrA)+uint64(in.InstrN) > uint64(returned) {
 				return ImageCheckProblemCall
 			}
-		case OpcodeHostAbi(op) && !OpcodeHostAbiCommandType(op).CommandTypeVariable():
+		case OpcodeHostAbi(op) && !OpcodeCxAbiCommandStructTypeCodeFindFof(op).CxAbiCommandStructTypeCodeVariableSizeCheckFof():
 			if !image.ImageOperationsEnabled.OpcodeSetContains(OpcodeLibraryOperation(op)) {
 				return ImageCheckProblemOperation
 			}

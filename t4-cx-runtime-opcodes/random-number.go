@@ -4,7 +4,7 @@ package opcodes
 // self-containment. A generator written in CX from a seed argument replays.
 
 import (
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	// GCREACH: t3-cx-core-ast owns the heap and the GC roots. This file only
 	// asks the host of the program, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -13,7 +13,7 @@ import (
 // randomBelow returns a number in [0, n), n above 0.
 func randomBelow(prgrm *ast.CXProgram, n uint64) uint64 {
 	for {
-		below, accepted := hostabi.RandomNumberReduce(randomUint64(prgrm), n)
+		below, accepted := cxabi.CxAbiRandomNumberReduceFof(randomUint64(prgrm), n)
 		if accepted || prgrm.RuntimeFaultRaised() {
 			return below
 		}
@@ -22,7 +22,7 @@ func randomBelow(prgrm *ast.CXProgram, n uint64) uint64 {
 
 // randomUint64 returns 64 random bits from the host of prgrm.
 func randomUint64(prgrm *ast.CXProgram) uint64 {
-	return uint64(prgrm.ProgramHostNumberRead(hostabi.CommandTypeRandomI64Generate))
+	return uint64(prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeRandomI64Generate))
 }
 
 // randomInRange returns a number in [minimum, maximum), or

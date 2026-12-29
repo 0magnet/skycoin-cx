@@ -42,7 +42,7 @@ var hostPackageNames = map[string][]string{
 // hostPackagesMemory are the host packages that keep everything in memory. They
 // use nothing of the computer and import none of hostImportsMemoryRefused.
 var hostPackagesMemory = map[string]bool{
-	"t2-cx-host-sandboxmemory": true,
+	"t2-cx-host-cxabihostfilesinmemory": true,
 }
 
 // hostImportsMemoryRefused are the standard packages, with those below them, that a

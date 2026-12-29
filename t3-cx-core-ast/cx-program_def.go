@@ -11,7 +11,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-core-fileprovider"
@@ -182,10 +182,10 @@ type CXProgram struct {
 
 	// ProgramHostAbi is the host ABI of the run, its ring and its host, set by
 	// the executor when the program uses the library, nil otherwise.
-	ProgramHostAbi *hostabi.ProgramState
+	ProgramCxAbiProgramRunState *cxabi.CxAbiProgramRunState
 	// ProgramHostAbiHost answers the commands of the host ABI, set by the host
 	// before the run, such as a recorder. Nil is a live host.
-	ProgramHostAbiHost hostabi.CommandHost
+	ProgramCxAbiHost cxabi.CxAbiHost
 
 	// ProgramExtensionFunctionUsed records that the program calls a function
 	// of a registered library.
@@ -203,7 +203,7 @@ type CXProgram struct {
 
 	// ProgramRandomSeeded lets the program use the rand opcodes without
 	// --enable=random. A host sets it with a ProgramHostAbiHost whose random bits
-	// are the same on every run, see hostabilive.LiveHostMake.
+	// are the same on every run, see cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof.
 	ProgramRandomSeeded bool
 
 	// ProgramStepLimit is the most steps a run may take, 0 for no limit, and

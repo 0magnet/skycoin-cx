@@ -3,26 +3,26 @@ package ast
 import (
 	"time"
 
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 )
 
 // ProgramTimeSleep waits with the command clock-monotonic_nanoseconds-wait, for
 // the old opcode time.Sleep. It raises a runtime error when the run has no host.
 func (prgrm *CXProgram) ProgramTimeSleep(milliseconds int32) {
-	state := prgrm.ProgramHostAbi
+	state := prgrm.ProgramCxAbiProgramRunState
 	if state == nil {
 		RuntimeFaultRaise(prgrm, RuntimeHostMissing{})
 		return
 	}
-	command, taken := state.ProgramStateCommandTake(hostabi.CommandTypeClockMonotonicNanosecondsWait, 0)
+	command, taken := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
 	if taken {
 		// time.Sleep takes a negative time as 0.
-		command.CommandFieldSet(hostabi.ClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
+		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
 	}
-	if !taken || !state.ProgramStateCommandRun(command, prgrm.Memory) {
-		RuntimeFaultRaise(prgrm, hostabi.CommandHostEnded{})
+	if !taken || !state.CxAbiProgramRunStateCommandStructSendFon(command, prgrm.Memory) {
+		RuntimeFaultRaise(prgrm, cxabi.CxAbiHostAnswerFileDifferenceError{})
 		return
 	}
-	state.ProgramStateCommandsReclaim()
+	state.CxAbiProgramRunStateCommandStructReleaseFon()
 	prgrm.ProgramTimeWaitRun()
 }
