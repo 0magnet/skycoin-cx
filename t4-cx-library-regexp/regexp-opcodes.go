@@ -36,7 +36,7 @@ func compiledMngIndex(expression stringpool.StringGid) int {
 // held by value. The field holds the expression, which finds its compiled
 // form. exp is the only field PackageRegister gives Regexp, so it starts the
 // struct.
-func expOffset(cxValue ast.CXValue) valuetypes.Pointer {
+func expOffset(cxValue ast.CXValue) valuetypes.CxMemoryAddress {
 	return cxValue.Offset
 }
 

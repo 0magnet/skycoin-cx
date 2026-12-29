@@ -11,20 +11,20 @@ import (
 )
 
 // gocrc64Functions are the functions of hash/crc64 that CX calls as sys/gocrc64.
-func gocrc64Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gocrc64.Checksum", FunctionInputs: "[]ui8 i32", FunctionOutputs: "ui64", FunctionRun: opGocrc64Checksum},
-		{FunctionName: "gocrc64.MakeTable", FunctionInputs: "ui64", FunctionOutputs: "i32", FunctionRun: opGocrc64MakeTable},
-		{FunctionName: "gocrc64.New", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGocrc64New},
-		{FunctionName: "gocrc64.Update", FunctionInputs: "ui64 i32 []ui8", FunctionOutputs: "ui64", FunctionRun: opGocrc64Update},
-		{FunctionName: "gocrc64.Hash64BlockSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGocrc64Hash64BlockSize},
-		{FunctionName: "gocrc64.Hash64Reset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGocrc64Hash64Reset},
-		{FunctionName: "gocrc64.Hash64Size", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGocrc64Hash64Size},
-		{FunctionName: "gocrc64.Hash64Sum", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGocrc64Hash64Sum},
-		{FunctionName: "gocrc64.Hash64Sum64", FunctionInputs: "i32", FunctionOutputs: "ui64", FunctionRun: opGocrc64Hash64Sum64},
-		{FunctionName: "gocrc64.Hash64Write", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGocrc64Hash64Write},
-		{FunctionName: "gocrc64.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gocrc64.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gocrc64Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gocrc64.Checksum", RegisteredFunctionDefinitionInputs: "[]ui8 i32", RegisteredFunctionDefinitionOutputs: "ui64", RegisteredFunctionDefinitionRun: opGocrc64Checksum},
+		{RegisteredFunctionDefinitionName: "gocrc64.MakeTable", RegisteredFunctionDefinitionInputs: "ui64", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc64MakeTable},
+		{RegisteredFunctionDefinitionName: "gocrc64.New", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc64New},
+		{RegisteredFunctionDefinitionName: "gocrc64.Update", RegisteredFunctionDefinitionInputs: "ui64 i32 []ui8", RegisteredFunctionDefinitionOutputs: "ui64", RegisteredFunctionDefinitionRun: opGocrc64Update},
+		{RegisteredFunctionDefinitionName: "gocrc64.Hash64BlockSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc64Hash64BlockSize},
+		{RegisteredFunctionDefinitionName: "gocrc64.Hash64Reset", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGocrc64Hash64Reset},
+		{RegisteredFunctionDefinitionName: "gocrc64.Hash64Size", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc64Hash64Size},
+		{RegisteredFunctionDefinitionName: "gocrc64.Hash64Sum", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGocrc64Hash64Sum},
+		{RegisteredFunctionDefinitionName: "gocrc64.Hash64Sum64", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "ui64", RegisteredFunctionDefinitionRun: opGocrc64Hash64Sum64},
+		{RegisteredFunctionDefinitionName: "gocrc64.Hash64Write", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGocrc64Hash64Write},
+		{RegisteredFunctionDefinitionName: "gocrc64.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gocrc64.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

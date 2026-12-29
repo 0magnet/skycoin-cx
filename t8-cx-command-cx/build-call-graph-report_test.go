@@ -103,7 +103,7 @@ func main() {
 	} {
 		initProgram()
 		compileRunSources(t, []string{c.name}, []string{c.source})
-		image, failures := lower.Program(astbuild.AST)
+		image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 		if len(failures) > 0 {
 			t.Fatalf("%s does not lower: %+v", c.name, failures)
 		}

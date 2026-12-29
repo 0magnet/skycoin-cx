@@ -10,5 +10,5 @@ import (
 type CollectionRootTable struct {
 	CollectionRootTableGlobals        []CollectionRoot
 	CollectionRootTableFrames         []CollectionRootFrame
-	CollectionRootTableStackSizeBytes valuetypes.Pointer
+	CollectionRootTableStackSizeBytes valuetypes.CxMemoryAddress
 }

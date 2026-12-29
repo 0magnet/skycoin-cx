@@ -9,7 +9,7 @@ import (
 // loop, for OpcodeOldLoopOperatorRun of vm. The operands get no expression,
 // which only the jump opcodes read. A runtime error or a panic is left in
 // prgrm.RuntimeError, as RunCxAst leaves it.
-func AtomicOperatorNativeRun(prgrm *CXProgram, atomicOperatorIndex int, framePointer valuetypes.Pointer) {
+func AtomicOperatorNativeRun(prgrm *CXProgram, atomicOperatorIndex int, framePointer valuetypes.CxMemoryAddress) {
 	defer RuntimeError(prgrm)
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(atomicOperatorIndex)
 	if err != nil {

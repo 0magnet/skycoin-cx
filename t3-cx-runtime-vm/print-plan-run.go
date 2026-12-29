@@ -121,7 +121,7 @@ func (machine *Machine) printPlanNode(sink *printPlanSink, plan []byte, at uint3
 		if len(node) < 1 {
 			return
 		}
-		machine.printPlanAtomic(sink, valuetypes.Code(node[0]), address)
+		machine.printPlanAtomic(sink, valuetypes.CxTypeCode(node[0]), address)
 	case ir.PrintPlanKindPointer:
 		if !machine.printPlanFits(address, uint64(valuetypes.PointerSizeBytes)) {
 			sink.write(printPlanTextInvalid)
@@ -252,10 +252,10 @@ func (machine *Machine) printPlanPointer(sink *printPlanSink, pointer uint64) {
 }
 
 // printPlanAtomic is appendAtomic of the old loop.
-func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.Code, address uint64) {
+func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.CxTypeCode, address uint64) {
 	switch typ {
-	case valuetypes.BOOL, valuetypes.STR, valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64, valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64, valuetypes.F32, valuetypes.F64:
-		if !machine.printPlanFits(address, uint64(typ.Size())) {
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeText, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64, valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64, valuetypes.CxTypeCodeF32, valuetypes.CxTypeCodeF64:
+		if !machine.printPlanFits(address, uint64(typ.CxTypeCodeSizeInBytesReadFof())) {
 			sink.write(printPlanTextInvalid)
 			return
 		}
@@ -263,7 +263,7 @@ func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.Code
 		return
 	}
 	mem := machine.MachineMemory
-	if typ != valuetypes.STR {
+	if typ != valuetypes.CxTypeCodeText {
 		sink.write(printValue(sink.printPlanSinkMachine.machinePrintPlanScratch[:0], mem, uint32(address), typ, 'v'))
 		return
 	}
@@ -275,7 +275,7 @@ func (machine *Machine) printPlanAtomic(sink *printPlanSink, typ valuetypes.Code
 		sink.write(printPlanTextInvalid)
 		return
 	}
-	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.CxMemoryAddress(heapObjectAddress)))
 	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || !machine.printPlanFits(heapObjectAddress, objectSizeBytes) {
 		sink.write(printPlanTextInvalid)
 		return

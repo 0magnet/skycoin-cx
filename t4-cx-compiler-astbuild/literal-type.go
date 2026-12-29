@@ -9,9 +9,9 @@ import (
 // LiteralType is the type of an array or slice literal. Lengths are
 // outermost first and 0 for a slice dimension, as in CXArgument.Lengths.
 type LiteralType struct {
-	Lengths    []valuetypes.Pointer
+	Lengths    []valuetypes.CxMemoryAddress
 	Slice      bool
-	TypeCode   valuetypes.Code
+	TypeCode   valuetypes.CxTypeCode
 	StructName ast.CXNameText
 	// StructPackage is the import a struct of another package is named by, or "".
 	StructPackage ast.CXNameText
@@ -25,7 +25,7 @@ type LiteralType struct {
 // as [][] before *T gives [][]*T.
 func LiteralTypeSlices(elem *ast.CXArgument, count int) *ast.CXArgument {
 	for i := 0; i < count; i++ {
-		elem = DeclarationSpecifiers(elem, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+		elem = DeclarationSpecifiers(elem, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 	}
 	return elem
 }

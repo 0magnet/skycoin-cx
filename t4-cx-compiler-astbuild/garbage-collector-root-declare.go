@@ -27,7 +27,7 @@ func gcRootsDeclare(prgrm *ast.CXProgram, fn *ast.CXFunction, typeSig *ast.CXTyp
 // gcRootAdd adds the local at offset to fn.ListOfSlots.
 // GCREACH: adds a GC root to ListOfSlots,
 // see docs/GarbageCollector.md.
-func gcRootAdd(fn *ast.CXFunction, offset valuetypes.Pointer, specs []int, typ valuetypes.Code, strct *ast.CXStruct, lengths []valuetypes.Pointer) {
+func gcRootAdd(fn *ast.CXFunction, offset valuetypes.CxMemoryAddress, specs []int, typ valuetypes.CxTypeCode, strct *ast.CXStruct, lengths []valuetypes.CxMemoryAddress) {
 	fn.ListOfSlots = append(fn.ListOfSlots, ast.CXFunctionSlot{
 		CXFunctionSlotOffset:     offset,
 		CXFunctionSlotLengths:    lengths,
@@ -39,8 +39,8 @@ func gcRootAdd(fn *ast.CXFunction, offset valuetypes.Pointer, specs []int, typ v
 
 // gcRootAddEscapeSlot adds the frame slot of an escaped local, which holds
 // its heap object, to fn.ListOfSlots.
-func gcRootAddEscapeSlot(fn *ast.CXFunction, offset valuetypes.Pointer) {
-	gcRootAdd(fn, offset, []int{opcodetable.DeclarationBasic, opcodetable.DeclarationPointer}, valuetypes.UNDEFINED, nil, nil)
+func gcRootAddEscapeSlot(fn *ast.CXFunction, offset valuetypes.CxMemoryAddress) {
+	gcRootAdd(fn, offset, []int{opcodetable.DeclarationBasic, opcodetable.DeclarationPointer}, valuetypes.CxTypeCodeUndefined, nil, nil)
 }
 
 // gcPointerDepthLimit bounds the struct nesting gcValueReferences follows.
@@ -48,7 +48,7 @@ const gcPointerDepthLimit = 16
 
 // gcValueReferences reports whether a value of declaration specifiers specs
 // holds a pointer, slice or str.
-func gcValueReferences(prgrm *ast.CXProgram, specs []int, typ valuetypes.Code, strct *ast.CXStruct, depth int) bool {
+func gcValueReferences(prgrm *ast.CXProgram, specs []int, typ valuetypes.CxTypeCode, strct *ast.CXStruct, depth int) bool {
 	if depth > gcPointerDepthLimit || len(specs) == 0 {
 		return false
 	}
@@ -59,7 +59,7 @@ func gcValueReferences(prgrm *ast.CXProgram, specs []int, typ valuetypes.Code, s
 		return gcValueReferences(prgrm, specs[:len(specs)-1], typ, strct, depth+1)
 	}
 	if strct == nil {
-		return typ == valuetypes.STR
+		return typ == valuetypes.CxTypeCodeText
 	}
 	for _, fieldIdx := range strct.Fields {
 		specs, typ, fieldStruct, _ := ast.SignatureGCDeclaration(prgrm, prgrm.CXTypeSignatureFromArrayGet(fieldIdx))

@@ -55,7 +55,7 @@ func constantsMark(prgrm *ast.CXProgram, names []*ast.CXArgument) {
 // their uses report nothing more.
 func constantsDeclareInvalid(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXArgument) {
 	if spec == nil {
-		spec = DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID)
+		spec = DeclarationSpecifiersBasic(prgrm, valuetypes.CxTypeCodeInvalid)
 	}
 	GlobalsDeclare(prgrm, names, spec, nil, nil, false)
 }

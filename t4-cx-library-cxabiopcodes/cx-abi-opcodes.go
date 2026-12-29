@@ -67,9 +67,9 @@ func cxAbiBytesCommandTake(prgrm *ast.CXProgram, commandType cxabi.CxAbiCommandS
 	signature := inputs[3].TypeSignature
 	var content []byte
 	switch {
-	case signature.TypeGet(prgrm) == valuetypes.UI8 && signature.Type == ast.TypeArrayAtomic:
+	case signature.TypeGet(prgrm) == valuetypes.CxTypeCodeUi8 && signature.Type == ast.TypeArrayAtomic:
 		content = prgrm.Memory[inputs[3].Offset : inputs[3].Offset+signature.ArraySizeGet(prgrm)]
-	case signature.TypeGet(prgrm) == valuetypes.UI8 && signature.Type == ast.TypeSliceAtomic:
+	case signature.TypeGet(prgrm) == valuetypes.CxTypeCodeUi8 && signature.Type == ast.TypeSliceAtomic:
 		content = inputs[3].SliceBytesGet(prgrm)
 	default:
 		ast.RuntimeFaultRaise(prgrm, cxAbiBytesTypeInvalid{})

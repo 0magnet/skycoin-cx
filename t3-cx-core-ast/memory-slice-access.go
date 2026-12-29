@@ -10,7 +10,7 @@ import (
 // TODO: panic(types.CX_RUNTIME_*) instead of silent failure.
 
 // SliceIndexValid ...
-func SliceIndexValid(prgrm *CXProgram, offset valuetypes.Pointer, index valuetypes.Pointer, sizeofElement valuetypes.Pointer) bool {
+func SliceIndexValid(prgrm *CXProgram, offset valuetypes.CxMemoryAddress, index valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) bool {
 	sliceElementCount := SliceLenGet(prgrm, offset)
 	elementsSizeBytes := sliceElementCount * sizeofElement
 	index -= valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + offset
@@ -22,7 +22,7 @@ func SliceIndexValid(prgrm *CXProgram, offset valuetypes.Pointer, index valuetyp
 }
 
 // SliceOffsetGet ...
-func SliceOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeSignature) valuetypes.Pointer {
+func SliceOffsetGet(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, argTypeSig *CXTypeSignature) valuetypes.CxMemoryAddress {
 	var element *CXArgument
 	if argTypeSig.Type == TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
@@ -49,8 +49,8 @@ func SliceOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeS
 // SliceHeaderGet returns the capacity and length of the slice object at
 // offset. A slice outside program memory, which only a damaged state or
 // image holds, raises RuntimeAddressInvalid and reads as empty.
-func SliceHeaderGet(prgrm *CXProgram, offset valuetypes.Pointer) []byte {
-	if offset > 0 && offset.Valid() {
+func SliceHeaderGet(prgrm *CXProgram, offset valuetypes.CxMemoryAddress) []byte {
+	if offset > 0 && offset.CxMemoryAddressValidCheckFof() {
 		end := uint64(offset) + uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes)
 		if end > uint64(len(prgrm.Memory)) {
 			RuntimeFaultRaise(prgrm, RuntimeAddressInvalid{})
@@ -62,8 +62,8 @@ func SliceHeaderGet(prgrm *CXProgram, offset valuetypes.Pointer) []byte {
 }
 
 // SliceLenGet ...
-func SliceLenGet(prgrm *CXProgram, offset valuetypes.Pointer) valuetypes.Pointer {
-	if offset > 0 && offset.Valid() {
+func SliceLenGet(prgrm *CXProgram, offset valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
+	if offset > 0 && offset.CxMemoryAddressValidCheckFof() {
 		sliceHeader := SliceHeaderGet(prgrm, offset)
 		return valuetypes.PtrRead(sliceHeader, valuetypes.PointerSizeBytes)
 	}
@@ -71,10 +71,10 @@ func SliceLenGet(prgrm *CXProgram, offset valuetypes.Pointer) valuetypes.Pointer
 }
 
 // SliceGet ...
-func SliceGet(prgrm *CXProgram, offset valuetypes.Pointer, sizeofElement valuetypes.Pointer) []byte {
-	if offset > 0 && offset.Valid() {
+func SliceGet(prgrm *CXProgram, offset valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) []byte {
+	if offset > 0 && offset.CxMemoryAddressValidCheckFof() {
 		sliceElementCount := SliceLenGet(prgrm, offset)
-		if sliceElementCount > 0 && sliceElementCount.Valid() {
+		if sliceElementCount > 0 && sliceElementCount.CxMemoryAddressValidCheckFof() {
 			elementsOffset := offset + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes - valuetypes.PointerSizeBytes
 			elementsSizeBytes := valuetypes.PointerSizeBytes + sliceElementCount*sizeofElement
 			return prgrm.Memory[elementsOffset : elementsOffset+elementsSizeBytes]
@@ -84,7 +84,7 @@ func SliceGet(prgrm *CXProgram, offset valuetypes.Pointer, sizeofElement valuety
 }
 
 // SliceElementsGet ...
-func SliceElementsGet(prgrm *CXProgram, offset valuetypes.Pointer, sizeofElement valuetypes.Pointer) []byte {
+func SliceElementsGet(prgrm *CXProgram, offset valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) []byte {
 	if slice := SliceGet(prgrm, offset, sizeofElement); slice != nil {
 		return slice[valuetypes.PointerSizeBytes:]
 	}
@@ -94,11 +94,11 @@ func SliceElementsGet(prgrm *CXProgram, offset valuetypes.Pointer, sizeofElement
 // SliceResizeEx does the logic required by `SliceResize`. It is separated because some other functions might have access to the offsets of the slices, but not the `CXArgument`s.
 // GCREACH: allocates a larger slice object, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-func SliceResizeEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, count valuetypes.Pointer, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
+func SliceResizeEx(prgrm *CXProgram, outputSliceOffset valuetypes.CxMemoryAddress, count valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	var outputSliceHeader []byte
-	var outputSliceCap valuetypes.Pointer
+	var outputSliceCap valuetypes.CxMemoryAddress
 
-	if outputSliceOffset > 0 && outputSliceOffset.Valid() {
+	if outputSliceOffset > 0 && outputSliceOffset.CxMemoryAddressValidCheckFof() {
 		outputSliceHeader = SliceHeaderGet(prgrm, outputSliceOffset)
 		outputSliceCap = valuetypes.PtrRead(outputSliceHeader, 0)
 	}
@@ -130,8 +130,8 @@ func SliceResizeEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, count
 
 // SliceElementLimit is the most elements of sizeofElement bytes that one
 // slice object can hold within the heap cap of prgrm.
-func SliceElementLimit(prgrm *CXProgram, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
-	var limit valuetypes.Pointer
+func SliceElementLimit(prgrm *CXProgram, sizeofElement valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
+	var limit valuetypes.CxMemoryAddress
 	if heapCap := HeapCap(prgrm); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes {
 		limit = heapCap - valuetypes.ObjectHeaderSizeBytes - opcodetable.SliceHeaderSizeBytes
 	}
@@ -143,7 +143,7 @@ func SliceElementLimit(prgrm *CXProgram, sizeofElement valuetypes.Pointer) value
 
 // sliceCapacityGrow doubles capacity up to at least requiredElementCount elements. A slice too
 // large for the heap is a heap exhausted error, before its size can wrap.
-func sliceCapacityGrow(prgrm *CXProgram, capacity valuetypes.Pointer, requiredElementCount valuetypes.Pointer, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
+func sliceCapacityGrow(prgrm *CXProgram, capacity valuetypes.CxMemoryAddress, requiredElementCount valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	limit := SliceElementLimit(prgrm, sizeofElement)
 	if requiredElementCount > limit {
 		HeapOutOfMemory(prgrm, uint64(valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes)+uint64(requiredElementCount)*uint64(sizeofElement))
@@ -162,7 +162,7 @@ func sliceCapacityGrow(prgrm *CXProgram, capacity valuetypes.Pointer, requiredEl
 // SliceResize ...
 // GCREACH: allocates a larger slice object, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-func SliceResize(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, inp *CXTypeSignature, count valuetypes.Pointer, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
+func SliceResize(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, out *CXTypeSignature, inp *CXTypeSignature, count valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
 	if prgrm.RuntimeFaultRaised() {
 		return inputSliceOffset
@@ -185,13 +185,13 @@ func SliceResize(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, 
 }
 
 // SliceCopyEx does the logic required by `SliceCopy`. It is separated because some other functions might have access to the offsets of the slices, but not the `CXArgument`s.
-func SliceCopyEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, inputSliceOffset valuetypes.Pointer, count valuetypes.Pointer, sizeofElement valuetypes.Pointer) {
-	var inputElementCount valuetypes.Pointer
-	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
+func SliceCopyEx(prgrm *CXProgram, outputSliceOffset valuetypes.CxMemoryAddress, inputSliceOffset valuetypes.CxMemoryAddress, count valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) {
+	var inputElementCount valuetypes.CxMemoryAddress
+	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
 		inputElementCount = SliceLenGet(prgrm, inputSliceOffset)
 	}
 
-	if outputSliceOffset > 0 && outputSliceOffset.Valid() {
+	if outputSliceOffset > 0 && outputSliceOffset.CxMemoryAddressValidCheckFof() {
 		outputSliceElements := SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
 		if (outputSliceOffset != inputSliceOffset) && inputElementCount > 0 {
 			copy(outputSliceElements, SliceElementsGet(prgrm, inputSliceOffset, sizeofElement))
@@ -200,7 +200,7 @@ func SliceCopyEx(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, inputSl
 }
 
 // SliceCopy copies the contents from the slice located at `inputSliceOffset` to the slice located at `outputSliceOffset`.
-func SliceCopy(prgrm *CXProgram, fp valuetypes.Pointer, outputSliceOffset valuetypes.Pointer, inp *CXTypeSignature, count valuetypes.Pointer, sizeofElement valuetypes.Pointer) {
+func SliceCopy(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, outputSliceOffset valuetypes.CxMemoryAddress, inp *CXTypeSignature, count valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
 	if prgrm.RuntimeFaultRaised() {
 		return
@@ -209,13 +209,13 @@ func SliceCopy(prgrm *CXProgram, fp valuetypes.Pointer, outputSliceOffset valuet
 }
 
 // SliceAppendResize prepares a slice to be able to store a new object of length `sizeofElement`. It checks if the slice needs to be relocated in memory, and if it is needed it relocates it and a new `outputSliceOffset` is calculated for the new slice.
-func SliceAppendResize(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, inp *CXTypeSignature, sizeofElement valuetypes.Pointer, appendElementCount valuetypes.Pointer) valuetypes.Pointer {
+func SliceAppendResize(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, out *CXTypeSignature, inp *CXTypeSignature, sizeofElement valuetypes.CxMemoryAddress, appendElementCount valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
 	if prgrm.RuntimeFaultRaised() {
 		return inputSliceOffset
 	}
-	var inputElementCount valuetypes.Pointer
-	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
+	var inputElementCount valuetypes.CxMemoryAddress
+	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
 		inputElementCount = SliceLenGet(prgrm, inputSliceOffset)
 	}
 
@@ -224,27 +224,27 @@ func SliceAppendResize(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSigna
 }
 
 // SliceAppendWrite writes `object` to a slice that is guaranteed to be able to hold `object`, i.e. it had to be checked by `SliceAppendResize` first in case it needed to be resized.
-func SliceAppendWrite(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, elementBytes []byte, index valuetypes.Pointer) {
+func SliceAppendWrite(prgrm *CXProgram, outputSliceOffset valuetypes.CxMemoryAddress, elementBytes []byte, index valuetypes.CxMemoryAddress) {
 	sizeofElement := valuetypes.IntToPtrCast(len(elementBytes))
 	outputSliceElements := SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
 	copy(outputSliceElements[index*sizeofElement:], elementBytes)
 }
 
 // SliceAppendWriteByte writes `object` to a slice that is guaranteed to be able to hold `object`, i.e. it had to be checked by `SliceAppendResize` first in case it needed to be resized.
-func SliceAppendWriteByte(prgrm *CXProgram, outputSliceOffset valuetypes.Pointer, elementBytes []byte, index valuetypes.Pointer) {
+func SliceAppendWriteByte(prgrm *CXProgram, outputSliceOffset valuetypes.CxMemoryAddress, elementBytes []byte, index valuetypes.CxMemoryAddress) {
 	outputSliceElements := SliceElementsGet(prgrm, outputSliceOffset, 1)
 	copy(outputSliceElements[index:], elementBytes)
 }
 
 // SliceInsert ...
-func SliceInsert(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, inp *CXTypeSignature, index valuetypes.Pointer, elementBytes []byte) valuetypes.Pointer {
+func SliceInsert(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, out *CXTypeSignature, inp *CXTypeSignature, index valuetypes.CxMemoryAddress, elementBytes []byte) valuetypes.CxMemoryAddress {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
 	if prgrm.RuntimeFaultRaised() {
 		return inputSliceOffset
 	}
 
-	var inputElementCount valuetypes.Pointer
-	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
+	var inputElementCount valuetypes.CxMemoryAddress
+	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
 		inputElementCount = SliceLenGet(prgrm, inputSliceOffset)
 	}
 
@@ -267,14 +267,14 @@ func SliceInsert(prgrm *CXProgram, fp valuetypes.Pointer, out *CXTypeSignature, 
 
 // SliceRemove removes the element at index in place and returns the input
 // slice object, which the result shares with the input as append does.
-func SliceRemove(prgrm *CXProgram, fp valuetypes.Pointer, inp *CXTypeSignature, index valuetypes.Pointer, sizeofElement valuetypes.Pointer) valuetypes.Pointer {
+func SliceRemove(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, inp *CXTypeSignature, index valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
 	if prgrm.RuntimeFaultRaised() {
 		return inputSliceOffset
 	}
 
-	var inputElementCount valuetypes.Pointer
-	if inputSliceOffset != 0 && inputSliceOffset.Valid() {
+	var inputElementCount valuetypes.CxMemoryAddress
+	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
 		inputElementCount = SliceLenGet(prgrm, inputSliceOffset)
 	}
 
@@ -294,10 +294,10 @@ func SliceRemove(prgrm *CXProgram, fp valuetypes.Pointer, inp *CXTypeSignature, 
 // serialization and to store OS input arguments.
 // GCREACH: allocates a larger slice object, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-func SliceWrite(prgrm *CXProgram, off valuetypes.Pointer, inp []byte) valuetypes.Pointer {
+func SliceWrite(prgrm *CXProgram, off valuetypes.CxMemoryAddress, inp []byte) valuetypes.CxMemoryAddress {
 	// TODO: Check all these parses from/to int32/int.
-	var inputElementCount valuetypes.Pointer
-	if off != 0 && off.Valid() {
+	var inputElementCount valuetypes.CxMemoryAddress
+	if off != 0 && off.CxMemoryAddressValidCheckFof() {
 		inputElementCount = SliceLenGet(prgrm, off)
 	}
 

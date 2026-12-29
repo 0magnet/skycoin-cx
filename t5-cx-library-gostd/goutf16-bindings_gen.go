@@ -11,15 +11,15 @@ import (
 )
 
 // goutf16Functions are the functions of unicode/utf16 that CX calls as sys/goutf16.
-func goutf16Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "goutf16.AppendRune", FunctionInputs: "[]ui16 i32", FunctionOutputs: "[]ui16", FunctionRun: opGoutf16AppendRune},
-		{FunctionName: "goutf16.Decode", FunctionInputs: "[]ui16", FunctionOutputs: "[]i32", FunctionRun: opGoutf16Decode},
-		{FunctionName: "goutf16.DecodeRune", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGoutf16DecodeRune, FunctionVmRun: vmGoutf16DecodeRune},
-		{FunctionName: "goutf16.Encode", FunctionInputs: "[]i32", FunctionOutputs: "[]ui16", FunctionRun: opGoutf16Encode},
-		{FunctionName: "goutf16.EncodeRune", FunctionInputs: "i32", FunctionOutputs: "i32 i32", FunctionRun: opGoutf16EncodeRune, FunctionVmRun: vmGoutf16EncodeRune},
-		{FunctionName: "goutf16.IsSurrogate", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGoutf16IsSurrogate, FunctionVmRun: vmGoutf16IsSurrogate},
-		{FunctionName: "goutf16.RuneLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGoutf16RuneLen, FunctionVmRun: vmGoutf16RuneLen},
+func goutf16Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "goutf16.AppendRune", RegisteredFunctionDefinitionInputs: "[]ui16 i32", RegisteredFunctionDefinitionOutputs: "[]ui16", RegisteredFunctionDefinitionRun: opGoutf16AppendRune},
+		{RegisteredFunctionDefinitionName: "goutf16.Decode", RegisteredFunctionDefinitionInputs: "[]ui16", RegisteredFunctionDefinitionOutputs: "[]i32", RegisteredFunctionDefinitionRun: opGoutf16Decode},
+		{RegisteredFunctionDefinitionName: "goutf16.DecodeRune", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoutf16DecodeRune, RegisteredFunctionDefinitionVmRun: vmGoutf16DecodeRune},
+		{RegisteredFunctionDefinitionName: "goutf16.Encode", RegisteredFunctionDefinitionInputs: "[]i32", RegisteredFunctionDefinitionOutputs: "[]ui16", RegisteredFunctionDefinitionRun: opGoutf16Encode},
+		{RegisteredFunctionDefinitionName: "goutf16.EncodeRune", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 i32", RegisteredFunctionDefinitionRun: opGoutf16EncodeRune, RegisteredFunctionDefinitionVmRun: vmGoutf16EncodeRune},
+		{RegisteredFunctionDefinitionName: "goutf16.IsSurrogate", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGoutf16IsSurrogate, RegisteredFunctionDefinitionVmRun: vmGoutf16IsSurrogate},
+		{RegisteredFunctionDefinitionName: "goutf16.RuneLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoutf16RuneLen, RegisteredFunctionDefinitionVmRun: vmGoutf16RuneLen},
 	}
 }
 
@@ -50,10 +50,10 @@ func opGoutf16DecodeRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // vmGoutf16DecodeRune is the vm form of opGoutf16DecodeRune.
 func vmGoutf16DecodeRune(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
-	input1 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+4)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
+	input1 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+4)))
 	output0 := utf16.DecodeRune(input0, input1)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+8), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+8), int32(output0))
 }
 
 // opGoutf16Encode is utf16.Encode, func(s []rune) []uint16.
@@ -74,10 +74,10 @@ func opGoutf16EncodeRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // vmGoutf16EncodeRune is the vm form of opGoutf16EncodeRune.
 func vmGoutf16EncodeRune(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0, output1 := utf16.EncodeRune(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+8), int32(output1))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+8), int32(output1))
 }
 
 // opGoutf16IsSurrogate is utf16.IsSurrogate, func(r rune) bool.
@@ -89,9 +89,9 @@ func opGoutf16IsSurrogate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 // vmGoutf16IsSurrogate is the vm form of opGoutf16IsSurrogate.
 func vmGoutf16IsSurrogate(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := utf16.IsSurrogate(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGoutf16RuneLen is utf16.RuneLen, func(r rune) int.
@@ -103,7 +103,7 @@ func opGoutf16RuneLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 
 // vmGoutf16RuneLen is the vm form of opGoutf16RuneLen.
 func vmGoutf16RuneLen(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := utf16.RuneLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }

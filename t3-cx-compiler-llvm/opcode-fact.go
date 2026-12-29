@@ -16,9 +16,9 @@ import (
 type OpcodeFact struct {
 	OpcodeFactName      opcodetable.CXBuiltinName
 	OpcodeFactOperation OpcodeOperationName
-	OpcodeFactType      valuetypes.Code
+	OpcodeFactType      valuetypes.CxTypeCode
 	OpcodeFactInputs    uint8
-	OpcodeFactResult    valuetypes.Code
+	OpcodeFactResult    valuetypes.CxTypeCode
 	OpcodeFactTemplate  OpcodeTemplateText
 }
 

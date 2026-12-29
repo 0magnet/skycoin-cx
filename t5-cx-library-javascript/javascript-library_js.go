@@ -17,42 +17,42 @@ import (
 const LibraryName = "js"
 
 // BrowserJavascriptLibraryMakeFof is sys/js for a js/wasm host to register with
-// extension.LibraryRegister or cx.CommandWithLibrariesExecuteFon.
-func BrowserJavascriptLibraryMakeFof() extension.Library {
-	return extension.Library{
-		LibraryName:   LibraryName,
-		LibraryRunEnd: valueReferenceTableReset,
-		LibraryFunctions: []extension.Function{
-			{FunctionName: "js.Global", FunctionOutputs: "i32", FunctionRun: opGlobal},
-			{FunctionName: "js.PropertyGet", FunctionInputs: "i32 str", FunctionOutputs: "i32", FunctionRun: opPropertyGet},
-			{FunctionName: "js.PropertySet", FunctionInputs: "i32 str i32", FunctionRun: opPropertySet},
-			{FunctionName: "js.IndexGet", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opIndexGet},
-			{FunctionName: "js.IndexSet", FunctionInputs: "i32 i32 i32", FunctionRun: opIndexSet},
-			{FunctionName: "js.MethodCall", FunctionInputs: "i32 str []i32", FunctionOutputs: "i32 bool", FunctionRun: opMethodCall},
-			{FunctionName: "js.FunctionInvoke", FunctionInputs: "i32 []i32", FunctionOutputs: "i32 bool", FunctionRun: opFunctionInvoke},
-			{FunctionName: "js.ConstructorNew", FunctionInputs: "i32 []i32", FunctionOutputs: "i32 bool", FunctionRun: opConstructorNew},
-			{FunctionName: "js.ValueRelease", FunctionInputs: "i32", FunctionRun: opValueRelease},
-			{FunctionName: "js.ValueOfF64", FunctionInputs: "f64", FunctionOutputs: "i32", FunctionRun: opValueOfF64},
-			{FunctionName: "js.ValueOfI32", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opValueOfI32},
-			{FunctionName: "js.ValueOfStr", FunctionInputs: "str", FunctionOutputs: "i32", FunctionRun: opValueOfStr},
-			{FunctionName: "js.ValueOfBool", FunctionInputs: "bool", FunctionOutputs: "i32", FunctionRun: opValueOfBool},
-			{FunctionName: "js.ValueOfF32Slice", FunctionInputs: "[]f32", FunctionOutputs: "i32", FunctionRun: opValueOfF32Slice},
-			{FunctionName: "js.ValueOfUI8Slice", FunctionInputs: "[]ui8", FunctionOutputs: "i32", FunctionRun: opValueOfUI8Slice},
-			{FunctionName: "js.ValueF64", FunctionInputs: "i32", FunctionOutputs: "f64", FunctionRun: opValueF64},
-			{FunctionName: "js.ValueI32", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opValueI32},
-			{FunctionName: "js.ValueStr", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opValueStr},
-			{FunctionName: "js.ValueBool", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opValueBool},
-			{FunctionName: "js.ValueTypeCode", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opValueTypeCode},
-			{FunctionName: "js.ValueLengthCount", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opValueLengthCount},
-			{FunctionName: "js.ValueF32Slice", FunctionInputs: "i32", FunctionOutputs: "[]f32", FunctionRun: opValueF32Slice},
-			{FunctionName: "js.ValueUI8Slice", FunctionInputs: "i32", FunctionOutputs: "[]ui8", FunctionRun: opValueUI8Slice},
-			{FunctionName: "js.ValueEqual", FunctionInputs: "i32 i32", FunctionOutputs: "bool", FunctionRun: opValueEqual},
-			{FunctionName: "js.FunctionMake", FunctionOutputs: "i32", FunctionRun: opFunctionMake},
-			{FunctionName: "js.FunctionCallNext", FunctionInputs: "i32", FunctionOutputs: "i32 bool", FunctionRun: opFunctionCallNext},
-			{FunctionName: "js.PromiseAwait", FunctionInputs: "i32", FunctionOutputs: "i32 bool", FunctionRun: opPromiseAwait},
-			{FunctionName: "js.FrameWait", FunctionOutputs: "f64", FunctionRun: opFrameWait},
-			{FunctionName: "js.WebglContext", FunctionOutputs: "i32", FunctionRun: opWebglContext},
-			{FunctionName: "js.WebglTexture", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opWebglTexture},
+// extension.LibraryRegisterFon or cx.CommandWithLibrariesExecuteFon.
+func BrowserJavascriptLibraryMakeFof() extension.RegisteredLibraryDefinition {
+	return extension.RegisteredLibraryDefinition{
+		RegisteredLibraryDefinitionName:   LibraryName,
+		RegisteredLibraryDefinitionRunEnd: valueReferenceTableReset,
+		RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{
+			{RegisteredFunctionDefinitionName: "js.Global", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGlobal},
+			{RegisteredFunctionDefinitionName: "js.PropertyGet", RegisteredFunctionDefinitionInputs: "i32 str", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opPropertyGet},
+			{RegisteredFunctionDefinitionName: "js.PropertySet", RegisteredFunctionDefinitionInputs: "i32 str i32", RegisteredFunctionDefinitionRun: opPropertySet},
+			{RegisteredFunctionDefinitionName: "js.IndexGet", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opIndexGet},
+			{RegisteredFunctionDefinitionName: "js.IndexSet", RegisteredFunctionDefinitionInputs: "i32 i32 i32", RegisteredFunctionDefinitionRun: opIndexSet},
+			{RegisteredFunctionDefinitionName: "js.MethodCall", RegisteredFunctionDefinitionInputs: "i32 str []i32", RegisteredFunctionDefinitionOutputs: "i32 bool", RegisteredFunctionDefinitionRun: opMethodCall},
+			{RegisteredFunctionDefinitionName: "js.FunctionInvoke", RegisteredFunctionDefinitionInputs: "i32 []i32", RegisteredFunctionDefinitionOutputs: "i32 bool", RegisteredFunctionDefinitionRun: opFunctionInvoke},
+			{RegisteredFunctionDefinitionName: "js.ConstructorNew", RegisteredFunctionDefinitionInputs: "i32 []i32", RegisteredFunctionDefinitionOutputs: "i32 bool", RegisteredFunctionDefinitionRun: opConstructorNew},
+			{RegisteredFunctionDefinitionName: "js.ValueRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opValueRelease},
+			{RegisteredFunctionDefinitionName: "js.ValueOfF64", RegisteredFunctionDefinitionInputs: "f64", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueOfF64},
+			{RegisteredFunctionDefinitionName: "js.ValueOfI32", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueOfI32},
+			{RegisteredFunctionDefinitionName: "js.ValueOfStr", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueOfStr},
+			{RegisteredFunctionDefinitionName: "js.ValueOfBool", RegisteredFunctionDefinitionInputs: "bool", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueOfBool},
+			{RegisteredFunctionDefinitionName: "js.ValueOfF32Slice", RegisteredFunctionDefinitionInputs: "[]f32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueOfF32Slice},
+			{RegisteredFunctionDefinitionName: "js.ValueOfUI8Slice", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueOfUI8Slice},
+			{RegisteredFunctionDefinitionName: "js.ValueF64", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "f64", RegisteredFunctionDefinitionRun: opValueF64},
+			{RegisteredFunctionDefinitionName: "js.ValueI32", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueI32},
+			{RegisteredFunctionDefinitionName: "js.ValueStr", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opValueStr},
+			{RegisteredFunctionDefinitionName: "js.ValueBool", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opValueBool},
+			{RegisteredFunctionDefinitionName: "js.ValueTypeCode", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueTypeCode},
+			{RegisteredFunctionDefinitionName: "js.ValueLengthCount", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opValueLengthCount},
+			{RegisteredFunctionDefinitionName: "js.ValueF32Slice", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "[]f32", RegisteredFunctionDefinitionRun: opValueF32Slice},
+			{RegisteredFunctionDefinitionName: "js.ValueUI8Slice", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opValueUI8Slice},
+			{RegisteredFunctionDefinitionName: "js.ValueEqual", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opValueEqual},
+			{RegisteredFunctionDefinitionName: "js.FunctionMake", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opFunctionMake},
+			{RegisteredFunctionDefinitionName: "js.FunctionCallNext", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 bool", RegisteredFunctionDefinitionRun: opFunctionCallNext},
+			{RegisteredFunctionDefinitionName: "js.PromiseAwait", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 bool", RegisteredFunctionDefinitionRun: opPromiseAwait},
+			{RegisteredFunctionDefinitionName: "js.FrameWait", RegisteredFunctionDefinitionOutputs: "f64", RegisteredFunctionDefinitionRun: opFrameWait},
+			{RegisteredFunctionDefinitionName: "js.WebglContext", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opWebglContext},
+			{RegisteredFunctionDefinitionName: "js.WebglTexture", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opWebglTexture},
 		},
 	}
 }
@@ -164,7 +164,7 @@ func opValueOfBool(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 }
 
 // sliceBytesInput returns the bytes of the elements of a slice input.
-func sliceBytesInput(prgrm *ast.CXProgram, input *ast.CXValue, elementSizeBytes valuetypes.Pointer) []byte {
+func sliceBytesInput(prgrm *ast.CXProgram, input *ast.CXValue, elementSizeBytes valuetypes.CxMemoryAddress) []byte {
 	return ast.SliceElementsGet(prgrm, input.PtrGet(prgrm), elementSizeBytes)
 }
 

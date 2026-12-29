@@ -35,28 +35,28 @@ func TestFunctionalASTAPIFunctions(t *testing.T) {
 	})
 
 	t.Run("add first input to function", func(t *testing.T) {
-		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32)
+		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCodeI32)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add second input to function", func(t *testing.T) {
-		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputTwo", valuetypes.I32)
+		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputTwo", valuetypes.CxTypeCodeI32)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add first output to function", func(t *testing.T) {
-		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16)
+		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCodeI16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add second output to function", func(t *testing.T) {
-		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputTwo", valuetypes.I16)
+		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputTwo", valuetypes.CxTypeCodeI16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}

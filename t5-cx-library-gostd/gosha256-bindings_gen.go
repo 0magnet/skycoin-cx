@@ -11,19 +11,19 @@ import (
 )
 
 // gosha256Functions are the functions of crypto/sha256 that CX calls as sys/gosha256.
-func gosha256Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gosha256.New", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGosha256New},
-		{FunctionName: "gosha256.New224", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGosha256New224},
-		{FunctionName: "gosha256.Sum224", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGosha256Sum224},
-		{FunctionName: "gosha256.Sum256", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGosha256Sum256},
-		{FunctionName: "gosha256.HashBlockSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGosha256HashBlockSize},
-		{FunctionName: "gosha256.HashReset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGosha256HashReset},
-		{FunctionName: "gosha256.HashSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGosha256HashSize},
-		{FunctionName: "gosha256.HashSum", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGosha256HashSum},
-		{FunctionName: "gosha256.HashWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGosha256HashWrite},
-		{FunctionName: "gosha256.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gosha256.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gosha256Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gosha256.New", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosha256New},
+		{RegisteredFunctionDefinitionName: "gosha256.New224", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosha256New224},
+		{RegisteredFunctionDefinitionName: "gosha256.Sum224", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGosha256Sum224},
+		{RegisteredFunctionDefinitionName: "gosha256.Sum256", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGosha256Sum256},
+		{RegisteredFunctionDefinitionName: "gosha256.HashBlockSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosha256HashBlockSize},
+		{RegisteredFunctionDefinitionName: "gosha256.HashReset", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGosha256HashReset},
+		{RegisteredFunctionDefinitionName: "gosha256.HashSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosha256HashSize},
+		{RegisteredFunctionDefinitionName: "gosha256.HashSum", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGosha256HashSum},
+		{RegisteredFunctionDefinitionName: "gosha256.HashWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGosha256HashWrite},
+		{RegisteredFunctionDefinitionName: "gosha256.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gosha256.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

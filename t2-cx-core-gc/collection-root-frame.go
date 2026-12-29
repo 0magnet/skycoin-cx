@@ -7,6 +7,6 @@ import (
 // CollectionRootFrame is a live frame, its frame pointer and the roots of its
 // function.
 type CollectionRootFrame struct {
-	CollectionRootFramePointer valuetypes.Pointer
+	CollectionRootFramePointer valuetypes.CxMemoryAddress
 	CollectionRootFrameRoots   []CollectionRoot
 }

@@ -11,17 +11,17 @@ import (
 )
 
 // gosha1Functions are the functions of crypto/sha1 that CX calls as sys/gosha1.
-func gosha1Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gosha1.New", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGosha1New},
-		{FunctionName: "gosha1.Sum", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGosha1Sum},
-		{FunctionName: "gosha1.HashBlockSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGosha1HashBlockSize},
-		{FunctionName: "gosha1.HashReset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGosha1HashReset},
-		{FunctionName: "gosha1.HashSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGosha1HashSize},
-		{FunctionName: "gosha1.HashSum", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGosha1HashSum},
-		{FunctionName: "gosha1.HashWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGosha1HashWrite},
-		{FunctionName: "gosha1.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gosha1.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gosha1Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gosha1.New", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosha1New},
+		{RegisteredFunctionDefinitionName: "gosha1.Sum", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGosha1Sum},
+		{RegisteredFunctionDefinitionName: "gosha1.HashBlockSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosha1HashBlockSize},
+		{RegisteredFunctionDefinitionName: "gosha1.HashReset", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGosha1HashReset},
+		{RegisteredFunctionDefinitionName: "gosha1.HashSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosha1HashSize},
+		{RegisteredFunctionDefinitionName: "gosha1.HashSum", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGosha1HashSum},
+		{RegisteredFunctionDefinitionName: "gosha1.HashWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGosha1HashWrite},
+		{RegisteredFunctionDefinitionName: "gosha1.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gosha1.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

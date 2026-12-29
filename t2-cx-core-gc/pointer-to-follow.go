@@ -6,6 +6,6 @@ import (
 
 // PointerToFollow is a pointer the mark has yet to follow, and its ReferenceLayout.
 type PointerToFollow struct {
-	PointerToFollowAddress valuetypes.Pointer
+	PointerToFollowAddress valuetypes.CxMemoryAddress
 	PointerToFollowType    *ReferenceLayout
 }

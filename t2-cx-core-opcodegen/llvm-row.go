@@ -10,9 +10,9 @@ type llvmRow struct {
 	ident     irOpcodeName
 	row       opcodetable.OpcodeDefinition
 	operation cxOperationName
-	operand   valuetypes.Code
+	operand   valuetypes.CxTypeCode
 	// output is the type of the one output, UNDEFINED for none.
-	output valuetypes.Code
+	output valuetypes.CxTypeCode
 	// conversion is a row named from.to.
 	conversion bool
 }

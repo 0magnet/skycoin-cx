@@ -39,14 +39,14 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	})
 
 	t.Run("add input to function", func(t *testing.T) {
-		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32)
+		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCodeI32)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add output to function", func(t *testing.T) {
-		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16)
+		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCodeI16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
@@ -63,21 +63,21 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 		buf := new(bytes.Buffer)
 		var num int32 = 5
 		binary.Write(buf, binary.LittleEndian, num)
-		err := astapi.ExpressionLiteralInputAdd(cxprogram, "main", "TestFunction", buf.Bytes(), valuetypes.I16, 1)
+		err := astapi.ExpressionLiteralInputAdd(cxprogram, "main", "TestFunction", buf.Bytes(), valuetypes.CxTypeCodeI16, 1)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add second input to expression", func(t *testing.T) {
-		err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", valuetypes.I16, 1)
+		err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", valuetypes.CxTypeCodeI16, 1)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add output to expression", func(t *testing.T) {
-		err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", valuetypes.I16, 1)
+		err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", valuetypes.CxTypeCodeI16, 1)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
@@ -124,7 +124,7 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	})
 
 	t.Run("add global", func(t *testing.T) {
-		_, arg := ast.GlobalMake(cxprogram, cxprogram.CXProgramNameIntern("testGlobal"), valuetypes.I16, ast.SourceFileGidNil, -1)
+		_, arg := ast.GlobalMake(cxprogram, cxprogram.CXProgramNameIntern("testGlobal"), valuetypes.CxTypeCodeI16, ast.SourceFileGidNil, -1)
 
 		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S1589.
@@ -140,14 +140,14 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	})
 
 	t.Run("get accessible i16 args", func(t *testing.T) {
-		args, err := astapi.FunctionAccessibleArgsByTypeGet(cxprogram, "main", "TestFunction", valuetypes.I16)
+		args, err := astapi.FunctionAccessibleArgsByTypeGet(cxprogram, "main", "TestFunction", valuetypes.CxTypeCodeI16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 
 		got := map[string]bool{}
 		for _, arg := range args {
-			t.Logf("Arg (name,type)=(%v,%v)\n", cxprogram.CXProgramNameText(arg.NameGid), valuetypes.Code(arg.Meta))
+			t.Logf("Arg (name,type)=(%v,%v)\n", cxprogram.CXProgramNameText(arg.NameGid), valuetypes.CxTypeCode(arg.Meta))
 			got[string(cxprogram.CXProgramNameText(arg.NameGid))] = true
 		}
 		for _, want := range []string{"testGlobal", "y"} {

@@ -21,11 +21,11 @@ func TestFunctionalLibraryTablePackageClassified(t *testing.T) {
 	}
 	for _, library := range LibraryTable {
 		// The random opcodes are type functions such as i32.rand, of no package.
-		if library.LibraryCode == LibraryCodeRandom {
+		if library.LibraryDefinitionCode == LibraryCodeRandom {
 			continue
 		}
-		if rows[library.LibraryName] != 1 {
-			t.Errorf("library %s is named by %d rows of PackageClassTable, want 1", library.LibraryName, rows[library.LibraryName])
+		if rows[library.LibraryDefinitionName] != 1 {
+			t.Errorf("library %s is named by %d rows of PackageClassTable, want 1", library.LibraryDefinitionName, rows[library.LibraryDefinitionName])
 		}
 	}
 }

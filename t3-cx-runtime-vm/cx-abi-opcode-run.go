@@ -109,7 +109,7 @@ func (machine *Machine) hostAbiBufferBytes(reference *cxabi.CxAbiCxIrRunHostRefe
 	if address > uint64(len(memory)) || sizeBytes > uint64(len(memory))-address {
 		return machine.slowStop(StopAddressInvalid)
 	}
-	count := valuetypes.I64Read(memory, valuetypes.Pointer(offset+2*hostAbiBlockFieldSizeBytes))
+	count := valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(offset+2*hostAbiBlockFieldSizeBytes))
 	if count < 0 || uint64(count) > sizeBytes {
 		return machine.hostAbiRefuse(commandType, outputs, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange)
 	}
@@ -137,7 +137,7 @@ func (machine *Machine) hostAbiFinish(reference *cxabi.CxAbiCxIrRunHostReference
 	}
 	fieldsEnd := uint32(cxabi.CxAbiCommandStructFixedSizeBytesTable[command.CxAbiCommandStructTypeCodeReadFof().CxAbiCommandStructTypeCodeTableIndexReadFof()])
 	copied := copy(machine.MachineMemory[outputs:], command[cxabi.CxAbiCommandStructHeaderSizeBytes+inputBytes:fieldsEnd])
-	valuetypes.I64Write(machine.MachineMemory, valuetypes.Pointer(outputs+uint32(copied)), int64(command.CxAbiCommandStructErrorCodeReadFof()))
+	valuetypes.I64Write(machine.MachineMemory, valuetypes.CxMemoryAddress(outputs+uint32(copied)), int64(command.CxAbiCommandStructErrorCodeReadFof()))
 	reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReleaseFon()
 	return stopSlow
 }
@@ -148,6 +148,6 @@ func (machine *Machine) hostAbiRefuse(commandType cxabi.CxAbiCommandStructTypeCo
 	index := commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()
 	outputBytes := uint32(cxabi.CxAbiCommandStructFixedSizeBytesTable[index]-cxabi.CxAbiCommandStructHeaderSizeBytes) - uint32(cxabi.CxAbiCommandStructInputFieldCountTable[index])*hostAbiBlockFieldSizeBytes
 	clear(machine.MachineMemory[outputs : outputs+outputBytes])
-	valuetypes.I64Write(machine.MachineMemory, valuetypes.Pointer(outputs+outputBytes), int64(commandError))
+	valuetypes.I64Write(machine.MachineMemory, valuetypes.CxMemoryAddress(outputs+outputBytes), int64(commandError))
 	return stopSlow
 }

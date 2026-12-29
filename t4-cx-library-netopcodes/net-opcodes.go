@@ -12,7 +12,7 @@ import (
 // runtime error of any other buffer.
 func netBufferView(prgrm *ast.CXProgram, cxValue *ast.CXValue) ([]byte, bool) {
 	signature := cxValue.TypeSignature
-	if signature.TypeGet(prgrm) == valuetypes.UI8 {
+	if signature.TypeGet(prgrm) == valuetypes.CxTypeCodeUi8 {
 		switch signature.Type {
 		case ast.TypeArrayAtomic:
 			return prgrm.Memory[cxValue.Offset : cxValue.Offset+signature.ArraySizeGet(prgrm)], true

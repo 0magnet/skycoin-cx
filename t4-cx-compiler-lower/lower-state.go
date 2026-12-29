@@ -56,19 +56,19 @@ type state struct {
 }
 
 // function lowers fn into stateImage.ImageFuncs[functionIndex].
-func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, bool) {
+func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (CxIrFunctionLowerFailure, bool) {
 	s.stateLocals = s.stateLocals[:0]
-	failure := Failure{FailureFunction: functionIndex}
+	failure := CxIrFunctionLowerFailure{CxIrFunctionLowerFailureFunction: functionIndex}
 	lowered := ir.Func{FuncFrameSizeBytes: pointerToUint32(s.stateProgram, fn.FrameSizeBytes)}
 	s.stateFrameSizeBytes = lowered.FuncFrameSizeBytes
 
 	var reason ReasonCode
 	if lowered.FuncInputs, reason = s.slots(fn.InputsGet(s.stateProgram), lowered.FuncFrameSizeBytes); reason != ReasonNone {
-		failure.FailureReason = ReasonParameterLayout
+		failure.CxIrFunctionLowerFailureReason = ReasonParameterLayout
 		return failure, true
 	}
 	if lowered.FuncOutputs, reason = s.slots(fn.OutputsGet(s.stateProgram), lowered.FuncFrameSizeBytes); reason != ReasonNone {
-		failure.FailureReason = ReasonParameterLayout
+		failure.CxIrFunctionLowerFailureReason = ReasonParameterLayout
 		return failure, true
 	}
 	for i, signatureIndex := range fn.InputsGet(s.stateProgram) {
@@ -89,7 +89,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 
 	for line := 0; line < lineCount; line++ {
 		expressionPc[line] = uint32(len(code))
-		failure.FailureExpression = uint32(line)
+		failure.CxIrFunctionLowerFailureExpression = uint32(line)
 		s.stateScratchUsed = 0
 		expr := &fn.Expressions[line]
 
@@ -105,7 +105,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 			continue
 		case ast.CXOperationTypeAtomicOperator:
 		default:
-			failure.FailureReason = ReasonExpressionType
+			failure.CxIrFunctionLowerFailureReason = ReasonExpressionType
 			return failure, true
 		}
 
@@ -122,7 +122,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 			var fixup jumpFixup
 			var jump bool
 			s.stateAtomicOperatorIndex, s.stateExpressionIndex = expr.Index, line
-			code, fixup, jump, reason, failure.FailureOpcode = s.builtIn(code, line, cxAtomicOp, operator)
+			code, fixup, jump, reason, failure.CxIrFunctionLowerFailureOpcode = s.builtIn(code, line, cxAtomicOp, operator)
 			if jump {
 				fixups = append(fixups, fixup)
 			}
@@ -133,7 +133,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 			code, reason = s.call(code, cxAtomicOp, operator)
 		}
 		if reason != ReasonNone {
-			failure.FailureReason = reason
+			failure.CxIrFunctionLowerFailureReason = reason
 			return failure, true
 		}
 	}
@@ -155,7 +155,7 @@ func (s *state) function(functionIndex uint32, fn *ast.CXFunction) (Failure, boo
 	s.localsEnd(&lowered)
 	s.stateImage.ImageLines = append(s.stateImage.ImageLines, lines...)
 	s.stateImage.ImageFuncs[functionIndex] = lowered
-	return Failure{}, false
+	return CxIrFunctionLowerFailure{}, false
 }
 
 // declaration zeroes a declared variable, as stepDeclarationRun does. It
@@ -166,7 +166,7 @@ func (s *state) declaration(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator) (
 		return code, ReasonOperandCount
 	}
 	signature := s.stateProgram.CXTypeSignatureFromArrayGet(outputs[0])
-	var offset valuetypes.Pointer
+	var offset valuetypes.CxMemoryAddress
 	switch signature.Type {
 	case ast.TypeCXArgumentDeprecate:
 		offset = s.stateProgram.CXArgGet(ast.CXArgumentIndex(signature.Meta)).Offset
@@ -273,10 +273,10 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		code, reason := s.sliceOfStr(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
 	case s.stateI32StrCode:
-		code, reason := s.strOfInteger(code, inputs, outputs, valuetypes.I32)
+		code, reason := s.strOfInteger(code, inputs, outputs, valuetypes.CxTypeCodeI32)
 		return code, noFixup, false, reason, 0
 	case s.stateI64StrCode:
-		code, reason := s.strOfInteger(code, inputs, outputs, valuetypes.I64)
+		code, reason := s.strOfInteger(code, inputs, outputs, valuetypes.CxTypeCodeI64)
 		return code, noFixup, false, reason, 0
 	case s.stateLengthCode:
 		code, reason := s.sliceLength(code, inputs, outputs)
@@ -741,7 +741,7 @@ func (s *state) placeOfSignature(code []ir.Instr, signatureIndex ast.CXTypeSigna
 			}
 		}
 		details := prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta)
-		elementSizeBytes := pointerToUint32(s.stateProgram, valuetypes.Code(details.Meta).Size())
+		elementSizeBytes := pointerToUint32(s.stateProgram, valuetypes.CxTypeCode(details.Meta).CxTypeCodeSizeInBytesReadFof())
 		for i, indexSignature := range details.Indexes {
 			if i >= len(details.Lengths) {
 				return code, p, ReasonOperandIndexed
@@ -768,7 +768,7 @@ func (s *state) placeOfSignature(code []ir.Instr, signatureIndex ast.CXTypeSigna
 		}
 		// The elements of an outer slice are pointers to the inner slices,
 		// as finalOffsetSliceIndexes reads them.
-		elementSizeBytes := pointerToUint32(s.stateProgram, valuetypes.Code(details.Meta).Size())
+		elementSizeBytes := pointerToUint32(s.stateProgram, valuetypes.CxTypeCode(details.Meta).CxTypeCodeSizeInBytesReadFof())
 		for i, indexSignature := range details.Indexes {
 			stride := elementSizeBytes
 			if i+1 < len(details.Lengths) {
@@ -819,7 +819,7 @@ func (s *state) placeOfSignature(code []ir.Instr, signatureIndex ast.CXTypeSigna
 // placeBase is a static place at offset, relative to the frame when offset
 // is inside the stack. An escaped local lives in a heap object whose pointer
 // is in its frame slot, so its place is computed, as frameAddress reads it.
-func (s *state) placeBase(code []ir.Instr, offset valuetypes.Pointer, sizeBytes uint32) ([]ir.Instr, place, ReasonCode) {
+func (s *state) placeBase(code []ir.Instr, offset valuetypes.CxMemoryAddress, sizeBytes uint32) ([]ir.Instr, place, ReasonCode) {
 	if ast.OffsetEscaped(offset) {
 		s.stateHeapUsed = true
 		p := place{placeOffset: pointerToUint32(s.stateProgram, ast.OffsetEscapedSlot(offset)), placeFrame: true, placeSizeBytes: sizeBytes}
@@ -918,7 +918,7 @@ func (s *state) placeDereferences(code []ir.Instr, p *place, arg *ast.CXArgument
 			if direct, behind := arg.DirectDimensions(); behind && indexCount < direct {
 				lengths = arg.Lengths[indexCount+1 : direct]
 			}
-			elements := valuetypes.Pointer(1)
+			elements := valuetypes.CxMemoryAddress(1)
 			for _, elementCount := range lengths {
 				if elementCount == 0 {
 					elementSizeBytes = valuetypes.PointerSizeBytes
@@ -1021,7 +1021,7 @@ func (s *state) file(file ast.SourceFileGid) uint32 {
 func (s *state) libraryBuffer(code []ir.Instr, signatureIndex ast.CXTypeSignatureIndex, offset uint32, anyType bool) ([]ir.Instr, ReasonCode) {
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
-	if !anyType && (signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.UI8) {
+	if !anyType && (signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.CxTypeCodeUi8) {
 		return code, ReasonOperandNotScalar
 	}
 	code, p, reason := s.placeOf(code, signatureIndex)

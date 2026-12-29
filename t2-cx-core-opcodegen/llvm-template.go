@@ -26,7 +26,7 @@ func llvmTemplate(row llvmRow) llvmTemplateText {
 	if operation == "print" {
 		return ""
 	}
-	if operand == valuetypes.BOOL {
+	if operand == valuetypes.CxTypeCodeBool {
 		switch operation {
 		case "not":
 			return "{t1} = icmp eq i8 {a}, 0\n{r} = zext i1 {t1} to i8"
@@ -38,7 +38,7 @@ func llvmTemplate(row llvmRow) llvmTemplateText {
 		}
 		return ""
 	}
-	if operand == valuetypes.F32 || operand == valuetypes.F64 {
+	if operand == valuetypes.CxTypeCodeF32 || operand == valuetypes.CxTypeCodeF64 {
 		switch operation {
 		case "add", "sub", "mul", "div":
 			return "{r} = f" + llvmTemplateText(operation) + " {T} {a}, {b}"
@@ -59,7 +59,7 @@ func llvmTemplate(row llvmRow) llvmTemplateText {
 		// infinity and signed zero cases differ from frem and llvm.maximum.
 		return ""
 	}
-	signed := operand == valuetypes.I8 || operand == valuetypes.I16 || operand == valuetypes.I32 || operand == valuetypes.I64
+	signed := operand == valuetypes.CxTypeCodeI8 || operand == valuetypes.CxTypeCodeI16 || operand == valuetypes.CxTypeCodeI32 || operand == valuetypes.CxTypeCodeI64
 	switch operation {
 	case "add", "sub", "mul":
 		return "{r} = " + llvmTemplateText(operation) + " {T} {a}, {b}"
@@ -110,14 +110,16 @@ func llvmTemplate(row llvmRow) llvmTemplateText {
 }
 
 // llvmConversionTemplate converts a value of type from to type to.
-func llvmConversionTemplate(from, to valuetypes.Code) llvmTemplateText {
-	float := func(code valuetypes.Code) bool { return code == valuetypes.F32 || code == valuetypes.F64 }
-	signed := func(code valuetypes.Code) bool {
-		return code == valuetypes.I8 || code == valuetypes.I16 || code == valuetypes.I32 || code == valuetypes.I64
+func llvmConversionTemplate(from, to valuetypes.CxTypeCode) llvmTemplateText {
+	float := func(code valuetypes.CxTypeCode) bool {
+		return code == valuetypes.CxTypeCodeF32 || code == valuetypes.CxTypeCodeF64
+	}
+	signed := func(code valuetypes.CxTypeCode) bool {
+		return code == valuetypes.CxTypeCodeI8 || code == valuetypes.CxTypeCodeI16 || code == valuetypes.CxTypeCodeI32 || code == valuetypes.CxTypeCodeI64
 	}
 	switch {
 	case float(from) && float(to):
-		if from == valuetypes.F32 {
+		if from == valuetypes.CxTypeCodeF32 {
 			return "{r} = fpext float {a} to double"
 		}
 		return "{r} = fptrunc double {a} to float"
@@ -134,7 +136,7 @@ func llvmConversionTemplate(from, to valuetypes.Code) llvmTemplateText {
 		}
 		return "{r} = uitofp {T} {a} to {R}"
 	}
-	switch fromSizeBytes, toSizeBytes := from.Size(), to.Size(); {
+	switch fromSizeBytes, toSizeBytes := from.CxTypeCodeSizeInBytesReadFof(), to.CxTypeCodeSizeInBytesReadFof(); {
 	case fromSizeBytes == toSizeBytes:
 		return "{r} = add {T} {a}, 0"
 	case fromSizeBytes > toSizeBytes:

@@ -37,7 +37,7 @@ func ConstantsInit() {
 }
 
 // ConstCodeAdd ...
-func ConstCodeAdd(code int, constantName opcodetable.CXBuiltinName, typeCode valuetypes.Code, constantBytes []byte) {
+func ConstCodeAdd(code int, constantName opcodetable.CXBuiltinName, typeCode valuetypes.CxTypeCode, constantBytes []byte) {
 	ConstNames.NativeNameIndexAdd(code, constantName)
 	Constants[code] = CXConstant{Type: typeCode, ConstantBytes: constantBytes}
 }
@@ -46,7 +46,7 @@ func ConstCodeAdd(code int, constantName opcodetable.CXBuiltinName, typeCode val
 func ConstI32Add(code int, constantName opcodetable.CXBuiltinName, constantI32 int32) {
 	var memory [4]byte
 	valuetypes.I32Write(memory[:], 0, constantI32)
-	ConstCodeAdd(code, constantName, valuetypes.I32, memory[:])
+	ConstCodeAdd(code, constantName, valuetypes.CxTypeCodeI32, memory[:])
 }
 
 // CXConstant ...
@@ -54,5 +54,5 @@ type CXConstant struct {
 	// native constants. only used for pre-packaged constants (e.g. math package's PI)
 	// these fields are used to feed PrimaryWrite
 	ConstantBytes []byte
-	Type          valuetypes.Code
+	Type          valuetypes.CxTypeCode
 }

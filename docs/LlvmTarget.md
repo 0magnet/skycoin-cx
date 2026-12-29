@@ -29,7 +29,7 @@ adds flags after it, so `CX_TINYGO_FLAGS=-no-debug=false` keeps the DWARF.
 
 ## What it compiles
 
-`t3-cx-compiler-llvm` reads the `ir.Image` that `lower.Program` makes, see
+`t3-cx-compiler-llvm` reads the `ir.Image` that `lower.CxAstToCxIrImageConvertFof` makes, see
 [IR.md](IR.md#the-runtime-image), and its three side tables. It is pure Go
 and links no LLVM.
 

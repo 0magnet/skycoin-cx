@@ -41,7 +41,7 @@ The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this 
    to the opcode switch. The opcodes are fixed when cx is compiled: their
    names, handlers and signatures are the rows of
    `constants.OpcodeDefinitionTable`, and `ast.NativeNames` is built from
-   the generated `constants.NativeNameTable` (decision D21). The compiler finds a built-in by the name Gids of
+   the generated `opcodetable.BuiltinFunctionNameTable` (decision D21). The compiler finds a built-in by the name Gids of
    its parts with `CXProgram.CXProgramNativeFind`, which compares the bytes
    of a name with the sorted names of `ast.NativeNames` once and caches the
    result by Gids in `CxIrState.CxIrStateNativeNames`. Constants such as
@@ -783,7 +783,7 @@ moved with build tags
 
 ## The runtime image
 
-`lower.Program` (`t4-cx-compiler-lower`) turns a compiled program into an
+`lower.CxAstToCxIrImageConvertFof` (`t4-cx-compiler-lower`) turns a compiled program into an
 `ir.Image` (`t2-cx-runtime-ir`), the flat form that `vm.Machine`
 (`t3-cx-runtime-vm`) runs, steps 4 and 5 of
 [#408](https://github.com/skycoin/skycoin-cx/issues/408). cx lowers every
@@ -880,7 +880,7 @@ package math but `rand`, conversions and print,
 `string.PrintLine`, `printf` and `sprintf` with a str literal format, str
 concatenation, equality and ordering, identity, declarations, the jumps,
 `test` and calls. Anything else gives a
-`lower.Failure` with a `ReasonCode`.
+`lower.CxIrFunctionLowerFailure` with a `ReasonCode`.
 
 * An operand may index arrays, select struct fields and dereference pointers,
   the steps `FinalOffsetGet` takes. Field offsets fold into a static offset.
@@ -971,7 +971,7 @@ compares the stack, the data segment and the heap up to the heap pointer,
 once with the default heap and once with `-heap-initial 0`, where both loops
 collect after every expression that allocates.
 
-* `lower.Program` lowers the program once without a heap. When a function
+* `lower.CxAstToCxIrImageConvertFof` lowers the program once without a heap. When a function
   used the heap it lowers it again with the scratch after `ImageHeapSizeBytes`
   bytes, so a program without a heap keeps its small memory, as on a
   microcontroller.
@@ -1091,13 +1091,13 @@ with no vm form used to run whole on the old loop. Now a run in the process
 that compiled the program lowers such a call to `OpcodeOldLoopOperatorRun`,
 and the rest of the program runs on vm.
 
-* `lower.ProgramWithOldLoopOperators` lowers an operator of the file, graphics
+* `lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof` lowers an operator of the file, graphics
   or clock library, or a registered function without a vm form, to
   `OpcodeOldLoopOperatorRun` with `InstrN` the index of its atomic operator,
   followed by `OpcodeHeapCollect`.
   `programrun.ExecutorLowerWithOldLoopOperators` uses it for
   `--executor=auto` and `vm`. `cx build`, cxir and `--target=llvm` use
-  `lower.Program`, and `ImageCheck` refuses the opcode, as an image file has
+  `lower.CxAstToCxIrImageConvertFof`, and `ImageCheck` refuses the opcode, as an image file has
   no program whose old loop could run it.
 * The image keeps the memory layout of the old loop: the same stack size,
   data segment and heap start, and frames at the same addresses. So the slow
@@ -1133,14 +1133,14 @@ its type.
 * The old loop reads the gid, checks it against the function arena with
   `ast.FunctionValueTarget` and calls the function as a direct call would.
   A zero or stale gid stops the run with `call of a nil function value`.
-* `lower.ProgramWithOldLoopOperators` lowers the call to
+* `lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof` lowers the call to
   `OpcodeFunctionValueCall`, with `A` the slot of the value and the inputs
   copied to the parameter slots that every function of the same signature
   shares. Two functions of that signature with other slots fail the
   lowering with `ReasonCalleeLayout`. vm runs the opcode on its slow path:
   it reads the gid, checks the slot of the function, pushes a frame as
   `OpcodeCall` does and stops with `StopFunctionValueNil` for a bad gid.
-* `lower.Program`, used by `cx build`, cxir and `--target=llvm`, fails with
+* `lower.CxAstToCxIrImageConvertFof`, used by `cx build`, cxir and `--target=llvm`, fails with
   `ReasonFunctionValueCallImage`, and `ImageCheck` refuses the opcode, as an
   image keeps no table of gids to call through.
 

@@ -59,7 +59,7 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	stackPrint := true
 	switch stop {
 	case vm.StopHeapExhausted:
-		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSizeBytes)}.Error())
+		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.CxMemoryAddress(image.ImageHeapSizeBytes)}.Error())
 	case vm.StopOldLoopOperatorFault:
 		// The operator ran on the old loop, which recorded the error.
 		record := &prgrm.RuntimeError
@@ -84,12 +84,12 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 	for i := uint32(0); i < depth; i++ {
 		frame := &machine.MachineFrames[i]
 		prgrm.CallStack[i].Function = prgrm.CXProgramFunctionSlotGid(frame.FrameFunction)
-		prgrm.CallStack[i].FramePointer = valuetypes.Pointer(frame.FramePointer)
+		prgrm.CallStack[i].FramePointer = valuetypes.CxMemoryAddress(frame.FramePointer)
 	}
 	prgrm.CallStack[depth].Function = prgrm.CXProgramFunctionSlotGid(machine.MachineFunction)
-	prgrm.CallStack[depth].FramePointer = valuetypes.Pointer(machine.MachineFramePointer)
-	prgrm.CallStackTop = valuetypes.Pointer(depth)
-	prgrm.Stack.Pointer = valuetypes.Pointer(machine.MachineStackPointer)
+	prgrm.CallStack[depth].FramePointer = valuetypes.CxMemoryAddress(machine.MachineFramePointer)
+	prgrm.CallStackTop = valuetypes.CxMemoryAddress(depth)
+	prgrm.Stack.Pointer = valuetypes.CxMemoryAddress(machine.MachineStackPointer)
 	StackPrint(prgrm)
 
 	if prgrm.ProgramDebugGoStack {

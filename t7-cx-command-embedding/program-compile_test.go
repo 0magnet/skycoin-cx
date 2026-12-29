@@ -133,7 +133,7 @@ func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
 			if !found {
 				t.Fatalf("no library %s", name)
 			}
-			prgrm.ProgramLibrariesEnabled[library.LibraryCode] = true
+			prgrm.ProgramLibrariesEnabled[library.LibraryDefinitionCode] = true
 		}
 		if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, []ast.CXSourceFilePathText{"test-compiler-compile.cx"}, []string{string(source)}); err != nil {
 			t.Fatalf("round %d: %v %q", round, err, errorLines)

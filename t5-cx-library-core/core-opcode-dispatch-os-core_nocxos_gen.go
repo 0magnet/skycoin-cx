@@ -10,7 +10,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// coreOpcodeDispatchOsCore reports false, the build tags leave out opcodetable.OpcodeGroupOsCore.
+// coreOpcodeDispatchOsCore reports false, the build tags leave out opcodetable.OpcodeGroupOsWithoutFiles.
 func coreOpcodeDispatchOsCore(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	return false
 }

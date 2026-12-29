@@ -9,9 +9,9 @@ import (
 // programRunMemoryLimits are the heap and stack sizes of opcodetable, which
 // the flags of a SourceFilesExecuteFon change for its own program only.
 type programRunMemoryLimits struct {
-	programRunMemoryLimitsHeapInitialSizeBytes valuetypes.Pointer
-	programRunMemoryLimitsHeapMaximumSizeBytes valuetypes.Pointer
-	programRunMemoryLimitsStackSizeBytes       valuetypes.Pointer
+	programRunMemoryLimitsHeapInitialSizeBytes valuetypes.CxMemoryAddress
+	programRunMemoryLimitsHeapMaximumSizeBytes valuetypes.CxMemoryAddress
+	programRunMemoryLimitsStackSizeBytes       valuetypes.CxMemoryAddress
 	programRunMemoryLimitsHeapFreeRatioMinimum float32
 	programRunMemoryLimitsHeapFreeRatioMaximum float32
 }

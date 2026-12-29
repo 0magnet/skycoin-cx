@@ -13,7 +13,7 @@ import (
 // values a Go function of t5-cx-library-gostd calls. It returns the frame
 // pointer of the call, whose results stay in the frame until the next call.
 // A call that does not fit raises a stack overflow and runs nothing.
-func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) valuetypes.Pointer {
+func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) valuetypes.CxMemoryAddress {
 	fn := cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(gid)
 	if !ast.CallPushCheck(cxprogram, fn) {
 		return 0
@@ -29,7 +29,7 @@ func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFuncti
 	newFP := newCall.FramePointer
 
 	// wiping next mem frame (removing garbage)
-	for c := valuetypes.Pointer(0); c < fn.FrameSizeBytes; c++ {
+	for c := valuetypes.CxMemoryAddress(0); c < fn.FrameSizeBytes; c++ {
 		cxprogram.Memory[newFP+c] = 0
 	}
 

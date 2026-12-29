@@ -38,7 +38,7 @@ func (progress *ExecutorRunProgress) executorRunProgressVmPrepare() {
 	}
 	if image.ImageHeapSizeBytes != 0 && machine.MachineHeapCollector == nil {
 		heapStart := ir.ImageDataEnd(image)
-		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.Pointer(image.ImageHeapSizeBytes), valuetypes.Pointer(heapStart+image.ImageHeapSizeBytes))
+		ast.GarbageCollectorRootsPrepare(prgrm, valuetypes.CxMemoryAddress(image.ImageHeapSizeBytes), valuetypes.CxMemoryAddress(heapStart+image.ImageHeapSizeBytes))
 		machine.MachineHeapCollector = executorHeapCollector(prgrm)
 	}
 	progress.executorRunProgressWriter = executorWriter(prgrm, image.ImageOutputMode)

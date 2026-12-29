@@ -22,10 +22,10 @@ func TestFunctionalASTAPINames(t *testing.T) {
 	if err := astapi.PackageEmptyFunctionAdd(cxprogram, "main", "TestFunction"); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32); err != nil {
+	if err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCodeI32); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16); err != nil {
+	if err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCodeI16); err != nil {
 		t.Fatal(err)
 	}
 
@@ -57,10 +57,10 @@ func TestFunctionalASTAPINames(t *testing.T) {
 	if err := astapi.FunctionBuiltinExpressionAddFon(cxprogram, "TestFunction", opcodetable.OpAdd); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", valuetypes.I16, 1); err != nil {
+	if err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", valuetypes.CxTypeCodeI16, 1); err != nil {
 		t.Fatal(err)
 	}
-	if err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", valuetypes.I16, 1); err != nil {
+	if err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", valuetypes.CxTypeCodeI16, 1); err != nil {
 		t.Fatal(err)
 	}
 	expression, err := fn.ExpressionByLineGet(cxprogram, 1)
@@ -77,16 +77,16 @@ func TestFunctionalASTAPINames(t *testing.T) {
 	if outputNames := signatureNames(operator.OutputsGet(cxprogram)); !slices.Equal(outputNames, []ast.CXNameText{"z"}) {
 		t.Errorf("expression outputs %q, want z", outputNames)
 	}
-	if _, err := astapi.FunctionAccessibleArgsByTypeGet(cxprogram, "missingPackage", "TestFunction", valuetypes.I16); err == nil {
+	if _, err := astapi.FunctionAccessibleArgsByTypeGet(cxprogram, "missingPackage", "TestFunction", valuetypes.CxTypeCodeI16); err == nil {
 		t.Error("FunctionAccessibleArgsByTypeGet(missingPackage) found the package")
 	}
-	if err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.I16, 1); err == nil {
+	if err := astapi.ExpressionInputOfBasicTypeAddFon(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.CxTypeCodeI16, 1); err == nil {
 		t.Error("ExpressionInputOfBasicTypeAddFon(missingPackage) found the package")
 	}
-	if err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.I16, 1); err == nil {
+	if err := astapi.ExpressionOutputOfBasicTypeAddFon(cxprogram, "missingPackage", "TestFunction", "w", valuetypes.CxTypeCodeI16, 1); err == nil {
 		t.Error("ExpressionOutputOfBasicTypeAddFon(missingPackage) found the package")
 	}
-	if err := astapi.ExpressionLiteralInputAdd(cxprogram, "missingPackage", "TestFunction", []byte{1, 0}, valuetypes.I16, 1); err == nil {
+	if err := astapi.ExpressionLiteralInputAdd(cxprogram, "missingPackage", "TestFunction", []byte{1, 0}, valuetypes.CxTypeCodeI16, 1); err == nil {
 		t.Error("ExpressionLiteralInputAdd(missingPackage) found the package")
 	}
 

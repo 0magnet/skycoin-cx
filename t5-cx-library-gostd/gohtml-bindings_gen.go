@@ -10,10 +10,10 @@ import (
 )
 
 // gohtmlFunctions are the functions of html that CX calls as sys/gohtml.
-func gohtmlFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gohtml.EscapeString", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGohtmlEscapeString},
-		{FunctionName: "gohtml.UnescapeString", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGohtmlUnescapeString},
+func gohtmlFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gohtml.EscapeString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGohtmlEscapeString},
+		{RegisteredFunctionDefinitionName: "gohtml.UnescapeString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGohtmlUnescapeString},
 	}
 }
 

@@ -28,7 +28,7 @@ type CXArgument struct {
 	// sizes are all equal to 0 (these 0s are not used for any
 	// computation).
 	// VIOLATION VMSIZE-019: a slice read by the slice tests and dereference sizes, #418.
-	Lengths []valuetypes.Pointer
+	Lengths []valuetypes.CxMemoryAddress
 
 	// DereferenceOperations is a slice of integers where each
 	// integer corresponds a `DEREF_*` constant (for example
@@ -77,15 +77,15 @@ type CXArgument struct {
 	// Type defines what's the basic or primitev type of the
 	// `CXArgument`. `Type` can be equal to any of the `TYPE_*`
 	// constants (e.g. `TYPE_STR`, `TYPE_I32`).
-	Type valuetypes.Code
+	Type valuetypes.CxTypeCode
 
-	PointerTargetType valuetypes.Code
+	PointerTargetType valuetypes.CxTypeCode
 
 	// Size determines the size of the basic type. For example, if
 	// the `CXArgument` is of type `TypeStruct` (i.e. a
 	// user-defined type or struct) and the size of the struct
 	// representing the struct type is 10 bytes, then `Size == 10`.
-	SizeBytes valuetypes.Pointer
+	SizeBytes valuetypes.CxMemoryAddress
 
 	// Offset defines a relative memory offset (used in
 	// conjunction with the frame pointer), in the case of local
@@ -93,7 +93,7 @@ type CXArgument struct {
 	// the case of global variables and literals. It is used by
 	// the CX virtual machine to find the bytes that represent the
 	// value of the `CXArgument`.
-	Offset valuetypes.Pointer
+	Offset valuetypes.CxMemoryAddress
 
 	PassBy int // pass by value or reference
 

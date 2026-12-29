@@ -378,12 +378,12 @@ func OpOsFileDescriptorBoolWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), append(osWriteBuffer(prgrm), boolByte)))
 }
 
-func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (outputSlicePointer valuetypes.Pointer, outputSliceOffset valuetypes.Pointer, sizeofElement valuetypes.Pointer, count valuetypes.Pointer) {
+func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (outputSlicePointer valuetypes.CxMemoryAddress, outputSliceOffset valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress, count valuetypes.CxMemoryAddress) {
 	var inp1, out0 *ast.CXArgument
 
-	var inpType, outType valuetypes.Code
+	var inpType, outType valuetypes.CxTypeCode
 	var inpIsSlice, outIsSlice bool
-	var inpSizeBytes valuetypes.Pointer
+	var inpSizeBytes valuetypes.CxMemoryAddress
 	if inputs[1].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1388.
@@ -396,9 +396,9 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S1389.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(inputs[1].TypeSignature.Meta)
-		inpType = valuetypes.Code(sliceDetails.Meta)
+		inpType = valuetypes.CxTypeCode(sliceDetails.Meta)
 		inpIsSlice = true
-		inpSizeBytes = inpType.Size()
+		inpSizeBytes = inpType.CxTypeCodeSizeInBytesReadFof()
 	} else {
 		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
 		return
@@ -416,7 +416,7 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 		// Now an arena getter, site S1391.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outputs[0].TypeSignature.Meta)
 
-		outType = valuetypes.Code(sliceDetails.Meta)
+		outType = valuetypes.CxTypeCode(sliceDetails.Meta)
 		outIsSlice = true
 	} else {
 		ast.RuntimeFaultRaise(prgrm, ast.RuntimeTypeUnknown{})
@@ -436,7 +436,7 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 		outputSliceOffset = ast.SliceOffsetGet(prgrm, inputs[1].FramePointer, inputs[1].TypeSignature)
 		return
 	}
-	count = valuetypes.Pointer(count64)
+	count = valuetypes.CxMemoryAddress(count64)
 	outputSliceOffset = ast.SliceResize(prgrm, outputs[0].FramePointer, outputs[0].TypeSignature, inputs[1].TypeSignature, count, sizeofElement)
 	return
 }
@@ -444,14 +444,14 @@ func getSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 // osSliceRead reads count elements of elementSizeBytes bytes into the
 // output slice of a slice read opcode, decode writing each element as the
 // opcode's type.
-func osSliceRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, elementSizeBytes valuetypes.Pointer, decode func(elements []byte, offset valuetypes.Pointer, content []byte)) {
+func osSliceRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, elementSizeBytes valuetypes.CxMemoryAddress, decode func(elements []byte, offset valuetypes.CxMemoryAddress, content []byte)) {
 	success := false
 	_, outputSliceOffset, sizeofElement, count := getSlice(prgrm, inputs, outputs)
 	if count > 0 {
 		if content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), int64(count*elementSizeBytes)); read {
 			success = true
 			outputSliceElements := ast.SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
-			for i := valuetypes.Pointer(0); i < count; i++ {
+			for i := valuetypes.CxMemoryAddress(0); i < count; i++ {
 				decode(outputSliceElements, i*sizeofElement, content[i*elementSizeBytes:])
 			}
 		}
@@ -465,7 +465,7 @@ func OpOsFileDescriptorF64SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 	osSliceRead(prgrm, inputs, outputs, 8, osReadF64Decode)
 }
 
-func osReadF64Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadF64Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.F64Write(elements, offset, math.Float64frombits(binary.LittleEndian.Uint64(content)))
 }
 
@@ -474,7 +474,7 @@ func OpOsFileDescriptorF32SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 	osSliceRead(prgrm, inputs, outputs, 4, osReadF32Decode)
 }
 
-func osReadF32Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadF32Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.F32Write(elements, offset, math.Float32frombits(binary.LittleEndian.Uint32(content)))
 }
 
@@ -483,7 +483,7 @@ func OpOsFileDescriptorUi64SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXVal
 	osSliceRead(prgrm, inputs, outputs, 8, osReadUI64Decode)
 }
 
-func osReadUI64Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadUI64Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.UI64Write(elements, offset, binary.LittleEndian.Uint64(content))
 }
 
@@ -492,7 +492,7 @@ func OpOsFileDescriptorUi32SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXVal
 	osSliceRead(prgrm, inputs, outputs, 4, osReadUI32Decode)
 }
 
-func osReadUI32Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadUI32Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.UI32Write(elements, offset, binary.LittleEndian.Uint32(content))
 }
 
@@ -501,7 +501,7 @@ func OpOsFileDescriptorUi16SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXVal
 	osSliceRead(prgrm, inputs, outputs, 2, osReadUI16Decode)
 }
 
-func osReadUI16Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadUI16Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.UI16Write(elements, offset, binary.LittleEndian.Uint16(content))
 }
 
@@ -510,7 +510,7 @@ func OpOsFileDescriptorUi8SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 	osSliceRead(prgrm, inputs, outputs, 1, osReadUI8Decode)
 }
 
-func osReadUI8Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadUI8Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.UI8Write(elements, offset, content[0])
 }
 
@@ -519,7 +519,7 @@ func OpOsFileDescriptorI64SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 	osSliceRead(prgrm, inputs, outputs, 8, osReadI64Decode)
 }
 
-func osReadI64Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadI64Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.I64Write(elements, offset, int64(binary.LittleEndian.Uint64(content)))
 }
 
@@ -528,7 +528,7 @@ func OpOsFileDescriptorI32SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 	osSliceRead(prgrm, inputs, outputs, 4, osReadI32Decode)
 }
 
-func osReadI32Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadI32Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.I32Write(elements, offset, int32(binary.LittleEndian.Uint32(content)))
 }
 
@@ -537,7 +537,7 @@ func OpOsFileDescriptorI16SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 	osSliceRead(prgrm, inputs, outputs, 2, osReadI16Decode)
 }
 
-func osReadI16Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadI16Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.I16Write(elements, offset, int16(binary.LittleEndian.Uint16(content)))
 }
 
@@ -546,7 +546,7 @@ func OpOsFileDescriptorI8SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue
 	osSliceRead(prgrm, inputs, outputs, 1, osReadI8Decode)
 }
 
-func osReadI8Decode(elements []byte, offset valuetypes.Pointer, content []byte) {
+func osReadI8Decode(elements []byte, offset valuetypes.CxMemoryAddress, content []byte) {
 	valuetypes.I8Write(elements, offset, int8(content[0]))
 }
 
@@ -554,7 +554,7 @@ func osReadI8Decode(elements []byte, offset valuetypes.Pointer, content []byte) 
 // elementSizeBytes bytes each, as the SliceXGet getters saw them before
 // commands: an empty slice writes nothing and fails. The bytes are the little
 // endian elements of program memory, which is what binary.Write wrote.
-func osSliceWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, elementSizeBytes valuetypes.Pointer) {
+func osSliceWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, elementSizeBytes valuetypes.CxMemoryAddress) {
 	success := false
 	elements := ast.SliceElementsGet(prgrm, valuetypes.PtrRead(prgrm.Memory, inputs[1].Offset), elementSizeBytes)
 	if count := len(elements) / int(elementSizeBytes); count > 0 {

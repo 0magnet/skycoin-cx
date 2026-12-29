@@ -63,10 +63,10 @@ func memorySizeFlagsCheck(flags *flag.FlagSet) (problem string) {
 
 // memorySizeLimit returns an accepted size, at most limitBytes, and says on stderr
 // when it lowers one. Every limit is below 4 GiB, so the size fits 32 bits.
-func memorySizeLimit(stderr io.Writer, flagName string, memorySizeText string, limitBytes valuetypes.Pointer) valuetypes.Pointer {
+func memorySizeLimit(stderr io.Writer, flagName string, memorySizeText string, limitBytes valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	sizeBytes, _ := memorySizeParse(memorySizeText)
 	if sizeBytes <= math.MaxUint32 && sizeBytes <= uint64(limitBytes) {
-		return valuetypes.Pointer(sizeBytes)
+		return valuetypes.CxMemoryAddress(sizeBytes)
 	}
 	fmt.Fprintf(stderr, "cx: --%s %s is more than this run can use, it is limited to %d bytes\n", flagName, memorySizeText, limitBytes) //nolint:errcheck // a lost warning does not stop the run
 	return limitBytes

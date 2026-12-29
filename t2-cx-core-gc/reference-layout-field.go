@@ -6,6 +6,6 @@ import (
 
 // ReferenceLayoutField is a field of a struct that holds references.
 type ReferenceLayoutField struct {
-	ReferenceLayoutFieldOffset valuetypes.Pointer
+	ReferenceLayoutFieldOffset valuetypes.CxMemoryAddress
 	ReferenceLayoutFieldType   *ReferenceLayout
 }

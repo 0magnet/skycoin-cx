@@ -11,23 +11,23 @@ import (
 )
 
 // goflateFunctions are the functions of compress/flate that CX calls as sys/goflate.
-func goflateFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "goflate.CorruptInputErrorError", FunctionInputs: "i64", FunctionOutputs: "str", FunctionRun: opGoflateCorruptInputErrorError},
-		{FunctionName: "goflate.InternalErrorError", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGoflateInternalErrorError},
-		{FunctionName: "goflate.NewReader", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGoflateNewReader},
-		{FunctionName: "goflate.NewReaderDict", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32", FunctionRun: opGoflateNewReaderDict},
-		{FunctionName: "goflate.NewWriter", FunctionInputs: "i32 i32", FunctionOutputs: "i32 str", FunctionRun: opGoflateNewWriter},
-		{FunctionName: "goflate.NewWriterDict", FunctionInputs: "i32 i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoflateNewWriterDict},
-		{FunctionName: "goflate.WriterClose", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGoflateWriterClose},
-		{FunctionName: "goflate.WriterFlush", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGoflateWriterFlush},
-		{FunctionName: "goflate.WriterReset", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGoflateWriterReset},
-		{FunctionName: "goflate.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoflateWriterWrite},
-		{FunctionName: "goflate.ReaderRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoflateReaderRead},
-		{FunctionName: "goflate.ReadCloserClose", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGoflateReadCloserClose},
-		{FunctionName: "goflate.ReadCloserRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoflateReadCloserRead},
-		{FunctionName: "goflate.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "goflate.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func goflateFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "goflate.CorruptInputErrorError", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoflateCorruptInputErrorError},
+		{RegisteredFunctionDefinitionName: "goflate.InternalErrorError", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoflateInternalErrorError},
+		{RegisteredFunctionDefinitionName: "goflate.NewReader", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoflateNewReader},
+		{RegisteredFunctionDefinitionName: "goflate.NewReaderDict", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoflateNewReaderDict},
+		{RegisteredFunctionDefinitionName: "goflate.NewWriter", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoflateNewWriter},
+		{RegisteredFunctionDefinitionName: "goflate.NewWriterDict", RegisteredFunctionDefinitionInputs: "i32 i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoflateNewWriterDict},
+		{RegisteredFunctionDefinitionName: "goflate.WriterClose", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoflateWriterClose},
+		{RegisteredFunctionDefinitionName: "goflate.WriterFlush", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoflateWriterFlush},
+		{RegisteredFunctionDefinitionName: "goflate.WriterReset", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGoflateWriterReset},
+		{RegisteredFunctionDefinitionName: "goflate.WriterWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoflateWriterWrite},
+		{RegisteredFunctionDefinitionName: "goflate.ReaderRead", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoflateReaderRead},
+		{RegisteredFunctionDefinitionName: "goflate.ReadCloserClose", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoflateReadCloserClose},
+		{RegisteredFunctionDefinitionName: "goflate.ReadCloserRead", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoflateReadCloserRead},
+		{RegisteredFunctionDefinitionName: "goflate.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "goflate.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

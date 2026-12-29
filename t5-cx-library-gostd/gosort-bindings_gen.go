@@ -11,19 +11,19 @@ import (
 )
 
 // gosortFunctions are the functions of sort that CX calls as sys/gosort.
-func gosortFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gosort.Find", FunctionInputs: "i32 func(i32)(i32)", FunctionOutputs: "i32 bool", FunctionRun: opGosortFind},
-		{FunctionName: "gosort.Float64s", FunctionInputs: "[]f64", FunctionOutputs: "", FunctionRun: opGosortFloat64s},
-		{FunctionName: "gosort.Float64sAreSorted", FunctionInputs: "[]f64", FunctionOutputs: "bool", FunctionRun: opGosortFloat64sAreSorted},
-		{FunctionName: "gosort.Ints", FunctionInputs: "[]i32", FunctionOutputs: "", FunctionRun: opGosortInts},
-		{FunctionName: "gosort.IntsAreSorted", FunctionInputs: "[]i32", FunctionOutputs: "bool", FunctionRun: opGosortIntsAreSorted},
-		{FunctionName: "gosort.Search", FunctionInputs: "i32 func(i32)(bool)", FunctionOutputs: "i32", FunctionRun: opGosortSearch},
-		{FunctionName: "gosort.SearchFloat64s", FunctionInputs: "[]f64 f64", FunctionOutputs: "i32", FunctionRun: opGosortSearchFloat64s},
-		{FunctionName: "gosort.SearchInts", FunctionInputs: "[]i32 i32", FunctionOutputs: "i32", FunctionRun: opGosortSearchInts},
-		{FunctionName: "gosort.SearchStrings", FunctionInputs: "[]str str", FunctionOutputs: "i32", FunctionRun: opGosortSearchStrings},
-		{FunctionName: "gosort.Strings", FunctionInputs: "[]str", FunctionOutputs: "", FunctionRun: opGosortStrings},
-		{FunctionName: "gosort.StringsAreSorted", FunctionInputs: "[]str", FunctionOutputs: "bool", FunctionRun: opGosortStringsAreSorted},
+func gosortFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gosort.Find", RegisteredFunctionDefinitionInputs: "i32 func(i32)(i32)", RegisteredFunctionDefinitionOutputs: "i32 bool", RegisteredFunctionDefinitionRun: opGosortFind},
+		{RegisteredFunctionDefinitionName: "gosort.Float64s", RegisteredFunctionDefinitionInputs: "[]f64", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGosortFloat64s},
+		{RegisteredFunctionDefinitionName: "gosort.Float64sAreSorted", RegisteredFunctionDefinitionInputs: "[]f64", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGosortFloat64sAreSorted},
+		{RegisteredFunctionDefinitionName: "gosort.Ints", RegisteredFunctionDefinitionInputs: "[]i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGosortInts},
+		{RegisteredFunctionDefinitionName: "gosort.IntsAreSorted", RegisteredFunctionDefinitionInputs: "[]i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGosortIntsAreSorted},
+		{RegisteredFunctionDefinitionName: "gosort.Search", RegisteredFunctionDefinitionInputs: "i32 func(i32)(bool)", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosortSearch},
+		{RegisteredFunctionDefinitionName: "gosort.SearchFloat64s", RegisteredFunctionDefinitionInputs: "[]f64 f64", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosortSearchFloat64s},
+		{RegisteredFunctionDefinitionName: "gosort.SearchInts", RegisteredFunctionDefinitionInputs: "[]i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosortSearchInts},
+		{RegisteredFunctionDefinitionName: "gosort.SearchStrings", RegisteredFunctionDefinitionInputs: "[]str str", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGosortSearchStrings},
+		{RegisteredFunctionDefinitionName: "gosort.Strings", RegisteredFunctionDefinitionInputs: "[]str", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGosortStrings},
+		{RegisteredFunctionDefinitionName: "gosort.StringsAreSorted", RegisteredFunctionDefinitionInputs: "[]str", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGosortStringsAreSorted},
 	}
 }
 

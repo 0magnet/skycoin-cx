@@ -13,7 +13,7 @@ import (
 // GCREACH: walks the global roots and restores the collector types,
 // see docs/GarbageCollector.md.
 func deserializeHeapCheck(prgrm *CXProgram, decoder *serializeDecoder) {
-	check := serializeHeapCheck{memory: prgrm.Memory, decoder: decoder, visited: map[valuetypes.Pointer]bool{}}
+	check := serializeHeapCheck{memory: prgrm.Memory, decoder: decoder, visited: map[valuetypes.CxMemoryAddress]bool{}}
 	check.objectsCheck(prgrm.Heap.StartsAt, prgrm.Heap.Pointer)
 	if decoder.serializeDecoderError != nil {
 		return
@@ -34,36 +34,36 @@ func deserializeHeapCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 type serializeHeapCheck struct {
 	memory  []byte
 	decoder *serializeDecoder
-	visited map[valuetypes.Pointer]bool
+	visited map[valuetypes.CxMemoryAddress]bool
 }
 
-func (check *serializeHeapCheck) fail(address valuetypes.Pointer) {
+func (check *serializeHeapCheck) fail(address valuetypes.CxMemoryAddress) {
 	if check.decoder.serializeDecoderError == nil {
 		check.decoder.serializeDecoderFailWith(serializeFailureHeapReference, uint64(address), len(check.memory))
 	}
 }
 
 // fits is true when sizeBytes bytes at address are inside memory.
-func (check *serializeHeapCheck) fits(address valuetypes.Pointer, sizeBytes valuetypes.Pointer) bool {
+func (check *serializeHeapCheck) fits(address valuetypes.CxMemoryAddress, sizeBytes valuetypes.CxMemoryAddress) bool {
 	return uint64(address)+uint64(sizeBytes) <= uint64(len(check.memory))
 }
 
 // objectsCheck walks the heap objects from the first one to the heap
 // pointer, as the collector does, each a header and its size. An empty
 // heap may end past memory, as a program compiled with no heap does.
-func (check *serializeHeapCheck) objectsCheck(heapStartsAt valuetypes.Pointer, heapPointer valuetypes.Pointer) {
+func (check *serializeHeapCheck) objectsCheck(heapStartsAt valuetypes.CxMemoryAddress, heapPointer valuetypes.CxMemoryAddress) {
 	end := min(uint64(heapStartsAt)+uint64(heapPointer), uint64(len(check.memory)))
 	for address := uint64(heapStartsAt) + uint64(opcodetable.NullHeapAddressOffset); address < end; {
 		if address+uint64(valuetypes.ObjectHeaderSizeBytes) > end {
-			check.fail(valuetypes.Pointer(address))
+			check.fail(valuetypes.CxMemoryAddress(address))
 			return
 		}
-		objectSizeBytes := uint64(valuetypes.ObjectSizeRead(check.memory, valuetypes.Pointer(address)))
+		objectSizeBytes := uint64(valuetypes.ObjectSizeRead(check.memory, valuetypes.CxMemoryAddress(address)))
 		if objectSizeBytes == 0 {
 			return
 		}
 		if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || address+objectSizeBytes > end {
-			check.fail(valuetypes.Pointer(address))
+			check.fail(valuetypes.CxMemoryAddress(address))
 			return
 		}
 		address += objectSizeBytes
@@ -71,7 +71,7 @@ func (check *serializeHeapCheck) objectsCheck(heapStartsAt valuetypes.Pointer, h
 }
 
 // valueCheck checks the references of the value of Type t at address.
-func (check *serializeHeapCheck) valueCheck(address valuetypes.Pointer, t *gc.ReferenceLayout) {
+func (check *serializeHeapCheck) valueCheck(address valuetypes.CxMemoryAddress, t *gc.ReferenceLayout) {
 	if t == nil || check.decoder.serializeDecoderError != nil {
 		return
 	}
@@ -79,7 +79,7 @@ func (check *serializeHeapCheck) valueCheck(address valuetypes.Pointer, t *gc.Re
 	case gc.ReferenceLayoutTypeKindPointer, gc.ReferenceLayoutTypeKindSlice, gc.ReferenceLayoutTypeKindText:
 		check.referenceCheck(address, t)
 	case gc.ReferenceLayoutTypeKindArray:
-		for i := valuetypes.Pointer(0); i < t.ReferenceLayoutElementCount; i++ {
+		for i := valuetypes.CxMemoryAddress(0); i < t.ReferenceLayoutElementCount; i++ {
 			check.valueCheck(address+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 		}
 	case gc.ReferenceLayoutTypeKindStruct:
@@ -91,7 +91,7 @@ func (check *serializeHeapCheck) valueCheck(address valuetypes.Pointer, t *gc.Re
 
 // referenceCheck checks the pointer, slice or str at slot and what it
 // leads to. Nil is 0, and a slot read before is not read again.
-func (check *serializeHeapCheck) referenceCheck(slot valuetypes.Pointer, t *gc.ReferenceLayout) {
+func (check *serializeHeapCheck) referenceCheck(slot valuetypes.CxMemoryAddress, t *gc.ReferenceLayout) {
 	if !check.fits(slot, valuetypes.PointerSizeBytes) {
 		check.fail(slot)
 		return
@@ -140,7 +140,7 @@ func (check *serializeHeapCheck) referenceCheck(slot valuetypes.Pointer, t *gc.R
 	if t.ReferenceLayoutElement == nil {
 		return
 	}
-	for i := valuetypes.Pointer(0); i < elementCount; i++ {
+	for i := valuetypes.CxMemoryAddress(0); i < elementCount; i++ {
 		check.valueCheck(elements+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 	}
 }

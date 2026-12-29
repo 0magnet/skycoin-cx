@@ -13,13 +13,13 @@ type vmBlock struct {
 }
 
 func (block *vmBlock) i64() int64 {
-	operand := valuetypes.I64Read(block.memory, valuetypes.Pointer(block.at))
+	operand := valuetypes.I64Read(block.memory, valuetypes.CxMemoryAddress(block.at))
 	block.at += 8
 	return operand
 }
 
 func (block *vmBlock) i32() int32 {
-	operand := valuetypes.I32Read(block.memory, valuetypes.Pointer(block.at))
+	operand := valuetypes.I32Read(block.memory, valuetypes.CxMemoryAddress(block.at))
 	block.at += 4
 	return operand
 }
@@ -27,8 +27,8 @@ func (block *vmBlock) i32() int32 {
 // bytes returns the buffer whose address and size the lowering wrote, nil
 // when it lies outside memory.
 func (block *vmBlock) bytes() []byte {
-	address := uint64(valuetypes.PtrRead(block.memory, valuetypes.Pointer(block.at)))
-	sizeBytes := uint64(valuetypes.PtrRead(block.memory, valuetypes.Pointer(block.at+uint32(valuetypes.PointerSizeBytes))))
+	address := uint64(valuetypes.PtrRead(block.memory, valuetypes.CxMemoryAddress(block.at)))
+	sizeBytes := uint64(valuetypes.PtrRead(block.memory, valuetypes.CxMemoryAddress(block.at+uint32(valuetypes.PointerSizeBytes))))
 	block.at += 2 * uint32(valuetypes.PointerSizeBytes)
 	if address+sizeBytes > uint64(len(block.memory)) {
 		return nil
@@ -37,11 +37,11 @@ func (block *vmBlock) bytes() []byte {
 }
 
 func (block *vmBlock) i64Write(operand int64) {
-	valuetypes.I64Write(block.memory, valuetypes.Pointer(block.at), operand)
+	valuetypes.I64Write(block.memory, valuetypes.CxMemoryAddress(block.at), operand)
 }
 
 func (block *vmBlock) i32Write(operand int32) {
-	valuetypes.I32Write(block.memory, valuetypes.Pointer(block.at), operand)
+	valuetypes.I32Write(block.memory, valuetypes.CxMemoryAddress(block.at), operand)
 }
 
 // VmOpcodeRun runs the compiler opcode op on the block at offset, the

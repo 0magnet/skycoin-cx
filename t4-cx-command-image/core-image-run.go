@@ -49,7 +49,7 @@ func coreImageRun() int32 {
 	}
 	for _, unlinked := range coreImageLibrariesUnlinked {
 		if coreImageOpcodesEnabled(&image.ImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
-			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryCode-1].LibraryName)+" library, which cx-core-image does not link\n")
+			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryCode-1].LibraryDefinitionName)+" library, which cx-core-image does not link\n")
 			return valuetypes.CXRuntimeLibraryDisabled
 		}
 	}

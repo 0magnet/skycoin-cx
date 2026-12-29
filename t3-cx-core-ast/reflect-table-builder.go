@@ -13,7 +13,7 @@ import (
 type reflectTableBuilder struct {
 	program    *CXProgram
 	builder    reflecttable.ReflectTableBuilder
-	scalars    map[valuetypes.Code]int32
+	scalars    map[valuetypes.CxTypeCode]int32
 	structs    map[*CXStruct]int32
 	composites map[reflectTableComposite]int32
 	functions  map[*CXFunction]int32
@@ -45,7 +45,7 @@ func (rb *reflectTableBuilder) valueType(signature *CXTypeSignature) int32 {
 			}
 		}
 		typ := arg.Type
-		if typ == valuetypes.POINTER {
+		if typ == valuetypes.CxTypeCodePointer {
 			typ = arg.PointerTargetType
 		}
 		return rb.declarationType(specs, typ, arg.StructType, lengths)
@@ -72,7 +72,7 @@ func (rb *reflectTableBuilder) valueType(signature *CXTypeSignature) int32 {
 
 // declarationType returns the type of declaration specifiers specs,
 // innermost first, as GCTypeOf reads them.
-func (rb *reflectTableBuilder) declarationType(specs []int, typ valuetypes.Code, strct *CXStruct, lengths []valuetypes.Pointer) int32 {
+func (rb *reflectTableBuilder) declarationType(specs []int, typ valuetypes.CxTypeCode, strct *CXStruct, lengths []valuetypes.CxMemoryAddress) int32 {
 	if len(specs) == 0 {
 		return rb.baseType(typ, strct)
 	}
@@ -94,7 +94,7 @@ func (rb *reflectTableBuilder) declarationType(specs []int, typ valuetypes.Code,
 	return rb.baseType(typ, strct)
 }
 
-func (rb *reflectTableBuilder) baseType(typ valuetypes.Code, strct *CXStruct) int32 {
+func (rb *reflectTableBuilder) baseType(typ valuetypes.CxTypeCode, strct *CXStruct) int32 {
 	if strct != nil {
 		return rb.structType(strct)
 	}
@@ -103,19 +103,19 @@ func (rb *reflectTableBuilder) baseType(typ valuetypes.Code, strct *CXStruct) in
 
 // scalarType returns the type of an atomic value. A str is a pointer to its
 // bytes, and a func value names no function.
-func (rb *reflectTableBuilder) scalarType(typ valuetypes.Code) int32 {
+func (rb *reflectTableBuilder) scalarType(typ valuetypes.CxTypeCode) int32 {
 	if index, found := rb.scalars[typ]; found {
 		return index
 	}
 	kind, sizeBytes := reflecttable.CxTypeKindScalar, int32(0)
-	if typ > valuetypes.UNUSED && typ < valuetypes.COUNT && typ.Size() != valuetypes.InvalidPointer {
-		sizeBytes = int32(typ.Size())
+	if typ > valuetypes.CxTypeCodeUnused && typ < valuetypes.CxTypeCodeCount && typ.CxTypeCodeSizeInBytesReadFof() != valuetypes.InvalidPointer {
+		sizeBytes = int32(typ.CxTypeCodeSizeInBytesReadFof())
 	}
-	if typ == valuetypes.FUNC {
+	if typ == valuetypes.CxTypeCodeFunction {
 		kind = reflecttable.CxTypeKindFunction
 	}
 	typeNameIndex := int32(-1)
-	if typ > valuetypes.UNUSED && typ < valuetypes.COUNT {
+	if typ > valuetypes.CxTypeCodeUnused && typ < valuetypes.CxTypeCodeCount {
 		typeNameIndex = rb.builder.ReflectTableBuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(typ.TypeName()))
 	}
 	index := rb.builder.ReflectTableBuilderTypeAddFon(reflecttable.ReflectTableType{

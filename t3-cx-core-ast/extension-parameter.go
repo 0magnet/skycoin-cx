@@ -14,7 +14,7 @@ type ExtensionParameter struct {
 	// ExtensionParameterSliceDepth is how many slices deep a slice is, 2 for
 	// a [][]ui8, and 0 for an atomic type or a struct.
 	ExtensionParameterSliceDepth    int
-	ExtensionParameterType          valuetypes.Code
+	ExtensionParameterType          valuetypes.CxTypeCode
 	ExtensionParameterStructPackage syspackages.PackageName
 	ExtensionParameterStructType    opcodetable.CXStructName
 	ExtensionParameterName          opcodetable.CXParameterName

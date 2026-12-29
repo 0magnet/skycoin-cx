@@ -39,8 +39,8 @@ func (signature OpcodeSignature) OpcodeSignatureOutputs() []OpcodeParameter {
 
 // OpcodeOperatorOf returns the number of the typed form of the untyped
 // operator for operands of type typeCode, 0 when there is none.
-func OpcodeOperatorOf(typeCode valuetypes.Code, operator int) int {
-	if typeCode >= valuetypes.COUNT || operator <= StartOfOperators || operator >= EndOfOperators {
+func OpcodeOperatorOf(typeCode valuetypes.CxTypeCode, operator int) int {
+	if typeCode >= valuetypes.CxTypeCodeCount || operator <= StartOfOperators || operator >= EndOfOperators {
 		return 0
 	}
 	return int(OpcodeOperatorTable[typeCode][operator-StartOfOperators-1])
@@ -80,7 +80,7 @@ func opcodeLifecycleNamesMake() [][]byte {
 const libraryFunctionKeyShift = 16
 
 // LibraryFunctionKey returns the code of a library function in
-// NativeNameTable. It is negative, so it never meets an opcode number.
+// BuiltinFunctionNameTable. It is negative, so it never meets an opcode number.
 func LibraryFunctionKey(library int, function int) int {
 	return -(library<<libraryFunctionKeyShift | function)
 }
@@ -92,21 +92,21 @@ func LibraryFunctionKeyParts(key int) (library int, function int) {
 
 // opcodeGroupLinked says which groups this build links, by its build tags.
 var opcodeGroupLinked = [OpcodeGroupCount]bool{
-	OpcodeGroupCore:      true,
-	OpcodeGroupOsCore:    opcodeGroupOsCoreLinked,
-	OpcodeGroupRegexp:    opcodeGroupRegexpLinked,
-	OpcodeGroupCxfx:      opcodeGroupCxfxLinked,
-	OpcodeGroupCipher:    opcodeGroupCipherLinked,
-	OpcodeGroupNet:       true,
-	OpcodeGroupFile:      opcodeGroupFileLinked,
-	OpcodeGroupTerminal:  true,
-	OpcodeGroupReflect:   true,
-	OpcodeGroupSerialize: true,
-	OpcodeGroupMeta:      true,
-	OpcodeGroupCxir:      true,
-	OpcodeGroupCompiler:  true,
-	OpcodeGroupOsproc:    opcodeGroupFileLinked,
-	OpcodeGroupHostAbi:   true,
+	OpcodeGroupCxLanguage:     true,
+	OpcodeGroupOsWithoutFiles: opcodeGroupOsCoreLinked,
+	OpcodeGroupRegexp:         opcodeGroupRegexpLinked,
+	OpcodeGroupCxfx:           opcodeGroupCxfxLinked,
+	OpcodeGroupCipher:         opcodeGroupCipherLinked,
+	OpcodeGroupNet:            true,
+	OpcodeGroupFile:           opcodeGroupFileLinked,
+	OpcodeGroupTerminal:       true,
+	OpcodeGroupReflect:        true,
+	OpcodeGroupSerialize:      true,
+	OpcodeGroupMeta:           true,
+	OpcodeGroupCxir:           true,
+	OpcodeGroupCompiler:       true,
+	OpcodeGroupOsproc:         opcodeGroupFileLinked,
+	OpcodeGroupHostAbi:        true,
 }
 
 // opcodeGroupLibrary is the system library of each group whose opcodes are

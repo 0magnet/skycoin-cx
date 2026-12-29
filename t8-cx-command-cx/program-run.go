@@ -44,9 +44,9 @@ func CommandExecuteFon() {
 // CommandWithLibrariesExecuteFon registers the libraries of binding modules and then runs
 // the cx command as Main does, so a main package of any module builds a cx
 // that calls them, see docs/Wrappinggolanglibraries.md.
-func CommandWithLibrariesExecuteFon(libraries ...extension.Library) {
+func CommandWithLibrariesExecuteFon(libraries ...extension.RegisteredLibraryDefinition) {
 	for _, library := range libraries {
-		if err := extension.LibraryRegister(library); err != nil {
+		if err := extension.LibraryRegisterFon(library); err != nil {
 			fmt.Fprintf(os.Stderr, "cx: %s\n", err)
 			os.Exit(valuetypes.CXInternalError)
 		}
@@ -72,7 +72,7 @@ var programRunStateLock sync.Mutex
 
 // programRunExtensionTurn holds one value while a program runs that calls
 // registered functions of a library with one state per process, which
-// ast.ExtensionRunEnds clear. A library of LibraryProgramsConcurrent keeps its
+// ast.ExtensionRunEnds clear. A library of RegisteredLibraryDefinitionProgramsConcurrent keeps its
 // state per program, and its programs take no turn.
 // VIOLATION: state outside State. Owner: t8-cx-command-cx; goes when the registered libraries keep their state per program.
 var programRunExtensionTurn = make(chan struct{}, 1)
@@ -90,7 +90,7 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 // library, or files in localstorage, runs
 // alone, so no other program starts before it ends. Programs that call
 // registered functions take turns with each other, except those that call only
-// libraries of extension.Library.LibraryProgramsConcurrent.
+// libraries of extension.RegisteredLibraryDefinition.LibraryProgramsConcurrent.
 // A run in the graphics build is not supported.
 func SourceFilesExecuteFon(args []string, options SourceFilesExecuteOptions) int {
 	libraryBuiltInRegister()
@@ -532,7 +532,7 @@ func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmd
 	// Init 9: built-in opcode and operator tables
 
 	enableList, disableList := extensionLibrariesLeaveOut(options.enable), extensionLibrariesLeaveOut(options.disable)
-	extension.LibrariesEnabledSet(options.enable, options.disable)
+	extension.RegisteredLibrariesEnabledSetFon(options.enable, options.disable)
 	enabled, operations, problem := librariesEnabledParse(enableList)
 	if problem == "" {
 		problem = librariesDisabledApply(disableList, &enabled, &operations)

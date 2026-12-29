@@ -32,9 +32,9 @@ func executionRecordFileRead(path string) (executionRecordFile, error) {
 	}
 	for _, section := range sections {
 		for _, entry := range section.TextSectionEntries {
-			line := entry.TextSectionEntryText
+			line := entry.TextSectionLineText
 			fail := func(problem string) error {
-				return fmt.Errorf("%s:%d: %s: %q", path, entry.TextSectionEntryLine, problem, line)
+				return fmt.Errorf("%s:%d: %s: %q", path, entry.TextSectionLineIndexInFileFromOne, problem, line)
 			}
 			fields := strings.Fields(string(line))
 			switch section.TextSectionName {
@@ -105,9 +105,9 @@ func executionRecordFileRead(path string) (executionRecordFile, error) {
 // executionRecordFileWrite writes the record file.
 func executionRecordFileWrite(path string, file executionRecordFile) error {
 	section := func(name textsections.TextSectionHeaderName, columns string, lines []string) textsections.TextSection {
-		entries := make([]textsections.TextSectionEntry, len(lines))
+		entries := make([]textsections.TextSectionLine, len(lines))
 		for index, line := range lines {
-			entries[index].TextSectionEntryText = textsections.TextSectionEntryLineText(line)
+			entries[index].TextSectionLineText = textsections.TextSectionLineText(line)
 		}
 		return textsections.TextSection{TextSectionName: name, TextSectionColumns: textsections.TextSectionColumnsParse(columns), TextSectionEntries: entries}
 	}

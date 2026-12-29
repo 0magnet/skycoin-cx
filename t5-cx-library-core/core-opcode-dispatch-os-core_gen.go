@@ -11,7 +11,7 @@ import (
 	osopcodes "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes"
 )
 
-// coreOpcodeDispatchOsCore runs the opcode code of opcodetable.OpcodeGroupOsCore on its operands
+// coreOpcodeDispatchOsCore runs the opcode code of opcodetable.OpcodeGroupOsWithoutFiles on its operands
 // and reports false for any other opcode.
 func coreOpcodeDispatchOsCore(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {

@@ -33,7 +33,7 @@ func TestDecodeHdr(t *testing.T) {
 	}
 	want := []float32{1, 0.5, 0.25, 0, 0, 0}
 	for i, value := range want {
-		if got := valuetypes.F32Read(data, valuetypes.Pointer(i*4)); got != value {
+		if got := valuetypes.F32Read(data, valuetypes.CxMemoryAddress(i*4)); got != value {
 			t.Errorf("channel %d is %v, want %v", i, got, value)
 		}
 	}

@@ -994,7 +994,7 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 		e.check(bad, CxIrLlvmModuleRunStopCodeAddressInvalid, pc)
 		return nil
 	case ir.OpcodePrintValue:
-		code := valuetypes.Code(in.InstrM)
+		code := valuetypes.CxTypeCode(in.InstrM)
 		typeSizeBytes := typeSize(code)
 		if typeSizeBytes == 0 {
 			return fmt.Errorf("printvalue of type code %d", code)
@@ -1064,7 +1064,7 @@ func (e *emitter) instrScalar(pc uint32, in *ir.Instr, fact *OpcodeFact) error {
 		params = append(params, "ptr")
 		args = append(args, llvmOperand("ptr", e.str(e.stopText(pc, CxIrLlvmModuleRunStopCodeDivideByZero))))
 	}
-	if fact.OpcodeFactResult == valuetypes.UNDEFINED {
+	if fact.OpcodeFactResult == valuetypes.CxTypeCodeUndefined {
 		e.declarationAdd(function, "declare void @%s(%s) nounwind", function, llvmListJoin(params))
 		e.line("call void @%s(%s)", function, llvmListJoin(args))
 		return nil
@@ -1153,7 +1153,7 @@ func (e *emitter) constant(offset uint32, inFrame bool, typ llvmTypeText, sizeBy
 func (e *emitter) expand(fact *OpcodeFact, a, b, r llvmValueText, pc uint32) {
 	operandType := typeLlvm(fact.OpcodeFactType)
 	bits := 8 * typeSize(fact.OpcodeFactType)
-	floatSuffix := map[valuetypes.Code]llvmTypeText{valuetypes.F32: "f32", valuetypes.F64: "f64"}[fact.OpcodeFactType]
+	floatSuffix := map[valuetypes.CxTypeCode]llvmTypeText{valuetypes.CxTypeCodeF32: "f32", valuetypes.CxTypeCodeF64: "f64"}[fact.OpcodeFactType]
 	pairs := []string{"{a}", string(a), "{b}", string(b), "{r}", string(r), "{T}", string(operandType), "{R}", string(typeLlvm(fact.OpcodeFactResult)), "{F}", string(floatSuffix),
 		"{W1}", strconv.Itoa(int(bits) - 1), "{W}", strconv.Itoa(int(bits))}
 	for i := 1; i <= 9; i++ {

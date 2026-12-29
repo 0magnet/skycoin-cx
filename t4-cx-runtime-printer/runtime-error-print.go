@@ -40,8 +40,8 @@ func RuntimeErrorPrint(prgrm *ast.CXProgram) int {
 
 // printerHeapBytes returns the bytes of the CX string at heapOffset, nil
 // for the empty string, as types.ObjectRead reads them.
-func printerHeapBytes(prgrm *ast.CXProgram, heapOffset valuetypes.Pointer) []byte {
-	if heapOffset != 0 && heapOffset.Valid() {
+func printerHeapBytes(prgrm *ast.CXProgram, heapOffset valuetypes.CxMemoryAddress) []byte {
+	if heapOffset != 0 && heapOffset.CxMemoryAddressValidCheckFof() {
 		return valuetypes.ObjectPayloadRead(prgrm.Memory, heapOffset)
 	}
 	return nil

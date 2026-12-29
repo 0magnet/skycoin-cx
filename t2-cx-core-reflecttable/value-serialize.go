@@ -246,7 +246,7 @@ func (walk *serializeWalk) serializeString(valueMemory []byte) bool {
 		return false
 	}
 	if walk.walkWrite {
-		valuetypes.PtrWrite(valueMemory, 0, valuetypes.Pointer(address))
+		valuetypes.PtrWrite(valueMemory, 0, valuetypes.CxMemoryAddress(address))
 	}
 	return true
 }
@@ -258,7 +258,7 @@ func serializeObjectValid(memory []byte, address uint64) bool {
 	if address >= uint64(valuetypes.InvalidPointer) || address+header > uint64(len(memory)) {
 		return false
 	}
-	objectSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+header)-valuetypes.PointerSizeBytes))
+	objectSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.CxMemoryAddress(address+header)-valuetypes.PointerSizeBytes))
 	return objectSizeBytes >= header && address+objectSizeBytes <= uint64(len(memory))
 }
 
@@ -275,8 +275,8 @@ func (walk *serializeWalk) serializeSlice(valueMemory []byte, element int32, dep
 		if !serializeObjectValid(memory, address) || address+elementsAt > uint64(len(memory)) {
 			return false
 		}
-		capacity = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address)+valuetypes.ObjectHeaderSizeBytes))
-		elementCount = uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(address+lengthAt)))
+		capacity = uint64(valuetypes.PtrRead(memory, valuetypes.CxMemoryAddress(address)+valuetypes.ObjectHeaderSizeBytes))
+		elementCount = uint64(valuetypes.PtrRead(memory, valuetypes.CxMemoryAddress(address+lengthAt)))
 	}
 	encoded, found := walk.serializeBytes(SerializeSliceCountSizeInBytes)
 	if !found {
@@ -293,7 +293,7 @@ func (walk *serializeWalk) serializeSlice(valueMemory []byte, element int32, dep
 			return false
 		}
 		if walk.walkWrite && address != 0 {
-			valuetypes.PtrWrite(memory, valuetypes.Pointer(address+lengthAt), valuetypes.Pointer(elementCount))
+			valuetypes.PtrWrite(memory, valuetypes.CxMemoryAddress(address+lengthAt), valuetypes.CxMemoryAddress(elementCount))
 		}
 	}
 	if elementCount == 0 {

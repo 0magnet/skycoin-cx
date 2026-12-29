@@ -15,7 +15,7 @@ func metaOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32) {
 	if table < uint32(len(memory)) {
 		types = memory[table:]
 	}
-	at := func(delta uint32) valuetypes.Pointer { return valuetypes.Pointer(offset + delta) }
+	at := func(delta uint32) valuetypes.CxMemoryAddress { return valuetypes.CxMemoryAddress(offset + delta) }
 	first := valuetypes.I64Read(memory, at(0))
 	second := valuetypes.I64Read(memory, at(8))
 	third := valuetypes.I64Read(memory, at(16))

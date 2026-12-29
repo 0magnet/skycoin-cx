@@ -858,7 +858,7 @@ func (machine *Machine) slow() Stop {
 		// slow keeps machinePrintMax bytes free in the output, room for one
 		// formatted value, which formatAppend copies to the heap.
 		out := machine.MachineOutput
-		machine.formatAppend(printValue(out[len(out):], mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN)))
+		machine.formatAppend(printValue(out[len(out):], mem, a, valuetypes.CxTypeCode(in.InstrM), byte(in.InstrN)))
 	case ir.OpcodeFormatStr:
 		strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
 		if !valid {
@@ -972,7 +972,7 @@ func (machine *Machine) slow() Stop {
 		machine.MachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	case ir.OpcodePrintValue:
-		machine.MachineOutput = printValue(machine.MachineOutput, mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN))
+		machine.MachineOutput = printValue(machine.MachineOutput, mem, a, valuetypes.CxTypeCode(in.InstrM), byte(in.InstrN))
 	case ir.OpcodeTestEqual:
 		if !bytes.Equal(mem[a:a+in.InstrN], mem[b:b+in.InstrM]) {
 			machine.MachineTestFailures++
@@ -1140,32 +1140,32 @@ func (machine *Machine) printFull(out []byte, cursor int) Stop {
 // printValue appends the value of type typ at a in the printf verb, as
 // buildString in t4-cx-runtime-opcodes formats it. The lowering only emits the verb and
 // type pairs handled here.
-func printValue(out []byte, mem []byte, a uint32, typ valuetypes.Code, verb byte) []byte {
+func printValue(out []byte, mem []byte, a uint32, typ valuetypes.CxTypeCode, verb byte) []byte {
 	switch typ {
-	case valuetypes.BOOL:
+	case valuetypes.CxTypeCodeBool:
 		return strconv.AppendBool(out, rBool(mem, a))
-	case valuetypes.I8:
+	case valuetypes.CxTypeCodeI8:
 		return strconv.AppendInt(out, int64(rI8(mem, a)), 10)
-	case valuetypes.I16:
+	case valuetypes.CxTypeCodeI16:
 		return strconv.AppendInt(out, int64(rI16(mem, a)), 10)
-	case valuetypes.I32:
+	case valuetypes.CxTypeCodeI32:
 		return strconv.AppendInt(out, int64(rI32(mem, a)), 10)
-	case valuetypes.I64:
+	case valuetypes.CxTypeCodeI64:
 		return strconv.AppendInt(out, rI64(mem, a), 10)
-	case valuetypes.UI8:
+	case valuetypes.CxTypeCodeUi8:
 		return strconv.AppendUint(out, uint64(rUI8(mem, a)), 10)
-	case valuetypes.UI16:
+	case valuetypes.CxTypeCodeUi16:
 		return strconv.AppendUint(out, uint64(rUI16(mem, a)), 10)
-	case valuetypes.UI32:
+	case valuetypes.CxTypeCodeUi32:
 		return strconv.AppendUint(out, uint64(rUI32(mem, a)), 10)
-	case valuetypes.UI64:
+	case valuetypes.CxTypeCodeUi64:
 		return strconv.AppendUint(out, rUI64(mem, a), 10)
-	case valuetypes.F32:
+	case valuetypes.CxTypeCodeF32:
 		if verb == 'f' {
 			return strconv.AppendFloat(out, float64(rF32(mem, a)), 'f', 7, 32)
 		}
 		return strconv.AppendFloat(out, float64(rF32(mem, a)), 'g', -1, 32)
-	case valuetypes.F64:
+	case valuetypes.CxTypeCodeF64:
 		if verb == 'f' {
 			return strconv.AppendFloat(out, rF64(mem, a), 'f', 16, 64)
 		}

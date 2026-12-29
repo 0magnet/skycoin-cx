@@ -257,19 +257,19 @@ func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
 		for _, input := range inputs {
 			switch {
 			case input == -2:
-				valuetypes.PtrWrite(memory, valuetypes.Pointer(at), valuetypes.Pointer(bufferAt))
-				valuetypes.PtrWrite(memory, valuetypes.Pointer(at+uint32(valuetypes.PointerSizeBytes)), 256)
+				valuetypes.PtrWrite(memory, valuetypes.CxMemoryAddress(at), valuetypes.CxMemoryAddress(bufferAt))
+				valuetypes.PtrWrite(memory, valuetypes.CxMemoryAddress(at+uint32(valuetypes.PointerSizeBytes)), 256)
 				at += 2 * uint32(valuetypes.PointerSizeBytes)
 			case input > 1<<32:
-				valuetypes.I64Write(memory, valuetypes.Pointer(at), input)
+				valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(at), input)
 				at += 8
 			default:
-				valuetypes.I32Write(memory, valuetypes.Pointer(at), int32(input))
+				valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(at), int32(input))
 				at += 4
 			}
 		}
 		state.VmOpcodeRun(op, memory, blockAt, tableAt, store)
-		return valuetypes.I64Read(memory, valuetypes.Pointer(at))
+		return valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(at))
 	}
 	reads := func() {
 		run(ir.OpcodeCompilerCxCompilerProgramTypeCheck, ast)

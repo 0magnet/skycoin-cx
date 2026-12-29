@@ -9,18 +9,18 @@ import (
 // the slot holds its heap object. Every use copies the offset and reads through it.
 
 // OffsetEscaped reports whether offset is the offset of an escaped local.
-func OffsetEscaped(offset valuetypes.Pointer) bool {
+func OffsetEscaped(offset valuetypes.CxMemoryAddress) bool {
 	return offset&opcodetable.EscapeOffsetFlag != 0
 }
 
 // OffsetEscapedSlot returns the frame offset of the slot of an escaped local.
-func OffsetEscapedSlot(offset valuetypes.Pointer) valuetypes.Pointer {
+func OffsetEscapedSlot(offset valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	return offset &^ opcodetable.EscapeOffsetFlag
 }
 
 // frameAddress returns the address of the variable at offset in the frame at
 // fp. An offset outside the stack is an address already.
-func frameAddress(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer) valuetypes.Pointer {
+func frameAddress(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, offset valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	if OffsetEscaped(offset) {
 		return valuetypes.PtrRead(prgrm.Memory, fp+OffsetEscapedSlot(offset)) + valuetypes.ObjectHeaderSizeBytes
 	}
@@ -31,13 +31,13 @@ func frameAddress(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Poi
 }
 
 // finalOffsetEscapedPointer is FinalOffsetGet of an escaped *T variable.
-func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeSignature) valuetypes.Pointer {
+func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, argTypeSig *CXTypeSignature) valuetypes.CxMemoryAddress {
 	finalOffset := frameAddress(prgrm, fp, argTypeSig.Offset)
 	if !argTypeSig.Deref {
 		return finalOffset
 	}
 	finalOffset = valuetypes.PtrRead(prgrm.Memory, finalOffset)
-	if finalOffset.Valid() && finalOffset >= prgrm.Heap.StartsAt {
+	if finalOffset.CxMemoryAddressValidCheckFof() && finalOffset >= prgrm.Heap.StartsAt {
 		finalOffset += valuetypes.ObjectHeaderSizeBytes
 	}
 	return finalOffset
@@ -47,7 +47,7 @@ func finalOffsetEscapedPointer(prgrm *CXProgram, fp valuetypes.Pointer, argTypeS
 // zeroed heap object of payloadSizeBytes bytes, as its declaration runs.
 // GCREACH: allocates the object of an escaped local, which adds to
 // the GC pressure, see docs/GarbageCollector.md.
-func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, payloadSizeBytes valuetypes.Pointer) {
+func EscapedAllocate(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, offset valuetypes.CxMemoryAddress, payloadSizeBytes valuetypes.CxMemoryAddress) {
 	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + payloadSizeBytes
 	heapObjectAddress := SequenceAllocate(prgrm, objectSizeBytes)
 	if heapObjectAddress == 0 {
@@ -67,8 +67,8 @@ func EscapedAllocate(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.
 
 // PointerOfAddress returns the pointer to the value at address. A pointer to
 // the heap is the address less the object header, which a dereference adds.
-func PointerOfAddress(prgrm *CXProgram, address valuetypes.Pointer) valuetypes.Pointer {
-	if address.Valid() && address >= prgrm.Heap.StartsAt+valuetypes.ObjectHeaderSizeBytes {
+func PointerOfAddress(prgrm *CXProgram, address valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
+	if address.CxMemoryAddressValidCheckFof() && address >= prgrm.Heap.StartsAt+valuetypes.ObjectHeaderSizeBytes {
 		return address - valuetypes.ObjectHeaderSizeBytes
 	}
 	return address
@@ -76,7 +76,7 @@ func PointerOfAddress(prgrm *CXProgram, address valuetypes.Pointer) valuetypes.P
 
 // escapedSize is the size of the heap object of an escaped local, the size
 // its frame slot would have had.
-func escapedSize(prgrm *CXProgram, sig *CXTypeSignature) valuetypes.Pointer {
+func escapedSize(prgrm *CXProgram, sig *CXTypeSignature) valuetypes.CxMemoryAddress {
 	if sig.Type == TypeCXArgumentDeprecate {
 		return ArgSizeGet(prgrm, prgrm.CXArgGet(CXArgumentIndex(sig.Meta)))
 	}

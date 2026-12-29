@@ -33,7 +33,7 @@ func functionReferenceInputsResolve(prgrm *ast.CXProgram, expression *ast.CXAtom
 		}
 		var literal [8]byte
 		valuetypes.I64Write(literal[:], 0, int64(function))
-		received[i] = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, PrimaryWrite(prgrm, valuetypes.I64, literal[:], false))
+		received[i] = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, PrimaryWrite(prgrm, valuetypes.CxTypeCodeI64, literal[:], false))
 	}
 }
 
@@ -46,7 +46,7 @@ func functionReferenceParameter(prgrm *ast.CXProgram, typeSigIdx ast.CXTypeSigna
 	}
 	arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta))
 	// A function type, as the first input of OpFunctionValueCall, takes a value.
-	return arg.Type == valuetypes.FUNC && !functionTypeDeclared(arg)
+	return arg.Type == valuetypes.CxTypeCodeFunction && !functionTypeDeclared(arg)
 }
 
 // functionReferenceUnresolved reports a name that is neither a variable nor a
@@ -55,7 +55,7 @@ func functionReferenceUnresolved(prgrm *ast.CXProgram, typeSig *ast.CXTypeSignat
 	if typeSig.Type != ast.TypeCXArgumentDeprecate {
 		return false
 	}
-	return prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta)).Type == valuetypes.IDENTIFIER
+	return prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta)).Type == valuetypes.CxTypeCodeIdentifier
 }
 
 // functionReferenceTarget returns the function an argument names, the
@@ -65,7 +65,7 @@ func functionReferenceTarget(prgrm *ast.CXProgram, typeSig *ast.CXTypeSignature)
 		return ast.CXFunctionGidNil, false
 	}
 	arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta))
-	if arg.Type != valuetypes.FUNC || len(arg.Fields) != 0 || len(arg.Indexes) != 0 {
+	if arg.Type != valuetypes.CxTypeCodeFunction || len(arg.Fields) != 0 || len(arg.Indexes) != 0 {
 		return ast.CXFunctionGidNil, false
 	}
 	pkg, err := prgrm.PackageFromArrayGet(arg.Package)
@@ -101,8 +101,8 @@ func functionValueInputsResolve(prgrm *ast.CXProgram, expression *ast.CXAtomicOp
 		var literal [8]byte
 		valuetypes.I64Write(literal[:], 0, int64(function))
 		// A function value literal, so append and the type checks see the element type.
-		functionLiteral := PrimaryWrite(prgrm, valuetypes.I64, literal[:], false)
-		functionLiteral.Type = valuetypes.FUNC
+		functionLiteral := PrimaryWrite(prgrm, valuetypes.CxTypeCodeI64, literal[:], false)
+		functionLiteral.Type = valuetypes.CxTypeCodeFunction
 		functionLiteral.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
 		received[i] = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, functionLiteral)
 	}

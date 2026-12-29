@@ -23,23 +23,23 @@ type netBlock struct {
 }
 
 func (block *netBlock) blockI32() int32 {
-	operand := valuetypes.I32Read(block.blockMemory, valuetypes.Pointer(block.blockOffset))
+	operand := valuetypes.I32Read(block.blockMemory, valuetypes.CxMemoryAddress(block.blockOffset))
 	block.blockOffset += 4
 	return operand
 }
 
 func (block *netBlock) blockI32Write(operand int32) {
-	valuetypes.I32Write(block.blockMemory, valuetypes.Pointer(block.blockOffset), operand)
+	valuetypes.I32Write(block.blockMemory, valuetypes.CxMemoryAddress(block.blockOffset), operand)
 	block.blockOffset += 4
 }
 
 func (block *netBlock) blockBoolWrite(operand bool) {
-	valuetypes.BoolWrite(block.blockMemory, valuetypes.Pointer(block.blockOffset), operand)
+	valuetypes.BoolWrite(block.blockMemory, valuetypes.CxMemoryAddress(block.blockOffset), operand)
 	block.blockOffset++
 }
 
 func (block *netBlock) blockBool() bool {
-	operand := valuetypes.BoolRead(block.blockMemory, valuetypes.Pointer(block.blockOffset))
+	operand := valuetypes.BoolRead(block.blockMemory, valuetypes.CxMemoryAddress(block.blockOffset))
 	block.blockOffset++
 	return operand
 }
@@ -47,8 +47,8 @@ func (block *netBlock) blockBool() bool {
 // blockBuffer returns the ui8 array at the address and size the lowering
 // wrote, empty when it lies outside memory.
 func (block *netBlock) blockBuffer() []byte {
-	address := uint64(valuetypes.PtrRead(block.blockMemory, valuetypes.Pointer(block.blockOffset)))
-	bufferSizeBytes := uint64(valuetypes.PtrRead(block.blockMemory, valuetypes.Pointer(block.blockOffset+machinePointerSizeBytes)))
+	address := uint64(valuetypes.PtrRead(block.blockMemory, valuetypes.CxMemoryAddress(block.blockOffset)))
+	bufferSizeBytes := uint64(valuetypes.PtrRead(block.blockMemory, valuetypes.CxMemoryAddress(block.blockOffset+machinePointerSizeBytes)))
 	block.blockOffset += 2 * machinePointerSizeBytes
 	if address+bufferSizeBytes > uint64(len(block.blockMemory)) {
 		return nil
@@ -91,7 +91,7 @@ func netOpcodeRun(netState *MachineNetState, op ir.Opcode, memory []byte, offset
 		block.blockI32Write(entryIndex)
 		block.blockI32Write(detail)
 	case ir.OpcodeNetClock:
-		valuetypes.I64Write(memory, valuetypes.Pointer(offset), netState.NetClock())
+		valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(offset), netState.NetClock())
 	case ir.OpcodeNetRead:
 		socketIndex, entryIndex, buffer, payloadOffset := block.blockI32(), block.blockI32(), block.blockBuffer(), block.blockI32()
 		block.blockI32Write(netState.NetRead(socketIndex, entryIndex, buffer, payloadOffset))

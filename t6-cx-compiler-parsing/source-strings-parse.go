@@ -86,13 +86,13 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 	if osPkg, err := astbuild.AST.PackageGet(astbuild.AST.CxIrState.CxIrStateNameOs); err == nil {
 		if _, err := osPkg.GlobalGet(astbuild.AST, astbuild.AST.CxIrState.CxIrStateNameOsArgs); err != nil {
 			_, arg0 := ast.ArgumentMake(astbuild.AST, astbuild.AST.CxIrState.CxIrStateNameOsArgs, ast.SourceFileGidNil, -1)
-			arg0.TypeSet(valuetypes.UNDEFINED)
+			arg0.TypeSet(valuetypes.CxTypeCodeUndefined)
 			arg0.Package = ast.CXPackageIndex(osPkg.Index)
 
 			_, arg1 := ast.ArgumentMake(astbuild.AST, astbuild.AST.CxIrState.CxIrStateNameOsArgs, ast.SourceFileGidNil, -1)
-			arg1.TypeSet(valuetypes.STR)
-			arg1 = astbuild.DeclarationSpecifiers(arg1, []valuetypes.Pointer{0}, opcodetable.DeclarationBasic)
-			arg1 = astbuild.DeclarationSpecifiers(arg1, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			arg1.TypeSet(valuetypes.CxTypeCodeText)
+			arg1 = astbuild.DeclarationSpecifiers(arg1, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationBasic)
+			arg1 = astbuild.DeclarationSpecifiers(arg1, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 			astbuild.GlobalInPackageDeclare(astbuild.AST, osPkg, arg0, arg1, nil, false)
 		}
 	}

@@ -829,7 +829,7 @@ func deserializeFunction(prgrm *CXProgram, decoder *serializeDecoder, fn *CXFunc
 			slot := &fn.ListOfSlots[i]
 			slot.CXFunctionSlotOffset = decoder.serializeDecoderPointer()
 			slot.CXFunctionSlotLengths = decoder.serializeDecoderPointers()
-			slot.CXFunctionSlotType = valuetypes.Code(decoder.serializeDecoderIntValue())
+			slot.CXFunctionSlotType = valuetypes.CxTypeCode(decoder.serializeDecoderIntValue())
 			slot.CXFunctionSlotSpecifiers = decoder.serializeDecoderInts()
 			slot.CXFunctionSlotStruct = deserializeStructReference(prgrm, decoder)
 		}
@@ -973,8 +973,8 @@ func deserializeArgument(prgrm *CXProgram, decoder *serializeDecoder, arg *CXArg
 			}
 		}
 	}
-	arg.Type = valuetypes.Code(decoder.serializeDecoderIntValue())
-	arg.PointerTargetType = valuetypes.Code(decoder.serializeDecoderIntValue())
+	arg.Type = valuetypes.CxTypeCode(decoder.serializeDecoderIntValue())
+	arg.PointerTargetType = valuetypes.CxTypeCode(decoder.serializeDecoderIntValue())
 	arg.SizeBytes = decoder.serializeDecoderPointer()
 	arg.Offset = decoder.serializeDecoderPointer()
 	arg.PassBy = decoder.serializeDecoderIntValue()

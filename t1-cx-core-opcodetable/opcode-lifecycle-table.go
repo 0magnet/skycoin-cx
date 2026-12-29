@@ -1341,11 +1341,11 @@ func OpcodeRenamed(old CXBuiltinName) (OpcodeRename, bool) {
 	var last OpcodeRename
 	found := false
 	for _, rename := range OpcodeRenameTable {
-		if OpcodeNativeNameMakeFof(rename.BuiltinNameOld) == old || (found && rename.BuiltinNameOld == last.BuiltinNameNew && rename.Code == last.Code) {
+		if OpcodeNameInCxSourceMakeFof(rename.BuiltinNameOld) == old || (found && rename.BuiltinNameOld == last.BuiltinNameNew && rename.Code == last.Code) {
 			last, found = rename, true
 		}
 	}
-	last.BuiltinNameOld, last.BuiltinNameNew = OpcodeNativeNameMakeFof(last.BuiltinNameOld), OpcodeNativeNameMakeFof(last.BuiltinNameNew)
+	last.BuiltinNameOld, last.BuiltinNameNew = OpcodeNameInCxSourceMakeFof(last.BuiltinNameOld), OpcodeNameInCxSourceMakeFof(last.BuiltinNameNew)
 	return last, found
 }
 

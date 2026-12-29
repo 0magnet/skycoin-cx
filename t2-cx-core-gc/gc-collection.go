@@ -11,8 +11,8 @@ import (
 // heapStartsAt+heapPointer in memory.
 type gcCollection struct {
 	memory       []byte
-	heapStartsAt valuetypes.Pointer
-	heapPointer  valuetypes.Pointer
+	heapStartsAt valuetypes.CxMemoryAddress
+	heapPointer  valuetypes.CxMemoryAddress
 	state        *CollectionScratchMemory
 }
 
@@ -42,12 +42,12 @@ func (collection *gcCollection) gcSlotsUpdate() {
 }
 
 // gcMarkValue marks what the value of ReferenceLayout t at address refers to.
-func (collection *gcCollection) gcMarkValue(address valuetypes.Pointer, t *ReferenceLayout) {
+func (collection *gcCollection) gcMarkValue(address valuetypes.CxMemoryAddress, t *ReferenceLayout) {
 	switch t.ReferenceLayoutTypeKind {
 	case ReferenceLayoutTypeKindPointer, ReferenceLayoutTypeKindSlice, ReferenceLayoutTypeKindText:
 		collection.gcMarkReference(address, t)
 	case ReferenceLayoutTypeKindArray:
-		for i := valuetypes.Pointer(0); i < t.ReferenceLayoutElementCount; i++ {
+		for i := valuetypes.CxMemoryAddress(0); i < t.ReferenceLayoutElementCount; i++ {
 			collection.gcMarkValue(address+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 		}
 	case ReferenceLayoutTypeKindStruct:
@@ -61,7 +61,7 @@ func (collection *gcCollection) gcMarkValue(address valuetypes.Pointer, t *Refer
 // into, records slot for the update, and queues what the object holds. A
 // slot read before is skipped: CX gives a memory location one type, so the
 // first read queued all it refers to.
-func (collection *gcCollection) gcMarkReference(slot valuetypes.Pointer, t *ReferenceLayout) {
+func (collection *gcCollection) gcMarkReference(slot valuetypes.CxMemoryAddress, t *ReferenceLayout) {
 	if uint64(slot)+uint64(valuetypes.PointerSizeBytes) > uint64(len(collection.memory)) {
 		return
 	}
@@ -154,7 +154,7 @@ func (collection *gcCollection) gcMarkQueuesDrain() {
 
 // gcVisit marks what the pointer or slice of ReferenceLayout t refers to. A pointer
 // to the heap is the address of the value less the object header.
-func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *ReferenceLayout) {
+func (collection *gcCollection) gcVisit(pointer valuetypes.CxMemoryAddress, t *ReferenceLayout) {
 	if t.ReferenceLayoutTypeKind == ReferenceLayoutTypeKindPointer {
 		collection.gcMarkValue(pointer+valuetypes.ObjectHeaderSizeBytes, t.ReferenceLayoutElement)
 		return
@@ -167,7 +167,7 @@ func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *Reference
 	}
 	elementCount := valuetypes.PtrRead(collection.memory, pointer+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes)
 	elementCount = min(elementCount, (end-elements)/t.ReferenceLayoutElementSizeBytes)
-	for i := valuetypes.Pointer(0); i < elementCount; i++ {
+	for i := valuetypes.CxMemoryAddress(0); i < elementCount; i++ {
 		collection.gcMarkValue(elements+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 	}
 }
@@ -175,7 +175,7 @@ func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *Reference
 // gcFrameAddress returns the address of the frame variable at offset of the
 // frame at framePointer. It returns false for an escaped local whose
 // declaration has not run yet. An offset outside the stack is an address.
-func (collection *gcCollection) gcFrameAddress(roots *CollectionRootTable, framePointer valuetypes.Pointer, offset valuetypes.Pointer) (valuetypes.Pointer, bool) {
+func (collection *gcCollection) gcFrameAddress(roots *CollectionRootTable, framePointer valuetypes.CxMemoryAddress, offset valuetypes.CxMemoryAddress) (valuetypes.CxMemoryAddress, bool) {
 	if offset&opcodetable.EscapeOffsetFlag == 0 {
 		if offset >= roots.CollectionRootTableStackSizeBytes {
 			return offset, true
@@ -209,7 +209,7 @@ func (collection *gcCollection) gcObjectStartsBuild() {
 
 // gcObjectContaining returns the address of the heap object that pointer
 // points into. A pointer inside an object, as &s[1] is, keeps it alive.
-func (collection *gcCollection) gcObjectContaining(pointer valuetypes.Pointer) (valuetypes.Pointer, bool) {
+func (collection *gcCollection) gcObjectContaining(pointer valuetypes.CxMemoryAddress) (valuetypes.CxMemoryAddress, bool) {
 	if pointer < collection.heapStartsAt+opcodetable.NullHeapAddressOffset || pointer >= collection.heapStartsAt+collection.heapPointer {
 		return 0, false
 	}

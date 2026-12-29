@@ -471,7 +471,7 @@ direct_declarator:
 				astbuild.CompileErrorStatementFailureAdd(Program, err)
 			}
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
-			arg.TypeSet(valuetypes.UNDEFINED)
+			arg.TypeSet(valuetypes.CxTypeCodeUndefined)
 			arg.NameGid = Program.CXProgramNameIntern($1)
 			arg.Package = Program.CurrentPackage
 			$$ = arg
@@ -517,26 +517,26 @@ element_specifiers:
 		FUNC types_list types_list
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd($2)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd($3)
-			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
         |       MUL_OP declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
                 }
         |       LBRACK RBRACK declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
                 }
         |       type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
@@ -548,7 +548,7 @@ element_specifiers:
                 }
 	|       type_specifier PERIOD IDENTIFIER
 		{
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, ast.CXNameText(valuetypes.Code($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
 		}
                 ;
 
@@ -557,7 +557,7 @@ element_specifiers:
 array_element:
                 type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
@@ -569,57 +569,57 @@ array_element:
                 }
         |       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, ast.CXNameText(valuetypes.Code($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
                 }
         |       MUL_OP declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
                 }
         |       LBRACK RBRACK declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
                 }
         |       FUNC types_list types_list
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd($2)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd($3)
-			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
                 ;
 
 type_specifier:
                 AFF
-                { $$ = int(valuetypes.AFF) }
+                { $$ = int(valuetypes.CxTypeCodeAffordance) }
         |       BOOL
-                { $$ = int(valuetypes.BOOL) }
+                { $$ = int(valuetypes.CxTypeCodeBool) }
         |       STR
-                { $$ = int(valuetypes.STR) }
+                { $$ = int(valuetypes.CxTypeCodeText) }
         |       F32
-                { $$ = int(valuetypes.F32) }
+                { $$ = int(valuetypes.CxTypeCodeF32) }
         |       F64
-                { $$ = int(valuetypes.F64) }
+                { $$ = int(valuetypes.CxTypeCodeF64) }
         |       I8
-                { $$ = int(valuetypes.I8) }
+                { $$ = int(valuetypes.CxTypeCodeI8) }
         |       I16
-                { $$ = int(valuetypes.I16) }
+                { $$ = int(valuetypes.CxTypeCodeI16) }
         |       I32
-                { $$ = int(valuetypes.I32) }
+                { $$ = int(valuetypes.CxTypeCodeI32) }
         |       I64
-                { $$ = int(valuetypes.I64) }
+                { $$ = int(valuetypes.CxTypeCodeI64) }
         |       UI8
-                { $$ = int(valuetypes.UI8) }
+                { $$ = int(valuetypes.CxTypeCodeUi8) }
         |       UI16
-                { $$ = int(valuetypes.UI16) }
+                { $$ = int(valuetypes.CxTypeCodeUi16) }
         |       UI32
-                { $$ = int(valuetypes.UI32) }
+                { $$ = int(valuetypes.CxTypeCodeUi32) }
         |       UI64
-                { $$ = int(valuetypes.UI64) }
+                { $$ = int(valuetypes.CxTypeCodeUi64) }
 	/* |       struct_or_union_specifier */
         /*         { */
         /*             $$ = "struct" */

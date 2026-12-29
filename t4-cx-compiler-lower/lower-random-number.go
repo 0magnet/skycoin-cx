@@ -26,7 +26,7 @@ func (s *state) randomNumber(code []ir.Instr, opcode int, inputs []ast.CXTypeSig
 		}
 		operandSet(s.stateProgram, &in, i, input)
 	}
-	lowered, output, store, reason := s.writeBegin(lowered, outputs[0], uint32(typeCode.Size()))
+	lowered, output, store, reason := s.writeBegin(lowered, outputs[0], uint32(typeCode.CxTypeCodeSizeInBytesReadFof()))
 	if reason != ReasonNone {
 		return code, false
 	}

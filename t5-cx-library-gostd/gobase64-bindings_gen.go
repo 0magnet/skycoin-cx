@@ -11,41 +11,41 @@ import (
 )
 
 // gobase64Functions are the functions of encoding/base64 that CX calls as sys/gobase64.
-func gobase64Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gobase64.CorruptInputErrorError", FunctionInputs: "i64", FunctionOutputs: "str", FunctionRun: opGobase64CorruptInputErrorError},
-		{FunctionName: "gobase64.RawStdEncodingAppendDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64RawStdEncodingAppendDecode},
-		{FunctionName: "gobase64.RawStdEncodingAppendEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobase64RawStdEncodingAppendEncode},
-		{FunctionName: "gobase64.RawStdEncodingDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobase64RawStdEncodingDecode},
-		{FunctionName: "gobase64.RawStdEncodingDecodeString", FunctionInputs: "str", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64RawStdEncodingDecodeString},
-		{FunctionName: "gobase64.RawStdEncodingDecodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64RawStdEncodingDecodedLen, FunctionVmRun: vmGobase64RawStdEncodingDecodedLen},
-		{FunctionName: "gobase64.RawStdEncodingEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "", FunctionRun: opGobase64RawStdEncodingEncode},
-		{FunctionName: "gobase64.RawStdEncodingEncodeToString", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGobase64RawStdEncodingEncodeToString},
-		{FunctionName: "gobase64.RawStdEncodingEncodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64RawStdEncodingEncodedLen, FunctionVmRun: vmGobase64RawStdEncodingEncodedLen},
-		{FunctionName: "gobase64.RawURLEncodingAppendDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64RawURLEncodingAppendDecode},
-		{FunctionName: "gobase64.RawURLEncodingAppendEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobase64RawURLEncodingAppendEncode},
-		{FunctionName: "gobase64.RawURLEncodingDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobase64RawURLEncodingDecode},
-		{FunctionName: "gobase64.RawURLEncodingDecodeString", FunctionInputs: "str", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64RawURLEncodingDecodeString},
-		{FunctionName: "gobase64.RawURLEncodingDecodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64RawURLEncodingDecodedLen, FunctionVmRun: vmGobase64RawURLEncodingDecodedLen},
-		{FunctionName: "gobase64.RawURLEncodingEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "", FunctionRun: opGobase64RawURLEncodingEncode},
-		{FunctionName: "gobase64.RawURLEncodingEncodeToString", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGobase64RawURLEncodingEncodeToString},
-		{FunctionName: "gobase64.RawURLEncodingEncodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64RawURLEncodingEncodedLen, FunctionVmRun: vmGobase64RawURLEncodingEncodedLen},
-		{FunctionName: "gobase64.StdEncodingAppendDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64StdEncodingAppendDecode},
-		{FunctionName: "gobase64.StdEncodingAppendEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobase64StdEncodingAppendEncode},
-		{FunctionName: "gobase64.StdEncodingDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobase64StdEncodingDecode},
-		{FunctionName: "gobase64.StdEncodingDecodeString", FunctionInputs: "str", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64StdEncodingDecodeString},
-		{FunctionName: "gobase64.StdEncodingDecodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64StdEncodingDecodedLen, FunctionVmRun: vmGobase64StdEncodingDecodedLen},
-		{FunctionName: "gobase64.StdEncodingEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "", FunctionRun: opGobase64StdEncodingEncode},
-		{FunctionName: "gobase64.StdEncodingEncodeToString", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGobase64StdEncodingEncodeToString},
-		{FunctionName: "gobase64.StdEncodingEncodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64StdEncodingEncodedLen, FunctionVmRun: vmGobase64StdEncodingEncodedLen},
-		{FunctionName: "gobase64.URLEncodingAppendDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64URLEncodingAppendDecode},
-		{FunctionName: "gobase64.URLEncodingAppendEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGobase64URLEncodingAppendEncode},
-		{FunctionName: "gobase64.URLEncodingDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGobase64URLEncodingDecode},
-		{FunctionName: "gobase64.URLEncodingDecodeString", FunctionInputs: "str", FunctionOutputs: "[]ui8 str", FunctionRun: opGobase64URLEncodingDecodeString},
-		{FunctionName: "gobase64.URLEncodingDecodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64URLEncodingDecodedLen, FunctionVmRun: vmGobase64URLEncodingDecodedLen},
-		{FunctionName: "gobase64.URLEncodingEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "", FunctionRun: opGobase64URLEncodingEncode},
-		{FunctionName: "gobase64.URLEncodingEncodeToString", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGobase64URLEncodingEncodeToString},
-		{FunctionName: "gobase64.URLEncodingEncodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGobase64URLEncodingEncodedLen, FunctionVmRun: vmGobase64URLEncodingEncodedLen},
+func gobase64Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gobase64.CorruptInputErrorError", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGobase64CorruptInputErrorError},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingAppendDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingAppendDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingAppendEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingAppendEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingDecodeString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingDecodeString},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingDecodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingDecodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64RawStdEncodingDecodedLen},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingEncodeToString", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingEncodeToString},
+		{RegisteredFunctionDefinitionName: "gobase64.RawStdEncodingEncodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64RawStdEncodingEncodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64RawStdEncodingEncodedLen},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingAppendDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingAppendDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingAppendEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingAppendEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingDecodeString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingDecodeString},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingDecodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingDecodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64RawURLEncodingDecodedLen},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingEncodeToString", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingEncodeToString},
+		{RegisteredFunctionDefinitionName: "gobase64.RawURLEncodingEncodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64RawURLEncodingEncodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64RawURLEncodingEncodedLen},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingAppendDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64StdEncodingAppendDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingAppendEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGobase64StdEncodingAppendEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGobase64StdEncodingDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingDecodeString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64StdEncodingDecodeString},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingDecodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64StdEncodingDecodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64StdEncodingDecodedLen},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGobase64StdEncodingEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingEncodeToString", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGobase64StdEncodingEncodeToString},
+		{RegisteredFunctionDefinitionName: "gobase64.StdEncodingEncodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64StdEncodingEncodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64StdEncodingEncodedLen},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingAppendDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64URLEncodingAppendDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingAppendEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGobase64URLEncodingAppendEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGobase64URLEncodingDecode},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingDecodeString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGobase64URLEncodingDecodeString},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingDecodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64URLEncodingDecodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64URLEncodingDecodedLen},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGobase64URLEncodingEncode},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingEncodeToString", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGobase64URLEncodingEncodeToString},
+		{RegisteredFunctionDefinitionName: "gobase64.URLEncodingEncodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGobase64URLEncodingEncodedLen, RegisteredFunctionDefinitionVmRun: vmGobase64URLEncodingEncodedLen},
 	}
 }
 
@@ -107,9 +107,9 @@ func opGobase64RawStdEncodingDecodedLen(prgrm *ast.CXProgram, inputs []ast.CXVal
 
 // vmGobase64RawStdEncodingDecodedLen is the vm form of opGobase64RawStdEncodingDecodedLen.
 func vmGobase64RawStdEncodingDecodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.RawStdEncoding.DecodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGobase64RawStdEncodingEncode is base64.RawStdEncoding.Encode, func(dst []byte, src []byte).
@@ -139,9 +139,9 @@ func opGobase64RawStdEncodingEncodedLen(prgrm *ast.CXProgram, inputs []ast.CXVal
 
 // vmGobase64RawStdEncodingEncodedLen is the vm form of opGobase64RawStdEncodingEncodedLen.
 func vmGobase64RawStdEncodingEncodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.RawStdEncoding.EncodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGobase64RawURLEncodingAppendDecode is base64.RawURLEncoding.AppendDecode, func(dst []byte, src []byte) ([]byte, error).
@@ -194,9 +194,9 @@ func opGobase64RawURLEncodingDecodedLen(prgrm *ast.CXProgram, inputs []ast.CXVal
 
 // vmGobase64RawURLEncodingDecodedLen is the vm form of opGobase64RawURLEncodingDecodedLen.
 func vmGobase64RawURLEncodingDecodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.RawURLEncoding.DecodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGobase64RawURLEncodingEncode is base64.RawURLEncoding.Encode, func(dst []byte, src []byte).
@@ -226,9 +226,9 @@ func opGobase64RawURLEncodingEncodedLen(prgrm *ast.CXProgram, inputs []ast.CXVal
 
 // vmGobase64RawURLEncodingEncodedLen is the vm form of opGobase64RawURLEncodingEncodedLen.
 func vmGobase64RawURLEncodingEncodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.RawURLEncoding.EncodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGobase64StdEncodingAppendDecode is base64.StdEncoding.AppendDecode, func(dst []byte, src []byte) ([]byte, error).
@@ -281,9 +281,9 @@ func opGobase64StdEncodingDecodedLen(prgrm *ast.CXProgram, inputs []ast.CXValue,
 
 // vmGobase64StdEncodingDecodedLen is the vm form of opGobase64StdEncodingDecodedLen.
 func vmGobase64StdEncodingDecodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.StdEncoding.DecodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGobase64StdEncodingEncode is base64.StdEncoding.Encode, func(dst []byte, src []byte).
@@ -313,9 +313,9 @@ func opGobase64StdEncodingEncodedLen(prgrm *ast.CXProgram, inputs []ast.CXValue,
 
 // vmGobase64StdEncodingEncodedLen is the vm form of opGobase64StdEncodingEncodedLen.
 func vmGobase64StdEncodingEncodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.StdEncoding.EncodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGobase64URLEncodingAppendDecode is base64.URLEncoding.AppendDecode, func(dst []byte, src []byte) ([]byte, error).
@@ -368,9 +368,9 @@ func opGobase64URLEncodingDecodedLen(prgrm *ast.CXProgram, inputs []ast.CXValue,
 
 // vmGobase64URLEncodingDecodedLen is the vm form of opGobase64URLEncodingDecodedLen.
 func vmGobase64URLEncodingDecodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.URLEncoding.DecodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGobase64URLEncodingEncode is base64.URLEncoding.Encode, func(dst []byte, src []byte).
@@ -400,7 +400,7 @@ func opGobase64URLEncodingEncodedLen(prgrm *ast.CXProgram, inputs []ast.CXValue,
 
 // vmGobase64URLEncodingEncodedLen is the vm form of opGobase64URLEncodingEncodedLen.
 func vmGobase64URLEncodingEncodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := base64.URLEncoding.EncodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }

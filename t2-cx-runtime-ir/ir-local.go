@@ -15,5 +15,5 @@ type Local struct {
 	LocalSizeBytes uint32
 	LocalName      uint32
 	LocalTypeName  uint32
-	LocalType      valuetypes.Code
+	LocalType      valuetypes.CxTypeCode
 }

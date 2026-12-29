@@ -141,11 +141,11 @@ func (s *state) printfFormat(signatureIndex ast.CXTypeSignatureIndex) ([]byte, R
 	if _, reason := s.placeStatic(place{placeOffset: p.placeOffset, placeSizeBytes: machinePointerSizeBytes}); reason != ReasonNone {
 		return nil, ReasonPrintfFormat
 	}
-	heapObjectAddress := uint64(valuetypes.PtrRead(prgrm.Memory, valuetypes.Pointer(p.placeOffset)))
+	heapObjectAddress := uint64(valuetypes.PtrRead(prgrm.Memory, valuetypes.CxMemoryAddress(p.placeOffset)))
 	if heapObjectAddress < uint64(s.stateDataStart) || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
-	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(prgrm.Memory, valuetypes.Pointer(heapObjectAddress)))
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(prgrm.Memory, valuetypes.CxMemoryAddress(heapObjectAddress)))
 	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSizeBytes > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
@@ -228,10 +228,10 @@ func (s *state) printfSteps(format []byte, inputs []ast.CXTypeSignatureIndex) ([
 // prints nothing for that verb and type.
 func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (printfStep, bool, ReasonCode) {
 	typ := s.printfType(signatureIndex)
-	printValueStepMake := func(typ valuetypes.Code, verb byte) (printfStep, bool, ReasonCode) {
+	printValueStepMake := func(typ valuetypes.CxTypeCode, verb byte) (printfStep, bool, ReasonCode) {
 		return printfStep{
 			printfStepInstr:     ir.Instr{InstrOpcode: ir.OpcodePrintValue, InstrM: uint32(typ), InstrN: uint32(verb)},
-			printfStepSizeBytes: pointerToUint32(s.stateProgram, typ.Size()),
+			printfStepSizeBytes: pointerToUint32(s.stateProgram, typ.CxTypeCodeSizeInBytesReadFof()),
 		}, true, ReasonNone
 	}
 	str := func(mode ir.PrintStrMode) (printfStep, bool, ReasonCode) {
@@ -242,24 +242,24 @@ func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (
 	}
 	switch verb {
 	case 's':
-		if typ != valuetypes.STR {
+		if typ != valuetypes.CxTypeCodeText {
 			return printfStep{}, false, ReasonPrintfFormat
 		}
 		return str(ir.PrintStrModeRaw)
 	case 'd':
 		switch typ {
-		case valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64, valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64:
+		case valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64, valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64:
 			return printValueStepMake(typ, 'd')
 		}
 		return printfStep{}, false, ReasonNone
 	case 'f':
 		switch typ {
-		case valuetypes.F32, valuetypes.F64:
+		case valuetypes.CxTypeCodeF32, valuetypes.CxTypeCodeF64:
 			return printValueStepMake(typ, 'f')
 		}
 		return printfStep{}, false, ReasonNone
 	case 'b':
-		return printValueStepMake(valuetypes.BOOL, 'b')
+		return printValueStepMake(valuetypes.CxTypeCodeBool, 'b')
 	case 'v':
 		// The plan says what PrintableValueAppend prints. A single value is
 		// printed directly, anything else by its plan.
@@ -268,10 +268,10 @@ func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (
 			return printfStep{}, false, ReasonPrintfFormat
 		}
 		switch printable := printPlanAtomicType(plan); printable {
-		case valuetypes.STR:
+		case valuetypes.CxTypeCodeText:
 			return str(ir.PrintStrModeRaw)
-		case valuetypes.BOOL, valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64,
-			valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64, valuetypes.F32, valuetypes.F64:
+		case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64,
+			valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64, valuetypes.CxTypeCodeF32, valuetypes.CxTypeCodeF64:
 			return printValueStepMake(printable, 'v')
 		}
 		s.stateHeapUsed = true
@@ -281,13 +281,13 @@ func (s *state) printfVerb(verb byte, signatureIndex ast.CXTypeSignatureIndex) (
 }
 
 // printfType is the CXValue.Type stepNativeRun gives an input.
-func (s *state) printfType(signatureIndex ast.CXTypeSignatureIndex) valuetypes.Code {
+func (s *state) printfType(signatureIndex ast.CXTypeSignatureIndex) valuetypes.CxTypeCode {
 	signature := s.stateProgram.CXTypeSignatureFromArrayGet(signatureIndex)
 	if signature.Type != ast.TypeCXArgumentDeprecate {
 		return signature.TypeGet(s.stateProgram)
 	}
 	arg := s.stateProgram.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
-	if arg.Type == valuetypes.POINTER {
+	if arg.Type == valuetypes.CxTypeCodePointer {
 		return arg.PointerTargetType
 	}
 	return arg.Type

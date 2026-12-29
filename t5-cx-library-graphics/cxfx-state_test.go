@@ -14,7 +14,7 @@ import (
 // to a str object with text, and the value that reads it.
 func textTestProgram(text string) (*ast.CXProgram, ast.CXValue) {
 	memory := make([]byte, 64+len(text))
-	heapOffset := valuetypes.Pointer(32)
+	heapOffset := valuetypes.CxMemoryAddress(32)
 	valuetypes.ObjectPayloadWrite(memory, heapOffset, valuetypes.ObjectSizeCompute([]byte(text)), []byte(text))
 	valuetypes.PtrWrite(memory, 0, heapOffset)
 	return &ast.CXProgram{Memory: memory}, ast.CXValue{Offset: 0}

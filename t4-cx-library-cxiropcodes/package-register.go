@@ -8,7 +8,7 @@ import (
 // structField is one field of a struct sys/cxir declares.
 type structField struct {
 	structFieldName ast.CXNameText
-	structFieldType valuetypes.Code
+	structFieldType valuetypes.CxTypeCode
 }
 
 // structDeclarations are the structs of sys/cxir, with the fields and
@@ -19,14 +19,14 @@ var structDeclarations = [...]struct {
 	structDeclarationFields []structField
 }{
 	{"CxInstruction", []structField{
-		{"Opcode", valuetypes.UI16}, {"Mode", valuetypes.UI16}, {"A", valuetypes.UI32}, {"B", valuetypes.UI32}, {"C", valuetypes.UI32},
-		{"D", valuetypes.UI32}, {"N", valuetypes.UI32}, {"M", valuetypes.UI32}, {"Aux", valuetypes.UI32},
+		{"Opcode", valuetypes.CxTypeCodeUi16}, {"Mode", valuetypes.CxTypeCodeUi16}, {"A", valuetypes.CxTypeCodeUi32}, {"B", valuetypes.CxTypeCodeUi32}, {"C", valuetypes.CxTypeCodeUi32},
+		{"D", valuetypes.CxTypeCodeUi32}, {"N", valuetypes.CxTypeCodeUi32}, {"M", valuetypes.CxTypeCodeUi32}, {"Aux", valuetypes.CxTypeCodeUi32},
 	}},
-	{"CxFrameSlot", []structField{{"Offset", valuetypes.UI32}, {"Size", valuetypes.UI32}}},
+	{"CxFrameSlot", []structField{{"Offset", valuetypes.CxTypeCodeUi32}, {"Size", valuetypes.CxTypeCodeUi32}}},
 	{"CxFrameLocal", []structField{
-		{"Offset", valuetypes.UI32}, {"Size", valuetypes.UI32}, {"Name", valuetypes.UI32}, {"TypeName", valuetypes.UI32}, {"Type", valuetypes.I32},
+		{"Offset", valuetypes.CxTypeCodeUi32}, {"Size", valuetypes.CxTypeCodeUi32}, {"Name", valuetypes.CxTypeCodeUi32}, {"TypeName", valuetypes.CxTypeCodeUi32}, {"Type", valuetypes.CxTypeCodeI32},
 	}},
-	{"CxSourceLine", []structField{{"ProgramCounter", valuetypes.UI32}, {"File", valuetypes.UI32}, {"Number", valuetypes.UI32}}},
+	{"CxSourceLine", []structField{{"ProgramCounter", valuetypes.CxTypeCodeUi32}, {"File", valuetypes.CxTypeCodeUi32}, {"Number", valuetypes.CxTypeCodeUi32}}},
 }
 
 // PackageRegister adds the cxir package and its structs to prgrm. The

@@ -5,6 +5,6 @@ import (
 )
 
 type DataSegmentStruct struct {
-	SizeBytes valuetypes.Pointer // This field stores the size of a CX program's data segment size
-	StartsAt  valuetypes.Pointer // Offset at which the data segment starts in a CX program's memory
+	SizeBytes valuetypes.CxMemoryAddress // This field stores the size of a CX program's data segment size
+	StartsAt  valuetypes.CxMemoryAddress // Offset at which the data segment starts in a CX program's memory
 }

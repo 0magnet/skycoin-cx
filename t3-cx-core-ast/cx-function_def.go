@@ -41,7 +41,7 @@ type CXFunction struct {
 	ExpressionCount int // number of expressions, pre-computed for performance
 
 	//TODO: Better Comment for this
-	FrameSizeBytes valuetypes.Pointer // automatic memory size
+	FrameSizeBytes valuetypes.CxMemoryAddress // automatic memory size
 
 	// Debugging
 	FileName   SourceFileGid

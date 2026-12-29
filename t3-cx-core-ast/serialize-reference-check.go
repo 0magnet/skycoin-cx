@@ -61,7 +61,7 @@ func deserializeReferencesCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 	for slot := uint32(0); slot < arrayMng.CXTypeSignatureArrayMngNext; slot++ {
 		if arrayMng.CXTypeSignatureArrayMngLive[slot] {
 			array := arrayMng.CXTypeSignatureArrayMngSlotReadFof(slot)
-			check.valueType(valuetypes.Code(array.Meta))
+			check.valueType(valuetypes.CxTypeCode(array.Meta))
 			check.typeSignatureIndexes(array.Indexes)
 		}
 	}
@@ -115,9 +115,9 @@ func (check *serializeReferenceCheck) slotIndex(subject serializeName, slot uint
 
 // valueType fails unless code is one of the value types, which index the
 // type tables without a check.
-func (check *serializeReferenceCheck) valueType(code valuetypes.Code) {
-	if code < 0 || code >= valuetypes.COUNT {
-		check.fail(serializeNameReferenceValueType, int64(code), int(valuetypes.COUNT))
+func (check *serializeReferenceCheck) valueType(code valuetypes.CxTypeCode) {
+	if code < 0 || code >= valuetypes.CxTypeCodeCount {
+		check.fail(serializeNameReferenceValueType, int64(code), int(valuetypes.CxTypeCodeCount))
 	}
 }
 
@@ -288,7 +288,7 @@ func (check *serializeReferenceCheck) typeSignatureCheck(typeSignature *CXTypeSi
 			check.fail(serializeNameReferenceTypeSignatureStruct, int64(typeSignature.Meta), int(structMng.CXTypeSignatureStructMngNext))
 		}
 	case TypeAtomic, TypePointerAtomic:
-		check.valueType(valuetypes.Code(typeSignature.Meta))
+		check.valueType(valuetypes.CxTypeCode(typeSignature.Meta))
 	default:
 		check.fail(serializeNameReferenceTypeSignatureKind, int64(typeSignature.Type), int(TypeCXArgumentDeprecate))
 	}

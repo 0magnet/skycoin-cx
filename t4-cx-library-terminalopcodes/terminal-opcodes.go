@@ -21,7 +21,7 @@ func (terminalBufferTypeInvalid) Error() string {
 // that is not a ui8 array.
 func terminalBufferView(prgrm *ast.CXProgram, cxValue *ast.CXValue) ([]byte, bool) {
 	signature := cxValue.TypeSignature
-	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.UI8 {
+	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.CxTypeCodeUi8 {
 		ast.RuntimeFaultRaise(prgrm, terminalBufferTypeInvalid{})
 		return nil, false
 	}

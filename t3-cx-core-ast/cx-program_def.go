@@ -43,10 +43,10 @@ type CXProgram struct {
 	// OBJMODEL: []CXCallGid or CXCallGid, phase 5 #367.
 	// Now objects held by value, site S0186.
 	// VIOLATION VMSIZE-029: a slice, sized once before the run, #418.
-	CallStack     []CXCall           // Collection of function calls. Call stack is not in CX Memory.
-	CallStackTop  valuetypes.Pointer // What function call is the currently being executed in the CallStack
-	ProgramHalted bool               // Utility field for the runtime. Indicates if a CX program has already finished or not.
-	Version       int64              // Language version, opcodetable.LanguageVersionCurrent when built.
+	CallStack     []CXCall                   // Collection of function calls. Call stack is not in CX Memory.
+	CallStackTop  valuetypes.CxMemoryAddress // What function call is the currently being executed in the CallStack
+	ProgramHalted bool                       // Utility field for the runtime. Indicates if a CX program has already finished or not.
+	Version       int64                      // Language version, opcodetable.LanguageVersionCurrent when built.
 
 	// ProgramLibrariesUsed marks, by library number, the system libraries the
 	// program calls. ProgramLibrariesEnabled marks the ones this run may call,
@@ -117,7 +117,7 @@ type CXProgram struct {
 	// ProgramHeapSizeInitialBytes, ProgramHeapFreeRatioMinimum and
 	// ProgramHeapFreeRatioMaximum size the heap of this run, so two programs in
 	// one process keep their own. CxAstWithoutPackagesMakeFof copies them from opcodetable.
-	ProgramHeapSizeInitialBytes valuetypes.Pointer
+	ProgramHeapSizeInitialBytes valuetypes.CxMemoryAddress
 	ProgramHeapFreeRatioMinimum float32
 	ProgramHeapFreeRatioMaximum float32
 

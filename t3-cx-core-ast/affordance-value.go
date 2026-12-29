@@ -14,7 +14,7 @@ type AffordanceValue struct {
 }
 
 // AffordanceValueWrite writes value at offset of memory.
-func AffordanceValueWrite(memory []byte, offset valuetypes.Pointer, affordance AffordanceValue) {
+func AffordanceValueWrite(memory []byte, offset valuetypes.CxMemoryAddress, affordance AffordanceValue) {
 	valuetypes.I32Write(memory, offset, int32(affordance.AffordanceValueKind))
 	valuetypes.I32Write(memory, offset+4, int32(affordance.AffordanceValuePackage))
 	valuetypes.I32Write(memory, offset+8, affordance.AffordanceValueTarget)
@@ -22,7 +22,7 @@ func AffordanceValueWrite(memory []byte, offset valuetypes.Pointer, affordance A
 }
 
 // AffordanceValueRead reads the aff value at offset of memory.
-func AffordanceValueRead(memory []byte, offset valuetypes.Pointer) AffordanceValue {
+func AffordanceValueRead(memory []byte, offset valuetypes.CxMemoryAddress) AffordanceValue {
 	return AffordanceValue{
 		AffordanceValueKind:     AffordanceKind(valuetypes.I32Read(memory, offset)),
 		AffordanceValuePackage:  CXPackageIndex(valuetypes.I32Read(memory, offset+4)),

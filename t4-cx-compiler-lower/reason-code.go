@@ -6,7 +6,7 @@ type ReasonCode uint32
 const (
 	ReasonNone ReasonCode = iota
 	// ReasonOpcodeOutsideSubset is a built-in outside the subset,
-	// FailureOpcode names it.
+	// CxIrFunctionLowerFailureOpcode names it.
 	ReasonOpcodeOutsideSubset
 	// ReasonOperandNotScalar is an operand of a type signature the lowering
 	// does not know.
@@ -46,7 +46,7 @@ const (
 	// of the osproc library, which does not run on vm.
 	ReasonLibraryFunctionOutsideSubset
 	// ReasonOperationRefused is a program that uses a library opcode its run
-	// does not enable, FailureOpcode names it. Nothing is lowered (D119).
+	// does not enable, CxIrFunctionLowerFailureOpcode names it. Nothing is lowered (D119).
 	ReasonOperationRefused
 	// ReasonFunctionValueCallImage is f(x) for a function value f in a program
 	// lowered for an image file, which does not hold function values

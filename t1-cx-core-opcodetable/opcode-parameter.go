@@ -9,6 +9,6 @@ import (
 // OpcodeParameterStructTable of a struct parameter.
 type OpcodeParameter struct {
 	OpcodeParameterForm   OpcodeParameterForm
-	OpcodeParameterType   valuetypes.Code
+	OpcodeParameterType   valuetypes.CxTypeCode
 	OpcodeParameterStruct uint8
 }

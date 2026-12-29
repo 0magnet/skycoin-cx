@@ -16,15 +16,15 @@ type generated struct {
 	parameters []opcodetable.OpcodeParameter
 	structs    []opcodetable.OpcodeParameterStruct
 	signatures map[int]opcodetable.OpcodeSignature
-	operators  map[valuetypes.Code]map[int]int
+	operators  map[valuetypes.CxTypeCode]map[int]int
 	nameRows   map[int]int
-	names      []opcodetable.NativeName
+	names      []opcodetable.BuiltinFunctionNameTableRow
 	codeCount  int
 }
 
 // parametersParse appends the parameters spelled in text and returns their
 // count. A struct parameter is spelled name:pkg.Struct.
-func (gen *generated) parametersParse(codes map[valuetypes.CXTypeName]valuetypes.Code, text opcodetable.DefinitionParameterTypesText) (int, error) {
+func (gen *generated) parametersParse(codes map[valuetypes.CXTypeName]valuetypes.CxTypeCode, text opcodetable.DefinitionParameterTypesText) (int, error) {
 	typeNames := parameterTypeNames(text)
 	for _, typeName := range typeNames {
 		parameter := opcodetable.OpcodeParameter{OpcodeParameterForm: opcodetable.OpcodeParameterFormAtomic}
@@ -33,7 +33,7 @@ func (gen *generated) parametersParse(codes map[valuetypes.CXTypeName]valuetypes
 			if !ok || parameterName == "" {
 				return 0, fmt.Errorf("struct parameter %q is not name:pkg.Struct", typeName)
 			}
-			parameter = opcodetable.OpcodeParameter{OpcodeParameterForm: opcodetable.OpcodeParameterFormStruct, OpcodeParameterType: valuetypes.STRUCT,
+			parameter = opcodetable.OpcodeParameter{OpcodeParameterForm: opcodetable.OpcodeParameterFormStruct, OpcodeParameterType: valuetypes.CxTypeCodeStruct,
 				OpcodeParameterStruct: gen.structIndex(syspackages.PackageName(pkg), opcodetable.CXStructName(structTypeName), opcodetable.CXParameterName(parameterName))}
 			gen.parameters = append(gen.parameters, parameter)
 			continue
@@ -65,7 +65,7 @@ func (gen *generated) structIndex(pkg syspackages.PackageName, structName opcode
 }
 
 // operatorAdd records row as the typed form of its untyped operator.
-func (gen *generated) operatorAdd(codes map[valuetypes.CXTypeName]valuetypes.Code, row opcodetable.OpcodeDefinition) error {
+func (gen *generated) operatorAdd(codes map[valuetypes.CXTypeName]valuetypes.CxTypeCode, row opcodetable.OpcodeDefinition) error {
 	typeName, operatorName, ok := strings.Cut(string(row.Operator), " ")
 	code, known := codes[valuetypes.CXTypeName(typeName)]
 	operator, found := opcodetable.OpcodeLifecycleLiveByName(opcodetable.CXBuiltinName(operatorName))
@@ -104,8 +104,8 @@ func (gen *generated) signaturesFile() []byte {
 		fmt.Fprintf(&b, "\t%d: {%s, %t, %d, %d, %d},\n", code, groupNames[signature.OpcodeSignatureGroup], signature.OpcodeSignatureHandled, signature.OpcodeSignatureParameterFirst, signature.OpcodeSignatureInputCount, signature.OpcodeSignatureOutputCount)
 	}
 	b.WriteString("}\n\n// OpcodeOperatorTable is the typed form of each untyped operator by operand\n// type, indexed by the operator number less StartOfOperators plus one. Read only.\n")
-	b.WriteString("var OpcodeOperatorTable = [valuetypes.COUNT][EndOfOperators - StartOfOperators]uint16{\n")
-	for code := valuetypes.BOOL; code < valuetypes.COUNT; code++ {
+	b.WriteString("var OpcodeOperatorTable = [valuetypes.CxTypeCodeCount][EndOfOperators - StartOfOperators]uint16{\n")
+	for code := valuetypes.CxTypeCodeBool; code < valuetypes.CxTypeCodeCount; code++ {
 		operators := gen.operators[code]
 		if len(operators) == 0 {
 			continue
@@ -128,10 +128,10 @@ func (gen *generated) signaturesFile() []byte {
 			fmt.Fprintf(&b, "\t%d: %d,\n", code, row)
 		}
 	}
-	b.WriteString("}\n\n// NativeNameTable is every name a program calls a built-in by, the opcodes of\n// OpcodeDefinitionTable and the live library functions, sorted by name. Read only.\n")
-	b.WriteString("var NativeNameTable = [...]NativeName{\n")
+	b.WriteString("}\n\n// BuiltinFunctionNameTable is every name a program calls a built-in by, the opcodes of\n// OpcodeDefinitionTable and the live library functions, sorted by name. Read only.\n")
+	b.WriteString("var BuiltinFunctionNameTable = [...]BuiltinFunctionNameTableRow{\n")
 	for _, nativeName := range gen.names {
-		fmt.Fprintf(&b, "\t{%q, %d},\n", nativeName.NativeNameText, nativeName.NativeNameCode)
+		fmt.Fprintf(&b, "\t{%q, %d},\n", nativeName.BuiltinFunctionNameTableRowText, nativeName.BuiltinFunctionNameTableRowCode)
 	}
 	b.WriteString("}\n")
 	return b.Bytes()

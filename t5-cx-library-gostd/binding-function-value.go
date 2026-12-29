@@ -11,7 +11,7 @@ import (
 type functionValueResults struct {
 	resultsProgram  *ast.CXProgram
 	resultsFunction *ast.CXFunction
-	resultsFrame    valuetypes.Pointer
+	resultsFrame    valuetypes.CxMemoryAddress
 	// resultsCalled is false when the call did not run or ended in a runtime
 	// error, and every result then reads as zero.
 	resultsCalled bool
@@ -53,7 +53,7 @@ func (results functionValueResults) functionValueResult() []byte {
 
 // functionValueArgument returns the bytes of the input value of a function
 // value call, written by write, a valuetypes write of sizeBytes bytes.
-func functionValueArgument[T any](write func([]byte, valuetypes.Pointer, T), sizeBytes int, argumentValue T) []byte {
+func functionValueArgument[T any](write func([]byte, valuetypes.CxMemoryAddress, T), sizeBytes int, argumentValue T) []byte {
 	argument := make([]byte, sizeBytes)
 	write(argument, 0, argumentValue)
 	return argument

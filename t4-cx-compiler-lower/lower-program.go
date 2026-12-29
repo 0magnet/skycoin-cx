@@ -43,30 +43,30 @@ var ReasonNames = [ReasonCount]FailureReasonText{
 	ReasonFunctionValueCallImage:       "function value call in an image",
 }
 
-// Program lowers every function of prgrm that is not a built-in. Functions
+// CxAstToCxIrImageConvertFof lowers every function of prgrm that is not a built-in. Functions
 // that do not lower are listed in the failures and have no code. prgrm must
 // be compiled and not yet run. A program that uses the heap is lowered a
 // second time with the scratch after a heap of the heap cap.
-func Program(prgrm *ast.CXProgram) (ir.Image, []Failure) {
+func CxAstToCxIrImageConvertFof(prgrm *ast.CXProgram) (ir.Image, []CxIrFunctionLowerFailure) {
 	return programLowerWithHeapCap(prgrm, false)
 }
 
-// ProgramWithOldLoopOperators is Program for a run in this process, where a
+// CxAstToCxIrImageWithOldLoopOperatorsConvertFof is CxAstToCxIrImageConvertFof for a run in this process, where a
 // vm can reach prgrm. A file, graphics, random or clock operator, or a
 // registered function, without a vm form lowers to OpcodeOldLoopOperatorRun,
 // which runs it on the handler of the old loop, so such a call no longer keeps
 // its function off vm.
-// An image file, cxir and --target=llvm use Program.
-func ProgramWithOldLoopOperators(prgrm *ast.CXProgram) (ir.Image, []Failure) {
+// An image file, cxir and --target=llvm use CxAstToCxIrImageConvertFof.
+func CxAstToCxIrImageWithOldLoopOperatorsConvertFof(prgrm *ast.CXProgram) (ir.Image, []CxIrFunctionLowerFailure) {
 	return programLowerWithHeapCap(prgrm, true)
 }
 
 // programLowerWithHeapCap is Program, with old loop operators when
 // oldLoopOperatorsAllowed. A program that uses the heap is lowered again
 // with the heap cap.
-func programLowerWithHeapCap(prgrm *ast.CXProgram, oldLoopOperatorsAllowed bool) (ir.Image, []Failure) {
+func programLowerWithHeapCap(prgrm *ast.CXProgram, oldLoopOperatorsAllowed bool) (ir.Image, []CxIrFunctionLowerFailure) {
 	if code := prgrm.CXProgramOperationRefused(); code != 0 {
-		return ir.Image{}, []Failure{{FailureReason: ReasonOperationRefused, FailureOpcode: uint32(code)}}
+		return ir.Image{}, []CxIrFunctionLowerFailure{{CxIrFunctionLowerFailureReason: ReasonOperationRefused, CxIrFunctionLowerFailureOpcode: uint32(code)}}
 	}
 	image, failures, heapFunction := programLower(prgrm, 0, oldLoopOperatorsAllowed)
 	if heapFunction >= 0 {
@@ -80,7 +80,7 @@ func programLowerWithHeapCap(prgrm *ast.CXProgram, oldLoopOperatorsAllowed bool)
 
 // programLower is Program with the scratch heapSizeBytes bytes after the data
 // segment. It returns the first function that uses the heap, or -1.
-func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAllowed bool) (ir.Image, []Failure, int) {
+func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAllowed bool) (ir.Image, []CxIrFunctionLowerFailure, int) {
 	s := &state{
 		stateProgram:                 prgrm,
 		stateOldLoopOperatorsAllowed: oldLoopOperatorsAllowed,
@@ -135,7 +135,7 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 	}
 
 	heapFunction := -1
-	var failures []Failure
+	var failures []CxIrFunctionLowerFailure
 	for functionIndex := 0; functionIndex < functions; functionIndex++ {
 		fn := prgrm.CXProgramFunctionSlotLive(functionIndex)
 		if fn == nil {
@@ -185,7 +185,7 @@ func writeEnd(code []ir.Instr, store pendingStore) []ir.Instr {
 }
 
 // pointerToUint32 narrows an offset or size. An image addresses 4 GB.
-func pointerToUint32(prgrm *ast.CXProgram, pointer valuetypes.Pointer) uint32 {
+func pointerToUint32(prgrm *ast.CXProgram, pointer valuetypes.CxMemoryAddress) uint32 {
 	assert.RunInvariantTrue(&prgrm.CxIrState.CxIrStateRunInvariant, uint64(pointer) <= uint64(^uint32(0)), "lower: offset does not fit in 32 bits")
 	return uint32(pointer)
 }
@@ -197,9 +197,9 @@ func libraryBufferInput(prgrm *ast.CXProgram, signatureIndex ast.CXTypeSignature
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	switch signature.Type {
 	case ast.TypeAtomic:
-		return valuetypes.Code(signature.Meta) == valuetypes.UNDEFINED
+		return valuetypes.CxTypeCode(signature.Meta) == valuetypes.CxTypeCodeUndefined
 	case ast.TypeCXArgumentDeprecate:
-		return prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta)).Type == valuetypes.UNDEFINED
+		return prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta)).Type == valuetypes.CxTypeCodeUndefined
 	}
 	return false
 }

@@ -106,7 +106,7 @@ func memoryStrRead(mem []byte, address uint32, end uint32) ([]byte, bool) {
 	if heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(end) {
 		return nil, false
 	}
-	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.Pointer(heapObjectAddress)))
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(mem, valuetypes.CxMemoryAddress(heapObjectAddress)))
 	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSizeBytes > uint64(end) {
 		return nil, false
 	}

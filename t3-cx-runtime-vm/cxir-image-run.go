@@ -18,11 +18,11 @@ func (machine *Machine) cxirRun() Stop {
 	sp := machine.MachineStackPointer
 	runner := machine.MachineImageRunner
 	if runner == nil {
-		valuetypes.I32Write(machine.MachineMemory, valuetypes.Pointer(sp+8), -1)
+		valuetypes.I32Write(machine.MachineMemory, valuetypes.CxMemoryAddress(sp+8), -1)
 		return stopSlow
 	}
-	if !runner.imageRunnerActive && !runner.imageRunnerStart(machine.MachineImage, valuetypes.I64Read(machine.MachineMemory, valuetypes.Pointer(sp))) {
-		valuetypes.I32Write(machine.MachineMemory, valuetypes.Pointer(sp+8), -1)
+	if !runner.imageRunnerActive && !runner.imageRunnerStart(machine.MachineImage, valuetypes.I64Read(machine.MachineMemory, valuetypes.CxMemoryAddress(sp))) {
+		valuetypes.I32Write(machine.MachineMemory, valuetypes.CxMemoryAddress(sp+8), -1)
 		return stopSlow
 	}
 	child := &runner.imageRunnerMachine
@@ -41,7 +41,7 @@ func (machine *Machine) cxirRun() Stop {
 		machine.machineResumePc = machine.MachinePc
 		return stop
 	}
-	valuetypes.I32Write(machine.MachineMemory, valuetypes.Pointer(sp+8), code)
+	valuetypes.I32Write(machine.MachineMemory, valuetypes.CxMemoryAddress(sp+8), code)
 	return stopSlow
 }
 

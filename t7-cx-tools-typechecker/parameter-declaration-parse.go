@@ -28,7 +28,7 @@ func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterDeclarationText []
 
 	// Set the declarator or the name of the param
 	_, declarator := ast.ArgumentMake(prgrm, stringpool.StringGidNil, fileName, lineno)
-	declarator.TypeSet(valuetypes.UNDEFINED)
+	declarator.TypeSet(valuetypes.CxTypeCodeUndefined)
 	declarator.Package = ast.CXPackageIndex(pkg.Index)
 	declarator.NameGid = prgrm.CxIrState.StringPool.StringPoolIntern(parameterDeclarationTokens[1])
 
@@ -111,12 +111,12 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 			}
 
 			// Parsed right to left, so each length goes in front: outermost first.
-			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.Pointer{valuetypes.Pointer(byteToInt)}, opcodetable.DeclarationArray)
+			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.CxMemoryAddress{valuetypes.CxMemoryAddress(byteToInt)}, opcodetable.DeclarationArray)
 			return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 		}
 
 		// Slices
-		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 		return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 	}
 
@@ -124,7 +124,7 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 	if lastByte == '*' {
 		newLastIdx := bytes.LastIndex(declarationSpecifierByte, []byte("*"))
 		newDeclarationSpecifierByte := declarationSpecifierByte[:newLastIdx]
-		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
 		return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 
 	}

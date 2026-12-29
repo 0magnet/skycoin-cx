@@ -48,13 +48,13 @@ func buildTestCore(t *testing.T, dir string, libraries ...syspackages.PackageLib
 func buildTestCores(t *testing.T, dir string) map[string]string {
 	t.Helper()
 	cores := map[string]string{}
-	var tagged []opcodetable.Library
+	var tagged []opcodetable.LibraryDefinition
 	for _, library := range opcodetable.LibraryTable {
 		// No core links graphics or the LLM, cx build refuses their opcodes first.
-		if library.LibraryCode == opcodetable.LibraryCodeGraphics || library.LibraryCode == opcodetable.LibraryCodeLlmContext || library.LibraryCode == opcodetable.LibraryCodeLlmAsynchronous {
+		if library.LibraryDefinitionCode == opcodetable.LibraryCodeGraphics || library.LibraryDefinitionCode == opcodetable.LibraryCodeLlmContext || library.LibraryDefinitionCode == opcodetable.LibraryCodeLlmAsynchronous {
 			continue
 		}
-		if !library.LibraryLinkedEveryCore {
+		if !library.LibraryDefinitionInEveryCxRuntimeExecutable {
 			tagged = append(tagged, library)
 		}
 	}
@@ -62,7 +62,7 @@ func buildTestCores(t *testing.T, dir string) map[string]string {
 		var libraries []syspackages.PackageLibraryName
 		for i, library := range tagged {
 			if set>>i&1 != 0 {
-				libraries = append(libraries, library.LibraryName)
+				libraries = append(libraries, library.LibraryDefinitionName)
 			}
 		}
 		cores[string(buildCoreFileName(libraries))] = buildTestCore(t, dir, libraries...)

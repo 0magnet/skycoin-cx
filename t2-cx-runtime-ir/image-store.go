@@ -563,7 +563,7 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 		local := &image.ImageLocals[i]
 		local.LocalOffset, local.LocalSizeBytes = reader.uint32Read(), reader.uint32Read()
 		local.LocalName, local.LocalTypeName = reader.uint32Read(), reader.uint32Read()
-		local.LocalType = valuetypes.Code(int32(reader.uint32Read()))
+		local.LocalType = valuetypes.CxTypeCode(int32(reader.uint32Read()))
 	}
 	if slot.slotNames.namesLocal, fits = store.namesRead(reader, slot.slotNameRoom.namesLocal); !fits {
 		return false

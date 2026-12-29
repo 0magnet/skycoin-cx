@@ -12,28 +12,28 @@ import (
 )
 
 // gohexFunctions are the functions of encoding/hex that CX calls as sys/gohex.
-func gohexFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gohex.AppendDecode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGohexAppendDecode},
-		{FunctionName: "gohex.AppendEncode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGohexAppendEncode},
-		{FunctionName: "gohex.Decode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGohexDecode},
-		{FunctionName: "gohex.DecodeString", FunctionInputs: "str", FunctionOutputs: "[]ui8 str", FunctionRun: opGohexDecodeString},
-		{FunctionName: "gohex.DecodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexDecodedLen, FunctionVmRun: vmGohexDecodedLen},
-		{FunctionName: "gohex.Dump", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGohexDump},
-		{FunctionName: "gohex.Dumper", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexDumper},
-		{FunctionName: "gohex.Encode", FunctionInputs: "[]ui8 []ui8", FunctionOutputs: "i32", FunctionRun: opGohexEncode},
-		{FunctionName: "gohex.EncodeToString", FunctionInputs: "[]ui8", FunctionOutputs: "str", FunctionRun: opGohexEncodeToString},
-		{FunctionName: "gohex.EncodedLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexEncodedLen, FunctionVmRun: vmGohexEncodedLen},
-		{FunctionName: "gohex.ErrLengthError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGohexErrLengthError},
-		{FunctionName: "gohex.InvalidByteErrorError", FunctionInputs: "ui8", FunctionOutputs: "str", FunctionRun: opGohexInvalidByteErrorError},
-		{FunctionName: "gohex.NewDecoder", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexNewDecoder},
-		{FunctionName: "gohex.NewEncoder", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGohexNewEncoder},
-		{FunctionName: "gohex.ReaderRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGohexReaderRead},
-		{FunctionName: "gohex.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGohexWriterWrite},
-		{FunctionName: "gohex.WriteCloserClose", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGohexWriteCloserClose},
-		{FunctionName: "gohex.WriteCloserWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGohexWriteCloserWrite},
-		{FunctionName: "gohex.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gohex.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gohexFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gohex.AppendDecode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGohexAppendDecode},
+		{RegisteredFunctionDefinitionName: "gohex.AppendEncode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGohexAppendEncode},
+		{RegisteredFunctionDefinitionName: "gohex.Decode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGohexDecode},
+		{RegisteredFunctionDefinitionName: "gohex.DecodeString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGohexDecodeString},
+		{RegisteredFunctionDefinitionName: "gohex.DecodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGohexDecodedLen, RegisteredFunctionDefinitionVmRun: vmGohexDecodedLen},
+		{RegisteredFunctionDefinitionName: "gohex.Dump", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGohexDump},
+		{RegisteredFunctionDefinitionName: "gohex.Dumper", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGohexDumper},
+		{RegisteredFunctionDefinitionName: "gohex.Encode", RegisteredFunctionDefinitionInputs: "[]ui8 []ui8", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGohexEncode},
+		{RegisteredFunctionDefinitionName: "gohex.EncodeToString", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGohexEncodeToString},
+		{RegisteredFunctionDefinitionName: "gohex.EncodedLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGohexEncodedLen, RegisteredFunctionDefinitionVmRun: vmGohexEncodedLen},
+		{RegisteredFunctionDefinitionName: "gohex.ErrLengthError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGohexErrLengthError},
+		{RegisteredFunctionDefinitionName: "gohex.InvalidByteErrorError", RegisteredFunctionDefinitionInputs: "ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGohexInvalidByteErrorError},
+		{RegisteredFunctionDefinitionName: "gohex.NewDecoder", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGohexNewDecoder},
+		{RegisteredFunctionDefinitionName: "gohex.NewEncoder", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGohexNewEncoder},
+		{RegisteredFunctionDefinitionName: "gohex.ReaderRead", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGohexReaderRead},
+		{RegisteredFunctionDefinitionName: "gohex.WriterWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGohexWriterWrite},
+		{RegisteredFunctionDefinitionName: "gohex.WriteCloserClose", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGohexWriteCloserClose},
+		{RegisteredFunctionDefinitionName: "gohex.WriteCloserWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGohexWriteCloserWrite},
+		{RegisteredFunctionDefinitionName: "gohex.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gohex.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 
@@ -87,9 +87,9 @@ func opGohexDecodedLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 
 // vmGohexDecodedLen is the vm form of opGohexDecodedLen.
 func vmGohexDecodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := hex.DecodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGohexDump is hex.Dump, func(data []byte) string.
@@ -140,9 +140,9 @@ func opGohexEncodedLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 
 // vmGohexEncodedLen is the vm form of opGohexEncodedLen.
 func vmGohexEncodedLen(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := hex.EncodedLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGohexErrLengthError is hex.ErrLength.Error, func() string.

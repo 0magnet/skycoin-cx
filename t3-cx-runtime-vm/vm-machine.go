@@ -56,10 +56,10 @@ type Machine struct {
 	// The heap, see machine-heap-allocate.go. Its fields are those of HeapSegmentStruct
 	// of the old loop. MachineHeapRequest is the size of the allocation
 	// that stopped with StopHeapExhausted.
-	MachineHeapPointer       valuetypes.Pointer
-	MachineHeapSizeBytes     valuetypes.Pointer
-	MachineHeapPressure      valuetypes.Pointer
-	MachineHeapPressureLimit valuetypes.Pointer
+	MachineHeapPointer       valuetypes.CxMemoryAddress
+	MachineHeapSizeBytes     valuetypes.CxMemoryAddress
+	MachineHeapPressure      valuetypes.CxMemoryAddress
+	MachineHeapPressureLimit valuetypes.CxMemoryAddress
 	MachineHeapRequest       uint64
 	MachineHeapCollector     HeapCollector
 	// MachineHeapFreeRatioMinimum and MachineHeapFreeRatioMaximum keep the
