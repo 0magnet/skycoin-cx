@@ -22,7 +22,7 @@ func hexOfBytes(data []ui8) (text str) {
 		out = append(out, hexDigit(data[i]/16UB))
 		out = append(out, hexDigit(data[i]%16UB))
 	}
-	text = string.StringOfBytes(out)
+	text = string.BytesToStringConvertFof(out)
 }
 
 // vectorInput returns length bytes of the repeating sequence 0, 1, ..., 250
@@ -61,10 +61,10 @@ func main() {
 	var pubKey []ui8 = []ui8{2UB, 243UB, 130UB, 88UB, 156UB, 103UB, 251UB, 172UB, 112UB, 101UB, 181UB, 239UB, 246UB, 111UB, 53UB, 195UB, 11UB, 199UB, 62UB, 56UB, 95UB, 254UB, 171UB, 70UB, 50UB, 110UB, 193UB, 169UB, 48UB, 177UB, 13UB, 28UB, 83UB}
 	var secKey []ui8 = []ui8{182UB, 138UB, 57UB, 101UB, 18UB, 11UB, 61UB, 87UB, 108UB, 20UB, 255UB, 175UB, 66UB, 29UB, 217UB, 174UB, 185UB, 222UB, 121UB, 242UB, 64UB, 196UB, 91UB, 91UB, 20UB, 98UB, 195UB, 208UB, 106UB, 207UB, 201UB, 58UB}
 	var signature []ui8 = []ui8{15UB, 91UB, 141UB, 152UB, 96UB, 241UB, 105UB, 70UB, 106UB, 53UB, 208UB, 138UB, 199UB, 203UB, 173UB, 232UB, 93UB, 75UB, 203UB, 229UB, 246UB, 8UB, 186UB, 40UB, 38UB, 241UB, 254UB, 190UB, 172UB, 132UB, 6UB, 63UB, 83UB, 111UB, 90UB, 239UB, 94UB, 160UB, 254UB, 69UB, 249UB, 181UB, 138UB, 128UB, 26UB, 200UB, 121UB, 242UB, 243UB, 251UB, 222UB, 18UB, 144UB, 29UB, 90UB, 177UB, 175UB, 174UB, 9UB, 182UB, 114UB, 151UB, 224UB, 168UB, 1UB}
-	var digest []ui8 = cipher.HashOfBytes(string.BytesOfString("abc"))
+	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("abc"))
 
 	printf("verify %v\n", cipher.SignatureVerify(digest, signature, pubKey))
-	var otherDigest []ui8 = cipher.HashOfBytes(string.BytesOfString("abd"))
+	var otherDigest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("abd"))
 	printf("verify other hash %v\n", cipher.SignatureVerify(otherDigest, signature, pubKey))
 	signature[10] = signature[10] + 1UB
 	printf("verify changed signature %v\n", cipher.SignatureVerify(digest, signature, pubKey))

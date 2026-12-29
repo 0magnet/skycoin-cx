@@ -39,7 +39,7 @@ func wantI(got i32, want i32) { global bad
 }
 
 func wantS(got str, want str) { global bad
-	if !string.EqualityByByteValue(got, want) {
+	if !string.BytesEqualToCheckFof(got, want) {
 		bad = bad + 1
 		string.PrintLine(got)
 	}
@@ -53,12 +53,12 @@ func mkBox(v i32) (r *Box) {
 
 func mkMember(v i32) (m Member) {
 	m.box = mkBox(v)
-	m.tags[0] = string.Concatenation("t", i32.str(v))
-	m.tags[1] = string.Concatenation("u", i32.str(v))
+	m.tags[0] = string.StringsConcatenateFof("t", i32.str(v))
+	m.tags[1] = string.StringsConcatenateFof("u", i32.str(v))
 }
 
 func mkGroup(base i32, n i32) (g Group) {
-	g.label = string.Concatenation("g", i32.str(base))
+	g.label = string.StringsConcatenateFof("g", i32.str(base))
 	for i := 0; i < n; i++ {
 		g.members = append(g.members, mkMember(base + i))
 	}
@@ -93,18 +93,18 @@ func churn(n i32) (sum i32) {
 		var junk []i32
 		junk = append(junk, i)
 		var s str
-		s = string.Concatenation("x", "y")
+		s = string.StringsConcatenateFof("x", "y")
 	}
 }
 
 func checkMember(m Member, v i32) {
 	wantI(m.box.v, v)
-	wantS(m.tags[0], string.Concatenation("t", i32.str(v)))
-	wantS(m.tags[1], string.Concatenation("u", i32.str(v)))
+	wantS(m.tags[0], string.StringsConcatenateFof("t", i32.str(v)))
+	wantS(m.tags[1], string.StringsConcatenateFof("u", i32.str(v)))
 }
 
 func checkGroup(g Group, base i32, n i32) {
-	wantS(g.label, string.Concatenation("g", i32.str(base)))
+	wantS(g.label, string.StringsConcatenateFof("g", i32.str(base)))
 	wantI(len(g.members), n)
 	for i := 0; i < n; i++ {
 		checkMember(g.members[i], base + i)

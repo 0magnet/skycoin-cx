@@ -97,9 +97,9 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 	s.stateLengthCode = opcodeNumber("len")
 	s.stateTimeSleepCode = opcodeNumber("time.Sleep")
 	s.stateSprintfCode = opcodeNumber("sprintf")
-	s.stateStrConcatenationCode = opcodeNumber("string.Concatenation")
-	s.stateStrSubstringCode = opcodeNumber("string.SubstringByByteRange")
-	s.stateBytesOfStringCode = opcodeNumber("string.BytesOfString")
+	s.stateStrConcatenationCode = opcodeNumber("string.StringsConcatenateFof")
+	s.stateStrSubstringCode = opcodeNumber("string.SubstringByByteRangeMakeFof")
+	s.stateBytesOfStringCode = opcodeNumber("string.StringToBytesConvertFof")
 	s.stateI32StrCode = opcodeNumber("i32.str")
 	s.stateI64StrCode = opcodeNumber("i64.str")
 	if row, found := opcodetable.LibraryFunctionLiveByName(opcodetable.LibraryCodeOsproc, "osproc.Run"); found {

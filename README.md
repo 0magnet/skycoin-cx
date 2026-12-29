@@ -103,7 +103,7 @@ since skycoin/cx are these.
 
 - Built-in libraries live under `sys/` and need an explicit import, as
   `import "sys/string"` and `import "sys/os"`. Their functions have verbose
-  names such as `string.Concatenation`.
+  names such as `string.StringsConcatenateFof`.
 - Strings have no operators. `==`, `<`, `+` and the others on `str` are
   compile errors that name the function to use instead.
 - A function declares the globals it uses in a `global` statement at the

@@ -8,7 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// strConcatenation lowers string.Concatenation, a new str on the heap.
+// strConcatenation lowers string.StringsConcatenateFof, a new str on the heap.
 func (s *state) strConcatenation(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
 	if len(inputs) != 2 || len(outputs) != 1 {
 		return code, ReasonOperandCount
@@ -57,7 +57,7 @@ func (s *state) strWrite(code []ir.Instr, in ir.Instr, output ast.CXTypeSignatur
 	return append(writeEnd(append(code, in), store), ir.Instr{InstrOpcode: ir.OpcodeHeapCollect}), ReasonNone
 }
 
-// strSubstring lowers string.SubstringByByteRange: the range goes to the
+// strSubstring lowers string.SubstringByByteRangeMakeFof: the range goes to the
 // format buffer after its check, then becomes a new str as in sprintf.
 func (s *state) strSubstring(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
 	if len(inputs) != 3 || len(outputs) != 1 {
@@ -94,7 +94,7 @@ func (s *state) strOfInteger(code []ir.Instr, inputs []ast.CXTypeSignatureIndex,
 	})
 }
 
-// sliceOfStr lowers string.BytesOfString, a new []ui8 on the heap.
+// sliceOfStr lowers string.StringToBytesConvertFof, a new []ui8 on the heap.
 func (s *state) sliceOfStr(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
 	if len(inputs) != 1 || len(outputs) != 1 {
 		return code, ReasonOperandCount

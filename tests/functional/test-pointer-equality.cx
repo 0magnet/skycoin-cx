@@ -43,5 +43,5 @@ func main() {
 	test(s == t, false, "*str == distinct")
 	test(s != t, true, "*str != distinct")
 	test(s == s, true, "*str == same")
-	test(string.EqualityByByteValue(*s, *t), true, "dereferenced str compares by value")
+	test(string.BytesEqualToCheckFof(*s, *t), true, "dereferenced str compares by value")
 }

@@ -33,9 +33,9 @@ func main () {
 	test(f64.i64(10.0D), 10L, "")
 	test(f64.f32(10.0D), 10.0, "")
 
-	test(string.ParseDecimalI8("0"), 0B, "")
-	test(string.ParseDecimalI32("123"), 123, "")
-	test(string.ParseDecimalI64("444"), 444L, "")
-	test(string.ParseFloatF32("333"), 333.0, "")
-	test(string.ParseFloatF64("333"), 333.0D, "")
+	test(string.DecimalStringToI8ConvertFof("0"), 0B, "")
+	test(string.DecimalStringToI32ConvertFof("123"), 123, "")
+	test(string.DecimalStringToI64ConvertFof("444"), 444L, "")
+	test(string.NumberStringToF32ConvertFof("333"), 333.0, "")
+	test(string.NumberStringToF64ConvertFof("333"), 333.0D, "")
 }

@@ -102,7 +102,7 @@ document or check script.
     and a program must still import it explicitly (`import "sys/string"`).
     Using a `sys/` package without the import, or importing it without
     `sys/`, is a compile error. Its functions have verbose upper camel case
-    names, for example `string.OrderingByByteValue`, and are never exposed
+    names, for example `string.BytesOrderCompareFof`, and are never exposed
     as operators. `packages.DefaultPackages` in t0-cx-core-syspackages lists them. See
     #380 and #379.
 15. **GC reach.** The vm executor (`t3-cx-runtime-vm`) and the IR base

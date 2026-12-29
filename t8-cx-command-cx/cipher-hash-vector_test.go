@@ -80,7 +80,7 @@ func hexOfBytes(input []ui8) (text str) {
 		out = append(out, hexDigit(input[i]/16UB))
 		out = append(out, hexDigit(input[i]%16UB))
 	}
-	text = string.StringOfBytes(out)
+	text = string.BytesToStringConvertFof(out)
 }
 
 func vectorInput(length i32) (input []ui8) {

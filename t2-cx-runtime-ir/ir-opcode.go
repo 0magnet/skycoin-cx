@@ -68,23 +68,23 @@ const (
 	// OpcodeStrLength writes the byte length of the str at A as an i32 at C.
 	OpcodeStrLength
 	// OpcodeStrEqual writes at C whether the strs at A and B hold the same
-	// bytes, as string.EqualityByByteValue.
+	// bytes, as string.BytesEqualToCheckFof.
 	OpcodeStrEqual
 	// OpcodeStrEqualByPointer writes at C whether the strs at A and B are the
-	// same object, as string.EqualityByHeapPointer.
+	// same object, as string.HeapPointerEqualToCheckFof.
 	OpcodeStrEqualByPointer
 	// OpcodeStrOrdering writes at C the i32 bytes.Compare gives for the strs at
-	// A and B, as string.OrderingByByteValue.
+	// A and B, as string.BytesOrderCompareFof.
 	OpcodeStrOrdering
 	// OpcodeTestStrEqual is OpcodeTestEqual for the bytes of the strs at A
 	// and B, as test compares two strs.
 	OpcodeTestStrEqual
 	// OpcodeStrIndex writes at C the i32 byte index of the first str at B in
-	// the str at A, or -1, as string.ByteIndexOfFirstSubstring.
+	// the str at A, or -1, as string.SubstringFirstByteIndexFindFof.
 	OpcodeStrIndex
 	// OpcodeStrParseI32, OpcodeStrParseI64 and OpcodeStrParseF64 write at C
-	// the number the str at A holds, as string.ParseDecimalI32,
-	// string.ParseDecimalI64 and string.ParseFloatF64. Text that is not one
+	// the number the str at A holds, as string.DecimalStringToI32ConvertFof,
+	// string.DecimalStringToI64ConvertFof and string.NumberStringToF64ConvertFof. Text that is not one
 	// is StopStrParseInvalid.
 	OpcodeStrParseI32
 	OpcodeStrParseI64
@@ -129,10 +129,10 @@ const (
 	// limit, as the tick of the old loop does after the same expression.
 	OpcodeHeapCollect
 	// OpcodeStrConcatenation writes at C a new str of the bytes of the str
-	// at A and then those of the str at B, as string.Concatenation.
+	// at A and then those of the str at B, as string.StringsConcatenateFof.
 	OpcodeStrConcatenation
 	// OpcodeSliceOfStr writes at C a new []ui8 of the bytes of the str at A,
-	// or a nil slice for an empty str, as string.BytesOfString.
+	// or a nil slice for an empty str, as string.StringToBytesConvertFof.
 	OpcodeSliceOfStr
 	// OpcodeFormatText, OpcodeFormatValue and OpcodeFormatStr are
 	// OpcodePrintText, OpcodePrintValue and OpcodePrintStr in PrintStrModeRaw
@@ -143,7 +143,7 @@ const (
 	OpcodeFormatValue
 	OpcodeFormatStr
 	// OpcodeFormatSubstr writes bytes i32 B to i32 C of the str at A to the
-	// format buffer, as string.SubstringByByteRange reads them. A range outside
+	// format buffer, as string.SubstringByByteRangeMakeFof reads them. A range outside
 	// the str is StopIndexOutOfRange.
 	OpcodeFormatSubstr
 	OpcodeStrOfFormat

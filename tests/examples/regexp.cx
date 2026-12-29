@@ -14,7 +14,7 @@ func main() {
 	var err str
 	r, err = regexp.Compile("?")
 	// and then do whatever you want with the error.
-	string.PrintLine(string.Concatenation("Not a valid regexp, you got this error: ", err))
+	string.PrintLine(string.StringsConcatenateFof("Not a valid regexp, you got this error: ", err))
 
 	// Let's reset our regexp to "world".
 	r = regexp.MustCompile("world")

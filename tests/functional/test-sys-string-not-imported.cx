@@ -1,6 +1,6 @@
 package main
 
 func main() {
-	var n i32 = string.ByteLength("ab")
+	var n i32 = string.ByteCountReadFof("ab")
 	i32.print(n)
 }

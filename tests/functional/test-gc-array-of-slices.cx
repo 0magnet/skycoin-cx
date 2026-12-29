@@ -29,10 +29,10 @@ func main() { global gt, g
 	var i i32
 	for i = 0; i < 300; i++ {
 		a[i%2] = append(a[i%2], i)
-		w[i%2] = append(w[i%2], string.Concatenation("w", i32.str(i)))
-		g[i%2] = append(g[i%2], string.Concatenation("g", i32.str(i)))
+		w[i%2] = append(w[i%2], string.StringsConcatenateFof("w", i32.str(i)))
+		g[i%2] = append(g[i%2], string.StringsConcatenateFof("g", i32.str(i)))
 		gt.rows[i%2] = append(gt.rows[i%2], i*2)
-		gt.names[i%2] = append(gt.names[i%2], string.Concatenation("t", i32.str(i)))
+		gt.names[i%2] = append(gt.names[i%2], string.StringsConcatenateFof("t", i32.str(i)))
 		churn(50)
 	}
 	var ok bool
@@ -41,16 +41,16 @@ func main() { global gt, g
 		if a[i%2][i/2] != i {
 			ok = false
 		}
-		if !string.EqualityByByteValue(w[i%2][i/2], string.Concatenation("w", i32.str(i))) {
+		if !string.BytesEqualToCheckFof(w[i%2][i/2], string.StringsConcatenateFof("w", i32.str(i))) {
 			ok = false
 		}
-		if !string.EqualityByByteValue(g[i%2][i/2], string.Concatenation("g", i32.str(i))) {
+		if !string.BytesEqualToCheckFof(g[i%2][i/2], string.StringsConcatenateFof("g", i32.str(i))) {
 			ok = false
 		}
 		if gt.rows[i%2][i/2] != i*2 {
 			ok = false
 		}
-		if !string.EqualityByByteValue(gt.names[i%2][i/2], string.Concatenation("t", i32.str(i))) {
+		if !string.BytesEqualToCheckFof(gt.names[i%2][i/2], string.StringsConcatenateFof("t", i32.str(i))) {
 			ok = false
 		}
 	}

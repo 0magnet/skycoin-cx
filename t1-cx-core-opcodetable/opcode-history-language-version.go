@@ -595,6 +595,27 @@ package opcodetable
 // 2612290004  renamed       972 compiler.CxAstPackageGlobalCountGet compiler.CxAstPackageGlobalVariableCountReadFof
 // 2612290004  renamed       973 compiler.CxAstPackageGlobalNameGet compiler.CxAstPackageGlobalVariableNameGidReadFof
 // 2612290004  renamed       974 compiler.CxCompilerAstRelease compiler.CxCompilerAstReleaseFon
+// 2612290005  renamed       561 string.Concatenation string.StringsConcatenateFof
+// 2612290005  renamed       562 string.ParseDecimalI8 string.DecimalStringToI8ConvertFof
+// 2612290005  renamed       563 string.ParseDecimalI16 string.DecimalStringToI16ConvertFof
+// 2612290005  renamed       564 string.ParseDecimalI32 string.DecimalStringToI32ConvertFof
+// 2612290005  renamed       565 string.ParseDecimalI64 string.DecimalStringToI64ConvertFof
+// 2612290005  renamed       566 string.ParseDecimalUI8 string.DecimalStringToUi8ConvertFof
+// 2612290005  renamed       567 string.ParseDecimalUI16 string.DecimalStringToUi16ConvertFof
+// 2612290005  renamed       568 string.ParseDecimalUI32 string.DecimalStringToUi32ConvertFof
+// 2612290005  renamed       569 string.ParseDecimalUI64 string.DecimalStringToUi64ConvertFof
+// 2612290005  renamed       570 string.ParseFloatF32 string.NumberStringToF32ConvertFof
+// 2612290005  renamed       571 string.ParseFloatF64 string.NumberStringToF64ConvertFof
+// 2612290005  renamed       573 string.SubstringByByteRange string.SubstringByByteRangeMakeFof
+// 2612290005  renamed       574 string.ByteIndexOfFirstSubstring string.SubstringFirstByteIndexFindFof
+// 2612290005  renamed       575 string.ByteIndexOfLastSubstring string.SubstringLastByteIndexFindFof
+// 2612290005  renamed       576 string.TrimSurroundingWhitespace string.SurroundingWhitespaceTrimFof
+// 2612290005  renamed       586 string.EqualityByByteValue string.BytesEqualToCheckFof
+// 2612290005  renamed       587 string.EqualityByHeapPointer string.HeapPointerEqualToCheckFof
+// 2612290005  renamed       588 string.OrderingByByteValue string.BytesOrderCompareFof
+// 2612290005  renamed       792 string.ByteLength string.ByteCountReadFof
+// 2612290005  renamed       793 string.BytesOfString string.StringToBytesConvertFof
+// 2612290005  renamed       794 string.StringOfBytes string.BytesToStringConvertFof
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

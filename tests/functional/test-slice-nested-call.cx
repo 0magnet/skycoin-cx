@@ -4,12 +4,12 @@ package main
 
 import "sys/string"
 
-var globalLen i32 = len(string.BytesOfString("xyz"))
+var globalLen i32 = len(string.StringToBytesConvertFof("xyz"))
 var globalLenSerialized i32 = len(serialize(#{strct(Point)}))
 var total i32 = 3
 var globalLenTotal i32 = len(serialize(#{var(total)}))
-var globalByte ui8 = string.BytesOfString("AB")[1]
-var globalLenAppend i32 = len(append(string.BytesOfString("AB"), 1UB))
+var globalByte ui8 = string.StringToBytesConvertFof("AB")[1]
+var globalLenAppend i32 = len(append(string.StringToBytesConvertFof("AB"), 1UB))
 
 type Point struct {
 	x i32
@@ -27,11 +27,11 @@ func twoBytes() (r []ui8) {
 
 func main() { global globalLen, globalLenSerialized, globalLenTotal, globalByte, globalLenAppend
 	var n i32
-	n = len(string.BytesOfString("abc"))
+	n = len(string.StringToBytesConvertFof("abc"))
 	i32.print(n)
-	var m i32 = len(string.BytesOfString("abcd"))
+	var m i32 = len(string.StringToBytesConvertFof("abcd"))
 	i32.print(m)
-	i32.print(len(string.BytesOfString("abcde")))
+	i32.print(len(string.StringToBytesConvertFof("abcde")))
 	i32.print(globalLen)
 
 	var b []ui8
@@ -44,19 +44,19 @@ func main() { global globalLen, globalLenSerialized, globalLenTotal, globalByte,
 	i32.print(len(serialize(#{var(total)})))
 	i32.print(globalLenTotal)
 
-	i32.print(len(append(string.BytesOfString("ab"), 99UB)))
-	i32.print(len(append(append(string.BytesOfString("ab"), 99UB), 100UB)))
-	i32.print(len(string.BytesOfString(string.StringOfBytes(string.BytesOfString("abcdef")))))
+	i32.print(len(append(string.StringToBytesConvertFof("ab"), 99UB)))
+	i32.print(len(append(append(string.StringToBytesConvertFof("ab"), 99UB), 100UB)))
+	i32.print(len(string.StringToBytesConvertFof(string.BytesToStringConvertFof(string.StringToBytesConvertFof("abcdef")))))
 
-	ui8.print(string.BytesOfString("AB")[0])
-	ui8.print(string.BytesOfString("AB")[1])
-	var c ui8 = string.BytesOfString("CD")[1]
+	ui8.print(string.StringToBytesConvertFof("AB")[0])
+	ui8.print(string.StringToBytesConvertFof("AB")[1])
+	var c ui8 = string.StringToBytesConvertFof("CD")[1]
 	ui8.print(c)
 
 	var sum ui8
 	var i i32
-	for i = 0; i < len(string.BytesOfString("ab")); i++ {
-		sum = sum + string.BytesOfString("ab")[i]
+	for i = 0; i < len(string.StringToBytesConvertFof("ab")); i++ {
+		sum = sum + string.StringToBytesConvertFof("ab")[i]
 	}
 	ui8.print(sum)
 
@@ -86,10 +86,10 @@ func main() { global globalLen, globalLenSerialized, globalLenTotal, globalByte,
 	rows = append(rows, row)
 	i32.print(len(append(rows, row)))
 	i32.print(len(append(rows[0], 2)))
-	i32.print(len(resize(string.BytesOfString("abc"), 5)))
-	i32.print(len(insert(string.BytesOfString("abc"), 1, 9UB)))
+	i32.print(len(resize(string.StringToBytesConvertFof("abc"), 5)))
+	i32.print(len(insert(string.StringToBytesConvertFof("abc"), 1, 9UB)))
 
-	string.PrintLine(string.StringOfBytes(string.BytesOfString("round trip")))
+	string.PrintLine(string.BytesToStringConvertFof(string.StringToBytesConvertFof("round trip")))
 	deserialize(serialize(#{}))
-	i32.print(bytesCount(string.BytesOfString("seven!!")))
+	i32.print(bytesCount(string.StringToBytesConvertFof("seven!!")))
 }

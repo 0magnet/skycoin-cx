@@ -21,7 +21,7 @@ import "sys/os"
 import "sys/string"
 func main() {
 	var h i32 = os.FileCreateFon("fresh.txt")
-	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.BytesOfString("a\tb\\c\r\n"))
+	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.StringToBytesConvertFof("a\tb\\c\r\n"))
 	var closed bool = os.FileDescriptorCloseFon(h)
 	var removed bool = os.FileRemoveFon("fresh.txt")
 	text, found := os.FileTextReadFof("missing.txt")

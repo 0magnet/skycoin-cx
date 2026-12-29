@@ -63,7 +63,7 @@ func main() {
 	var pubKey []ui8
 	var secKey []ui8
 	pubKey, secKey = cipher.KeyPairGenerate()
-	var digest []ui8 = cipher.HashOfBytes(string.BytesOfString("Hello World!"))
+	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("Hello World!"))
 	var signature []ui8
 	var signed bool
 	signature, signed = cipher.SignatureSign(digest, secKey)

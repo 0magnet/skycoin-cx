@@ -24,7 +24,7 @@ func main() {
 	string.PrintLine("")
 
 	// Sign the hash of a message and verify the signature.
-	var digest []ui8 = cipher.HashOfBytes(string.BytesOfString("Hello World!"))
+	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("Hello World!"))
 	var signature []ui8
 	var signed bool
 	signature, signed = cipher.SignatureSign(digest, secKey)

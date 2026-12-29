@@ -42,7 +42,7 @@ import "sys/string"
 
 func main() {
 	var h i32 = os.FileCreateFon("out.txt")
-	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.BytesOfString("new\n"))
+	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.StringToBytesConvertFof("new\n"))
 	var closed bool = os.FileDescriptorCloseFon(h)
 	text, found := os.FileTextReadFof("out.txt")
 	printf("%s", text)

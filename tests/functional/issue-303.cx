@@ -7,6 +7,6 @@ import "sys/string"
 func main()() {
 	var s0 str = "left"
 	var s1 str = "right"
-	var s str = string.Concatenation(s0, s1)
-	test(s, string.Concatenation("left", "right"), "")
+	var s str = string.StringsConcatenateFof(s0, s1)
+	test(s, string.StringsConcatenateFof("left", "right"), "")
 }

@@ -17,7 +17,7 @@ import "sys/string"
 
 func main() {
 	var file i32 = os.FileCreateFon("out.txt")
-	var done bool = os.FileDescriptorUi8SliceWriteFon(file, string.BytesOfString("text\n"))
+	var done bool = os.FileDescriptorUi8SliceWriteFon(file, string.StringToBytesConvertFof("text\n"))
 	var position i64 = os.FileDescriptorOffsetSetFon(file, 0L, 0)
 	done = os.FileDescriptorSyncFon(file)
 	done = os.FileDescriptorCloseFon(file)

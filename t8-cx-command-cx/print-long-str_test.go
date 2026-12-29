@@ -14,7 +14,7 @@ import "sys/string"
 func main() {
 	var text str = "ab\\%cd"
 	for i := 0; i < 15; i++ {
-		text = string.Concatenation(text, text)
+		text = string.StringsConcatenateFof(text, text)
 	}
 	string.PrintLine(text)
 	printf("%s|\n", text)

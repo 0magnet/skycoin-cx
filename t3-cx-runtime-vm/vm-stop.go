@@ -42,8 +42,8 @@ const (
 	// StopHeapExhausted is an allocation past the heap cap, the out of memory
 	// error of the old loop. MachineHeapRequest holds the bytes it asked for.
 	StopHeapExhausted
-	// StopStrParseInvalid is a str that string.ParseDecimalI32,
-	// string.ParseDecimalI64 or string.ParseFloatF64 cannot parse, the
+	// StopStrParseInvalid is a str that string.DecimalStringToI32ConvertFof,
+	// string.DecimalStringToI64ConvertFof or string.NumberStringToF64ConvertFof cannot parse, the
 	// runtime error the old loop raises with the code CXRuntimeError.
 	StopStrParseInvalid
 	// StopProgramExit is os.CxIrRunExitFon. MachineExitCode holds its code, which the host

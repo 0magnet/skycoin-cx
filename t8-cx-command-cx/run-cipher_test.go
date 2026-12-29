@@ -44,7 +44,7 @@ import "sys/cipher"
 import "sys/string"
 
 func main() {
-	var data []ui8 = string.BytesOfString("%s")
+	var data []ui8 = string.StringToBytesConvertFof("%s")
 	var digest []ui8
 	var i i32
 	for i = 0; i < %d; i++ {
@@ -64,7 +64,7 @@ import "sys/cipher"
 import "sys/string"
 
 func main() {
-	var data []ui8 = string.BytesOfString("%s")
+	var data []ui8 = string.StringToBytesConvertFof("%s")
 	var i i32
 	var state i32 = cipher.HashStateNew()
 	for i = 0; i < %d; i++ {
@@ -90,7 +90,7 @@ import "sys/string"
 func main() {
 	var pubKey []ui8 = %s
 	var signature []ui8 = %s
-	var digest []ui8 = cipher.HashOfBytes(string.BytesOfString("abc"))
+	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("abc"))
 	var valid bool
 	var i i32
 	for i = 0; i < %d; i++ {

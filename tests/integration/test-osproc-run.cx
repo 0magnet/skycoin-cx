@@ -12,11 +12,11 @@ func cxCommand(arguments str) (command str) { global os.Args
 	var path str = ""
 	for a := 0; a < len(os.Args); a++ {
 		var arg str = os.Args[a]
-		if string.ByteIndexOfFirstSubstring(arg, "++cx=") == 0 {
-			path = string.SubstringByByteRange(arg, 5, string.ByteLength(arg))
+		if string.SubstringFirstByteIndexFindFof(arg, "++cx=") == 0 {
+			path = string.SubstringByByteRangeMakeFof(arg, 5, string.ByteCountReadFof(arg))
 		}
 	}
-	command = string.Concatenation(string.Concatenation(string.Concatenation("'", path), "' "), arguments)
+	command = string.StringsConcatenateFof(string.StringsConcatenateFof(string.StringsConcatenateFof("'", path), "' "), arguments)
 }
 
 func main() {
@@ -41,17 +41,17 @@ func main() {
 	runError, exitCode, stdout, stderr = osproc.RunOutputSplit(cxCommand("test-osproc-run-child.cx"), 0, 0, ".")
 	test(runError, osproc.RUN_SUCCESS, "run the child")
 	test(exitCode, 0, "the child ends with 0")
-	test(string.EqualityByByteValue(stdout, "child out\n"), true, "the child's stdout")
-	test(string.ByteLength(stderr), 0, "the child writes no stderr")
+	test(string.BytesEqualToCheckFof(stdout, "child out\n"), true, "the child's stdout")
+	test(string.ByteCountReadFof(stderr), 0, "the child writes no stderr")
 
 	runError, exitCode, stdout, stderr = osproc.RunOutputSplit(cxCommand("test-osproc-run-missing.cx"), 0, 0, ".")
 	test(runError, osproc.RUN_SUCCESS, "run cx on a missing file")
 	test(exitCode == 0, false, "cx fails on a missing file")
-	test(string.ByteLength(stdout), 0, "the failure is not on stdout")
-	test(string.ByteIndexOfFirstSubstring(stderr, "test-osproc-run-missing.cx") >= 0, true, "the failure is on stderr")
+	test(string.ByteCountReadFof(stdout), 0, "the failure is not on stdout")
+	test(string.SubstringFirstByteIndexFindFof(stderr, "test-osproc-run-missing.cx") >= 0, true, "the failure is on stderr")
 
 	runError, exitCode, stdout, stderr = osproc.RunOutputSplit(cxCommand("test-osproc-run-child.cx"), 3, 0, ".")
-	test(string.EqualityByByteValue(stdout, "chi"), true, "maxSize cuts stdout")
+	test(string.BytesEqualToCheckFof(stdout, "chi"), true, "maxSize cuts stdout")
 	runError, exitCode, stdout, stderr = osproc.RunOutputSplit("", 0, 0, ".")
 	test(runError, osproc.RUN_EMPTY_CMD, "an empty command")
 	runError, exitCode, stdout, stderr = osproc.RunOutputSplit("'unterminated", 0, 0, ".")
@@ -64,7 +64,7 @@ func main() {
 	runError, exitCode, stdout, stderr = osproc.RunWait(handle, 0)
 	test(runError, osproc.RUN_SUCCESS, "wait for the child")
 	test(exitCode, 0, "the started child ends with 0")
-	test(string.EqualityByByteValue(stdout, "child out\n"), true, "the started child's stdout")
+	test(string.BytesEqualToCheckFof(stdout, "child out\n"), true, "the started child's stdout")
 	running, runError = osproc.RunPoll(handle)
 	test(runError, osproc.RUN_HANDLE_INVALID, "a waited handle is freed")
 	runError, exitCode, stdout, stderr = osproc.RunWait(handle, 0)
