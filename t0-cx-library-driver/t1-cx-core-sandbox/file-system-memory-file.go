@@ -56,10 +56,13 @@ func (file *fileSystemMemoryFile) Write(buffer []byte) (int, error) {
 	if !file.fileSystemMemoryFileWritable {
 		return 0, &fs.PathError{Op: "write", Path: string(file.fileSystemMemoryFileName), Err: errFileSystemMemoryReadOnly}
 	}
+	if len(buffer) == 0 {
+		return 0, nil
+	}
 	node := file.fileSystemMemoryFileNode
 	end := file.fileSystemMemoryFilePosition + int64(len(buffer))
-	if missing := end - int64(len(node.fileSystemMemoryNodeContent)); missing > 0 {
-		node.fileSystemMemoryNodeContent = append(node.fileSystemMemoryNodeContent, make([]byte, missing)...)
+	if err := file.fileSystemMemoryFileOwner.fileSystemMemoryNodeGrow(node, end); err != nil {
+		return 0, &fs.PathError{Op: string(fileSystemCallWrite), Path: string(file.fileSystemMemoryFileName), Err: err}
 	}
 	copy(node.fileSystemMemoryNodeContent[file.fileSystemMemoryFilePosition:], buffer)
 	file.fileSystemMemoryFilePosition = end
@@ -99,11 +102,16 @@ func (file *fileSystemMemoryFile) Sync() error {
 	return nil
 }
 
-// Close closes the file. The content stays on the ram disk.
+// Close closes the file. The content stays on the ram disk, unless the file was
+// removed.
 func (file *fileSystemMemoryFile) Close() error {
+	file.fileSystemMemoryFileOwner.fileSystemMemoryLock.Lock()
+	defer file.fileSystemMemoryFileOwner.fileSystemMemoryLock.Unlock()
 	if file.fileSystemMemoryFileClosed {
 		return &fs.PathError{Op: "close", Path: string(file.fileSystemMemoryFileName), Err: fs.ErrClosed}
 	}
 	file.fileSystemMemoryFileClosed = true
+	file.fileSystemMemoryFileNode.fileSystemMemoryNodeOpenCount--
+	file.fileSystemMemoryFileOwner.fileSystemMemoryNodeRelease(file.fileSystemMemoryFileNode)
 	return nil
 }
