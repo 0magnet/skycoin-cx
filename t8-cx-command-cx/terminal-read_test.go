@@ -17,9 +17,9 @@ func main() {
 	var index i32
 	var length i32
 	var character i32
-	printf("args %d\n", os.ArgCount())
-	for index = -1; index <= os.ArgCount(); index++ {
-		length = os.ArgRead(index, buffer)
+	printf("args %d\n", os.CommandLineArgumentCountReadFof())
+	for index = -1; index <= os.CommandLineArgumentCountReadFof(); index++ {
+		length = os.CommandLineArgumentBytesReadFon(index, buffer)
 		printf("arg %d length %d", index, length)
 		if length > 0 {
 			for character = 0; character < length; character++ {
@@ -28,7 +28,7 @@ func main() {
 		}
 		printf("\n")
 	}
-	length = os.InputLineRead(line)
+	length = os.StandardInputLineReadFon(line)
 	for length >= 0 {
 		printf("line length %d", length)
 		if length > 0 {
@@ -37,7 +37,7 @@ func main() {
 			}
 		}
 		printf("\n")
-		length = os.InputLineRead(line)
+		length = os.StandardInputLineReadFon(line)
 	}
 	printf("end %d\n", length)
 }

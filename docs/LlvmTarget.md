@@ -255,5 +255,5 @@ The default was faster in each of the five builds of all three. Without the
 guard `ackermann` has no side effect, so LLVM moves the call with constant
 arguments out of the loop of 350 rounds and runs it once, as it would in C.
 The guard, a possible stop, prevents that. The third row passes
-`5 + os.ArgCount() * round`, which is 5 at run time but unknown to LLVM, so
+`5 + os.CommandLineArgumentCountReadFof() * round`, which is 5 at run time but unknown to LLVM, so
 all 350 calls run and only the cost per call differs.

@@ -146,7 +146,7 @@ func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
 
 // executorVmStopServe serves stop. A full output is handed to writer, and every
 // other stop waits until the output is written, so an error or a failed test
-// prints after it. ended is an os.Exit or a stop of the run, which end it with
+// prints after it. ended is an os.CxIrRunExitFon or a stop of the run, which end it with
 // its code. Any other code than CXSuccess ends the run too.
 func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, stop vm.Stop) (code int32, ended bool) {
 	if stop == vm.StopOutputFull {

@@ -46,7 +46,7 @@ const (
 	// string.ParseDecimalI64 or string.ParseFloatF64 cannot parse, the
 	// runtime error the old loop raises with the code CXRuntimeError.
 	StopStrParseInvalid
-	// StopProgramExit is os.Exit. MachineExitCode holds its code, which the host
+	// StopProgramExit is os.CxIrRunExitFon. MachineExitCode holds its code, which the host
 	// exits with once the output is written.
 	StopProgramExit
 	// StopProgramStopped is a run its host stopped through MachineStopRequested,

@@ -108,7 +108,7 @@ var runtimeFaultLibraryPrograms = []runtimeFaultLibraryProgram{
 	{"cipher-table-full-old", runtimeFaultCipherFull, []string{"--enable=cipher", "--executor=old"}, "", "cipher hash state table is full"},
 	{"cipher-table-full-vm", runtimeFaultCipherFull, []string{"--enable=cipher", "--executor=vm"}, "", "cipher hash state table is full"},
 	{"net-buffer-not-ui8", "package main\nimport \"sys/net\"\nvar buffer [8]i32\nfunc main() { global buffer\n\ti32.print(net.Read(1, 1, buffer, 0)) }\n", []string{"--enable=net", "--executor=old"}, "", "a net buffer must be a ui8 array"},
-	{"terminal-buffer-not-ui8", "package main\nimport \"sys/os\"\nvar buffer [8]i32\nfunc main() { global buffer\n\ti32.print(os.ArgRead(0, buffer)) }\n", []string{"--enable=terminal", "--executor=old"}, "", "a terminal buffer must be a ui8 array"},
+	{"terminal-buffer-not-ui8", "package main\nimport \"sys/os\"\nvar buffer [8]i32\nfunc main() { global buffer\n\ti32.print(os.CommandLineArgumentBytesReadFon(0, buffer)) }\n", []string{"--enable=terminal", "--executor=old"}, "", "a terminal buffer must be a ui8 array"},
 	{"net-replay-mismatch-old", runtimeFaultNetUpdate, []string{"--enable=net", "--executor=old"}, runtimeFaultReplayEmpty, "the net replay record has no such update"},
 	{"net-replay-mismatch-vm", runtimeFaultNetUpdate, []string{"--enable=net", "--executor=vm"}, runtimeFaultReplayEmpty, "the net replay record has no such update"},
 }

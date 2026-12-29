@@ -69,11 +69,11 @@ func main() { global summed
 	gl.FreeGIF(animation)
 
 	var file i32
-	file = os.Open("examples/opengl/fonts/roboto-light.ttf")
+	file = os.FileWithReadAccessOpenFon("examples/opengl/fonts/roboto-light.ttf")
 	var font i32
 	font = gltext.LoadTrueType(file, 30, 32, 127, gltext.LeftToRight)
 	var closed bool
-	closed = os.Close(file)
+	closed = os.FileDescriptorCloseFon(file)
 	printf("closed %v\n", closed)
 	width, height = gltext.Metrics(font, "Hello World")
 	printf("metrics %d %d\n", width, height)

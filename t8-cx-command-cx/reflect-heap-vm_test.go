@@ -135,16 +135,16 @@ func StateSave() {
 	for k := 0; k < count; k++ {
 		bytes = append(bytes, state.saveBytes[k])
 	}
-	var file i32 = os.Create("save.bin")
-	var written bool = os.WriteUI8Slice(file, bytes)
-	var closed bool = os.Close(file)
+	var file i32 = os.FileCreateFon("save.bin")
+	var written bool = os.FileDescriptorUi8SliceWriteFon(file, bytes)
+	var closed bool = os.FileDescriptorCloseFon(file)
 	printf("saved %d %v\n", count, written && closed)
 }
 
 func StateLoad() {
 	global state
 	state.loaded = false
-	var file i32 = os.Open("save.bin")
+	var file i32 = os.FileWithReadAccessOpenFon("save.bin")
 	if file < 0 {
 		printf("no save\n")
 		return
@@ -153,8 +153,8 @@ func StateLoad() {
 	var size i32 = serialize.CxSerializeEncodedSizeInBytesGet(t)
 	var bytes []ui8
 	var read bool
-	bytes, read = os.ReadUI8Slice(file, bytes, i32.ui64(size))
-	var closed bool = os.Close(file)
+	bytes, read = os.FileDescriptorUi8SliceReadFon(file, bytes, i32.ui64(size))
+	var closed bool = os.FileDescriptorCloseFon(file)
 	if !read || !closed || len(bytes) != size {
 		return
 	}
@@ -186,7 +186,7 @@ func main() {
 		StateLoad()
 		printf("%v %v %v %v %d %d\n", state.loaded, state.area.walkers[63], state.area.walkers[2], state.area.seed, state.save.inventory[3], len(state.frames))
 	}
-	printf("%v\n", os.Remove("save.bin"))
+	printf("%v\n", os.FileRemoveFon("save.bin"))
 }
 `
 
@@ -197,34 +197,34 @@ import "sys/os"
 import "sys/string"
 
 func main() {
-	printf("%v %v\n", os.DirectoryCreate("made/deep"), string.ByteLength(os.GetWorkingDirectory()) > 0)
-	var file i32 = os.OpenReadWrite("made/data")
+	printf("%v %v\n", os.DirectoryTreeCreateFon("made/deep"), string.ByteLength(os.WorkingDirectoryPathReadFof()) > 0)
+	var file i32 = os.FileWithReadWriteAccessOpenFon("made/data")
 	var floats []f32
 	for i := 0; i < 5; i++ {
 		floats = append(floats, i32.f32(i) * 1.5)
 	}
-	printf("%v %v %v %v\n", os.WriteI32(file, -7), os.WriteStr(file, "held"), os.WriteBOOL(file, true), os.WriteF32Slice(file, floats))
-	printf("%d\n", os.Seek(file, 0L, 0))
+	printf("%v %v %v %v\n", os.FileDescriptorI32WriteFon(file, -7), os.FileDescriptorStringWithByteCountWriteFon(file, "held"), os.FileDescriptorBoolWriteFon(file, true), os.FileDescriptorF32SliceWriteFon(file, floats))
+	printf("%d\n", os.FileDescriptorOffsetSetFon(file, 0L, 0))
 	var number i32
 	var word str
 	var flag bool
 	var back []f32
 	var ok bool
-	number, ok = os.ReadI32(file)
+	number, ok = os.FileDescriptorI32ReadFon(file)
 	printf("%d %v\n", number, ok)
-	word, ok = os.ReadStr(file)
+	word, ok = os.FileDescriptorStringWithByteCountReadFon(file)
 	printf("%s %v\n", word, ok)
-	flag, ok = os.ReadBOOL(file)
+	flag, ok = os.FileDescriptorBoolReadFon(file)
 	printf("%v %v\n", flag, ok)
-	back, ok = os.ReadF32Slice(file, back, 5UL)
+	back, ok = os.FileDescriptorF32SliceReadFon(file, back, 5UL)
 	printf("%v %v\n", back, ok)
-	number, ok = os.ReadI32(file)
-	printf("%d %v %v\n", number, ok, os.Close(file))
+	number, ok = os.FileDescriptorI32ReadFon(file)
+	printf("%d %v %v\n", number, ok, os.FileDescriptorCloseFon(file))
 	var names str
-	names, ok = os.DirectoryList("made")
+	names, ok = os.DirectoryEntryNamesReadFof("made")
 	printf("%s%v\n", names, ok)
-	printf("%d %d\n", os.Open("made/none"), os.Open("../outside"))
-	printf("%v\n", os.DirectoryRemove("made"))
+	printf("%d %d\n", os.FileWithReadAccessOpenFon("made/none"), os.FileWithReadAccessOpenFon("../outside"))
+	printf("%v\n", os.DirectoryTreeRemoveFon("made"))
 }
 `
 
@@ -235,16 +235,16 @@ const reflectHeapFileLogSource = `package main
 import "sys/os"
 
 func main() {
-	os.LogFile(true)
-	printf("create %d\n", os.Create("none/file"))
+	os.FileAccessLogEnabledSetFon(true)
+	printf("create %d\n", os.FileCreateFon("none/file"))
 	var text str
 	var ok bool
-	text, ok = os.ReadAllText("none")
+	text, ok = os.FileTextReadFof("none")
 	printf("read %v %v\n", text, ok)
-	printf("remove %v\n", os.Remove("none"))
-	printf("open %d\n", os.Open("none"))
-	os.LogFile(false)
-	printf("remove %v\n", os.Remove("none"))
+	printf("remove %v\n", os.FileRemoveFon("none"))
+	printf("open %d\n", os.FileWithReadAccessOpenFon("none"))
+	os.FileAccessLogEnabledSetFon(false)
+	printf("remove %v\n", os.FileRemoveFon("none"))
 }
 `
 

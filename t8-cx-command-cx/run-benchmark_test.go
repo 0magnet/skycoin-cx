@@ -313,7 +313,7 @@ func main() {
 	var i i32
 	var closed bool
 	for i = 0; i < 1000; i++ {
-		closed = os.Close(-1)
+		closed = os.FileDescriptorCloseFon(-1)
 		closed = net.Close(-1)
 	}
 }

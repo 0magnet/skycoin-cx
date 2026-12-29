@@ -13,16 +13,16 @@ const fileSyncVmSource = `package main
 import "sys/os"
 
 func main() {
-	var f i32 = os.Create("synced.txt")
-	printf("sync open %v\n", os.Sync(f))
-	printf("seek %d\n", os.Seek(f, 0L, 2))
-	printf("close %v\n", os.Close(f))
-	printf("sync closed %v\n", os.Sync(f))
-	printf("sync never %v\n", os.Sync(-1))
+	var f i32 = os.FileCreateFon("synced.txt")
+	printf("sync open %v\n", os.FileDescriptorSyncFon(f))
+	printf("seek %d\n", os.FileDescriptorOffsetSetFon(f, 0L, 2))
+	printf("close %v\n", os.FileDescriptorCloseFon(f))
+	printf("sync closed %v\n", os.FileDescriptorSyncFon(f))
+	printf("sync never %v\n", os.FileDescriptorSyncFon(-1))
 }
 `
 
-// os.Sync, os.Seek and os.Close on the vm loop go to the file system
+// os.FileDescriptorSyncFon, os.FileDescriptorOffsetSetFon and os.FileDescriptorCloseFon on the vm loop go to the file system
 // backing the run chose, and report a handle that is not open as a failure.
 func TestFunctionalFileSyncVm(t *testing.T) {
 	want := "sync open true\nseek 0\nclose true\nsync closed false\nsync never false\n"

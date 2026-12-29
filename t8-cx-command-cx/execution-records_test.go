@@ -102,7 +102,7 @@ var executionRecordSourcePatterns = []struct {
 	{regexp.MustCompile(`\.rand\b`), "random"},
 	{regexp.MustCompile(`\btime\.(Unix|Now)`), "clock"},
 	{regexp.MustCompile(`\bosproc\.Run(OutputSplit|Start)?\b`), "process"},
-	{regexp.MustCompile(`\bos\.(Create|OpenReadWrite)\("[A-Za-z0-9_-]+\.tmp"\)`), "shared"},
+	{regexp.MustCompile(`\bos\.(FileCreateFon|FileWithReadWriteAccessOpenFon)\("[A-Za-z0-9_-]+\.tmp"\)`), "shared"},
 }
 
 // executionRecordExcludedByHand overrides the reason make records finds.

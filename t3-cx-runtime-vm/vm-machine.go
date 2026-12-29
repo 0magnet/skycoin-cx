@@ -96,7 +96,7 @@ type Machine struct {
 	// MachineClockHostAbi is the host ABI that the clock opcodes read. An image
 	// of sys/cxir has it too and no MachineHostAbi. The host sets it.
 	MachineClockCxAbiProgramRunHostReference *cxabi.CxAbiProgramRunHostReference
-	// MachineExitCode is the code of the os.Exit that stopped the run with
+	// MachineExitCode is the code of the os.CxIrRunExitFon that stopped the run with
 	// StopProgramExit.
 	MachineExitCode int32
 	// MachineArguments are the program arguments os.Args gets before main, at
@@ -116,7 +116,7 @@ type Machine struct {
 	MachineOldLoopOperatorRun OldLoopOperatorRunner
 	// machinePath holds the cleaned path of a file opcode.
 	machinePath []byte
-	// machineWriteSizeHeaderBytes holds the length os.WriteStr writes before
+	// machineWriteSizeHeaderBytes holds the length os.FileDescriptorStringWithByteCountWriteFon writes before
 	// the bytes, as 8 little endian bytes.
 	machineWriteSizeHeaderBytes [8]byte
 }

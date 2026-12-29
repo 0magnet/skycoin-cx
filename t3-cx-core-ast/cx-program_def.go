@@ -96,7 +96,7 @@ type CXProgram struct {
 	ProgramStdoutWriter io.Writer
 	ProgramStderrWriter io.Writer
 
-	// os.Exit on the old loop sets ProgramExitCalled and ProgramExitCode and
+	// os.CxIrRunExitFon on the old loop sets ProgramExitCalled and ProgramExitCode and
 	// halts the program. It never ends the process.
 	ProgramExitCalled bool
 	ProgramExitCode   int32

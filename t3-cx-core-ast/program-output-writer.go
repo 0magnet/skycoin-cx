@@ -32,7 +32,7 @@ func (prgrm *CXProgram) ProgramStderrWriterOf() io.Writer {
 	return os.Stderr
 }
 
-// ProgramExitHalt ends the run of prgrm with exitCode for os.Exit. The process
+// ProgramExitHalt ends the run of prgrm with exitCode for os.CxIrRunExitFon. The process
 // goes on, and cx itself exits with the code of its run.
 func (prgrm *CXProgram) ProgramExitHalt(exitCode int32) {
 	prgrm.ProgramExitCalled = true

@@ -22,7 +22,7 @@ import "sys/os"
 
 func main() {
 	printf("started\n")
-	os.OutputFlush()
+	os.StandardOutputBufferFlushFon()
 	var count i64
 	for true {
 		count = count + 1L

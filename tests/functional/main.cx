@@ -114,7 +114,7 @@ func help (message str, exitCode i32) {
 	printf("++log           : Enable log set (all, success, stderr, fail, skip, time).\n")
 	printf("++cxpath        : Set cx directory\n")
 	printf("++wdir          : Set working directory\n")
-	os.Exit(exitCode)
+	os.CxIrRunExitFon(exitCode)
 }
 
 func main ()() { global TEST_ALL, TEST_STABLE, TEST_ISSUE, TEST_GUI, LOG_ALL, LOG_SUCCESS, LOG_STDERR, LOG_FAIL, LOG_SKIP, LOG_TIME, os.Args, g_workingDir, g_cxPath, g_enabledTests, LOG_NONE, g_log, g_testCount, g_testSuccess, g_testSkipped
@@ -417,6 +417,6 @@ func main ()() { global TEST_ALL, TEST_STABLE, TEST_ISSUE, TEST_GUI, LOG_ALL, LO
 	printf("%d skipped\n", g_testSkipped)
 
 	if g_testCount == 0 || (g_testSuccess != g_testCount) {
-		os.Exit(cx.PANIC)
+		os.CxIrRunExitFon(cx.PANIC)
 	}
 }

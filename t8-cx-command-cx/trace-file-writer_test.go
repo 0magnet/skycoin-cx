@@ -41,10 +41,10 @@ import "sys/osproc"
 import "sys/string"
 
 func main() {
-	var h i32 = os.Create("out.txt")
-	var written bool = os.WriteUI8Slice(h, string.BytesOfString("new\n"))
-	var closed bool = os.Close(h)
-	text, found := os.ReadAllText("out.txt")
+	var h i32 = os.FileCreateFon("out.txt")
+	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.BytesOfString("new\n"))
+	var closed bool = os.FileDescriptorCloseFon(h)
+	text, found := os.FileTextReadFof("out.txt")
 	printf("%s", text)
 	runError, code, output := osproc.Run("sh -c 'echo hi; exit 3'", 0, 0, ".")
 	printf("%s", output)

@@ -18,9 +18,9 @@ type sandboxFileLogCase struct {
 	sandboxFileLogAbsent    []string
 }
 
-// sandboxFileLogOpen opens path with os.Open and prints the handle.
+// sandboxFileLogOpen opens path with os.FileWithReadAccessOpenFon and prints the handle.
 func sandboxFileLogOpen(path string, want ...string) sandboxFileLogCase {
-	return sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%d\\n\", os.Open(" + sandboxCxQuote(path) + "))", sandboxFileLogWant: want}
+	return sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileWithReadAccessOpenFon(" + sandboxCxQuote(path) + "))", sandboxFileLogWant: want}
 }
 
 // sandboxFileLogFixture makes dir/sandbox and dir/outside/secret.txt.
@@ -57,7 +57,7 @@ func sandboxFileLogOutsideCheck(t *testing.T, outside string) {
 // each case after a line naming it.
 func sandboxFileLogSource(cases []sandboxFileLogCase) string {
 	var source strings.Builder
-	source.WriteString("package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar text str\n\tvar ok bool\n\tvar file i32\n\tos.LogFile(true)\n")
+	source.WriteString("package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar text str\n\tvar ok bool\n\tvar file i32\n\tos.FileAccessLogEnabledSetFon(true)\n")
 	for index, fileLogCase := range cases {
 		fmt.Fprintf(&source, "\tprintf(\"case %d\\n\")\n\t%s\n", index, fileLogCase.sandboxFileLogStatement)
 	}
@@ -170,8 +170,8 @@ func TestIntegrationProgramSandboxPathCleanAndRefusal(t *testing.T) {
 		cases = append(cases, sandboxFileLogOpen(path, "FileOpen: Opening '"+want+"' in "))
 	}
 	cases = append(cases,
-		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.Open(\"a/../b.txt\") >= 0)", sandboxFileLogWant: []string{"\ntrue\n"}},
-		sandboxFileLogCase{sandboxFileLogStatement: "text, ok = os.ReadAllText(\"./b.txt\")\n\tprintf(\"%v %s\\n\", ok, text)", sandboxFileLogWant: []string{"\ntrue b\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileWithReadAccessOpenFon(\"a/../b.txt\") >= 0)", sandboxFileLogWant: []string{"\ntrue\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "text, ok = os.FileTextReadFof(\"./b.txt\")\n\tprintf(\"%v %s\\n\", ok, text)", sandboxFileLogWant: []string{"\ntrue b\n"}},
 	)
 	sandboxFileLogRun(t, sandbox, "os", cases)
 	sandboxFileLogOutsideCheck(t, outside)
@@ -187,7 +187,7 @@ func sandboxFileLogSymlink(t *testing.T, target string, link string) {
 }
 
 // A symlink in the sandbox that points out is never followed by any file
-// operation, and os.Remove removes the symlink itself.
+// operation, and os.FileRemoveFon removes the symlink itself.
 func TestIntegrationProgramSandboxSymlinkOut(t *testing.T) {
 	sandbox, outside := sandboxFileLogFixture(t)
 	sandboxFileLogSymlink(t, filepath.Join(outside, "secret.txt"), filepath.Join(sandbox, "link.txt"))
@@ -199,19 +199,19 @@ func TestIntegrationProgramSandboxSymlinkOut(t *testing.T) {
 		quoted := sandboxCxQuote(path)
 		cases = append(cases,
 			sandboxFileLogOpen(path, escape, "\n-1\n"),
-			sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%d\\n\", os.Create(" + quoted + "))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
-			sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%d\\n\", os.OpenReadWrite(" + quoted + "))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
-			sandboxFileLogCase{sandboxFileLogStatement: "text, ok = os.ReadAllText(" + quoted + ")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
+			sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileCreateFon(" + quoted + "))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
+			sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileWithReadWriteAccessOpenFon(" + quoted + "))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
+			sandboxFileLogCase{sandboxFileLogStatement: "text, ok = os.FileTextReadFof(" + quoted + ")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
 		)
 	}
 	cases = append(cases,
-		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.Remove(\"linkdir/secret.txt\"))", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
-		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryRemove(\"linkdir/secret.txt\"))", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
-		sandboxFileLogCase{sandboxFileLogStatement: "text, ok = os.DirectoryList(\"linkdir\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
-		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryCreate(\"linkdir/new\"))", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
-		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.Remove(\"link.txt\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
-		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.Remove(\"dangling.txt\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
-		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryRemove(\"linkdir\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileRemoveFon(\"linkdir/secret.txt\"))", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeRemoveFon(\"linkdir/secret.txt\"))", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "text, ok = os.DirectoryEntryNamesReadFof(\"linkdir\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeCreateFon(\"linkdir/new\"))", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileRemoveFon(\"link.txt\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileRemoveFon(\"dangling.txt\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
+		sandboxFileLogCase{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeRemoveFon(\"linkdir\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
 	)
 	sandboxFileLogRun(t, sandbox, "os", cases)
 	for _, name := range []string{"link.txt", "linkdir", "dangling.txt"} {
@@ -222,8 +222,8 @@ func TestIntegrationProgramSandboxSymlinkOut(t *testing.T) {
 	sandboxFileLogOutsideCheck(t, outside)
 }
 
-// os.OpenReadWrite creates a missing file and keeps the content of an
-// existing one, os.Create truncates, and the file and directory functions
+// os.FileWithReadWriteAccessOpenFon creates a missing file and keeps the content of an
+// existing one, os.FileCreateFon truncates, and the file and directory functions
 // refuse what they must, alike on the os and the memory backing.
 func TestIntegrationProgramSandboxFileAndDirectoryOperations(t *testing.T) {
 	for _, backing := range []string{"os", "memory"} {
@@ -235,31 +235,31 @@ func TestIntegrationProgramSandboxFileAndDirectoryOperations(t *testing.T) {
 func sandboxFileLogOperationsRun(t *testing.T, backing string) {
 	sandbox, outside := sandboxFileLogFixture(t)
 	cases := []sandboxFileLogCase{
-		{sandboxFileLogStatement: "file = os.OpenReadWrite(\"rw.bin\")\n\tprintf(\"%v\\n\", file >= 0 && os.WriteUI8(file, 97UB) && os.WriteUI8(file, 98UB) && os.WriteUI8(file, 99UB) && os.Close(file))", sandboxFileLogWant: []string{"FileOpenReadWrite: Opening 'rw.bin'", "\ntrue\n"}},
-		{sandboxFileLogStatement: "file = os.OpenReadWrite(\"./rw.bin\")\n\tprintf(\"%v\\n\", file >= 0 && os.WriteUI8(file, 88UB) && os.Close(file))", sandboxFileLogWant: []string{"\ntrue\n"}},
-		{sandboxFileLogStatement: "text, ok = os.ReadAllText(\"rw.bin\")\n\tprintf(\"%s\\n\", text)", sandboxFileLogWant: []string{"\nXbc\n"}},
-		{sandboxFileLogStatement: "file = os.Open(\"rw.bin\")\n\tprintf(\"%d\\n\", os.Seek(file, -1L, 0))\n\tvar first ui8\n\tfirst, ok = os.ReadUI8(file)\n\tprintf(\"%d %v %d\\n\", first, ok, os.Seek(file, 2L, 0))\n\tok = os.Close(file)", sandboxFileLogWant: []string{"\n-1\n88 true 2\n"}},
-		{sandboxFileLogStatement: "file = os.Create(\"rw.bin\")\n\tprintf(\"%v\\n\", file >= 0 && os.Close(file))", sandboxFileLogWant: []string{"FileCreate: Creating 'rw.bin'", "\ntrue\n"}},
-		{sandboxFileLogStatement: "text, ok = os.ReadAllText(\"rw.bin\")\n\tprintf(\"%v [%s]\\n\", ok, text)", sandboxFileLogWant: []string{"\ntrue []\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.Remove(\"rw.bin\"))", sandboxFileLogWant: []string{"FileRemove: Removing 'rw.bin'", "\ntrue\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.Remove(\"rw.bin\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryCreate(\"a//b/./c\"))", sandboxFileLogWant: []string{"DirectoryCreate: Creating 'a/b/c'", "\ntrue\n"}},
-		{sandboxFileLogStatement: "file = os.Create(\"a/z.txt\")\n\tprintf(\"%v\\n\", os.Close(file))", sandboxFileLogWant: []string{"\ntrue\n"}},
-		{sandboxFileLogStatement: "file = os.Create(\"a/0.txt\")\n\tprintf(\"%v\\n\", os.Close(file))", sandboxFileLogWant: []string{"\ntrue\n"}},
-		{sandboxFileLogStatement: "text, ok = os.DirectoryList(\"a/\")\n\tprintf(\"%v\\n%s\", ok, text)", sandboxFileLogWant: []string{"DirectoryList: Listing 'a'", "\ntrue\n0.txt\nb/\nz.txt\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.Remove(\"a\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
-		{sandboxFileLogStatement: "printf(\"%d\\n\", os.Create(\"missing/a.txt\"))", sandboxFileLogWant: []string{"\n-1\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryCreate(\"a/0.txt\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryCreate(\"a/0.txt/x\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
-		{sandboxFileLogStatement: "printf(\"%d\\n\", os.Create(\"a\"))", sandboxFileLogWant: []string{"\n-1\n"}},
-		{sandboxFileLogStatement: "printf(\"%d\\n\", os.Create(\"a/0.txt/x\"))", sandboxFileLogWant: []string{"\n-1\n"}},
-		{sandboxFileLogStatement: "text, ok = os.DirectoryList(\"a/0.txt\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{"\nfalse\n"}},
-		{sandboxFileLogStatement: "text, ok = os.DirectoryList(\"missing\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{"\nfalse\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryRemove(\"missing/x\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.Remove(\".\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryRemove(\"a/..\"))", sandboxFileLogWant: []string{"is the sandbox root", "\nfalse\n"}, sandboxFileLogAbsent: []string{"DirectoryRemove: Removing"}},
-		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryRemove(\"a\"))", sandboxFileLogWant: []string{"DirectoryRemove: Removing 'a'", "\ntrue\n"}},
-		{sandboxFileLogStatement: "printf(\"%d\\n\", os.Open(\"a/z.txt\"))", sandboxFileLogWant: []string{"\n-1\n"}},
+		{sandboxFileLogStatement: "file = os.FileWithReadWriteAccessOpenFon(\"rw.bin\")\n\tprintf(\"%v\\n\", file >= 0 && os.FileDescriptorUi8WriteFon(file, 97UB) && os.FileDescriptorUi8WriteFon(file, 98UB) && os.FileDescriptorUi8WriteFon(file, 99UB) && os.FileDescriptorCloseFon(file))", sandboxFileLogWant: []string{"FileOpenReadWrite: Opening 'rw.bin'", "\ntrue\n"}},
+		{sandboxFileLogStatement: "file = os.FileWithReadWriteAccessOpenFon(\"./rw.bin\")\n\tprintf(\"%v\\n\", file >= 0 && os.FileDescriptorUi8WriteFon(file, 88UB) && os.FileDescriptorCloseFon(file))", sandboxFileLogWant: []string{"\ntrue\n"}},
+		{sandboxFileLogStatement: "text, ok = os.FileTextReadFof(\"rw.bin\")\n\tprintf(\"%s\\n\", text)", sandboxFileLogWant: []string{"\nXbc\n"}},
+		{sandboxFileLogStatement: "file = os.FileWithReadAccessOpenFon(\"rw.bin\")\n\tprintf(\"%d\\n\", os.FileDescriptorOffsetSetFon(file, -1L, 0))\n\tvar first ui8\n\tfirst, ok = os.FileDescriptorUi8ReadFon(file)\n\tprintf(\"%d %v %d\\n\", first, ok, os.FileDescriptorOffsetSetFon(file, 2L, 0))\n\tok = os.FileDescriptorCloseFon(file)", sandboxFileLogWant: []string{"\n-1\n88 true 2\n"}},
+		{sandboxFileLogStatement: "file = os.FileCreateFon(\"rw.bin\")\n\tprintf(\"%v\\n\", file >= 0 && os.FileDescriptorCloseFon(file))", sandboxFileLogWant: []string{"FileCreate: Creating 'rw.bin'", "\ntrue\n"}},
+		{sandboxFileLogStatement: "text, ok = os.FileTextReadFof(\"rw.bin\")\n\tprintf(\"%v [%s]\\n\", ok, text)", sandboxFileLogWant: []string{"\ntrue []\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileRemoveFon(\"rw.bin\"))", sandboxFileLogWant: []string{"FileRemove: Removing 'rw.bin'", "\ntrue\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileRemoveFon(\"rw.bin\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeCreateFon(\"a//b/./c\"))", sandboxFileLogWant: []string{"DirectoryCreate: Creating 'a/b/c'", "\ntrue\n"}},
+		{sandboxFileLogStatement: "file = os.FileCreateFon(\"a/z.txt\")\n\tprintf(\"%v\\n\", os.FileDescriptorCloseFon(file))", sandboxFileLogWant: []string{"\ntrue\n"}},
+		{sandboxFileLogStatement: "file = os.FileCreateFon(\"a/0.txt\")\n\tprintf(\"%v\\n\", os.FileDescriptorCloseFon(file))", sandboxFileLogWant: []string{"\ntrue\n"}},
+		{sandboxFileLogStatement: "text, ok = os.DirectoryEntryNamesReadFof(\"a/\")\n\tprintf(\"%v\\n%s\", ok, text)", sandboxFileLogWant: []string{"DirectoryList: Listing 'a'", "\ntrue\n0.txt\nb/\nz.txt\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileRemoveFon(\"a\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
+		{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileCreateFon(\"missing/a.txt\"))", sandboxFileLogWant: []string{"\n-1\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeCreateFon(\"a/0.txt\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeCreateFon(\"a/0.txt/x\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
+		{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileCreateFon(\"a\"))", sandboxFileLogWant: []string{"\n-1\n"}},
+		{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileCreateFon(\"a/0.txt/x\"))", sandboxFileLogWant: []string{"\n-1\n"}},
+		{sandboxFileLogStatement: "text, ok = os.DirectoryEntryNamesReadFof(\"a/0.txt\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{"\nfalse\n"}},
+		{sandboxFileLogStatement: "text, ok = os.DirectoryEntryNamesReadFof(\"missing\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{"\nfalse\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeRemoveFon(\"missing/x\"))", sandboxFileLogWant: []string{"\ntrue\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.FileRemoveFon(\".\"))", sandboxFileLogWant: []string{"\nfalse\n"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeRemoveFon(\"a/..\"))", sandboxFileLogWant: []string{"is the sandbox root", "\nfalse\n"}, sandboxFileLogAbsent: []string{"DirectoryRemove: Removing"}},
+		{sandboxFileLogStatement: "printf(\"%v\\n\", os.DirectoryTreeRemoveFon(\"a\"))", sandboxFileLogWant: []string{"DirectoryRemove: Removing 'a'", "\ntrue\n"}},
+		{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileWithReadAccessOpenFon(\"a/z.txt\"))", sandboxFileLogWant: []string{"\n-1\n"}},
 	}
 	sandboxFileLogRun(t, sandbox, backing, cases)
 	entries, err := os.ReadDir(sandbox)
@@ -288,11 +288,11 @@ func TestIntegrationProgramSandboxDirectorySymlinkSwap(t *testing.T) {
 	}
 	escape := "path escapes from parent"
 	cases := []sandboxFileLogCase{
-		{sandboxFileLogStatement: "text, ok = os.ReadAllText(\"d/secret.txt\")\n\tprintf(\"%v %s\\n\", ok, text)", sandboxFileLogWant: []string{"\ntrue inside\n"}},
-		{sandboxFileLogStatement: "file = os.Create(\"ready\")\n\tok = os.Close(file)\n\tos.LogFile(false)\n\tfile = os.Open(\"go\")\n\tfor file < 0 {\n\t\tfile = os.Open(\"go\")\n\t}\n\tok = os.Close(file)\n\tos.LogFile(true)", sandboxFileLogWant: nil},
-		{sandboxFileLogStatement: "text, ok = os.ReadAllText(\"d/secret.txt\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
-		{sandboxFileLogStatement: "printf(\"%d\\n\", os.Create(\"d/secret.txt\"))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
-		{sandboxFileLogStatement: "printf(\"%d\\n\", os.Create(\"d/new.txt\"))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
+		{sandboxFileLogStatement: "text, ok = os.FileTextReadFof(\"d/secret.txt\")\n\tprintf(\"%v %s\\n\", ok, text)", sandboxFileLogWant: []string{"\ntrue inside\n"}},
+		{sandboxFileLogStatement: "file = os.FileCreateFon(\"ready\")\n\tok = os.FileDescriptorCloseFon(file)\n\tos.FileAccessLogEnabledSetFon(false)\n\tfile = os.FileWithReadAccessOpenFon(\"go\")\n\tfor file < 0 {\n\t\tfile = os.FileWithReadAccessOpenFon(\"go\")\n\t}\n\tok = os.FileDescriptorCloseFon(file)\n\tos.FileAccessLogEnabledSetFon(true)", sandboxFileLogWant: nil},
+		{sandboxFileLogStatement: "text, ok = os.FileTextReadFof(\"d/secret.txt\")\n\tprintf(\"%v\\n\", ok)", sandboxFileLogWant: []string{escape, "\nfalse\n"}},
+		{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileCreateFon(\"d/secret.txt\"))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
+		{sandboxFileLogStatement: "printf(\"%d\\n\", os.FileCreateFon(\"d/new.txt\"))", sandboxFileLogWant: []string{escape, "\n-1\n"}},
 	}
 	programPath := filepath.Join(filepath.Dir(sandbox), "p.cx")
 	if err := os.WriteFile(programPath, []byte(sandboxFileLogSource(cases)), 0o644); err != nil {

@@ -10,7 +10,7 @@ import (
 const fileErrorEndOfFile = 1010
 
 // cxAbiHostOperatingSystemFileSystem is the cxabi.CxAbiHostFileSystem of the provider of a program, the
-// one os.Open uses, so the same sandbox applies.
+// one os.FileWithReadAccessOpenFon uses, so the same sandbox applies.
 type cxAbiHostOperatingSystemFileSystem struct {
 	cxAbiHostOperatingSystemFileSystemProviderOf func() hostcommand.Provider
 	cxAbiHostOperatingSystemFileSystemCommand    hostcommand.Command

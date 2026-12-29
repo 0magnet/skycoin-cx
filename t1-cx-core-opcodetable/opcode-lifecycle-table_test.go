@@ -165,8 +165,9 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 		former[rename.BuiltinNameOld] = true
 	}
 	for _, row := range OpcodeLifecycleTable {
-		if former[row.BuiltinName] {
-			t.Errorf("row %+v: name is a former name", row)
+		// A deprecated row keeps the name of its time, as os.Open of 140, whose live number 822 was renamed later.
+		if former[row.BuiltinName] && row.VersionDeprecated == 0 {
+			t.Errorf("row %+v: a live opcode has a former name", row)
 		}
 		renames := opcodeRenamesOf(row)
 		for i, rename := range renames {

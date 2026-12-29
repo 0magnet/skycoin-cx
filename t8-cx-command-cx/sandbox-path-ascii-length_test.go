@@ -47,10 +47,10 @@ func TestIntegrationProgramPathAsciiAndLength(t *testing.T) {
 	var source strings.Builder
 	source.WriteString("package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar h i32\n")
 	for _, path := range accepted {
-		source.WriteString("\th = os.Create(" + sandboxPathCxQuote(path) + ")\n\ttest(h >= 0, true, " + sandboxPathCxQuote("create "+path) + ")\n\ttest(os.Close(h), true, \"close\")\n")
+		source.WriteString("\th = os.FileCreateFon(" + sandboxPathCxQuote(path) + ")\n\ttest(h >= 0, true, " + sandboxPathCxQuote("create "+path) + ")\n\ttest(os.FileDescriptorCloseFon(h), true, \"close\")\n")
 	}
 	for path := range refused {
-		source.WriteString("\ttest(os.Create(" + sandboxPathCxQuote(path) + "), -1, \"create a refused path\")\n")
+		source.WriteString("\ttest(os.FileCreateFon(" + sandboxPathCxQuote(path) + "), -1, \"create a refused path\")\n")
 		source.WriteString("\tStartCPUProfile(" + sandboxPathCxQuote(path) + ", 100)\n")
 	}
 	source.WriteString("}\n")

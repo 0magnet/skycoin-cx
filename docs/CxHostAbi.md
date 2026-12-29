@@ -194,14 +194,14 @@ runs each on an Intel i7-2600, at a load of 0.9 before the run.
 | `string_create` and `string_remove-reference` | 790 | 237 |
 | `byte-buffer_create` and `byte-buffer_remove-reference` | 669 | 159 |
 | write 4096 bytes, `os-file-descriptor_write-bytes-from-byte-buffer` | 2852 | 1996 |
-| write 4096 bytes, `os.Seek` and `os.WriteUI8Slice` | 2882 | 1872 |
+| write 4096 bytes, `os.FileDescriptorOffsetSetFon` and `os.FileDescriptorUi8SliceWriteFon` | 2882 | 1872 |
 | read 4096 bytes, `os-file-descriptor_read-bytes-to-byte-buffer` | 2858 | 2037 |
-| read 4096 bytes, `os.Seek` and `os.ReadUI8Slice` | 23786 | 23233 |
+| read 4096 bytes, `os.FileDescriptorOffsetSetFon` and `os.FileDescriptorUi8SliceReadFon` | 23786 | 23233 |
 
 On the vm a command costs about 50 ns, as much as writing the same fields in
 CX. On the old loop it costs about 200 ns, and the fields 1340. A read is about ten
-times as fast as `os.ReadUI8Slice`, and a write is a little slower on the vm
-than `os.WriteUI8Slice`.
+times as fast as `os.FileDescriptorUi8SliceReadFon`, and a write is a little slower on the vm
+than `os.FileDescriptorUi8SliceWriteFon`.
 
 The vm copies the `i64` fields of a command straight between the variables of
 the program and the struct. A command with bytes, `string_create` and the two

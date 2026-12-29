@@ -60,23 +60,23 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalSizeGet()
+	columns, rows = os.TerminalWindowSizeReadFof()
 	printf("size %%d %%d\n", columns, rows)
-	os.TerminalClear()
-	os.TerminalCursorMove(0, 0)
-	os.TerminalCursorMove(79, 23)
-	os.TerminalCursorMove(-3, -1)
-	os.TerminalCursorVisibleSet(false)
-	os.TerminalCursorVisibleSet(true)
-	os.TerminalStyleSet(-1, -1, 0)
-	os.TerminalStyleSet(196, 21, 1 + 8 + 32)
-	os.TerminalStyleSet(256, 7, 2 + 4 + 16)
-	printf("raw %%v\n", os.TerminalRawSet(true))
+	os.TerminalScreenClearFon()
+	os.TerminalCursorMoveFon(0, 0)
+	os.TerminalCursorMoveFon(79, 23)
+	os.TerminalCursorMoveFon(-3, -1)
+	os.TerminalCursorVisibilitySetFon(false)
+	os.TerminalCursorVisibilitySetFon(true)
+	os.TerminalTextStyleSetFon(-1, -1, 0)
+	os.TerminalTextStyleSetFon(196, 21, 1 + 8 + 32)
+	os.TerminalTextStyleSetFon(256, 7, 2 + 4 + 16)
+	printf("raw %%v\n", os.TerminalRawInputModeSetFon(true))
 	var index i32
 	for index = 0; index < %d; index++ {
-		printf("key %%d\n", os.TerminalKeyRead())
+		printf("key %%d\n", os.TerminalPressedKeyCodeReadFon())
 	}
-	printf("cooked %%v\n", os.TerminalRawSet(false))
+	printf("cooked %%v\n", os.TerminalRawInputModeSetFon(false))
 }
 `, terminalScreenKeyCount)
 	compileRunSources(t, []string{"screen.cx"}, []string{source})

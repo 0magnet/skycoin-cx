@@ -14,25 +14,25 @@ import (
 func coreOpcodeDispatchTerminal(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 876:
-		terminalopcodes.OpOsArgCount(prgrm, inputs, outputs)
+		terminalopcodes.OpOsCommandLineArgumentCountReadFof(prgrm, inputs, outputs)
 	case 877:
-		terminalopcodes.OpOsArgRead(prgrm, inputs, outputs)
+		terminalopcodes.OpOsCommandLineArgumentBytesReadFon(prgrm, inputs, outputs)
 	case 878:
-		terminalopcodes.OpOsInputLineRead(prgrm, inputs, outputs)
+		terminalopcodes.OpOsStandardInputLineReadFon(prgrm, inputs, outputs)
 	case 1007:
-		terminalopcodes.OpOsTerminalSizeGet(prgrm, inputs, outputs)
+		terminalopcodes.OpOsTerminalWindowSizeReadFof(prgrm, inputs, outputs)
 	case 1008:
-		terminalopcodes.OpOsTerminalClear(prgrm, inputs, outputs)
+		terminalopcodes.OpOsTerminalScreenClearFon(prgrm, inputs, outputs)
 	case 1009:
-		terminalopcodes.OpOsTerminalCursorMove(prgrm, inputs, outputs)
+		terminalopcodes.OpOsTerminalCursorMoveFon(prgrm, inputs, outputs)
 	case 1010:
-		terminalopcodes.OpOsTerminalCursorVisibleSet(prgrm, inputs, outputs)
+		terminalopcodes.OpOsTerminalCursorVisibilitySetFon(prgrm, inputs, outputs)
 	case 1011:
-		terminalopcodes.OpOsTerminalStyleSet(prgrm, inputs, outputs)
+		terminalopcodes.OpOsTerminalTextStyleSetFon(prgrm, inputs, outputs)
 	case 1012:
-		terminalopcodes.OpOsTerminalRawSet(prgrm, inputs, outputs)
+		terminalopcodes.OpOsTerminalRawInputModeSetFon(prgrm, inputs, outputs)
 	case 1013:
-		terminalopcodes.OpOsTerminalKeyRead(prgrm, inputs, outputs)
+		terminalopcodes.OpOsTerminalPressedKeyCodeReadFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}

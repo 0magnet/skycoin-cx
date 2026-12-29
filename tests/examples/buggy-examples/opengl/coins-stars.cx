@@ -177,7 +177,7 @@ func mouseButton (window i32, key i32, action i32, mods i32) {
 }
 
 func init () {
-	wd := os.GetWorkingDirectory()
+	wd := os.WorkingDirectoryPathReadFof()
 	COIN_TEXTURE = gl.NewTexture("textures/coin.png")
 	STAR_TEXTURE = gl.NewTexture("textures/star.png")
 }
@@ -192,12 +192,12 @@ func main () {
 	program := gl.CreateProgram()
 	gl.LinkProgram(program)
 
-	wd := os.GetWorkingDirectory()
+	wd := os.WorkingDirectoryPathReadFof()
 	fontFile := "fonts/roboto-light.ttf"
 
-	fontHandle := os.Open(fontFile)
+	fontHandle := os.FileWithReadAccessOpenFon(fontFile)
 	roboto50 := gltext.LoadTrueType(fontHandle, 50, 32, 127, gltext.LeftToRight)
-	os.Close(fontHandle)
+	os.FileDescriptorCloseFon(fontHandle)
 
 	init()
 

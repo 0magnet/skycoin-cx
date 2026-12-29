@@ -124,7 +124,7 @@ commands of the host ABI.
 whole cx process. When two programs run in one process, an error in one of them
 ends both.
 
-**Example.** `HOST-106`. `os.Exit` of a CX program ended the process that ran it.
+**Example.** `HOST-106`. `os.CxIrRunExitFon` of a CX program ended the process that ran it.
 It now ends only the run.
 
 **Repair.** An error ends the run only. The caller gets the error and the exit
@@ -216,7 +216,7 @@ The text of a removed place says what was wrong before.
 | HOST-071 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramHostProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
 | HOST-072 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
 | HOST-073 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStdoutWriter` | the program holds the output streams of the host | replay | open |
-| HOST-074 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.Exit ends the process, it must always end only the run | limits | removed |
+| HOST-074 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.CxIrRunExitFon ends the process, it must always end only the run | limits | removed |
 | HOST-075 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
 | HOST-076 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocTraceSink` | the program holds the trace of the host | none | open |
 | HOST-077 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.programFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
@@ -335,7 +335,7 @@ The text of a removed place says what was wrong before.
 | HOST-059 | `t1-cx-runtime-profiling/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
 | HOST-060 | `t1-cx-runtime-profiling/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
 | HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
-| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsExit` | os.Exit ends the process, needs the exit code in the result of the run | limits | removed |
+| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.CxIrRunExitFon ends the process, needs the exit code in the result of the run | limits | removed |
 | HOST-116 | `t1-cx-library-osprocstate/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
 | HOST-119 | `t5-cx-library-fileopcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
 | HOST-122 | `t5-cx-library-fileopcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |
@@ -381,7 +381,7 @@ The text of a removed place says what was wrong before.
 | HOST-067 | `t3-cx-compiler-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
 | HOST-089 | `t3-cx-core-ast/runtime-error-record.go` `runtimeErrorRecordSet` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
 | HOST-115 | `t4-cx-runtime-printer/vm-stop-print.go` `VmErrorPrint` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
-| HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsGetWorkingDirectory` | adds the path separator of the host, needs always a slash | equal runs | open |
+| HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsWorkingDirectoryPathReadFof` | adds the path separator of the host, needs always a slash | equal runs | open |
 | HOST-118 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
 | HOST-120 | `t5-cx-library-fileopcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |
 | HOST-136 | `t6-cx-compiler-parsing/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | removed |

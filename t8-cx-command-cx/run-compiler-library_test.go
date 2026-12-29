@@ -23,7 +23,7 @@ func sourceRead() (source [4096]ui8, size i32) {
 	var i i32
 	var done bool
 	for !done {
-		length = os.InputLineRead(line)
+		length = os.StandardInputLineReadFon(line)
 		if length < 0 {
 			done = true
 		} else {
@@ -95,7 +95,7 @@ func sourceRead() (source [4096]ui8, size i32) {
 	var line [256]ui8
 	var length i32
 	var i i32
-	length = os.InputLineRead(line)
+	length = os.StandardInputLineReadFon(line)
 	for length >= 0 {
 		for i = 0; i < length; i++ {
 			source[size] = line[i]
@@ -103,7 +103,7 @@ func sourceRead() (source [4096]ui8, size i32) {
 		}
 		source[size] = 10UB
 		size++
-		length = os.InputLineRead(line)
+		length = os.StandardInputLineReadFon(line)
 	}
 }
 

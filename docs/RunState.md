@@ -83,7 +83,7 @@ read the state, as it would differ from run to run.
 | 14 | `library-turn-wait` | waits for another run that uses a library with one state for the process |
 | 17 | `test-failure-report` | waits until its caller has printed a failed test |
 | 18 | `ended-return` | has ended, `main` returned |
-| 19 | `ended-exit` | has ended with `os.Exit` |
+| 19 | `ended-exit` | has ended with `os.CxIrRunExitFon` |
 | 20 | `ended-fault` | has ended with a runtime error |
 | 21 | `ended-assert` | has ended with `panic`, `panicIf` or `panicIfNot` |
 | 22 | `ended-stop-request` | was stopped by its host |

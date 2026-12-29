@@ -9,16 +9,16 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalSizeGet()
+	columns, rows = os.TerminalWindowSizeReadFof()
 	printf("size %d %d\n", columns, rows)
-	os.TerminalClear()
-	os.TerminalCursorMove(4, 2)
-	os.TerminalCursorVisibleSet(false)
-	os.TerminalStyleSet(1, -1, 1 + 32)
+	os.TerminalScreenClearFon()
+	os.TerminalCursorMoveFon(4, 2)
+	os.TerminalCursorVisibilitySetFon(false)
+	os.TerminalTextStyleSetFon(1, -1, 1 + 32)
 	printf("styled")
-	os.TerminalStyleSet(-1, -1, 0)
-	os.TerminalCursorVisibleSet(true)
-	printf("\nraw %v\n", os.TerminalRawSet(true))
-	printf("key %d\n", os.TerminalKeyRead())
-	printf("cooked %v\n", os.TerminalRawSet(false))
+	os.TerminalTextStyleSetFon(-1, -1, 0)
+	os.TerminalCursorVisibilitySetFon(true)
+	printf("\nraw %v\n", os.TerminalRawInputModeSetFon(true))
+	printf("key %d\n", os.TerminalPressedKeyCodeReadFon())
+	printf("cooked %v\n", os.TerminalRawInputModeSetFon(false))
 }
