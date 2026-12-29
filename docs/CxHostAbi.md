@@ -244,8 +244,21 @@ a program that uses them runs with `--enable=file,cx-host-abi`, and the sandbox,
 file log and trace of `sys/os` apply to them. In the same way the clock commands
 belong to the library `clock` and `random_i64-generate` to `random`.
 
-Both loops, the cores of `cx build` and js/wasm run the commands. `cx build`
-with `--target=llvm` or `--target=image` refuses a program that calls one.
+| target | commands | |
+|---|---|---|
+| old loop | yes | `cx --executor=old` |
+| vm | yes | `cx --executor=vm` |
+| record and replay | yes | on both loops |
+| `cx build` | yes | the files are those of the working directory |
+| `cx build --target=llvm` | no, refused | the C runtime has no ring and no host |
+| `cx build --target=image` | no, refused | `cx-core-image` answers only `time.UnixNano` and `time.UnixMilli` |
+| js/wasm | yes | both loops under Node, with the files in memory |
+
+A refused program ends `cx build` with an error that names the host ABI or its
+library, and no output is written. `TestIntegrationHostAbiTargets` runs the same
+programs on every target of the table and compares what they print. It fails when a
+target takes a command that the table says it refuses. The commands of the LLM are
+not part of it.
 
 ## The host
 
