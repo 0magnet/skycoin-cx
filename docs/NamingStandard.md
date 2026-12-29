@@ -91,6 +91,14 @@ Synth set these rules on 2026-12-29 (2138 to 2165). They hold for every command 
 - R26, a count says what happens with the bytes: to_read and to_write before the command, read and written after it. "requested" and "completed" are not used.
 - R27, an open file is an os_file_descriptor, the word of Linux. "handle" is not used.
 
+`make check-names` reads every table of commands and checks R21 to R27 in it. It also checks that a function of a CX library ends with its verb and then Fof or Fon. Functions from before that check are in naming-rule-exceptions.txt, which only shrinks. The packages gl, glfw and al keep the names of OpenGL, GLFW and OpenAL.
+
+## The Docker files
+
+Synth set this rule on 2026-12-29 (2170 to 2174). `make check-names` checks the folder and the ending of each file.
+
+- R28, Docker files are in the folder docker/ of the repository. The file name says which image it makes and ends in .dockerfile, such as docker/cx-playground-server.dockerfile. The name Dockerfile is not used, because it does not say of what. A script that belongs to one image is beside it and starts with the same name, such as docker/android-emulator-entrypoint.sh.
+
 ## The core concepts and the test questions
 
 [.claude/skills/cx-naming/concepts-and-questions.md](../.claude/skills/cx-naming/concepts-and-questions.md) lists the concepts C1 to C13 behind the rules, each with the number of the message of Synth it comes from, and the questions Q1 to Q13. The wording of both is ours. A new or changed name is tested with every question that applies, and a name that fails one is changed. Where a concept and an earlier rule disagree, the concept is newer and wins. C7 puts Fof or Fon after the verb of a function, Fof when it changes no data and Fon when it does.

@@ -83,6 +83,7 @@ func (c *GoCollector) FileNames(file *ast.File) {
 			c.Add(spec.Name, "import_alias", "", false)
 		}
 	}
+	c.AbiCommandNamesAddFon(file)
 	for _, declaration := range file.Decls {
 		switch typed := declaration.(type) {
 		case *ast.GenDecl:

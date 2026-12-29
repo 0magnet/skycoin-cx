@@ -108,7 +108,7 @@ func RepositorySourceFilesWalk(absolutePath string, visit func(relativePath Name
 		}
 		base := entry.Name()
 		if entry.IsDir() {
-			if path != absolutePath && (strings.HasPrefix(base, ".") || base == "vendor" || base == "testdata" || base == "node_modules") {
+			if path != absolutePath && NameDirectorySkipCheckFof(base) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -162,7 +162,16 @@ func RepositoryNames(repositoryPath string) ([]NameRow, error) {
 		return nil, err
 	}
 	rows = append(rows, opcodeRows...)
-	return rows, nil
+	dockerRows, err := DockerFileNamesReadFof(repository, absolutePath)
+	if err != nil {
+		return nil, err
+	}
+	return append(rows, dockerRows...), nil
+}
+
+// NameDirectorySkipCheckFof reports whether the walks leave out a folder of this name.
+func NameDirectorySkipCheckFof(directoryBaseName string) bool {
+	return strings.HasPrefix(directoryBaseName, ".") || directoryBaseName == "vendor" || directoryBaseName == "testdata" || directoryBaseName == "node_modules"
 }
 
 // NameRowsSort orders rows by repository, file, line, column, then kind and
