@@ -103,7 +103,7 @@ func (p *Package) saveToDatabase(hash [64]byte) error {
 	if err != nil {
 		return fmt.Errorf("encode package %s: %w", p.PackageName, err)
 	}
-	if err := packagestore.Add(packagestore.BucketKeyText(key), encoded); err != nil {
+	if err := packagestore.PackageDatabaseBytesAddFon(packagestore.BucketKeyText(key), encoded); err != nil {
 		return fmt.Errorf("save package %s: %w", p.PackageName, err)
 	}
 	return nil

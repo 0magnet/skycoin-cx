@@ -20,10 +20,10 @@ func TestFunctionalPackageClassTableCoversDefaultPackages(t *testing.T) {
 	var names []PackageName
 	for _, class := range PackageClassTable {
 		names = append(names, class.PackageClassName)
-		if class.PackageClassKind == PackageKindNone {
+		if class.PackageClassHostStateAccessCode == PackageHostStateAccessCodePackageUnknown {
 			t.Errorf("%s has no kind", class.PackageClassName)
 		}
-		if class.PackageClassKind == PackageKindUtility && len(class.PackageClassCommandGroups) > 0 {
+		if class.PackageClassHostStateAccessCode == PackageHostStateAccessCodeUnused && len(class.PackageClassCommandGroups) > 0 {
 			t.Errorf("utility %s maps to host command groups %v", class.PackageClassName, class.PackageClassCommandGroups)
 		}
 	}
@@ -35,25 +35,25 @@ func TestFunctionalPackageClassTableCoversDefaultPackages(t *testing.T) {
 		t.Errorf("PackageClassTable names %v, DefaultPackages %v", names, want)
 	}
 	for _, gui := range GuiPackages {
-		if PackageKindOf(gui) != PackageKindSystem {
+		if PackageHostStateAccessCodeReadFof(gui) != PackageHostStateAccessCodeUsed {
 			t.Errorf("GUI package %s is not a system package", gui)
 		}
 	}
-	if PackageKindOf("nosuch") != PackageKindNone {
-		t.Error("PackageKindOf(nosuch) is not PackageKindNone")
+	if PackageHostStateAccessCodeReadFof("nosuch") != PackageHostStateAccessCodePackageUnknown {
+		t.Error("PackageHostStateAccessCodeReadFof(nosuch) is not PackageHostStateAccessCodePackageUnknown")
 	}
 }
 
 // packageKindOfGoPackages maps each Go package of PackageClassTable to its
 // kind, and fails t when one is listed under both kinds.
-func packageKindOfGoPackages(t *testing.T) map[PackageModuleDirectoryName]PackageKind {
-	kinds := map[PackageModuleDirectoryName]PackageKind{PackageHostCommandLayer: PackageKindSystem}
+func packageKindOfGoPackages(t *testing.T) map[PackageModuleDirectoryName]PackageHostStateAccessCode {
+	kinds := map[PackageModuleDirectoryName]PackageHostStateAccessCode{PackageHostCommandLayer: PackageHostStateAccessCodeUsed}
 	for _, class := range PackageClassTable {
 		for _, dir := range class.PackageClassGoPackages {
-			if kind, found := kinds[dir]; found && kind != class.PackageClassKind {
+			if kind, found := kinds[dir]; found && kind != class.PackageClassHostStateAccessCode {
 				t.Errorf("%s implements both a system and a utility package", dir)
 			}
-			kinds[dir] = class.PackageClassKind
+			kinds[dir] = class.PackageClassHostStateAccessCode
 		}
 	}
 	return kinds
@@ -123,7 +123,7 @@ func TestFunctionalPackageKindUtilityImports(t *testing.T) {
 	allowed := packageKindAllowlist(t)
 	used := map[string]bool{}
 	for _, class := range PackageClassTable {
-		if class.PackageClassKind != PackageKindUtility {
+		if class.PackageClassHostStateAccessCode != PackageHostStateAccessCodeUnused {
 			continue
 		}
 		queue := slices.Clone(class.PackageClassGoPackages)
@@ -148,9 +148,9 @@ func TestFunctionalPackageKindUtilityImports(t *testing.T) {
 					continue
 				}
 				switch kinds[PackageModuleDirectoryName(imported)] {
-				case PackageKindSystem:
+				case PackageHostStateAccessCodeUsed:
 					t.Errorf("utility package %s: %s imports %s of a system package", class.PackageClassName, dir, imported)
-				case PackageKindUtility:
+				case PackageHostStateAccessCodeUnused:
 					queue = append(queue, PackageModuleDirectoryName(imported))
 				}
 			}

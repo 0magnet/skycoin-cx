@@ -24,7 +24,7 @@ var DebugProfile bool
 var DebugProfileRate int
 
 // VIOLATION: state outside State. Owner: t1-cx-runtime-profiling; moves to ProfileMng in phase 1.
-var profiles = make(map[ProfileStageName]int64)
+var profiles = make(map[ProfileTimedStepName]int64)
 
 // VIOLATION: state outside State. Owner: t1-cx-runtime-profiling; moves to ProfileMng in phase 1.
 // pprof runs one CPU profile at a time, this stops it.
@@ -38,19 +38,19 @@ var profilingCPULock sync.Mutex
 // errCPUProfileRunning refuses a CPU profile while another one runs.
 var errCPUProfileRunning = errors.New("cpu profiling already in use")
 
-// ProfileStageName names a stage of cx that a profile times, such as parse
+// ProfileTimedStepName names a stage of cx that a profile times, such as parse
 // or one source file.
-type ProfileStageName string
+type ProfileTimedStepName string
 
 // ProfileStart starts timing stage.
-func ProfileStart(stage ProfileStageName) {
+func ProfileStart(stage ProfileTimedStepName) {
 	if DebugProfile {
 		profiles[stage] = time.Now().UnixNano()
 	}
 }
 
 // ProfileStop prints the time since ProfileStart of stage.
-func ProfileStop(stage ProfileStageName) {
+func ProfileStop(stage ProfileTimedStepName) {
 	if DebugProfile {
 		t := time.Now().UnixNano()
 		deltaTime := t - profiles[stage]
@@ -61,7 +61,7 @@ func ProfileStop(stage ProfileStageName) {
 // CPUProfileStart writes a CPU profile to <argv0>_<stage>_cpu.pprof at
 // profRate samples per second. A rate of 0 does nothing. The returned
 // function stops the profile and closes the file.
-func CPUProfileStart(stage ProfileStageName, profRate int) (stop func() error, err error) {
+func CPUProfileStart(stage ProfileTimedStepName, profRate int) (stop func() error, err error) {
 	if profRate == 0 {
 		return func() error { return nil }, nil
 	}
@@ -78,7 +78,7 @@ func CPUProfileStartFile(profileFile hostpath.ProfileFile, profRate int) (stop f
 		return func() error { return nil }, nil
 	}
 
-	f, err := filelog.Create(profileFile.ProfileFileHostPathReadFof())
+	f, err := filelog.HostFileCreateFon(profileFile.ProfileFileHostPathReadFof())
 	if err != nil {
 		return nil, fmt.Errorf("create CPU profile: %w", err)
 	}
@@ -121,12 +121,12 @@ func CPUProfileStartOnFile(f io.WriteCloser, profRate int) (stop func() error, e
 }
 
 // DumpMemProfile writes a heap profile to <argv0>_<stage>_mem.pprof.
-func DumpMemProfile(stage ProfileStageName) (err error) {
+func DumpMemProfile(stage ProfileTimedStepName) (err error) {
 	profileFile, err := hostpath.ProfileFileNew(fmt.Sprintf("%s_%s_mem.pprof", os.Args[0], stage))
 	if err != nil {
 		return fmt.Errorf("create MEM profile: %w", err)
 	}
-	f, err := filelog.Create(profileFile.ProfileFileHostPathReadFof())
+	f, err := filelog.HostFileCreateFon(profileFile.ProfileFileHostPathReadFof())
 	if err != nil {
 		return fmt.Errorf("create MEM profile: %w", err)
 	}

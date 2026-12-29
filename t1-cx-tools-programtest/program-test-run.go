@@ -48,7 +48,7 @@ func main() {
 			},
 		},
 		Action: func(_ context.Context, c *cli.Command) error {
-			return Execute(c)
+			return CxTestCommandExecuteFon(c)
 		},
 	}
 
@@ -62,7 +62,7 @@ func main() {
 // as its child.
 var testCxPath testrunner.CommandLineText
 
-func Execute(c *cli.Command) error {
+func CxTestCommandExecuteFon(c *cli.Command) error {
 	cxPath := testrunner.ExecutablePathText(c.String("cxpath"))
 	if cxPath == "" {
 		cxPath = "../bin/cx"

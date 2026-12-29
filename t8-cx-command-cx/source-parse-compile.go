@@ -151,7 +151,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 		if len(sourceFiles) > 1 {
 			fmt.Fprintln(os.Stderr, "Multiple source files detected. Ignoring all except", sourceFilePathText)
 		}
-		r, err = filelog.Open(sourceFile)
+		r, err = filelog.HostFileWithReadAccessOpenFon(sourceFile)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilePathText, err)
 			return
@@ -174,7 +174,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 			fmt.Fprintln(os.Stderr, "ProgramError writing:", options.lexerOutput, err)
 			return
 		}
-		tokenFile, err := filelog.Create(tokenPath)
+		tokenFile, err := filelog.HostFileCreateFon(tokenPath)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError writing:", options.lexerOutput, err)
 			return

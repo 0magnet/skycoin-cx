@@ -170,7 +170,7 @@ type CXProgram struct {
 	// input and screen.
 	// VIOLATION HOST-079: H, the program holds the terminal of the host. It needs the new command
 	// cx-host-abi.terminal_bytes-write.
-	ProgramTerminal terminal.ProgramState
+	ProgramTerminal terminal.CxIrRunTerminalState
 
 	// CxRunState owns the managers of the run, see docs/RunState.md.
 	CxRunState runstate.CxRunState

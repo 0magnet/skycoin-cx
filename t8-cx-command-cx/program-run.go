@@ -95,11 +95,11 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 func ProgramRun(args []string, options ProgramRunOptions) int {
 	libraryBuiltInRegister()
 	programRunStateLock.Lock()
-	memoryLimits, fileLogEnabled := programRunMemoryLimitsOf(), filelog.Enabled()
+	memoryLimits, fileLogEnabled := programRunMemoryLimitsOf(), filelog.HostFileAccessLogEnabledCheckFof()
 	options.programRunStateRelease = sync.OnceFunc(func() {
 		astbuild.AST = nil
 		programRunMemoryLimitsSet(memoryLimits)
-		filelog.Enable(fileLogEnabled)
+		filelog.HostFileAccessLogEnabledSetFon(fileLogEnabled)
 		programRunStateLock.Unlock()
 	})
 	defer options.programRunStateRelease()
@@ -150,7 +150,7 @@ func programRunExtensionStart(prgrm *ast.CXProgram, host *ProgramRunOptions) (en
 	if host != nil && host.ProgramRunOptionsStopContext != nil {
 		stopped = host.ProgramRunOptionsStopContext.Done()
 	}
-	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeLibraryTurnWait)
+	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeLibraryOfOtherRunWait)
 	select {
 	case programRunExtensionTurn <- struct{}{}:
 	case <-stopped:
@@ -468,7 +468,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 		$cx -Df
 	*/
 	if options.debugFileAccess {
-		filelog.Enable(true)
+		filelog.HostFileAccessLogEnabledSetFon(true)
 	}
 
 	// parseFlags has refused malformed sizes. The cap comes first, as it

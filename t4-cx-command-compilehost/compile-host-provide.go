@@ -26,8 +26,8 @@ func CompileHostProvide(prgrm *ast.CXProgram) {
 		host.CompileHostPackageRead = packageSourcesRead
 	}
 	if host.CompileHostStageBegin == nil && host.CompileHostStageEnd == nil {
-		host.CompileHostStageBegin = func(stage ast.CompileStageText) { profiling.ProfileStart(profiling.ProfileStageName(stage)) }
-		host.CompileHostStageEnd = func(stage ast.CompileStageText) { profiling.ProfileStop(profiling.ProfileStageName(stage)) }
+		host.CompileHostStageBegin = func(stage ast.CompileStageText) { profiling.ProfileStart(profiling.ProfileTimedStepName(stage)) }
+		host.CompileHostStageEnd = func(stage ast.CompileStageText) { profiling.ProfileStop(profiling.ProfileTimedStepName(stage)) }
 	}
 	target := &prgrm.CxIrState.CxIrStateCompileTarget
 	if target.CompileTargetOS == "" {

@@ -4,10 +4,10 @@ import (
 	"syscall/js"
 )
 
-// ContextState is the WebGL context of the program and the OpenGL state that
+// BrowserWebglContextState is the WebGL context of the program and the OpenGL state that
 // WebGL does not keep: the names, the matrix stacks and the vertices
 // between Begin and End.
-type ContextState struct {
+type BrowserWebglContextState struct {
 	WebglContext js.Value
 
 	WebglPrograms           NameTable
@@ -74,4 +74,4 @@ type ContextState struct {
 
 // VIOLATION: state outside a value passed in. Owner: t0-cx-host-webgl; a
 // page has one current GL context, as a desktop process has.
-var webglState ContextState
+var webglState BrowserWebglContextState

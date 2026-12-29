@@ -21,11 +21,11 @@ func run(m *testing.M) int {
 	}
 	defer os.RemoveAll(dir)
 	testDBPath = filepath.Join(dir, "program_list.db")
-	if err := Init(testDatabaseFile(testDBPath)); err != nil {
+	if err := PackageDatabaseOpenFon(testDatabaseFile(testDBPath)); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	defer Close()
+	defer PackageDatabaseCloseFon()
 	return m.Run()
 }
 

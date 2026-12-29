@@ -49,18 +49,18 @@ func (s *NetState) netArrivalAdd(arrival netArrival) {
 	if socket.socketClosedByProgram {
 		return
 	}
-	entry := NetEntry{
-		EntrySocketIndex: socket.socketIndex,
-		EntryTrigger:     arrival.arrivalTrigger,
-		EntryDetail:      arrival.arrivalDetail,
-		entrySocket:      socket,
-		entryOffset:      arrival.arrivalOffset,
-		entrySizeBytes:   arrival.arrivalSizeBytes,
-		entryAddress:     arrival.arrivalPeer,
+	entry := NetSocketEvent{
+		NetSocketEventSocketIndex: socket.socketIndex,
+		NetSocketEventTrigger:     arrival.arrivalTrigger,
+		NetSocketEventDetail:      arrival.arrivalDetail,
+		entrySocket:               socket,
+		entryOffset:               arrival.arrivalOffset,
+		entrySizeBytes:            arrival.arrivalSizeBytes,
+		entryAddress:              arrival.arrivalPeer,
 	}
 	switch arrival.arrivalTrigger {
 	case NetTriggerReceived:
-		entry.EntryDetail = arrival.arrivalSizeBytes
+		entry.NetSocketEventDetail = arrival.arrivalSizeBytes
 		socket.socketVisibleBytes += int(arrival.arrivalSizeBytes)
 		if !socket.socketTouched {
 			socket.socketTouched = true

@@ -14,9 +14,9 @@ type StoredPackage struct {
 	Files   []File
 }
 
-// ProgramRead reads the program stored under programKey, its packages and
+// StoredPackagesReadFof reads the program stored under programKey, its packages and
 // their files, in stored order.
-func ProgramRead(programKey packagestore.BucketKeyText) ([]StoredPackage, error) {
+func StoredPackagesReadFof(programKey packagestore.BucketKeyText) ([]StoredPackage, error) {
 	if programKey == "" {
 		return nil, errors.New("read program: empty program name")
 	}
@@ -55,16 +55,16 @@ func ProgramRead(programKey packagestore.BucketKeyText) ([]StoredPackage, error)
 	return packages, nil
 }
 
-// Imports returns the imports of all files of the package, each once.
-func (p StoredPackage) Imports() ([]syspackages.PackageImportPathText, error) {
+// StoredPackageImportPathsReadFof returns the imports of all files of the package, each once.
+func (p StoredPackage) StoredPackageImportPathsReadFof() ([]syspackages.PackageImportPathText, error) {
 	var imports []syspackages.PackageImportPathText
 	for _, file := range p.Files {
-		fileImports, err := Imports(file.Content)
+		fileImports, err := CxSourceImportPathsReadFof(file.Content)
 		if err != nil {
 			return nil, fmt.Errorf("file %s: %w", file.FileName, err)
 		}
 		for _, importPathText := range fileImports {
-			if !Contains(imports, importPathText) {
+			if !ListElementContainedCheckFof(imports, importPathText) {
 				imports = append(imports, importPathText)
 			}
 		}

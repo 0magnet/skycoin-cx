@@ -11,7 +11,7 @@ import (
 // shellTestRun runs script on a fresh ram disk with input as standard input.
 func shellTestRun(t *testing.T, script string, input string) (int, string, string) {
 	t.Helper()
-	code, stdout, stderr := RunText(context.Background(), ScriptText(script), Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsStdin: strings.NewReader(input), OptionsClock: 86400})
+	code, stdout, stderr := RunText(context.Background(), ScriptText(script), ShellScriptOptions{ShellScriptOptionsFileSystem: sandbox.FileSystemMemoryMake(), ShellScriptOptionsStdin: strings.NewReader(input), ShellScriptOptionsClock: 86400})
 	return code, string(stdout), string(stderr)
 }
 
@@ -140,11 +140,11 @@ func TestFunctionalRefused(t *testing.T) {
 }
 
 func TestFunctionalBudget(t *testing.T) {
-	code, _, stderr := RunText(context.Background(), `while :; do :; done`, Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsCommandBudget: 1000})
+	code, _, stderr := RunText(context.Background(), `while :; do :; done`, ShellScriptOptions{ShellScriptOptionsFileSystem: sandbox.FileSystemMemoryMake(), ShellScriptOptionsCommandBudget: 1000})
 	if code != ExitCodeBudget || !strings.Contains(string(stderr), "budget") {
 		t.Errorf("endless loop: exit %d, stderr %q", code, stderr)
 	}
-	code, _, stderr = RunText(context.Background(), `seq 100000`, Options{OptionsFileSystem: sandbox.FileSystemMemoryMake(), OptionsOutputLimit: 100})
+	code, _, stderr = RunText(context.Background(), `seq 100000`, ShellScriptOptions{ShellScriptOptionsFileSystem: sandbox.FileSystemMemoryMake(), ShellScriptOptionsOutputLimit: 100})
 	if code == 0 || !strings.Contains(string(stderr), "limit") {
 		t.Errorf("long output: exit %d, stderr %q", code, stderr)
 	}

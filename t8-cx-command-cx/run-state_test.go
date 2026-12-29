@@ -33,7 +33,7 @@ func TestFunctionalRunStateHashStatesPerRun(t *testing.T) {
 // --net-record of one run is not the source of the run after it.
 func TestFunctionalRunStateNetSourcePerRun(t *testing.T) {
 	recording, problem := netSourceOf(cxCmdFlags{netRecord: t.TempDir() + "/record"})
-	if problem != "" || recording.NetSourceMode != networkbatch.NetModeRecord {
+	if problem != "" || recording.NetSourceMode != networkbatch.NetModeCommandOutputFileWrite {
 		t.Fatalf("source %v, problem %q", recording, problem)
 	}
 	first, second := registry.ProgramMake(), registry.ProgramMake()

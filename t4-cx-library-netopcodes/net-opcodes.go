@@ -38,9 +38,9 @@ func OpNetSocketEventBatchUpdateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 	if waitMilliseconds != 0 {
 		defer prgrm.CxRunState.CxRunStateCodeSet(prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait))
 	}
-	count := prgrm.ProgramNet.NetUpdate(waitMilliseconds)
+	count := prgrm.ProgramNet.NetSocketEventBatchUpdateFon(waitMilliseconds)
 	if count < 0 {
-		ast.RuntimeFaultRaise(prgrm, networkbatch.NetReplayRecordMismatch{})
+		ast.RuntimeFaultRaise(prgrm, networkbatch.NetCommandOutputFileDifferenceError{})
 		return
 	}
 	outputs[0].I32Set(prgrm, count)

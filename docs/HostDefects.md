@@ -313,8 +313,8 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-007 | `t0-cx-core-terminal/screen-stdout.go` `ScreenStdoutWrite` | writes to the stdout of the host | equal runs, replay, limits | open |
-| HOST-008 | `t0-cx-core-terminal/terminal-argument-input.go` `ProgramState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
+| HOST-007 | `t0-cx-core-terminal/character-screen-stdout.go` `ScreenStdoutWrite` | writes to the stdout of the host | equal runs, replay, limits | open |
+| HOST-008 | `t0-cx-core-terminal/terminal-argument-input.go` `CxIrRunTerminalState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
 | HOST-054 | `t1-cx-library-terminalos/screen-raw-terminal.go` | the terminal of the host and a goroutine that reads its keys | equal runs, replay | removed |
 | HOST-064 | `t3-cx-compiler-llvm/runtime.c.txt` | the C runtime calls files, sockets, the clock, threads and stdin of the host itself | equal runs, replay, limits | open |
 | HOST-069 | `t3-cx-core-ast/cx-ir-state.go` `cxIrStateGrowWarn` | writes a warning to the stderr of the host, needs a writer that the caller gives | none | removed |

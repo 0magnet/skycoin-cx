@@ -23,12 +23,12 @@ func run(m *testing.M) int {
 	defer os.RemoveAll(dir)
 	databaseFile, err := hostpath.DatabaseFileNew(filepath.Join(dir, "program_list.db"))
 	if err == nil {
-		err = packagestore.Init(databaseFile)
+		err = packagestore.PackageDatabaseOpenFon(databaseFile)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	defer packagestore.Close()
+	defer packagestore.PackageDatabaseCloseFon()
 	return m.Run()
 }

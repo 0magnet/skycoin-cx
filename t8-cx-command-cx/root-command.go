@@ -249,7 +249,7 @@ func commandFlagsFromGo(goFlags *flag.FlagSet, aliases map[string]string) *pflag
 // commandVersionLine returns the version of cx, the Go version and the commit
 // time, from runtime/debug.BuildInfo, as the skywire and skycoin help shows.
 func commandVersionLine() string {
-	line := string(buildversion.Version())
+	line := string(buildversion.CxVersionReadFof())
 	if goVersion := buildversion.GoVersion(); goVersion != "" {
 		line += " built with " + string(goVersion)
 		if commitTime := buildversion.CommitTime(); commitTime != "" {

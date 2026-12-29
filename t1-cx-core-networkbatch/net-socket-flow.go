@@ -37,7 +37,7 @@ func (s *NetState) netSendNoWait(socket *netSocket) {
 		return
 	}
 	socket.socketSending = true
-	if s.netMode != NetModeReplay {
+	if s.netMode != NetModeCommandOutputFileRead {
 		s.netWriterHandoff(socket, false)
 	}
 	socket.socketSendSizeBytes = 0

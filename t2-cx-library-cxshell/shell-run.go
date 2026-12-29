@@ -24,7 +24,7 @@ import (
 var appletsLeftOut = []string{"edit", "less", "more", "imgcat", "a11y", "clear", "reset-fs", "help", "websh-help"}
 
 // environmentFixed is the environment every run starts from.
-var environmentFixed = []string{"HOME=/", "PATH=/bin", "UID=0", "EUID=0", "GID=0", "USER=cx", "HOSTNAME=" + Identity, "SHELL=/bin/sh", "LANG=C", "LC_ALL=C"}
+var environmentFixed = []string{"HOME=/", "PATH=/bin", "UID=0", "EUID=0", "GID=0", "USER=cx", "HOSTNAME=" + ShellScriptComputerNameText, "SHELL=/bin/sh", "LANG=C", "LC_ALL=C"}
 
 // errBudget stops a run that started more commands than its budget.
 var errBudget = errors.New("cxshell: the command budget is spent")
@@ -44,36 +44,36 @@ func CommandNames() []CommandName {
 	return commandNames
 }
 
-// Run runs script and returns its exit code. A script that does not parse,
+// ShellScriptExecuteFon runs script and returns its exit code. A script that does not parse,
 // or that uses something cxshell refuses, writes why to the standard error
 // and returns ExitCodeRefused without running.
 // VIOLATION STRHOT-371: B, the shell script, paths and output are Go strings inside websh, #412.
-func Run(ctx context.Context, script ScriptText, options Options) int {
-	if options.OptionsCommandBudget == 0 {
-		options.OptionsCommandBudget = CommandBudgetDefault
+func ShellScriptExecuteFon(ctx context.Context, script ScriptText, options ShellScriptOptions) int {
+	if options.ShellScriptOptionsCommandBudget == 0 {
+		options.ShellScriptOptionsCommandBudget = CommandBudgetDefault
 	}
-	if options.OptionsOutputLimit == 0 {
-		options.OptionsOutputLimit = OutputLimitDefault
+	if options.ShellScriptOptionsOutputLimit == 0 {
+		options.ShellScriptOptionsOutputLimit = OutputLimitDefault
 	}
-	stderr := options.OptionsStderr
+	stderr := options.ShellScriptOptionsStderr
 	if stderr == nil {
 		stderr = io.Discard
 	}
-	stdout := options.OptionsStdout
+	stdout := options.ShellScriptOptionsStdout
 	if stdout == nil {
 		stdout = io.Discard
 	}
-	stdin := options.OptionsStdin
+	stdin := options.ShellScriptOptionsStdin
 	if stdin == nil {
 		stdin = strings.NewReader("")
 	}
 	cxRun := &run{runOptions: options}
-	cxRun.runClock.Store(options.OptionsClock)
-	limitedStdout := &outputLimited{outputLimitedWriter: stdout, outputLimitedLeft: options.OptionsOutputLimit}
-	limitedStderr := &outputLimited{outputLimitedWriter: stderr, outputLimitedLeft: options.OptionsOutputLimit}
+	cxRun.runClock.Store(options.ShellScriptOptionsClock)
+	limitedStdout := &outputLimited{outputLimitedWriter: stdout, outputLimitedLeft: options.ShellScriptOptionsOutputLimit}
+	limitedStderr := &outputLimited{outputLimitedWriter: stderr, outputLimitedLeft: options.ShellScriptOptionsOutputLimit}
 	cxRun.runOutputs = [2]*outputLimited{limitedStdout, limitedStderr}
 
-	file, err := syntax.NewParser().Parse(strings.NewReader(string(script)), Identity)
+	file, err := syntax.NewParser().Parse(strings.NewReader(string(script)), ShellScriptComputerNameText)
 	if err != nil {
 		diagnosticWrite(stderr, "cxshell: %v\n", err)
 		return ExitCodeRefused
@@ -83,16 +83,16 @@ func Run(ctx context.Context, script ScriptText, options Options) int {
 		return ExitCodeRefused
 	}
 	websh, err := shell.NewWithOptions(shell.Options{
-		FS:               backingfs.New(fileSystemBacking{fileSystem: options.OptionsFileSystem}),
+		FS:               backingfs.New(fileSystemBacking{fileSystem: options.ShellScriptOptionsFileSystem}),
 		Stdin:            stdin,
 		Stdout:           limitedStdout,
 		Stderr:           limitedStderr,
-		Environment:      append(append([]string(nil), environmentFixed...), options.OptionsEnvironment...),
+		Environment:      append(append([]string(nil), environmentFixed...), options.ShellScriptOptionsEnvironment...),
 		Directory:        "/",
 		Clock:            func() time.Time { return time.Unix(cxRun.runClock.Load(), 0).UTC() },
 		Sleep:            cxRun.runSleep,
-		Hostname:         Identity,
-		Uname:            Identity,
+		Hostname:         ShellScriptComputerNameText,
+		Uname:            ShellScriptComputerNameText,
 		AppletsLeftOut:   appletsLeftOut,
 		BinStubsSkipped:  true,
 		LongListingOwner: "cx",
@@ -104,7 +104,7 @@ func Run(ctx context.Context, script ScriptText, options Options) int {
 	}
 	websh.Exec = cxRun.runUnavailable
 	defer websh.StopJobs()
-	if err := interp.Params(append([]string{"--"}, options.OptionsArguments...)...)(websh.Runner); err != nil {
+	if err := interp.Params(append([]string{"--"}, options.ShellScriptOptionsArguments...)...)(websh.Runner); err != nil {
 		diagnosticWrite(stderr, "cxshell: %v\n", err)
 		return ExitCodeRefused
 	}
@@ -139,7 +139,7 @@ func refusedCall(reason refusalReasonText) []string {
 
 // refusalOfText parses script and returns why cxshell refuses it, or "".
 func refusalOfText(script ScriptText) refusalReasonText {
-	file, err := syntax.NewParser().Parse(strings.NewReader(string(script)), Identity)
+	file, err := syntax.NewParser().Parse(strings.NewReader(string(script)), ShellScriptComputerNameText)
 	if err != nil {
 		return ""
 	}

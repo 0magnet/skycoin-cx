@@ -14,9 +14,9 @@ type validatedSourceFile interface {
 	HostPathTextReadFof() string
 }
 
-// Parse is ProjectDirectoryParse with a sourceFileNew that does not take
+// SourceFileArgumentsParseFof is ProjectDirectoryParse with a sourceFileNew that does not take
 // the directory argument a file was found in.
-func Parse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
+func SourceFileArgumentsParseFof[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
 	return ProjectDirectoryParse(args, alsoSubdirs, func(_ string, pathText string) (SourceFile, error) { return sourceFileNew(pathText) })
 }
 

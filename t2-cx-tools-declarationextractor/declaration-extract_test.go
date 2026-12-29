@@ -9,7 +9,7 @@ import (
 
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-host-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only CXProgramLoad and ImportFilesGet
+	"github.com/skycoin/skycoin-cx/t1-cx-tools-packageloader" // thin: tests use only StoredPackagesFromSourceFilesWriteFon and ImportFilesGet
 	"github.com/skycoin/skycoin-cx/t2-cx-tools-declarationextractor"
 )
 
@@ -1431,11 +1431,11 @@ func TestDeclarationExtractor_ExtractAllDeclarations(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			_, _, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
+			_, _, sourceCodes, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
-			err := packageloader.CXProgramLoad("mypkg1", sourceCodes)
+			err := packageloader.StoredPackagesFromSourceFilesWriteFon("mypkg1", sourceCodes)
 			if err != nil {
 				t.Fatal(err)
 			}

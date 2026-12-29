@@ -20,7 +20,7 @@ type NetState struct {
 	netLocal      [NetSocketCountMax]netArrival
 	netLocalCount int
 
-	netBatch      [NetBatchCountMax]NetEntry
+	netBatch      [NetBatchCountMax]NetSocketEvent
 	netBatchCount int
 	netBatchNext  int
 

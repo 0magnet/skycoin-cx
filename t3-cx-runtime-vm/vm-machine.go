@@ -76,7 +76,7 @@ type Machine struct {
 	// MachineNet its net library, nil for a program without it. The host sets
 	// them.
 	// VIOLATION HOST-103: H, the machine holds the terminal of the host. It moves to a host package.
-	MachineTerminal *terminal.ProgramState
+	MachineTerminal *terminal.CxIrRunTerminalState
 	MachineNet      *MachineNetState
 	// MachineRunState is the run state the machine shares with its program,
 	// never nil. The host sets it.
@@ -132,7 +132,7 @@ func MachineNew(image *ir.Image, outputSizeBytes int) *Machine {
 	machine.MachineHeapFreeRatioMinimum = opcodetable.HeapFreeRatioMinimumDefault
 	machine.MachineHeapFreeRatioMaximum = opcodetable.HeapFreeRatioMaximumDefault
 	machine.MachineStopRequested = &machine.machineStopRequestedNever
-	machine.MachineTerminal = &terminal.ProgramState{}
+	machine.MachineTerminal = &terminal.CxIrRunTerminalState{}
 	machine.MachineRunState = &runstate.CxRunState{}
 	machine.machineHeapEnd = machine.machineDataEnd + image.ImageHeapSizeBytes
 	machine.MachineMemory = make([]byte, int(ir.ImageScratchStart(image))+int(image.ImageScratchSizeBytes)+ir.ImageCheckTailSizeBytes)

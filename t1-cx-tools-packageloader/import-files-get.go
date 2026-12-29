@@ -11,7 +11,7 @@ func ImportFilesGet(programName packagestore.BucketKeyText) (files []*File, err 
 	if programName == "" {
 		return files, errors.New("GetImportFiles: empty program name")
 	}
-	stored, err := ProgramRead(programName)
+	stored, err := StoredPackagesReadFof(programName)
 	if err != nil {
 		return files, err
 	}

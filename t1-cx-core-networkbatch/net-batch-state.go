@@ -5,7 +5,7 @@
 //
 // Sockets are read by one goroutine each into a fixed receive ring, and every
 // arrival is an event on one channel of fixed capacity. A program sees none
-// of it until it calls NetUpdate, which drains the channel into the visible
+// of it until it calls NetSocketEventBatchUpdateFon, which drains the channel into the visible
 // batch, sorts it by socket index and hands the sends of the last batch to
 // the writers. Between two updates the batch does not change. A live run can
 // write every batch to a replay record, and a replay run reads the batches
@@ -63,9 +63,9 @@ func NetRunStart(mode NetMode, recordFile hostpath.NetCommandOutputFile) (*NetSt
 	s.netWaitTimer.Stop()
 	s.netTimers.timerWheelClear()
 	switch mode {
-	case NetModeRecord:
+	case NetModeCommandOutputFileWrite:
 		return s, s.netRecord.recordOpen(recordFile)
-	case NetModeReplay:
+	case NetModeCommandOutputFileRead:
 		return s, s.netReplay.replayLoad(recordFile)
 	}
 	return s, nil
@@ -89,7 +89,7 @@ func (s *NetState) NetRunStop() {
 	s.netRecord.recordClose()
 }
 
-// NetStopRequest ends the wait of a NetUpdate, now and from then on, and
+// NetStopRequest ends the wait of a NetSocketEventBatchUpdateFon, now and from then on, and
 // drops what a slow peer has not taken, so a program its host stops does not
 // wait on the network. It may be called from any goroutine.
 func (s *NetState) NetStopRequest() {
@@ -128,17 +128,17 @@ func (s *NetState) NetReadyNext() (socketIndex int32, trigger NetTrigger, entryI
 	entryIndex = int32(s.netBatchNext)
 	entry := &s.netBatch[entryIndex]
 	s.netBatchNext++
-	return entry.EntrySocketIndex, entry.EntryTrigger, entryIndex, entry.EntryDetail
+	return entry.NetSocketEventSocketIndex, entry.NetSocketEventTrigger, entryIndex, entry.NetSocketEventDetail
 }
 
 // netPayloadEntry returns the data entry entryIndex of the batch when it belongs
 // to the open socket index.
-func (s *NetState) netPayloadEntry(socketIndex int32, entryIndex int32) *NetEntry {
+func (s *NetState) netPayloadEntry(socketIndex int32, entryIndex int32) *NetSocketEvent {
 	if entryIndex < 0 || int(entryIndex) >= s.netBatchCount {
 		return nil
 	}
 	entry := &s.netBatch[entryIndex]
-	if entry.EntryTrigger != NetTriggerReceived || entry.EntrySocketIndex != socketIndex || !s.NetSocketIndexValid(socketIndex) || s.netSockets[socketIndex] != entry.entrySocket {
+	if entry.NetSocketEventTrigger != NetTriggerReceived || entry.NetSocketEventSocketIndex != socketIndex || !s.NetSocketIndexValid(socketIndex) || s.netSockets[socketIndex] != entry.entrySocket {
 		return nil
 	}
 	return entry
@@ -173,7 +173,7 @@ func (s *NetState) NetUDPReadFrom(socketIndex int32, entryIndex int32, destinati
 	if entry == nil {
 		return 0, 0
 	}
-	return s.NetRead(socketIndex, entryIndex, destination, offset), entry.EntryPeer
+	return s.NetRead(socketIndex, entryIndex, destination, offset), entry.NetSocketEventPeer
 }
 
 // NetWrite queues source on socket index for the next update and returns the
@@ -271,13 +271,13 @@ func (s *NetState) NetTimeoutSet(socketIndex int32, milliseconds int32) bool {
 	return true
 }
 
-// NetUpdate frees the ring bytes of the batch before, hands the writes since
+// NetSocketEventBatchUpdateFon frees the ring bytes of the batch before, hands the writes since
 // then to the writers, waits up to waitMilliseconds when nothing has arrived,
 // and makes everything that arrived the new batch, sorted by socket index
 // and in arrival order within a socket. It returns the entry count.
-func (s *NetState) NetUpdate(waitMilliseconds int32) int32 {
+func (s *NetState) NetSocketEventBatchUpdateFon(waitMilliseconds int32) int32 {
 	s.netUpdateCount++
-	if s.netMode == NetModeReplay {
+	if s.netMode == NetModeCommandOutputFileRead {
 		return s.netReplay.replayUpdate(s)
 	}
 	s.netBatchCount, s.netBatchNext = 0, 0
@@ -312,7 +312,7 @@ func (s *NetState) NetUpdate(waitMilliseconds int32) int32 {
 	for i := 0; i < s.netDroppedCount; i++ {
 		socket := s.netDroppedList[i]
 		if !socket.socketClosedByProgram {
-			s.netEntryAdd(NetEntry{EntrySocketIndex: socket.socketIndex, EntryTrigger: NetTriggerDropped, EntryDetail: socket.socketDropped, entrySocket: socket})
+			s.netEntryAdd(NetSocketEvent{NetSocketEventSocketIndex: socket.socketIndex, NetSocketEventTrigger: NetTriggerDropped, NetSocketEventDetail: socket.socketDropped, entrySocket: socket})
 		}
 		socket.socketDropped = 0
 		s.netDroppedList[i] = nil
@@ -322,7 +322,7 @@ func (s *NetState) NetUpdate(waitMilliseconds int32) int32 {
 
 	s.netTimers.TimerAdvance(s.netClockMilliseconds, s.netTimeoutFire)
 	s.netBatchFinish()
-	if s.netMode == NetModeRecord {
+	if s.netMode == NetModeCommandOutputFileWrite {
 		s.netRecord.recordUpdate(s.netUpdateCount, s.netClockMilliseconds, s.netBatch[:s.netBatchCount])
 	}
 	return int32(s.netBatchCount)
@@ -335,19 +335,19 @@ func (s *NetState) netBatchFinish() {
 	slices.SortStableFunc(batch, netEntryCompare)
 	for i := range batch {
 		entry := &batch[i]
-		switch entry.EntryTrigger {
+		switch entry.NetSocketEventTrigger {
 		case NetTriggerConnected, NetTriggerListening:
 			entry.entrySocket.socketConnectedVisible = true
 		case NetTriggerAccepted:
-			if s.NetSocketIndexValid(entry.EntryDetail) {
-				s.netSockets[entry.EntryDetail].socketConnectedVisible = true
+			if s.NetSocketIndexValid(entry.NetSocketEventDetail) {
+				s.netSockets[entry.NetSocketEventDetail].socketConnectedVisible = true
 			}
 		case NetTriggerSent:
 			entry.entrySocket.socketSending = false
 			s.netSendNoWait(entry.entrySocket)
 		case NetTriggerReceived:
 			if entry.entrySocket.socketKind == netSocketKindUDP {
-				entry.EntryPeer = s.netPeers.PeerFind(entry.entryAddress, true)
+				entry.NetSocketEventPeer = s.netPeers.PeerFind(entry.entryAddress, true)
 			}
 		}
 	}
@@ -355,12 +355,12 @@ func (s *NetState) netBatchFinish() {
 }
 
 // netEntryCompare orders entries by socket index.
-func netEntryCompare(a, b NetEntry) int {
-	return int(a.EntrySocketIndex) - int(b.EntrySocketIndex)
+func netEntryCompare(a, b NetSocketEvent) int {
+	return int(a.NetSocketEventSocketIndex) - int(b.NetSocketEventSocketIndex)
 }
 
 // netEntryAdd appends entry to the batch.
-func (s *NetState) netEntryAdd(entry NetEntry) {
+func (s *NetState) netEntryAdd(entry NetSocketEvent) {
 	s.netBatch[s.netBatchCount] = entry
 	s.netBatchCount++
 }
@@ -374,11 +374,11 @@ func (s *NetState) netAcceptedBind() {
 	slices.SortStableFunc(batch, netEntryCompare)
 	for i := range batch {
 		entry := &batch[i]
-		if entry.EntryTrigger != NetTriggerAccepted {
+		if entry.NetSocketEventTrigger != NetTriggerAccepted {
 			continue
 		}
 		accepted := entry.entrySocket
-		entry.entrySocket = s.netSockets[entry.EntrySocketIndex]
+		entry.entrySocket = s.netSockets[entry.NetSocketEventSocketIndex]
 		socketIndex := s.netSocketIndexTake()
 		if socketIndex == 0 {
 			s.netMutex.Lock()
@@ -387,12 +387,12 @@ func (s *NetState) netAcceptedBind() {
 			close(accepted.socketQuit)
 			close(accepted.socketWriterWake)
 			accepted.socketStream.Close()
-			entry.EntryTrigger, entry.EntryDetail = NetTriggerError, int32(NetErrorSocketTableFull)
+			entry.NetSocketEventTrigger, entry.NetSocketEventDetail = NetTriggerError, int32(NetErrorSocketTableFull)
 			continue
 		}
 		accepted.socketIndex = socketIndex
 		s.netSockets[socketIndex] = accepted
-		entry.EntryDetail = socketIndex
+		entry.NetSocketEventDetail = socketIndex
 	}
 	// The data and close entries of a connection accepted in this batch
 	// were added before it had a socket index. Those of a connection that found
@@ -400,10 +400,10 @@ func (s *NetState) netAcceptedBind() {
 	kept := 0
 	for i := range batch {
 		entry := batch[i]
-		if entry.EntrySocketIndex == 0 {
-			entry.EntrySocketIndex = entry.entrySocket.socketIndex
+		if entry.NetSocketEventSocketIndex == 0 {
+			entry.NetSocketEventSocketIndex = entry.entrySocket.socketIndex
 		}
-		if entry.EntrySocketIndex != 0 {
+		if entry.NetSocketEventSocketIndex != 0 {
 			batch[kept] = entry
 			kept++
 		}
@@ -457,7 +457,7 @@ func (s *NetState) netSendFlush() {
 			s.netSendNoWait(socket)
 			continue
 		}
-		if s.netMode != NetModeReplay {
+		if s.netMode != NetModeCommandOutputFileRead {
 			s.netWriterHandoff(socket, false)
 		}
 		socket.socketSendSizeBytes = 0
@@ -470,7 +470,7 @@ func (s *NetState) netSendFlush() {
 func (s *NetState) netTimeoutFire(socketIndex int32) {
 	socket := s.netSockets[socketIndex]
 	if socket != nil {
-		s.netEntryAdd(NetEntry{EntrySocketIndex: socketIndex, EntryTrigger: NetTriggerTimeout, entrySocket: socket})
+		s.netEntryAdd(NetSocketEvent{NetSocketEventSocketIndex: socketIndex, NetSocketEventTrigger: NetTriggerTimeout, entrySocket: socket})
 	}
 }
 

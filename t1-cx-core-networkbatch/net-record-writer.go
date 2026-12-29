@@ -51,7 +51,7 @@ func (record *netRecordWriter) recordClose() {
 }
 
 // recordUpdate writes update updateCount with its clock reading and entries.
-func (record *netRecordWriter) recordUpdate(updateCount int64, clock int64, entries []NetEntry) {
+func (record *netRecordWriter) recordUpdate(updateCount int64, clock int64, entries []NetSocketEvent) {
 	line := append(record.recordLine[:0], "u "...)
 	line = strconv.AppendInt(line, updateCount, 10)
 	line = append(line, ' ')
@@ -61,11 +61,11 @@ func (record *netRecordWriter) recordUpdate(updateCount int64, clock int64, entr
 	for i := range entries {
 		entry := &entries[i]
 		line = append(line[:0], "e "...)
-		line = strconv.AppendInt(line, int64(entry.EntrySocketIndex), 10)
+		line = strconv.AppendInt(line, int64(entry.NetSocketEventSocketIndex), 10)
 		line = append(line, ' ')
-		line = strconv.AppendInt(line, int64(entry.EntryTrigger), 10)
+		line = strconv.AppendInt(line, int64(entry.NetSocketEventTrigger), 10)
 		line = append(line, ' ')
-		line = strconv.AppendInt(line, int64(entry.EntryDetail), 10)
+		line = strconv.AppendInt(line, int64(entry.NetSocketEventDetail), 10)
 		line = append(line, ' ')
 		if entry.entryAddress.IsValid() {
 			line = entry.entryAddress.AppendTo(line)
@@ -73,7 +73,7 @@ func (record *netRecordWriter) recordUpdate(updateCount int64, clock int64, entr
 			line = append(line, '-')
 		}
 		line = append(line, ' ')
-		if entry.EntryTrigger == NetTriggerReceived {
+		if entry.NetSocketEventTrigger == NetTriggerReceived {
 			payload := record.recordPayload[:entry.entrySizeBytes]
 			netRingCopy(payload, entry.entrySocket.socketRing, int(entry.entryOffset))
 			line = netPayloadQuote(line, payload)

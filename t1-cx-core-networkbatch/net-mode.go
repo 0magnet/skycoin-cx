@@ -6,10 +6,10 @@ type NetMode int
 const (
 	// NetModeLive reads sockets.
 	NetModeLive NetMode = iota
-	// NetModeRecord reads sockets and writes every batch to the replay
+	// NetModeCommandOutputFileWrite reads sockets and writes every batch to the replay
 	// record.
-	NetModeRecord
-	// NetModeReplay reads the batches from the replay record and opens no
+	NetModeCommandOutputFileWrite
+	// NetModeCommandOutputFileRead reads the batches from the replay record and opens no
 	// socket.
-	NetModeReplay
+	NetModeCommandOutputFileRead
 )

@@ -38,11 +38,11 @@ func TestFile_Output_GetImportFiles(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			_, _, sourceCodes, perr := sourceargs.Parse([]string{tc.testDir}, true, hostpath.SourceFileNew)
+			_, _, sourceCodes, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
 				t.Fatal(perr)
 			}
-			err := packageloader.CXProgramLoad(tc.programName, sourceCodes)
+			err := packageloader.StoredPackagesFromSourceFilesWriteFon(tc.programName, sourceCodes)
 			if err != nil {
 				t.Fatal(err)
 			}

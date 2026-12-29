@@ -10,11 +10,11 @@ import (
 
 func TestFunctionalGraph(t *testing.T) {
 	const want = "id=0, module=main, imports=4,1,2,\nid=1, module=testimport2, imports=2,3,\nid=2, module=testimport1, imports=5,\nid=3, module=testimport3, imports=2,\nid=4, module=sys/os, imports=,\nid=5, module=sys/gl, imports=,\n"
-	_, _, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true, hostpath.SourceFileNew)
+	_, _, sourceCodes, perr := sourceargs.SourceFileArgumentsParseFof([]string{"test_tree"}, true, hostpath.SourceFileNew)
 	if perr != nil {
 		t.Fatal(perr)
 	}
-	if err := packageloader.CXProgramLoad("TestTree", sourceCodes); err != nil {
+	if err := packageloader.StoredPackagesFromSourceFilesWriteFon("TestTree", sourceCodes); err != nil {
 		t.Fatal(err)
 	}
 	output, err := ImportGraphGet("TestTree")
