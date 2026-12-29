@@ -130,7 +130,7 @@ A manager writes a header and then its slots:
 | layout hash | 8 | hash of the object's field names, types and order |
 | cap, len | 4 + 4 | the slot counts |
 | generations | 4 per slot | so released slots keep their generation |
-| objects | per slot | each object encoded with `serialize.CxSerializeValueEncode`, which exists today |
+| objects | per slot | each object encoded with `serialize.CxValueToBytesEncodeFon`, which exists today |
 
 The layout hash tells a load whether the object type changed. If it is the
 same, the bytes are read as they are. If it differs, the new module must
@@ -332,7 +332,7 @@ Exists today:
 * The object model of Def, Mng, Gid and one state struct, used for the
   compiler IR ([ObjectModel.md](ObjectModel.md)) and its generated
   managers.
-* `serialize.CxSerializeValueEncode` and `CxSerializeValueDecode`, which
+* `serialize.CxValueToBytesEncodeFon` and `CxValueFromBytesDecodeFon`, which
   encode a value from the reflect type table ([LanguageGuide.md](../LanguageGuide.md)).
 * The package loader and the package graph tools
   (`t1-cx-tools-packageloader`, `t2-cx-tools-packagegraph`).

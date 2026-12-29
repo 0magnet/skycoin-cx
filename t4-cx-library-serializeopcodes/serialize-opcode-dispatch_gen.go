@@ -11,11 +11,11 @@ import (
 func SerializeOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 905:
-		OpCxSerializeEncodedSizeInBytesGet(prgrm, inputs, outputs)
+		OpCxTypeEncodedSizeInBytesComputeFof(prgrm, inputs, outputs)
 	case 906:
-		OpCxSerializeValueEncode(prgrm, inputs, outputs)
+		OpCxValueToBytesEncodeFon(prgrm, inputs, outputs)
 	case 907:
-		OpCxSerializeValueDecode(prgrm, inputs, outputs)
+		OpCxValueFromBytesDecodeFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}

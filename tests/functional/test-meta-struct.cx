@@ -26,7 +26,7 @@ func nameMake(codes [8]i32, length i32) (name i64) {
 	for i = 0; i < length; i++ {
 		buffer[i] = i32.ui8(codes[i])
 	}
-	name = meta.CxStringPoolTextAppend(buffer, length)
+	name = meta.CxStringPoolTextAppendFon(buffer, length)
 }
 
 // nameShow prints the text of a type or member name, printf has no %c.
@@ -37,7 +37,7 @@ func nameShow(label str, name i64) {
 	var length i32
 	var i i32
 	var character i32
-	length = reflect.CxStringPoolTextRead(name, buffer)
+	length = reflect.CxStringPoolTextReadFon(name, buffer)
 	printf("%s ", label)
 	for i = 0; i < length; i++ {
 		character = ui8.i32(buffer[i])
@@ -72,9 +72,9 @@ func main() {
 	var count i32
 	var i i32
 
-	var i32Type i64 = reflect.CxTypeOfValueGet(number)
-	var i64Type i64 = reflect.CxTypeOfValueGet(big)
-	var i16Type i64 = reflect.CxTypeOfValueGet(small)
+	var i32Type i64 = reflect.CxValueTypeReadFof(number)
+	var i64Type i64 = reflect.CxValueTypeReadFof(big)
+	var i16Type i64 = reflect.CxValueTypeReadFof(small)
 
 	// "Ledger" with the fields "id", "balance", "tags" and "next".
 	var ledgerName i64 = nameMake([8]i32{76, 101, 100, 103, 101, 114, 0, 0}, 6)
@@ -83,49 +83,49 @@ func main() {
 	var tagsName i64 = nameMake([8]i32{116, 97, 103, 115, 0, 0, 0, 0}, 4)
 	var nextName i64 = nameMake([8]i32{110, 101, 120, 116, 0, 0, 0, 0}, 4)
 	printf("same text same name %v\n", nameMake([8]i32{105, 100, 0, 0, 0, 0, 0, 0}, 2) == idName)
-	printf("a compiled field name is found %v\n", reflect.CxStructFieldNameGet(reflect.CxTypeOfValueGet(account), 0) == idName)
+	printf("a compiled field name is found %v\n", reflect.CxStructFieldNameGidReadFof(reflect.CxValueTypeReadFof(account), 0) == idName)
 
-	var ledger i64 = meta.CxStructDefinitionBegin(ledgerName)
-	printf("open struct size %d, kind %d\n", reflect.CxTypeSizeInBytesGet(ledger), reflect.CxTypeKindGet(ledger))
-	printf("field id %d\n", meta.CxStructDefinitionFieldAppend(ledger, idName, i32Type))
-	printf("field balance %d\n", meta.CxStructDefinitionFieldAppend(ledger, balanceName, i64Type))
-	printf("field tags %d\n", meta.CxStructDefinitionFieldAppend(ledger, tagsName, meta.CxArrayTypeCreate(i16Type, 2)))
-	var selfPointer i64 = meta.CxPointerTypeCreate(ledger)
-	printf("pointer to the open struct reads as no type %d\n", reflect.CxPointerElementTypeGet(selfPointer))
-	printf("finish %d\n", meta.CxStructDefinitionFinish(ledger))
-	printf("pointer to the struct now %v\n", reflect.CxPointerElementTypeGet(selfPointer) == ledger)
+	var ledger i64 = meta.CxStructDefinitionStartFon(ledgerName)
+	printf("open struct size %d, kind %d\n", reflect.CxTypeSizeInBytesReadFof(ledger), reflect.CxTypeKindReadFof(ledger))
+	printf("field id %d\n", meta.CxStructDefinitionFieldAppendFon(ledger, idName, i32Type))
+	printf("field balance %d\n", meta.CxStructDefinitionFieldAppendFon(ledger, balanceName, i64Type))
+	printf("field tags %d\n", meta.CxStructDefinitionFieldAppendFon(ledger, tagsName, meta.CxArrayTypeCreateFon(i16Type, 2)))
+	var selfPointer i64 = meta.CxPointerTypeCreateFon(ledger)
+	printf("pointer to the open struct reads as no type %d\n", reflect.CxPointerTargetTypeReadFof(selfPointer))
+	printf("finish %d\n", meta.CxStructDefinitionFinishFon(ledger))
+	printf("pointer to the struct now %v\n", reflect.CxPointerTargetTypeReadFof(selfPointer) == ledger)
 
-	nameShow("type", reflect.CxTypeNameGet(ledger))
-	printf("kind %d size %d alignment %d fields %d methods %d\n", reflect.CxTypeKindGet(ledger), reflect.CxTypeSizeInBytesGet(ledger),
-		reflect.CxTypeAlignmentInBytesGet(ledger), reflect.CxStructFieldCountGet(ledger), reflect.CxStructMethodCountGet(ledger))
-	count = reflect.CxStructFieldCountGet(ledger)
+	nameShow("type", reflect.CxTypeNameGidReadFof(ledger))
+	printf("kind %d size %d alignment %d fields %d methods %d\n", reflect.CxTypeKindReadFof(ledger), reflect.CxTypeSizeInBytesReadFof(ledger),
+		reflect.CxTypeAlignmentInBytesReadFof(ledger), reflect.CxStructFieldCountReadFof(ledger), reflect.CxStructMethodCountReadFof(ledger))
+	count = reflect.CxStructFieldCountReadFof(ledger)
 	for i = 0; i < count; i++ {
-		nameShow("field", reflect.CxStructFieldNameGet(ledger, i))
-		printf("  offset %d size %d same as compiled %v\n", reflect.CxStructFieldOffsetInBytesGet(ledger, i),
-			reflect.CxTypeSizeInBytesGet(reflect.CxStructFieldTypeGet(ledger, i)),
-			reflect.CxStructFieldOffsetInBytesGet(ledger, i) == reflect.CxStructFieldOffsetInBytesGet(reflect.CxTypeOfValueGet(account), i))
+		nameShow("field", reflect.CxStructFieldNameGidReadFof(ledger, i))
+		printf("  offset %d size %d same as compiled %v\n", reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(ledger, i),
+			reflect.CxTypeSizeInBytesReadFof(reflect.CxStructFieldTypeReadFof(ledger, i)),
+			reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(ledger, i) == reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(reflect.CxValueTypeReadFof(account), i))
 	}
-	printf("ordinal of balance %d\n", reflect.CxStructFieldOrdinalByNameGet(ledger, balanceName))
-	printf("tags length %d\n", reflect.CxArrayLengthGet(reflect.CxStructFieldTypeGet(ledger, 2)))
+	printf("ordinal of balance %d\n", reflect.CxStructFieldOrdinalByNameFindFof(ledger, balanceName))
+	printf("tags length %d\n", reflect.CxArrayElementCountReadFof(reflect.CxStructFieldTypeReadFof(ledger, 2)))
 
 	// A second struct holds a pointer to the first.
-	var node i64 = meta.CxStructDefinitionBegin(nameMake([8]i32{78, 111, 100, 101, 0, 0, 0, 0}, 4))
-	printf("node next %d\n", meta.CxStructDefinitionFieldAppend(node, nextName, meta.CxPointerTypeCreate(node)))
-	printf("node id %d\n", meta.CxStructDefinitionFieldAppend(node, idName, i32Type))
-	printf("node finish %d\n", meta.CxStructDefinitionFinish(node))
-	printf("node size is a pointer and an i32 %v, next points to node %v\n", reflect.CxTypeSizeInBytesGet(node) == reflect.CxTypeSizeInBytesGet(reflect.CxStructFieldTypeGet(node, 0))+4, reflect.CxPointerElementTypeGet(reflect.CxStructFieldTypeGet(node, 0)) == node)
+	var node i64 = meta.CxStructDefinitionStartFon(nameMake([8]i32{78, 111, 100, 101, 0, 0, 0, 0}, 4))
+	printf("node next %d\n", meta.CxStructDefinitionFieldAppendFon(node, nextName, meta.CxPointerTypeCreateFon(node)))
+	printf("node id %d\n", meta.CxStructDefinitionFieldAppendFon(node, idName, i32Type))
+	printf("node finish %d\n", meta.CxStructDefinitionFinishFon(node))
+	printf("node size is a pointer and an i32 %v, next points to node %v\n", reflect.CxTypeSizeInBytesReadFof(node) == reflect.CxTypeSizeInBytesReadFof(reflect.CxStructFieldTypeReadFof(node, 0))+4, reflect.CxPointerTargetTypeReadFof(reflect.CxStructFieldTypeReadFof(node, 0)) == node)
 
 	// Encode the compiled value through the meta type and decode it back.
 	account.id = 7
 	account.balance = 258L
 	account.tags[0] = 3H
 	account.tags[1] = -1H
-	printf("encoded size %d\n", serialize.CxSerializeEncodedSizeInBytesGet(ledger))
-	count = serialize.CxSerializeValueEncode(account, ledger, buffer)
+	printf("encoded size %d\n", serialize.CxTypeEncodedSizeInBytesComputeFof(ledger))
+	count = serialize.CxValueToBytesEncodeFon(account, ledger, buffer)
 	bytesShow("Ledger", buffer, count)
-	count = serialize.CxSerializeValueEncode(account, reflect.CxTypeOfValueGet(account), buffer)
+	count = serialize.CxValueToBytesEncodeFon(account, reflect.CxValueTypeReadFof(account), buffer)
 	bytesShow("Account", buffer, count)
-	count = serialize.CxSerializeValueDecode(buffer, back, ledger)
+	count = serialize.CxValueFromBytesDecodeFon(buffer, back, ledger)
 	printf("decoded %d: id %d balance %d tags %d %d\n", count, back.id, back.balance, back.tags[0], back.tags[1])
 
 	// Write a field through the meta type and read it back.
@@ -133,5 +133,5 @@ func main() {
 	buffer[1] = 0UB
 	buffer[2] = 0UB
 	buffer[3] = 0UB
-	printf("field write %d, id %d\n", reflect.CxStructFieldValueWrite(back, ledger, 0, buffer), back.id)
+	printf("field write %d, id %d\n", reflect.CxStructFieldBytesWriteFon(back, ledger, 0, buffer), back.id)
 }

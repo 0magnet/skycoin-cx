@@ -39,7 +39,7 @@ type state struct {
 	stateReadOnly             []ir.Span
 	// stateReflectTable is the address of the type table of the reflect
 	// library, see reflectTablePlace, and stateReflectTypes the type number
-	// of each reflect.CxTypeOfValueGet input (decision D150).
+	// of each reflect.CxValueTypeReadFof input (decision D150).
 	stateReflectTable uint32
 	stateReflectTypes map[ast.CXTypeSignatureIndex]int32
 	// stateHeapSizeBytes is the heap the scratch starts after, 0 until a function

@@ -17,7 +17,7 @@ func nameMake(codes [8]i32, length i32) (name i64) {
 	for i = 0; i < length; i++ {
 		buffer[i] = i32.ui8(codes[i])
 	}
-	name = meta.CxStringPoolTextAppend(buffer, length)
+	name = meta.CxStringPoolTextAppendFon(buffer, length)
 }
 
 // nameShow prints the text of a lower case name, printf has no %c.
@@ -26,7 +26,7 @@ func nameShow(label str, name i64) {
 	var buffer [16]ui8
 	var length i32
 	var i i32
-	length = reflect.CxStringPoolTextRead(name, buffer)
+	length = reflect.CxStringPoolTextReadFon(name, buffer)
 	printf("%s ", label)
 	for i = 0; i < length; i++ {
 		printf("%s", lower[ui8.i32(buffer[i])-97])
@@ -38,44 +38,44 @@ func main() {
 	var number i32
 	var flag bool
 	var numbers [4]i32
-	var i32Type i64 = reflect.CxTypeOfValueGet(number)
-	var boolType i64 = reflect.CxTypeOfValueGet(flag)
+	var i32Type i64 = reflect.CxValueTypeReadFof(number)
+	var boolType i64 = reflect.CxValueTypeReadFof(flag)
 
-	var array i64 = meta.CxArrayTypeCreate(i32Type, 4)
-	printf("array kind %d length %d size %d element is i32 %v\n", reflect.CxTypeKindGet(array), reflect.CxArrayLengthGet(array),
-		reflect.CxTypeSizeInBytesGet(array), reflect.CxArrayElementTypeGet(array) == i32Type)
-	printf("array is the compiled [4]i32 %v\n", array == reflect.CxTypeOfValueGet(numbers))
-	var nested i64 = meta.CxArrayTypeCreate(array, 3)
-	printf("nested size %d, created twice is the same %v\n", reflect.CxTypeSizeInBytesGet(nested), meta.CxArrayTypeCreate(array, 3) == nested)
-	var slice i64 = meta.CxSliceTypeCreate(boolType)
-	printf("slice kind %d element is bool %v\n", reflect.CxTypeKindGet(slice), reflect.CxSliceElementTypeGet(slice) == boolType)
-	var pointer i64 = meta.CxPointerTypeCreate(slice)
-	printf("pointer kind %d element is the slice %v\n", reflect.CxTypeKindGet(pointer), reflect.CxPointerElementTypeGet(pointer) == slice)
+	var array i64 = meta.CxArrayTypeCreateFon(i32Type, 4)
+	printf("array kind %d length %d size %d element is i32 %v\n", reflect.CxTypeKindReadFof(array), reflect.CxArrayElementCountReadFof(array),
+		reflect.CxTypeSizeInBytesReadFof(array), reflect.CxArrayElementTypeReadFof(array) == i32Type)
+	printf("array is the compiled [4]i32 %v\n", array == reflect.CxValueTypeReadFof(numbers))
+	var nested i64 = meta.CxArrayTypeCreateFon(array, 3)
+	printf("nested size %d, created twice is the same %v\n", reflect.CxTypeSizeInBytesReadFof(nested), meta.CxArrayTypeCreateFon(array, 3) == nested)
+	var slice i64 = meta.CxSliceTypeCreateFon(boolType)
+	printf("slice kind %d element is bool %v\n", reflect.CxTypeKindReadFof(slice), reflect.CxSliceElementTypeReadFof(slice) == boolType)
+	var pointer i64 = meta.CxPointerTypeCreateFon(slice)
+	printf("pointer kind %d element is the slice %v\n", reflect.CxTypeKindReadFof(pointer), reflect.CxPointerTargetTypeReadFof(pointer) == slice)
 
 	// func scale(factor i32, values [4]i32) (scaled [4]i32, ok bool)
-	var scale i64 = meta.CxFunctionDefinitionBegin(nameMake([8]i32{115, 99, 97, 108, 101, 0, 0, 0}, 5))
-	printf("open function inputs %d\n", reflect.CxFunctionInputCountGet(scale))
-	printf("input %d\n", meta.CxFunctionDefinitionInputAppend(scale, nameMake([8]i32{102, 97, 99, 116, 111, 114, 0, 0}, 6), i32Type))
-	printf("input %d\n", meta.CxFunctionDefinitionInputAppend(scale, nameMake([8]i32{118, 97, 108, 117, 101, 115, 0, 0}, 6), array))
-	printf("output %d\n", meta.CxFunctionDefinitionOutputAppend(scale, nameMake([8]i32{115, 99, 97, 108, 101, 100, 0, 0}, 6), array))
-	printf("unnamed output %d\n", meta.CxFunctionDefinitionOutputAppend(scale, 0L, boolType))
-	printf("finish %d\n", meta.CxFunctionDefinitionFinish(scale))
-	nameShow("function", reflect.CxFunctionNameGet(scale))
-	printf("inputs %d outputs %d\n", reflect.CxFunctionInputCountGet(scale), reflect.CxFunctionOutputCountGet(scale))
-	printf("input types i32 %v array %v, output types array %v bool %v\n", reflect.CxFunctionInputTypeGet(scale, 0) == i32Type,
-		reflect.CxFunctionInputTypeGet(scale, 1) == array, reflect.CxFunctionOutputTypeGet(scale, 0) == array, reflect.CxFunctionOutputTypeGet(scale, 1) == boolType)
+	var scale i64 = meta.CxFunctionDefinitionStartFon(nameMake([8]i32{115, 99, 97, 108, 101, 0, 0, 0}, 5))
+	printf("open function inputs %d\n", reflect.CxFunctionInputCountReadFof(scale))
+	printf("input %d\n", meta.CxFunctionDefinitionInputAppendFon(scale, nameMake([8]i32{102, 97, 99, 116, 111, 114, 0, 0}, 6), i32Type))
+	printf("input %d\n", meta.CxFunctionDefinitionInputAppendFon(scale, nameMake([8]i32{118, 97, 108, 117, 101, 115, 0, 0}, 6), array))
+	printf("output %d\n", meta.CxFunctionDefinitionOutputAppendFon(scale, nameMake([8]i32{115, 99, 97, 108, 101, 100, 0, 0}, 6), array))
+	printf("unnamed output %d\n", meta.CxFunctionDefinitionOutputAppendFon(scale, 0L, boolType))
+	printf("finish %d\n", meta.CxFunctionDefinitionFinishFon(scale))
+	nameShow("function", reflect.CxFunctionNameGidReadFof(scale))
+	printf("inputs %d outputs %d\n", reflect.CxFunctionInputCountReadFof(scale), reflect.CxFunctionOutputCountReadFof(scale))
+	printf("input types i32 %v array %v, output types array %v bool %v\n", reflect.CxFunctionInputTypeReadFof(scale, 0) == i32Type,
+		reflect.CxFunctionInputTypeReadFof(scale, 1) == array, reflect.CxFunctionOutputTypeReadFof(scale, 0) == array, reflect.CxFunctionOutputTypeReadFof(scale, 1) == boolType)
 
 	// struct vector { items [4]i32 } with the method scale.
-	var vector i64 = meta.CxStructDefinitionBegin(nameMake([8]i32{118, 101, 99, 116, 111, 114, 0, 0}, 6))
-	printf("field %d\n", meta.CxStructDefinitionFieldAppend(vector, nameMake([8]i32{105, 116, 101, 109, 115, 0, 0, 0}, 5), array))
-	printf("method %d\n", meta.CxStructDefinitionMethodAppend(vector, nameMake([8]i32{115, 99, 97, 108, 101, 0, 0, 0}, 5), scale))
-	printf("finish %d\n", meta.CxStructDefinitionFinish(vector))
-	printf("methods %d\n", reflect.CxStructMethodCountGet(vector))
-	nameShow("method", reflect.CxStructMethodNameGet(vector, 0))
-	printf("method function is scale %v\n", reflect.CxStructMethodFunctionGet(vector, 0) == scale)
+	var vector i64 = meta.CxStructDefinitionStartFon(nameMake([8]i32{118, 101, 99, 116, 111, 114, 0, 0}, 6))
+	printf("field %d\n", meta.CxStructDefinitionFieldAppendFon(vector, nameMake([8]i32{105, 116, 101, 109, 115, 0, 0, 0}, 5), array))
+	printf("method %d\n", meta.CxStructDefinitionMethodAppendFon(vector, nameMake([8]i32{115, 99, 97, 108, 101, 0, 0, 0}, 5), scale))
+	printf("finish %d\n", meta.CxStructDefinitionFinishFon(vector))
+	printf("methods %d\n", reflect.CxStructMethodCountReadFof(vector))
+	nameShow("method", reflect.CxStructMethodNameGidReadFof(vector, 0))
+	printf("method function is scale %v\n", reflect.CxStructMethodFunctionReadFof(vector, 0) == scale)
 
-	var pkg i64 = meta.CxPackageDefinitionBegin(nameMake([8]i32{103, 101, 111, 109, 0, 0, 0, 0}, 4))
-	printf("open package name %d\n", meta.CxPackageDefinitionNameGet(pkg))
-	printf("package finish %d\n", meta.CxPackageDefinitionFinish(pkg))
-	nameShow("package", meta.CxPackageDefinitionNameGet(pkg))
+	var pkg i64 = meta.CxPackageDefinitionStartFon(nameMake([8]i32{103, 101, 111, 109, 0, 0, 0, 0}, 4))
+	printf("open package name %d\n", meta.CxPackageDefinitionNameGidReadFof(pkg))
+	printf("package finish %d\n", meta.CxPackageDefinitionFinishFon(pkg))
+	nameShow("package", meta.CxPackageDefinitionNameGidReadFof(pkg))
 }

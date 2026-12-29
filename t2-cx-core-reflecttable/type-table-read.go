@@ -11,7 +11,7 @@ import (
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
-// The kinds CxTypeKindGet returns. KindInvalid is the kind of no type.
+// The kinds CxTypeKindReadFof returns. KindInvalid is the kind of no type.
 const (
 	KindInvalid  int32 = 0
 	KindScalar   int32 = 1
@@ -191,7 +191,7 @@ func typeGidOf(table []byte, index int32) int64 {
 }
 
 // TypeOfIndex returns the handle of type number index, which the compiler
-// gives CxTypeOfValueGet.
+// gives CxValueTypeReadFof.
 func TypeOfIndex(table []byte, index int32) int64 {
 	return typeGidOf(table, index)
 }

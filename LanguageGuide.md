@@ -1532,7 +1532,7 @@ run enables it with `--enable=reflect`, and it runs on the old loop, on
 vm, in an image and in a native executable.
 
 The compiler builds one type table from the values the program passes to
-`reflect.CxTypeOfValueGet` and every type they reach, once before the run.
+`reflect.CxValueTypeReadFof` and every type they reach, once before the run.
 Every other function reads that table, so a call allocates nothing.
 
 A type is an `i64` handle: bits 0 to 31 the type number, 32 to 39 the
@@ -1547,31 +1547,31 @@ not of the kind it reads or an ordinal out of range.
 
 | function | returns |
 |---|---|
-| `reflect.CxTypeOfValueGet(value)` | the type of `value`, as the compiler sees it |
-| `reflect.CxTypeKindGet(type i64)` | `i32` kind, 1 scalar, 2 struct, 3 array, 4 slice, 5 pointer, 6 function |
-| `reflect.CxTypeNameGet(type i64)` | the name Gid, 0 for an array, slice or pointer type |
-| `reflect.CxTypeSizeInBytesGet(type i64)` | `i32` size of a value |
-| `reflect.CxTypeAlignmentInBytesGet(type i64)` | `i32` natural alignment. CX packs struct fields, so an offset need not be a multiple of it |
-| `reflect.CxStructFieldCountGet(structType i64)` | `i32` field count |
-| `reflect.CxStructFieldNameGet(structType i64, fieldOrdinal i32)` | the field name Gid |
-| `reflect.CxStructFieldTypeGet(structType i64, fieldOrdinal i32)` | the field type |
-| `reflect.CxStructFieldOffsetInBytesGet(structType i64, fieldOrdinal i32)` | `i32` offset of the field |
-| `reflect.CxStructFieldOrdinalByNameGet(structType i64, fieldName i64)` | `i32` ordinal of the field named by the Gid, -1 if none |
-| `reflect.CxStructFieldValueRead(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the field into the `ui8` array, -1 if it does not fit |
-| `reflect.CxStructFieldValueWrite(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the `ui8` array into the field of the variable, -1 if the buffer is short |
-| `reflect.CxStructMethodCountGet(structType i64)` | `i32` method count |
-| `reflect.CxStructMethodNameGet(structType i64, methodOrdinal i32)` | the method name Gid, methods in name order |
-| `reflect.CxStructMethodFunctionGet(structType i64, methodOrdinal i32)` | the function handle of the method |
-| `reflect.CxArrayLengthGet(arrayType i64)` | `i32` length |
-| `reflect.CxArrayElementTypeGet(arrayType i64)` | the element type |
-| `reflect.CxSliceElementTypeGet(sliceType i64)` | the element type |
-| `reflect.CxPointerElementTypeGet(pointerType i64)` | the type pointed to |
-| `reflect.CxFunctionNameGet(function i64)` | the function name Gid, `Point.Area` for a method |
-| `reflect.CxFunctionInputCountGet(function i64)` | `i32` input count, the receiver of a method first |
-| `reflect.CxFunctionInputTypeGet(function i64, inputOrdinal i32)` | the input type |
-| `reflect.CxFunctionOutputCountGet(function i64)` | `i32` output count |
-| `reflect.CxFunctionOutputTypeGet(function i64, outputOrdinal i32)` | the output type |
-| `reflect.CxStringPoolTextRead(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array, -1 for no name |
+| `reflect.CxValueTypeReadFof(value)` | the type of `value`, as the compiler sees it |
+| `reflect.CxTypeKindReadFof(type i64)` | `i32` kind, 1 scalar, 2 struct, 3 array, 4 slice, 5 pointer, 6 function |
+| `reflect.CxTypeNameGidReadFof(type i64)` | the name Gid, 0 for an array, slice or pointer type |
+| `reflect.CxTypeSizeInBytesReadFof(type i64)` | `i32` size of a value |
+| `reflect.CxTypeAlignmentInBytesReadFof(type i64)` | `i32` natural alignment. CX packs struct fields, so an offset need not be a multiple of it |
+| `reflect.CxStructFieldCountReadFof(structType i64)` | `i32` field count |
+| `reflect.CxStructFieldNameGidReadFof(structType i64, fieldOrdinal i32)` | the field name Gid |
+| `reflect.CxStructFieldTypeReadFof(structType i64, fieldOrdinal i32)` | the field type |
+| `reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(structType i64, fieldOrdinal i32)` | `i32` offset of the field |
+| `reflect.CxStructFieldOrdinalByNameFindFof(structType i64, fieldName i64)` | `i32` ordinal of the field named by the Gid, -1 if none |
+| `reflect.CxStructFieldBytesReadFon(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the field into the `ui8` array, -1 if it does not fit |
+| `reflect.CxStructFieldBytesWriteFon(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the `ui8` array into the field of the variable, -1 if the buffer is short |
+| `reflect.CxStructMethodCountReadFof(structType i64)` | `i32` method count |
+| `reflect.CxStructMethodNameGidReadFof(structType i64, methodOrdinal i32)` | the method name Gid, methods in name order |
+| `reflect.CxStructMethodFunctionReadFof(structType i64, methodOrdinal i32)` | the function handle of the method |
+| `reflect.CxArrayElementCountReadFof(arrayType i64)` | `i32` length |
+| `reflect.CxArrayElementTypeReadFof(arrayType i64)` | the element type |
+| `reflect.CxSliceElementTypeReadFof(sliceType i64)` | the element type |
+| `reflect.CxPointerTargetTypeReadFof(pointerType i64)` | the type pointed to |
+| `reflect.CxFunctionNameGidReadFof(function i64)` | the function name Gid, `Point.Area` for a method |
+| `reflect.CxFunctionInputCountReadFof(function i64)` | `i32` input count, the receiver of a method first |
+| `reflect.CxFunctionInputTypeReadFof(function i64, inputOrdinal i32)` | the input type |
+| `reflect.CxFunctionOutputCountReadFof(function i64)` | `i32` output count |
+| `reflect.CxFunctionOutputTypeReadFof(function i64, outputOrdinal i32)` | the output type |
+| `reflect.CxStringPoolTextReadFon(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array, -1 for no name |
 
 `structValue` is a struct variable, which the write changes in place, and
 `buffer` a `ui8` array. A field is copied as its bytes, little endian.
@@ -1589,17 +1589,17 @@ type Point struct {
 func main() {
 	var p Point
 	var buffer [4]ui8
-	var t i64 = reflect.CxTypeOfValueGet(p)
+	var t i64 = reflect.CxValueTypeReadFof(p)
 	buffer[0] = 7UB
-	var copied i32 = reflect.CxStructFieldValueWrite(p, t, 1, buffer)
-	printf("fields %d, y at %d, copied %d, y %d\n", reflect.CxStructFieldCountGet(t), reflect.CxStructFieldOffsetInBytesGet(t, 1), copied, p.y)
+	var copied i32 = reflect.CxStructFieldBytesWriteFon(p, t, 1, buffer)
+	printf("fields %d, y at %d, copied %d, y %d\n", reflect.CxStructFieldCountReadFof(t), reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(t, 1), copied, p.y)
 }
 ```
 
 ### [The serialize library](#table-of-contents)
 
 `sys/serialize` turns a value into bytes and back from its type, the type
-handle of `reflect.CxTypeOfValueGet` (decision D150). It is the system
+handle of `reflect.CxValueTypeReadFof` (decision D150). It is the system
 library `serialize`, off unless a run enables it with `--enable=serialize`.
 A program needs `reflect` as well for the handle, so it runs with
 `--enable=reflect,serialize`. It runs on the old loop, on vm, in an image
@@ -1607,9 +1607,9 @@ and in a native executable, and no call allocates.
 
 | function | returns |
 |---|---|
-| `serialize.CxSerializeEncodedSizeInBytesGet(type i64)` | `i32` encoded size of a value of the type, -1 for a type that does not encode or one with a slice |
-| `serialize.CxSerializeValueEncode(value, type i64, buffer)` | `i32` bytes written into the `ui8` array, -1 if the buffer is short |
-| `serialize.CxSerializeValueDecode(buffer, value, type i64)` | `i32` bytes read from the `ui8` array into the variable, -1 if the buffer is short or bad |
+| `serialize.CxTypeEncodedSizeInBytesComputeFof(type i64)` | `i32` encoded size of a value of the type, -1 for a type that does not encode or one with a slice |
+| `serialize.CxValueToBytesEncodeFon(value, type i64, buffer)` | `i32` bytes written into the `ui8` array, -1 if the buffer is short |
+| `serialize.CxValueFromBytesDecodeFon(buffer, value, type i64)` | `i32` bytes read from the `ui8` array into the variable, -1 if the buffer is short or bad |
 
 The encoding is little endian and has no padding.
 
@@ -1642,10 +1642,10 @@ func main() {
 	var buffer [8]ui8
 	p.x = 258
 	p.y = 3H
-	var t i64 = reflect.CxTypeOfValueGet(p)
-	var written i32 = serialize.CxSerializeValueEncode(p, t, buffer)
-	var read i32 = serialize.CxSerializeValueDecode(buffer, q, t)
-	printf("size %d, wrote %d, read %d, x %d, y %d\n", serialize.CxSerializeEncodedSizeInBytesGet(t), written, read, q.x, q.y)
+	var t i64 = reflect.CxValueTypeReadFof(p)
+	var written i32 = serialize.CxValueToBytesEncodeFon(p, t, buffer)
+	var read i32 = serialize.CxValueFromBytesDecodeFon(buffer, q, t)
+	printf("size %d, wrote %d, read %d, x %d, y %d\n", serialize.CxTypeEncodedSizeInBytesComputeFof(t), written, read, q.x, q.y)
 }
 ```
 
@@ -1662,26 +1662,26 @@ allocates.
 
 | function | returns |
 |---|---|
-| `meta.CxStringPoolTextAppend(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array, the name already in the table for the same text |
-| `meta.CxStructDefinitionBegin(name i64)` | `i64` handle of a new open struct type |
-| `meta.CxStructDefinitionFieldAppend(struct i64, name i64, type i64)` | `i32` ordinal of the new field |
-| `meta.CxStructDefinitionMethodAppend(struct i64, name i64, function i64)` | `i32` ordinal of the new method |
-| `meta.CxStructDefinitionFinish(struct i64)` | `i32` 0, the struct now has its offsets and size |
-| `meta.CxArrayTypeCreate(element i64, length i32)` | `i64` array type |
-| `meta.CxSliceTypeCreate(element i64)` | `i64` slice type |
-| `meta.CxPointerTypeCreate(element i64)` | `i64` pointer type |
-| `meta.CxFunctionDefinitionBegin(name i64)` | `i64` handle of a new open function signature |
-| `meta.CxFunctionDefinitionInputAppend(function i64, name i64, type i64)` | `i32` ordinal of the new input |
-| `meta.CxFunctionDefinitionOutputAppend(function i64, name i64, type i64)` | `i32` ordinal of the new output |
-| `meta.CxFunctionDefinitionFinish(function i64)` | `i32` 0 |
-| `meta.CxPackageDefinitionBegin(name i64)` | `i64` handle of a new open package |
-| `meta.CxPackageDefinitionFinish(package i64)` | `i32` 0 |
-| `meta.CxPackageDefinitionNameGet(package i64)` | `i64` name of a finished package |
+| `meta.CxStringPoolTextAppendFon(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array, the name already in the table for the same text |
+| `meta.CxStructDefinitionStartFon(name i64)` | `i64` handle of a new open struct type |
+| `meta.CxStructDefinitionFieldAppendFon(struct i64, name i64, type i64)` | `i32` ordinal of the new field |
+| `meta.CxStructDefinitionMethodAppendFon(struct i64, name i64, function i64)` | `i32` ordinal of the new method |
+| `meta.CxStructDefinitionFinishFon(struct i64)` | `i32` 0, the struct now has its offsets and size |
+| `meta.CxArrayTypeCreateFon(element i64, length i32)` | `i64` array type |
+| `meta.CxSliceTypeCreateFon(element i64)` | `i64` slice type |
+| `meta.CxPointerTypeCreateFon(element i64)` | `i64` pointer type |
+| `meta.CxFunctionDefinitionStartFon(name i64)` | `i64` handle of a new open function signature |
+| `meta.CxFunctionDefinitionInputAppendFon(function i64, name i64, type i64)` | `i32` ordinal of the new input |
+| `meta.CxFunctionDefinitionOutputAppendFon(function i64, name i64, type i64)` | `i32` ordinal of the new output |
+| `meta.CxFunctionDefinitionFinishFon(function i64)` | `i32` 0 |
+| `meta.CxPackageDefinitionStartFon(name i64)` | `i64` handle of a new open package |
+| `meta.CxPackageDefinitionFinishFon(package i64)` | `i32` 0 |
+| `meta.CxPackageDefinitionNameGidReadFof(package i64)` | `i64` name of a finished package |
 
 A refused call returns 0 for a handle and -1 for an ordinal or a status,
 and changes nothing.
 
-* A name comes from `meta.CxStringPoolTextAppend`, or from a reflect name
+* A name comes from `meta.CxStringPoolTextAppendFon`, or from a reflect name
   getter. The same text always gives the same name, so a name the program
   makes matches a name the compiler made.
 * One struct, one function and one package can be open at a time. Reflect
@@ -1713,13 +1713,13 @@ func main() {
 	var text [2]ui8
 	text[0] = 120UB
 	text[1] = 121UB
-	var x i64 = meta.CxStringPoolTextAppend(text, 1)
-	var y i64 = meta.CxStringPoolTextAppend(text, 2)
-	var t i64 = meta.CxStructDefinitionBegin(y)
-	var status i32 = meta.CxStructDefinitionFieldAppend(t, x, reflect.CxTypeOfValueGet(number))
-	status = meta.CxStructDefinitionFieldAppend(t, y, meta.CxArrayTypeCreate(reflect.CxTypeOfValueGet(number), 2))
-	status = meta.CxStructDefinitionFinish(t)
-	printf("fields %d, size %d, y at %d\n", reflect.CxStructFieldCountGet(t), reflect.CxTypeSizeInBytesGet(t), reflect.CxStructFieldOffsetInBytesGet(t, 1))
+	var x i64 = meta.CxStringPoolTextAppendFon(text, 1)
+	var y i64 = meta.CxStringPoolTextAppendFon(text, 2)
+	var t i64 = meta.CxStructDefinitionStartFon(y)
+	var status i32 = meta.CxStructDefinitionFieldAppendFon(t, x, reflect.CxValueTypeReadFof(number))
+	status = meta.CxStructDefinitionFieldAppendFon(t, y, meta.CxArrayTypeCreateFon(reflect.CxValueTypeReadFof(number), 2))
+	status = meta.CxStructDefinitionFinishFon(t)
+	printf("fields %d, size %d, y at %d\n", reflect.CxStructFieldCountReadFof(t), reflect.CxTypeSizeInBytesReadFof(t), reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(t, 1))
 }
 ```
 
@@ -1733,53 +1733,53 @@ built program, and no call allocates. A native executable holds machine
 code and no image, so `cx build --target=llvm` refuses a program that
 calls it.
 
-An image is an `i64` handle, tag `0x43` (see [docs/GidVariants.md](docs/GidVariants.md)). `cxir.CxProgramImageCurrentGet` gives the
+An image is an `i64` handle, tag `0x43` (see [docs/GidVariants.md](docs/GidVariants.md)). `cxir.CxIrImageRunningReadFof` gives the
 image of the running program, which is read only: the loader checked it
 once, and a change would skip that check. On the old loop it is the image
 vm would run, and a program that does not lower has none.
-`cxir.CxProgramImageCreate` and `cxir.CxProgramImageFileDecode` give
+`cxir.CxIrImageCreateFon` and `cxir.CxIrImageFromFileBytesDecodeFon` give
 writable images. A function is an `i32` id and an instruction a `pc`.
 
 | function | returns |
 |---|---|
-| `cxir.CxProgramImageCurrentGet()` | `i64` the running image, 0 when there is none |
-| `cxir.CxProgramImageCreate()` | `i64` a new empty image, 0 when the store is full |
-| `cxir.CxProgramImageFunctionCountGet(image i64)` | `i32` functions |
-| `cxir.CxProgramImageEntryMainFunctionGet(image i64)` | `i32` the main function, -1 for none |
-| `cxir.CxProgramImageEntryInitFunctionGet(image i64)` | `i32` the `*init` function, -1 for none |
-| `cxir.CxProgramImageEntryMainFunctionSet(image i64, function i32)` | `i32` 0 |
-| `cxir.CxProgramImageStackSizeInBytesGet(image i64)` | `i32` stack size |
-| `cxir.CxProgramImageDataStartGet(image i64)` | `i32` address of the data segment |
-| `cxir.CxProgramImageDataRead(image i64, offset i32, buffer)` | `i32` bytes of the data segment copied from `offset` |
-| `cxir.CxProgramImageDataWrite(image i64, offset i32, buffer)` | `i32` bytes written at `offset`, which grows the segment |
-| `cxir.CxProgramImageFileEncode(image i64, buffer)` | `i32` size of the `.cximage` file written into the `ui8` array |
-| `cxir.CxProgramImageFileDecode(buffer, length i32)` | `i64` image of the first `length` bytes, -1 for a refused file |
-| `cxir.CxProgramImageRun(image i64)` | `i32` exit code of the image, -1 when it is refused |
-| `cxir.CxProgramFunctionNameGet(image i64, function i32)` | `i64` name |
-| `cxir.CxProgramFunctionFrameSizeInBytesGet(image i64, function i32)` | `i32` frame size |
-| `cxir.CxProgramFunctionInputCountGet(image i64, function i32)` | `i32` inputs |
-| `cxir.CxProgramFunctionInputSlotRead(image i64, function i32, ordinal i32, slot)` | `i32` 0, `slot` is a `cxir.CxFrameSlot` |
-| `cxir.CxProgramFunctionOutputCountGet(image i64, function i32)` | `i32` outputs |
-| `cxir.CxProgramFunctionOutputSlotRead(image i64, function i32, ordinal i32, slot)` | `i32` 0 |
-| `cxir.CxProgramFunctionLocalCountGet(image i64, function i32)` | `i32` variables |
-| `cxir.CxProgramFunctionLocalRead(image i64, function i32, ordinal i32, local)` | `i32` 0, `local` is a `cxir.CxFrameLocal` |
-| `cxir.CxProgramLocalNameGet(image i64, localName i32)` | `i64` name of the `Name` or `TypeName` of a variable |
-| `cxir.CxProgramFunctionAppend(image i64, name i64, frameSize i32)` | `i32` id of a new function with no code |
-| `cxir.CxProgramFunctionInstructionCountGet(image i64, function i32)` | `i32` instructions |
-| `cxir.CxProgramFunctionInstructionRead(image i64, function i32, pc i32, instruction)` | `i32` 0, `instruction` is a `cxir.CxInstruction` |
-| `cxir.CxProgramFunctionInstructionWrite(image i64, function i32, pc i32, instruction)` | `i32` 0 |
-| `cxir.CxProgramFunctionInstructionAppend(image i64, function i32, instruction)` | `i32` pc of the new instruction |
-| `cxir.CxOpcodeNameGet(opcode i32)` | `i64` name of an image opcode, as `I32Add` |
-| `cxir.CxOpcodeByNameGet(name i64)` | `i32` image opcode, -1 for none |
-| `cxir.CxOpcodeLibraryRequiredGet(opcode i32)` | `bool` the opcode is a library function a run must enable |
-| `cxir.CxSourceLineAtProgramCounterRead(image i64, function i32, pc i32, line)` | `i32` 0, `line` is a `cxir.CxSourceLine` |
-| `cxir.CxSourceFileNameGet(image i64, sourceFile i32)` | `i64` name of a source file |
-| `cxir.CxStringPoolTextAppend(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array |
-| `cxir.CxStringPoolTextRead(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array |
-| `cxir.CxProgramImageRelease(image i64)` | `i32` 0 when the image is freed for the next create, decode or compile, -1 for the running image, one that runs or no image |
+| `cxir.CxIrImageRunningReadFof()` | `i64` the running image, 0 when there is none |
+| `cxir.CxIrImageCreateFon()` | `i64` a new empty image, 0 when the store is full |
+| `cxir.CxIrImageFunctionCountReadFof(image i64)` | `i32` functions |
+| `cxir.CxIrImageMainFunctionIndexReadFof(image i64)` | `i32` the main function, -1 for none |
+| `cxir.CxIrImageInitializationFunctionIndexReadFof(image i64)` | `i32` the `*init` function, -1 for none |
+| `cxir.CxIrImageMainFunctionIndexSetFon(image i64, function i32)` | `i32` 0 |
+| `cxir.CxIrImageStackSizeInBytesReadFof(image i64)` | `i32` stack size |
+| `cxir.CxIrImageInitialMemoryStartAddressReadFof(image i64)` | `i32` address of the data segment |
+| `cxir.CxIrImageInitialMemoryBytesReadFon(image i64, offset i32, buffer)` | `i32` bytes of the data segment copied from `offset` |
+| `cxir.CxIrImageInitialMemoryBytesWriteFon(image i64, offset i32, buffer)` | `i32` bytes written at `offset`, which grows the segment |
+| `cxir.CxIrImageToFileBytesEncodeFon(image i64, buffer)` | `i32` size of the `.cximage` file written into the `ui8` array |
+| `cxir.CxIrImageFromFileBytesDecodeFon(buffer, length i32)` | `i64` image of the first `length` bytes, -1 for a refused file |
+| `cxir.CxIrImageExecuteFon(image i64)` | `i32` exit code of the image, -1 when it is refused |
+| `cxir.CxIrFunctionNameGidReadFof(image i64, function i32)` | `i64` name |
+| `cxir.CxIrFunctionFrameSizeInBytesReadFof(image i64, function i32)` | `i32` frame size |
+| `cxir.CxIrFunctionInputCountReadFof(image i64, function i32)` | `i32` inputs |
+| `cxir.CxIrFunctionInputSlotReadFon(image i64, function i32, ordinal i32, slot)` | `i32` 0, `slot` is a `cxir.CxFrameSlot` |
+| `cxir.CxIrFunctionOutputCountReadFof(image i64, function i32)` | `i32` outputs |
+| `cxir.CxIrFunctionOutputSlotReadFon(image i64, function i32, ordinal i32, slot)` | `i32` 0 |
+| `cxir.CxIrFunctionLocalVariableCountReadFof(image i64, function i32)` | `i32` variables |
+| `cxir.CxIrFunctionLocalVariableReadFon(image i64, function i32, ordinal i32, local)` | `i32` 0, `local` is a `cxir.CxFrameLocal` |
+| `cxir.CxIrImageLocalVariableNameGidReadFof(image i64, localName i32)` | `i64` name of the `Name` or `TypeName` of a variable |
+| `cxir.CxIrFunctionAppendFon(image i64, name i64, frameSize i32)` | `i32` id of a new function with no code |
+| `cxir.CxIrFunctionInstructionCountReadFof(image i64, function i32)` | `i32` instructions |
+| `cxir.CxIrFunctionInstructionReadFon(image i64, function i32, pc i32, instruction)` | `i32` 0, `instruction` is a `cxir.CxInstruction` |
+| `cxir.CxIrFunctionInstructionWriteFon(image i64, function i32, pc i32, instruction)` | `i32` 0 |
+| `cxir.CxIrFunctionInstructionAppendFon(image i64, function i32, instruction)` | `i32` pc of the new instruction |
+| `cxir.CxIrOpcodeNameGidReadFof(opcode i32)` | `i64` name of an image opcode, as `I32Add` |
+| `cxir.CxIrOpcodeByNameFindFof(name i64)` | `i32` image opcode, -1 for none |
+| `cxir.CxIrOpcodeLibraryRequiredCheckFof(opcode i32)` | `bool` the opcode is a library function a run must enable |
+| `cxir.CxIrFunctionSourceLineAtProgramCounterReadFon(image i64, function i32, pc i32, line)` | `i32` 0, `line` is a `cxir.CxSourceLine` |
+| `cxir.CxIrImageSourceFileNameGidReadFof(image i64, sourceFile i32)` | `i64` name of a source file |
+| `cxir.CxStringPoolTextAppendFon(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array |
+| `cxir.CxStringPoolTextReadFon(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array |
+| `cxir.CxIrImageReleaseFon(image i64)` | `i32` 0 when the image is freed for the next create, decode or compile, -1 for the running image, one that runs or no image |
 
 A refused call changes nothing. It returns 0 for a handle or a name, but -1
-from `cxir.CxProgramImageFileDecode`, and -1 for anything else. The four
+from `cxir.CxIrImageFromFileBytesDecodeFon`, and -1 for anything else. The four
 structs have the fields and sizes of the image records of [IR.md](docs/IR.md), packed:
 
 | struct | fields |
@@ -1792,24 +1792,24 @@ structs have the fields and sizes of the image records of [IR.md](docs/IR.md), p
 * Opcode numbers change from one cx version to the next, as the image
   file says, so a program looks an opcode up by its name.
 * Equal texts give equal names, so a name compares by its value.
-* An image from `cxir.CxProgramImageCreate` has a stack of 64 KiB and its
+* An image from `cxir.CxIrImageCreateFon` has a stack of 64 KiB and its
   data segment after it. Writing an instruction with a library opcode
   enables that operation in the image.
-* `cxir.CxProgramImageRun` runs the image in a fresh machine, `*init` and
+* `cxir.CxIrImageExecuteFon` runs the image in a fresh machine, `*init` and
   then main, and its prints follow the prints of the program. It first
   checks the image as `cx-core-image` checks a `.cximage`: the layout, the
   entries and tables, every opcode, jump, call and operand, and the
   library operations against the ones the image enables, so a damaged
   image is refused and never runs. The image may use only the library
   operations the running program enables. An image runs on a machine
-  without `cxir.CxProgramImageRun`, so it cannot run another. A failed
+  without `cxir.CxIrImageExecuteFon`, so it cannot run another. A failed
   test counts, and an error ends the image with its exit code and prints
   nothing.
 * The running image, and an image while it runs, refuse every write.
 * A program that calls `cxir` gets room for 4 images of 256 functions,
   8192 instructions, 64 KiB of data and 16 KiB of text each, 4096 names
   and a 2 MiB machine for a run. A call that needs more is refused.
-  `cxir.CxProgramImageRelease` frees the room of an image, and its handle
+  `cxir.CxIrImageReleaseFon` frees the room of an image, and its handle
   then names no image (D152).
 
 ```cx
@@ -1818,21 +1818,21 @@ package main
 import "sys/cxir"
 
 func main() {
-	var image i64 = cxir.CxProgramImageCreate()
-	var name i64 = cxir.CxStringPoolTextAppend([4]ui8{109UB, 97UB, 105UB, 110UB}, 4)
-	var function i32 = cxir.CxProgramFunctionAppend(image, name, 0)
-	var status i32 = cxir.CxProgramImageEntryMainFunctionSet(image, function)
+	var image i64 = cxir.CxIrImageCreateFon()
+	var name i64 = cxir.CxStringPoolTextAppendFon([4]ui8{109UB, 97UB, 105UB, 110UB}, 4)
+	var function i32 = cxir.CxIrFunctionAppendFon(image, name, 0)
+	var status i32 = cxir.CxIrImageMainFunctionIndexSetFon(image, function)
 	var data [4]ui8
 	data[0] = 42UB
-	status = cxir.CxProgramImageDataWrite(image, 0, data)
+	status = cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
 	var in cxir.CxInstruction
-	in.Opcode = i32.ui16(cxir.CxOpcodeByNameGet(cxir.CxStringPoolTextAppend([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
-	in.A = i32.ui32(cxir.CxProgramImageDataStartGet(image))
-	var pc i32 = cxir.CxProgramFunctionInstructionAppend(image, function, in)
-	in.Opcode = i32.ui16(cxir.CxOpcodeByNameGet(cxir.CxStringPoolTextAppend([6]ui8{82UB, 101UB, 116UB, 117UB, 114UB, 110UB}, 6)))
+	in.Opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(cxir.CxStringPoolTextAppendFon([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
+	in.A = i32.ui32(cxir.CxIrImageInitialMemoryStartAddressReadFof(image))
+	var pc i32 = cxir.CxIrFunctionInstructionAppendFon(image, function, in)
+	in.Opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(cxir.CxStringPoolTextAppendFon([6]ui8{82UB, 101UB, 116UB, 117UB, 114UB, 110UB}, 6)))
 	in.A = 0U
-	pc = cxir.CxProgramFunctionInstructionAppend(image, function, in)
-	printf("exit code %d\n", cxir.CxProgramImageRun(image))
+	pc = cxir.CxIrFunctionInstructionAppendFon(image, function, in)
+	printf("exit code %d\n", cxir.CxIrImageExecuteFon(image))
 }
 ```
 
@@ -1852,44 +1852,44 @@ The library drives the Go compiler, which no cx build core, no
 program that calls it for every target. Run it with cx.
 
 A source file is the first `length` bytes of a `ui8` array and a name of
-`sys/cxir`, `cxir.CxStringPoolTextAppend`. A parse or compile takes every
+`sys/cxir`, `cxir.CxStringPoolTextAppendFon`. A parse or compile takes every
 file appended since the last one and forgets them. An AST is an `i64`
 handle, tag `0x44` (see [docs/GidVariants.md](docs/GidVariants.md)), a package an `i32` ordinal.
 
 | function | returns |
 |---|---|
-| `compiler.CxCompilerSourceFileAppend(fileName i64, source, length i32)` | `i32` ordinal of the file, -1 for no name, a bad length or no room |
-| `compiler.CxCompilerSourceParse()` | `i64` AST, -1 after a syntax error or when every AST is in use |
-| `compiler.CxCompilerProgramTypeCheck(ast i64)` | `i32` errors of the AST, 0 for none, -1 for no AST |
-| `compiler.CxCompilerProgramLower(ast i64)` | `i64` image of an AST without errors, -1 when it has errors, does not lower or does not fit |
-| `compiler.CxCompilerProgramCompile()` | `i64` image of the appended files, parsed, checked and lowered, -1 on any error |
-| `compiler.CxCompilerErrorCountGet()` | `i32` errors of the last parse, lower or compile |
-| `compiler.CxCompilerErrorMessageRead(error i32, buffer)` | `i32` bytes of the message copied into the `ui8` array, -1 for no error |
-| `compiler.CxCompilerErrorSourceLineGet(error i32)` | `i32` line of the error, 0 for none, -1 for no error |
-| `compiler.CxCompilerAstRelease(ast i64)` | `i32` 0 when the AST is freed, -1 for no AST |
-| `compiler.CxAstPackageCountGet(ast i64)` | `i32` packages the source declares |
-| `compiler.CxAstPackageNameGet(ast i64, package i32)` | `i64` name of the package, a name of `sys/cxir` |
-| `compiler.CxAstPackageFunctionCountGet(ast i64, package i32)` | `i32` functions, without methods and `*init` |
-| `compiler.CxAstPackageFunctionGet(ast i64, package i32, function i32)` | `i64` reflect function handle |
-| `compiler.CxAstPackageStructCountGet(ast i64, package i32)` | `i32` structs |
-| `compiler.CxAstPackageStructGet(ast i64, package i32, struct i32)` | `i64` reflect struct type handle |
-| `compiler.CxAstPackageGlobalCountGet(ast i64, package i32)` | `i32` globals |
-| `compiler.CxAstPackageGlobalNameGet(ast i64, package i32, global i32)` | `i64` name of the global, a name of `sys/cxir` |
+| `compiler.CxCompilerSourceFileAppendFon(fileName i64, source, length i32)` | `i32` ordinal of the file, -1 for no name, a bad length or no room |
+| `compiler.CxCompilerSourceFilesParseFon()` | `i64` AST, -1 after a syntax error or when every AST is in use |
+| `compiler.CxCompilerAstErrorCountReadFof(ast i64)` | `i32` errors of the AST, 0 for none, -1 for no AST |
+| `compiler.CxCompilerAstToCxIrImageConvertFon(ast i64)` | `i64` image of an AST without errors, -1 when it has errors, does not lower or does not fit |
+| `compiler.CxCompilerSourceFilesCompileFon()` | `i64` image of the appended files, parsed, checked and lowered, -1 on any error |
+| `compiler.CxCompilerErrorCountReadFof()` | `i32` errors of the last parse, lower or compile |
+| `compiler.CxCompilerErrorTextReadFon(error i32, buffer)` | `i32` bytes of the message copied into the `ui8` array, -1 for no error |
+| `compiler.CxCompilerErrorSourceLineNumberReadFof(error i32)` | `i32` line of the error, 0 for none, -1 for no error |
+| `compiler.CxCompilerAstReleaseFon(ast i64)` | `i32` 0 when the AST is freed, -1 for no AST |
+| `compiler.CxAstPackageCountReadFof(ast i64)` | `i32` packages the source declares |
+| `compiler.CxAstPackageNameGidReadFof(ast i64, package i32)` | `i64` name of the package, a name of `sys/cxir` |
+| `compiler.CxAstPackageFunctionCountReadFof(ast i64, package i32)` | `i32` functions, without methods and `*init` |
+| `compiler.CxAstPackageFunctionReadFon(ast i64, package i32, function i32)` | `i64` reflect function handle |
+| `compiler.CxAstPackageStructCountReadFof(ast i64, package i32)` | `i32` structs |
+| `compiler.CxAstPackageStructTypeReadFon(ast i64, package i32, struct i32)` | `i64` reflect struct type handle |
+| `compiler.CxAstPackageGlobalVariableCountReadFof(ast i64, package i32)` | `i32` globals |
+| `compiler.CxAstPackageGlobalVariableNameGidReadFof(ast i64, package i32, global i32)` | `i64` name of the global, a name of `sys/cxir` |
 
 A refused call changes nothing and returns -1, or 0 for a handle or a name
 the AST reads give.
 
-* The image of `compiler.CxCompilerProgramCompile` is the file
+* The image of `compiler.CxCompilerSourceFilesCompileFon` is the file
   `cx build --target=image` writes for the same file name and source, byte
   for byte. cx build keeps a file name as `filepath.Clean` gives it, with
   the separator of the system, and the library keeps the name it is given,
   so a program passes it the same. It is compiled with the library
   operations and output mode of
   the running program, and keeps those the program uses, as cx build does.
-  So `cxir.CxProgramImageRun` runs it as a run of cx with the same
+  So `cxir.CxIrImageExecuteFon` runs it as a run of cx with the same
   `--enable` runs the program. An image that calls `compiler` does not run.
 * The Go compiler checks types while it parses, so
-  `compiler.CxCompilerProgramTypeCheck` counts the errors the parse found.
+  `compiler.CxCompilerAstErrorCountReadFof` counts the errors the parse found.
   A program with type errors has an AST, a syntax error gives none.
 * An error message is the line cx prints for it, as
   `error: main.cx:5:15 cannot assign value of type 'i32' to identifier 'y' of type 'bool'`,
@@ -1916,10 +1916,10 @@ func main() {
 	var source [64]ui8 = [64]ui8{112UB, 97UB, 99UB, 107UB, 97UB, 103UB, 101UB, 32UB, 109UB, 97UB, 105UB, 110UB, 10UB,
 		102UB, 117UB, 110UB, 99UB, 32UB, 109UB, 97UB, 105UB, 110UB, 40UB, 41UB, 32UB, 123UB, 10UB,
 		9UB, 112UB, 114UB, 105UB, 110UB, 116UB, 102UB, 40UB, 34UB, 104UB, 105UB, 92UB, 110UB, 34UB, 41UB, 10UB, 125UB, 10UB}
-	var name i64 = cxir.CxStringPoolTextAppend([6]ui8{104UB, 105UB, 46UB, 99UB, 120UB}, 5)
-	var file i32 = compiler.CxCompilerSourceFileAppend(name, source, 45)
-	var image i64 = compiler.CxCompilerProgramCompile()
-	printf("errors %d, exit code %d\n", compiler.CxCompilerErrorCountGet(), cxir.CxProgramImageRun(image))
+	var name i64 = cxir.CxStringPoolTextAppendFon([6]ui8{104UB, 105UB, 46UB, 99UB, 120UB}, 5)
+	var file i32 = compiler.CxCompilerSourceFileAppendFon(name, source, 45)
+	var image i64 = compiler.CxCompilerSourceFilesCompileFon()
+	printf("errors %d, exit code %d\n", compiler.CxCompilerErrorCountReadFof(), cxir.CxIrImageExecuteFon(image))
 }
 ```
 
@@ -5934,3 +5934,111 @@ error that says the new one. An operation of `--enable` and `--disable` has the 
 | 1011 | `os.TerminalStyleSet` | `os.TerminalTextStyleSetFon` |
 | 1012 | `os.TerminalRawSet` | `os.TerminalRawInputModeSetFon` |
 | 1013 | `os.TerminalKeyRead` | `os.TerminalPressedKeyCodeReadFon` |
+
+## Version 2612290004, 2026-12-29
+
+The 95 functions of `sys/reflect`, `sys/cxir`, `sys/meta`, `sys/compiler` and `sys/serialize`
+have a new name. Each ends with its verb and then `Fof`, when it changes no data, or `Fon`,
+when it does. A function that copies into a buffer or a struct of the caller ends with `Fon`.
+`Get` is `Read`, a name that returns the gid of a name says `NameGid`, and an image is a CX IR
+image. The opcodes, parameters and results stay the same. An old name is a compile error that
+says the new one, also in `--enable` and `--disable`. The IR opcode names that
+`cxir.CxIrOpcodeNameGidReadFof` gives stay the same too.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 880 | `reflect.CxTypeOfValueGet` | `reflect.CxValueTypeReadFof` |
+| 881 | `reflect.CxTypeKindGet` | `reflect.CxTypeKindReadFof` |
+| 882 | `reflect.CxTypeNameGet` | `reflect.CxTypeNameGidReadFof` |
+| 883 | `reflect.CxTypeSizeInBytesGet` | `reflect.CxTypeSizeInBytesReadFof` |
+| 884 | `reflect.CxTypeAlignmentInBytesGet` | `reflect.CxTypeAlignmentInBytesReadFof` |
+| 885 | `reflect.CxStructFieldCountGet` | `reflect.CxStructFieldCountReadFof` |
+| 886 | `reflect.CxStructFieldNameGet` | `reflect.CxStructFieldNameGidReadFof` |
+| 887 | `reflect.CxStructFieldTypeGet` | `reflect.CxStructFieldTypeReadFof` |
+| 888 | `reflect.CxStructFieldOffsetInBytesGet` | `reflect.CxStructFieldOffsetInBytesFromStructStartReadFof` |
+| 889 | `reflect.CxStructFieldOrdinalByNameGet` | `reflect.CxStructFieldOrdinalByNameFindFof` |
+| 890 | `reflect.CxStructFieldValueRead` | `reflect.CxStructFieldBytesReadFon` |
+| 891 | `reflect.CxStructFieldValueWrite` | `reflect.CxStructFieldBytesWriteFon` |
+| 892 | `reflect.CxStructMethodCountGet` | `reflect.CxStructMethodCountReadFof` |
+| 893 | `reflect.CxStructMethodNameGet` | `reflect.CxStructMethodNameGidReadFof` |
+| 894 | `reflect.CxStructMethodFunctionGet` | `reflect.CxStructMethodFunctionReadFof` |
+| 895 | `reflect.CxArrayLengthGet` | `reflect.CxArrayElementCountReadFof` |
+| 896 | `reflect.CxArrayElementTypeGet` | `reflect.CxArrayElementTypeReadFof` |
+| 897 | `reflect.CxSliceElementTypeGet` | `reflect.CxSliceElementTypeReadFof` |
+| 898 | `reflect.CxPointerElementTypeGet` | `reflect.CxPointerTargetTypeReadFof` |
+| 899 | `reflect.CxFunctionNameGet` | `reflect.CxFunctionNameGidReadFof` |
+| 900 | `reflect.CxFunctionInputCountGet` | `reflect.CxFunctionInputCountReadFof` |
+| 901 | `reflect.CxFunctionInputTypeGet` | `reflect.CxFunctionInputTypeReadFof` |
+| 902 | `reflect.CxFunctionOutputCountGet` | `reflect.CxFunctionOutputCountReadFof` |
+| 903 | `reflect.CxFunctionOutputTypeGet` | `reflect.CxFunctionOutputTypeReadFof` |
+| 904 | `reflect.CxStringPoolTextRead` | `reflect.CxStringPoolTextReadFon` |
+| 905 | `serialize.CxSerializeEncodedSizeInBytesGet` | `serialize.CxTypeEncodedSizeInBytesComputeFof` |
+| 906 | `serialize.CxSerializeValueEncode` | `serialize.CxValueToBytesEncodeFon` |
+| 907 | `serialize.CxSerializeValueDecode` | `serialize.CxValueFromBytesDecodeFon` |
+| 908 | `meta.CxStructDefinitionBegin` | `meta.CxStructDefinitionStartFon` |
+| 909 | `meta.CxStructDefinitionFieldAppend` | `meta.CxStructDefinitionFieldAppendFon` |
+| 910 | `meta.CxStructDefinitionMethodAppend` | `meta.CxStructDefinitionMethodAppendFon` |
+| 911 | `meta.CxStructDefinitionFinish` | `meta.CxStructDefinitionFinishFon` |
+| 912 | `meta.CxArrayTypeCreate` | `meta.CxArrayTypeCreateFon` |
+| 913 | `meta.CxSliceTypeCreate` | `meta.CxSliceTypeCreateFon` |
+| 914 | `meta.CxPointerTypeCreate` | `meta.CxPointerTypeCreateFon` |
+| 915 | `meta.CxFunctionDefinitionBegin` | `meta.CxFunctionDefinitionStartFon` |
+| 916 | `meta.CxFunctionDefinitionInputAppend` | `meta.CxFunctionDefinitionInputAppendFon` |
+| 917 | `meta.CxFunctionDefinitionOutputAppend` | `meta.CxFunctionDefinitionOutputAppendFon` |
+| 918 | `meta.CxFunctionDefinitionFinish` | `meta.CxFunctionDefinitionFinishFon` |
+| 919 | `meta.CxPackageDefinitionBegin` | `meta.CxPackageDefinitionStartFon` |
+| 920 | `meta.CxPackageDefinitionFinish` | `meta.CxPackageDefinitionFinishFon` |
+| 921 | `meta.CxPackageDefinitionNameGet` | `meta.CxPackageDefinitionNameGidReadFof` |
+| 922 | `meta.CxStringPoolTextAppend` | `meta.CxStringPoolTextAppendFon` |
+| 923 | `cxir.CxProgramImageCurrentGet` | `cxir.CxIrImageRunningReadFof` |
+| 924 | `cxir.CxProgramImageCreate` | `cxir.CxIrImageCreateFon` |
+| 925 | `cxir.CxProgramImageFunctionCountGet` | `cxir.CxIrImageFunctionCountReadFof` |
+| 926 | `cxir.CxProgramImageEntryMainFunctionGet` | `cxir.CxIrImageMainFunctionIndexReadFof` |
+| 927 | `cxir.CxProgramImageEntryInitFunctionGet` | `cxir.CxIrImageInitializationFunctionIndexReadFof` |
+| 928 | `cxir.CxProgramImageStackSizeInBytesGet` | `cxir.CxIrImageStackSizeInBytesReadFof` |
+| 929 | `cxir.CxProgramImageDataStartGet` | `cxir.CxIrImageInitialMemoryStartAddressReadFof` |
+| 930 | `cxir.CxProgramImageDataRead` | `cxir.CxIrImageInitialMemoryBytesReadFon` |
+| 931 | `cxir.CxProgramImageDataWrite` | `cxir.CxIrImageInitialMemoryBytesWriteFon` |
+| 932 | `cxir.CxProgramImageFileEncode` | `cxir.CxIrImageToFileBytesEncodeFon` |
+| 933 | `cxir.CxProgramImageFileDecode` | `cxir.CxIrImageFromFileBytesDecodeFon` |
+| 934 | `cxir.CxProgramImageRun` | `cxir.CxIrImageExecuteFon` |
+| 935 | `cxir.CxProgramFunctionNameGet` | `cxir.CxIrFunctionNameGidReadFof` |
+| 936 | `cxir.CxProgramFunctionFrameSizeInBytesGet` | `cxir.CxIrFunctionFrameSizeInBytesReadFof` |
+| 937 | `cxir.CxProgramFunctionInputCountGet` | `cxir.CxIrFunctionInputCountReadFof` |
+| 938 | `cxir.CxProgramFunctionInputSlotRead` | `cxir.CxIrFunctionInputSlotReadFon` |
+| 939 | `cxir.CxProgramFunctionOutputCountGet` | `cxir.CxIrFunctionOutputCountReadFof` |
+| 940 | `cxir.CxProgramFunctionOutputSlotRead` | `cxir.CxIrFunctionOutputSlotReadFon` |
+| 941 | `cxir.CxProgramFunctionLocalCountGet` | `cxir.CxIrFunctionLocalVariableCountReadFof` |
+| 942 | `cxir.CxProgramFunctionLocalRead` | `cxir.CxIrFunctionLocalVariableReadFon` |
+| 943 | `cxir.CxProgramFunctionAppend` | `cxir.CxIrFunctionAppendFon` |
+| 944 | `cxir.CxProgramFunctionInstructionCountGet` | `cxir.CxIrFunctionInstructionCountReadFof` |
+| 945 | `cxir.CxProgramFunctionInstructionRead` | `cxir.CxIrFunctionInstructionReadFon` |
+| 946 | `cxir.CxProgramFunctionInstructionWrite` | `cxir.CxIrFunctionInstructionWriteFon` |
+| 947 | `cxir.CxProgramFunctionInstructionAppend` | `cxir.CxIrFunctionInstructionAppendFon` |
+| 948 | `cxir.CxOpcodeNameGet` | `cxir.CxIrOpcodeNameGidReadFof` |
+| 949 | `cxir.CxOpcodeByNameGet` | `cxir.CxIrOpcodeByNameFindFof` |
+| 950 | `cxir.CxOpcodeLibraryRequiredGet` | `cxir.CxIrOpcodeLibraryRequiredCheckFof` |
+| 951 | `cxir.CxSourceLineAtProgramCounterRead` | `cxir.CxIrFunctionSourceLineAtProgramCounterReadFon` |
+| 952 | `cxir.CxSourceFileNameGet` | `cxir.CxIrImageSourceFileNameGidReadFof` |
+| 953 | `cxir.CxProgramImageEntryMainFunctionSet` | `cxir.CxIrImageMainFunctionIndexSetFon` |
+| 954 | `cxir.CxProgramLocalNameGet` | `cxir.CxIrImageLocalVariableNameGidReadFof` |
+| 955 | `cxir.CxStringPoolTextAppend` | `cxir.CxStringPoolTextAppendFon` |
+| 956 | `cxir.CxStringPoolTextRead` | `cxir.CxStringPoolTextReadFon` |
+| 957 | `cxir.CxProgramImageRelease` | `cxir.CxIrImageReleaseFon` |
+| 958 | `compiler.CxCompilerSourceFileAppend` | `compiler.CxCompilerSourceFileAppendFon` |
+| 959 | `compiler.CxCompilerSourceParse` | `compiler.CxCompilerSourceFilesParseFon` |
+| 960 | `compiler.CxCompilerProgramTypeCheck` | `compiler.CxCompilerAstErrorCountReadFof` |
+| 961 | `compiler.CxCompilerProgramLower` | `compiler.CxCompilerAstToCxIrImageConvertFon` |
+| 962 | `compiler.CxCompilerProgramCompile` | `compiler.CxCompilerSourceFilesCompileFon` |
+| 963 | `compiler.CxCompilerErrorCountGet` | `compiler.CxCompilerErrorCountReadFof` |
+| 964 | `compiler.CxCompilerErrorMessageRead` | `compiler.CxCompilerErrorTextReadFon` |
+| 965 | `compiler.CxCompilerErrorSourceLineGet` | `compiler.CxCompilerErrorSourceLineNumberReadFof` |
+| 966 | `compiler.CxAstPackageCountGet` | `compiler.CxAstPackageCountReadFof` |
+| 967 | `compiler.CxAstPackageNameGet` | `compiler.CxAstPackageNameGidReadFof` |
+| 968 | `compiler.CxAstPackageFunctionCountGet` | `compiler.CxAstPackageFunctionCountReadFof` |
+| 969 | `compiler.CxAstPackageFunctionGet` | `compiler.CxAstPackageFunctionReadFon` |
+| 970 | `compiler.CxAstPackageStructCountGet` | `compiler.CxAstPackageStructCountReadFof` |
+| 971 | `compiler.CxAstPackageStructGet` | `compiler.CxAstPackageStructTypeReadFon` |
+| 972 | `compiler.CxAstPackageGlobalCountGet` | `compiler.CxAstPackageGlobalVariableCountReadFof` |
+| 973 | `compiler.CxAstPackageGlobalNameGet` | `compiler.CxAstPackageGlobalVariableNameGidReadFof` |
+| 974 | `compiler.CxCompilerAstRelease` | `compiler.CxCompilerAstReleaseFon` |

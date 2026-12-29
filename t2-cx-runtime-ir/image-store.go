@@ -48,7 +48,7 @@ const (
 	ImageLineSizeBytes        = 12
 )
 
-// ImageStoreStackSizeCreated is the stack of an image CxProgramImageCreate
+// ImageStoreStackSizeCreated is the stack of an image CxIrImageCreateFon
 // makes. Its data segment starts after it.
 const ImageStoreStackSizeCreated = 64 << 10
 
