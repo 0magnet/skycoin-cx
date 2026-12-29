@@ -112,12 +112,25 @@ func NameCheckKey(row NameRow) NameCheckKeyText {
 	return NameCheckKeyText(string(row.File) + "|" + string(row.Kind) + "|" + string(row.Parent) + "|" + string(row.DeclaredName))
 }
 
-// NameCheckFindings returns the sorted keys of the Go findings outside test
-// files, each with its reason. Imports are skipped, their names are not ours.
+// NameCheckFindings returns the keys of the findings in Go names, commands and fields of a host
+// ABI, CX library functions and Docker files, outside test files, each with its reason.
 func NameCheckFindings(rows []NameRow) map[NameCheckKeyText]NameFindingText {
 	findings := map[NameCheckKeyText]NameFindingText{}
 	for _, row := range rows {
-		if row.Language != NameLanguageGo || row.Kind == "import" {
+		var stringFinding NameFindingText
+		switch {
+		case row.TestFile:
+		case strings.HasPrefix(string(row.Kind), "abi_"):
+			stringFinding = NameCheckAbiFindingReadFof(row)
+		case row.Kind == "opcode":
+			stringFinding = NameCheckOpcodeFindingReadFof(row)
+		case row.Kind == "docker_file":
+			stringFinding = NameCheckDockerFileFindingReadFof(row)
+		}
+		if stringFinding != "" {
+			findings[NameCheckKey(row)] = stringFinding
+		}
+		if row.Language != NameLanguageGo || row.Kind == "import" || strings.HasPrefix(string(row.Kind), "abi_") {
 			continue
 		}
 		if directory := NameDirectoryName(path.Dir(string(row.File))); row.Kind == "package" && !strings.Contains(string(directory), "/") && strings.HasPrefix(string(directory), "t") {
