@@ -109,14 +109,16 @@ is in progress in
     program error is escalated in the same way. The request is not repeated and
     the context is not shortened.
 
-The planned commands follow the rules of [CxHostAbi.md](CxHostAbi.md). Their
-names are a proposal.
+The planned commands follow the rules of [CxHostAbi.md](CxHostAbi.md) and
+[NamingStandard.md](NamingStandard.md). Their names are a proposal. The host ABI
+of the attended mode is `cx-host-abi-llm-attended`, that of the asynchronous mode
+is `cx-host-abi-llm-asynchronous`, and neither imports the other.
 
-| mode | command | what it does |
+| host ABI | command | what it does |
 |---|---|---|
-| attended | `llm-attended_request-send` | sends a request |
-| attended | `llm-attended_answer_bytes-read` | waits until bytes of the answer arrive or the request ends |
-| attended | `llm-attended_request-cancel` | cancels the request |
-| asynchronous | `llm-asynchronous_request-submit` | gives the request to the executor and returns its gid at once |
-| asynchronous | `llm-asynchronous_answer-read` | returns the answer of a gid, and the program is suspended until it is there |
-| asynchronous | `llm-asynchronous_request-cancel` | cancels the request of a gid |
+| attended | `request_bytes-send` | sends the bytes of a request to the LLM executor and returns the gid of the request |
+| attended | `answer_bytes-receive` | waits for the next bytes of the answer and copies them into a buffer |
+| attended | `request_cancel` | stops the request |
+| asynchronous | `request-queue_request-add` | adds a request to the queue of the LLM executor and returns its gid |
+| asynchronous | `answer_bytes-receive` | copies the answer of a gid into a buffer, and the program is suspended until the answer is there |
+| asynchronous | `request-queue_request-remove` | removes a request. Receiving its answer is then always an error, also when the answer was there already |
