@@ -76,3 +76,47 @@ or pull request is named.
     [RuntimeChecks.md](RuntimeChecks.md) lists the checks that remain, with
     their cost and whether compile-time analysis can replace them. In
     progress.
+
+## LLM execution
+
+A program sends a request to an LLM in one of two modes. In the attended mode a
+person waits for the answer. In the asynchronous mode nobody waits. Nothing of
+this section is built yet, except the turn failure of the attended mode, which
+is in progress in
+[skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents).
+
+15. **Each mode has its own host ABI.** (2026-12-28) The commands of the
+    asynchronous mode are separate from those of the attended mode.
+16. **The host or the CX executor runs a request.** (2026-12-28) Both places
+    are supported.
+17. **A turn failure is an event and never changes the context.**
+    (2026-12-28) This holds in the attended mode, where the person sees the
+    failure. The context has the same bytes before and after it.
+18. **The asynchronous mode is time invariant.** (2026-12-28) A program cannot
+    see how long an answer took, that it was suspended, or in which order the
+    answers arrived.
+19. **The asynchronous mode is deterministic.** (2026-12-28) The same answers
+    give the same state. A run from the host call log needs no network and no
+    clock.
+20. **The asynchronous mode is invariant to failure.** (2026-12-28) The program
+    does not see a failure that can pass. The LLM executor sends the request
+    again with exponential backoff, then reschedules it or escalates it.
+21. **An escalation goes to the cx-agent executor.** (2026-12-28) It is an error
+    or a thing that requires attention. An error ends the run. A run that
+    requires attention stays suspended and goes on from the same state when the
+    cause is repaired.
+22. **A context that is too long is escalated as an error.** (2026-12-28) A
+    program error is escalated in the same way. The request is not repeated and
+    the context is not shortened.
+
+The planned commands follow the rules of [CxHostAbi.md](CxHostAbi.md). Their
+names are a proposal.
+
+| mode | command | what it does |
+|---|---|---|
+| attended | `llm-attended_request-send` | sends a request |
+| attended | `llm-attended_answer_bytes-read` | waits until bytes of the answer arrive or the request ends |
+| attended | `llm-attended_request-cancel` | cancels the request |
+| asynchronous | `llm-asynchronous_request-submit` | gives the request to the executor and returns its gid at once |
+| asynchronous | `llm-asynchronous_answer-read` | returns the answer of a gid, and the program is suspended until it is there |
+| asynchronous | `llm-asynchronous_request-cancel` | cancels the request of a gid |
