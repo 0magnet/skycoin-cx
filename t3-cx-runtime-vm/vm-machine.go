@@ -88,6 +88,8 @@ type Machine struct {
 	machineEntry uint32
 	// machineTimeWaiting is true from StopTimeWait to the next Resume.
 	machineTimeWaiting bool
+	// machineDecodeWaiting is true after StopDecodeWait.
+	machineDecodeWaiting bool
 	// MachineHostAbi is the host ABI of the program, nil for a program without
 	// it. The host sets it.
 	MachineHostAbi *hostabi.ProgramState
@@ -156,6 +158,7 @@ func (machine *Machine) Reset() {
 	machine.machineFormatSizeBytes = 0
 	machine.MachineTestFailures = 0
 	machine.machineTimeWaiting = false
+	machine.machineDecodeWaiting = false
 	machine.MachineDepth = 0
 	machine.heapReset()
 }
@@ -182,7 +185,7 @@ func (machine *Machine) Run(entry uint32, framePointer uint32) Stop {
 
 // Resume continues a run after a resumable stop.
 func (machine *Machine) Resume() Stop {
-	if machine.machineTimeWaiting && !machine.clockWaitFinish() {
+	if machine.machineTimeWaiting && !machine.clockWaitFinish() || machine.machineDecodeWaiting && !machine.decodeWaitFinish() {
 		machine.runStateCodeStopSet(StopProgramStopped)
 		return StopProgramStopped
 	}

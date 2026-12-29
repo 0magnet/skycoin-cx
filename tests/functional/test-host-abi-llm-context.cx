@@ -1,0 +1,29 @@
+package main
+
+import "sys/cx_host_abi_llm_context"
+import "sys/cx_host_abi_llm_asynchronous"
+
+// Contexts of tokens on a host without an LLM, which refuses each decode, see
+// docs/CxHostAbiLlm.md.
+
+func main() {
+	global cx_host_abi_llm_context.token_memory
+	var context i64
+	var address i64
+	var error i64
+	context, address, error = cx_host_abi_llm_context.context_create(3L)
+	test(error, 0L, "a context of 3 tokens gives an error")
+	cx_host_abi_llm_context.token_memory[address + 2L] = 97
+	decode, error := cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
+	test(decode, 0L, "a refused decode has a gid")
+	test(error, 9L, "a host without an LLM gives another error than 9")
+	count, start, error := cx_host_abi_llm_asynchronous.decode_tokens_read(decode)
+	test(error, 15L, "the read of no decode gives another error than 15")
+	error = cx_host_abi_llm_context.context_remove(context)
+	test(error, 0L, "the removal of a context gives an error")
+	error = cx_host_abi_llm_context.context_remove(context)
+	test(error, 13L, "a second removal gives another error than 13")
+	context, address, error = cx_host_abi_llm_context.context_create(3L)
+	test(cx_host_abi_llm_context.token_memory[address + 2L], 0, "a new context holds an older token")
+	printf("done\n")
+}

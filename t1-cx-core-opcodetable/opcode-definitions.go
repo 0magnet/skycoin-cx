@@ -916,4 +916,9 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1063, "cx-host-abi.random_i64-generate", "hostabiopcodes.OpRandomI64Generate", "", "i64 i64", ""},
 	{1064, "cx-host-abi.clock-wall_nanoseconds-read", "hostabiopcodes.OpClockWallNanosecondsRead", "", "i64 i64", ""},
 	{1065, "cx-host-abi.clock-monotonic_nanoseconds-wait", "hostabiopcodes.OpClockMonotonicNanosecondsWait", "i64", "i64", ""},
+	{1066, "cx-host-abi-llm-context.context_create", "hostabiopcodes.OpLlmContextContextCreate", "i64", "i64 i64 i64", ""},
+	{1067, "cx-host-abi-llm-context.context_remove", "hostabiopcodes.OpLlmContextContextRemove", "i64", "i64", ""},
+	{1068, "cx-host-abi-llm-asynchronous.decode-queue_context-add", "hostabiopcodes.OpLlmAsynchronousDecodeQueueContextAdd", "i64", "i64 i64", ""},
+	{1069, "cx-host-abi-llm-asynchronous.decode_tokens-read", "hostabiopcodes.OpLlmAsynchronousDecodeTokensRead", "i64", "i64 i64 i64", ""},
+	{1070, "cx-host-abi-llm-asynchronous.decode-queue_context-remove", "hostabiopcodes.OpLlmAsynchronousDecodeQueueContextRemove", "i64", "i64", ""},
 }

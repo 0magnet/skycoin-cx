@@ -20,15 +20,21 @@ type ProgramState struct {
 	programStateHost CommandHost
 	// programStateWaitHost is programStateHost when it can wait, else nil.
 	programStateWaitHost CommandWaitHost
+	// programStateDecodeHost is programStateHost when it answers decodes, else nil.
+	programStateDecodeHost CommandDecodeHost
+	programStateDecodeGid  int64
 	// ProgramStateBufferMemoryStart is the address of buffer_memory in the
 	// memory of the program.
 	ProgramStateBufferMemoryStart uint32
+	// ProgramStateTokenMemoryStart is the address of token_memory, 0 without it.
+	ProgramStateTokenMemoryStart uint32
 }
 
 // ProgramStateMake returns the state of a run that host answers.
 func ProgramStateMake(host CommandHost, bufferMemoryStart uint32) *ProgramState {
 	waitHost, _ := host.(CommandWaitHost)
-	return &ProgramState{programStateRing: RingMake(RingSizeBytes), programStateHost: host, programStateWaitHost: waitHost, ProgramStateBufferMemoryStart: bufferMemoryStart}
+	decodeHost, _ := host.(CommandDecodeHost)
+	return &ProgramState{programStateRing: RingMake(RingSizeBytes), programStateHost: host, programStateWaitHost: waitHost, programStateDecodeHost: decodeHost, ProgramStateBufferMemoryStart: bufferMemoryStart}
 }
 
 // ProgramStateCommandTake returns a struct with its header and cleared outputs,
@@ -55,8 +61,13 @@ func (state *ProgramState) ProgramStateCommandTake(commandType CommandType, byte
 // ProgramStateCommandRun runs command, the last one taken. memory is the memory
 // of the program. False ends the program.
 func (state *ProgramState) ProgramStateCommandRun(command Command, memory []byte) bool {
+	// The memory of a command holds its buffers or its tokens. Both have one size.
 	var bufferMemory []byte
-	if start := uint64(state.ProgramStateBufferMemoryStart); start != 0 && start+BufferMemorySizeBytes <= uint64(len(memory)) {
+	memoryStart := state.ProgramStateBufferMemoryStart
+	if command.CommandTypeOf().CommandTypeLlm() {
+		memoryStart = state.ProgramStateTokenMemoryStart
+	}
+	if start := uint64(memoryStart); start != 0 && start+BufferMemorySizeBytes <= uint64(len(memory)) {
 		bufferMemory = memory[start : start+BufferMemorySizeBytes : start+BufferMemorySizeBytes]
 	}
 	if !command.CommandTypeOf().CommandTypeVariable() {

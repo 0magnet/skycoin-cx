@@ -97,7 +97,7 @@ func parseSourceStrings(sourceCodeStrings []string, fileNames []ast.CXSourceFile
 		}
 	}
 
-	hostAbiGlobalDeclare(astbuild.AST, packages)
+	hostAbiGlobalsDeclare(astbuild.AST, packages)
 	globalsDeferredInfer(astbuild.AST, sourceCodeStrings, fileNames, deferredFrom)
 	// The body pass meets the errors of the values of deferred globals again.
 	astbuild.AST.CxIrState.CompileErrorList.CompileErrorListPreliminary = len(astbuild.AST.CxIrState.CompileErrorList.CompileErrorListRecords)

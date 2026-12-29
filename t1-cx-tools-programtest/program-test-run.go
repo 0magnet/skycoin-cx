@@ -222,6 +222,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-host-abi.cx", valuetypes.CXRuntimeLibraryDisabled, "a host ABI command needs its library", "library cx-host-abi is not enabled, enable it with --enable=cx-host-abi")
 	t.RunWant("--enable=clock --executor=old test-host-abi-clock-wait.cx", valuetypes.CXSuccess, "the clock wait command of the host ABI on the old loop", "waited 0\nwaited 1\nwaited 2\ndone\n")
 	t.RunWant("--enable=clock --executor=vm test-host-abi-clock-wait.cx", valuetypes.CXSuccess, "the clock wait command on vm", "waited 0\nwaited 1\nwaited 2\ndone\n")
+	t.RunWant("--enable=cx-host-abi-llm-context,cx-host-abi-llm-asynchronous --executor=old test-host-abi-llm-context.cx", valuetypes.CXSuccess, "the host ABIs of the LLM without an LLM on the old loop", "done\n")
+	t.RunWant("--enable=cx-host-abi-llm-context,cx-host-abi-llm-asynchronous --executor=vm test-host-abi-llm-context.cx", valuetypes.CXSuccess, "the host ABIs of the LLM without an LLM on vm", "done\n")
 	t.Run("test-cx-constants.cx", valuetypes.CXSuccess, "cx package constants (skycoin-cx#84)")
 	t.RunWant("--enable=net --executor=old test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on the old loop (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
 	t.RunWant("--enable=net --executor=vm test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on vm (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")

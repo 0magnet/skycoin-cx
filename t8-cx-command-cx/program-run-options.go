@@ -6,6 +6,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -39,6 +40,10 @@ type ProgramRunOptions struct {
 	// ProgramRunOptionsStateReader reads what the run does while it runs. The
 	// host makes one for each run. Nil reads nothing.
 	ProgramRunOptionsStateReader *ProgramRunStateReader
+
+	// ProgramRunOptionsDecodeExecutor runs the decodes of sys/cx_host_abi_llm_asynchronous.
+	// The host makes one for each run and stops it after the run. Nil refuses each decode.
+	ProgramRunOptionsDecodeExecutor hostabi.DecodeExecutor
 
 	// programRunStateRelease ends the part of the run that holds
 	// programRunStateLock. ProgramRun sets it.

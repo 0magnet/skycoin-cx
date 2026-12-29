@@ -28,6 +28,7 @@ var cxRunStateCodeNames = [CxRunStateCodeCount]CxRunStateCodeName{
 	CxRunStateCodeEndedLimit:            "ended-limit",
 	CxRunStateCodeEndedReplayDifference: "ended-replay-difference",
 	CxRunStateCodeEndedOpcodeRefused:    "ended-opcode-refused",
+	CxRunStateCodeDecodeAnswerWait:      "decode-answer-wait",
 }
 
 // CxRunStateCodeNameOf returns the name of code, "" for a code without one.

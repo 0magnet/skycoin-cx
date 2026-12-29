@@ -110,3 +110,31 @@ func OpClockMonotonicNanosecondsWait(prgrm *ast.CXProgram, inputs []ast.CXValue,
 	HostAbiCommandRun(prgrm, hostabi.CommandTypeClockMonotonicNanosecondsWait, inputs, outputs)
 	prgrm.ProgramTimeWaitRun()
 }
+
+func OpLlmContextContextCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeLlmContextContextCreate, inputs, outputs)
+}
+
+func OpLlmContextContextRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeLlmContextContextRemove, inputs, outputs)
+}
+
+func OpLlmAsynchronousDecodeQueueContextAdd(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeLlmAsynchronousDecodeQueueContextAdd, inputs, outputs)
+}
+
+// OpLlmAsynchronousDecodeTokensRead waits for the answer before the command runs, so
+// nothing of the program shows the wait.
+func OpLlmAsynchronousDecodeTokensRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	if !prgrm.ProgramDecodeWaitRun(inputs[0].I64Get(prgrm)) {
+		return
+	}
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeLlmAsynchronousDecodeTokensRead, inputs, outputs)
+	if commandError := hostabi.CommandError(outputs[2].I64Get(prgrm)); commandError.CommandErrorRunEnds() && !prgrm.RuntimeFaultRaised() {
+		ast.RuntimeFaultRaise(prgrm, hostabi.DecodeRunEnded(commandError))
+	}
+}
+
+func OpLlmAsynchronousDecodeQueueContextRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	HostAbiCommandRun(prgrm, hostabi.CommandTypeLlmAsynchronousDecodeQueueContextRemove, inputs, outputs)
+}

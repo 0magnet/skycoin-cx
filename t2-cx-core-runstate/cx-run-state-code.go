@@ -34,7 +34,7 @@ const (
 	CxRunStateCodeLibraryTurnWait CxRunStateCode = 14
 	// CxRunStateCodeTestFailureReport is a failed test that the caller prints.
 	CxRunStateCodeTestFailureReport CxRunStateCode = 17
-	// A run in one of the states below never goes on.
+	// A run in one of the ended states never goes on.
 	CxRunStateCodeEndedReturn           CxRunStateCode = 18
 	CxRunStateCodeEndedExit             CxRunStateCode = 19
 	CxRunStateCodeEndedFault            CxRunStateCode = 20
@@ -43,11 +43,13 @@ const (
 	CxRunStateCodeEndedLimit            CxRunStateCode = 23
 	CxRunStateCodeEndedReplayDifference CxRunStateCode = 24
 	CxRunStateCodeEndedOpcodeRefused    CxRunStateCode = 25
+	// CxRunStateCodeDecodeAnswerWait is a wait for the answer of an LLM.
+	CxRunStateCodeDecodeAnswerWait CxRunStateCode = 26
 	// CxRunStateCodeCount is one past the last code.
-	CxRunStateCodeCount = 26
+	CxRunStateCodeCount = 27
 )
 
 // CxRunStateCodeEnded reports whether code is an end of the run.
 func (code CxRunStateCode) CxRunStateCodeEnded() bool {
-	return code >= CxRunStateCodeEndedReturn
+	return code >= CxRunStateCodeEndedReturn && code <= CxRunStateCodeEndedOpcodeRefused
 }

@@ -64,6 +64,13 @@ const (
 	// StopTimeWait is a wait for a time on the clock. MachineHostAbi has the rest
 	// of it. Resume waits for that rest, so a caller may also wait itself first.
 	StopTimeWait
+	// StopDecodeWait is a decode_tokens-read whose answer is not there. Resume waits
+	// for it and runs the command, so nothing of the program shows the wait.
+	StopDecodeWait
+	// StopDecodeContextTooLong and StopDecodeRequestInvalid are the errors of a
+	// decode that end the run, hostabi.DecodeRunEnded.
+	StopDecodeContextTooLong
+	StopDecodeRequestInvalid
 	// StopCount is one past the last Stop.
 	StopCount
 )

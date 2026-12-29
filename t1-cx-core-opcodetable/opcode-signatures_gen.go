@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1066
+const OpcodeSignatureTableSize = 1071
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2349,6 +2349,21 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.I64, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3252,6 +3267,11 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1063: {OpcodeGroupHostAbi, true, 2332, 0, 2},
 	1064: {OpcodeGroupHostAbi, true, 2334, 0, 2},
 	1065: {OpcodeGroupHostAbi, true, 2336, 1, 1},
+	1066: {OpcodeGroupHostAbi, true, 2338, 1, 3},
+	1067: {OpcodeGroupHostAbi, true, 2342, 1, 1},
+	1068: {OpcodeGroupHostAbi, true, 2344, 1, 2},
+	1069: {OpcodeGroupHostAbi, true, 2347, 1, 3},
+	1070: {OpcodeGroupHostAbi, true, 2351, 1, 1},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4358,6 +4378,11 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1063: 974,
 	1064: 975,
 	1065: 976,
+	1066: 977,
+	1067: 978,
+	1068: 979,
+	1069: 980,
+	1070: 981,
 }
 
 // NativeNameTable is every name a program calls a built-in by, the opcodes of
@@ -4466,6 +4491,11 @@ var NativeNameTable = [...]NativeName{
 	{"cx_host_abi.string_create", 1046},
 	{"cx_host_abi.string_reference_remove", 1047},
 	{"cx_host_abi.test_sum_product", 1045},
+	{"cx_host_abi_llm_asynchronous.decode_queue_context_add", 1068},
+	{"cx_host_abi_llm_asynchronous.decode_queue_context_remove", 1070},
+	{"cx_host_abi_llm_asynchronous.decode_tokens_read", 1069},
+	{"cx_host_abi_llm_context.context_create", 1066},
+	{"cx_host_abi_llm_context.context_remove", 1067},
 	{"cxir.CxOpcodeByNameGet", 949},
 	{"cxir.CxOpcodeLibraryRequiredGet", 950},
 	{"cxir.CxOpcodeNameGet", 948},

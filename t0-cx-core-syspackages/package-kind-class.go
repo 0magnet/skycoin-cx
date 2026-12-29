@@ -8,6 +8,8 @@ var PackageClassTable = [...]PackageClass{
 	{"compiler", PackageKindUtility, []PackageLibraryName{"compiler"}, []PackageModuleDirectoryName{"t4-cx-library-compileropcodes"}, nil, []PackageImportPathText{"compiler"}},
 	{"cx", PackageKindUtility, nil, nil, nil, []PackageImportPathText{"cx"}},
 	{"cx_host_abi", PackageKindSystem, []PackageLibraryName{"cx-host-abi"}, []PackageModuleDirectoryName{"t4-cx-library-hostabiopcodes", "t2-cx-host-hostabilive", "t1-cx-core-hostabi"}, nil, []PackageImportPathText{"sys/host"}},
+	{"cx_host_abi_llm_asynchronous", PackageKindSystem, []PackageLibraryName{"cx-host-abi-llm-asynchronous"}, []PackageModuleDirectoryName{"t4-cx-library-hostabiopcodes", "t2-cx-host-hostabillm", "t1-cx-core-hostabi"}, nil, []PackageImportPathText{"sys/llm"}},
+	{"cx_host_abi_llm_context", PackageKindSystem, []PackageLibraryName{"cx-host-abi-llm-context"}, []PackageModuleDirectoryName{"t4-cx-library-hostabiopcodes", "t2-cx-host-hostabillm", "t1-cx-core-hostabi"}, nil, []PackageImportPathText{"sys/llm"}},
 	{"cxir", PackageKindUtility, []PackageLibraryName{"cxir"}, []PackageModuleDirectoryName{"t4-cx-library-cxiropcodes"}, nil, []PackageImportPathText{"cxir"}},
 	{"cxshell", PackageKindSystem, []PackageLibraryName{"cxshell"}, []PackageModuleDirectoryName{"t2-cx-library-cxshell", "t5-cx-library-cxshellopcodes"}, []PackageHostCommandGroupName{"shell"}, []PackageImportPathText{"sys/shell"}},
 	{"gl", PackageKindSystem, []PackageLibraryName{"graphics"}, []PackageModuleDirectoryName{"t5-cx-library-graphics"}, []PackageHostCommandGroupName{"graphics"}, []PackageImportPathText{"sys/gpu"}},

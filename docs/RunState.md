@@ -88,8 +88,9 @@ read the state, as it would differ from run to run.
 | 23 | `ended-limit` | reached a limit of its host, the steps of the old loop |
 | 24 | `ended-replay-difference` | asked for something that its record does not hold |
 | 25 | `ended-opcode-refused` | used an opcode that is not enabled or that its loop does not run |
+| 26 | `decode-answer-wait` | waits for the answer of an LLM, see [CxHostAbiLlm.md](CxHostAbiLlm.md) |
 
-A run in a state from 18 on never goes on. Three states are planned and have a
+A run in a state from 18 to 25 never goes on. Three states are planned and have a
 number, but no run enters them yet. They are `ring-room-wait` (11, commands
 that overlap), `permission-answer-wait` (15, the host asks before a command)
 and `continue-wait` (16, a pause).

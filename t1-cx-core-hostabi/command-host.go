@@ -5,6 +5,7 @@ package hostabi
 // memory and a replay are all a CommandHost.
 type CommandHost interface {
 	// CommandHostRun reads the inputs of command and writes its outputs and
-	// error. bufferMemory is the memory of all buffers. False ends the program.
+	// error. bufferMemory is the memory of all buffers, or token_memory for a
+	// command of the LLM. False ends the program.
 	CommandHostRun(command Command, bufferMemory []byte) bool
 }

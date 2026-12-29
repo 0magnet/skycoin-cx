@@ -8,10 +8,16 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-// hostAbiGlobalDeclare declares cx_host_abi.buffer_memory once one of packages
+// hostAbiGlobalsDeclare declares the memory of each host ABI that packages import.
+func hostAbiGlobalsDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
+	hostAbiGlobalDeclare(prgrm, packages, hostabi.PackageNameText, hostabi.BufferMemoryNameText, valuetypes.UI8, hostabi.BufferMemorySizeBytes)
+	hostAbiGlobalDeclare(prgrm, packages, hostabi.PackageLlmContextNameText, hostabi.TokenMemoryNameText, valuetypes.I32, hostabi.TokenMemoryCount)
+}
+
+// hostAbiGlobalDeclare declares the array globalNameText once one of packages
 // imports the package, so no other program pays for its memory.
-func hostAbiGlobalDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
-	packageName, found := prgrm.CXProgramNameFind(hostabi.PackageNameText)
+func hostAbiGlobalDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage, packageNameText ast.CXNameText, globalNameText ast.CXNameText, elementType valuetypes.Code, elementCount valuetypes.Pointer) {
+	packageName, found := prgrm.CXProgramNameFind(packageNameText)
 	if !found {
 		return
 	}
@@ -25,7 +31,7 @@ func hostAbiGlobalDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
 	if !imported || err != nil {
 		return
 	}
-	globalName := prgrm.CXProgramNameIntern(hostabi.BufferMemoryNameText)
+	globalName := prgrm.CXProgramNameIntern(globalNameText)
 	if _, err := hostAbiPackage.GlobalGet(prgrm, globalName); err == nil {
 		return
 	}
@@ -33,8 +39,8 @@ func hostAbiGlobalDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
 	declarator.TypeSet(valuetypes.UNDEFINED)
 	declarator.Package = ast.CXPackageIndex(hostAbiPackage.Index)
 	_, specifiers := ast.ArgumentMake(prgrm, globalName, ast.SourceFileGidNil, -1)
-	specifiers.TypeSet(valuetypes.UI8)
+	specifiers.TypeSet(elementType)
 	specifiers = astbuild.DeclarationSpecifiers(specifiers, []valuetypes.Pointer{0}, opcodetable.DeclarationBasic)
-	specifiers = astbuild.DeclarationSpecifiers(specifiers, []valuetypes.Pointer{hostabi.BufferMemorySizeBytes}, opcodetable.DeclarationArray)
+	specifiers = astbuild.DeclarationSpecifiers(specifiers, []valuetypes.Pointer{elementCount}, opcodetable.DeclarationArray)
 	astbuild.GlobalInPackageDeclare(prgrm, hostAbiPackage, declarator, specifiers, nil, false)
 }

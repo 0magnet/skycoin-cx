@@ -1145,6 +1145,8 @@ cx --enable=file,net program.cx
 | `cxir` | every function of `sys/cxir`, see [The cxir library](#the-cxir-library) |
 | `compiler` | every function of `sys/compiler`, see [The compiler library](#the-compiler-library) |
 | `cx-host-abi` | the test, string and buffer commands of `sys/cx_host_abi`, see [docs/CxHostAbi.md](docs/CxHostAbi.md) |
+| `cx-host-abi-llm-context` | `context_create` and `context_remove` of `sys/cx_host_abi_llm_context`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
+| `cx-host-abi-llm-asynchronous` | every function of `sys/cx_host_abi_llm_asynchronous`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
 | `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
 | `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_i64_generate` of `sys/cx_host_abi`. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
@@ -5790,3 +5792,11 @@ The clock commands belong to the library `clock` and the random one to `random`.
 
 Opcode 1065 is `clock_monotonic_nanoseconds_wait` of `sys/cx_host_abi`. It
 waits for a number of nanoseconds and belongs to the library `clock`.
+
+## Version 2612280005, 2026-12-28
+
+Opcodes 1066 to 1070 are the host ABIs of the LLM, `context_create` and
+`context_remove` of `sys/cx_host_abi_llm_context` and `decode_queue_context_add`,
+`decode_tokens_read` and `decode_queue_context_remove` of
+`sys/cx_host_abi_llm_asynchronous`. Each package has its own library. See
+[docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md).

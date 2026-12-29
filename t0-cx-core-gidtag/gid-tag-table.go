@@ -49,4 +49,6 @@ var Table = []Tag{
 	{"HostAbiBuffer", 0x22, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
 	{"HostAbiFile", 0x23, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-hostabi"},
 	{"HashState", 0x24, VariantObject, RangeSystemLibrary, "t1-cx-core-cipherstate"},
+	{"LlmContext", 0x25, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-hostabillm"},
+	{"LlmDecode", 0x26, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-hostabillm"},
 }
