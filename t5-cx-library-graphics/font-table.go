@@ -7,7 +7,7 @@ import "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 func cxfxFontGet(prgrm *ast.CXProgram, fontIndex int32) *Font {
 	state := runStateOf(prgrm)
 	if uint32(fontIndex) >= FontCountMax || state.CxfxFontTable[fontIndex] == nil {
-		cxfxTableIndexAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindFont, fontIndex)
+		cxfxTableIndexAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableCodeFont, fontIndex)
 	}
 	return state.CxfxFontTable[fontIndex]
 }
@@ -20,6 +20,6 @@ func cxfxFontAdd(prgrm *ast.CXProgram, font *Font) int32 {
 			return int32(fontIndex)
 		}
 	}
-	cxfxTableFullAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableKindFont, FontCountMax)
+	cxfxTableFullAssertFailure(&prgrm.CxIrState.CxIrStateRunInvariant, CxfxTableCodeFont, FontCountMax)
 	return -1
 }

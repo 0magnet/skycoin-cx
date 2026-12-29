@@ -14,13 +14,13 @@ import (
 
 type emitter struct {
 	image           *ir.Image
-	options         Options
+	options         CxIrLlvmModuleOptions
 	out             bytes.Buffer
 	body            bytes.Buffer
 	cold            bytes.Buffer
 	declarations    map[SymbolName]llvmDeclarationText
 	strs            map[llvmStringConstantText]llvmValueText
-	stats           Stats
+	stats           CxIrLlvmModuleInstructionCounts
 	dataEnd         uint32
 	function        uint32
 	currentFunction *ir.Func
@@ -80,16 +80,16 @@ func (e *emitter) entry() {
 	image := e.image
 	e.body.Reset()
 	attachment := e.debugEntry()
-	entryName := e.options.EntryName
+	entryName := e.options.CxIrLlvmModuleOptionsMainFunctionName
 	if entryName == "" {
 		entryName = "main"
 	}
 	fmt.Fprintf(&e.body, "define i32 @%s(i32 %%argc, ptr %%argv)%s {\nentry:\n", entryName, attachment)
 	e.declarationAdd("cx_rt_start", "declare void @cx_rt_start(i32, i32, ptr)")
-	e.line("call void @cx_rt_start(i32 %d, i32 %%argc, ptr %%argv)", e.options.StopCodes[StopDivideByZero])
-	if e.options.RefusalLine != "" {
+	e.line("call void @cx_rt_start(i32 %d, i32 %%argc, ptr %%argv)", e.options.CxIrLlvmModuleOptionsStopExitCodes[CxIrLlvmModuleRunStopCodeDivideByZero])
+	if e.options.CxIrLlvmModuleOptionsRefusalLineText != "" {
 		e.declarationAdd("cx_rt_stop", "declare void @cx_rt_stop(i32, ptr) noreturn cold nounwind")
-		e.line("call void @cx_rt_stop(i32 %d, ptr %s)", e.options.RefusalCode, e.str(llvmStringConstantText(e.options.RefusalLine)))
+		e.line("call void @cx_rt_stop(i32 %d, ptr %s)", e.options.CxIrLlvmModuleOptionsRefusalExitCode, e.str(llvmStringConstantText(e.options.CxIrLlvmModuleOptionsRefusalLineText)))
 	}
 	for i, run := range e.dataRuns() {
 		e.line("call void @llvm.memcpy.p0.p0.i64(ptr getelementptr (i8, ptr @cx_mem, i64 %d), ptr @cx_init.%d, i64 %d, i1 false)", image.ImageDataStart+uint32(run[0]), i, run[1]-run[0])
@@ -99,7 +99,7 @@ func (e *emitter) entry() {
 		e.declarationAdd("llvm.stacksave", "declare ptr @llvm.stacksave.p0()")
 		e.declarationAdd("cx_rt_stack_start", "declare void @cx_rt_stack_start(ptr, i64)")
 		e.line("%%stack_base = call ptr @llvm.stacksave.p0()")
-		e.line("call void @cx_rt_stack_start(ptr %%stack_base, i64 %d)", e.options.StackBytes)
+		e.line("call void @cx_rt_stack_start(ptr %%stack_base, i64 %d)", e.options.CxIrLlvmModuleOptionsStackSizeInBytes)
 	}
 	if image.ImageEntryInit != ir.ImageFuncNone {
 		e.entryCall(image.ImageEntryInit, 0)
@@ -108,7 +108,7 @@ func (e *emitter) entry() {
 		e.entryCall(image.ImageEntryMain, e.framePointerEntry())
 	}
 	e.declarationAdd("cx_rt_finish", "declare i32 @cx_rt_finish(i32)")
-	e.line("%%code = call i32 @cx_rt_finish(i32 %d)", e.options.AssertCode)
+	e.line("%%code = call i32 @cx_rt_finish(i32 %d)", e.options.CxIrLlvmModuleOptionsAssertFailureExitCode)
 	e.line("ret i32 %%code")
 	e.body.WriteString("}\n\n")
 	e.out.Write(e.body.Bytes())
@@ -136,7 +136,7 @@ func (e *emitter) framePointerEntry() uint32 {
 // framePointerPlan decides which functions check the native stack pointer
 // and take the frame pointer fp, and whether a call checks fp against the
 // stack end (optimizations 0003 and 0004, decision D143). With
-// Options.StackGuard a function checks the native stack at entry when it
+// CxIrLlvmModuleOptionsStackOverflowCheck a function checks the native stack at entry when it
 // is in a cycle of calls or calls into one. No function counts the depth.
 //
 // A function takes fp only when a region of its frame stays in cx_mem, it
@@ -157,8 +157,8 @@ func (e *emitter) framePointerPlan() {
 			continue
 		}
 		layout := &e.layouts[funcIndex]
-		layout.funcLayoutStackGuard = e.options.StackGuard && graph.CallGraphReachesCycle[funcIndex]
-		layout.funcLayoutCycleEndless = e.options.StackGuard && graph.CallGraphCycle[funcIndex] && !e.cycleReturnReached(fn)
+		layout.funcLayoutStackGuard = e.options.CxIrLlvmModuleOptionsStackOverflowCheck && graph.CallGraphReachesCycle[funcIndex]
+		layout.funcLayoutCycleEndless = e.options.CxIrLlvmModuleOptionsStackOverflowCheck && graph.CallGraphCycle[funcIndex] && !e.cycleReturnReached(fn)
 		e.stackGuard = e.stackGuard || layout.funcLayoutStackGuard
 		for _, r := range layout.funcLayoutFrame {
 			layout.funcLayoutFramePointer = layout.funcLayoutFramePointer || r.regionShadow
@@ -400,10 +400,10 @@ func (e *emitter) regionsName(fn *ir.Func, layout *funcLayout) {
 	for i := range layout.funcLayoutFrame {
 		r := &layout.funcLayoutFrame[i]
 		if r.regionShadow {
-			e.stats.StatsShadow++
+			e.stats.CxIrLlvmModuleInstructionCountsShadow++
 			continue
 		}
-		e.stats.StatsAlloca++
+		e.stats.CxIrLlvmModuleInstructionCountsAlloca++
 		r.regionName = llvmValueText(fmt.Sprintf("%%f%d", r.regionStart))
 		for _, local := range locals {
 			if local.LocalOffset == r.regionStart && e.image.ImageLocalNames[local.LocalName] != "" {
@@ -499,13 +499,13 @@ func (e *emitter) where(pc uint32) (ir.ImageNameText, uint32) {
 }
 
 // stopText is the first line vm prints for stop at pc.
-func (e *emitter) stopText(pc uint32, stop Stop) llvmStringConstantText {
+func (e *emitter) stopText(pc uint32, stop CxIrLlvmModuleRunStopCode) llvmStringConstantText {
 	file, lineSourceIndex := e.where(pc)
-	return llvmStringConstantText(fmt.Sprintf("error: %s:%d, %s", file, lineSourceIndex, e.options.StopLines[stop]))
+	return llvmStringConstantText(fmt.Sprintf("error: %s:%d, %s", file, lineSourceIndex, e.options.CxIrLlvmModuleOptionsStopLineTexts[stop]))
 }
 
 // check branches to a cold block that stops the run when cond is true.
-func (e *emitter) check(cond llvmValueText, stop Stop, pc uint32) {
+func (e *emitter) check(cond llvmValueText, stop CxIrLlvmModuleRunStopCode, pc uint32) {
 	bad, ok := e.newLabel("stop"), e.newLabel("ok")
 	e.line("br i1 %s, label %%%s, label %%%s, !prof !0", cond, bad, ok)
 	e.body.WriteString(string(ok) + ":\n")
@@ -532,15 +532,15 @@ func (e *emitter) checkIndex(index llvmValueText, elementCount uint32, pc uint32
 	e.body.WriteString(string(ok) + ":\n")
 	negative, negativeLabel, rangeLabel := e.localNew(), e.newLabel("stop"), e.newLabel("stop")
 	fmt.Fprintf(&e.cold, "%s:\n  %s = icmp slt i32 %s, 0\n  br i1 %s, label %%%s, label %%%s\n", stop, negative, index, negative, negativeLabel, rangeLabel)
-	e.coldStop(negativeLabel, StopIndexNegative, pc)
-	e.coldStop(rangeLabel, StopIndexOutOfRange, pc)
+	e.coldStop(negativeLabel, CxIrLlvmModuleRunStopCodeIndexNegative, pc)
+	e.coldStop(rangeLabel, CxIrLlvmModuleRunStopCodeIndexOutOfRange, pc)
 }
 
 // coldStop writes the cold block label that stops the run with stop at pc.
-func (e *emitter) coldStop(label llvmLabelName, stop Stop, pc uint32) {
+func (e *emitter) coldStop(label llvmLabelName, stop CxIrLlvmModuleRunStopCode, pc uint32) {
 	text := e.str(e.stopText(pc, stop))
 	e.declarationAdd("cx_rt_stop", "declare void @cx_rt_stop(i32, ptr) noreturn cold nounwind")
-	fmt.Fprintf(&e.cold, "%s:\n  call void @cx_rt_stop(i32 %d, ptr %s)\n  unreachable\n", label, e.options.StopCodes[stop], text)
+	fmt.Fprintf(&e.cold, "%s:\n  call void @cx_rt_stop(i32 %d, ptr %s)\n  unreachable\n", label, e.options.CxIrLlvmModuleOptionsStopExitCodes[stop], text)
 }
 
 // stackGuardEmit ends the entry block with the native stack check of
@@ -556,8 +556,8 @@ func (e *emitter) stackGuardEmit() {
 	e.line("%%stack_over = icmp ult i64 %%stack_now64, %%stack_limit")
 	stop := e.newLabel("stop")
 	e.line("br i1 %%stack_over, label %%%s, label %%pc0, !prof !0", stop)
-	text := e.str(e.stopText(0, StopStackOverflow))
-	fmt.Fprintf(&e.cold, "%s:\n  call void @cx_rt_stack_stop(i32 %d, ptr %s)\n  unreachable\n", stop, e.options.StopCodes[StopStackOverflow], text)
+	text := e.str(e.stopText(0, CxIrLlvmModuleRunStopCodeStackOverflow))
+	fmt.Fprintf(&e.cold, "%s:\n  call void @cx_rt_stack_stop(i32 %d, ptr %s)\n  unreachable\n", stop, e.options.CxIrLlvmModuleOptionsStopExitCodes[CxIrLlvmModuleRunStopCodeStackOverflow], text)
 }
 
 func (e *emitter) emitFunction(funcIndex uint32, fn *ir.Func) error {
@@ -656,7 +656,7 @@ func (e *emitter) memAt(addr llvmValueText, offset uint32, sizeBytes uint32, pc 
 	e.line("%s = add i64 %s, %d", sum, a64, offset)
 	bad := e.localNew()
 	e.line("%s = icmp ugt i64 %s, %d", bad, sum, int64(e.dataEnd)-int64(sizeBytes))
-	e.check(bad, StopAddressInvalid, pc)
+	e.check(bad, CxIrLlvmModuleRunStopCodeAddressInvalid, pc)
 	p := e.localNew()
 	e.line("%s = getelementptr inbounds i8, ptr @cx_mem, i64 %s", p, sum)
 	return p
@@ -674,7 +674,7 @@ func (e *emitter) pointerTo32(v llvmValueText) llvmValueText {
 
 func (e *emitter) instr(pc uint32, in *ir.Instr) error {
 	if ir.OpcodeLibrary(in.InstrOpcode) {
-		e.stats.StatsRuntime++
+		e.stats.CxIrLlvmModuleInstructionCountsRuntime++
 		return e.instrLibrary(pc, in)
 	}
 	switch in.InstrOpcode {
@@ -740,7 +740,7 @@ func (e *emitter) instr(pc uint32, in *ir.Instr) error {
 		ir.OpcodeAddressOf, ir.OpcodeAddressPointer:
 		return e.instrAddress(pc, in)
 	case ir.OpcodePrintText, ir.OpcodePrintStr, ir.OpcodePrintValue, ir.OpcodeTestEqual, ir.OpcodeOutputHandOff, ir.OpcodeOutputFlush:
-		e.stats.StatsRuntime++
+		e.stats.CxIrLlvmModuleInstructionCountsRuntime++
 		return e.instrRuntime(pc, in)
 	}
 	fact := &opcodeFacts[in.InstrOpcode]
@@ -796,7 +796,7 @@ func (e *emitter) instrCallFrame(pc uint32, in *ir.Instr) error {
 	e.line("%s = add i64 %%fp64, %d", end, uint64(e.currentFunction.FuncFrameSizeBytes)+uint64(in.InstrN))
 	s := e.localNew()
 	e.line("%s = icmp ugt i64 %s, %d", s, end, e.image.ImageStackSizeBytes)
-	e.check(s, StopStackOverflow, pc)
+	e.check(s, CxIrLlvmModuleRunStopCodeStackOverflow, pc)
 	return nil
 }
 
@@ -917,7 +917,7 @@ func (e *emitter) instrAddress(pc uint32, in *ir.Instr) error {
 		e.line("%s = load %s, ptr %s, align 1", v, valueType(pointerSizeBytes), p)
 		bad := e.localNew()
 		e.line("%s = icmp uge %s %s, %d", bad, valueType(pointerSizeBytes), v, e.dataEnd)
-		e.check(bad, StopAddressInvalid, pc)
+		e.check(bad, CxIrLlvmModuleRunStopCodeAddressInvalid, pc)
 		return e.store(in, 2, "i32", 4, e.pointerTo32(v))
 	case ir.OpcodeAddressLoad:
 		slot, err := e.load(in, 0, "i32", 4)
@@ -991,7 +991,7 @@ func (e *emitter) instrRuntime(pc uint32, in *ir.Instr) error {
 		e.line("%s = call i32 @cx_rt_print_str(ptr @cx_mem, i32 %d, i32 %d, i32 %s, i32 %d)", ok, e.dataEnd, pointerSizeBytes, e.pointerTo32(v), in.InstrN)
 		bad := e.localNew()
 		e.line("%s = icmp eq i32 %s, 0", bad, ok)
-		e.check(bad, StopAddressInvalid, pc)
+		e.check(bad, CxIrLlvmModuleRunStopCodeAddressInvalid, pc)
 		return nil
 	case ir.OpcodePrintValue:
 		code := valuetypes.Code(in.InstrM)
@@ -1045,13 +1045,13 @@ func (e *emitter) instrScalar(pc uint32, in *ir.Instr, fact *OpcodeFact) error {
 			return err
 		}
 	}
-	if fact.OpcodeFactTemplate != "" && !e.options.FallbackOnly {
-		e.stats.StatsInline[in.InstrOpcode]++
+	if fact.OpcodeFactTemplate != "" && !e.options.CxIrLlvmModuleOptionsFallbackOnly {
+		e.stats.CxIrLlvmModuleInstructionCountsInline[in.InstrOpcode]++
 		r := e.localNew()
 		e.expand(fact, a, b, r, pc)
 		return e.store(in, 2, typeLlvm(fact.OpcodeFactResult), typeSize(fact.OpcodeFactResult), r)
 	}
-	e.stats.StatsFallback[in.InstrOpcode]++
+	e.stats.CxIrLlvmModuleInstructionCountsFallback[in.InstrOpcode]++
 	function := FallbackName(in.InstrOpcode)
 	param := operandType + extension(fact.OpcodeFactType)
 	params := []llvmTypeText{param}
@@ -1062,7 +1062,7 @@ func (e *emitter) instrScalar(pc uint32, in *ir.Instr, fact *OpcodeFact) error {
 	}
 	if fallbackStops(fact) {
 		params = append(params, "ptr")
-		args = append(args, llvmOperand("ptr", e.str(e.stopText(pc, StopDivideByZero))))
+		args = append(args, llvmOperand("ptr", e.str(e.stopText(pc, CxIrLlvmModuleRunStopCodeDivideByZero))))
 	}
 	if fact.OpcodeFactResult == valuetypes.UNDEFINED {
 		e.declarationAdd(function, "declare void @%s(%s) nounwind", function, llvmListJoin(params))
@@ -1167,7 +1167,7 @@ func (e *emitter) expand(fact *OpcodeFact, a, b, r llvmValueText, pc uint32) {
 		if check, found := strings.CutPrefix(line, "check "); found {
 			condition, stop, _ := strings.Cut(check, " ")
 			assert.SharedInvariantTrue(stop == "DivideByZero", assert.ViolationText("llvm: template stop "+stop))
-			e.check(llvmValueText(condition), StopDivideByZero, pc)
+			e.check(llvmValueText(condition), CxIrLlvmModuleRunStopCodeDivideByZero, pc)
 			continue
 		}
 		e.line("%s", line)

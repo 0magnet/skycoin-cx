@@ -8,9 +8,9 @@ import (
 	"runtime"
 )
 
-// State holds what GLFW and GL have once for the process, see #432. RunState
+// CxfxHostState holds what GLFW and GL have once for the process, see #432. RunState
 // holds what belongs to one run.
-type State struct {
+type CxfxHostState struct {
 	// CxfxTextBuffer is the scratch a GL name is copied into with a NUL.
 	CxfxTextBuffer []byte
 

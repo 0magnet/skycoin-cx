@@ -14,7 +14,7 @@ import (
 // The events, pictures and callbacks of one run are not in another run.
 func TestFunctionalGraphicsStatePerRun(t *testing.T) {
 	first, second := &ast.CXProgram{CxIrState: &ast.CxIrState{}}, &ast.CXProgram{CxIrState: &ast.CxIrState{}}
-	EventPush(first, Event{eventType: AppStart})
+	EventPush(first, WindowEvent{windowEventType: AppStart})
 	KeyboardEventPush(first, ActionPress, 65, 30, 0)
 	if events := runStateOf(second).eventsTake(); len(events) != 0 {
 		t.Errorf("the second run polls %d events of the first", len(events))

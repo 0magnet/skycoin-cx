@@ -147,8 +147,8 @@ HOST-126 H open 0 D M host t5-cx-library-graphics/cxfx-state.go cxfxState one te
 HOST-127 H removed 0 DR M new:window_event-read t5-cx-library-graphics/event-queue.go events one queue of window events for all programs of the process
 HOST-128 G open 3 - M new:graphics-immediate t5-cx-library-graphics/font-gltext.go * draws text with a library that calls OpenGL
 HOST-129 G open 74 - M new:graphics-immediate t5-cx-library-graphics/gl-desktop-binding.go * names the constants and functions of OpenGL
-HOST-130 T open 1 DR S new:window_event-read t5-cx-library-graphics/graphics-event.go * reads the clock of the host for an event
-HOST-131 G open 1 - S host t5-cx-library-graphics/graphics-state.go * pins memory of CX for the graphics processor
+HOST-130 T open 1 DR S new:window_event-read t5-cx-library-graphics/window-event.go * reads the clock of the host for an event
+HOST-131 G open 1 - S host t5-cx-library-graphics/cxfx-host-state.go * pins memory of CX for the graphics processor
 HOST-132 G open 28 - M cx-host-abi.sound_samples-play t5-cx-library-graphics/openal-opcodes.go * calls the OpenAL library
 HOST-133 G open 16 DR L new:graphics-immediate t5-cx-library-graphics/opengl-opcodes.go * calls OpenGL with addresses of memory of CX
 HOST-134 P open 53 DSR L new:javascript_function-call t5-cx-library-javascript/javascript-library_js.go * runs JavaScript of the page without a limit once enabled

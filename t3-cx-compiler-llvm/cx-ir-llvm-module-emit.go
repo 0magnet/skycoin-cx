@@ -12,7 +12,7 @@
 // ImageReadOnly becomes a constant. Stack, index, address and divide checks
 // stop the run with the exit code and message of the vm. A recursive function
 // compiles like C, with no depth or stack check: the stack limit of the host
-// stops a runaway. Options.StackGuard adds the native stack pointer check of
+// stops a runaway. CxIrLlvmModuleOptionsStackOverflowCheck adds the native stack pointer check of
 // decision D143 (requirement 14).
 package llvm
 
@@ -54,20 +54,20 @@ func llvmListJoin[Text llvmOperandText | llvmTypeText](list []Text) string {
 	return strings.Join(parts, ", ")
 }
 
-// Emit returns the LLVM IR module of image, or an error for an instruction
+// CxIrLlvmModuleEmitFof returns the LLVM IR module of image, or an error for an instruction
 // the target does not compile. Every function of image that has code is
 // compiled, and main runs *init and then main as the vm does.
-func Emit(image *ir.Image, options Options) ([]byte, Stats, error) {
+func CxIrLlvmModuleEmitFof(image *ir.Image, options CxIrLlvmModuleOptions) ([]byte, CxIrLlvmModuleInstructionCounts, error) {
 	e := &emitter{
 		image:        image,
 		options:      options,
 		declarations: map[SymbolName]llvmDeclarationText{},
 		strs:         map[llvmStringConstantText]llvmValueText{},
 		dataEnd:      ir.ImageDataEnd(image),
-		stats:        Stats{StatsInline: map[ir.Opcode]int{}, StatsFallback: map[ir.Opcode]int{}},
+		stats:        CxIrLlvmModuleInstructionCounts{CxIrLlvmModuleInstructionCountsInline: map[ir.Opcode]int{}, CxIrLlvmModuleInstructionCountsFallback: map[ir.Opcode]int{}},
 	}
 	e.readOnlyMark()
-	if options.Debug {
+	if options.CxIrLlvmModuleOptionsDebugMetadata {
 		e.debug = debugMetadataNew()
 	}
 	e.layouts = make([]funcLayout, len(image.ImageFuncs))
@@ -102,8 +102,8 @@ func Emit(image *ir.Image, options Options) ([]byte, Stats, error) {
 			return nil, e.stats, fmt.Errorf("%s: %w", image.ImageFuncNames[funcIndex], err)
 		}
 	}
-	if options.RefusalLine != "" {
-		e.str(llvmStringConstantText(options.RefusalLine))
+	if options.CxIrLlvmModuleOptionsRefusalLineText != "" {
+		e.str(llvmStringConstantText(options.CxIrLlvmModuleOptionsRefusalLineText))
 	}
 	e.header()
 	e.out.Write(e.body.Bytes())

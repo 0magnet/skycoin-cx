@@ -36,24 +36,24 @@ const (
 
 // buildLlvmStops maps each stop of the emitted code to the vm stop it
 // copies.
-var buildLlvmStops = [llvm.StopCount]vm.Stop{
-	llvm.StopDivideByZero:             vm.StopDivideByZero,
-	llvm.StopStackOverflow:            vm.StopStackOverflow,
-	llvm.StopIndexNegative:            vm.StopIndexNegative,
-	llvm.StopAddressInvalid:           vm.StopAddressInvalid,
-	llvm.StopIndexOutOfRange:          vm.StopIndexOutOfRange,
-	llvm.StopCipherHashStateInvalid:   vm.StopCipherHashStateInvalid,
-	llvm.StopCipherHashStateTableFull: vm.StopCipherHashStateTableFull,
-	llvm.StopNetReplayRecordMismatch:  vm.StopNetReplayRecordMismatch,
+var buildLlvmStops = [llvm.CxIrLlvmModuleRunStopCodeCount]vm.Stop{
+	llvm.CxIrLlvmModuleRunStopCodeDivideByZero:                   vm.StopDivideByZero,
+	llvm.CxIrLlvmModuleRunStopCodeStackOverflow:                  vm.StopStackOverflow,
+	llvm.CxIrLlvmModuleRunStopCodeIndexNegative:                  vm.StopIndexNegative,
+	llvm.CxIrLlvmModuleRunStopCodeAddressInvalid:                 vm.StopAddressInvalid,
+	llvm.CxIrLlvmModuleRunStopCodeIndexOutOfRange:                vm.StopIndexOutOfRange,
+	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateInvalid:         vm.StopCipherHashStateInvalid,
+	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateTableFull:       vm.StopCipherHashStateTableFull,
+	llvm.CxIrLlvmModuleRunStopCodeNetCommandOutputFileDifference: vm.StopNetReplayRecordMismatch,
 }
 
 // buildLlvmOptions gives the emitted code the exit codes and messages of vm.
-func buildLlvmOptions() llvm.Options {
-	options := llvm.Options{AssertCode: valuetypes.CXAssert}
+func buildLlvmOptions() llvm.CxIrLlvmModuleOptions {
+	options := llvm.CxIrLlvmModuleOptions{CxIrLlvmModuleOptionsAssertFailureExitCode: valuetypes.CXAssert}
 	for stop, vmStop := range buildLlvmStops {
 		code := vm.StopExitCodes[vmStop]
-		options.StopCodes[stop] = code
-		options.StopLines[stop] = llvm.StopLineText(ast.ErrorString(int(code))) + ", " + llvm.StopLineText(printer.VmStopDescription(vmStop))
+		options.CxIrLlvmModuleOptionsStopExitCodes[stop] = code
+		options.CxIrLlvmModuleOptionsStopLineTexts[stop] = llvm.CxIrLlvmModuleRunStopLineText(ast.ErrorString(int(code))) + ", " + llvm.CxIrLlvmModuleRunStopLineText(printer.VmStopDescription(vmStop))
 	}
 	return options
 }
@@ -69,14 +69,14 @@ func buildLlvm(options buildOptions) int {
 	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	llvmOptions := buildLlvmOptions()
-	llvmOptions.Debug = options.buildOptionsDebug
-	llvmOptions.StackGuard = options.buildOptionsLlvmStackGuard
+	llvmOptions.CxIrLlvmModuleOptionsDebugMetadata = options.buildOptionsDebug
+	llvmOptions.CxIrLlvmModuleOptionsStackOverflowCheck = options.buildOptionsLlvmStackGuard
 	if options.buildOptionsLlvmStackBytesText != "" {
 		stackBytes, err := strconv.ParseUint(options.buildOptionsLlvmStackBytesText, 10, 64)
 		if err != nil || stackBytes == 0 {
 			return buildFail(fmt.Sprintf("--llvm-stack-bytes %q is not a positive number of bytes", options.buildOptionsLlvmStackBytesText))
 		}
-		llvmOptions.StackBytes = stackBytes
+		llvmOptions.CxIrLlvmModuleOptionsStackSizeInBytes = stackBytes
 	}
 	linker, problem := buildLlvmLinkerChoose(options)
 	if problem != "" {
@@ -84,13 +84,13 @@ func buildLlvm(options buildOptions) int {
 	}
 	tinygoLink := linker == buildLlvmLinkerCodeTinygo && !strings.HasSuffix(options.buildOptionsOutput.Text(), buildLlvmExtension)
 	if tinygoLink {
-		llvmOptions.EntryName = buildLlvmTinygoEntryName
+		llvmOptions.CxIrLlvmModuleOptionsMainFunctionName = buildLlvmTinygoEntryName
 	}
 	image, _, outside := programrun.ExecutorLower(prgrm)
 	if code := core.OperationRefused(prgrm); code != 0 {
 		// The program is refused before it runs, as cx refuses it, so its
 		// code needs no native form.
-		llvmOptions.RefusalLine, llvmOptions.RefusalCode = core.OperationRefusalLine(prgrm, code), valuetypes.CXRuntimeLibraryDisabled
+		llvmOptions.CxIrLlvmModuleOptionsRefusalLineText, llvmOptions.CxIrLlvmModuleOptionsRefusalExitCode = core.OperationRefusalLine(prgrm, code), valuetypes.CXRuntimeLibraryDisabled
 		image, outside = ir.Image{ImageEntryInit: ir.ImageFuncNone, ImageEntryMain: ir.ImageFuncNone}, ""
 	}
 	if outside != "" {
@@ -118,14 +118,14 @@ func buildLlvm(options buildOptions) int {
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeFloatMathGo) {
 		return buildFail(buildLlvmFloatMathRefusal)
 	}
-	if llvmOptions.RefusalLine == "" {
+	if llvmOptions.CxIrLlvmModuleOptionsRefusalLineText == "" {
 		report, recursive := buildCallGraphReport(&image, options.buildOptionsDepthQuiet, options.buildOptionsRecursionRefuse)
 		fmt.Fprint(os.Stderr, report)
 		if recursive && options.buildOptionsRecursionRefuse {
 			return valuetypes.CXCompilationError
 		}
 	}
-	module, stats, err := llvm.Emit(&image, llvmOptions)
+	module, stats, err := llvm.CxIrLlvmModuleEmitFof(&image, llvmOptions)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "cx build: cannot build for llvm: %v\n", err)
 		return valuetypes.CXRuntimeNotImplemented
@@ -231,12 +231,12 @@ func buildLlvmNative(modulePath hostpath.BuiltProgramFile, output hostpath.Built
 
 // buildLlvmStatsPrint lists each scalar opcode of the module by how it was
 // emitted, inline or as a runtime call, then the totals.
-func buildLlvmStatsPrint(stats llvm.Stats) {
+func buildLlvmStatsPrint(stats llvm.CxIrLlvmModuleInstructionCounts) {
 	seen := map[ir.Opcode]bool{}
-	for op := range stats.StatsInline {
+	for op := range stats.CxIrLlvmModuleInstructionCountsInline {
 		seen[op] = true
 	}
-	for op := range stats.StatsFallback {
+	for op := range stats.CxIrLlvmModuleInstructionCountsFallback {
 		seen[op] = true
 	}
 	ops := make([]int, 0, len(seen))
@@ -247,12 +247,12 @@ func buildLlvmStatsPrint(stats llvm.Stats) {
 	inline, fallback := 0, 0
 	for _, op := range ops {
 		o := ir.Opcode(op)
-		inline += stats.StatsInline[o]
-		fallback += stats.StatsFallback[o]
-		fmt.Fprintf(os.Stderr, "llvm %s inline %d runtime %d\n", llvm.OpcodeName(o), stats.StatsInline[o], stats.StatsFallback[o])
+		inline += stats.CxIrLlvmModuleInstructionCountsInline[o]
+		fallback += stats.CxIrLlvmModuleInstructionCountsFallback[o]
+		fmt.Fprintf(os.Stderr, "llvm %s inline %d runtime %d\n", llvm.OpcodeName(o), stats.CxIrLlvmModuleInstructionCountsInline[o], stats.CxIrLlvmModuleInstructionCountsFallback[o])
 	}
 	fmt.Fprintf(os.Stderr, "llvm scalar inline %d runtime %d, other runtime calls %d, frame regions alloca %d memory %d\n",
-		inline, fallback, stats.StatsRuntime, stats.StatsAlloca, stats.StatsShadow)
+		inline, fallback, stats.CxIrLlvmModuleInstructionCountsRuntime, stats.CxIrLlvmModuleInstructionCountsAlloca, stats.CxIrLlvmModuleInstructionCountsShadow)
 }
 
 // buildLlvmRuntime returns the C runtime compiled by clang, an object kept in

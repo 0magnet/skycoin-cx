@@ -85,10 +85,10 @@ var libraryRuntimeFunctions = map[ir.Opcode]SymbolName{
 // libraryRuntimeStops is the stop of each runtime function that can fail.
 // It returns an i32 that is not 0 when it failed, and the run stops as the
 // vm stops for that opcode.
-var libraryRuntimeStops = map[ir.Opcode]Stop{
-	ir.OpcodeCipherHashStateNew:     StopCipherHashStateTableFull,
-	ir.OpcodeCipherHashStateRelease: StopCipherHashStateInvalid,
-	ir.OpcodeNetUpdate:              StopNetReplayRecordMismatch,
+var libraryRuntimeStops = map[ir.Opcode]CxIrLlvmModuleRunStopCode{
+	ir.OpcodeCipherHashStateNew:     CxIrLlvmModuleRunStopCodeCipherHashStateTableFull,
+	ir.OpcodeCipherHashStateRelease: CxIrLlvmModuleRunStopCodeCipherHashStateInvalid,
+	ir.OpcodeNetUpdate:              CxIrLlvmModuleRunStopCodeNetCommandOutputFileDifference,
 }
 
 // instrLibrary emits a system library opcode: the arguments of the pending

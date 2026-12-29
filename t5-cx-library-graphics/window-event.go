@@ -11,10 +11,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-type Event struct {
-	eventType EventType
-	action    ActionType
-	time      uint64
+type WindowEvent struct {
+	windowEventType EventType
+	action          ActionType
+	time            uint64
 	// horizontal and vertical are the width and height of a size event and
 	// the x and y of a position, cursor or mouse event.
 	horizontal float64
@@ -26,7 +26,7 @@ type Event struct {
 
 // EventPush queues event for the callbacks of the run of prgrm, with the time
 // it came.
-func EventPush(prgrm *ast.CXProgram, event Event) {
+func EventPush(prgrm *ast.CXProgram, event WindowEvent) {
 	event.time = uint64(time.Now().UnixNano())
 	state := runStateOf(prgrm)
 	state.CxfxEventsLock.Lock()
