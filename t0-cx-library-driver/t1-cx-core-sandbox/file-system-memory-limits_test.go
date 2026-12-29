@@ -30,7 +30,7 @@ func limitsTestCreate(t *testing.T, fileSystem FileSystem, text string, want Fil
 	return file
 }
 
-func limitsTestWrite(t *testing.T, file filetable.File, position int64, byteCount int, want FileErrorCode) {
+func limitsTestWrite(t *testing.T, file filetable.File, position int64, byteCount int, writtenWant int, want FileErrorCode) {
 	t.Helper()
 	if _, err := file.Seek(position, io.SeekStart); err != nil {
 		t.Fatal(err)
@@ -40,8 +40,8 @@ func limitsTestWrite(t *testing.T, file filetable.File, position int64, byteCoun
 	if err != nil {
 		code = FileErrorWrap(FileOperationWrite, "", err).FileErrorCode
 	}
-	if code != want || (err == nil) != (written == byteCount) || err != nil && written != 0 {
-		t.Fatalf("write of %d bytes at %d: %d written, code %d, want %d", byteCount, position, written, code, want)
+	if code != want || written != writtenWant {
+		t.Fatalf("write of %d bytes at %d: %d written, code %d, want %d and %d", byteCount, position, written, code, writtenWant, want)
 	}
 }
 
@@ -66,24 +66,31 @@ func TestFunctionalFileSystemMemoryLimits(t *testing.T) {
 	if fileError := DirectoryCreate(fileSystem, limitsTestPath(t, "e")); fileError == nil || fileError.FileErrorCode != FileErrorCodeEntryCountMaximum {
 		t.Errorf("a directory over the limit gives %v", fileError)
 	}
-	limitsTestWrite(t, first, 0, 60, 0)
-	limitsTestWrite(t, second, 0, 41, FileErrorCodeByteCountMaximum)
-	limitsTestWrite(t, second, 30, 10, 0)
-	limitsTestWrite(t, second, 0, 40, 0)
-	limitsTestWrite(t, second, 40, 1, FileErrorCodeByteCountMaximum)
+	limitsTestWrite(t, first, 0, 60, 60, 0)
+	limitsTestWrite(t, second, 0, 41, 40, FileErrorCodeByteCountMaximum)
+	content := make([]byte, 41)
+	if _, err := second.Seek(0, io.SeekStart); err != nil {
+		t.Fatal(err)
+	}
+	if count, err := second.Read(content); count != 40 || err != nil {
+		t.Errorf("a write over the limit left %d bytes, %v", count, err)
+	}
+	limitsTestWrite(t, second, 30, 10, 10, 0)
+	limitsTestWrite(t, second, 0, 40, 40, 0)
+	limitsTestWrite(t, second, 40, 1, 0, FileErrorCodeByteCountMaximum)
 
 	if fileError := FileRemove(fileSystem, limitsTestPath(t, "d/first")); fileError != nil {
 		t.Fatal(fileError.FileErrorText)
 	}
 	limitsTestCreate(t, fileSystem, "third", FileErrorCodeEntryCountMaximum)
-	limitsTestWrite(t, second, 40, 1, FileErrorCodeByteCountMaximum)
+	limitsTestWrite(t, second, 40, 1, 0, FileErrorCodeByteCountMaximum)
 	limitsTestClose(t, first)
 	third := limitsTestCreate(t, fileSystem, "third", 0)
-	limitsTestWrite(t, third, 0, 60, 0)
+	limitsTestWrite(t, third, 0, 60, 60, 0)
 
 	// A file that is created again starts empty and gives its bytes back.
 	limitsTestClose(t, limitsTestCreate(t, fileSystem, "third", 0))
-	limitsTestWrite(t, second, 40, 60, 0)
+	limitsTestWrite(t, second, 40, 60, 60, 0)
 	limitsTestClose(t, second)
 	limitsTestClose(t, third)
 	if fileError := DirectoryRemove(fileSystem, limitsTestPath(t, "d")); fileError != nil {
@@ -91,8 +98,8 @@ func TestFunctionalFileSystemMemoryLimits(t *testing.T) {
 	}
 	fileSystem.FileSystemMemoryEntryWrite("second", false, make([]byte, 99))
 	last := limitsTestCreate(t, fileSystem, "last", 0)
-	limitsTestWrite(t, last, 0, 2, FileErrorCodeByteCountMaximum)
-	limitsTestWrite(t, last, 0, 1, 0)
+	limitsTestWrite(t, last, 0, 2, 1, FileErrorCodeByteCountMaximum)
+	limitsTestWrite(t, last, 0, 1, 1, 0)
 	limitsTestClose(t, last)
 }
 
@@ -101,9 +108,9 @@ func TestFunctionalFileSystemMemoryLimits(t *testing.T) {
 func TestFunctionalFileSystemMemoryWriteFar(t *testing.T) {
 	file := limitsTestCreate(t, FileSystemMemoryMake(), "a", 0)
 	for _, position := range []int64{1 << 62, math.MaxInt64, FileSystemMemoryByteCountMaximumDefault} {
-		limitsTestWrite(t, file, position, 1, FileErrorCodeByteCountMaximum)
+		limitsTestWrite(t, file, position, 1, 0, FileErrorCodeByteCountMaximum)
 	}
-	limitsTestWrite(t, file, 50, 0, 0)
+	limitsTestWrite(t, file, 50, 0, 0, 0)
 	if size, err := file.Seek(0, io.SeekEnd); size != 0 || err != nil {
 		t.Errorf("the file has %d bytes, %v", size, err)
 	}
