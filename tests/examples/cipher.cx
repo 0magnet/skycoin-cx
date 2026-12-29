@@ -7,7 +7,7 @@ import "sys/string"
 func main() {
 	var pubKey []ui8
 	var secKey []ui8
-	pubKey, secKey = cipher.KeyPairGenerate()
+	pubKey, secKey = cipher.Secp256k1KeyPairGenerateFon()
 
 	// A public key is 33 bytes and a secret key 32.
 	i32.print(len(pubKey))
@@ -24,9 +24,9 @@ func main() {
 	string.PrintLine("")
 
 	// Sign the hash of a message and verify the signature.
-	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("Hello World!"))
+	var digest []ui8 = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("Hello World!"))
 	var signature []ui8
 	var signed bool
-	signature, signed = cipher.SignatureSign(digest, secKey)
-	printf("signed %v, valid %v\n", signed, cipher.SignatureVerify(digest, signature, pubKey))
+	signature, signed = cipher.Secp256k1SignatureCreateFon(digest, secKey)
+	printf("signed %v, valid %v\n", signed, cipher.Secp256k1SignatureVerifyFof(digest, signature, pubKey))
 }

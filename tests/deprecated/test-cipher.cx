@@ -4,7 +4,7 @@ import "sys/cipher"
 func main() {
 	var pubKey []ui8
 	var secKey []ui8
-	pubKey, secKey = cipher.KeyPairGenerate()
+	pubKey, secKey = cipher.Secp256k1KeyPairGenerateFon()
 
 	test(len(pubKey), 33, "PubKey length does not match.")
 	test(len(secKey), 32, "SecKey length does not match.")

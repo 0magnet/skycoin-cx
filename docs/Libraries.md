@@ -75,7 +75,7 @@ default and has a deterministic alternative.
 
 | library | why | instead |
 |---|---|---|
-| `clock` | reads the host clock, nothing is recorded | take the time as a program argument, or read `net.Clock` under `--net-replay` |
+| `clock` | reads the host clock, nothing is recorded | take the time as a program argument, or read `net.SocketEventBatchTimeInMillisecondsReadFof` under `--net-replay` |
 | `random` | draws from `math/rand` unless the run seeds it | a generator written in CX from a seed argument. Chain mode seeds it and allows it |
 | `graphics` | opens host windows and reads host input, nothing is recorded | the `terminal` library for a text interface |
 | `js` | reaches the page, its network, camera and microphone, nothing is recorded | none, it is for programs that run in a browser on purpose, see [JavascriptLibrary.md](JavascriptLibrary.md) |
@@ -98,15 +98,15 @@ Not libraries of skycoin-cx:
 
 Utilities that still read the host:
 
-- `cipher.KeyPairGenerate`, `cipher.SignatureSign` (secp256k1 with a random
-  nonce), `cipher.MlKem768KeyPairGenerate` and `cipher.MlKem768Encapsulate`
+- `cipher.Secp256k1KeyPairGenerateFon`, `cipher.Secp256k1SignatureCreateFon` (secp256k1 with a random
+  nonce), `cipher.MlKem768KeyPairGenerateFon` and `cipher.MlKem768SharedKeyEncapsulateFon`
   draw host entropy through Go.
 - `cxir` writes its text to `os.Stdout` and `regexp` reports a bad
   expression on `os.Stderr`, past the terminal output. Both are in
   `packagekind-allowlist.txt`.
 
 The core vm (`t3-cx-runtime-vm`) imports `t1-cx-core-networkbatch` for
-`net.Update`. That goes away when `NetUpdate` becomes a command (T55f).
+`net.SocketEventBatchUpdateFon`. That goes away when `NetUpdate` becomes a command (T55f).
 
 ## 2. Proposal
 

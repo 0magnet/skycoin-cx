@@ -13,45 +13,45 @@ import (
 func CipherOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 796:
-		OpCipherHashOfBytes(prgrm, inputs, outputs)
+		OpCipherBlake3DigestOfBytesComputeFof(prgrm, inputs, outputs)
 	case 797:
-		OpCipherHashStateNew(prgrm, inputs, outputs)
+		OpCipherBlake3HashStateCreateFon(prgrm, inputs, outputs)
 	case 798:
-		OpCipherHashStateWrite(prgrm, inputs, outputs)
+		OpCipherBlake3HashStateBytesAppendFon(prgrm, inputs, outputs)
 	case 799:
-		OpCipherHashStateSum(prgrm, inputs, outputs)
+		OpCipherBlake3HashStateDigestComputeFof(prgrm, inputs, outputs)
 	case 800:
-		OpCipherHashStateRelease(prgrm, inputs, outputs)
+		OpCipherBlake3HashStateReleaseFon(prgrm, inputs, outputs)
 	case 801:
-		OpCipherSignatureVerify(prgrm, inputs, outputs)
+		OpCipherSecp256k1SignatureVerifyFof(prgrm, inputs, outputs)
 	case 802:
-		OpCipherSignatureRecoverPubKey(prgrm, inputs, outputs)
+		OpCipherSecp256k1PublicKeyFromSignatureRecoverFof(prgrm, inputs, outputs)
 	case 803:
-		OpCipherSignatureSign(prgrm, inputs, outputs)
+		OpCipherSecp256k1SignatureCreateFon(prgrm, inputs, outputs)
 	case 804:
-		OpCipherKeyPairGenerate(prgrm, inputs, outputs)
+		OpCipherSecp256k1KeyPairGenerateFon(prgrm, inputs, outputs)
 	case 984:
-		OpCipherSha256OfBytes(prgrm, inputs, outputs)
+		OpCipherSha256DigestOfBytesComputeFof(prgrm, inputs, outputs)
 	case 985:
-		OpCipherHmacSha256OfBytes(prgrm, inputs, outputs)
+		OpCipherHmacSha256AuthenticationCodeComputeFof(prgrm, inputs, outputs)
 	case 986:
-		OpCipherChaCha20Poly1305Seal(prgrm, inputs, outputs)
+		OpCipherChaCha20Poly1305PlaintextEncryptFof(prgrm, inputs, outputs)
 	case 987:
-		OpCipherChaCha20Poly1305Open(prgrm, inputs, outputs)
+		OpCipherChaCha20Poly1305CiphertextDecryptFof(prgrm, inputs, outputs)
 	case 988:
-		OpCipherPubKeyOfSecKey(prgrm, inputs, outputs)
+		OpCipherSecp256k1PublicKeyFromSecretKeyDeriveFof(prgrm, inputs, outputs)
 	case 989:
-		OpCipherEcdhSharedSecret(prgrm, inputs, outputs)
+		OpCipherSecp256k1SharedSecretDeriveFof(prgrm, inputs, outputs)
 	case 990:
-		OpCipherMlKem768KeyPairGenerate(prgrm, inputs, outputs)
+		OpCipherMlKem768KeyPairGenerateFon(prgrm, inputs, outputs)
 	case 991:
-		OpCipherMlKem768EncapsulationKeyOfSeed(prgrm, inputs, outputs)
+		OpCipherMlKem768EncapsulationKeyFromSeedDeriveFof(prgrm, inputs, outputs)
 	case 992:
-		OpCipherMlKem768Encapsulate(prgrm, inputs, outputs)
+		OpCipherMlKem768SharedKeyEncapsulateFon(prgrm, inputs, outputs)
 	case 993:
-		OpCipherMlKem768EncapsulateDerandomized(prgrm, inputs, outputs)
+		OpCipherMlKem768SharedKeyFromRandomBytesEncapsulateFof(prgrm, inputs, outputs)
 	case 994:
-		OpCipherMlKem768Decapsulate(prgrm, inputs, outputs)
+		OpCipherMlKem768SharedKeyDecapsulateFof(prgrm, inputs, outputs)
 	default:
 		return false
 	}

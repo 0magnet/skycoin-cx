@@ -314,7 +314,7 @@ func main() {
 	var closed bool
 	for i = 0; i < 1000; i++ {
 		closed = os.FileDescriptorCloseFon(-1)
-		closed = net.Close(-1)
+		closed = net.SocketCloseFon(-1)
 	}
 }
 `

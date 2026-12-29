@@ -48,7 +48,7 @@ func main() {
 	var digest []ui8
 	var i i32
 	for i = 0; i < %d; i++ {
-		digest = cipher.HashOfBytes(data)
+		digest = cipher.Blake3DigestOfBytesComputeFof(data)
 	}
 	test(len(digest) > 0, true, "a digest")
 }
@@ -66,12 +66,12 @@ import "sys/string"
 func main() {
 	var data []ui8 = string.StringToBytesConvertFof("%s")
 	var i i32
-	var state i32 = cipher.HashStateNew()
+	var state i32 = cipher.Blake3HashStateCreateFon()
 	for i = 0; i < %d; i++ {
-		cipher.HashStateWrite(state, data)
+		cipher.Blake3HashStateBytesAppendFon(state, data)
 	}
-	var digest []ui8 = cipher.HashStateSum(state)
-	cipher.HashStateRelease(state)
+	var digest []ui8 = cipher.Blake3HashStateDigestComputeFof(state)
+	cipher.Blake3HashStateReleaseFon(state)
 	test(len(digest) > 0, true, "a digest")
 }
 `, strings.Repeat("a", size), runCipherCallCount)
@@ -90,11 +90,11 @@ import "sys/string"
 func main() {
 	var pubKey []ui8 = %s
 	var signature []ui8 = %s
-	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("abc"))
+	var digest []ui8 = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc"))
 	var valid bool
 	var i i32
 	for i = 0; i < %d; i++ {
-		valid = cipher.SignatureVerify(digest, signature, pubKey)
+		valid = cipher.Secp256k1SignatureVerifyFof(digest, signature, pubKey)
 	}
 	test(valid, true, "the signature verifies")
 }
@@ -102,14 +102,14 @@ func main() {
 }
 
 // runCipherPrograms are the programs of TestFunctionalRunCipherAllocs and
-// BenchmarkRunCipher. LoopWithoutCalls is the loop of HashOfBytes-64 with
+// BenchmarkRunCipher. LoopWithoutCalls is the loop of Blake3DigestOfBytesComputeFof-64 with
 // the call left out, the time per call that is not the library.
 func runCipherPrograms(tb testing.TB) []runBenchProgram {
 	return []runBenchProgram{
-		{"LoopWithoutCalls", strings.Replace(runCipherHashSource(64), "digest = cipher.HashOfBytes(data)", "digest = data", 1), 0},
-		{"HashOfBytes-64", runCipherHashSource(64), 0},
-		{"HashOfBytes-1024", runCipherHashSource(1024), 0},
-		{"Sha256OfBytes-64", strings.Replace(runCipherHashSource(64), "cipher.HashOfBytes(data)", "cipher.Sha256OfBytes(data)", 1), 0},
+		{"LoopWithoutCalls", strings.Replace(runCipherHashSource(64), "digest = cipher.Blake3DigestOfBytesComputeFof(data)", "digest = data", 1), 0},
+		{"Blake3DigestOfBytesComputeFof-64", runCipherHashSource(64), 0},
+		{"Blake3DigestOfBytesComputeFof-1024", runCipherHashSource(1024), 0},
+		{"Sha256DigestOfBytesComputeFof-64", strings.Replace(runCipherHashSource(64), "cipher.Blake3DigestOfBytesComputeFof(data)", "cipher.Sha256DigestOfBytesComputeFof(data)", 1), 0},
 		{"HashStateWrite-1024", runCipherHashStateSource(1024), 0},
 		{"SignatureVerify", runCipherVerifySource(tb), 0},
 	}
@@ -209,8 +209,8 @@ func main() {
 	var state i32
 	var i i32
 	for i = 0; i < 1000; i++ {
-		state = cipher.HashStateNew()
-		cipher.HashStateRelease(state)
+		state = cipher.Blake3HashStateCreateFon()
+		cipher.Blake3HashStateReleaseFon(state)
 	}
 }
 `

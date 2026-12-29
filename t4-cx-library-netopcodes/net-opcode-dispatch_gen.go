@@ -11,39 +11,39 @@ import (
 func NetOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 805:
-		OpNetUpdate(prgrm, inputs, outputs)
+		OpNetSocketEventBatchUpdateFon(prgrm, inputs, outputs)
 	case 806:
-		OpNetReadyCount(prgrm, inputs, outputs)
+		OpNetSocketEventUnreadCountReadFof(prgrm, inputs, outputs)
 	case 807:
-		OpNetReadyNext(prgrm, inputs, outputs)
+		OpNetSocketEventNextReadFon(prgrm, inputs, outputs)
 	case 808:
-		OpNetClock(prgrm, inputs, outputs)
+		OpNetSocketEventBatchTimeInMillisecondsReadFof(prgrm, inputs, outputs)
 	case 809:
-		OpNetRead(prgrm, inputs, outputs)
+		OpNetSocketEventBytesReadFon(prgrm, inputs, outputs)
 	case 810:
-		OpNetWrite(prgrm, inputs, outputs)
+		OpNetSocketSendQueueBytesAppendFon(prgrm, inputs, outputs)
 	case 811:
-		OpNetClose(prgrm, inputs, outputs)
+		OpNetSocketCloseFon(prgrm, inputs, outputs)
 	case 812:
-		OpNetTimeoutSet(prgrm, inputs, outputs)
+		OpNetSocketTimeoutInMillisecondsSetFon(prgrm, inputs, outputs)
 	case 813:
-		OpNetTCPListen(prgrm, inputs, outputs)
+		OpNetTcpSocketListenFon(prgrm, inputs, outputs)
 	case 814:
-		OpNetTCPDial(prgrm, inputs, outputs)
+		OpNetTcpSocketConnectFon(prgrm, inputs, outputs)
 	case 815:
-		OpNetUDPListen(prgrm, inputs, outputs)
+		OpNetUdpSocketBindFon(prgrm, inputs, outputs)
 	case 816:
-		OpNetUDPDial(prgrm, inputs, outputs)
+		OpNetUdpSocketConnectFon(prgrm, inputs, outputs)
 	case 817:
-		OpNetUDPReadFrom(prgrm, inputs, outputs)
+		OpNetUdpSocketEventDatagramReadFon(prgrm, inputs, outputs)
 	case 818:
-		OpNetUDPWriteTo(prgrm, inputs, outputs)
+		OpNetUdpSocketSendQueueDatagramAppendFon(prgrm, inputs, outputs)
 	case 819:
-		OpNetUDPPeerResolve(prgrm, inputs, outputs)
+		OpNetUdpPeerTableAddressAddFon(prgrm, inputs, outputs)
 	case 1043:
-		OpNetWriteWaitSet(prgrm, inputs, outputs)
+		OpNetTcpSocketSendWaitEnabledSetFon(prgrm, inputs, outputs)
 	case 1044:
-		OpNetReadPauseSet(prgrm, inputs, outputs)
+		OpNetTcpSocketReceivePauseEnabledSetFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}

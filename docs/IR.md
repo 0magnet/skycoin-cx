@@ -825,8 +825,8 @@ one loop, and vm fails on a program that does not lower.
 * A call through `LibraryCall`, `osproc.Run` of the osproc library, does not
   lower, `ReasonLibraryFunctionOutsideSubset`. The image has no library call
   opcode (D119).
-* The library opcodes that run on vm, `cipher.HashStateNew`,
-  `cipher.HashStateRelease`, every function of `sys/net`, `os.FileDescriptorCloseFon`,
+* The library opcodes that run on vm, `cipher.Blake3HashStateCreateFon`,
+  `cipher.Blake3HashStateReleaseFon`, every function of `sys/net`, `os.FileDescriptorCloseFon`,
   `os.FileDescriptorOffsetSetFon`, `os.FileDescriptorSyncFon`, the three of `terminal` (D142), the 25 of
   `reflect` and the three of `serialize` (D150), the 15 of `meta`
   (D151), the 35 of `cxir` (D153) and the 17 of `compiler` (D152), each

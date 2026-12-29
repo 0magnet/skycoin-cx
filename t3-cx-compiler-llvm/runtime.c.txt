@@ -771,7 +771,7 @@ CX_CONVERT_FROM(f64, double)
 
 #ifndef CX_RT_NET_NONE
 // The net library, decision D119, as t1-cx-core-networkbatch runs it: sockets are read
-// when the program calls net.Update, everything that arrived becomes one
+// when the program calls net.SocketEventBatchUpdateFon, everything that arrived becomes one
 // batch sorted by socket handle, and the writes of a batch are sent at the
 // next update. With CX_NET_REPLAY set the batches come from a replay record
 // and no socket is opened, so a native run prints what the recorded run
@@ -813,7 +813,7 @@ typedef struct {
 	int32_t socketVisibleBytes;
 	int32_t socketDropped;
 	int32_t socketSendLength;
-	// socketWriteNoWait is set by net.WriteWaitSet. socketFlush is then being
+	// socketWriteNoWait is set by net.TcpSocketSendWaitEnabledSetFon. socketFlush is then being
 	// sent, the bytes from socketFlushSent on, and socketSending is 1 until
 	// the program sees netTriggerSent.
 	int32_t socketFlushLength, socketFlushSent;

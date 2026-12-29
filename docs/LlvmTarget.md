@@ -144,7 +144,7 @@ cache and links the object with each program.
 ## System libraries
 
 A function of a system library that is its own opcode and runs on vm, such
-as `cipher.HashStateNew` (decision D119), has a native form: a C function
+as `cipher.Blake3HashStateCreateFon` (decision D119), has a native form: a C function
 of `runtime.c.txt` that takes the block at sp, its inputs then its outputs,
 as the vm form does, `cx_rt_cipher_hash_state_new` and so on. It is
 compiled into the executable with the rest of the runtime, so nothing is

@@ -9,8 +9,10 @@ import (
 // NameCheckOperationVerbs are verbs of commands and of CX functions that are not in
 // NameCheckVerbs, which holds the verbs that may not lead a Go function.
 var NameCheckOperationVerbs = map[NameWordText]bool{
-	"accept": true, "compare": true, "compile": true, "concatenate": true, "connect": true, "exit": true, "finish": true, "flush": true, "identify": true,
-	"listen": true, "move": true, "receive": true, "rename": true, "seek": true,
+	"accept": true, "bind": true, "compare": true, "compile": true, "concatenate": true, "connect": true,
+	"decapsulate": true, "decrypt": true, "derive": true, "encapsulate": true, "encrypt": true,
+	"exit": true, "finish": true, "flush": true, "identify": true,
+	"listen": true, "move": true, "receive": true, "recover": true, "rename": true, "seek": true,
 	"send": true, "sync": true, "trim": true, "wait": true,
 }
 

@@ -22,7 +22,7 @@ func TestIntegrationNetAddressIPv6Host(t *testing.T) {
 	source := `package main
 import "sys/net"
 func main() {
-	var listener i32 = net.TCPListen("::1", 0)
+	var listener i32 = net.TcpSocketListenFon("::1", 0)
 	var client i32
 	var done bool
 	var count i32
@@ -33,12 +33,12 @@ func main() {
 	var i i32
 	var updates i32
 	for done == false && updates < 500 {
-		count = net.Update(20)
+		count = net.SocketEventBatchUpdateFon(20)
 		updates++
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.ReadyNext()
+			handle, trigger, message, detail = net.SocketEventNextReadFon()
 			if trigger == net.TriggerListening {
-				client = net.TCPDial("::1", detail)
+				client = net.TcpSocketConnectFon("::1", detail)
 			}
 			if trigger == net.TriggerConnected {
 				printf("connected\n")
