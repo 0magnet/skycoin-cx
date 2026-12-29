@@ -15,7 +15,7 @@ five ways to put the two together, and a server that offers many hosts.
 | C | ABI struct in the same process | yes | same | shared | built, used by both loops, `cx build` and js/wasm |
 | D | ABI struct to another process on the same computer | yes | other | copied over loopback | not built |
 | E | ABI struct to a remote computer | yes | other | copied | not built |
-| F | CX ABI host server | yes | same | shared | not built |
+| F | CX ABI host server | yes | same | shared | built, see [CxAbiHostServer.md](CxAbiHostServer.md) |
 
 ## All ways
 
@@ -120,8 +120,9 @@ The structs go over a network connection, such as TCP or a skywire connection.
 
 ## F. CX ABI host server
 
-The server is one process, `cx-abi-host-server`. It runs the CX code of the
-agents itself, each in an environment with its own state. It is not built yet.
+The server is one process, `cx abi-host-server`. It runs the CX code of the
+agents itself, each in an environment with its own state. Points 8, 10, 11 and 12
+are not built, see [CxAbiHostServer.md](CxAbiHostServer.md).
 
 1. A command of the CX code stays a function call inside of the server. It
    crosses no connection and is as fast as in C.
@@ -157,8 +158,6 @@ of [NamingStandard.md](NamingStandard.md) again before it is built.
 
 | kind | names |
 |---|---|
-| commands of the server | `environment_create`, `environment_remove`, `environment-execution_start`, `environment-execution_exit-code-read`, `environment-execution_output-bytes-read`, `environment-execution_stop` |
-| fields of these commands | `environment_execution_gid`, `cx_ir_image_bytes`, `environment_index`, `cx_agent_gid` |
 | files and network | `file-directory_*`, `network-tcp-socket_*`, `network-udp-socket_*`, `network-domain-name_address-resolve` |
 | operating system | `operating-system-variable_text-read` |
 | graphics and browser | `graphics-window_event-read`, `graphics-asynchronous_*`, `browser-javascript_function-call` |

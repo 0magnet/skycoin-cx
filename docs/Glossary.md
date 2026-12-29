@@ -15,6 +15,7 @@ changes, the names that use the word are checked again.
 | Command | one request of CX code to a host, one struct with one type code | a line typed in a shell |
 | Command Output File | the file that keeps the outputs of the host for each command of one run, so that a later run gets the same outputs | the text that a program prints |
 | Connection | one network connection between an agent and the server, with its socket file descriptor | the right to use an environment |
+| CX IR Run | one run of the CX IR that the compiler made from a CX source, in one environment | the source |
 | Decode | the work of an LLM that turns the tokens of a context into the tokens of an output | reading a file format |
 | Definition | the constant description of one command, its number, name and fields | an object of the compiler, which ObjectModel.md calls Def |
 | Environment | one CxAbiHostState, with its own strings, buffers, files, clock and random seed | the environment variables of an operating system |
@@ -33,6 +34,7 @@ changes, the names that use the word are checked again.
 | Mng | the struct that holds the array of all objects of one type and gives out their Gids, see [ObjectModel.md](ObjectModel.md) | a person or a process |
 | Operating System | Linux, macOS or Windows on the real computer | the CX desktop |
 | Output | the fields of a command struct that the host writes, with the error code | the text that a program prints |
+| Printed Bytes | what one run and its compiler wrote with `print` and `printf` or as errors | the output of a command |
 | Random Seed | the 32 bytes from which all random numbers of a run follow | a random number |
 | Reader | a type that reads one file from start to end | |
 | Ring | the bytes that hold the command structs with variable bytes of one run, used again from the start | |

@@ -77,6 +77,10 @@ func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, 
 		sources[i] = string(source)
 	}
 
+	if host != nil && host.ProgramRunOptionsSourceText != "" {
+		fileNames, sources = []ast.CXSourceFilePathText{programRunSourceName}, []string{host.ProgramRunOptionsSourceText}
+	}
+
 	// Setting what function to start in if using the REPL.
 	repl.TargetFunctionName = opcodetable.MainFunction
 	repl.SessionSourceFilesSet(fileNames, sources)

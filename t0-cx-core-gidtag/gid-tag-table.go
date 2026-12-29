@@ -52,4 +52,5 @@ var Table = []Tag{
 	{"LlmContext", 0x25, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-cxabihostllmserver"},
 	{"LlmDecode", 0x26, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-cxabihostllmserver"},
 	{"CxAbiHostState", 0x27, VariantObject, RangeSystemLibrary, "t1-cx-core-cxabi"},
+	{"CxAbiHostConnection", 0x28, VariantObject, RangeSystemLibrary, "t3-cx-host-cxabihostserver"},
 }

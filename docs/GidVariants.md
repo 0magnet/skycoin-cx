@@ -117,6 +117,7 @@ type, interned and library resource handles.
 | `0x25` | `LlmContext` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-context.context_create` |
 | `0x26` | `LlmDecode` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-asynchronous.decode-queue_context-add` |
 | `0x27` | `CxAbiHostState` | object | t1-cx-core-cxabi | server, one environment of `CxAbiHostStateMng` |
+| `0x28` | `CxAbiHostConnection` | object | t3-cx-host-cxabihostserver | server, one agent that is connected |
 | `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxTypeOfValueGet` |
 | `0x41` | `ReflectFunction` | interned | t2-cx-core-reflecttable | function, `reflect.CxStructMethodFunctionGet`, `meta.CxFunctionDefinitionBegin` |
 | `0x42` | `MetaPackage` | interned | t2-cx-core-reflecttable | package, `meta.CxPackageDefinitionBegin` |
