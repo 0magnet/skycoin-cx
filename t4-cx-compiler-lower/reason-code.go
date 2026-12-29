@@ -42,7 +42,7 @@ const (
 	// ReasonOperandOutsideFrame is a stack operand that does not fit the frame
 	// of its function.
 	ReasonOperandOutsideFrame
-	// ReasonLibraryFunctionOutsideSubset is a call through LibraryCall, osproc.Run
+	// ReasonLibraryFunctionOutsideSubset is a call through LibraryCall, osproc.CommandWithJoinedOutputExecuteFon
 	// of the osproc library, which does not run on vm.
 	ReasonLibraryFunctionOutsideSubset
 	// ReasonOperationRefused is a program that uses a library opcode its run

@@ -877,15 +877,21 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 }
 
 // renamedOpcodeRecord records the compile error for name at file and line
-// when it is a former opcode name, see constants.OpcodeRenameTable.
+// when it is a former name of an opcode or of a library function, see
+// opcodetable.OpcodeRenameTable and opcodetable.LibraryFunctionRenameTable.
 func renamedOpcodeRecord(prgrm *ast.CXProgram, file ast.SourceFileGid, line int, builtinName opcodetable.CXBuiltinName) bool {
 	rename, found := opcodetable.OpcodeRenamed(builtinName)
+	builtinNameNew, version := rename.BuiltinNameNew, rename.Version
 	if !found {
-		return false
+		libraryRename, libraryFound := opcodetable.LibraryFunctionRenamedFindFof(builtinName)
+		if !libraryFound {
+			return false
+		}
+		builtinNameNew, version = libraryRename.BuiltinNameNew, libraryRename.Version
 	}
-	operands := ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, builtinName), ast.CompileErrorOperandIntern(prgrm, rename.BuiltinNameNew), rename.Version}
+	operands := ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, builtinName), ast.CompileErrorOperandIntern(prgrm, builtinNameNew), version}
 	oldPkg, _ := builtinNamePackage(builtinName)
-	if pkg, cut := builtinNamePackage(rename.BuiltinNameNew); cut && pkg != oldPkg && syspackages.PackageDefault(pkg) {
+	if pkg, cut := builtinNamePackage(builtinNameNew); cut && pkg != oldPkg && syspackages.PackageDefault(pkg) {
 		operands[3] = ast.CompileErrorOperandIntern(prgrm, pkg)
 		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeOpcodeRenamedImport, file, line, operands)
 		return true

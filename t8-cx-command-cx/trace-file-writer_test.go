@@ -46,7 +46,7 @@ func main() {
 	var closed bool = os.FileDescriptorCloseFon(h)
 	text, found := os.FileTextReadFof("out.txt")
 	printf("%s", text)
-	runError, code, output := osproc.Run("sh -c 'echo hi; exit 3'", 0, 0, ".")
+	runError, code, output := osproc.CommandWithJoinedOutputExecuteFon("sh -c 'echo hi; exit 3'", 0, 0, ".")
 	printf("%s", output)
 }
 `

@@ -11,7 +11,7 @@ type TraceProgramRun struct {
 	TraceProgramRunError    int32
 	TraceProgramRunExitCode int32
 	// TraceProgramRunOutput is the standard output, or both outputs for
-	// osproc.Run, which joins them.
+	// osproc.CommandWithJoinedOutputExecuteFon, which joins them.
 	TraceProgramRunOutput []byte
 	TraceProgramRunStderr []byte
 }

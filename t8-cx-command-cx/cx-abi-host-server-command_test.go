@@ -187,7 +187,7 @@ func TestIntegrationServerComputerRefused(t *testing.T) {
 	programRunTestProgramWrite(t, directory, "secret.cx", "package secret\n\nfunc Number() (number i32) {\n\tnumber = 4321\n}\n")
 	for _, source := range []string{
 		"package main\n\nimport \"../../../../../../../../../.." + strings.ReplaceAll(directory, "\\", "/") + "\"\n\nfunc main() {\n\tprintf(\"%d\\n\", secret.Number())\n}\n",
-		"package main\n\nimport \"sys/osproc\"\n\nfunc main() {\n\terror, exitCode, output := osproc.Run(\"echo 4321\", 100, 1000, \"\")\n\tprintf(\"%s\\n\", output)\n}\n",
+		"package main\n\nimport \"sys/osproc\"\n\nfunc main() {\n\terror, exitCode, output := osproc.CommandWithJoinedOutputExecuteFon(\"echo 4321\", 100, 1000, \"\")\n\tprintf(\"%s\\n\", output)\n}\n",
 		"package main\n\nimport \"sys/net\"\n\nfunc main() {\n\tprintf(\"%d\\n\", net.SocketEventBatchUpdateFon(1))\n}\n",
 	} {
 		agent.serverCommandTestAgentRunStart(t, hostStateGid, source)

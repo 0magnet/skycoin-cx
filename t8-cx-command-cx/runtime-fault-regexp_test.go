@@ -31,7 +31,7 @@ func runtimeFaultRegexpPoolLimit(prgrm *ast.CXProgram, room int) {
 func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 	initProgram()
 	discardStdout(t)
-	compileRunSources(t, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.MustCompile(sprintf(\"pool%dfull\", i)) } }\n"})
+	compileRunSources(t, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.RegularExpressionWithRunFaultCompileFon(sprintf(\"pool%dfull\", i)) } }\n"})
 	runtimeFaultRegexpPoolLimit(astbuild.AST, 4)
 	prgrm := astbuild.AST
 	if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
@@ -51,7 +51,7 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 // next new expression is the runtime error.
 func TestFunctionalRuntimeFaultRegexpPoolFullExistingExpression(t *testing.T) {
 	initProgram()
-	compileRunSources(t, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.MustCompile(sprintf(\"existing%dheld\", i)) }; r = regexp.MustCompile(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.MustCompile(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
+	compileRunSources(t, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.RegularExpressionWithRunFaultCompileFon(sprintf(\"existing%dheld\", i)) }; r = regexp.RegularExpressionWithRunFaultCompileFon(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.RegularExpressionWithRunFaultCompileFon(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
 	runtimeFaultRegexpPoolLimit(astbuild.AST, 4)
 	prgrm := astbuild.AST
 	var runError error

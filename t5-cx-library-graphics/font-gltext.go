@@ -11,7 +11,7 @@ import (
 	"github.com/skycoin/gltext"
 )
 
-// Font is a font that gltext.LoadTrueType loaded, by its handle in
+// Font is a font that gltext.FontTrueTypeFileWithFixedPipelineLoadFon loaded, by its handle in
 // State.CxfxFontTable.
 type Font = gltext.Font
 

@@ -5,7 +5,7 @@ import (
 	"os"
 )
 
-// OsprocCommandRunFunction runs one osproc.Run: command in directory, its
+// OsprocCommandRunFunction runs one osproc.CommandWithJoinedOutputExecuteFon: command in directory, its
 // output cut to outputSizeMaxBytes bytes when outputSizeMaxBytes is above 0,
 // given up after timeoutMilliseconds when timeoutMilliseconds is above 0.
 type OsprocCommandRunFunction func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte)

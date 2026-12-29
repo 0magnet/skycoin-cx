@@ -120,7 +120,7 @@ document or check script.
     from the library down, `constants.OpcodeCipherHashStateNew`. Nothing is
     loaded or registered at run time (decision D119). The loader refuses a
     program that uses an opcode of a library its run does not enable, once
-    before the run, so the run loop never checks a library. `osproc.Run` of the
+    before the run, so the run loop never checks a library. `osproc.CommandWithJoinedOutputExecuteFon` of the
     osproc library is still called through the opcode `LibraryCall` with a
     library number and a function number, and the run checks at every
     call that the library is enabled. The other osproc functions are

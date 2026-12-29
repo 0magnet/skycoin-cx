@@ -214,8 +214,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("--enable=file test-os-sandbox.cx", valuetypes.CXSuccess, "program paths stay inside the sandbox (skycoin-cx#433)")
 	t.RunWant("test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are the file library", "library file is not enabled, enable it with --enable=file")
 	t.RunWant("--enable=file.DirectoryTreeCreateFon,file.DirectoryEntryNamesReadFof,file.DirectoryTreeRemoveFon test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.FileWithReadAccessOpenFon is not enabled, enable it with --enable=file.FileWithReadAccessOpenFon")
-	t.Run("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.Run with an empty command returns osproc.RUN_EMPTY_CMD")
-	t.RunWant("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.FileCreateFon, os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, os.FileRemoveFon, osproc.Run and os.CxIrRunExitFon, on the old loop", "0\nbefore exit\n")
+	t.Run("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.CommandWithJoinedOutputExecuteFon with an empty command returns osproc.RUN_EMPTY_CMD")
+	t.RunWant("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.FileCreateFon, os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, os.FileRemoveFon, osproc.CommandWithJoinedOutputExecuteFon and os.CxIrRunExitFon, on the old loop", "0\nbefore exit\n")
 	t.RunWant("--enable=file,osproc,clock --executor=vm test-vm-host.cx", 3, "the same host calls on vm", "0\nbefore exit\n")
 	t.RunWant("--enable=cx-host-abi --executor=old test-host-abi.cx", valuetypes.CXSuccess, "the test, string and buffer commands of the host ABI on the old loop", "")
 	t.RunWant("--enable=cx-host-abi --executor=vm test-host-abi.cx", valuetypes.CXSuccess, "the same commands on vm", "")
@@ -241,7 +241,7 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--executor=old test-library-clock.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the clock without --enable=clock is refused before the old loop runs it (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library clock is not enabled, enable it with --enable=clock\n")
 	t.RunWant("--executor=vm test-library-clock.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the clock without --enable=clock is refused before vm runs it (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library clock is not enabled, enable it with --enable=clock\n")
 	t.RunWant("--enable=clock --executor=vm test-library-clock.cx", valuetypes.CXSuccess, "--enable=clock lets vm read the clock (#822)", "true\n")
-	t.RunWant("--enable=clock.UnixNano test-library-clock.cx", valuetypes.CXSuccess, "--enable takes one clock operation (#822)", "true\n")
+	t.RunWant("--enable=clock.UnixTimeInNanosecondsReadFof test-library-clock.cx", valuetypes.CXSuccess, "--enable takes one clock operation (#822)", "true\n")
 	t.RunWant("test-library-random.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that draws a random number without --enable=random is refused before it runs (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library random is not enabled, enable it with --enable=random\n")
 	t.RunWant("--enable=random test-library-random.cx", valuetypes.CXSuccess, "--enable=random lets a program draw (#822)", "5\n")
 	t.RunWant("--enable=random --disable=random.i32.rand test-library-random.cx", valuetypes.CXRuntimeLibraryDisabled, "a random operation keeps the type in its name (#822)", "operation random.i32.rand is not enabled")
@@ -292,11 +292,11 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-os-getwd.cx", valuetypes.CXRuntimeLibraryDisabled, "a str library call that is not enabled stops the old loop (skycoin-cx#492)", "library file is not enabled, enable it with --enable=file")
 	t.RunWant("test-net-tcp.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/net is the net library (skycoin-cx#492)", "library net is not enabled, enable it with --enable=net")
 	t.RunWant("--net-record=a.netreplay --net-replay=b.netreplay test-net-tcp.cx", valuetypes.CXCompilationError, "a run records or replays the net library, not both (skycoin-cx#508)", "--net-record and --net-replay cannot both be given")
-	t.RunWant("test-osproc-run-empty.cx", valuetypes.CXRuntimeLibraryDisabled, "osproc.Run is the osproc library (skycoin-cx#492)", "library osproc is not enabled, enable it with --enable=osproc")
-	t.RunWant("--enable=osproc test-osproc-run.cx ++cx="+testCxPath, valuetypes.CXSuccess, "osproc.RunOutputSplit, osproc.RunStart, osproc.RunPoll, osproc.RunKill, osproc.RunWait and osproc.EnvironmentVariableRead", "osproc tests done\n")
+	t.RunWant("test-osproc-run-empty.cx", valuetypes.CXRuntimeLibraryDisabled, "osproc.CommandWithJoinedOutputExecuteFon is the osproc library (skycoin-cx#492)", "library osproc is not enabled, enable it with --enable=osproc")
+	t.RunWant("--enable=osproc test-osproc-run.cx ++cx="+testCxPath, valuetypes.CXSuccess, "osproc.CommandWithSeparateOutputsExecuteFon, osproc.CommandStartFon, osproc.CommandRunningCheckFof, osproc.CommandKillFon, osproc.CommandEndWaitFon and osproc.EnvironmentVariableReadFof", "osproc tests done\n")
 	t.RunWant("test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "the osproc opcodes are the osproc library (D119)", "library osproc is not enabled, enable it with --enable=osproc")
-	t.RunWant("--enable=osproc.EnvironmentVariableRead test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "an osproc opcode is a single operation of the library (D119)", "operation osproc.RunOutputSplit is not enabled, enable it with --enable=osproc.RunOutputSplit")
-	t.RunWant("--enable=osproc --disable=osproc.RunKill test-osproc-run-child.cx", valuetypes.CXCompilationError, "disabling one osproc opcode would disable osproc.Run, a library call", "\"osproc.RunKill\" in --disable cannot leave the rest of library osproc enabled")
+	t.RunWant("--enable=osproc.EnvironmentVariableReadFof test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "an osproc opcode is a single operation of the library (D119)", "operation osproc.CommandWithSeparateOutputsExecuteFon is not enabled, enable it with --enable=osproc.CommandWithSeparateOutputsExecuteFon")
+	t.RunWant("--enable=osproc --disable=osproc.CommandKillFon test-osproc-run-child.cx", valuetypes.CXCompilationError, "disabling one osproc opcode would disable osproc.CommandWithJoinedOutputExecuteFon, a library call", "\"osproc.CommandKillFon\" in --disable cannot leave the rest of library osproc enabled")
 	t.RunWant("--enable=cipher test-cipher-library.cx", valuetypes.CXSuccess, "the cipher library hashes with the published vectors and verifies, recovers and makes Skycoin signatures (skycoin-cx#510)",
 		"af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262\n2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213\n4eed7141ea4a5cd4b788606bd23f46e212af9cacebacdc7d1f4c6dc7f2511b98\nde1e5fa0be70df6d2be8fffd0e99ceaa8eb6e8c93a63f2d8d1c30ecb6b263dee\n42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n5f4d72f40d7a5f82b15ca2b2e44b1de3c2ef86c426c95c1af0b6879522563030\n"+
 			"42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n"+
@@ -961,13 +961,13 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunMissing("test-slice-literal-call-errors.cx", valuetypes.CXCompilationError, "a call element of the wrong type in a struct slice literal is 7051 at the element",
 		"receiving variable", ":21:11")
 	t.Run("testlib/args.cx test-args.cx", valuetypes.CXSuccess, "ProgramError in args lib.")
-	t.Run("test-regexp-must-compile-fail.cx", valuetypes.CXRuntimeError, "ProgramError in regexp lib - MustCompile should have thrown an error.")
-	t.Run("test-regexp-compile-fail.cx", valuetypes.CXSuccess, "ProgramError in regexp lib - error thrown by regexp.Compile does not matches expected error.")
+	t.Run("test-regexp-must-compile-fail.cx", valuetypes.CXRuntimeError, "ProgramError in regexp lib - RegularExpressionWithRunFaultCompileFon should have thrown an error.")
+	t.Run("test-regexp-compile-fail.cx", valuetypes.CXSuccess, "ProgramError in regexp lib - error thrown by regexp.RegularExpressionWithErrorTextCompileFon does not matches expected error.")
 	t.Run("test-regexp.cx", valuetypes.CXSuccess, "ProgramError in regexp lib.")
-	t.Run("-heap-initial 0 test-regexp.cx", valuetypes.CXSuccess, "regexp.MustCompile writes its expression str after the heap grows (#485)")
+	t.Run("-heap-initial 0 test-regexp.cx", valuetypes.CXSuccess, "regexp.RegularExpressionWithRunFaultCompileFon writes its expression str after the heap grows (#485)")
 	t.Run("test-regexp-not-imported.cx", valuetypes.CXCompilationError, "regexp used without importing it")
-	t.Run("test-regexp-find-failed-compile.cx", valuetypes.CXRuntimeError, "Find on a Regexp that did not compile")
-	t.Run("test-regexp-find-loop.cx", valuetypes.CXSuccess, "Find in a loop")
+	t.Run("test-regexp-find-failed-compile.cx", valuetypes.CXRuntimeError, "FirstMatchTextFindFof on a Regexp that did not compile")
+	t.Run("test-regexp-find-loop.cx", valuetypes.CXSuccess, "FirstMatchTextFindFof in a loop")
 	t.Run("test-unknown-package-function.cx", valuetypes.CXCompilationError, "unknown function in a built in package")
 	t.Run("--enable=file test-sys-import.cx", valuetypes.CXSuccess, "built-in packages imported by their sys/ path (skycoin-cx#380)")
 	t.RunWant("test-sys-import-unknown.cx", valuetypes.CXCompilationError, "unknown sys/ import path (skycoin-cx#380)",
@@ -977,6 +977,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("test-sys-import-bare.cx", valuetypes.CXCompilationError, "built-in package imported without sys/ (skycoin-cx#380)",
 		`test-sys-import-bare.cx:3 built-in package os is imported as "sys/os"`)
 	t.Run("test-sys-string.cx", valuetypes.CXSuccess, "sys/string functions (skycoin-cx#382)")
+	t.RunWant("test-library-function-renamed.cx", valuetypes.CXCompilationError, "a former library call and a former method name their new names",
+		"test-library-function-renamed.cx:8 osproc.Run was renamed to osproc.CommandWithJoinedOutputExecuteFon in language version 2612290007\n", "test-library-function-renamed.cx:9 regexp.Regexp.Find was renamed to regexp.Regexp.FirstMatchTextFindFof in language version 2612290007")
 	t.RunWant("test-str-renamed.cx", valuetypes.CXCompilationError, "a renamed str function names its new name (skycoin-cx#382)",
 		`test-str-renamed.cx:4 str.concat was renamed to string.StringsConcatenateFof in language version 2612290005, import "sys/string"`)
 	t.RunWant("test-sys-string-not-imported.cx", valuetypes.CXCompilationError, "sys/string used without its import (skycoin-cx#382)",

@@ -16,11 +16,11 @@ import (
 func coreOpcodeDispatchOsCore(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 135:
-		osopcodes.OpTimeSleep(prgrm, inputs, outputs)
+		osopcodes.OpTimeClockMonotonicMillisecondsWaitFon(prgrm, inputs, outputs)
 	case 136:
-		osopcodes.OpTimeUnixMilli(prgrm, inputs, outputs)
+		osopcodes.OpTimeUnixTimeInMillisecondsReadFof(prgrm, inputs, outputs)
 	case 137:
-		osopcodes.OpTimeUnixNano(prgrm, inputs, outputs)
+		osopcodes.OpTimeUnixTimeInNanosecondsReadFof(prgrm, inputs, outputs)
 	case 190:
 		osopcodes.OpOsCxIrRunExitFon(prgrm, inputs, outputs)
 	default:

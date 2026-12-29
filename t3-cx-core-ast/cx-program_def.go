@@ -80,11 +80,11 @@ type CXProgram struct {
 	// file commands on ProgramFileSystem, see ProgramHostProviderOf.
 	// VIOLATION HOST-071: H, the program holds the old command layer beside the ABI. It moves to a host package.
 	ProgramHostProvider hostcommand.Provider
-	// ProgramOsprocRun runs osproc.Run for vm, set by the osproc library when it
+	// ProgramOsprocRun runs osproc.CommandWithJoinedOutputExecuteFon for vm, set by the osproc library when it
 	// links, see fileopcodes.OsprocProgramCommandRun. Nil in a build without it.
 	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to a host package.
 	ProgramOsprocRun OsprocCommandRunFunction
-	// ProgramOsprocCommandRun answers the osproc.Run calls of both loops in
+	// ProgramOsprocCommandRun answers the osproc.CommandWithJoinedOutputExecuteFon calls of both loops in
 	// place of a started process, set by a host that embeds the run. Nil
 	// starts a process. The trace of the run records what it returns.
 	ProgramOsprocCommandRun OsprocCommandRunFunction
@@ -128,8 +128,8 @@ type CXProgram struct {
 	// through, one per output mode, made at the first run in the mode.
 	ProgramVmOutputWriters [output.ModeCount]*output.Writer
 
-	// ProgramOsprocTraceSink receives each osproc.Run and
-	// osproc.RunOutputSplit when the host traces the run, nil otherwise.
+	// ProgramOsprocTraceSink receives each osproc.CommandWithJoinedOutputExecuteFon and
+	// osproc.CommandWithSeparateOutputsExecuteFon when the host traces the run, nil otherwise.
 	// ProgramOsprocCallPool and ProgramOsprocCommandWords hold the words of
 	// the command of one osproc call and are reset when the call starts.
 	// VIOLATION HOST-076: H, the program holds the trace of the host. It moves to a host package.

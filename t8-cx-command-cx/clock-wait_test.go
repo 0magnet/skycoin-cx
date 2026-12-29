@@ -170,17 +170,17 @@ const timeSleepSource = `package main
 import "sys/time"
 
 func main() {
-	start := time.UnixNano()
-	time.Sleep(30)
-	printf("slept %v\n", time.UnixNano() - start >= 25000000L)
-	time.Sleep(-1)
-	time.Sleep(0)
-	time.Sleep(3600000)
+	start := time.UnixTimeInNanosecondsReadFof()
+	time.ClockMonotonicMillisecondsWaitFon(30)
+	printf("slept %v\n", time.UnixTimeInNanosecondsReadFof() - start >= 25000000L)
+	time.ClockMonotonicMillisecondsWaitFon(-1)
+	time.ClockMonotonicMillisecondsWaitFon(0)
+	time.ClockMonotonicMillisecondsWaitFon(3600000)
 	printf("after an hour\n")
 }
 `
 
-// time.Sleep gives the run back to the caller and a stop ends it. A negative
+// time.ClockMonotonicMillisecondsWaitFon gives the run back to the caller and a stop ends it. A negative
 // time and 0 do not wait.
 func TestFunctionalClockWaitTimeSleep(t *testing.T) {
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {

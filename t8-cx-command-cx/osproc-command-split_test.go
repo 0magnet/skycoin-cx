@@ -24,10 +24,10 @@ func main() { global os.Args
 // backslashes of a Windows path reach osproc as they are.
 const runOsprocCommandSplitParentSource = "package main\n\nimport \"sys/osproc\"\n\nfunc main() {\n" +
 	"\tvar runError i32\n\tvar exitCode i32\n\tvar stdout str\n\tvar stderr str\n" +
-	"\trunError, exitCode, stdout, stderr = osproc.RunOutputSplit(`COMMAND`, 0, 0, \".\")\n" +
+	"\trunError, exitCode, stdout, stderr = osproc.CommandWithSeparateOutputsExecuteFon(`COMMAND`, 0, 0, \".\")\n" +
 	"\tprintf(\"%d %d %s\", runError, exitCode, stdout)\n}\n"
 
-// osproc.RunOutputSplit splits its command on runs of spaces and tabs, keeps
+// osproc.CommandWithSeparateOutputsExecuteFon splits its command on runs of spaces and tabs, keeps
 // a quoted word whole, joins quoted and plain parts of one word and keeps
 // the backslashes of a quoted path (#118).
 func TestFunctionalOsprocCommandSplit(t *testing.T) {

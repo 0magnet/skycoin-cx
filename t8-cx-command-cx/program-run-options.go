@@ -23,7 +23,7 @@ type ProgramRunOptions struct {
 	// ProgramRunOptionsScreen is the screen of the terminal library. Nil
 	// writes to standard output and has no keys, no size and no raw mode.
 	ProgramRunOptionsScreen terminal.Screen
-	// ProgramRunOptionsOsprocCommandRun answers osproc.Run in place of a
+	// ProgramRunOptionsOsprocCommandRun answers osproc.CommandWithJoinedOutputExecuteFon in place of a
 	// started process. Nil starts a process, as cx does.
 	ProgramRunOptionsOsprocCommandRun ast.OsprocCommandRunFunction
 	// ProgramRunOptionsStopContext stops the run when it is done, even a run

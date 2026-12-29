@@ -104,7 +104,7 @@ type Machine struct {
 	// ArgumentsWrite.
 	MachineArguments        [][]byte
 	MachineArgumentsAddress uint32
-	// MachineProgramRun runs osproc.Run for OpcodeOsprocRun, set by the host,
+	// MachineProgramRun runs osproc.CommandWithJoinedOutputExecuteFon for OpcodeOsprocRun, set by the host,
 	// nil where the osproc library is not linked.
 	// VIOLATION HOST-104: H, the machine holds a function that starts a process. It moves to a host package.
 	MachineProgramRun ProgramRunner

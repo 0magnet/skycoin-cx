@@ -196,7 +196,7 @@ func main () {
 	fontFile := "fonts/roboto-light.ttf"
 
 	fontHandle := os.FileWithReadAccessOpenFon(fontFile)
-	roboto50 := gltext.LoadTrueType(fontHandle, 50, 32, 127, gltext.LeftToRight)
+	roboto50 := gltext.FontTrueTypeFileWithFixedPipelineLoadFon(fontHandle, 50, 32, 127, gltext.LeftToRight)
 	os.FileDescriptorCloseFon(fontHandle)
 
 	init()

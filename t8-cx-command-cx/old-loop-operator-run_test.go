@@ -110,7 +110,7 @@ func step(i i32) {
 }
 
 func main() {
-	time.Sleep(1)
+	time.ClockMonotonicMillisecondsWaitFon(1)
 	i32.print(i32.rand(5, 6))
 	for i := 0; i < 5; i++ {
 		i32.print(i)

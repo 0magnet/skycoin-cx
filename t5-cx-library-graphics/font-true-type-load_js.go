@@ -42,7 +42,7 @@ func fontTrueTypeLoad(reader io.Reader, scale int32, low, high rune, direction i
 		return nil, err
 	}
 	if high < low {
-		return nil, fmt.Errorf("gltext.LoadTrueType: rune range %d to %d is empty", low, high)
+		return nil, fmt.Errorf("gltext.FontTrueTypeFileWithFixedPipelineLoadFon: rune range %d to %d is empty", low, high)
 	}
 	glyphCount := int(high-low) + 1
 	glyphRowCount := glyphCount/fontAtlasGlyphsPerRow + 1

@@ -2,5 +2,5 @@ package main
 
 func main() {
 	var r regexp.Regexp
-	r = regexp.MustCompile("b+")
+	r = regexp.RegularExpressionWithRunFaultCompileFon("b+")
 }

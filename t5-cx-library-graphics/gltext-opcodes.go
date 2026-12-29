@@ -10,7 +10,7 @@ import (
 )
 
 // A font is an i32 handle into State.CxfxFontTable, returned by
-// gltext.LoadTrueType, see #432. A file that does not load returns -1.
+// gltext.FontTrueTypeFileWithFixedPipelineLoadFon, see #432. A file that does not load returns -1.
 func loadTrueType(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, fixedPipeline bool) {
 	fontIndex := int32(-1)
 	if file := prgrm.ProgramFileGet(inputs[0].I32Get(prgrm)); file != nil {
@@ -23,16 +23,16 @@ func loadTrueType(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	outputs[0].I32Set(prgrm, fontIndex)
 }
 
-func OpGltextLoadTrueType(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontTrueTypeFileWithFixedPipelineLoadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	loadTrueType(prgrm, inputs, outputs, true)
 }
 
-func OpGltextLoadTrueTypeCore(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontTrueTypeFileWithCoreProfileLoadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	loadTrueType(prgrm, inputs, outputs, false)
 }
 
 // VIOLATION STRHOT-185: B, hands the text to gltext as a view of program memory, #432.
-func OpGltextPrintf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontTextDrawFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if err := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Printf(inputs[1].F32Get(prgrm), inputs[2].F32Get(prgrm), "%s", stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[3]))); err != nil {
 		ast.RuntimeFaultRaise(prgrm, err)
 		return
@@ -40,17 +40,17 @@ func OpGltextPrintf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 }
 
 // VIOLATION STRHOT-186: B, hands the text to gltext as a view of program memory, #432.
-func OpGltextMetrics(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontTextSizeInPixelsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	width, height := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Metrics(stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[1])))
 	outputs[0].I32Set(prgrm, int32(width))
 	outputs[1].I32Set(prgrm, int32(height))
 }
 
-func OpGltextTexture(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontTextureNumberReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, int32(cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Texture()))
 }
 
-func OpGltextNextGlyph(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontGlyphAtTextByteIndexReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	font := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm))
 	text := ast.ProgramStringBytesRead(prgrm, &inputs[1])
 	index := int(inputs[2].I32Get(prgrm))
@@ -70,19 +70,19 @@ func OpGltextNextGlyph(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 	outputs[6].I32Set(prgrm, int32(advance))
 }
 
-func OpGltextGlyphBounds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontGlyphLargestSizeInPixelsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	maxGlyphWidth, maxGlyphHeight := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).GlyphBounds()
 	outputs[0].I32Set(prgrm, int32(maxGlyphWidth))
 	outputs[1].I32Set(prgrm, int32(maxGlyphHeight))
 }
 
-func OpGltextGlyphMetrics(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontGlyphSizeInPixelsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	width, height := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).GlyphMetrics(uint32(inputs[1].I32Get(prgrm)))
 	outputs[0].I32Set(prgrm, int32(width))
 	outputs[1].I32Set(prgrm, int32(height))
 }
 
-func OpGltextGlyphInfo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontGlyphTextureRectangleReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	left, top, width, height, advance := fontGlyphGet(cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)), int(inputs[1].I32Get(prgrm)))
 	outputs[0].I32Set(prgrm, int32(left))
 	outputs[1].I32Set(prgrm, int32(top))

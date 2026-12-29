@@ -46,12 +46,22 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 }
 `
 
+const fixtureLibraryFunctionTable = `package opcodetable
+
+var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
+	{LibraryCodeFile, 1, "os.Open", 7, 8, 9},
+	{LibraryCodeOsproc, 1, "osproc.Run", 7, 0, 0},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecuteFon", 7, 0, 0},
+}
+`
+
 func TestFunctionalNamesCheckStrings(test *testing.T) {
 	repositoryPath := fixtureRepositoryWrite(test, map[string]string{
 		"t1-cx-core-cxabi/table.go":                        fixtureAbiCommandTable,
 		"t3-cx-host-server/table.go":                       fixtureAbiServerTable,
 		"t3-cx-host-server/table_test.go":                  strings.Replace(fixtureAbiServerTable, "serverTable", "testTable", 1),
 		"t1-cx-core-opcodetable/opcode-lifecycle-table.go": fixtureOpcodeTable,
+		"t1-cx-core-opcodetable/library-table.go":          fixtureLibraryFunctionTable,
 		"docker/cx-playground-server.dockerfile":           "FROM scratch\n",
 		"docker/Dockerfile":                                "FROM scratch\n",
 		"Dockerfile":                                       "FROM scratch\n",
@@ -89,6 +99,7 @@ t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_buffer_address
 t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_os_file_byte_count_completed  (completed, R26 takes read or written)
 t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_string_bytes  (bytes before the last field, R22)
 t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_wait_nanoseconds  (nanoseconds does not say of what, R24)
+t1-cx-core-opcodetable/library-table.go|opcode||osproc.Run  (no Fof or Fon at the end, Q7)
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||json.TokenDataReadFon  (vague word data)
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.FileDescriptorTextFof  (text is not a verb, Q7 has the verb before Fof or Fon)
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadFon  (read does not say of what, Q1)

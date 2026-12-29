@@ -130,7 +130,7 @@ func TestFunctionalProgramRunConcurrent(t *testing.T) {
 	wait.Wait()
 }
 
-// Runs that call osproc.Run on several goroutines at once each get the
+// Runs that call osproc.CommandWithJoinedOutputExecuteFon on several goroutines at once each get the
 // answer of their own runner, on both loops.
 func TestFunctionalProgramRunConcurrentOsproc(t *testing.T) {
 	dir := t.TempDir()

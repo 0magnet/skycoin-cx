@@ -21,7 +21,7 @@ type TestCommand struct {
 var testCommand TestCommand
 
 func resultPrint(name str, start i64, rounds i64) {
-	printf("%s %f\n", name, i64.f64(time.UnixNano() - start) / i64.f64(rounds))
+	printf("%s %f\n", name, i64.f64(time.UnixTimeInNanosecondsReadFof() - start) / i64.f64(rounds))
 }
 
 func commandsTime(rounds i64) {
@@ -32,13 +32,13 @@ func commandsTime(rounds i64) {
 	var error i64
 	var total i64
 
-	start := time.UnixNano()
+	start := time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		total = total + i
 	}
 	resultPrint("loop", start, rounds)
 
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		testCommand.structByteCount = 48
 		testCommand.commandType = 1H
@@ -52,20 +52,20 @@ func commandsTime(rounds i64) {
 	}
 	resultPrint("sum-product-fields", start, rounds)
 
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		sum, product, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(i, 3L)
 		total = total + sum
 	}
 	resultPrint("sum-product-command", start, rounds)
 
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
-		total = total + time.UnixNano()
+		total = total + time.UnixTimeInNanosecondsReadFof()
 	}
 	resultPrint("clock-read", start, rounds)
 
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		total = total + i64.rand(0L, 100L)
 	}
@@ -73,14 +73,14 @@ func commandsTime(rounds i64) {
 
 	var gid i64
 	var address i64
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		gid, error = cx_host_abi.string_create("data/input.bin")
 		error = cx_host_abi.string_remove_reference(gid)
 	}
 	resultPrint("string-create-remove", start, rounds)
 
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		gid, address, error = cx_host_abi.byte_buffer_create(64L)
 		error = cx_host_abi.byte_buffer_remove_reference(gid)
@@ -102,7 +102,7 @@ func filesTime(rounds i64, byteCount i64) {
 	path, stored := cx_host_abi.string_create("host-abi-benchmark.tmp")
 	buffer, address, created := cx_host_abi.byte_buffer_create(65536L)
 	file, opened := cx_host_abi.os_file_create(path)
-	start := time.UnixNano()
+	start := time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		done, error = cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(file, 0L, buffer, 0L, byteCount)
 		if done != byteCount {
@@ -114,7 +114,7 @@ func filesTime(rounds i64, byteCount i64) {
 	error = cx_host_abi.os_file_descriptor_close(file)
 
 	file, opened = cx_host_abi.os_file_open_with_read_access(path)
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		done, error = cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer(file, 0L, buffer, 0L, byteCount)
 		if done != byteCount {
@@ -130,7 +130,7 @@ func filesTime(rounds i64, byteCount i64) {
 		bytes = append(bytes, 7UB)
 	}
 	var handle i32 = os.FileWithReadWriteAccessOpenFon("host-abi-benchmark.tmp")
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		position = os.FileDescriptorOffsetSetFon(handle, 0L, 0)
 		ok = os.FileDescriptorUi8SliceWriteFon(handle, bytes)
@@ -140,7 +140,7 @@ func filesTime(rounds i64, byteCount i64) {
 	}
 	printf("%d-", byteCount)
 	resultPrint("write-os", start, rounds)
-	start = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
 	for i = 0L; i < rounds; i++ {
 		position = os.FileDescriptorOffsetSetFon(handle, 0L, 0)
 		bytes, ok = os.FileDescriptorUi8SliceReadFon(handle, bytes, i64.ui64(byteCount))

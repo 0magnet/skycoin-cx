@@ -52,7 +52,7 @@ its started processes. Some of it is kept in one variable for the whole cx
 process, and some of it is kept in the program although it belongs to the host.
 Two programs in one process then share it, and one changes what the other sees.
 
-**Example.** `HOST-121`. The processes that `osproc.RunStart` starts were kept in
+**Example.** `HOST-121`. The processes that `osproc.CommandStartFon` starts were kept in
 one table of 16 rows. When one program filled it, another could start none.
 Each run now has a table of its own.
 
@@ -77,7 +77,7 @@ the source text from the caller and opens nothing.
 **What is wrong.** The time is different in every run. When a program reads it
 directly, the run cannot be repeated.
 
-**Example.** `HOST-109`, removed. `time.Sleep` waited on the clock of the computer,
+**Example.** `HOST-109`, removed. `time.ClockMonotonicMillisecondsWaitFon` waited on the clock of the computer,
 and a replay waited as long as the first run did.
 
 **Repair.** The program asks with a clock command. The host answers with the

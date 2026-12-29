@@ -23,7 +23,7 @@
 # The graphics Op functions spell the CX function they run, as every row
 # of t1-cx-core-opcodetable/opcode-definitions.go does: gl.BufferData,
 # gl.BufferSubData, gl.GetProgramInfoLog and gl.GetShaderInfoLog (rows
-# 660, 661, 677 and 679), gltext.GlyphInfo (768) and al.BufferData (785).
+# 660, 661, 677 and 679) and al.BufferData (785).
 # The cxgl functions keep the name of the OpenGL function they wrap,
 # glBufferData and so on, as every cxgl wrapper does.
 
@@ -52,7 +52,6 @@ t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferData
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferSubData
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglGetProgramInfoLog
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglGetShaderInfoLog
-t5-cx-library-graphics/gltext-opcodes.go|function||OpGltextGlyphInfo
 t5-cx-library-graphics/openal-opcodes.go|function||OpAlBufferData
 t5-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferData
 t5-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferSubData
@@ -237,15 +236,6 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.ui32
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.ui64
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.ui8
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.uneq
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.GlyphBounds
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.GlyphInfo
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.GlyphMetrics
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.LoadTrueType
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.LoadTrueTypeCore
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.Metrics
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.NextGlyph
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.Printf
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||gltext.Texture
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.abs
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.add
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitand
@@ -390,21 +380,9 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui32
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui64
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui8
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.uneq
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.EnvironmentVariableRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunKill
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunOutputSplit
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunPoll
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunStart
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunWait
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.eq
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.uneq
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||regexp.Compile
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||regexp.MustCompile
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||regexp.Regexp.Find
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||string.PrintLine
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||time.Sleep
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||time.UnixMilli
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||time.UnixNano
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.add
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitand
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitclear
