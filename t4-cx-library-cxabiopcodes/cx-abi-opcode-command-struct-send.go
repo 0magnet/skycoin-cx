@@ -45,7 +45,7 @@ func cxAbiErrorSet(prgrm *ast.CXProgram, outputs []ast.CXValue, commandError cxa
 // inputCount, and its error out. False means that the program ended.
 func cxAbiCommandFinish(prgrm *ast.CXProgram, command cxabi.CxAbiCommandStructBytes, inputCount int, outputs []ast.CXValue) bool {
 	if !prgrm.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, prgrm.Memory) {
-		ast.RuntimeFaultRaise(prgrm, cxabi.CxAbiHostAnswerFileDifferenceError{})
+		ast.RuntimeFaultRaise(prgrm, cxabi.CxAbiHostCommandOutputFileDifferenceError{})
 		return false
 	}
 	last := len(outputs) - 1

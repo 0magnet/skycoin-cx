@@ -123,7 +123,7 @@ func OpLlmAsynchronousDecodeQueueContextAdd(prgrm *ast.CXProgram, inputs []ast.C
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextAdd, inputs, outputs)
 }
 
-// OpLlmAsynchronousDecodeTokensRead waits for the answer before the command runs, so
+// OpLlmAsynchronousDecodeTokensRead waits for the output before the command runs, so
 // nothing of the program shows the wait.
 func OpLlmAsynchronousDecodeTokensRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if !prgrm.ProgramDecodeWaitRun(inputs[0].I64Get(prgrm)) {

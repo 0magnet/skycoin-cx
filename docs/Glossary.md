@@ -9,28 +9,30 @@ changes, the names that use the word are checked again.
 |---|---|---|
 | Abi | the fixed layout, in bytes, of the structs that CX code and a host exchange, see [CxHostAbi.md](CxHostAbi.md) | the calling convention of a processor |
 | Agent | one running cx-agent | a person, or an LLM |
-| Answer | the outputs and the error code that a host writes into a command struct | the text that an LLM writes |
-| Answer File | the file that keeps the answers of a host to each command of one run, so that a later run gets the same answers | the answer of an LLM |
 | Buffer | a part of buffer_memory with a Gid, which CX code reads and writes in place | |
 | Clock | the count of nanoseconds that a host gives a run, monotonic when it never goes back, wall when it counts from 1970 UTC | the clock of a processor |
 | Code | a number with a fixed list of meanings | source code |
 | Command | one request of CX code to a host, one struct with one type code | a line typed in a shell |
+| Command Output File | the file that keeps the outputs of the host for each command of one run, so that a later run gets the same outputs | the text that a program prints |
 | Connection | one network connection between an agent and the server, with its socket file descriptor | the right to use an environment |
-| Decode | the work of an LLM that turns the tokens of a context into the tokens of an answer | reading a file format |
+| Decode | the work of an LLM that turns the tokens of a context into the tokens of an output | reading a file format |
 | Definition | the constant description of one command, its number, name and fields | an object of the compiler, which ObjectModel.md calls Def |
 | Environment | one CxAbiHostState, with its own strings, buffers, files, clock and random seed | the environment variables of an operating system |
 | Error Code | the i64 at byte 8 of a command struct, 0 for success | a text |
+| Execute | what a host does with one command: it reads the input, does the operation and writes the output | what a processor does with an instruction |
 | Field | one i64 of a command struct after the header | |
 | File | a named sequence of bytes that a host keeps | a Go source file |
 | File System | the files of one host, found by path | the kind of format on a disk |
 | Fof | the last word of a function that changes no data | |
 | Fon | the last word of a function that changes data | |
 | Gid | the i64 that names one string, buffer, file or context, see [GidVariants.md](GidVariants.md) | an address |
-| Host | the Go value that answers the commands of one run | the computer |
+| Host | the Go value that executes the commands of one run | the computer |
+| Input | the fields of a command struct that CX code writes | the lines that a user types |
 | Llm | a large language model | the server that runs it |
 | Memory | the random access memory of the operating system process | a disk |
 | Mng | the struct that holds the array of all objects of one type and gives out their Gids, see [ObjectModel.md](ObjectModel.md) | a person or a process |
 | Operating System | Linux, macOS or Windows on the real computer | the CX desktop |
+| Output | the fields of a command struct that the host writes, with the error code | the text that a program prints |
 | Random Seed | the 32 bytes from which all random numbers of a run follow | a random number |
 | Reader | a type that reads one file from start to end | |
 | Ring | the bytes that hold the command structs with variable bytes of one run, used again from the start | |

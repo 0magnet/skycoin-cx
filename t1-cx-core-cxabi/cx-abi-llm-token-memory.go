@@ -1,7 +1,7 @@
 package cxabi
 
 // The package of cx-host-abi-llm-context, and its global that holds the tokens of
-// every context and answer of a program.
+// every context and output of a program.
 const (
 	CxAbiPackageLlmContextNameText      = "cx_host_abi_llm_context"
 	CxAbiPackageLlmAsynchronousNameText = "cx_host_abi_llm_asynchronous"
@@ -20,6 +20,6 @@ const (
 	// one page of token_memory, so the memory is full first.
 	CxAbiLlmContextCountMaximum = CxAbiBufferCountMaximum
 	// CxAbiLlmDecodeCountMaximum is the most decodes added and not removed. The
-	// program cannot see which of them have an answer.
+	// program cannot see which of them have an output.
 	CxAbiLlmDecodeCountMaximum = 64
 )

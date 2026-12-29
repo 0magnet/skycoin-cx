@@ -28,9 +28,9 @@ five ways to put the two together, and a server that offers many hosts.
    program runs on every way, and the test compares the outputs.
 4. One function checks the permissions, in front of the host. A host does not
    check them itself, and no way goes around the check.
-5. Record and replay work in B to F. A record made with one way replays with
+5. Command output files and their replay work in B to F. A file made with one way replays with
    every other one.
-6. A command that a host cannot answer returns an error. It does not end the
+6. A command that a host cannot execute returns an error. It does not end the
    program and it does not wait for ever.
 7. The state of a run lies in its state struct. Two runs in one process share
    nothing.
@@ -40,7 +40,7 @@ five ways to put the two together, and a server that offers many hosts.
 The compiled program calls the operating system or the C library itself, as
 the C runtime of `cx build --target=llvm` does today.
 
-1. This way has no permission check for each command, no record and no replay.
+1. This way has no permission check for each command, no output file and no replay.
    It is therefore only for a trusted program on the computer of its user.
 2. No new library uses it. HOST-064 of `host-codes.txt` lists the calls that
    are left, and the list only shrinks.
@@ -59,11 +59,11 @@ command are the arguments, the outputs and the error are the results.
    The host does not keep the address after the call.
 4. It is for the native target. The build picks B or C, and a program cannot
    mix them.
-5. A recorder in front of the function writes the same record as for C.
+5. A writer in front of the function writes the same output file as for C.
 
 ## C. ABI struct in the same process
 
-The CX executor fills the struct and calls `CxAbiHostCommandStructAnswerFon` of the host.
+The CX executor fills the struct and calls `CxAbiHostCommandExecuteFon` of the host.
 
 1. The host reads the inputs in place and writes the outputs and the error in
    place. No field is copied a second time.
@@ -82,8 +82,8 @@ over loopback on 2026-12-29, without shared memory and without a futex.
    Only the address differs.
 2. The processes share no memory.
 3. No thread blocks on a read or a write. The executor writes a command and
-   runs other programs until the answer is there.
-4. A program can send many commands in one write. The answers come back in the
+   runs other programs until the output is there.
+4. A program can send many commands in one write. The outputs come back in the
    same order.
 5. Only a program that needs a result is suspended, and it goes on when the
    result arrives.
@@ -127,7 +127,7 @@ agents itself, each in an environment with its own state. It is not built yet.
    crosses no connection and is as fast as in C.
 2. An agent connects over TCP on 127.0.0.1 and only for the commands of the
    server itself. Nothing is shared by memory, there is no futex, and no read
-   or write blocks. The arrival of an answer is the event that lets the run
+   or write blocks. The arrival of an output is the event that lets the run
    that needs it go on.
 3. `CxAbiHostServerState` is the only state. It holds `CxAbiHostStateMng` with
    one `CxAbiHostState` for each environment, and `CxAbiHostConnectionMng` with
@@ -145,10 +145,10 @@ agents itself, each in an environment with its own state. It is not built yet.
 9. An environment over its limit ends alone. The others go on.
 10. An environment can be saved and loaded, and goes on with the same results.
     Saving, loading and teardown act on one `CxAbiHostState`.
-11. Each environment has its own answer file. A run that reads it does not need
+11. Each environment has its own command output file. A run that reads it does not need
     the others.
 12. Two agents may share an environment only when the caller allows it. The
-    order of their commands is then part of the answer file.
+    order of their commands is then part of the command output file.
 13. An agent connects with a key that the caller gave to it, as every user of
     the computer can reach the port.
 
@@ -169,7 +169,7 @@ of [NamingStandard.md](NamingStandard.md) again before it is built.
 |---|---|---|---|---|---|---|
 | the same program gives the same output | yes | yes | yes | yes | yes | yes |
 | a forbidden command is refused | no | yes | yes | yes | yes | yes |
-| a record replays, also with another way | no | yes | yes | yes | yes | yes |
+| a command output file replays, also with another way | no | yes | yes | yes | yes | yes |
 | the host ends during a command | no | no | no | yes | yes | yes |
 | the connection ends and comes back | no | no | no | no | yes | with E |
 | a host with another command table is refused | no | no | no | yes | yes | yes |

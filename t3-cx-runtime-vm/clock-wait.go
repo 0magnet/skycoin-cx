@@ -15,7 +15,7 @@ func (machine *Machine) timeSleepRun(reference *cxabi.CxAbiProgramRunHostReferen
 	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
 	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
-		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
+		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 	}
 	return machine.clockWaitStop(reference)
 }

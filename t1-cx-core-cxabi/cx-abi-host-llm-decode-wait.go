@@ -1,12 +1,12 @@
 package cxabi
 
 // CxAbiHostLlmDecodeWait is a CxAbiHost whose decode_tokens-read runs only once the
-// answer is there. A replay has none, as its record holds every answer.
+// output is there. A replay has none, as its output file holds every output.
 type CxAbiHostLlmDecodeWait interface {
-	// CxAbiHostLlmDecodeAnswerMissingCheckFon reports whether decodeGid names a decode without an
-	// answer. Any other gid does not wait, and its command gives the error.
-	CxAbiHostLlmDecodeAnswerMissingCheckFon(decodeGid int64) bool
-	// CxAbiHostLlmDecodeAnswerWaitFon returns when there is an answer or after
+	// CxAbiHostLlmDecodeOutputMissingCheckFon reports whether decodeGid names a decode without an
+	// output. Any other gid does not wait, and its command gives the error.
+	CxAbiHostLlmDecodeOutputMissingCheckFon(decodeGid int64) bool
+	// CxAbiHostLlmDecodeOutputWaitFon returns when there is an output or after
 	// CxAbiHostClockWaitEndFon.
-	CxAbiHostLlmDecodeAnswerWaitFon(decodeGid int64)
+	CxAbiHostLlmDecodeOutputWaitFon(decodeGid int64)
 }

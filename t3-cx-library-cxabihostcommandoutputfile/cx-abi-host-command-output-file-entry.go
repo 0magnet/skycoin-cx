@@ -1,6 +1,6 @@
-// Package cxabihostanswerfile records the commands of the CX host ABI of one run and
+// Package cxabihostcommandoutputfile writes the outputs of the commands of the CX host ABI of one run and
 // replays them, docs/CxHostAbi.md. Both are a cxabi.CxAbiHost around another.
-package cxabihostanswerfile
+package cxabihostcommandoutputfile
 
 import (
 	"encoding/binary"
@@ -9,22 +9,22 @@ import (
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 )
 
-// recordHeader starts a record. Its number changes with the layout.
-const recordHeader = "cx-host-abi record 1\n"
+// commandOutputFileHeader starts a outputFile. Its number changes with the layout.
+const commandOutputFileHeader = "cx-host-abi record 1\n"
 
 // An entry is the command type as u16, the checksum of the inputs and of the
 // output bytes as u32, the error and the outputs as i64, all little endian. The
 // bytes file_bytes-read put into a buffer or the tokens of a decode follow. The last entry is
-// cxAbiHostAnswerFileEntryEnd and the count of commands as i64.
+// cxAbiHostCommandOutputFileEntryEnd and the count of commands as i64.
 const (
-	cxAbiHostAnswerFileEntryEnd             = 0
-	cxAbiHostAnswerFileEntryTypeSizeBytes   = 2
-	cxAbiHostAnswerFileEntryHeaderSizeBytes = cxAbiHostAnswerFileEntryTypeSizeBytes + 4 + 4 + 8
-	cxAbiHostAnswerFileFieldSizeBytes       = 8
+	cxAbiHostCommandOutputFileEntryEnd             = 0
+	cxAbiHostCommandOutputFileEntryTypeSizeBytes   = 2
+	cxAbiHostCommandOutputFileEntryHeaderSizeBytes = cxAbiHostCommandOutputFileEntryTypeSizeBytes + 4 + 4 + 8
+	cxAbiHostCommandOutputFileFieldSizeBytes       = 8
 )
 
-// cxAbiHostAnswerFileChecksumTable is the polynomial that processors compute. Read only.
-var cxAbiHostAnswerFileChecksumTable = crc32.MakeTable(crc32.Castagnoli)
+// cxAbiHostCommandOutputFileChecksumTable is the polynomial that processors compute. Read only.
+var cxAbiHostCommandOutputFileChecksumTable = crc32.MakeTable(crc32.Castagnoli)
 
 // bufferAddresses holds the address of each buffer, learned from
 // buffer_create, so that the bytes a file command moves can be found.
@@ -58,12 +58,12 @@ func (addresses *bufferAddresses) fileBytes(command cxabi.CxAbiCommandStructByte
 func (addresses *bufferAddresses) inputChecksum(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) uint32 {
 	commandType := command.CxAbiCommandStructTypeCodeReadFof()
 	fieldsEnd := commandInputsEnd(commandType)
-	checksum := crc32.Update(uint32(commandType), cxAbiHostAnswerFileChecksumTable, command[cxabi.CxAbiCommandStructHeaderSizeBytes:fieldsEnd])
+	checksum := crc32.Update(uint32(commandType), cxAbiHostCommandOutputFileChecksumTable, command[cxabi.CxAbiCommandStructHeaderSizeBytes:fieldsEnd])
 	switch commandType {
 	case cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite:
-		checksum = crc32.Update(checksum, cxAbiHostAnswerFileChecksumTable, command[cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]:])
+		checksum = crc32.Update(checksum, cxAbiHostCommandOutputFileChecksumTable, command[cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]:])
 	case cxabi.CxAbiCommandStructTypeCodeFileBytesWrite:
-		checksum = crc32.Update(checksum, cxAbiHostAnswerFileChecksumTable, addresses.fileBytes(command, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructFileBytesWriteByteCountOffset), bufferMemory))
+		checksum = crc32.Update(checksum, cxAbiHostCommandOutputFileChecksumTable, addresses.fileBytes(command, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructFileBytesWriteByteCountOffset), bufferMemory))
 	}
 	return checksum
 }
@@ -74,7 +74,7 @@ func outputChecksum(command cxabi.CxAbiCommandStructBytes) uint32 {
 	if command.CxAbiCommandStructTypeCodeReadFof() != cxabi.CxAbiCommandStructTypeCodeBufferBytesRead {
 		return 0
 	}
-	return crc32.Checksum(command[cxabi.CxAbiCommandStructBufferBytesReadBytesOffset:], cxAbiHostAnswerFileChecksumTable)
+	return crc32.Checksum(command[cxabi.CxAbiCommandStructBufferBytesReadBytesOffset:], cxAbiHostCommandOutputFileChecksumTable)
 }
 
 func commandInputsEnd(commandType cxabi.CxAbiCommandStructTypeCode) int {
@@ -99,8 +99,8 @@ func commandComputed(commandType cxabi.CxAbiCommandStructTypeCode) bool {
 	return false
 }
 
-// cxAbiHostAnswerFileEntryAppend appends the entry of command, which ran, to buffer.
-func cxAbiHostAnswerFileEntryAppend(buffer []byte, command cxabi.CxAbiCommandStructBytes, inputs uint32) []byte {
+// cxAbiHostCommandOutputFileEntryAppend appends the entry of command, which ran, to buffer.
+func cxAbiHostCommandOutputFileEntryAppend(buffer []byte, command cxabi.CxAbiCommandStructBytes, inputs uint32) []byte {
 	buffer = binary.LittleEndian.AppendUint16(buffer, uint16(command.CxAbiCommandStructTypeCodeReadFof()))
 	buffer = binary.LittleEndian.AppendUint32(buffer, inputs)
 	buffer = binary.LittleEndian.AppendUint32(buffer, outputChecksum(command))

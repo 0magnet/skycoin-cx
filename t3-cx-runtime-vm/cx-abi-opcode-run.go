@@ -73,7 +73,7 @@ func (machine *Machine) hostAbiCommandOperandsRun(reference *cxabi.CxAbiProgramR
 		operands = operands[1:]
 	}
 	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
-		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
+		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 	}
 	for i := range operands {
 		in := &operands[i]
@@ -133,7 +133,7 @@ func (machine *Machine) hostAbiBufferBytes(reference *cxabi.CxAbiProgramRunHostR
 // inputBytes, and its error to the block at outputs.
 func (machine *Machine) hostAbiFinish(reference *cxabi.CxAbiProgramRunHostReference, command cxabi.CxAbiCommandStructBytes, inputBytes uint32, outputs uint32) Stop {
 	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
-		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
+		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 	}
 	fieldsEnd := uint32(cxabi.CxAbiCommandStructFixedSizeBytesTable[command.CxAbiCommandStructTypeCodeReadFof().CxAbiCommandStructTypeCodeTableIndexReadFof()])
 	copied := copy(machine.MachineMemory[outputs:], command[cxabi.CxAbiCommandStructHeaderSizeBytes+inputBytes:fieldsEnd])

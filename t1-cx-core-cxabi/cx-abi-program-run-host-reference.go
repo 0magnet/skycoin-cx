@@ -1,17 +1,17 @@
 package cxabi
 
 // CxAbiProgramRunHostReference names the state of one program run and the host
-// that answers it. Both loops send commands through it, one at a time.
+// that executes it. Both loops send commands through it, one at a time.
 type CxAbiProgramRunHostReference struct {
 	CxAbiProgramRunHostReferenceState *CxAbiProgramRunState
 	cxAbiProgramRunHostReferenceHost  CxAbiHost
 	// cxAbiProgramRunHostReferenceWaitHost is the host when it can wait, else nil.
 	cxAbiProgramRunHostReferenceWaitHost CxAbiHostClockWait
-	// cxAbiProgramRunHostReferenceDecodeHost is the host when it answers decodes, else nil.
+	// cxAbiProgramRunHostReferenceDecodeHost is the host when it executes decodes, else nil.
 	cxAbiProgramRunHostReferenceDecodeHost CxAbiHostLlmDecodeWait
 }
 
-// CxAbiProgramRunHostReferenceMakeFof starts a run that host answers.
+// CxAbiProgramRunHostReferenceMakeFof starts a run whose commands host executes.
 func CxAbiProgramRunHostReferenceMakeFof(host CxAbiHost) *CxAbiProgramRunHostReference {
 	waitHost, _ := host.(CxAbiHostClockWait)
 	decodeHost, _ := host.(CxAbiHostLlmDecodeWait)
@@ -32,14 +32,14 @@ func (reference *CxAbiProgramRunHostReference) CxAbiProgramRunHostReferenceComma
 		bufferMemory = memory[start : start+CxAbiBufferMemorySizeBytes : start+CxAbiBufferMemorySizeBytes]
 	}
 	if !command.CxAbiCommandStructTypeCodeReadFof().CxAbiCommandStructTypeCodeVariableSizeCheckFof() {
-		return reference.cxAbiProgramRunHostReferenceHost.CxAbiHostCommandStructAnswerFon(command, bufferMemory)
+		return reference.cxAbiProgramRunHostReferenceHost.CxAbiHostCommandExecuteFon(command, bufferMemory)
 	}
 	for {
 		command, found := state.cxAbiProgramRunStateRing.CxAbiCommandStructRingOldestTakeFon()
 		if !found {
 			return true
 		}
-		if !reference.cxAbiProgramRunHostReferenceHost.CxAbiHostCommandStructAnswerFon(command, bufferMemory) {
+		if !reference.cxAbiProgramRunHostReferenceHost.CxAbiHostCommandExecuteFon(command, bufferMemory) {
 			return false
 		}
 	}

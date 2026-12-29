@@ -1,8 +1,8 @@
 package cxabi
 
-// CxAbiHostStateCommandAnswerFon answers command from the state alone, in
+// CxAbiHostStateCommandExecuteFon executes command from the state alone, in
 // place. It gives any other command CxAbiCommandStructErrorCodeCommandUnsupported.
-func (state *CxAbiHostState) CxAbiHostStateCommandAnswerFon(command CxAbiCommandStructBytes, bufferMemory []byte) {
+func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiCommandStructBytes, bufferMemory []byte) {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
 	case CxAbiCommandStructTypeCodeTestSumProduct:
 		testSumProduct(command)

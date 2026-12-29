@@ -293,7 +293,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		decodeExecutor = host.ProgramRunOptionsDecodeExecutor
 		commandHost = host.ProgramRunOptionsCxAbiHost
 	}
-	hostAbiRecordEnd, problem := hostAbiRecordStart(astbuild.AST, options, commandHost, decodeExecutor)
+	cxAbiHostCommandOutputFileEnd, problem := cxAbiHostCommandOutputFileStart(astbuild.AST, options, commandHost, decodeExecutor)
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)
 		return valuetypes.CXCompilationError
@@ -350,7 +350,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	}()
 	// A program that ends in raw mode leaves its screen as it found it.
 	programTerminal.ScreenRawSet(false)
-	if problem := hostAbiRecordEnd(); problem != "" {
+	if problem := cxAbiHostCommandOutputFileEnd(); problem != "" {
 		fmt.Fprintln(stderr, problem)
 		if code == valuetypes.CXSuccess {
 			return valuetypes.CXRuntimeError

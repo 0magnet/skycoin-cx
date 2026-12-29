@@ -13,7 +13,7 @@ func (prgrm *CXProgram) ProgramHostNumberRead(commandType cxabi.CxAbiCommandStru
 	}
 	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
 	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, prgrm.Memory) {
-		RuntimeFaultRaise(prgrm, cxabi.CxAbiHostAnswerFileDifferenceError{})
+		RuntimeFaultRaise(prgrm, cxabi.CxAbiHostCommandOutputFileDifferenceError{})
 		return 0
 	}
 	output := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructHeaderSizeBytes)

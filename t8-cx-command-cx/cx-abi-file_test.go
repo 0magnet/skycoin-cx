@@ -24,7 +24,7 @@ func hostAbiFileRun(t *testing.T, sandbox string, path string, arguments ...stri
 	return string(out), cmd.ProcessState.ExitCode()
 }
 
-// Both loops and both file systems give the recorded output.
+// Both loops and both file systems give the same output as before.
 func TestIntegrationHostAbiFileDeterministic(t *testing.T) {
 	path, err := filepath.Abs(testsProgramPathText("test-host-abi-file.cx"))
 	if err != nil {

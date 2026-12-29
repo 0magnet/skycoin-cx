@@ -20,7 +20,7 @@ func (prgrm *CXProgram) ProgramTimeSleep(milliseconds int32) {
 		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
 	}
 	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, prgrm.Memory) {
-		RuntimeFaultRaise(prgrm, cxabi.CxAbiHostAnswerFileDifferenceError{})
+		RuntimeFaultRaise(prgrm, cxabi.CxAbiHostCommandOutputFileDifferenceError{})
 		return
 	}
 	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()

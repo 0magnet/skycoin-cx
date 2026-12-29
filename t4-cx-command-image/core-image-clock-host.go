@@ -10,8 +10,8 @@ import (
 // t2-cx-host-cxabihostoperatingsystem is too large for a microcontroller.
 type cxAbiHostImageClock struct{}
 
-// CxAbiHostCommandStructAnswerFon answers command in place. It never ends the program.
-func (cxAbiHostImageClock) CxAbiHostCommandStructAnswerFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
+// CxAbiHostCommandExecuteFon answers command in place. It never ends the program.
+func (cxAbiHostImageClock) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
 	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead {
 		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset, time.Now().UnixNano())
 	} else {

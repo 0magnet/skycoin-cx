@@ -85,7 +85,7 @@ func main() {
 }
 `
 
-// Runs with equal options print the same and make the same record, byte for
+// Runs with equal options print the same and make the same output file, byte for
 // byte, on both loops. The clocks start where the options say and move by one
 // step for each reading and by the waits. An hour does not pass.
 func TestIntegrationSandboxMemoryDeterministic(t *testing.T) {
@@ -93,18 +93,18 @@ func TestIntegrationSandboxMemoryDeterministic(t *testing.T) {
 	options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 1700000000000000000, CxAbiHostFilesInMemoryOptionsClockReadStepNanoseconds: 7}
 	run := func(options cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions, executor string) (string, string) {
 		t.Helper()
-		recordPath := filepath.Join(t.TempDir(), "run.cxabi")
-		result := sandboxMemoryTestRun(t, options, t.TempDir(), program, "--executor="+executor, "--enable="+hostAbiTargetLibraries, "--host-abi-record="+recordPath)
-		record, err := os.ReadFile(recordPath)
+		outputFilePath := filepath.Join(t.TempDir(), "run.cxabi")
+		result := sandboxMemoryTestRun(t, options, t.TempDir(), program, "--executor="+executor, "--enable="+hostAbiTargetLibraries, "--host-abi-record="+outputFilePath)
+		outputFile, err := os.ReadFile(outputFilePath)
 		if err != nil || result.exitCode != valuetypes.CXSuccess {
 			t.Fatalf("%s: exit %d, %v\n%s%s", executor, result.exitCode, err, result.stdout, result.stderr)
 		}
-		return string(result.stdout), string(record)
+		return string(result.stdout), string(outputFile)
 	}
-	output, record := run(options, "old")
+	output, outputFile := run(options, "old")
 	for _, executor := range []string{"old", "vm", "vm"} {
-		if again, recordAgain := run(options, executor); again != output || recordAgain != record {
-			t.Errorf("%s gives\n%s\nwant\n%s\nthe records are equal: %t", executor, again, output, recordAgain == record)
+		if again, outputFileAgain := run(options, executor); again != output || outputFileAgain != outputFile {
+			t.Errorf("%s gives\n%s\nwant\n%s\nthe output files are equal: %t", executor, again, output, outputFileAgain == outputFile)
 		}
 	}
 	lines := strings.Split(output, "\n")
