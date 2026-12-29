@@ -12,16 +12,16 @@ import (
 // timeRead runs OpcodeTimeUnixNano and OpcodeTimeUnixMilli with the wall clock
 // command of the host ABI, as OpTimeUnixTimeInNanosecondsReadFof and OpTimeUnixTimeInMillisecondsReadFof do.
 func (machine *Machine) timeRead(op ir.Opcode, c uint32) Stop {
-	reference := machine.MachineClockCxAbiProgramRunHostReference
+	reference := machine.MachineClockCxAbiCxIrRunHostReference
 	if reference == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
-	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds, 0)
-	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
+	command, taken := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds, 0)
+	if !taken || !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
 		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 	}
 	now := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockWallReadNanosecondsOutputClockWallNanosecondsSince1970UtcOffset)
-	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
+	reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReleaseFon()
 	if op == ir.OpcodeTimeUnixMilli {
 		now /= int64(time.Millisecond)
 	}

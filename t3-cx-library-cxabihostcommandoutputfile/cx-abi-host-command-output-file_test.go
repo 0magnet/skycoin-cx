@@ -13,23 +13,23 @@ import (
 
 // outputFileTestRun runs count commands command-struct-test_calculate-i64-sum-and-product and byte-buffer_create on host.
 func outputFileTestRun(host cxabi.CxAbiHost, count int) bool {
-	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
-	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateBufferMemoryAddress = 8
+	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
+	reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateBufferMemoryAddress = 8
 	memory := make([]byte, 8+cxabi.CxAbiBufferMemorySizeBytes)
 	for index := range count {
 		commandType, offset := cxabi.CxAbiCommandStructTypeCodeCommandStructTestCalculateI64SumAndProduct, cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64LeftOperandOffset
 		if index%2 == 1 {
 			commandType, offset = cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, cxabi.CxAbiCommandStructByteBufferCreateInputByteBufferByteCountOffset
 		}
-		command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
+		command, _ := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(commandType, 0)
 		command.CxAbiCommandStructFieldWriteFon(offset, int64(index))
 		if commandType == cxabi.CxAbiCommandStructTypeCodeCommandStructTestCalculateI64SumAndProduct {
 			command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64RightOperandOffset, 3)
 		}
-		if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
+		if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, memory) {
 			return false
 		}
-		reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
+		reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReleaseFon()
 	}
 	return true
 }

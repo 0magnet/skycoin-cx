@@ -19,9 +19,9 @@ const (
 )
 
 // osFileCommandRun runs OsLibraryCommand on the provider of prgrm, docs/Sandbox.md section 2.
-func osFileCommandRun(prgrm *ast.CXProgram) *hostcommand.CommandResult {
+func osFileCommandRun(prgrm *ast.CXProgram) *hostcommand.HostCommandResult {
 	commandResult := &prgrm.ProgramOsLibrary.OsLibraryCommandResult
-	prgrm.ProgramHostProviderOf().ProviderCommandRun(&prgrm.ProgramOsLibrary.OsLibraryCommand, commandResult)
+	prgrm.ProgramHostProviderOf().HostCommandExecutorCommandExecuteFon(&prgrm.ProgramOsLibrary.OsLibraryCommand, commandResult)
 	return commandResult
 }
 
@@ -34,14 +34,14 @@ func osFilePathRead(prgrm *ast.CXProgram, pathArgument *ast.CXValue) ([]byte, bo
 
 // osFilePathCommandRun runs the command commandMake builds from the cleaned
 // program path in pathArgument and reports whether it worked.
-func osFilePathCommandRun(prgrm *ast.CXProgram, pathArgument *ast.CXValue, commandMake func(path []byte) hostcommand.Command) (*hostcommand.CommandResult, bool) {
+func osFilePathCommandRun(prgrm *ast.CXProgram, pathArgument *ast.CXValue, commandMake func(path []byte) hostcommand.HostCommand) (*hostcommand.HostCommandResult, bool) {
 	path, valid := osFilePathRead(prgrm, pathArgument)
 	if !valid {
 		return nil, false
 	}
 	prgrm.ProgramOsLibrary.OsLibraryCommand = commandMake(path)
 	commandResult := osFileCommandRun(prgrm)
-	return commandResult, commandResult.CommandResultCode == 0
+	return commandResult, commandResult.HostCommandResultCode == 0
 }
 
 // osFileOpen opens the program path in pathArgument for mode and returns the
@@ -51,9 +51,9 @@ func osFileOpen(prgrm *ast.CXProgram, pathArgument *ast.CXValue, mode int64) int
 	if !valid {
 		return -1
 	}
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandFileOpenMake(path, mode)
-	if commandResult := osFileCommandRun(prgrm); commandResult.CommandResultCode == 0 {
-		return int32(commandResult.CommandResultResource)
+	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileOpenMakeFof(path, mode)
+	if commandResult := osFileCommandRun(prgrm); commandResult.HostCommandResultCode == 0 {
+		return int32(commandResult.HostCommandResultResource)
 	}
 	return -1
 }
@@ -61,15 +61,15 @@ func osFileOpen(prgrm *ast.CXProgram, pathArgument *ast.CXValue, mode int64) int
 // osFileRead reads exactly count bytes from the file descriptor resource. The bytes
 // stay valid until the next command.
 func osFileRead(prgrm *ast.CXProgram, resource int32, count int64) ([]byte, bool) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandFileReadMake(int64(resource), count)
+	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileReadMakeFof(int64(resource), count)
 	commandResult := osFileCommandRun(prgrm)
-	return commandResult.CommandResultBytes, commandResult.CommandResultCode == 0
+	return commandResult.HostCommandResultBytes, commandResult.HostCommandResultCode == 0
 }
 
 // osFileWrite writes content to the file descriptor resource.
 func osFileWrite(prgrm *ast.CXProgram, resource int32, content []byte) bool {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandFileWriteMake(int64(resource), content)
-	return osFileCommandRun(prgrm).CommandResultCode == 0
+	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileWriteMakeFof(int64(resource), content)
+	return osFileCommandRun(prgrm).HostCommandResultCode == 0
 }
 
 // osWriteBuffer returns the reused scratch a typed write encodes into.
@@ -88,35 +88,35 @@ func OpOsFileAccessLogEnabledSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 }
 
 func OpOsFileTextReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	commandResult, read := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.CommandFileReadWholeMake)
+	commandResult, read := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandFileReadWholeMakeFof)
 	if read {
-		outputs[0].StrBytesSet(prgrm, commandResult.CommandResultBytes)
+		outputs[0].StrBytesSet(prgrm, commandResult.HostCommandResultBytes)
 	}
 	outputs[1].BoolSet(prgrm, read)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsFileWithReadAccessOpenFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.CommandFileOpenModeRead))
+	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeRead))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsFileCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.CommandFileOpenModeCreate))
+	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeCreate))
 }
 
 // OpOsFileWithReadWriteAccessOpenFon is os.FileWithReadWriteAccessOpenFon(path str) (fileDescriptor i32): the file at
 // path opened for reading and writing, created when it does not exist, or -1.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsFileWithReadWriteAccessOpenFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.CommandFileOpenModeReadWrite))
+	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeReadWrite))
 }
 
 // OpOsFileRemoveFon is os.FileRemoveFon(path str) (removed bool): removes the file or empty
 // directory at path inside the sandbox.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsFileRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	_, removed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.CommandFileRemoveMake)
+	_, removed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandFileRemoveMakeFof)
 	outputs[0].BoolSet(prgrm, removed)
 }
 
@@ -125,7 +125,7 @@ func OpOsFileRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 // sandbox, true as well when it exists.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsDirectoryTreeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	_, created := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.CommandDirectoryTreeCreateMake)
+	_, created := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandDirectoryTreeCreateMakeFof)
 	outputs[0].BoolSet(prgrm, created)
 }
 
@@ -133,7 +133,7 @@ func OpOsDirectoryTreeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 // the file or directory at path and everything below it inside the sandbox.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsDirectoryTreeRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	_, removed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.CommandDirectoryTreeRemoveMake)
+	_, removed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandDirectoryTreeRemoveMakeFof)
 	outputs[0].BoolSet(prgrm, removed)
 }
 
@@ -143,31 +143,31 @@ func OpOsDirectoryTreeRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsDirectoryEntryNamesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var text []byte
-	commandResult, listed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.CommandDirectoryEntriesReadMake)
+	commandResult, listed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandDirectoryEntriesReadMakeFof)
 	if listed {
-		text = commandResult.CommandResultBytes
+		text = commandResult.HostCommandResultBytes
 	}
 	outputs[0].StrBytesSet(prgrm, text)
 	outputs[1].BoolSet(prgrm, listed)
 }
 
 func OpOsFileDescriptorCloseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandFileCloseMake(int64(inputs[0].I32Get(prgrm)))
-	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).CommandResultCode == 0)
+	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileCloseMakeFof(int64(inputs[0].I32Get(prgrm)))
+	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).HostCommandResultCode == 0)
 }
 
 // OpOsFileDescriptorSyncFon is os.FileDescriptorSyncFon(fileDescriptor i32) (synced bool): commits what was written to
 // the file of fileDescriptor to stable storage.
 func OpOsFileDescriptorSyncFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandFileSyncMake(int64(inputs[0].I32Get(prgrm)))
-	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).CommandResultCode == 0)
+	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSyncMakeFof(int64(inputs[0].I32Get(prgrm)))
+	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).HostCommandResultCode == 0)
 }
 
 func OpOsFileDescriptorOffsetSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandFileSeekMake(int64(inputs[0].I32Get(prgrm)), inputs[1].I64Get(prgrm), int64(inputs[2].I32Get(prgrm)))
+	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSeekMakeFof(int64(inputs[0].I32Get(prgrm)), inputs[1].I64Get(prgrm), int64(inputs[2].I32Get(prgrm)))
 	position := int64(-1)
-	if commandResult := osFileCommandRun(prgrm); commandResult.CommandResultCode == 0 {
-		position = commandResult.CommandResultIntegers[0]
+	if commandResult := osFileCommandRun(prgrm); commandResult.HostCommandResultCode == 0 {
+		position = commandResult.HostCommandResultIntegers[0]
 	}
 	outputs[0].I64Set(prgrm, position)
 }
@@ -618,8 +618,8 @@ func OpOsFileDescriptorI8SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 // the empty str when it has none, as the ram disk.
 // VIOLATION HOST-117: E, adds the path separator of the host, needs always a slash.
 func OpOsWorkingDirectoryPathReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.CommandWorkingDirectoryReadMake()
-	dir := osFileCommandRun(prgrm).CommandResultBytes
+	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandWorkingDirectoryReadMakeFof()
+	dir := osFileCommandRun(prgrm).HostCommandResultBytes
 	separator := osPathSeparator[:]
 	if len(dir) == 0 || dir[len(dir)-1] == os.PathSeparator {
 		separator = nil

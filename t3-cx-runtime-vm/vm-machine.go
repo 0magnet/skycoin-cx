@@ -45,14 +45,14 @@ type Machine struct {
 	// MachineHostProvider runs the file commands of the slow path, set by
 	// the host as CXProgram.ProgramHostProvider is, docs/Sandbox.md.
 	// VIOLATION HOST-099: H, the machine holds the old command layer beside the ABI. It moves to a host package.
-	MachineHostProvider hostcommand.Provider
+	MachineHostProvider hostcommand.HostCommandExecutor
 	// MachineFiles holds the open files and the file log of the program, which
 	// an image it runs shares. The host sets it.
 	MachineFiles *MachineFileState
 	// VIOLATION HOST-100: H, the machine holds a command of the old layer. It moves to a host package.
-	machineCommand hostcommand.Command
+	machineCommand hostcommand.HostCommand
 	// VIOLATION HOST-101: H, the machine holds a result of the old layer. It moves to a host package.
-	machineCommandResult hostcommand.CommandResult
+	machineCommandResult hostcommand.HostCommandResult
 	// The heap, see machine-heap-allocate.go. Its fields are those of HeapSegmentStruct
 	// of the old loop. MachineHeapRequest is the size of the allocation
 	// that stopped with StopHeapExhausted.
@@ -92,10 +92,10 @@ type Machine struct {
 	machineDecodeWaiting bool
 	// MachineHostAbi is the host ABI of the program, nil for a program without
 	// it. The host sets it.
-	MachineCxAbiProgramRunHostReference *cxabi.CxAbiProgramRunHostReference
+	MachineCxAbiCxIrRunHostReference *cxabi.CxAbiCxIrRunHostReference
 	// MachineClockHostAbi is the host ABI that the clock opcodes read. An image
 	// of sys/cxir has it too and no MachineHostAbi. The host sets it.
-	MachineClockCxAbiProgramRunHostReference *cxabi.CxAbiProgramRunHostReference
+	MachineClockCxAbiCxIrRunHostReference *cxabi.CxAbiCxIrRunHostReference
 	// MachineExitCode is the code of the os.CxIrRunExitFon that stopped the run with
 	// StopProgramExit.
 	MachineExitCode int32

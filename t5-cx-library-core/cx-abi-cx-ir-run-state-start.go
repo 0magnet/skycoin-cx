@@ -10,11 +10,11 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// CxAbiProgramRunStateStartFon gives prgrm a host ABI of its own when it calls the
+// CxAbiCxIrRunStateStartFon gives prgrm a host ABI of its own when it calls the
 // library cx-host-abi, clock, random or one of the LLM. ProgramCxAbiHost executes
 // it, or a live host, with files when the run enables the library file. A live host
 // alone refuses the commands of the LLM.
-func CxAbiProgramRunStateStartFon(prgrm *ast.CXProgram) {
+func CxAbiCxIrRunStateStartFon(prgrm *ast.CXProgram) {
 	active := LibrariesActive(prgrm)
 	llmActive := active[opcodetable.LibraryCodeLlmContext] || active[opcodetable.LibraryCodeLlmAsynchronous]
 	if !active[opcodetable.LibraryCodeHostAbi] && !active[opcodetable.LibraryCodeClock] && !active[opcodetable.LibraryCodeRandom] && !llmActive && !prgrm.ProgramRandomSeeded {
@@ -22,16 +22,16 @@ func CxAbiProgramRunStateStartFon(prgrm *ast.CXProgram) {
 	}
 	host := prgrm.ProgramCxAbiHost
 	if host == nil {
-		var fileProviderOf func() hostcommand.Provider
+		var fileProviderOf func() hostcommand.HostCommandExecutor
 		if active[opcodetable.LibraryCodeFile] {
 			fileProviderOf = prgrm.ProgramHostProviderOf
 		}
 		host = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(fileProviderOf, nil)
 	}
-	prgrm.ProgramCxAbiProgramRunHostReference = cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
-	state := prgrm.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceState
-	state.CxAbiProgramRunStateBufferMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageCxHostAbiNameText, cxabi.CxAbiBufferMemoryNameText)
-	state.CxAbiProgramRunStateLlmTokenMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageLlmContextNameText, cxabi.CxAbiLlmTokenMemoryNameText)
+	prgrm.ProgramCxAbiCxIrRunHostReference = cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
+	state := prgrm.ProgramCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceState
+	state.CxAbiCxIrRunStateBufferMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageCxHostAbiNameText, cxabi.CxAbiBufferMemoryNameText)
+	state.CxAbiCxIrRunStateLlmTokenMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageLlmContextNameText, cxabi.CxAbiLlmTokenMemoryNameText)
 }
 
 // hostAbiGlobalAddress returns the address of a global of a host ABI package, 0 for

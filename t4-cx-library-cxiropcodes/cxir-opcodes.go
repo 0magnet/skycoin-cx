@@ -131,7 +131,7 @@ func OpCxIrImageFromFileBytesDecodeFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 // OpCxIrImageExecuteFon runs the image to its end, its prints after the
 // prints of the program so far.
 func OpCxIrImageExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, LibraryStateOf(prgrm).LibraryImageRunner.ImageRunnerRun(current(prgrm), inputs[0].I64Get(prgrm), &prgrm.ProgramTerminal, prgrm.ProgramNet, &prgrm.ProgramFiles, &prgrm.CxRunState, prgrm.ProgramCxAbiProgramRunHostReference, outputWriterOf(prgrm)))
+	outputs[0].I32Set(prgrm, LibraryStateOf(prgrm).LibraryImageRunner.ImageRunnerRun(current(prgrm), inputs[0].I64Get(prgrm), &prgrm.ProgramTerminal, prgrm.ProgramNet, &prgrm.ProgramFiles, &prgrm.CxRunState, prgrm.ProgramCxAbiCxIrRunHostReference, outputWriterOf(prgrm)))
 }
 
 func OpCxIrFunctionNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

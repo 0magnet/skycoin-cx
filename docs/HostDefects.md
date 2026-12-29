@@ -275,7 +275,7 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-040 | `t1-cx-core-hosttrace/trace-provider.go` `TraceProvider.ProviderCommandRun` | reads the clock of the host to time a command | none | open |
+| HOST-040 | `t1-cx-core-hosttrace/host-trace-command-executor.go` `HostTraceCommandExecutor.HostCommandExecutorCommandExecuteFon` | reads the clock of the host to time a command | none | open |
 | HOST-042 | `t1-cx-core-networkbatch/net-batch-state.go` | reads the clock and waits on a timer and a channel | equal runs, replay | open |
 | HOST-094 | `t3-cx-runtime-vm/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | removed |
 | HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |

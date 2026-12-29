@@ -83,7 +83,7 @@ func main() {
 		"file\tFileRead\t0\t-\t0\t4\tout.txt",
 		"proc\t0\t3\tsh -c 'echo hi; exit 3'\t.\thi\\n\t",
 	}
-	if hosttrace.TraceHeaderText(lines[0]+"\n") != hosttrace.TraceTextHeader || len(lines) != len(want)+1 {
+	if hosttrace.HostTraceHeaderText(lines[0]+"\n") != hosttrace.HostTraceTextHeader || len(lines) != len(want)+1 {
 		t.Fatalf("trace:\n%s", content)
 	}
 	for i, line := range lines[1:] {

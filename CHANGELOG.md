@@ -10,6 +10,7 @@
 
 - The exported Go names of the output, names, testrunner, corearchive and compression packages say what they are, such as `compression.Lz4BlockCodec` for `compression.Codec` and `output.CxIrRunOutputWriter` for `output.Writer`. A renamed function ends with its verb and then `Fof`, when it changes no data, or `Fon`, when it does.
 - The exported Go names of the gidtag, gc and reflecttable packages say what they are, such as `gc.CollectionScratchMemory` for `gc.State` and `reflecttable.ReflectTableBuilder` for `reflecttable.Builder`.
+- The exported Go names of the hostcommand, hosttrace, fileprovider and cxabi packages say what they are, such as `hostcommand.HostCommandExecutor` for `hostcommand.Provider`, `hosttrace.HostTraceOsCommand` for `hosttrace.TraceProgramRun` and `cxabi.CxAbiCxIrRunState` for `cxabi.CxAbiProgramRunState`.
 
 #### Language
 

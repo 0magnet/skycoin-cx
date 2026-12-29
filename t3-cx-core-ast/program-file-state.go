@@ -12,27 +12,27 @@ import (
 	fileprovider "github.com/skycoin/skycoin-cx/t2-cx-core-fileprovider"
 )
 
-// ProgramFileState is the open files and the file log of one program run.
-type ProgramFileState = fileprovider.ProgramFileState
+// HostCommandFileExecutorState is the open files and the file log of one program run.
+type ProgramFileState = fileprovider.HostCommandFileExecutorState
 
 // ProgramFileGet returns the open file of fileIndex, a handle of prgrm, nil
 // for one that is not open.
 func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) filetable.File {
-	return prgrm.ProgramFiles.ProgramFileStateTable.FileGet(fileIndex)
+	return prgrm.ProgramFiles.HostCommandFileExecutorStateTable.FileGet(fileIndex)
 }
 
 // ProgramFileLogOf returns the file log of prgrm, off until
 // ProgramFileLogEnable.
 func (prgrm *CXProgram) ProgramFileLogOf() *sandbox.FileLog {
-	return &prgrm.ProgramFiles.ProgramFileStateLog
+	return &prgrm.ProgramFiles.HostCommandFileExecutorStateLog
 }
 
 // ProgramFileLogEnable turns the file log of prgrm on or off, by os.FileAccessLogEnabledSetFon
 // or cx --debug-file-access. It goes to the standard output of prgrm.
 func (prgrm *CXProgram) ProgramFileLogEnable(enable bool) {
-	prgrm.ProgramFiles.ProgramFileStateLog = sandbox.FileLog{}
+	prgrm.ProgramFiles.HostCommandFileExecutorStateLog = sandbox.FileLog{}
 	if enable {
-		prgrm.ProgramFiles.ProgramFileStateLog.FileLogWriter = prgrm.ProgramStdoutWriterOf()
+		prgrm.ProgramFiles.HostCommandFileExecutorStateLog.FileLogWriter = prgrm.ProgramStdoutWriterOf()
 	}
 }
 
@@ -42,12 +42,12 @@ func (prgrm *CXProgram) ProgramFilesClose() {
 	if err := prgrm.ProgramOsLibrary.OsLibraryProfileMng.OsProfilesStop(); err != nil {
 		fmt.Fprintln(prgrm.ProgramStderrWriterOf(), err)
 	}
-	prgrm.ProgramFiles.ProgramFileStateTable.FileTableClose()
+	prgrm.ProgramFiles.HostCommandFileExecutorStateTable.FileTableClose()
 }
 
 // programFileProviderPrepare points the provider of prgrm at its file system,
 // open files and file log.
 func (prgrm *CXProgram) programFileProviderPrepare() {
-	prgrm.programFileProvider.FileSystemProviderFileSystem = prgrm.ProgramFileSystem
-	prgrm.programFileProvider.FileSystemProviderFiles = &prgrm.ProgramFiles
+	prgrm.programFileProvider.HostCommandFileExecutorFileSystem = prgrm.ProgramFileSystem
+	prgrm.programFileProvider.HostCommandFileExecutorFiles = &prgrm.ProgramFiles
 }

@@ -5,9 +5,9 @@ import (
 	"testing"
 )
 
-type cxAbiProgramRunStateTestHost struct{ commands []CxAbiCommandStructTypeCode }
+type cxAbiCxIrRunStateTestHost struct{ commands []CxAbiCommandStructTypeCode }
 
-func (host *cxAbiProgramRunStateTestHost) CxAbiHostCommandExecuteFon(command CxAbiCommandStructBytes, _ []byte) bool {
+func (host *cxAbiCxIrRunStateTestHost) CxAbiHostCommandExecuteFon(command CxAbiCommandStructBytes, _ []byte) bool {
 	host.commands = append(host.commands, command.CxAbiCommandStructTypeCodeReadFof())
 	for offset := CxAbiCommandStructHeaderOutputErrorCodeOffset; offset < len(command); offset += CxAbiCommandStructFieldSizeBytes {
 		command.CxAbiCommandStructFieldWriteFon(offset, -1)
@@ -18,8 +18,8 @@ func (host *cxAbiProgramRunStateTestHost) CxAbiHostCommandExecuteFon(command CxA
 // A struct of each fixed command starts at a multiple of 8, has its header, and
 // shows no output or error of the command before it, which filled every field.
 func TestFunctionalProgramStateFixedCommand(t *testing.T) {
-	host := &cxAbiProgramRunStateTestHost{}
-	reference := CxAbiProgramRunHostReferenceMakeFof(host)
+	host := &cxAbiCxIrRunStateTestHost{}
+	reference := CxAbiCxIrRunHostReferenceMakeFon(host)
 	count := 0
 	for _, commandAbi := range CxAbiDefinitionTable {
 		for _, definition := range commandAbi.CxAbiDefinitionCommandStructDefinitions {
@@ -28,7 +28,7 @@ func TestFunctionalProgramStateFixedCommand(t *testing.T) {
 				continue
 			}
 			count++
-			command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
+			command, taken := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(commandType, 0)
 			index := commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()
 			if !taken || len(command) != CxAbiCommandStructFixedSizeBytesTable[index] || command.CxAbiCommandStructTypeCodeReadFof() != commandType || reflect.ValueOf(&command[0]).Pointer()%8 != 0 {
 				t.Fatalf("command %#x: %v, taken %v", uint16(commandType), command, taken)
@@ -41,29 +41,29 @@ func TestFunctionalProgramStateFixedCommand(t *testing.T) {
 					t.Errorf("command %#x holds an older output at %d", uint16(commandType), offset)
 				}
 			}
-			if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, nil) || len(host.commands) != count || host.commands[count-1] != commandType {
+			if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, nil) || len(host.commands) != count || host.commands[count-1] != commandType {
 				t.Fatalf("command %#x ran as %v", uint16(commandType), host.commands)
 			}
-			reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
+			reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReleaseFon()
 		}
 	}
 }
 
 // A command with bytes runs from the ring, and one larger than the ring is not taken.
 func TestFunctionalProgramStateVariableCommand(t *testing.T) {
-	host := &cxAbiProgramRunStateTestHost{}
-	reference := CxAbiProgramRunHostReferenceMakeFof(host)
+	host := &cxAbiCxIrRunStateTestHost{}
+	reference := CxAbiCxIrRunHostReferenceMakeFon(host)
 	for range 3 {
-		command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(CxAbiCommandStructTypeCodeStringCreate, CxAbiCommandStructRingSizeBytes-CxAbiCommandStructFixedSizeBytesTable[CxAbiCommandStructTypeCodeStringCreate.CxAbiCommandStructTypeCodeTableIndexReadFof()])
-		if !taken || len(command) != CxAbiCommandStructRingSizeBytes || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, nil) {
+		command, taken := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(CxAbiCommandStructTypeCodeStringCreate, CxAbiCommandStructRingSizeBytes-CxAbiCommandStructFixedSizeBytesTable[CxAbiCommandStructTypeCodeStringCreate.CxAbiCommandStructTypeCodeTableIndexReadFof()])
+		if !taken || len(command) != CxAbiCommandStructRingSizeBytes || !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, nil) {
 			t.Fatal("a command as large as the ring does not run")
 		}
-		reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
+		reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReleaseFon()
 	}
 	if len(host.commands) != 3 {
 		t.Errorf("%d commands ran, want 3", len(host.commands))
 	}
-	if _, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(CxAbiCommandStructTypeCodeStringCreate, CxAbiCommandStructRingSizeBytes); taken {
+	if _, taken := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(CxAbiCommandStructTypeCodeStringCreate, CxAbiCommandStructRingSizeBytes); taken {
 		t.Error("a command larger than the ring fits")
 	}
 }

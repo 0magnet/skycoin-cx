@@ -111,7 +111,7 @@ func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gi
 		return cxabi.CxAbiCommandStructErrorCodeCxIrRunNotEnded
 	}
 	if state := server.cxAbiHostServerStateHostStates.CxAbiHostStateFindFof(gid); state != nil {
-		state.CxAbiHostStateProgramRunRemoveFon()
+		state.CxAbiHostStateCxIrRunRemoveFon()
 	}
 	stop, runStop := context.WithCancel(context.Background())
 	printed := &cxAbiHostServerPrintedBytes{cxAbiHostServerPrintedBytesByteCountMaximum: server.cxAbiHostServerStateOptions.CxAbiHostServerOptionsPrintedByteCountMaximum, cxAbiHostServerPrintedBytesRunStop: runStop}

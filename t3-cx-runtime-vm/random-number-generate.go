@@ -11,7 +11,7 @@ import (
 // randomNumberGenerate runs a rand opcode, i8.rand to f64.rand, from the bits of
 // the host. The signed ones take a range at A and B, and an empty one gives 0.
 // It writes at C the number the operator of the old loop writes.
-func (machine *Machine) randomNumberGenerate(reference *cxabi.CxAbiProgramRunHostReference, in *ir.Instr) Stop {
+func (machine *Machine) randomNumberGenerate(reference *cxabi.CxAbiCxIrRunHostReference, in *ir.Instr) Stop {
 	memory := machine.MachineMemory
 	framePointer := machine.MachineFramePointer
 	a := in.InstrA + framePointer&-uint32(in.InstrMode&ir.InstrModeFrameA)
@@ -43,8 +43,8 @@ func (machine *Machine) randomNumberGenerate(reference *cxabi.CxAbiProgramRunHos
 	}
 	if !ranged || maximum > minimum {
 		for accepted := false; !accepted; {
-			command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, 0)
-			if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
+			command, _ := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, 0)
+			if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, memory) {
 				return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 			}
 			randomBits, accepted = uint64(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructRandomNumberGenerateI64OutputRandomNumberI64Offset)), true

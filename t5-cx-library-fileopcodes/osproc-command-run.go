@@ -108,7 +108,7 @@ func OpOsprocCommandWithSeparateOutputsExecuteFon(prgrm *ast.CXProgram, inputs [
 	outputSizeMaxBytes := inputs[1].I32Get(prgrm)
 	stdoutBytes, stderrBytes := commandRunOutputTrimmed(stdout.Bytes(), outputSizeMaxBytes), commandRunOutputTrimmed(stderr.Bytes(), outputSizeMaxBytes)
 	if sink != nil {
-		sink.TraceProgramRunWrite(&hosttrace.TraceProgramRun{TraceProgramRunStartNano: start.UnixNano(), TraceProgramRunDurationNano: int64(time.Since(start)), TraceProgramRunCommand: inputs[0].StrBytesGet(prgrm), TraceProgramRunDirectory: inputs[3].StrBytesGet(prgrm), TraceProgramRunError: runError, TraceProgramRunExitCode: exitCode, TraceProgramRunOutput: stdoutBytes, TraceProgramRunStderr: stderrBytes})
+		sink.HostTraceOsCommandWriteFon(&hosttrace.HostTraceOsCommand{HostTraceOsCommandStartNano: start.UnixNano(), HostTraceOsCommandDurationNano: int64(time.Since(start)), HostTraceOsCommandLineBytes: inputs[0].StrBytesGet(prgrm), HostTraceOsCommandDirectory: inputs[3].StrBytesGet(prgrm), HostTraceOsCommandErrorCode: runError, HostTraceOsCommandExitCode: exitCode, HostTraceOsCommandOutputBytes: stdoutBytes, HostTraceOsCommandStandardErrorBytes: stderrBytes})
 	}
 	outputs[0].I32Set(prgrm, runError)
 	outputs[1].I32Set(prgrm, exitCode)

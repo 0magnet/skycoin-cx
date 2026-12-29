@@ -11,7 +11,7 @@ import (
 
 // machineHostProviderDefault gives no provider in a build without the file
 // library.
-func machineHostProviderDefault() hostcommand.Provider {
+func machineHostProviderDefault() hostcommand.HostCommandExecutor {
 	return nil
 }
 

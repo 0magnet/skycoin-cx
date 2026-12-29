@@ -174,7 +174,7 @@ provider and appends each command and result to a record. A replay provider
 answers from the record. The opcode cannot tell them apart.
 
 ```
-CX program -> host opcode -> Command -> policy check -> Provider -> host
+CX program -> host opcode -> HostCommand -> policy check -> HostCommandExecutor -> host
                                               |
                                   Recorder (optional) -> record file
 ```
@@ -182,50 +182,49 @@ CX program -> host opcode -> Command -> policy check -> Provider -> host
 ### Types
 
 The layer is two packages below the opcodes. `t0-cx-core-hostcommand`
-holds the kinds, `Command`, `CommandResult`, their encoding and `Provider`,
+holds the kinds, `HostCommand`, `HostCommandResult`, their encoding and `HostCommandExecutor`,
 and imports nothing of the module, so the vm and every core can import it.
 `t2-cx-core-fileprovider` runs the file kinds on
 `t0-cx-library-driver/t1-cx-core-sandbox`.
 
 ```go
-// CommandKind numbers a command. Numbers follow the rules of opcode
+// HostCommandTypeCode numbers a command. Numbers follow the rules of opcode
 // numbers: fixed for life, never reused, stored in records.
-type CommandKind uint16
+type HostCommandTypeCode uint16
 
-// Command is one action a program asks of its host. It has one fixed shape
-// for every kind, so an opcode fills a Command the program keeps and the vm
+// HostCommand is one action a program asks of its host. It has one fixed shape
+// for every kind, so an opcode fills a HostCommand the program keeps and the vm
 // allocates nothing.
-type Command struct {
-	CommandKind     CommandKind
-	CommandResource int64    // library resource handle, 0 when none
-	CommandIntegers [4]int64 // flags, sizes, ports, timeouts, coordinates
-	CommandBytes    []byte   // path, payload, script, host name
+type HostCommand struct {
+	HostCommandTypeCode HostCommandTypeCode
+	HostCommandResource int64    // library resource handle, 0 when none
+	HostCommandIntegers [4]int64 // flags, sizes, ports, timeouts, coordinates
+	HostCommandBytes    []byte   // path, payload, script, host name
 }
 
-// CommandResult is what the provider answers.
-type CommandResult struct {
-	CommandResultCode     int32    // 0 or the error code of the kind
-	CommandResultResource int64
-	CommandResultIntegers [4]int64
-	CommandResultBytes    []byte
+// HostCommandResult is what the provider gives back.
+type HostCommandResult struct {
+	HostCommandResultCode     int32    // 0 or the error code of the kind
+	HostCommandResultResource int64
+	HostCommandResultIntegers [4]int64
+	HostCommandResultBytes    []byte
 }
 
-// Provider runs commands against one host.
-type Provider interface {
-	ProviderName() string
-	// ProviderCommandClass is the class of section 4 a kind has on this
+// HostCommandExecutor runs commands against one host.
+type HostCommandExecutor interface {
+	// HostCommandExecutorCommandClassReadFof is the class of section 4 a kind has on this
 	// provider, which a recorder needs: a file kind is host state on the
 	// os backing and pure on the ram disk.
-	ProviderCommandClass(kind CommandKind) CommandClass
-	// ProviderCommandRun sets every field of result. CommandResultBytes
+	HostCommandExecutorCommandClassReadFof(kind HostCommandTypeCode) HostCommandClass
+	// HostCommandExecutorCommandExecuteFon sets every field of result. HostCommandResultBytes
 	// may point into the provider until its next command.
-	ProviderCommandRun(command *Command, result *CommandResult)
+	HostCommandExecutorCommandExecuteFon(command *HostCommand, result *HostCommandResult)
 }
 ```
 
 Each kind has a constructor that names its fields, such as
-`CommandFileOpenMake(path []byte, mode int64)`, and a row in
-`CommandKindTable` with its name, its class (section 4), its policy scope
+`HostCommandFileOpenMakeFof(path []byte, mode int64)`, and a row in
+`HostCommandTypeTable` with its name, its class (section 4), its policy scope
 (section 3) and the library operation it belongs to. The provider is a field
 of the program, `CXProgram.ProgramHostProvider`, set by the host before the
 run like `ProgramFileSystem`. When it is nil, `CXProgram.ProgramHostProviderOf`
@@ -240,7 +239,7 @@ load, as the output mode is (D142).
 The kinds are numbered by group in blocks of 100, file from 101, net from
 201, program from 301, shell 401, terminal from 501, graphics from 601,
 input 701, clock from 801, random 901 and environment 1001, in the order of
-this table. `CommandKindTable` of `t0-cx-core-hostcommand` holds the
+this table. `HostCommandTypeTable` of `t0-cx-core-hostcommand` holds the
 numbers, which are stored in records and never change. Names go from the
 general to the specific so related kinds sort together. The process kinds
 are named `Program*`, because the naming check refuses the word process.
@@ -288,7 +287,7 @@ determinism hashes and `TestIntegrationFileSystemBackingsDeterministic` are the 
 The opcode cleans the program path with `sandbox.PathClean` first, so a
 refused path issues no command and the command holds the cleaned path. The
 provider checks the path again, so it never trusts the bytes it gets.
-`CommandResultCode` is 0 or a `sandbox.FileErrorCode`, with 1008
+`HostCommandResultCode` is 0 or a `sandbox.FileErrorCode`, with 1008
 `FileErrorCodeResourceNotOpen`, 1009 `FileErrorCodeCommandInvalid` and 1010
 `FileErrorCodeEndOfFile` added for commands.
 
@@ -296,7 +295,7 @@ provider checks the path again, so it never trusts the bytes it gets.
 |---|---|---|
 | `FileOpen` | path, integer 0 the mode: 1 read, 2 create or empty, 3 read and write keeping the content | resource, the file handle |
 | `FileClose` | resource | code |
-| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `CommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.FileTextReadFof` | bytes, integer 0 the count read |
+| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `HostCommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.FileTextReadFof` | bytes, integer 0 the count read |
 | `FileWrite` | resource, the bytes | integer 0 the count written |
 | `FileSeek` | resource, integer 0 the offset, integer 1 the `io.Seek*` whence | integer 0 the new offset |
 | `FileSync` | resource | code |
@@ -308,7 +307,7 @@ The modes are fixed numbers because the `os.O_*` flags differ between
 hosts. A typed read or write such as `os.FileDescriptorI32ReadFon` is one `FileRead` or
 `FileWrite` of its little endian bytes, and `os.FileDescriptorStringWithByteCountReadFon` and `os.FileDescriptorStringWithByteCountWriteFon`
 are two, the length and then the bytes, as the two `binary` calls were.
-`fileprovider.FileSystemProvider` runs every kind on any backing. Its name
+`fileprovider.HostCommandFileExecutor` runs every kind on any backing. Its name
 is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm
 and `none` without a backing, and its file kinds are pure on `memory` and
 `none` and host state otherwise. The open files and the file log switch are
@@ -383,7 +382,7 @@ nothing changes for existing command lines.
 
 ### Classes
 
-Every kind has one class in `CommandKindTable`.
+Every kind has one class in `HostCommandTypeTable`.
 
 | class | meaning | recorded | kinds |
 |---|---|---|---|
@@ -401,7 +400,7 @@ produced a record, only tests wrote one.
 
 ### The recorder seam (for T55c)
 
-T55c needs no change to an opcode. A recorder is a `hostcommand.Provider`
+T55c needs no change to an opcode. A recorder is a `hostcommand.HostCommandExecutor`
 that wraps another, and the host installs it before the run:
 
 ```go
@@ -411,16 +410,16 @@ prgrm.ProgramHostProvider = recorder   // wraps inner
 
 `ExecutorVmRunMachine` copies `ProgramHostProviderOf()` into
 `vm.Machine.MachineHostProvider`, so the old loop and the vm both reach the
-recorder. In `ProviderCommandRun` the recorder runs `inner` and asks
-`inner.ProviderCommandClass(command.CommandKind)` for the class, and then
+recorder. In `HostCommandExecutorCommandExecuteFon` the recorder runs `inner` and asks
+`inner.HostCommandExecutorCommandClassReadFof(command.HostCommandTypeCode)` for the class, and then
 appends the entry, as the removed record writer did (#753), of
 `(prgrm.ProgramStepCount, class, command, result)`. It must write
-the entry before it returns, because `CommandResultBytes` may point into
-the inner provider until the next command, and `CommandBytes` into program
+the entry before it returns, because `HostCommandResultBytes` may point into
+the inner provider until the next command, and `HostCommandBytes` into program
 memory. A replay provider
 answers each command from the next entry, resource numbers included, so
 the opcodes never touch `filetable` or a backing on replay. For a pure
-entry it runs the command on a fresh `FileSystemProvider` over
+entry it runs the command on a fresh `HostCommandFileExecutor` over
 `sandbox.FileSystemMemoryMake()` and compares the result hash.
 `TestFunctionalFileSyncVm` in `t8-cx-command-cx` shows the vm file opcodes
 answering from the backing the run chose.
@@ -428,16 +427,16 @@ answering from the backing the run chose.
 ### The trace provider (T57)
 
 `t1-cx-core-hosttrace` uses the same seam to show a run to a person
-rather than replay it. `hosttrace.TraceProviderMake(inner, sink)` wraps the
+rather than replay it. `hosttrace.HostTraceCommandExecutorMakeFof(inner, sink)` wraps the
 provider of the run and hands every command, its result and its time to a
-`TraceSink`. For a file the run creates or writes it reads the content
+`HostTraceSink`. For a file the run creates or writes it reads the content
 before the open and after the close, so a viewer can show the change. The
 osproc library hands each `osproc.CommandWithJoinedOutputExecuteFon` and `osproc.CommandWithSeparateOutputsExecuteFon` to the
 same sink through `CXProgram.ProgramOsprocTraceSink`, so each program
 of the process traces to its own sink.
 
 `cx --trace=FILE` installs both and appends the text form of
-`hosttrace.TraceTextHeader` to FILE, one line per entry, fields separated
+`hosttrace.HostTraceTextHeader` to FILE, one line per entry, fields separated
 by tabs and escaped as in the agent tapes. Without the flag nothing is
 wrapped and the sink stays nil, so an untraced run does no trace work
 (requirement 14). The trace holds typed records, not JSON; the NDJSON form
@@ -566,7 +565,7 @@ Each question stands alone. The recommended option is built unless the lead
 chooses another.
 
 1. `HostCommandRepresentationDecision`. How is a command represented in Go?
-   (a) One fixed-shape `hostcommand.Command` with a `CommandKind` number,
+   (a) One fixed-shape `hostcommand.HostCommand` with a `HostCommandTypeCode` number,
    integer slots and one byte slice, filled in place by the opcode. (b) One
    Go struct per kind behind an interface, such as `CommandFileOpen`. (c) No
    new type: the record holds the opcode number and its operands.
@@ -635,8 +634,8 @@ Each task is one pull request with its acceptance test. The order is the
 build order. The `make check` vm comparison must stay at 0 mismatches and the
 vm at 0 allocations after every task.
 
-- T55a, done. `t0-cx-core-hostcommand`: `CommandKind` table, `Command`,
-  `CommandResult` and encoding. The record writer and reader with the hash chain were
+- T55a, done. `t0-cx-core-hostcommand`: `HostCommandTypeCode` table, `HostCommand`,
+  `HostCommandResult` and encoding. The record writer and reader with the hash chain were
   moved to `t1-cx-runtime-hostrecord` in T55b and deleted in #753.
   Accepted when encode and decode round trip for every kind.
 - T55b, done. The provider interface and the `host` and `memory` providers for file

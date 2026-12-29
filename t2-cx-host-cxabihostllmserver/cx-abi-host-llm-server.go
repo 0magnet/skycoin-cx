@@ -42,8 +42,8 @@ func (host *CxAbiHostLlmServer) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCo
 	return true
 }
 
-// CxAbiHostProgramRunStateStartFon returns the state of a new run, which the inner host
+// CxAbiHostCxIrRunStateStartFon returns the state of a new run, which the inner host
 // may keep.
-func (host *CxAbiHostLlmServer) CxAbiHostProgramRunStateStartFon() *cxabi.CxAbiProgramRunState {
-	return cxabi.CxAbiHostProgramRunStateStartFon(host.cxAbiHostLlmServerInnerHost)
+func (host *CxAbiHostLlmServer) CxAbiHostCxIrRunStateStartFon() *cxabi.CxAbiCxIrRunState {
+	return cxabi.CxAbiHostCxIrRunStateStartFon(host.cxAbiHostLlmServerInnerHost)
 }
