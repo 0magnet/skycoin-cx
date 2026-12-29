@@ -236,7 +236,7 @@ func netSourceOf(options cxCmdFlags) (source networkbatch.NetSource, problem str
 	default:
 		return source, ""
 	}
-	recordFile, err := hostpath.NetReplayRecordFileNew(recordPathText)
+	recordFile, err := hostpath.NetCommandOutputFileMakeFof(recordPathText)
 	if err != nil {
 		return source, fmt.Sprintf("%s: %v", flagName, err)
 	}

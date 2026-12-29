@@ -78,7 +78,7 @@ func CPUProfileStartFile(profileFile hostpath.ProfileFile, profRate int) (stop f
 		return func() error { return nil }, nil
 	}
 
-	f, err := filelog.Create(profileFile.Path())
+	f, err := filelog.Create(profileFile.ProfileFileHostPathReadFof())
 	if err != nil {
 		return nil, fmt.Errorf("create CPU profile: %w", err)
 	}
@@ -126,7 +126,7 @@ func DumpMemProfile(stage ProfileStageName) (err error) {
 	if err != nil {
 		return fmt.Errorf("create MEM profile: %w", err)
 	}
-	f, err := filelog.Create(profileFile.Path())
+	f, err := filelog.Create(profileFile.ProfileFileHostPathReadFof())
 	if err != nil {
 		return fmt.Errorf("create MEM profile: %w", err)
 	}

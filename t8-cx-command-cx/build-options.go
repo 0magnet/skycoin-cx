@@ -10,8 +10,8 @@ import (
 // buildOptions holds the flags of cx build. buildOptionsCompile are the
 // arguments left for the compiler, the source files and the cx flags.
 type buildOptions struct {
-	buildOptionsOutput             hostpath.BuiltProgramFile
-	buildOptionsCore               hostpath.Path
+	buildOptionsOutput             hostpath.CxBuildOutputFile
+	buildOptionsCore               hostpath.HostPath
 	buildOptionsHelp               bool
 	buildOptionsTarget             buildTargetCode
 	buildOptionsStats              bool
@@ -86,14 +86,14 @@ func buildOptionsParse(args []string) (options buildOptions, problem string) {
 		*target = flagValueText
 	}
 	if outputText != "" {
-		outputFile, err := hostpath.BuiltProgramFileNew(outputText)
+		outputFile, err := hostpath.CxBuildOutputFileMakeFof(outputText)
 		if err != nil {
 			return options, fmt.Sprintf("-o %s: %v", outputText, err)
 		}
 		options.buildOptionsOutput = outputFile
 	}
 	if coreText != "" {
-		corePath, err := hostpath.PathNew(coreText)
+		corePath, err := hostpath.HostPathMakeFof(coreText)
 		if err != nil {
 			return options, fmt.Sprintf("--core %s: %v", coreText, err)
 		}

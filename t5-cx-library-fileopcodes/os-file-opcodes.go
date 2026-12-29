@@ -29,7 +29,7 @@ func osFileCommandRun(prgrm *ast.CXProgram) *hostcommand.HostCommandResult {
 // call pool, false for a refused path, which issues no command.
 func osFilePathRead(prgrm *ast.CXProgram, pathArgument *ast.CXValue) ([]byte, bool) {
 	programPath, _, fileError := ast.ProgramFileSystemPathRead(prgrm, pathArgument, prgrm.ProgramOsLibrary.OsLibraryCallPoolReset())
-	return programPath.Text(), fileError == nil
+	return programPath.CxProgramFilePathTextReadFof(), fileError == nil
 }
 
 // osFilePathCommandRun runs the command commandMake builds from the cleaned

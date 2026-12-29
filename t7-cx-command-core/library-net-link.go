@@ -32,7 +32,7 @@ func coreNetSourceSet(prgrm *ast.CXProgram) string {
 	if recordPathText == "" {
 		return ""
 	}
-	recordFile, err := hostpath.NetReplayRecordFileNew(recordPathText)
+	recordFile, err := hostpath.NetCommandOutputFileMakeFof(recordPathText)
 	if err != nil {
 		return fmt.Sprintf("%s: %v", coreNetReplayEnv, err)
 	}

@@ -77,8 +77,8 @@ interception point of every file opcode, set by the host as
 `CXProgram.ProgramFileSystem`. Backings are `os` (a host directory opened
 with `os.Root`, `--sandbox` names it), `memory` (a ram disk that starts
 empty) and `localstorage` (the ram disk kept in browser localStorage under
-js/wasm). `sandbox.PathClean` rejects absolute paths and paths that leave the
-virtual root. `FileSystemEntry` carries no size, mode or time, so no backing
+js/wasm). `sandbox.CxProgramFilePathInBufferMakeFon` rejects absolute paths and paths that leave the
+virtual root. `FileSystemDirectoryEntry` carries no size, mode or time, so no backing
 leaks them. `TestIntegrationFileSystemBackingsDeterministic` checks the same results on every
 backing. Under TinyGo there is no `os.Root`, so `t2-cx-host-sandboxfiles/root-directory_tinygo.go` checks the
 path in Go (D130), and CI runs the `TestIntegrationProgramSandbox` tests of t8-cx-command-cx with the TinyGo cx. Since T55b every file opcode issues a file command to the
@@ -284,7 +284,7 @@ The file opcodes of `t5-cx-library-fileopcodes` and the three file opcodes
 of the vm build a file command, hand it to the provider and read the result.
 What a program sees did not change: the execution records, the cxshell
 determinism hashes and `TestIntegrationFileSystemBackingsDeterministic` are the same.
-The opcode cleans the program path with `sandbox.PathClean` first, so a
+The opcode cleans the program path with `sandbox.CxProgramFilePathInBufferMakeFon` first, so a
 refused path issues no command and the command holds the cleaned path. The
 provider checks the path again, so it never trusts the bytes it gets.
 `HostCommandResultCode` is 0 or a `sandbox.FileErrorCode`, with 1008
@@ -536,7 +536,7 @@ question 8 decides otherwise.
 
 ## 8. Security
 
-- Path escape. Every file command passes `sandbox.PathClean` before the
+- Path escape. Every file command passes `sandbox.CxProgramFilePathInBufferMakeFon` before the
   provider sees it, and the `os` backing resolves names in an `os.Root`, so
   `..`, absolute paths and symlinks out are refused (`TestFunctionalSandboxEscape`).
   Under TinyGo the check is in Go and has a race between the check and the
@@ -549,7 +549,7 @@ question 8 decides otherwise.
   allows `osproc` and only for the commands the scope names.
 - Side channels. The wall clock, the terminal size, environment variables
   and file metadata reveal the host. The clock and environment are commands
-  the policy can deny, `FileSystemEntry` already hides metadata, and
+  the policy can deny, `FileSystemDirectoryEntry` already hides metadata, and
   `FileSystemName` reaches only the file log. Step counts and timing of
   `NetUpdate` remain observable to a peer, which the design does not hide.
 - Records. A record holds everything the program read, so it can hold

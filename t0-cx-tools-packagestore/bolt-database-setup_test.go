@@ -33,6 +33,6 @@ func run(m *testing.M) int {
 // cannot import.
 type testDatabaseFile string
 
-func (databaseFile testDatabaseFile) Text() string {
+func (databaseFile testDatabaseFile) HostPathTextReadFof() string {
 	return string(databaseFile)
 }

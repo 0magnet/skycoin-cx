@@ -183,10 +183,10 @@ func main() {
 // TinyGo for target, the host when it is empty, and builds it with the C
 // runtime into a TinyGo program at output. The extension of output picks
 // the file format of an embedded target, as tinygo build does.
-func buildLlvmTinygoNative(modulePath hostpath.BuiltProgramFile, output hostpath.BuiltProgramFile, target string, debug bool) int {
+func buildLlvmTinygoNative(modulePath hostpath.CxBuildOutputFile, output hostpath.CxBuildOutputFile, target string, debug bool) int {
 	tinygo := buildLlvmTinygo()
 	if tinygo == "" {
-		return buildFail(fmt.Sprintf("wrote %s but found no tinygo to build it into %s, install TinyGo or set %s", modulePath.Text(), output.Text(), buildLlvmTinygoEnv))
+		return buildFail(fmt.Sprintf("wrote %s but found no tinygo to build it into %s, install TinyGo or set %s", modulePath.HostPathTextReadFof(), output.HostPathTextReadFof(), buildLlvmTinygoEnv))
 	}
 	codeGeneration, err := buildLlvmTinygoTargetRead(tinygo, target)
 	if err != nil {
@@ -197,11 +197,11 @@ func buildLlvmTinygoNative(modulePath hostpath.BuiltProgramFile, output hostpath
 		return buildFail(err.Error())
 	}
 	defer func() {
-		if err := os.RemoveAll(directory.Text()); err != nil {
-			fmt.Fprintf(os.Stderr, "cx build: cannot remove %s: %v\n", directory.Text(), err)
+		if err := os.RemoveAll(directory.HostPathTextReadFof()); err != nil {
+			fmt.Fprintf(os.Stderr, "cx build: cannot remove %s: %v\n", directory.HostPathTextReadFof(), err)
 		}
 	}()
-	programObjectPath := filepath.Join(directory.Text(), "program.o")
+	programObjectPath := filepath.Join(directory.HostPathTextReadFof(), "program.o")
 	args := []string{"clang", "-c", "-O2", "-w", "--target=" + codeGeneration.buildLlvmTinygoTargetTriple}
 	if codeGeneration.buildLlvmTinygoTargetCpu != "" && codeGeneration.buildLlvmTinygoTargetCpu != "generic" {
 		args = append(args, "-Xclang", "-target-cpu", "-Xclang", codeGeneration.buildLlvmTinygoTargetCpu)
@@ -214,8 +214,8 @@ func buildLlvmTinygoNative(modulePath hostpath.BuiltProgramFile, output hostpath
 	if debug {
 		args = append(args, "-g")
 	}
-	args = append(args, "-o", programObjectPath, modulePath.Text())
-	if err := buildLlvmTinygoRun(tinygo, hostpath.Path{}, args); err != nil {
+	args = append(args, "-o", programObjectPath, modulePath.HostPathTextReadFof())
+	if err := buildLlvmTinygoRun(tinygo, hostpath.HostPath{}, args); err != nil {
 		return buildFail(err.Error())
 	}
 	files := map[string][]byte{
@@ -224,11 +224,11 @@ func buildLlvmTinygoNative(modulePath hostpath.BuiltProgramFile, output hostpath
 		llvm.RuntimeFileName: llvm.RuntimeC,
 	}
 	for fileName, content := range files {
-		if err := os.WriteFile(filepath.Join(directory.Text(), fileName), content, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(directory.HostPathTextReadFof(), fileName), content, 0o644); err != nil {
 			return buildFail(err.Error())
 		}
 	}
-	outputAbsoluteText, err := filepath.Abs(output.Text())
+	outputAbsoluteText, err := filepath.Abs(output.HostPathTextReadFof())
 	if err != nil {
 		return buildFail(err.Error())
 	}
@@ -264,9 +264,9 @@ func buildLlvmTinygoSchedulerArgs(triple string) []string {
 // directory when it is the zero value, its output on stderr. GOFLAGS and
 // GOWORK of the caller would apply to the generated module, so they are
 // cleared.
-func buildLlvmTinygoRun(tinygo string, directory hostpath.Path, args []string) error {
+func buildLlvmTinygoRun(tinygo string, directory hostpath.HostPath, args []string) error {
 	command := exec.Command(tinygo, args...)
-	command.Dir = directory.Text()
+	command.Dir = directory.HostPathTextReadFof()
 	command.Env = append(os.Environ(), "GOFLAGS=", "GOWORK=off")
 	command.Stdout, command.Stderr = os.Stderr, os.Stderr
 	if err := command.Run(); err != nil {

@@ -13,7 +13,7 @@ type programRunFileCounter struct {
 	programRunFileCounterOpen atomic.Int32
 }
 
-func (counter *programRunFileCounter) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.File, error) {
+func (counter *programRunFileCounter) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
 	file, err := counter.FileSystemMemory.FileSystemFileOpen(programPath, flag)
 	if err != nil {
 		return nil, err

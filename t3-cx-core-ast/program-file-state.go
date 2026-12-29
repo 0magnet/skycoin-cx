@@ -17,22 +17,22 @@ type ProgramFileState = fileprovider.HostCommandFileExecutorState
 
 // ProgramFileGet returns the open file of fileIndex, a handle of prgrm, nil
 // for one that is not open.
-func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) filetable.File {
+func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) filetable.HostOpenFile {
 	return prgrm.ProgramFiles.HostCommandFileExecutorStateTable.FileGet(fileIndex)
 }
 
 // ProgramFileLogOf returns the file log of prgrm, off until
 // ProgramFileLogEnable.
-func (prgrm *CXProgram) ProgramFileLogOf() *sandbox.FileLog {
+func (prgrm *CXProgram) ProgramFileLogOf() *sandbox.FileAccessLog {
 	return &prgrm.ProgramFiles.HostCommandFileExecutorStateLog
 }
 
 // ProgramFileLogEnable turns the file log of prgrm on or off, by os.FileAccessLogEnabledSetFon
 // or cx --debug-file-access. It goes to the standard output of prgrm.
 func (prgrm *CXProgram) ProgramFileLogEnable(enable bool) {
-	prgrm.ProgramFiles.HostCommandFileExecutorStateLog = sandbox.FileLog{}
+	prgrm.ProgramFiles.HostCommandFileExecutorStateLog = sandbox.FileAccessLog{}
 	if enable {
-		prgrm.ProgramFiles.HostCommandFileExecutorStateLog.FileLogWriter = prgrm.ProgramStdoutWriterOf()
+		prgrm.ProgramFiles.HostCommandFileExecutorStateLog.FileAccessLogWriter = prgrm.ProgramStdoutWriterOf()
 	}
 }
 

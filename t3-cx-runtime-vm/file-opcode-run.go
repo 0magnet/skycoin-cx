@@ -134,7 +134,7 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 // before a file command, as the file log writes to the host directly.
 func (machine *Machine) fileLogOutputFlushNeeded() bool {
 	fileLog := machine.machineFileLog()
-	return len(machine.MachineOutput) > 0 && fileLog != nil && fileLog.FileLogWriter != nil
+	return len(machine.MachineOutput) > 0 && fileLog != nil && fileLog.FileAccessLogWriter != nil
 }
 
 // filePath cleans the path in the str at offset into machinePath, as
@@ -146,11 +146,11 @@ func (machine *Machine) filePath(memory []byte, offset uint32) ([]byte, bool, St
 		return nil, false, machine.slowStop(StopAddressInvalid)
 	}
 	if machine.machinePath == nil {
-		machine.machinePath = make([]byte, 0, sandbox.PathLengthMaximum)
+		machine.machinePath = make([]byte, 0, sandbox.CxProgramFilePathLengthMaximum)
 	}
-	path, fileError := sandbox.PathCleanLogged(machine.machinePath[:0], text, machine.machineFileLog())
+	path, fileError := sandbox.CxProgramFilePathInBufferWithFileAccessLogMakeFon(machine.machinePath[:0], text, machine.machineFileLog())
 	if fileError != nil {
 		return nil, false, stopSlow
 	}
-	return path.Text(), true, stopSlow
+	return path.CxProgramFilePathTextReadFof(), true, stopSlow
 }

@@ -93,16 +93,16 @@ func SumMatches(hashes map[CxRuntimeExecutableArchiveFileName]CxRuntimeExecutabl
 // CxRuntimeExecutableArchiveWriteFon writes the archive of the cores of directory for goos and goarch,
 // every core of LibrarySets, to w. The same cores always give the same
 // archive.
-func CxRuntimeExecutableArchiveWriteFon(w io.Writer, directory hostpath.CoreDirectory, goos PlatformOperatingSystemName, goarch PlatformArchitectureName) error {
+func CxRuntimeExecutableArchiveWriteFon(w io.Writer, directory hostpath.CxRuntimeExecutableDirectory, goos PlatformOperatingSystemName, goarch PlatformArchitectureName) error {
 	cores := map[CxRuntimeExecutableArchiveFileName][]byte{}
 	var coreFileNames []CxRuntimeExecutableArchiveFileName
 	for _, libraries := range LibrarySets {
 		coreFileName := FileName(libraries, goos)
-		corePath, err := directory.CoreFileJoin(string(coreFileName))
+		corePath, err := directory.CxRuntimeExecutableFilePathJoinFof(string(coreFileName))
 		if err != nil {
 			return err
 		}
-		core, err := os.ReadFile(corePath.Text())
+		core, err := os.ReadFile(corePath.HostPathTextReadFof())
 		if err != nil {
 			return err
 		}

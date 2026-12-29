@@ -219,7 +219,7 @@ type CXProgram struct {
 	// ProgramSourcePath is the directory imports resolve under, $CXPATH/src.
 	// The cx command sets it, and the zero value is /src. Compiler only, never
 	// serialized.
-	ProgramSourcePath hostpath.Path
+	ProgramSourcePath hostpath.HostPath
 
 	// Used by the REPL and cxgo
 	CurrentPackage CXPackageIndex // Represents the currently active package in the REPL or when parsing a CX file.

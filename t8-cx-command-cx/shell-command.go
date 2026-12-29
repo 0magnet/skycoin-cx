@@ -102,7 +102,7 @@ func shellRun(command *cobra.Command, args []string) int {
 			fmt.Fprintf(os.Stderr, "cx shell: script: %v\n", err)
 			return valuetypes.CXCompilationError
 		}
-		content, err := os.ReadFile(scriptFile.Text())
+		content, err := os.ReadFile(scriptFile.HostPathTextReadFof())
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "cx shell: %v\n", err)
 			return valuetypes.CXCompilationError

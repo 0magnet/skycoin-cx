@@ -60,7 +60,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if len(sourceCode) == 0 {
 		return buildFail("no source files, see cx build --help")
 	}
-	if options.buildOptionsOutput == (hostpath.BuiltProgramFile{}) {
+	if options.buildOptionsOutput == (hostpath.CxBuildOutputFile{}) {
 		output, problem := buildOutputDefault(commandLine.Args())
 		if problem != "" {
 			return buildFail("no output file, " + problem + ", give one with -o, see cx build --help")
@@ -68,7 +68,7 @@ func buildRun(command *cobra.Command, args []string) int {
 		if options.buildOptionsTarget == buildTargetCodeImage {
 			output = strings.TrimSuffix(output, ".exe") + buildImageExtension
 		}
-		outputFile, err := hostpath.BuiltProgramFileNew(output)
+		outputFile, err := hostpath.CxBuildOutputFileMakeFof(output)
 		if err != nil {
 			return buildFail("no output file, " + err.Error() + ", give one with -o, see cx build --help")
 		}
@@ -112,20 +112,20 @@ func buildRun(command *cobra.Command, args []string) int {
 	if problem != "" {
 		return buildFail(problem)
 	}
-	if buildPathSame(corePath.Text(), options.buildOptionsOutput.Text()) {
-		return buildFail(fmt.Sprintf("the output %s is the core binary", options.buildOptionsOutput.Text()))
+	if buildPathSame(corePath.HostPathTextReadFof(), options.buildOptionsOutput.HostPathTextReadFof()) {
+		return buildFail(fmt.Sprintf("the output %s is the core binary", options.buildOptionsOutput.HostPathTextReadFof()))
 	}
-	coreBinary, err := os.ReadFile(corePath.Text())
+	coreBinary, err := os.ReadFile(corePath.HostPathTextReadFof())
 	if err != nil {
-		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationRead, corePath.Text(), err))
+		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationRead, corePath.HostPathTextReadFof(), err))
 	}
 	if len(coreBinary) >= programrun.TrailerSizeBytes {
 		if _, found, _ := programrun.TrailerDecode(coreBinary[len(coreBinary)-programrun.TrailerSizeBytes:], uint64(len(coreBinary))); found {
-			return buildFail(fmt.Sprintf("%s is a built program, not a core binary", corePath.Text()))
+			return buildFail(fmt.Sprintf("%s is a built program, not a core binary", corePath.HostPathTextReadFof()))
 		}
 	}
 
-	output := options.buildOptionsOutput.Text()
+	output := options.buildOptionsOutput.HostPathTextReadFof()
 	if err := os.WriteFile(output, programrun.TrailerAppend(coreBinary, program), 0o755); err != nil {
 		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationWrite, output, err))
 	}
@@ -172,7 +172,7 @@ func buildOutputDefault(sources []string) (string, string) {
 			continue
 		}
 		argumentDirectory := false
-		if argumentPath, err := hostpath.PathNew(filepath.Clean(arg)); err == nil {
+		if argumentPath, err := hostpath.HostPathMakeFof(filepath.Clean(arg)); err == nil {
 			pathStat, err := filelog.Stat(argumentPath)
 			argumentDirectory = err == nil && pathStat.IsDir()
 		}

@@ -65,7 +65,7 @@ func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	initProgram()
 	runCxirCompile(t, runCxirReadSource)
 	path := filepath.Join(t.TempDir(), "read.cximage")
-	outputFile, err := hostpath.BuiltProgramFileNew(path)
+	outputFile, err := hostpath.CxBuildOutputFileMakeFof(path)
 	if err != nil {
 		t.Fatal(err)
 	}

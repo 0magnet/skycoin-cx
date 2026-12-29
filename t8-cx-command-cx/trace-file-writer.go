@@ -49,7 +49,7 @@ func traceStart(prgrm *ast.CXProgram, traceText string) (stop func(), problem st
 	if err != nil {
 		return nil, fmt.Sprintf("cannot open the --trace file: %v", err)
 	}
-	file, err := os.OpenFile(traceFile.Text(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	file, err := os.OpenFile(traceFile.HostPathTextReadFof(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, fmt.Sprintf("cannot open the --trace file: %v", err)
 	}
