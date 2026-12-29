@@ -129,7 +129,7 @@ func main() {
 	var path i64
 	var files [4]i64
 	for i := 0; i < 4; i++ {
-		path, error = cx_host_abi.string_create(string.Concatenation("file", i32.str(i)))
+		path, error = cx_host_abi.string_create(string.StringsConcatenateFof("file", i32.str(i)))
 		files[i], error = cx_host_abi.os_file_create(path)
 		printf("create %d: error %d, no file %v\n", i, error, files[i] == 0L)
 	}

@@ -10,7 +10,7 @@ import "sys/string"
 func main() {
 	var wd str
 	wd = os.WorkingDirectoryPathReadFof()
-	test(string.EqualityByByteValue(wd, ""), false, "working directory is empty")
+	test(string.BytesEqualToCheckFof(wd, ""), false, "working directory is empty")
 
 	var handle i32
 	handle = os.FileWithReadAccessOpenFon("testdata/json/test-0.json")
@@ -18,6 +18,6 @@ func main() {
 	test(os.FileDescriptorCloseFon(handle), true, "close")
 
 	var absolute str
-	absolute = string.Concatenation(wd, "testdata/json/test-0.json")
+	absolute = string.StringsConcatenateFof(wd, "testdata/json/test-0.json")
 	test(os.FileWithReadAccessOpenFon(absolute), -1, "an absolute path was opened")
 }

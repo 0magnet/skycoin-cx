@@ -55,7 +55,7 @@ func main() {
 		record.label = ""
 		total = total + serialize.CxValueFromBytesDecodeFon(buffer, record, t) + record.count
 		var last i32 = len(kept) - 1
-		kept[last] = string.Concatenation(record.label, "!")
+		kept[last] = string.StringsConcatenateFof(record.label, "!")
 	}
 	var name [16]ui8
 	var length i32 = reflect.CxStringPoolTextReadFon(reflect.CxTypeNameGidReadFof(reflect.CxValueTypeReadFof(record)), name)
@@ -197,7 +197,7 @@ import "sys/os"
 import "sys/string"
 
 func main() {
-	printf("%v %v\n", os.DirectoryTreeCreateFon("made/deep"), string.ByteLength(os.WorkingDirectoryPathReadFof()) > 0)
+	printf("%v %v\n", os.DirectoryTreeCreateFon("made/deep"), string.ByteCountReadFof(os.WorkingDirectoryPathReadFof()) > 0)
 	var file i32 = os.FileWithReadWriteAccessOpenFon("made/data")
 	var floats []f32
 	for i := 0; i < 5; i++ {
@@ -299,7 +299,7 @@ type Own struct {
 
 func main() {
 	var own Own
-	var text []ui8 = string.BytesOfString("package main\ntype P struct {\n\tnext *P\n\tcount i32\n}\nfunc main() {\n}\n")
+	var text []ui8 = string.StringToBytesConvertFof("package main\ntype P struct {\n\tnext *P\n\tcount i32\n}\nfunc main() {\n}\n")
 	var source [256]ui8
 	for i := 0; i < len(text); i++ {
 		source[i] = text[i]

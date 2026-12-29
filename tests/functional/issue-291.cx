@@ -7,7 +7,7 @@ import "sys/string"
 func main()() {
 	var stringValue str
 	stringValue = "boo:foo"
-	stringValue = string.SubstringByByteRange(stringValue, 4, len(stringValue))
+	stringValue = string.SubstringByByteRangeMakeFof(stringValue, 4, len(stringValue))
 	var s []str
 	s = append(s, stringValue)
 	test(s[0], "foo", "")

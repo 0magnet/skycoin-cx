@@ -1020,7 +1020,7 @@ package main
 import "sys/string"
 
 func main () {
-    string.PrintLine(string.Concatenation("Hello, ", "World!"))
+    string.PrintLine(string.StringsConcatenateFof("Hello, ", "World!"))
 }
 ```
 
@@ -1512,7 +1512,7 @@ func main() {
 	var pubKey []ui8
 	var secKey []ui8
 	pubKey, secKey = cipher.KeyPairGenerate()
-	var digest []ui8 = cipher.HashOfBytes(string.BytesOfString("Hello World!"))
+	var digest []ui8 = cipher.HashOfBytes(string.StringToBytesConvertFof("Hello World!"))
 	var signature []ui8
 	var signed bool
 	signature, signed = cipher.SignatureSign(digest, secKey)
@@ -2203,7 +2203,7 @@ package main
 import "sys/string"
 
 func main () {
-	for string.EqualityByByteValue("hi", "hi") {
+	for string.BytesEqualToCheckFof("hi", "hi") {
 		string.PrintLine("hi")
 	}
 }
@@ -2715,7 +2715,7 @@ import "sys/string"
 func main () {
 	var foo str
 
-	foo = string.Concatenation("Hello, ", "World!")
+	foo = string.StringsConcatenateFof("Hello, ", "World!")
 	foo = "Hi"
 }
 ```
@@ -2723,7 +2723,7 @@ func main () {
 When CX compiles the example above, three strings are first stored in
 the data memory segment (just like global variables, as these strings
 are constants, memory-wise): `"Hello, "`, `"World"` and `"Hi"`. When
-the program is executed, `string.Concatenation` is called, which creates a new
+the program is executed, `string.StringsConcatenateFof` is called, which creates a new
 string by concatenating `"Hello, "` and `"World!"`, and this new
 character string is allocated in the heap memory segment. Then `foo`
 is assigned only the address of this new character string. Then we
@@ -3292,15 +3292,15 @@ func main () {
 	players = []str{"Richard", "Mario", "Edward"}
 
 	string.PrintLine("=======================")
-	string.PrintLine(string.Concatenation("Name: \t", players[0]))
+	string.PrintLine(string.StringsConcatenateFof("Name: \t", players[0]))
 	string.PrintLine("=======================")
 
 	string.PrintLine("=======================")
-	string.PrintLine(string.Concatenation("Name: \t", players[1]))
+	string.PrintLine(string.StringsConcatenateFof("Name: \t", players[1]))
 	string.PrintLine("=======================")
 
 	string.PrintLine("=======================")
-	string.PrintLine(string.Concatenation("Name: \t", players[2]))
+	string.PrintLine(string.StringsConcatenateFof("Name: \t", players[2]))
 	string.PrintLine("=======================")
 }
 ```
@@ -3317,7 +3317,7 @@ import "sys/string"
 
 func drawBox (player str) {
 	string.PrintLine("=======================")
-	string.PrintLine(string.Concatenation("Name: \t", player))
+	string.PrintLine(string.StringsConcatenateFof("Name: \t", player))
 	string.PrintLine("=======================")
 }
 
@@ -3598,7 +3598,7 @@ func (monster Monster) draw () {
 }
 
 func playerAttack (player Player, cmd str, monster *Monster) {
-	if bool.or(string.EqualityByByteValue(cmd, "M"), string.EqualityByByteValue(cmd, "m")) {
+	if bool.or(string.BytesEqualToCheckFof(cmd, "M"), string.BytesEqualToCheckFof(cmd, "m")) {
 		var dmg i32
 		dmg = i32.rand(1, 4)
 		(*monster).HP = (*monster).HP - dmg
@@ -3663,7 +3663,7 @@ func main () {
 		var cmd str
 		cmd = read()
 
-		if string.EqualityByByteValue(cmd, "E") || string.EqualityByByteValue(cmd, "e") {
+		if string.BytesEqualToCheckFof(cmd, "E") || string.BytesEqualToCheckFof(cmd, "e") {
 			return
 		}
 
@@ -3702,15 +3702,15 @@ beginning:
 	var cmd str
 	cmd = read()
 
-	if string.EqualityByByteValue(cmd, "C") || string.EqualityByByteValue(cmd, "c") {
+	if string.BytesEqualToCheckFof(cmd, "C") || string.BytesEqualToCheckFof(cmd, "c") {
 		goto cat
 	}
 
-	if string.EqualityByByteValue(cmd, "D") || string.EqualityByByteValue(cmd, "d") {
+	if string.BytesEqualToCheckFof(cmd, "D") || string.BytesEqualToCheckFof(cmd, "d") {
 		goto dog
 	}
 
-	if string.EqualityByByteValue(cmd, "P") || string.EqualityByByteValue(cmd, "p") {
+	if string.BytesEqualToCheckFof(cmd, "P") || string.BytesEqualToCheckFof(cmd, "p") {
 		goto pigeon
 	}
 
@@ -3753,7 +3753,7 @@ below, we list the compatible types for the corresponding functions.
 Note: the preceding functions only work with arguments of type
 *bool*, any integer type, *f32*, *f64* or a pointer. Two pointers
 are equal when they hold the same address. Strings are compared with
-`string.EqualityByByteValue` or `string.EqualityByHeapPointer`, see
+`string.BytesEqualToCheckFof` or `string.HeapPointerEqualToCheckFof`, see
 [Language versions](#language-versions).
 
 #### Example
@@ -3770,7 +3770,7 @@ func main () {
 	bool.print(uneq(3L, 4L))
 	bool.print(3L != 4L) // alternative
 
-	bool.print(string.EqualityByByteValue("hihi", "byebye"))
+	bool.print(string.BytesEqualToCheckFof("hihi", "byebye"))
 }
 ```
 
@@ -3781,7 +3781,7 @@ func main () {
 
 Note: the preceding functions only work with arguments of an integer
 type, *f32* or *f64*. Booleans and pointers cannot be ordered.
-Strings are ordered with `string.OrderingByByteValue`, which returns -1, 0
+Strings are ordered with `string.BytesOrderCompareFof`, which returns -1, 0
 or 1, see [Language versions](#language-versions).
 
 #### Example
@@ -3795,7 +3795,7 @@ func main () {
 	bool.print(lt(3B, 4B))
 	bool.print(3B < 4B) // alternative
 
-	bool.print(string.OrderingByByteValue("hello", "hi!") > 0)
+	bool.print(string.BytesOrderCompareFof("hello", "hi!") > 0)
 
 	bool.print(lteq(5.3D, 5.3D))
 	bool.print(5.3D <= 5.3D) // alternative
@@ -4029,7 +4029,7 @@ func main () {
 	printf("What's the password, kid? ")
 	password = read()
 
-	for bool.not(string.EqualityByByteValue(password, "123")) {
+	for bool.not(string.BytesEqualToCheckFof(password, "123")) {
 		string.PrintLine("Wrong, but you'll get another chance.")
 		printf("What's the password, kid? ")
 		password = read()
@@ -4098,7 +4098,7 @@ func main () {
 	var b ui8
 	b = 30UB
 
-	string.PrintLine(string.Concatenation("Hello, ", ui8.str(b)))
+	string.PrintLine(string.StringsConcatenateFof("Hello, ", ui8.str(b)))
 	i32.print(5 + ui8.i32(b))
 	i64.print(10L + ui8.i64(b))
 	f32.print(33.3 + ui8.f32(b))
@@ -4123,7 +4123,7 @@ func main () {
 	var num i32
 	num = 43
 
-	string.PrintLine(string.Concatenation("Hello, ", i32.str(num)))
+	string.PrintLine(string.StringsConcatenateFof("Hello, ", i32.str(num)))
 	ui8.print(5UB + i32.ui8(num))
 	i64.print(10L + i32.i64(num))
 	f32.print(33.3 + i32.f32(num))
@@ -4148,7 +4148,7 @@ func main () {
 	var num i64
 	num = 43L
 
-	string.PrintLine(string.Concatenation("Hello, ", i64.str(num)))
+	string.PrintLine(string.StringsConcatenateFof("Hello, ", i64.str(num)))
 	ui8.print(5UB + i64.ui8(num))
 	i32.print(10 + i64.i32(num))
 	f32.print(33.3 + i64.f32(num))
@@ -4173,7 +4173,7 @@ func main () {
 	var num f32
 	num = 43.33
 
-	string.PrintLine(string.Concatenation("Hello, ", f32.str(num)))
+	string.PrintLine(string.StringsConcatenateFof("Hello, ", f32.str(num)))
 	ui8.print(5UB + f32.ui8(num))
 	i32.print(33 + f32.i32(num))
 	i64.print(10L + f32.i64(num))
@@ -4198,7 +4198,7 @@ func main () {
 	var num f64
 	num = 43.33D
 
-	string.PrintLine(string.Concatenation("Hello, ", f64.str(num)))
+	string.PrintLine(string.StringsConcatenateFof("Hello, ", f64.str(num)))
 	ui8.print(5UB + f64.ui8(num))
 	i32.print(33 + f64.i32(num))
 	i64.print(10L + f64.i64(num))
@@ -4229,11 +4229,11 @@ func main () {
 }
 ```
 
-### `string.ParseDecimalUI8`
-### `string.ParseDecimalI32`
-### `string.ParseDecimalI64`
-### `string.ParseFloatF32`
-### `string.ParseFloatF64`
+### `string.DecimalStringToUi8ConvertFof`
+### `string.DecimalStringToI32ConvertFof`
+### `string.DecimalStringToI64ConvertFof`
+### `string.NumberStringToF32ConvertFof`
+### `string.NumberStringToF64ConvertFof`
 
 #### Example
 
@@ -4246,11 +4246,11 @@ func main () {
 	var num str
 	num = "33"
 
-	ui8.print(5UB + string.ParseDecimalUI8(num))
-	i32.print(33 + string.ParseDecimalI32(num))
-	i64.print(10L + string.ParseDecimalI64(num))
-	f32.print(50.111 + string.ParseFloatF32(num))
-	f64.print(50.111D + string.ParseFloatF64(num))
+	ui8.print(5UB + string.DecimalStringToUi8ConvertFof(num))
+	i32.print(33 + string.DecimalStringToI32ConvertFof(num))
+	i64.print(10L + string.DecimalStringToI64ConvertFof(num))
+	f32.print(50.111 + string.NumberStringToF32ConvertFof(num))
+	f64.print(50.111D + string.NumberStringToF64ConvertFof(num))
 }
 ```
 
@@ -4318,21 +4318,21 @@ func main () {
 Built in, import with `import "sys/string"`. Using it without the import
 is a compile error. Positions and lengths count bytes, not characters.
 
-### `string.ByteLength (s str) (i32)`
-### `string.Concatenation (a str, b str) (str)`
-### `string.SubstringByByteRange (s str, start i32, end i32) (str)`
-### `string.ByteIndexOfFirstSubstring (s str, sub str) (i32)`
-### `string.ByteIndexOfLastSubstring (s str, sub str) (i32)`
-### `string.TrimSurroundingWhitespace (s str) (str)`
-### `string.ParseDecimalI8`, `I16`, `I32`, `I64`, `UI8`, `UI16`, `UI32`, `UI64` `(s str)`
-### `string.ParseFloatF32`, `string.ParseFloatF64` `(s str)`
+### `string.ByteCountReadFof (s str) (i32)`
+### `string.StringsConcatenateFof (a str, b str) (str)`
+### `string.SubstringByByteRangeMakeFof (s str, start i32, end i32) (str)`
+### `string.SubstringFirstByteIndexFindFof (s str, sub str) (i32)`
+### `string.SubstringLastByteIndexFindFof (s str, sub str) (i32)`
+### `string.SurroundingWhitespaceTrimFof (s str) (str)`
+### `string.DecimalStringToI8ConvertFof (s str) (i8)`, the same for `I16`, `I32`, `I64`, `Ui8`, `Ui16`, `Ui32` and `Ui64`
+### `string.NumberStringToF32ConvertFof`, `string.NumberStringToF64ConvertFof` `(s str)`
 ### `string.PrintLine (s str) ()`
-### `string.BytesOfString (s str) ([]ui8)`
-### `string.StringOfBytes (b []ui8) (str)`
+### `string.StringToBytesConvertFof (s str) ([]ui8)`
+### `string.BytesToStringConvertFof (b []ui8) (str)`
 
-`BytesOfString` returns a new `[]ui8` of the bytes of `s` and
-`StringOfBytes` a new `str` of the bytes of `b`, as `[]byte(s)` and
-`string(b)` do in Go. `SubstringByByteRange` returns bytes `start` up to but not including
+`StringToBytesConvertFof` returns a new `[]ui8` of the bytes of `s` and
+`BytesToStringConvertFof` a new `str` of the bytes of `b`, as `[]byte(s)` and
+`string(b)` do in Go. `SubstringByByteRangeMakeFof` returns bytes `start` up to but not including
 `end`. The index functions return -1 when `sub` is absent. The parse
 functions raise a runtime error when `s` does not parse.
 
@@ -4344,18 +4344,18 @@ package main
 import "sys/string"
 
 func main () {
-	string.PrintLine(string.Concatenation("Hello, ", "World!"))
+	string.PrintLine(string.StringsConcatenateFof("Hello, ", "World!"))
 }
 ```
 
-### `string.EqualityByByteValue (str, str) (bool)`
-### `string.EqualityByHeapPointer (str, str) (bool)`
-### `string.OrderingByByteValue (str, str) (i32)`
+### `string.BytesEqualToCheckFof (str, str) (bool)`
+### `string.HeapPointerEqualToCheckFof (str, str) (bool)`
+### `string.BytesOrderCompareFof (str, str) (i32)`
 
-`string.EqualityByByteValue` reports whether two strings hold the same bytes.
-`string.EqualityByHeapPointer` reports whether both values refer to the same
+`string.BytesEqualToCheckFof` reports whether two strings hold the same bytes.
+`string.HeapPointerEqualToCheckFof` reports whether both values refer to the same
 string object, which is true after an assignment such as `y = x` but
-false for two strings built separately. `string.OrderingByByteValue` returns
+false for two strings built separately. `string.BytesOrderCompareFof` returns
 -1, 0 or 1 by byte order. These are the only way to compare strings,
 see [Language versions](#language-versions).
 
@@ -4371,9 +4371,9 @@ func main () {
 	var y str
 	x = "apple"
 	y = x
-	bool.print(string.EqualityByByteValue(x, string.Concatenation("app", "le"))) // true
-	bool.print(string.EqualityByHeapPointer(x, y))                      // true
-	i32.print(string.OrderingByByteValue(x, "banana"))                // -1
+	bool.print(string.BytesEqualToCheckFof(x, string.StringsConcatenateFof("app", "le"))) // true
+	bool.print(string.HeapPointerEqualToCheckFof(x, y))                      // true
+	i32.print(string.BytesOrderCompareFof(x, "banana"))                // -1
 }
 ```
 
@@ -6042,3 +6042,34 @@ says the new one, also in `--enable` and `--disable`. The IR opcode names that
 | 972 | `compiler.CxAstPackageGlobalCountGet` | `compiler.CxAstPackageGlobalVariableCountReadFof` |
 | 973 | `compiler.CxAstPackageGlobalNameGet` | `compiler.CxAstPackageGlobalVariableNameGidReadFof` |
 | 974 | `compiler.CxCompilerAstRelease` | `compiler.CxCompilerAstReleaseFon` |
+
+## Version 2612290005, 2026-12-29
+
+21 functions of `sys/string` have a new name. Each ends with its verb and then `Fof`, as none of
+them changes data. A conversion says both sides, as in `string.DecimalStringToI32ConvertFof`.
+The opcodes, parameters and results stay the same. An old name is a compile error that says the
+new one. `string.PrintLine` keeps its name.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 561 | `string.Concatenation` | `string.StringsConcatenateFof` |
+| 562 | `string.ParseDecimalI8` | `string.DecimalStringToI8ConvertFof` |
+| 563 | `string.ParseDecimalI16` | `string.DecimalStringToI16ConvertFof` |
+| 564 | `string.ParseDecimalI32` | `string.DecimalStringToI32ConvertFof` |
+| 565 | `string.ParseDecimalI64` | `string.DecimalStringToI64ConvertFof` |
+| 566 | `string.ParseDecimalUI8` | `string.DecimalStringToUi8ConvertFof` |
+| 567 | `string.ParseDecimalUI16` | `string.DecimalStringToUi16ConvertFof` |
+| 568 | `string.ParseDecimalUI32` | `string.DecimalStringToUi32ConvertFof` |
+| 569 | `string.ParseDecimalUI64` | `string.DecimalStringToUi64ConvertFof` |
+| 570 | `string.ParseFloatF32` | `string.NumberStringToF32ConvertFof` |
+| 571 | `string.ParseFloatF64` | `string.NumberStringToF64ConvertFof` |
+| 573 | `string.SubstringByByteRange` | `string.SubstringByByteRangeMakeFof` |
+| 574 | `string.ByteIndexOfFirstSubstring` | `string.SubstringFirstByteIndexFindFof` |
+| 575 | `string.ByteIndexOfLastSubstring` | `string.SubstringLastByteIndexFindFof` |
+| 576 | `string.TrimSurroundingWhitespace` | `string.SurroundingWhitespaceTrimFof` |
+| 586 | `string.EqualityByByteValue` | `string.BytesEqualToCheckFof` |
+| 587 | `string.EqualityByHeapPointer` | `string.HeapPointerEqualToCheckFof` |
+| 588 | `string.OrderingByByteValue` | `string.BytesOrderCompareFof` |
+| 792 | `string.ByteLength` | `string.ByteCountReadFof` |
+| 793 | `string.BytesOfString` | `string.StringToBytesConvertFof` |
+| 794 | `string.StringOfBytes` | `string.BytesToStringConvertFof` |

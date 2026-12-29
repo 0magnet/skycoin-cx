@@ -185,14 +185,14 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 			t.Errorf("rename %+v: no row of number %d takes it", rename, rename.Code)
 		}
 	}
-	if rename, found := OpcodeRenamed("str.concat"); !found || rename.BuiltinNameNew != "string.Concatenation" {
+	if rename, found := OpcodeRenamed("str.concat"); !found || rename.BuiltinNameNew != "string.StringsConcatenateFof" {
 		t.Errorf("OpcodeRenamed(str.concat) = %+v, %v", rename, found)
 	}
 	// This one was renamed twice, and a program writes it without a hyphen.
 	if rename, found := OpcodeRenamed("cx_host_abi.file_open_read"); !found || rename.BuiltinNameNew != "cx_host_abi.os_file_open_with_read_access" {
 		t.Errorf("OpcodeRenamed(cx_host_abi.file_open_read) = %+v, %v", rename, found)
 	}
-	if row, found := OpcodeLifecycleLiveByCode(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.EqualityByByteValue" {
+	if row, found := OpcodeLifecycleLiveByCode(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.BytesEqualToCheckFof" {
 		t.Errorf("OpcodeNameAt of 586 is wrong")
 	}
 }

@@ -6,6 +6,6 @@ import "sys/string"
 
 func main() {
 	var s str
-	s = string.Concatenation("a", "b")
+	s = string.StringsConcatenateFof("a", "b")
 	test(s, "ab", "string concatenation failed")
 }

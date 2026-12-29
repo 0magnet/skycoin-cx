@@ -3,6 +3,6 @@ error: test-str-substr-out-of-range-c.cx:7, CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE,
 >>> main()
 Expressions
  	test-str-substr-out-of-range-c.cx:6 : identity() : hello
-	test-str-substr-out-of-range-c.cx:7 : string.SubstringByByteRange() : hello
-	test-str-substr-out-of-range-c.cx:7 : string.SubstringByByteRange() : 
+	test-str-substr-out-of-range-c.cx:7 : string.SubstringByByteRangeMakeFof() : hello
+	test-str-substr-out-of-range-c.cx:7 : string.SubstringByByteRangeMakeFof() : 
 

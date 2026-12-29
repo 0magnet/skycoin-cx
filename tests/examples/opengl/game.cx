@@ -109,7 +109,7 @@ func compileShader(source str, shaderType i32) (shader i32) {
 }
 
 func addNull (source str) (sourceWithNull str) {
-	sourceWithNull = string.Concatenation(source, "\000")
+	sourceWithNull = string.StringsConcatenateFof(source, "\000")
 }
 
 func initOpenGL () (program i32) { global vertexShaderSource, fragmentShaderSource
@@ -523,16 +523,16 @@ func charActions (window i32, key i32, scancode i32, action i32, mods i32) () { 
 		drawTile(i32.add(p1x, 1), p1y, getSprite(1003))
 	}
 
-	if string.EqualityByByteValue(northObj.name, "water") {
+	if string.BytesEqualToCheckFof(northObj.name, "water") {
 		drawTile(p1x, i32.add(p1y, 1), getSprite(1004))
 	}
-	if string.EqualityByByteValue(southObj.name, "water") {
+	if string.BytesEqualToCheckFof(southObj.name, "water") {
 		drawTile(p1x, i32.add(p1y, -1), getSprite(1004))
 	}
-	if string.EqualityByByteValue(westObj.name, "water") {
+	if string.BytesEqualToCheckFof(westObj.name, "water") {
 		drawTile(i32.add(p1x, -1), p1y, getSprite(1004))
 	}
-	if string.EqualityByByteValue(eastObj.name, "water") {
+	if string.BytesEqualToCheckFof(eastObj.name, "water") {
 		drawTile(i32.add(p1x, 1), p1y, getSprite(1004))
 	}
 

@@ -22,7 +22,7 @@ func main() { global calls
 	items = append(items, Item{name: "c"})
 	var p *Item = &item
 	var empty []i32
-	printf("%v %v %v\n", item.flag && string.EqualityByByteValue(item.name, "b"), items[0].flag && mark(true), p.flag && mark(true))
+	printf("%v %v %v\n", item.flag && string.BytesEqualToCheckFof(item.name, "b"), items[0].flag && mark(true), p.flag && mark(true))
 	printf("%v %v %v\n", item.off && mark(true), items[1].flag && mark(true), p.off && mark(true))
 	printf("%v %v %v\n", item.flag || mark(false), items[0].flag || mark(false), p.flag || mark(false))
 	printf("%v %v %v\n", item.off || mark(true), items[1].off || mark(false), p.off || mark(true))

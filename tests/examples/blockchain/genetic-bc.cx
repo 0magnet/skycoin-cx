@@ -20,7 +20,7 @@ func genSolution() (solution [10]i32) { global objSize
 
 func concNums(nums [10]i32) (result str) {
 	for c := 0; c < len(nums); c++ {
-		result = string.Concatenation(result, i32.str(nums[c]))
+		result = string.StringsConcatenateFof(result, i32.str(nums[c]))
 	}
 }
 

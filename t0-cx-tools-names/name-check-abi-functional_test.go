@@ -27,7 +27,7 @@ const fixtureAbiServerTable = `package server
 import cxabi "example.org/cxabi"
 
 var serverTable = []cxabi.CxAbiCommandStructDefinition{
-	{CxAbiCommandStructDefinitionNameText: "agent-key_compare", CxAbiCommandStructDefinitionInputFieldNames: []cxabi.CxAbiCommandStructFieldNameText{"input_token_count"}},
+	{CxAbiCommandStructDefinitionNameText: "agent-key_comparison", CxAbiCommandStructDefinitionInputFieldNames: []cxabi.CxAbiCommandStructFieldNameText{"input_token_count"}},
 }
 `
 
@@ -92,8 +92,8 @@ t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_wait_nanosecon
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||json.TokenDataReadFon  (vague word data)
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.FileDescriptorTextFof  (text is not a verb, Q7 has the verb before Fof or Fon)
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadFon  (read does not say of what, Q1)
-t3-cx-host-server/table.go|abi_command||agent-key_compare  (compare is not a verb, R21 has the verb after the object)
-t3-cx-host-server/table.go|abi_field_input|agent-key_compare|input_token_count  (count does not say of what, R24)
+t3-cx-host-server/table.go|abi_command||agent-key_comparison  (comparison is not a verb, R21 has the verb after the object)
+t3-cx-host-server/table.go|abi_field_input|agent-key_comparison|input_token_count  (count does not say of what, R24)
 1 allowlisted names
 `
 	if exitCode != 1 || output != want {

@@ -28,7 +28,7 @@ func wantI(got i32, want i32) { global bad
 }
 
 func wantS(got str, want str) { global bad
-	if !string.EqualityByByteValue(got, want) {
+	if !string.BytesEqualToCheckFof(got, want) {
 		bad = bad + 1
 		string.PrintLine(got)
 	}
@@ -43,7 +43,7 @@ func mkBox(v i32) (r *Box) {
 func mkItems(base i32, n i32) (items []Item) {
 	for i := 0; i < n; i++ {
 		var it Item
-		it.name = string.Concatenation("item", i32.str(base + i))
+		it.name = string.StringsConcatenateFof("item", i32.str(base + i))
 		it.box = mkBox(base + i)
 		it.vals = append(it.vals, base + i)
 		it.vals = append(it.vals, (base + i) * 2)
@@ -68,7 +68,7 @@ func churn(n i32) (sum i32) {
 }
 
 func checkItem(it Item, v i32) {
-	wantS(it.name, string.Concatenation("item", i32.str(v)))
+	wantS(it.name, string.StringsConcatenateFof("item", i32.str(v)))
 	wantI(it.box.v, v)
 	wantI(len(it.vals), 2)
 	wantI(it.vals[0], v)

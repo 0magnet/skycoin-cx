@@ -9,9 +9,9 @@ import (
 // NameCheckOperationVerbs are verbs of commands and of CX functions that are not in
 // NameCheckVerbs, which holds the verbs that may not lead a Go function.
 var NameCheckOperationVerbs = map[NameWordText]bool{
-	"accept": true, "compile": true, "connect": true, "exit": true, "finish": true, "flush": true, "identify": true,
+	"accept": true, "compare": true, "compile": true, "concatenate": true, "connect": true, "exit": true, "finish": true, "flush": true, "identify": true,
 	"listen": true, "move": true, "receive": true, "rename": true, "seek": true,
-	"send": true, "sync": true, "wait": true,
+	"send": true, "sync": true, "trim": true, "wait": true,
 }
 
 // NameCheckAbiRefusedWords are the words that rules R24, R26 and R27 of docs/NamingStandard.md

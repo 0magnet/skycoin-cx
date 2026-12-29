@@ -743,7 +743,7 @@ This document does not list the opcodes. The list is
   at their offsets, which the simple GL and GLFW calls do (#432).
   Nothing registers an opcode at startup and a deprecated row has no case.
 * `ast.NativeParameters` makes the parameters of a signature. A typed
-  `[]T`, as the result of `string.BytesOfString`, has `Lengths` `{0}` like
+  `[]T`, as the result of `string.StringToBytesConvertFof`, has `Lengths` `{0}` like
   a declared slice, so a nested call result is a `TYPE_SLICE_ATOMIC`. A
   `[]und` has none, and the temporary result of `append`, `resize`,
   `insert` or `remove` in an expression such as `len(append(s, v))` takes
@@ -1022,20 +1022,20 @@ segment for a literal and on the heap otherwise, as in the old loop. The
 executor tells the str operations apart by image opcode, never by a name.
 
 * `OpcodeStrEqual`, `OpcodeStrEqualByPointer` and `OpcodeStrOrdering` are
-  `string.EqualityByByteValue`, `string.EqualityByHeapPointer` and
-  `string.OrderingByByteValue`. `OpcodeTestStrEqual` is `test` of two strs,
+  `string.BytesEqualToCheckFof`, `string.HeapPointerEqualToCheckFof` and
+  `string.BytesOrderCompareFof`. `OpcodeTestStrEqual` is `test` of two strs,
   which `assert` compares by their bytes when the first input is a str.
   `OpcodeTestEqual` keeps comparing every other value by its memory.
-* `OpcodeStrConcatenation` is `string.Concatenation`. It allocates the new
+* `OpcodeStrConcatenation` is `string.StringsConcatenateFof`. It allocates the new
   str as `StrConcatSet` does, so `OpcodeHeapCollect` follows it.
-* `string.ByteLength` is `OpcodeStrLength`, `string.ByteIndexOfFirstSubstring`
-  is `OpcodeStrIndex`, and `string.ParseDecimalI32`, `string.ParseDecimalI64`
-  and `string.ParseFloatF64` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
+* `string.ByteCountReadFof` is `OpcodeStrLength`, `string.SubstringFirstByteIndexFindFof`
+  is `OpcodeStrIndex`, and `string.DecimalStringToI32ConvertFof`, `string.DecimalStringToI64ConvertFof`
+  and `string.NumberStringToF64ConvertFof` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
   and `OpcodeStrParseF64`. Text that does not parse is `StopStrParseInvalid`,
   the code and message of the old loop.
-* `string.BytesOfString` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
+* `string.StringToBytesConvertFof` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
   is its length, or a nil slice for an empty str, as `OpStrBytesOfString`.
-* `string.SubstringByByteRange` writes its range to the format buffer with
+* `string.SubstringByByteRangeMakeFof` writes its range to the format buffer with
   `OpcodeFormatSubstr`, after the range check of `OpStrSubstr`, and
   `i32.str` and `i64.str` write the decimal text with `OpcodeFormatValue`.
   `OpcodeStrOfFormat` then makes the str, as for `sprintf`.

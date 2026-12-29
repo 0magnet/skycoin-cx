@@ -174,7 +174,7 @@ func runTestCases(t *testrunner.TestRunner) {
 		"the package other is here, { var hidden i32\n type Ghost is a word }\nimport \"nothere\" // not a comment\na raw\ntype Phantom struct {\nvar phantom i32\n9\n")
 	t.RunWant("test-preliminary-strings-type.cx", valuetypes.CXCompilationError, "a type named only in a string literal is not declared", "struct 'Ghost' not found in package 'main'")
 	t.Run("test-str.cx", valuetypes.CXSuccess, "str")
-	t.Run("test-str-compare.cx", valuetypes.CXSuccess, "str ordering with string.OrderingByByteValue (skycoin-cx#87, #183)")
+	t.Run("test-str-compare.cx", valuetypes.CXSuccess, "str ordering with string.BytesOrderCompareFof (skycoin-cx#87, #183)")
 	t.Run("test-str-functions.cx", valuetypes.CXSuccess, "str comparison functions (skycoin-cx#183)")
 	t.Run("test-vm-strings.cx", valuetypes.CXSuccess, "str concatenation, equality, test, sprintf and printf %v on vm, past the output buffer")
 	t.RunWant("test-compile-errors-together.cx", valuetypes.CXCompilationError, "an error in a global value is reported with the errors in bodies, and extra arguments to an operator without inputs are an error",
@@ -183,13 +183,13 @@ func runTestCases(t *testrunner.TestRunner) {
 		"test-compile-errors-together.cx:10:14 operator 'f32.rand' expects 0 input/s, but 1 input argument was provided",
 	)
 	t.RunWant("test-str-operators-removed.cx", valuetypes.CXCompilationError, "every operator on str is a compile error (skycoin-cx#183)",
-		"test-str-operators-removed.cx:15 str == str is not allowed, use string.EqualityByByteValue or string.EqualityByHeapPointer",
-		"test-str-operators-removed.cx:16 str != str is not allowed, use string.EqualityByByteValue or string.EqualityByHeapPointer",
-		"test-str-operators-removed.cx:17 str < str is not allowed, use string.OrderingByByteValue",
-		"test-str-operators-removed.cx:18 str > str is not allowed, use string.OrderingByByteValue",
-		"test-str-operators-removed.cx:19 str <= str is not allowed, use string.OrderingByByteValue",
-		"test-str-operators-removed.cx:20 str >= str is not allowed, use string.OrderingByByteValue",
-		"test-str-operators-removed.cx:21 str + str is not allowed, use string.Concatenation",
+		"test-str-operators-removed.cx:15 str == str is not allowed, use string.BytesEqualToCheckFof or string.HeapPointerEqualToCheckFof",
+		"test-str-operators-removed.cx:16 str != str is not allowed, use string.BytesEqualToCheckFof or string.HeapPointerEqualToCheckFof",
+		"test-str-operators-removed.cx:17 str < str is not allowed, use string.BytesOrderCompareFof",
+		"test-str-operators-removed.cx:18 str > str is not allowed, use string.BytesOrderCompareFof",
+		"test-str-operators-removed.cx:19 str <= str is not allowed, use string.BytesOrderCompareFof",
+		"test-str-operators-removed.cx:20 str >= str is not allowed, use string.BytesOrderCompareFof",
+		"test-str-operators-removed.cx:21 str + str is not allowed, use string.StringsConcatenateFof",
 		"test-str-operators-removed.cx:22 operator - is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:23 operator * is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:24 operator / is not allowed on str, strings have no arithmetic operators",
@@ -201,7 +201,7 @@ func runTestCases(t *testrunner.TestRunner) {
 		"test-str-operators-removed.cx:30 operator << is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:31 operator >> is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:32 operator - is not allowed on str, strings have no arithmetic operators",
-		"test-str-operators-removed.cx:33 str + str is not allowed, use string.Concatenation",
+		"test-str-operators-removed.cx:33 str + str is not allowed, use string.StringsConcatenateFof",
 	)
 	t.RunWant("test-pointer-ordering-removed.cx", valuetypes.CXCompilationError, "pointer ordering is a compile error (skycoin-cx#183)",
 		"test-pointer-ordering-removed.cx:14 pointer < pointer is not allowed, pointers support only == and !=",
@@ -549,10 +549,10 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.Run("test-slices-remove-out-of-range-d.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "remove into a different slice with index >= len")
 	t.Run("test-slices-remove-out-of-range-e.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "len of chained remove past the end")
 	t.Run("test-slices-remove-out-of-range-f.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "remove of an empty str slice into a different slice")
-	t.Run("test-str-substr-out-of-range-a.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRange with a negative start")
-	t.Run("test-str-substr-out-of-range-b.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRange with a negative end")
-	t.Run("test-str-substr-out-of-range-c.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRange with start > end")
-	t.Run("test-str-substr-out-of-range-d.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRange with end > len")
+	t.Run("test-str-substr-out-of-range-a.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with a negative start")
+	t.Run("test-str-substr-out-of-range-b.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with a negative end")
+	t.Run("test-str-substr-out-of-range-c.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with start > end")
+	t.Run("test-str-substr-out-of-range-d.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with end > len")
 	t.Run("test-short-declarations.cx", valuetypes.CXSuccess, "short declarations")
 	t.Run("test-parse.cx", valuetypes.CXSuccess, "parse")
 	t.Run("test-collection-functions.cx", valuetypes.CXSuccess, "collection functions")
@@ -978,7 +978,7 @@ func runTestCases(t *testrunner.TestRunner) {
 		`test-sys-import-bare.cx:3 built-in package os is imported as "sys/os"`)
 	t.Run("test-sys-string.cx", valuetypes.CXSuccess, "sys/string functions (skycoin-cx#382)")
 	t.RunWant("test-str-renamed.cx", valuetypes.CXCompilationError, "a renamed str function names its new name (skycoin-cx#382)",
-		`test-str-renamed.cx:4 str.concat was renamed to string.Concatenation in language version 2611200002, import "sys/string"`)
+		`test-str-renamed.cx:4 str.concat was renamed to string.StringsConcatenateFof in language version 2612290005, import "sys/string"`)
 	t.RunWant("test-sys-string-not-imported.cx", valuetypes.CXCompilationError, "sys/string used without its import (skycoin-cx#382)",
 		`test-sys-string-not-imported.cx:4 built-in package string is used without importing it, add import "sys/string"`)
 	t.Run("test-unknown-native-function.cx", valuetypes.CXCompilationError, "unknown function in an imported native package")
@@ -1138,7 +1138,7 @@ func runTestCases(t *testrunner.TestRunner) {
 		"test-error-string-escapes.cx:10:16 unknown escape",
 		"test-error-string-escapes.cx:11:17 cannot assign value of type 'str' to identifier 'late' of type 'i32'")
 	t.RunMissing("test-error-string-escapes.cx", valuetypes.CXCompilationError, "an invalid escape is reported once", "invalid string literal")
-	t.RunWant("test-string-bytes.cx", valuetypes.CXSuccess, "string.BytesOfString and string.StringOfBytes copy between str and []ui8",
+	t.RunWant("test-string-bytes.cx", valuetypes.CXSuccess, "string.StringToBytesConvertFof and string.BytesToStringConvertFof copy between str and []ui8",
 		"3 104 255 105\n4\n0 []\n[]\nabc xbc\n")
 	t.RunWant("test-pointer-pointer-field.cx", valuetypes.CXSuccess, "(*pp).f on a **T dereferences pp twice",
 		"1 2\n9 9 9 9\n1 9\n5\n5 9\n")

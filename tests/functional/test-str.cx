@@ -32,10 +32,10 @@ func testSTRFunctions () () { global gStr
 	part1 = "Hello"
 	part2 = "Bye"
 
-	result = string.Concatenation(part1, part2)
+	result = string.StringsConcatenateFof(part1, part2)
 
-	test(string.Concatenation(part1, part2), "HelloBye", "")
-	test(string.Concatenation("One", "Two"), "OneTwo", "")
+	test(string.StringsConcatenateFof(part1, part2), "HelloBye", "")
+	test(string.StringsConcatenateFof("One", "Two"), "OneTwo", "")
 	test(result, "HelloBye", "")
 
 	var lStr str
@@ -45,22 +45,22 @@ func testSTRFunctions () () { global gStr
 	test(gStr, "Global", "global strings error")
 	test(lStr, "Local", "local strings error")
 
-	test(string.OrderingByByteValue("foo", "bar"), 1, "string.OrderingByByteValue() error")
-	test(string.OrderingByByteValue("bar", "foo"), -1, "string.OrderingByByteValue() error")
+	test(string.BytesOrderCompareFof("foo", "bar"), 1, "string.BytesOrderCompareFof() error")
+	test(string.BytesOrderCompareFof("bar", "foo"), -1, "string.BytesOrderCompareFof() error")
 
-	test(string.EqualityByByteValue("foo", "foo"), true, "string.EqualityByByteValue() error")
-	test(string.EqualityByByteValue("foo", "bar"), false, "string.EqualityByByteValue() error")
+	test(string.BytesEqualToCheckFof("foo", "foo"), true, "string.BytesEqualToCheckFof() error")
+	test(string.BytesEqualToCheckFof("foo", "bar"), false, "string.BytesEqualToCheckFof() error")
 
 	test(len("Foo bar"), 7, "len() error")
 
-	test(string.Concatenation("Hello ", "World"), "Hello World", "string.Concatenation() error")
+	test(string.StringsConcatenateFof("Hello ", "World"), "Hello World", "string.StringsConcatenateFof() error")
 
 	var concStr str
-	concStr = string.Concatenation("Hello, ", "world!")
+	concStr = string.StringsConcatenateFof("Hello, ", "world!")
 	test(concStr, "Hello, world!", "")
 
-	test(string.Concatenation("meow ", "woof"), "meow woof", "")
-	test(string.Concatenation(string.Concatenation("meow ", "woof "), "tweet"), "meow woof tweet", "")
+	test(string.StringsConcatenateFof("meow ", "woof"), "meow woof", "")
+	test(string.StringsConcatenateFof(string.StringsConcatenateFof("meow ", "woof "), "tweet"), "meow woof tweet", "")
 
 	// Just testing that the parser is able to recognize escaped double quotes.
 	test("\"hello\"", "\"hello\"", "")
