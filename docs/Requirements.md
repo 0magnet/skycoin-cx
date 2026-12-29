@@ -114,11 +114,15 @@ The planned commands follow the rules of [CxHostAbi.md](CxHostAbi.md) and
 of the attended mode is `cx-host-abi-llm-attended`, that of the asynchronous mode
 is `cx-host-abi-llm-asynchronous`, and neither imports the other.
 
+A program passes a context and gets tokens. It does not see JSON, HTTP or bytes.
+The LLM executor makes the request for the server and turns the answer into
+tokens.
+
 | host ABI | command | what it does |
 |---|---|---|
-| attended | `request_bytes-send` | sends the bytes of a request to the LLM executor and returns the gid of the request |
-| attended | `answer_bytes-receive` | waits for the next bytes of the answer and copies them into a buffer |
-| attended | `request_cancel` | stops the request |
-| asynchronous | `request-queue_request-add` | adds a request to the queue of the LLM executor and returns its gid |
-| asynchronous | `answer_bytes-receive` | copies the answer of a gid into a buffer, and the program is suspended until the answer is there |
-| asynchronous | `request-queue_request-remove` | removes a request. Receiving its answer is then always an error, also when the answer was there already |
+| attended | `context_decode-start` | takes the gid of a context and returns the gid of the decode |
+| attended | `decode_tokens-read` | waits for the next tokens |
+| attended | `decode_stop` | stops the decode |
+| asynchronous | `decode-queue_context-add` | takes the gid of a context and returns the gid of the decode |
+| asynchronous | `decode_tokens-read` | returns all tokens of the decode, and the program is suspended until they are there |
+| asynchronous | `decode-queue_context-remove` | removes the decode. Reading its tokens is then always an error, also when they were there already |
