@@ -210,12 +210,12 @@ func runTestCases(t *testrunner.TestRunner) {
 		"test-pointer-ordering-removed.cx:17 pointer >= pointer is not allowed, pointers support only == and !=",
 	)
 	t.Run("test-pointer-equality.cx", valuetypes.CXSuccess, "pointer == and != compare addresses (skycoin-cx#183)")
-	t.Run("--enable=file test-os-getwd.cx", valuetypes.CXSuccess, "os.GetWorkingDirectory (skycoin-cx#117)")
+	t.Run("--enable=file test-os-getwd.cx", valuetypes.CXSuccess, "os.WorkingDirectoryPathReadFof (skycoin-cx#117)")
 	t.Run("--enable=file test-os-sandbox.cx", valuetypes.CXSuccess, "program paths stay inside the sandbox (skycoin-cx#433)")
 	t.RunWant("test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are the file library", "library file is not enabled, enable it with --enable=file")
-	t.RunWant("--enable=file.DirectoryCreate,file.DirectoryList,file.DirectoryRemove test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.Open is not enabled, enable it with --enable=file.Open")
+	t.RunWant("--enable=file.DirectoryTreeCreateFon,file.DirectoryEntryNamesReadFof,file.DirectoryTreeRemoveFon test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.FileWithReadAccessOpenFon is not enabled, enable it with --enable=file.FileWithReadAccessOpenFon")
 	t.Run("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.Run with an empty command returns osproc.RUN_EMPTY_CMD")
-	t.RunWant("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.Create, os.WriteStr, os.WriteUI8Slice, os.ReadAllText, os.Remove, osproc.Run and os.Exit, on the old loop", "0\nbefore exit\n")
+	t.RunWant("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.FileCreateFon, os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, os.FileRemoveFon, osproc.Run and os.CxIrRunExitFon, on the old loop", "0\nbefore exit\n")
 	t.RunWant("--enable=file,osproc,clock --executor=vm test-vm-host.cx", 3, "the same host calls on vm", "0\nbefore exit\n")
 	t.RunWant("--enable=cx-host-abi --executor=old test-host-abi.cx", valuetypes.CXSuccess, "the test, string and buffer commands of the host ABI on the old loop", "")
 	t.RunWant("--enable=cx-host-abi --executor=vm test-host-abi.cx", valuetypes.CXSuccess, "the same commands on vm", "")
@@ -250,10 +250,10 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--enable=file,cipher.HashStateNew,cipher.HashStateRelease test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "--enable mixes library and operation entries (D119)", "0 1 0\n")
 	t.RunWant("--enable=cipher.HashStateNew test-cipher-hash-state-vm.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for one operation that is not enabled while others of its library are (D119)", "operation cipher.HashStateRelease is not enabled, enable it with --enable=cipher.HashStateRelease")
 	t.RunWant("--disable=terminal test-terminal-read.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the terminal is refused when --disable names the library (D142)", "error: CX_RUNTIME_LIBRARY_DISABLED, library terminal is not enabled, enable it with --enable=terminal")
-	t.RunWant("--disable=terminal.InputLineRead test-terminal-read.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for the one terminal operation --disable names (D142)", "operation terminal.InputLineRead is not enabled, enable it with --enable=terminal.InputLineRead")
+	t.RunWant("--disable=terminal.StandardInputLineReadFon test-terminal-read.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for the one terminal operation --disable names (D142)", "operation terminal.StandardInputLineReadFon is not enabled, enable it with --enable=terminal.StandardInputLineReadFon")
 	t.RunWant("test-terminal-screen.cx", valuetypes.CXSuccess, "the screen functions of the terminal library write their control sequences, with no terminal on standard output",
 		"size 0 0\n\x1b[2J\x1b[H\x1b[3;5H\x1b[?25l\x1b[0;1;7;38;5;1mstyled\x1b[0m\x1b[?25h\nraw false\nkey -1\ncooked true\n")
-	t.RunWant("--executor=vm test-terminal-screen.cx", valuetypes.CXRuntimeNotImplemented, "vm refuses the screen functions", "cannot run on vm: opcode outside subset os.TerminalSizeGet")
+	t.RunWant("--executor=vm test-terminal-screen.cx", valuetypes.CXRuntimeNotImplemented, "vm refuses the screen functions", "cannot run on vm: opcode outside subset os.TerminalWindowSizeReadFof")
 	t.RunWant("--disable=terminal test-terminal-screen.cx", valuetypes.CXRuntimeLibraryDisabled, "the screen functions are refused when --disable names the terminal library", "library terminal is not enabled")
 	t.RunWant("--enable=reflect test-reflect-types.cx", valuetypes.CXSuccess, "the reflect library reads struct, array, slice, pointer and method types (D150)", "struct name Point\n", "field next\n", "next points to the struct\n", "method Scale\n", "  inputs 2 outputs 1\n")
 	t.RunWant("--enable=reflect test-reflect-field-write.cx", valuetypes.CXSuccess, "the reflect library reads and writes a struct field in place (D150)", "balance wrote 8 bytes, balance 258\n", "id wrote 4 bytes, id 42, balance 258")
@@ -316,6 +316,8 @@ func runTestCases(t *testrunner.TestRunner) {
 	t.RunWant("--enable=cipher --executor=vm test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher functions with i32 operands run on vm (skycoin-cx#510)", "0 1 0\n")
 	t.RunWant("--enable=cipher --executor=old test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher hash states on the old loop (skycoin-cx#510)", "0 1 0\n")
 	t.RunWant("test-cipher-library.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/cipher is the cipher library (skycoin-cx#510)", "library cipher is not enabled, enable it with --enable=cipher")
+	t.RunWant("--enable=file.Open test-library-call.cx", valuetypes.CXCompilationError, "a former name of an operation in --enable", "file.Open in --enable was renamed to file.FileWithReadAccessOpenFon in language version 2612290003\n")
+	t.RunWant("--disable=terminal.InputLineRead test-library-call.cx", valuetypes.CXCompilationError, "a former name of an operation in --disable", "terminal.InputLineRead in --disable was renamed to terminal.StandardInputLineReadFon in language version 2612290003\n")
 	t.RunWant("--enable=file,nosuch test-library-call.cx", valuetypes.CXCompilationError, "an unknown library in --enable (skycoin-cx#492)", `unknown library or operation "nosuch" in --enable, the libraries are file, net, osproc, cipher`)
 	t.Run("test-utils.cx test-pointers.cx", valuetypes.CXSuccess, "pointers")
 	t.Run("test-slices.cx", valuetypes.CXSuccess, "slices")
@@ -383,7 +385,7 @@ func runTestCases(t *testrunner.TestRunner) {
 		"64 1111 2222 2\n[100, 101, 102, 103, 104, 105, 106, 107, 108, 109] [5, 5, 5, 5, 5, 5]\n100 2 3\n")
 	t.RunWant("test-slice-resize-huge.cx", valuetypes.CXRuntimeHeapExhaustedError, "a slice too large for the heap is a heap exhausted error (audit A-05)",
 		"test-slice-resize-huge.cx:5, CX_RUNTIME_HEAP_EXHAUSTED_ERROR")
-	t.RunWant("--enable=file test-os-read-slice-grow.cx", valuetypes.CXSuccess, "os.ReadI32Slice allocates the whole slice and returns false for a count past the heap (audit B-01, B-12)",
+	t.RunWant("--enable=file test-os-read-slice-grow.cx", valuetypes.CXSuccess, "os.FileDescriptorI32SliceReadFon allocates the whole slice and returns false for a count past the heap (audit B-01, B-12)",
 		"read true len 10 same true\nhuge false len 0\n")
 	t.RunWant("test-test-line.cx", valuetypes.CXAssert, "a failing test() reports its own line (skycoin-cx#254)",
 		"test-test-line.cx: 4: result was not equal to the expected value; first statement",
@@ -1484,9 +1486,9 @@ func runFileWriteTests(t *testrunner.TestRunner, workingDir testrunner.Directory
 
 	sandbox := testrunner.CommandLineText("--enable=file --sandbox=" + filepath.Base(sandboxDir) + " ")
 	t.RunWant(sandbox+"test-os-write-slice-size.cx", valuetypes.CXSuccess, "os.Write*Slice writes len(s) elements of the slice type", "size 31\n", "1 2 3 -4 5 6 7 0.5 1.5\n")
-	t.RunWant(sandbox+"test-os-read-write-sync-remove.cx", valuetypes.CXSuccess, "os.OpenReadWrite keeps and overwrites, os.Sync and os.Remove (skycoin-cx D19)", "first 10\n", "second 21\nthird 30\n")
-	t.RunWant(sandbox+"test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreate, os.DirectoryList and os.DirectoryRemove inside the sandbox", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
-	t.RunWant(sandbox+"--executor=vm test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreate, os.DirectoryList and os.DirectoryRemove inside the sandbox, on vm", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
+	t.RunWant(sandbox+"test-os-read-write-sync-remove.cx", valuetypes.CXSuccess, "os.FileWithReadWriteAccessOpenFon keeps and overwrites, os.FileDescriptorSyncFon and os.FileRemoveFon (skycoin-cx D19)", "first 10\n", "second 21\nthird 30\n")
+	t.RunWant(sandbox+"test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryTreeCreateFon, os.DirectoryEntryNamesReadFof and os.DirectoryTreeRemoveFon inside the sandbox", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
+	t.RunWant(sandbox+"--executor=vm test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryTreeCreateFon, os.DirectoryEntryNamesReadFof and os.DirectoryTreeRemoveFon inside the sandbox, on vm", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
 }
 
 // compilerSquaresSource is the program test-compiler-compile.cx compiles

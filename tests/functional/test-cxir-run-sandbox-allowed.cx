@@ -32,5 +32,5 @@ func main() {
 	printf("run an image that counts the arguments %d\n", cxir.CxProgramImageRun(image))
 	status = cxir.CxProgramFunctionInstructionWrite(image, function, 0, arg)
 	printf("without its call frame %d\n", cxir.CxProgramImageRun(image))
-	printf("the program has %d arguments\n", os.ArgCount())
+	printf("the program has %d arguments\n", os.CommandLineArgumentCountReadFof())
 }

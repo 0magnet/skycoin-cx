@@ -269,7 +269,7 @@ func setupScene () () { global size, tex_characters, tex_city, tex_dungeon, tex_
 	gl.LoadIdentity()
 
 	var wd str
-	wd = os.GetWorkingDirectory()
+	wd = os.WorkingDirectoryPathReadFof()
 
 	tex_characters = gl.NewTexture("textures/roguelike_characters.png")
 	tex_city = gl.NewTexture("textures/roguelike_city.png")

@@ -1124,7 +1124,7 @@ func main() {
 
 A system library is a group of built-in functions that reach the
 operating system. A program calls them as any other built-in function,
-`os.Open("data.txt")` after `import "sys/os"`, but a call only runs when
+`os.FileWithReadAccessOpenFon("data.txt")` after `import "sys/os"`, but a call only runs when
 the library is enabled for the run. A library is enabled with `--enable`.
 
 ```
@@ -1133,12 +1133,12 @@ cx --enable=file,net program.cx
 
 | library | functions |
 |---|---|
-| `file` | the file functions of `sys/os` (`os.Open`, `os.Create`, `os.OpenReadWrite`, `os.Close`, `os.Seek`, `os.Sync`, `os.Remove`, `os.Read*`, `os.Write*`, `os.ReadAllText`, `os.GetWorkingDirectory`, `os.LogFile`), the file commands of `sys/cx_host_abi`, `StartCPUProfile` and `StopCPUProfile` |
+| `file` | the file functions of `sys/os` (`os.FileWithReadAccessOpenFon`, `os.FileCreateFon`, `os.FileWithReadWriteAccessOpenFon`, `os.FileDescriptorCloseFon`, `os.FileDescriptorOffsetSetFon`, `os.FileDescriptorSyncFon`, `os.FileRemoveFon`, `os.Read*`, `os.Write*`, `os.FileTextReadFof`, `os.WorkingDirectoryPathReadFof`, `os.FileAccessLogEnabledSetFon`), the file commands of `sys/cx_host_abi`, `StartCPUProfile` and `StopCPUProfile` |
 | `net` | every function of `sys/net`, see [The net library](#the-net-library) |
 | `osproc` | every function of `sys/osproc`, `osproc.Run`, `osproc.RunOutputSplit`, `osproc.RunStart`, `osproc.RunPoll`, `osproc.RunKill`, `osproc.RunWait` and `osproc.EnvironmentVariableRead`, see [The osproc library](#the-osproc-library) |
 | `cxshell` | `cxshell.Run`, see [The cxshell library](#the-cxshell-library) |
 | `cipher` | every function of `sys/cipher`, see [The cipher library](#the-cipher-library) |
-| `terminal` | `os.ArgCount`, `os.ArgRead`, `os.InputLineRead` and the screen functions `os.TerminalSizeGet` to `os.TerminalKeyRead`, see [The terminal library](#the-terminal-library). Enabled by default |
+| `terminal` | `os.CommandLineArgumentCountReadFof`, `os.CommandLineArgumentBytesReadFon`, `os.StandardInputLineReadFon` and the screen functions `os.TerminalWindowSizeReadFof` to `os.TerminalPressedKeyCodeReadFon`, see [The terminal library](#the-terminal-library). Enabled by default |
 | `reflect` | every function of `sys/reflect`, see [The reflect library](#the-reflect-library) |
 | `serialize` | every function of `sys/serialize`, see [The serialize library](#the-serialize-library) |
 | `meta` | every function of `sys/meta`, see [The meta library](#the-meta-library) |
@@ -1151,7 +1151,7 @@ cx --enable=file,net program.cx
 | `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_number_generate_i64` of `sys/cx_host_abi`. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
 
-`os.Exit`, `sys/regexp` and `sys/string` are not system libraries. They
+`os.CxIrRunExitFon`, `sys/regexp` and `sys/string` are not system libraries. They
 end the program or compute, and always run.
 
 Two more kinds of package are not in the table. `sys/go<package>`, such as
@@ -1209,7 +1209,7 @@ decision D17.
 `terminal` is enabled unless `--disable` names it. `--disable` takes the
 entries of `--enable` and applies after it, so `--disable=terminal` refuses
 a program that reads its arguments or input, and
-`--disable=terminal.InputLineRead` refuses only one that reads its input
+`--disable=terminal.StandardInputLineReadFon` refuses only one that reads its input
 (decision D142).
 
 Every function of `cipher` is its own opcode, 796 to 804, and every
@@ -1353,14 +1353,14 @@ executable. A buffer is a `ui8` array, which the function fills in place.
 
 | function | returns |
 |---|---|
-| `os.ArgCount()` | the number of program arguments, an `i32` |
-| `os.ArgRead(index i32, buffer [N]ui8)` | the bytes of argument `index` copied into `buffer`, or -1 when there is no such argument |
-| `os.InputLineRead(buffer [N]ui8)` | the bytes of the next line of standard input copied into `buffer`, without its new line or carriage return, or -1 at the end of the input |
+| `os.CommandLineArgumentCountReadFof()` | the number of program arguments, an `i32` |
+| `os.CommandLineArgumentBytesReadFon(index i32, buffer [N]ui8)` | the bytes of argument `index` copied into `buffer`, or -1 when there is no such argument |
+| `os.StandardInputLineReadFon(buffer [N]ui8)` | the bytes of the next line of standard input copied into `buffer`, without its new line or carriage return, or -1 at the end of the input |
 
 The part of an argument or a line longer than the buffer is dropped.
 `cx program.cx ++5` passes the argument `++5`, and every form drops a
 leading `++`, so `cx program.cx ++5`, `./program ++5` and `./program 5`
-all read `5`. `os.InputLineRead` writes the buffered output before it
+all read `5`. `os.StandardInputLineReadFon` writes the buffered output before it
 reads, so a prompt shows first.
 
 ```cx
@@ -1370,7 +1370,7 @@ import "sys/os"
 
 func main() {
 	var buffer [16]ui8
-	var length i32 = os.ArgRead(0, buffer)
+	var length i32 = os.CommandLineArgumentBytesReadFon(0, buffer)
 	var size i32
 	var index i32
 	for index = 0; index < length; index++ {
@@ -1393,20 +1393,20 @@ its own terminal to `terminal.ScreenSet` of `t0-cx-core-terminal`.
 
 | function | does |
 |---|---|
-| `os.TerminalSizeGet() (columns i32, rows i32)` | the size of the terminal, 0 and 0 when standard output is no terminal |
-| `os.TerminalClear()` | clears the terminal and moves the cursor to the top left |
-| `os.TerminalCursorMove(column i32, row i32)` | moves the cursor, counted from 0 at the top left |
-| `os.TerminalCursorVisibleSet(visible bool)` | shows or hides the cursor |
-| `os.TerminalStyleSet(foreground i32, background i32, attributes i32)` | the colours, 0 to 255 or -1 for the default, and the attributes of the text printed after it: the sum of bold 1, dim 2, italic 4, underline 8, blink 16 and reverse 32 |
-| `os.TerminalRawSet(raw bool) (done bool)` | turns raw key input on or off, false when the terminal cannot |
-| `os.TerminalKeyRead() (key i32)` | the next key without waiting, or -1 when none came |
+| `os.TerminalWindowSizeReadFof() (columns i32, rows i32)` | the size of the terminal, 0 and 0 when standard output is no terminal |
+| `os.TerminalScreenClearFon()` | clears the terminal and moves the cursor to the top left |
+| `os.TerminalCursorMoveFon(column i32, row i32)` | moves the cursor, counted from 0 at the top left |
+| `os.TerminalCursorVisibilitySetFon(visible bool)` | shows or hides the cursor |
+| `os.TerminalTextStyleSetFon(foreground i32, background i32, attributes i32)` | the colours, 0 to 255 or -1 for the default, and the attributes of the text printed after it: the sum of bold 1, dim 2, italic 4, underline 8, blink 16 and reverse 32 |
+| `os.TerminalRawInputModeSetFon(raw bool) (done bool)` | turns raw key input on or off, false when the terminal cannot |
+| `os.TerminalPressedKeyCodeReadFon() (key i32)` | the next key without waiting, or -1 when none came |
 
 A key is its byte, such as 113 for `q`, 13 for enter and 27 for escape.
 The escape sequence of a special key is one key: up 256, down 257, right
 258, left 259, home 260, end 261, insert 262, delete 263, page up 264, page
 down 265 and F1 to F12 266 to 277. cx turns raw mode off when the program
-ends. Read the keys either with `os.TerminalKeyRead` in raw mode or with
-`os.InputLineRead`, not both, as both read standard input. The control
+ends. Read the keys either with `os.TerminalPressedKeyCodeReadFon` in raw mode or with
+`os.StandardInputLineReadFon`, not both, as both read standard input. The control
 sequences and the prints reach standard output in program order.
 
 ```cx
@@ -1417,12 +1417,12 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalSizeGet()
-	os.TerminalClear()
-	os.TerminalCursorMove(columns / 2, rows / 2)
-	os.TerminalStyleSet(2, -1, 1)
+	columns, rows = os.TerminalWindowSizeReadFof()
+	os.TerminalScreenClearFon()
+	os.TerminalCursorMoveFon(columns / 2, rows / 2)
+	os.TerminalTextStyleSetFon(2, -1, 1)
 	printf("hello")
-	os.TerminalStyleSet(-1, -1, 0)
+	os.TerminalTextStyleSetFon(-1, -1, 0)
 	printf("\n")
 }
 ```
@@ -1436,13 +1436,13 @@ the executable.
 
 | mode | a print |
 |---|---|
-| `batch`, the default | goes to the output buffer, which is written when it fills, at `os.OutputFlush()` and at the end of the run |
+| `batch`, the default | goes to the output buffer, which is written when it fills, at `os.StandardOutputBufferFlushFon()` and at the end of the run |
 | `instant` | is written to the terminal before the program goes on |
 | `thread` | is copied to a ring that a second thread writes, so the program does not wait for the terminal |
 
-`os.OutputFlush()` of `sys/os` writes what the program printed and returns
+`os.StandardOutputBufferFlushFon()` of `sys/os` writes what the program printed and returns
 once it is written, in every mode. A runtime error, a failed test and
-`os.InputLineRead` write the output first as well, so no output is lost
+`os.StandardInputLineReadFon` write the output first as well, so no output is lost
 and a prompt shows before the read.
 
 ```cx
@@ -1454,7 +1454,7 @@ func main() {
 	var index i32
 	for index = 0; index < 3; index++ {
 		printf("step %d\n", index)
-		os.OutputFlush()
+		os.StandardOutputBufferFlushFon()
 	}
 }
 ```
@@ -4863,7 +4863,7 @@ Built in, import with `import "sys/os"`.
 The `os` package provides functions that serve as an interface to CX's
 underlaying operating system.
 
-The file functions, `os.GetWorkingDirectory`, `os.LogFile` and the
+The file functions, `os.WorkingDirectoryPathReadFof`, `os.FileAccessLogEnabledSetFon` and the
 CPU profile belong to the system library `file`, so a program calls them
 with `cx --enable=file`. Running commands and reading the environment are
 the library `osproc`, see [The osproc library](#the-osproc-library) and
@@ -4876,8 +4876,8 @@ is a ram disk that starts empty and ends with the run, and under js/wasm
 `--file-system=localstorage` is a ram disk kept in the localStorage of the
 js host. The default is `os`, and `memory` under js/wasm. Every backing
 gives a program the same results, the bytes it reads, the success of every
-call and the order of `os.DirectoryList`, and none gives a size, mode or
-time. The one difference is `os.GetWorkingDirectory`, the host directory on
+call and the order of `os.DirectoryEntryNamesReadFof`, and none gives a size, mode or
+time. The one difference is `os.WorkingDirectoryPathReadFof`, the host directory on
 `os` and the empty `str` on the others. A host that embeds cx sets its own
 backing, an implementation of `sandbox.FileSystem` in
 `t0-cx-library-driver/t1-cx-core-sandbox`, as `CXProgram.ProgramFileSystem`, to wrap, limit
@@ -4888,25 +4888,25 @@ to the virtual root of the backing, for `os` the working directory unless
 `cx --sandbox <dir>` names another. A path must be relative, use `/` as the
 separator, hold only printable ASCII (bytes 0x20 to 0x7e), be at most 255
 bytes and not leave the sandbox through `..` or a symlink. A rejected path
-fails like a missing file, `os.Open` returns -1 (#433). The host directory
+fails like a missing file, `os.FileWithReadAccessOpenFon` returns -1 (#433). The host directory
 of the sandbox may lie below a folder whose name is not ASCII, see
 [docs/HostPaths.md](docs/HostPaths.md).
 
-### `os.GetWorkingDirectory`
-### `os.Open`
-### `os.OpenReadWrite`
-### `os.Close`
-### `os.Sync`
-### `os.Remove`
+### `os.WorkingDirectoryPathReadFof`
+### `os.FileWithReadAccessOpenFon`
+### `os.FileWithReadWriteAccessOpenFon`
+### `os.FileDescriptorCloseFon`
+### `os.FileDescriptorSyncFon`
+### `os.FileRemoveFon`
 
-`os.Open` returns a handle, or -1 when the file cannot be opened.
-`os.OpenReadWrite` opens a file for reading and writing at any offset,
+`os.FileWithReadAccessOpenFon` returns a file descriptor, or -1 when the file cannot be opened.
+`os.FileWithReadWriteAccessOpenFon` opens a file for reading and writing at any offset,
 creates it when it does not exist and keeps its content when it does, and
-returns a handle or -1. `os.Create` truncates instead.
-`os.Close` returns `true` when it closed the handle.
-`os.Sync(handle)` commits what was written to stable storage and returns
+returns a file descriptor or -1. `os.FileCreateFon` truncates instead.
+`os.FileDescriptorCloseFon` returns `true` when it closed the file descriptor.
+`os.FileDescriptorSyncFon(file_descriptor)` commits what was written to stable storage and returns
 `true` when it worked.
-`os.Remove(path)` removes a file or an empty directory inside the sandbox
+`os.FileRemoveFon(path)` removes a file or an empty directory inside the sandbox
 and returns `true` when it did. A symlink is removed itself, not what it
 points to. Close a file before removing it, which Windows requires.
 
@@ -4917,28 +4917,28 @@ package main
 import "sys/os"
 
 func main () {
-	var handle i32
-	handle = os.Open("testing.cx")
+	var fileDescriptor i32
+	fileDescriptor = os.FileWithReadAccessOpenFon("testing.cx")
 
 	var closed bool
-	closed = os.Close(handle)
+	closed = os.FileDescriptorCloseFon(fileDescriptor)
 	bool.print(closed)
 }
 ```
 
-### `os.DirectoryCreate`
-### `os.DirectoryList`
-### `os.DirectoryRemove`
+### `os.DirectoryTreeCreateFon`
+### `os.DirectoryEntryNamesReadFof`
+### `os.DirectoryTreeRemoveFon`
 
-`os.DirectoryCreate(path)` creates the directory at `path` and every
+`os.DirectoryTreeCreateFon(path)` creates the directory at `path` and every
 missing directory above it, as `mkdir -p` does, and returns `true` when
 the directory exists afterwards, so an existing directory is `true` too.
-`os.DirectoryList(path)` returns the names of the entries of the directory
+`os.DirectoryEntryNamesReadFof(path)` returns the names of the entries of the directory
 at `path`, sorted by their bytes, each on its own line with a new line
 after it, and `true`. The name of a directory ends in `/`, and a symlink is
 listed by its own name without `/`. A path that is not a directory gives
 the empty str and `false`.
-`os.DirectoryRemove(path)` removes the file or directory at `path` and
+`os.DirectoryTreeRemoveFon(path)` removes the file or directory at `path` and
 everything below it, as `rm -r` does, and returns `true` when nothing is
 left there, so a missing path is `true` too. It never removes the sandbox
 root, `.`, and a symlink below it is removed itself, never what it points
@@ -4959,10 +4959,10 @@ import "sys/os"
 func main () {
 	var names str
 	var listed bool
-	if os.DirectoryCreate("build/logs") {
-		names, listed = os.DirectoryList("build")
+	if os.DirectoryTreeCreateFon("build/logs") {
+		names, listed = os.DirectoryEntryNamesReadFof("build")
 		printf("%s", names)
-		bool.print(os.DirectoryRemove("build"))
+		bool.print(os.DirectoryTreeRemoveFon("build"))
 	}
 }
 ```
@@ -5214,7 +5214,7 @@ built program runs with the cap it was built with. The other run time flags
 of cx, such as `--executor`, are not recorded and take their defaults.
 
 The core includes the built-in functions, `sys/string`, `sys/regexp`,
-`sys/time`, `os.Exit` of `sys/os` and the `LibraryCall` opcode. A
+`sys/time`, `os.CxIrRunExitFon` of `sys/os` and the `LibraryCall` opcode. A
 [system library](#system-libraries) is linked only when the program calls
 it and `--enable` enables it, so there is one core per set of libraries,
 `cx-core` for none, `cx-core-file`, `cx-core-file-net` and so on, and
@@ -5853,3 +5853,84 @@ compile error. The global `cx_host_abi.buffer_memory` is `cx_host_abi.byte_buffe
 | 1068 | `decode_queue_context_add` | `llm_decode_queue_add_llm_context` |
 | 1069 | `decode_tokens_read` | `llm_decode_read_decoded_tokens` |
 | 1070 | `decode_queue_context_remove` | `llm_decode_queue_remove_llm_decode` |
+
+## Version 2612290003, 2026-12-29
+
+The 69 functions of `sys/os` have a new name. Each ends with its verb and then `Fof`, when it
+changes no data, or `Fon`, when it does. A name that means an open file says file descriptor,
+the word of Linux. The opcodes, parameters and results stay the same. An old name is a compile
+error that says the new one. An operation of `--enable` and `--disable` has the new name too, so
+`--enable=file.Open` is `--enable=file.FileWithReadAccessOpenFon`. The constants such as
+`os.SEEK_SET` keep their names.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 190 | `os.Exit` | `os.CxIrRunExitFon` |
+| 820 | `os.GetWorkingDirectory` | `os.WorkingDirectoryPathReadFof` |
+| 821 | `os.LogFile` | `os.FileAccessLogEnabledSetFon` |
+| 822 | `os.Open` | `os.FileWithReadAccessOpenFon` |
+| 823 | `os.Create` | `os.FileCreateFon` |
+| 824 | `os.Close` | `os.FileDescriptorCloseFon` |
+| 825 | `os.Seek` | `os.FileDescriptorOffsetSetFon` |
+| 826 | `os.ReadStr` | `os.FileDescriptorStringWithByteCountReadFon` |
+| 827 | `os.ReadF64` | `os.FileDescriptorF64ReadFon` |
+| 828 | `os.ReadF32` | `os.FileDescriptorF32ReadFon` |
+| 829 | `os.ReadUI64` | `os.FileDescriptorUi64ReadFon` |
+| 830 | `os.ReadUI32` | `os.FileDescriptorUi32ReadFon` |
+| 831 | `os.ReadUI16` | `os.FileDescriptorUi16ReadFon` |
+| 832 | `os.ReadUI8` | `os.FileDescriptorUi8ReadFon` |
+| 833 | `os.ReadI64` | `os.FileDescriptorI64ReadFon` |
+| 834 | `os.ReadI32` | `os.FileDescriptorI32ReadFon` |
+| 835 | `os.ReadI16` | `os.FileDescriptorI16ReadFon` |
+| 836 | `os.ReadI8` | `os.FileDescriptorI8ReadFon` |
+| 837 | `os.ReadBOOL` | `os.FileDescriptorBoolReadFon` |
+| 838 | `os.ReadF64Slice` | `os.FileDescriptorF64SliceReadFon` |
+| 839 | `os.ReadF32Slice` | `os.FileDescriptorF32SliceReadFon` |
+| 840 | `os.ReadUI64Slice` | `os.FileDescriptorUi64SliceReadFon` |
+| 841 | `os.ReadUI32Slice` | `os.FileDescriptorUi32SliceReadFon` |
+| 842 | `os.ReadUI16Slice` | `os.FileDescriptorUi16SliceReadFon` |
+| 843 | `os.ReadUI8Slice` | `os.FileDescriptorUi8SliceReadFon` |
+| 844 | `os.ReadI64Slice` | `os.FileDescriptorI64SliceReadFon` |
+| 845 | `os.ReadI32Slice` | `os.FileDescriptorI32SliceReadFon` |
+| 846 | `os.ReadI16Slice` | `os.FileDescriptorI16SliceReadFon` |
+| 847 | `os.ReadI8Slice` | `os.FileDescriptorI8SliceReadFon` |
+| 848 | `os.ReadAllText` | `os.FileTextReadFof` |
+| 849 | `os.WriteStr` | `os.FileDescriptorStringWithByteCountWriteFon` |
+| 850 | `os.WriteF64` | `os.FileDescriptorF64WriteFon` |
+| 851 | `os.WriteF32` | `os.FileDescriptorF32WriteFon` |
+| 852 | `os.WriteUI64` | `os.FileDescriptorUi64WriteFon` |
+| 853 | `os.WriteUI32` | `os.FileDescriptorUi32WriteFon` |
+| 854 | `os.WriteUI16` | `os.FileDescriptorUi16WriteFon` |
+| 855 | `os.WriteUI8` | `os.FileDescriptorUi8WriteFon` |
+| 856 | `os.WriteI64` | `os.FileDescriptorI64WriteFon` |
+| 857 | `os.WriteI32` | `os.FileDescriptorI32WriteFon` |
+| 858 | `os.WriteI16` | `os.FileDescriptorI16WriteFon` |
+| 859 | `os.WriteI8` | `os.FileDescriptorI8WriteFon` |
+| 860 | `os.WriteBOOL` | `os.FileDescriptorBoolWriteFon` |
+| 861 | `os.WriteF64Slice` | `os.FileDescriptorF64SliceWriteFon` |
+| 862 | `os.WriteF32Slice` | `os.FileDescriptorF32SliceWriteFon` |
+| 863 | `os.WriteUI64Slice` | `os.FileDescriptorUi64SliceWriteFon` |
+| 864 | `os.WriteUI32Slice` | `os.FileDescriptorUi32SliceWriteFon` |
+| 865 | `os.WriteUI16Slice` | `os.FileDescriptorUi16SliceWriteFon` |
+| 866 | `os.WriteUI8Slice` | `os.FileDescriptorUi8SliceWriteFon` |
+| 867 | `os.WriteI64Slice` | `os.FileDescriptorI64SliceWriteFon` |
+| 868 | `os.WriteI32Slice` | `os.FileDescriptorI32SliceWriteFon` |
+| 869 | `os.WriteI16Slice` | `os.FileDescriptorI16SliceWriteFon` |
+| 870 | `os.WriteI8Slice` | `os.FileDescriptorI8SliceWriteFon` |
+| 873 | `os.OpenReadWrite` | `os.FileWithReadWriteAccessOpenFon` |
+| 874 | `os.Sync` | `os.FileDescriptorSyncFon` |
+| 875 | `os.Remove` | `os.FileRemoveFon` |
+| 876 | `os.ArgCount` | `os.CommandLineArgumentCountReadFof` |
+| 877 | `os.ArgRead` | `os.CommandLineArgumentBytesReadFon` |
+| 878 | `os.InputLineRead` | `os.StandardInputLineReadFon` |
+| 879 | `os.OutputFlush` | `os.StandardOutputBufferFlushFon` |
+| 975 | `os.DirectoryCreate` | `os.DirectoryTreeCreateFon` |
+| 976 | `os.DirectoryRemove` | `os.DirectoryTreeRemoveFon` |
+| 977 | `os.DirectoryList` | `os.DirectoryEntryNamesReadFof` |
+| 1007 | `os.TerminalSizeGet` | `os.TerminalWindowSizeReadFof` |
+| 1008 | `os.TerminalClear` | `os.TerminalScreenClearFon` |
+| 1009 | `os.TerminalCursorMove` | `os.TerminalCursorMoveFon` |
+| 1010 | `os.TerminalCursorVisibleSet` | `os.TerminalCursorVisibilitySetFon` |
+| 1011 | `os.TerminalStyleSet` | `os.TerminalTextStyleSetFon` |
+| 1012 | `os.TerminalRawSet` | `os.TerminalRawInputModeSetFon` |
+| 1013 | `os.TerminalKeyRead` | `os.TerminalPressedKeyCodeReadFon` |

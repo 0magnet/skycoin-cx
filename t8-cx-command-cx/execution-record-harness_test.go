@@ -123,7 +123,7 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHeapRefusal)):
 		return executionRecordFormOutcome{note: "uses the heap or a str operation, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHostRefusal)):
-		return executionRecordFormOutcome{note: "reads the clock or calls os.Exit, which have no native form yet"}
+		return executionRecordFormOutcome{note: "reads the clock or calls os.CxIrRunExitFon, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess && executionRecordOldLoopOnlyRefused(build):
 		return executionRecordFormOutcome{note: executionRecordOldLoopOnlyNote}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmFloatMathRefusal)):

@@ -696,7 +696,7 @@ prints a message and exits with `CX_COMPILATION_ERROR`. A trailer that does
 not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 
 `core.Register` registers the opcodes of the core, the built-in ones,
-`LibraryCall` and those of `sys/regexp`, `sys/time` and `os.Exit`
+`LibraryCall` and those of `sys/regexp`, `sys/time` and `os.CxIrRunExitFon`
 (`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
 `cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t7-cx-command-core` adds its register
@@ -826,8 +826,8 @@ one loop, and vm fails on a program that does not lower.
   lower, `ReasonLibraryFunctionOutsideSubset`. The image has no library call
   opcode (D119).
 * The library opcodes that run on vm, `cipher.HashStateNew`,
-  `cipher.HashStateRelease`, every function of `sys/net`, `os.Close`,
-  `os.Seek`, `os.Sync`, the three of `terminal` (D142), the 25 of
+  `cipher.HashStateRelease`, every function of `sys/net`, `os.FileDescriptorCloseFon`,
+  `os.FileDescriptorOffsetSetFon`, `os.FileDescriptorSyncFon`, the three of `terminal` (D142), the 25 of
   `reflect` and the three of `serialize` (D150), the 15 of `meta`
   (D151), the 35 of `cxir` (D153) and the 17 of `compiler` (D152), each
   lower to their own image opcode,
@@ -1066,12 +1066,12 @@ Each is its own image opcode, and the fast loop does not change.
 
 * `time.UnixNano` and `time.UnixMilli` are `OpcodeTimeUnixNano` and
   `OpcodeTimeUnixMilli`, which read the host clock as the old loop does.
-  `os.Exit` is `OpcodeOsExit`, which stops with `StopProgramExit`. The host
+  `os.CxIrRunExitFon` is `OpcodeOsExit`, which stops with `StopProgramExit`. The host
   writes the output and ends the run with its code, also from `*init`.
   These three are the host opcodes, `ir.OpcodeHost`, and
   `cx build --target=llvm` refuses them.
-* `os.Create`, `os.ReadAllText`, `os.WriteStr`, `os.WriteUI8Slice` and
-  `os.Remove` are library opcodes on the block at sp. They clean the path
+* `os.FileCreateFon`, `os.FileTextReadFof`, `os.FileDescriptorStringWithByteCountWriteFon`, `os.FileDescriptorUi8SliceWriteFon` and
+  `os.FileRemoveFon` are library opcodes on the block at sp. They clean the path
   as the old loop does and run a host command on `MachineHostProvider`.
   `OpcodeFileReadAllText` writes its str to the heap. A failed read leaves
   the str output as it was, because the lowering copies the value of the
@@ -1086,7 +1086,7 @@ Each is its own image opcode, and the fast loop does not change.
 
 ### Old loop operators
 
-A program that calls `sys/gl`, `sys/glfw`, `sys/js`, `os.Open` or a similar operator
+A program that calls `sys/gl`, `sys/glfw`, `sys/js`, `os.FileWithReadAccessOpenFon` or a similar operator
 with no vm form used to run whole on the old loop. Now a run in the process
 that compiled the program lowers such a call to `OpcodeOldLoopOperatorRun`,
 and the rest of the program runs on vm.
@@ -1118,7 +1118,7 @@ and the rest of the program runs on vm.
   meta libraries of the old loop for the run, and the images of sys/cxir.
 * A runtime error or a panic in the handler stops vm with
   `StopOldLoopOperatorFault`, and the error the old loop recorded prints at
-  the line of vm with its code. `os.Exit` and a stop request in a callback
+  the line of vm with its code. `os.CxIrRunExitFon` and a stop request in a callback
   stop vm as they do on vm.
 * Output vm buffered is written before the call, so what the operator or a
   callback writes comes after it.

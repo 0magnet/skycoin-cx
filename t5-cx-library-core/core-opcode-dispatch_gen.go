@@ -802,7 +802,7 @@ func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 794:
 		opcodes.OpStrStringOfBytes(prgrm, inputs, outputs)
 	case 879:
-		opcodes.OpOsOutputFlush(prgrm, inputs, outputs)
+		opcodes.OpOsStandardOutputBufferFlushFon(prgrm, inputs, outputs)
 	case 995:
 		opcodes.OpI8Bitnot(prgrm, inputs, outputs)
 	case 996:

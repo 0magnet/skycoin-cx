@@ -22,20 +22,20 @@ func main () { global width, height
 	gl.LinkProgram(program)
 
 	var wd str
-	wd = os.GetWorkingDirectory()
+	wd = os.WorkingDirectoryPathReadFof()
 	fontFile := "fonts/roboto-light.ttf"
 
 	var handle i32
 	var closeHandle bool
-	handle = os.Open(fontFile)
+	handle = os.FileWithReadAccessOpenFon(fontFile)
 	var roboto100 i32
 	roboto100 = gltext.LoadTrueType(handle, 100, 55, 127, gltext.LeftToRight)
-	closeHandle = os.Close(handle)
+	closeHandle = os.FileDescriptorCloseFon(handle)
 	
-	handle = os.Open(fontFile)
+	handle = os.FileWithReadAccessOpenFon(fontFile)
 	var roboto30 i32
 	roboto30 = gltext.LoadTrueType(handle, 30, 32, 127, gltext.LeftToRight)
-	closeHandle = os.Close(handle)
+	closeHandle = os.FileDescriptorCloseFon(handle)
 
 	gl.Enable(gl.DEPTH_TEST)
 	gl.DepthFunc(gl.LESS)

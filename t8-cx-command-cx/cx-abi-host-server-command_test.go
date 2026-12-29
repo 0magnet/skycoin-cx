@@ -34,7 +34,7 @@ func main() {
 	var error i64
 	var errors i64
 	var sum i64
-	printf("the file is here before: %v\n", os.Open("same") >= 0)
+	printf("the file is here before: %v\n", os.FileWithReadAccessOpenFon("same") >= 0)
 	path, error1 := cx_host_abi.string_create("same")
 	buffer, address, error2 := cx_host_abi.byte_buffer_create(1L)
 	errors = error1 + error2

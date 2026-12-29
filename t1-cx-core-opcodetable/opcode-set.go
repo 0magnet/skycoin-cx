@@ -42,16 +42,21 @@ func (set *OpcodeSet) OpcodeSetLibraryAny(library int) bool {
 
 // LibraryOperationName returns the name --enable takes for the library
 // opcode code, the library name and the CX function name after its
-// package, cipher.HashStateNew for cipher.HashStateNew and file.Open for
-// os.Open. The random and graphics libraries span several packages, so
+// package, cipher.HashStateNew for cipher.HashStateNew and file.FileCreateFon for
+// os.FileCreateFon. The random and graphics libraries span several packages, so
 // theirs keep the package, random.i32.rand and graphics.gl.Clear. It
 // returns "" for an opcode of no library.
 func LibraryOperationName(code int) LibraryOperationEnableName {
+	return libraryOperationNameMakeFof(code, OpcodeNameOf(code))
+}
+
+// libraryOperationNameMakeFof is LibraryOperationName with opcodeName, a name of any version, for code.
+func libraryOperationNameMakeFof(code int, opcodeName CXBuiltinName) LibraryOperationEnableName {
 	library := OpcodeLibraryOf(code)
 	if library == 0 {
 		return ""
 	}
-	builtinName := string(OpcodeNameOf(code))
+	builtinName := string(opcodeName)
 	if dot := strings.LastIndexByte(builtinName, '.'); dot >= 0 && library != LibraryCodeRandom && library != LibraryCodeGraphics {
 		builtinName = builtinName[dot+1:]
 	}
@@ -67,6 +72,19 @@ func LibraryOperationByName(enableName LibraryOperationEnableName) (int, bool) {
 		}
 	}
 	return 0, false
+}
+
+// LibraryOperationRenamedFindFof returns the name of today and the version of the rename for a
+// former name of an operation, such as file.Open.
+func LibraryOperationRenamedFindFof(formerName LibraryOperationEnableName) (LibraryOperationEnableName, int64, bool) {
+	var last OpcodeRename
+	for _, rename := range OpcodeRenameTable {
+		// The table is in version order, so a later rename of the same opcode is the last one.
+		if rename.Code == last.Code || libraryOperationNameMakeFof(rename.Code, rename.BuiltinNameOld) == formerName {
+			last = rename
+		}
+	}
+	return LibraryOperationName(last.Code), last.Version, last.Code != 0
 }
 
 // OpcodeSetLibraryRemove removes every opcode of library from set.

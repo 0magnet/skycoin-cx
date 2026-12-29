@@ -8,5 +8,5 @@ s = "test"
 
 func main()() {
     file0 := foo("test")
-    file := os.Open("test")
+    file := os.FileWithReadAccessOpenFon("test")
 }

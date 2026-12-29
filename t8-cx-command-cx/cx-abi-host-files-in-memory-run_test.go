@@ -196,7 +196,7 @@ func main() {
 		errors = errors + error + cx_host_abi.os_file_descriptor_close(file)
 		test(cx_host_abi.byte_buffer_memory[address], NUMBERUB, "the byte of another program")
 	}
-	printf("errors %d, sys/os has the file %v\n", errors, os.Open("same") >= 0)
+	printf("errors %d, sys/os has the file %v\n", errors, os.FileWithReadAccessOpenFon("same") >= 0)
 }
 `
 

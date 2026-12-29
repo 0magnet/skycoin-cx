@@ -144,12 +144,12 @@ STRHOT-127 O removed t4-cx-runtime-opcodes/ui8-opcodes.go OpUI8ToStr fixed, byte
 STRHOT-128 O removed t4-cx-runtime-opcodes/ui8-opcodes.go OpUI8Print fixed, byte views of CX memory and the format buffer
 STRHOT-129 O removed t5-cx-library-fileopcodes/op_json.go opJsonOpen not on the run path at dfcc46ab
 STRHOT-130 B removed t5-cx-library-fileopcodes/op_json.go opJsonTokenStr deleted with the json functions, #509
-STRHOT-131 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsReadAllText writes the file bytes to the str, D139 #620
-STRHOT-132 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsOpen not on the run path at dfcc46ab
-STRHOT-133 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsCreate not on the run path at dfcc46ab
-STRHOT-134 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsReadStr writes the read bytes to the str, D139 #620
-STRHOT-135 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsWriteStr writes the str bytes, D139 #620
-STRHOT-136 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsGetWorkingDirectory the view moved into the file provider with the WorkingDirectoryRead command, STRHOT-376, D201
+STRHOT-131 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileTextReadFof writes the file bytes to the str, D139 #620
+STRHOT-132 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileWithReadAccessOpenFon not on the run path at dfcc46ab
+STRHOT-133 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileCreateFon not on the run path at dfcc46ab
+STRHOT-134 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileDescriptorStringWithByteCountReadFon writes the read bytes to the str, D139 #620
+STRHOT-135 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileDescriptorStringWithByteCountWriteFon writes the str bytes, D139 #620
+STRHOT-136 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsWorkingDirectoryPathReadFof the view moved into the file provider with the WorkingDirectoryRead command, STRHOT-376, D201
 STRHOT-137 B boundary t5-cx-library-fileopcodes/osproc-run-opcode.go OpOsprocRun exec.Command takes strings, the command words and directory are views of the osproc call pool, D139 #620
 STRHOT-138 B removed t5-cx-library-fileopcodes/os-file-opcodes.go splitCommand osCommandSplit splits the bytes into the osproc call pool, D139 #620
 STRHOT-139 B removed t5-cx-library-fileopcodes/profile-opcodes.go OpStartProfile the path is a Gid in the os pool, failures print through osProfileFailurePrint, D139 #620

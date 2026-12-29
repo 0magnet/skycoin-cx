@@ -34,7 +34,7 @@ func cxRunStateOpcodeCodeOfRow(opcode int, builtinName opcodetable.CXBuiltinName
 		return CxRunStateCodeImageEndWait, false
 	case "osproc.RunOutputSplit", "osproc.RunWait":
 		return CxRunStateCodeHostAnswerWait, false
-	case "read", "os.InputLineRead":
+	case "read", "os.StandardInputLineReadFon":
 		return CxRunStateCodeInputWait, false
 	case "printf":
 		return CxRunStateCodeOutputWrittenWait, false

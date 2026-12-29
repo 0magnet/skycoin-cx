@@ -37,16 +37,16 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalSizeGet()
-	printf("%d %d %v\n", columns, rows, os.TerminalRawSet(true))
-	var key i32 = os.TerminalKeyRead()
+	columns, rows = os.TerminalWindowSizeReadFof()
+	printf("%d %d %v\n", columns, rows, os.TerminalRawInputModeSetFon(true))
+	var key i32 = os.TerminalPressedKeyCodeReadFon()
 	for key != 113 {
 		if key >= 0 {
 			printf("key %d\n", key)
 		}
-		key = os.TerminalKeyRead()
+		key = os.TerminalPressedKeyCodeReadFon()
 	}
-	printf("%d %v\n", os.TerminalKeyRead(), os.TerminalRawSet(false))
+	printf("%d %v\n", os.TerminalPressedKeyCodeReadFon(), os.TerminalRawInputModeSetFon(false))
 }
 `})
 	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true

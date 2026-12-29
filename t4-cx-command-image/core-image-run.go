@@ -84,7 +84,7 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 // coreImageEntryRun runs one entry, passing the output to writer at every
 // stop, and waiting until it is written at every stop but a full output.
 // An error prints the line a native program prints, with no call stack,
-// as the image holds no variable values to print. ended is an os.Exit.
+// as the image holds no variable values to print. ended is an os.CxIrRunExitFon.
 func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
 	stop := machine.Run(entry, framePointer)
 	for {

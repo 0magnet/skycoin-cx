@@ -20,15 +20,15 @@ func programRunFileHoldSource(mark int) string {
 import "sys/os"
 
 func main() {
-	var file i32 = os.Create("held")
+	var file i32 = os.FileCreateFon("held")
 	printf("handle %%d\n", file)
 	var text str
 	var found bool
 	for !found {
-		text, found = os.ReadAllText("held.go")
+		text, found = os.FileTextReadFof("held.go")
 	}
-	var written bool = os.WriteStr(file, "mark%d")
-	var position i64 = os.Seek(file, 0L, 1)
+	var written bool = os.FileDescriptorStringWithByteCountWriteFon(file, "mark%d")
+	var position i64 = os.FileDescriptorOffsetSetFon(file, 0L, 1)
 	printf("mark %%d %%v\n", position, written)
 }
 `, mark)
@@ -45,14 +45,14 @@ func main() {
 	var handle i32
 	var used bool
 	for handle = 0; handle < 4; handle++ {
-		used = os.WriteStr(handle, "x") || os.Close(handle) || os.Seek(handle, 0L, 0) >= 0L
+		used = os.FileDescriptorStringWithByteCountWriteFon(handle, "x") || os.FileDescriptorCloseFon(handle) || os.FileDescriptorOffsetSetFon(handle, 0L, 0) >= 0L
 		if used {
 			printf("reached the handle %%d\n", handle)
 		}
 	}
 	var text str
 	var found bool
-	text, found = os.ReadAllText("%s")
+	text, found = os.FileTextReadFof("%s")
 	printf("found %%v\n", found)
 }
 `, name)
@@ -173,16 +173,16 @@ func main() {
 	var position i64
 	var value i32
 	var names str
-	os.LogFile(true)
-	ok = os.DirectoryCreate("%[1]s")
+	os.FileAccessLogEnabledSetFon(true)
+	ok = os.DirectoryTreeCreateFon("%[1]s")
 	for round = 0; round < 300; round++ {
-		file = os.Create("%[1]s/data")
-		os.LogFile(false)
-		ok = os.WriteI32(file, round)
-		position = os.Seek(file, 0L, 0)
-		value, ok = os.ReadI32(file)
-		names, ok = os.DirectoryList(".")
-		if !os.Close(file) || value != round || !ok {
+		file = os.FileCreateFon("%[1]s/data")
+		os.FileAccessLogEnabledSetFon(false)
+		ok = os.FileDescriptorI32WriteFon(file, round)
+		position = os.FileDescriptorOffsetSetFon(file, 0L, 0)
+		value, ok = os.FileDescriptorI32ReadFon(file)
+		names, ok = os.DirectoryEntryNamesReadFof(".")
+		if !os.FileDescriptorCloseFon(file) || value != round || !ok {
 			printf("round %%d read %%d\n", round, value)
 			return
 		}

@@ -11,6 +11,6 @@ func main() {
 	test(found, "bbb", "regexp through sys/regexp")
 
 	var dir str
-	dir = os.GetWorkingDirectory()
+	dir = os.WorkingDirectoryPathReadFof()
 	test(len(dir) > 0, true, "os through sys/os")
 }

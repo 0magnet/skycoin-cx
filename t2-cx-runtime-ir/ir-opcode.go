@@ -96,7 +96,7 @@ const (
 	// host clock, as time.UnixNano and time.UnixMilli.
 	OpcodeTimeUnixNano
 	OpcodeTimeUnixMilli
-	// OpcodeOsExit ends the run with the i32 exit code at A, as os.Exit, once
+	// OpcodeOsExit ends the run with the i32 exit code at A, as os.CxIrRunExitFon, once
 	// the output before it is written. It is StopProgramExit.
 	OpcodeOsExit
 
@@ -201,8 +201,8 @@ const (
 	OpcodeFileSeek
 	OpcodeFileSync
 	// OpcodeFileCreate, OpcodeFileReadAllText, OpcodeFileWriteStr,
-	// OpcodeFileWriteUI8Slice and OpcodeFileRemove are os.Create, os.ReadAllText,
-	// os.WriteStr, os.WriteUI8Slice and os.Remove, host commands on MachineHostProvider after the path
+	// OpcodeFileWriteUI8Slice and OpcodeFileRemove are os.FileCreateFon, os.FileTextReadFof,
+	// os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon and os.FileRemoveFon, host commands on MachineHostProvider after the path
 	// check of the old loop. OpcodeFileReadAllText writes its str to the heap.
 	OpcodeFileCreate
 	OpcodeFileReadAllText

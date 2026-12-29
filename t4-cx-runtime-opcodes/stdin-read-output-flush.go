@@ -32,7 +32,7 @@ func OpReadStdin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	outputs[0].StrBytesSet(prgrm, kept)
 }
 
-// OpOsOutputFlush writes the buffered output. The old loop writes every
+// OpOsStandardOutputBufferFlushFon writes the buffered output. The old loop writes every
 // print as it runs, so it has nothing to write (decision D142).
-func OpOsOutputFlush(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsStandardOutputBufferFlushFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 }

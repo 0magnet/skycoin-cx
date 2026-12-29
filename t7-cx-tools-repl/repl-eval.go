@@ -117,7 +117,7 @@ func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, p
 		core.CxAbiProgramRunStateStartFon(astbuild.AST)
 		err = interpreter.RunCompiled(astbuild.AST, 0, nil)
 		if astbuild.AST.ProgramExitCalled {
-			// os.Exit in the REPL also ends the REPL.
+			// os.CxIrRunExitFon in the REPL also ends the REPL.
 			fmt.Print(restore())
 			os.Exit(int(astbuild.AST.ProgramExitCode))
 		}

@@ -22,7 +22,7 @@ func coreOpcodeDispatchOsCore(prgrm *ast.CXProgram, code int, inputs []ast.CXVal
 	case 137:
 		osopcodes.OpTimeUnixNano(prgrm, inputs, outputs)
 	case 190:
-		osopcodes.OpOsExit(prgrm, inputs, outputs)
+		osopcodes.OpOsCxIrRunExitFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}

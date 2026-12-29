@@ -44,10 +44,10 @@ import "sys/net"
 
 func main() {
 	printf("held\n")
-	os.OutputFlush()
+	os.StandardOutputBufferFlushFon()
 	var line [16]ui8
 	var lineSizeBytes i32
-	lineSizeBytes = os.InputLineRead(line)
+	lineSizeBytes = os.StandardInputLineReadFon(line)
 	var runError i32
 	var exitCode i32
 	var output str
@@ -113,7 +113,7 @@ func TestFunctionalProgramRunStateReaderEnds(t *testing.T) {
 	}{
 		{"return", `printf("done\n")`, runstate.CxRunStateCodeEndedReturn},
 		{"test failed", `test(1, 2, "")`, runstate.CxRunStateCodeEndedReturn},
-		{"exit", `os.Exit(3)`, runstate.CxRunStateCodeEndedExit},
+		{"exit", `os.CxIrRunExitFon(3)`, runstate.CxRunStateCodeEndedExit},
 		{"fault", "var zero i32\n\tprintf(\"%d\\n\", 1 / zero)", runstate.CxRunStateCodeEndedFault},
 	} {
 		for _, executor := range []string{"old", "vm"} {

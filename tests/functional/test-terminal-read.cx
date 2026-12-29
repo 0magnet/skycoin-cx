@@ -9,18 +9,18 @@ func main() {
 	var count i32
 	var length i32
 	var index i32
-	count = os.ArgCount()
+	count = os.CommandLineArgumentCountReadFof()
 	printf("args %d\n", count)
 	for index = 0; index < count; index++ {
-		length = os.ArgRead(index, buffer)
+		length = os.CommandLineArgumentBytesReadFon(index, buffer)
 		printf("arg %d length %d first %d\n", index, length, ui8.i32(buffer[0]))
 	}
-	printf("past the last argument %d\n", os.ArgRead(count, buffer))
+	printf("past the last argument %d\n", os.CommandLineArgumentBytesReadFon(count, buffer))
 	printf("prompt: ")
-	length = os.InputLineRead(buffer)
+	length = os.StandardInputLineReadFon(buffer)
 	for length >= 0 {
 		printf("line length %d first %d last %d\n", length, ui8.i32(buffer[0]), ui8.i32(buffer[7]))
-		length = os.InputLineRead(buffer)
+		length = os.StandardInputLineReadFon(buffer)
 	}
 	printf("end of input %d\n", length)
 }

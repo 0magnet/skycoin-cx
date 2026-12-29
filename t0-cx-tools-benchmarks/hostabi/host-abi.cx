@@ -129,11 +129,11 @@ func filesTime(rounds i64, byteCount i64) {
 	for i = 0L; i < byteCount; i++ {
 		bytes = append(bytes, 7UB)
 	}
-	var handle i32 = os.OpenReadWrite("host-abi-benchmark.tmp")
+	var handle i32 = os.FileWithReadWriteAccessOpenFon("host-abi-benchmark.tmp")
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
-		position = os.Seek(handle, 0L, 0)
-		ok = os.WriteUI8Slice(handle, bytes)
+		position = os.FileDescriptorOffsetSetFon(handle, 0L, 0)
+		ok = os.FileDescriptorUi8SliceWriteFon(handle, bytes)
 		if !ok {
 			wrong++
 		}
@@ -142,16 +142,16 @@ func filesTime(rounds i64, byteCount i64) {
 	resultPrint("write-os", start, rounds)
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
-		position = os.Seek(handle, 0L, 0)
-		bytes, ok = os.ReadUI8Slice(handle, bytes, i64.ui64(byteCount))
+		position = os.FileDescriptorOffsetSetFon(handle, 0L, 0)
+		bytes, ok = os.FileDescriptorUi8SliceReadFon(handle, bytes, i64.ui64(byteCount))
 		if !ok {
 			wrong++
 		}
 	}
 	printf("%d-", byteCount)
 	resultPrint("read-os", start, rounds)
-	ok = os.Close(handle)
-	ok = os.Remove("host-abi-benchmark.tmp")
+	ok = os.FileDescriptorCloseFon(handle)
+	ok = os.FileRemoveFon("host-abi-benchmark.tmp")
 	error = cx_host_abi.byte_buffer_remove_reference(buffer)
 	if wrong != 0L {
 		printf("wrong %d\n", wrong)

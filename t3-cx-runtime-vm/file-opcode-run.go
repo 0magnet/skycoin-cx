@@ -67,7 +67,7 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		valuetypes.I32Write(memory, valuetypes.Pointer(offset+pointer), opened)
 	case ir.OpcodeFileReadAllText:
 		// A failed read leaves the str output as the lowering copied it in,
-		// the value the variable had, as OpOsReadAllText leaves it.
+		// the value the variable had, as OpOsFileTextReadFof leaves it.
 		path, cleaned, stop := machine.filePath(memory, offset)
 		if stop != stopSlow {
 			return stop

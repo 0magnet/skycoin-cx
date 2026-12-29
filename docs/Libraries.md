@@ -33,7 +33,7 @@ those of docs/Sandbox.md section 2.
 |---|---|---|---|---|---|
 | `sys/os`, files | system | `file` (1) | `cxcorelibraryfile`, `nocxos` drops | file 101 to 111 | no |
 | `sys/os`, args, stdin, screen | system | `terminal` (5), on | every core | terminal 501 to 507 | no |
-| `sys/os`, `os.Exit` | system | none | `nocxos` drops | none | no |
+| `sys/os`, `os.CxIrRunExitFon` | system | none | `nocxos` drops | none | no |
 | `sys/net` (`t1-cx-core-networkbatch`) | system | `net` (2) | `cxcorelibrarynet` | net 201 to 210 | no |
 | `sys/osproc` | system | `osproc` (3) | `cxcorelibraryosproc`, `nocxos` drops | program 301 to 305, environment 1001 | no |
 | `sys/cxshell` | system | `cxshell` (11) | none, `cx build` refuses | shell 401 | no |
@@ -119,7 +119,7 @@ their names are reserved. The full table is in skycoin-cx#698 and in
 
 | today | proposed |
 |---|---|
-| `sys/os` | `sys/fs`, `sys/term`, and `os.Exit` in `sys/proc` |
+| `sys/os` | `sys/fs`, `sys/term`, and `os.CxIrRunExitFon` in `sys/proc` |
 | `sys/osproc` | `sys/proc`, and `EnvironmentVariableRead` in `sys/env` |
 | `sys/cxshell` | `sys/shell` |
 | `sys/net`, `sys/time` | unchanged |

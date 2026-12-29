@@ -23,7 +23,7 @@ func main() {
 	printf("before\n")
 	runError, code, output := osproc.Run("agent-client ask 'two words'", 0, 0, ".")
 	printf("%d %d %s", runError, code, output)
-	os.Exit(7)
+	os.CxIrRunExitFon(7)
 	printf("after\n")
 }
 `
@@ -31,7 +31,7 @@ func main() {
 // ProgramRun writes the output of the program to its writers and not to
 // os.Stdout, answers osproc.Run with the Go runner without starting a
 // process, traces the answer as cx traces a process, and returns the code
-// of os.Exit without ending the test process, on both loops.
+// of os.CxIrRunExitFon without ending the test process, on both loops.
 func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
@@ -132,7 +132,7 @@ func TestFunctionalProgramRunTwice(t *testing.T) {
 func TestFunctionalProgramRunHostFileSystem(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "write.cx")
-	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tf = os.OpenReadWrite(\"host.tmp\")\n\tvar ok bool\n\tok = os.WriteUI32(f, 7U)\n\tok = os.Close(f)\n\tprintf(\"%v\\n\", ok)\n}\n"
+	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tf = os.FileWithReadWriteAccessOpenFon(\"host.tmp\")\n\tvar ok bool\n\tok = os.FileDescriptorUi32WriteFon(f, 7U)\n\tok = os.FileDescriptorCloseFon(f)\n\tprintf(\"%v\\n\", ok)\n}\n"
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}

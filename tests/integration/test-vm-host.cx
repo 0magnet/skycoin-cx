@@ -1,5 +1,5 @@
-// The host calls of the agents on vm: os.Args, the clock, os.Create,
-// os.WriteStr, os.WriteUI8Slice, os.ReadAllText, osproc.Run and os.Exit.
+// The host calls of the agents on vm: os.Args, the clock, os.FileCreateFon,
+// os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, osproc.Run and os.CxIrRunExitFon.
 
 package main
 
@@ -14,26 +14,26 @@ func main() { global os.Args
 	test(start > 0L, true, "the clock reads a time")
 	test(time.UnixMilli() >= start / 1000000L, true, "milliseconds follow nanoseconds")
 
-	var handle i32 = os.Create("test-vm-host.tmp")
+	var handle i32 = os.FileCreateFon("test-vm-host.tmp")
 	test(handle >= 0, true, "create a file")
-	test(os.WriteStr(handle, "abc"), true, "write a str")
-	test(os.WriteUI8Slice(handle, string.BytesOfString("xyz")), true, "write bytes")
+	test(os.FileDescriptorStringWithByteCountWriteFon(handle, "abc"), true, "write a str")
+	test(os.FileDescriptorUi8SliceWriteFon(handle, string.BytesOfString("xyz")), true, "write bytes")
 	var none []ui8
-	test(os.WriteUI8Slice(handle, none), false, "an empty slice writes nothing")
-	test(os.Close(handle), true, "close the file")
+	test(os.FileDescriptorUi8SliceWriteFon(handle, none), false, "an empty slice writes nothing")
+	test(os.FileDescriptorCloseFon(handle), true, "close the file")
 
 	var text str
 	var ok bool
-	text, ok = os.ReadAllText("test-vm-host.tmp")
+	text, ok = os.FileTextReadFof("test-vm-host.tmp")
 	test(ok, true, "read the file back")
 	test(string.ByteLength(text), 14, "a length of 8 bytes, the str and the bytes")
 	test(string.SubstringByByteRange(text, 8, 14), "abcxyz", "the bytes after the length")
-	text, ok = os.ReadAllText("test-vm-host-missing.tmp")
+	text, ok = os.FileTextReadFof("test-vm-host-missing.tmp")
 	test(ok, false, "a missing file")
 	test(string.ByteLength(text), 14, "a failed read leaves the str as it was")
-	text, ok = os.ReadAllText("../README.md")
+	text, ok = os.FileTextReadFof("../README.md")
 	test(ok, false, "a path outside the sandbox")
-	test(os.Remove("test-vm-host.tmp"), true, "remove the file")
+	test(os.FileRemoveFon("test-vm-host.tmp"), true, "remove the file")
 
 	var runError i32
 	var exitCode i32
@@ -45,6 +45,6 @@ func main() { global os.Args
 	test(runError, 3, "an unterminated quote does not start")
 
 	string.PrintLine("before exit")
-	os.Exit(3)
+	os.CxIrRunExitFon(3)
 	string.PrintLine("after exit")
 }

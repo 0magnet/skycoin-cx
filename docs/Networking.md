@@ -49,8 +49,8 @@ Decision D19 asked for `tcp.Read`, `tcp.Write` and the UDP functions
 `net.Write` on a TCP handle, and `net.UDPListen`, `net.UDPDial`,
 `net.UDPReadFrom`, `net.UDPWriteTo` and `net.Close`, tested by
 `tests/integration/test-net-tcp.cx` and `tests/integration/test-net-udp.cx` with their replay
-records. The file functions of D19 are `os.OpenReadWrite`, `os.Sync` and
-`os.Remove` of the file library.
+records. The file functions of D19 are `os.FileWithReadWriteAccessOpenFon`, `os.FileDescriptorSyncFon` and
+`os.FileRemoveFon` of the file library.
 
 A function that opens a socket returns its handle at once, or 0 when the
 handle table is full. Its result is an entry of a later update: listening,

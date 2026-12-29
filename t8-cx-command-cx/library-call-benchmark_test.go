@@ -25,7 +25,7 @@ func main() {
 	var closed bool
 	var state i32
 	for i = 0; i < 100000; i++ {
-		closed = os.Close(-1)
+		closed = os.FileDescriptorCloseFon(-1)
 		closed = net.Close(-1)
 		state = cipher.HashStateNew()
 		cipher.HashStateRelease(state)

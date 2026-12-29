@@ -122,8 +122,8 @@ runs a script from the command line.
 
 ### Terminal (D142, #679)
 
-`os.ArgCount`, `os.ArgRead`, `os.InputLineRead` and the screen functions
-1007 to 1013 (`os.TerminalSizeGet` to `os.TerminalKeyRead`) are the
+`os.CommandLineArgumentCountReadFof`, `os.CommandLineArgumentBytesReadFon`, `os.StandardInputLineReadFon` and the screen functions
+1007 to 1013 (`os.TerminalWindowSizeReadFof` to `os.TerminalPressedKeyCodeReadFon`) are the
 `terminal` library. Prints reach the terminal in the output mode bound at
 load, `batch`, `instant` or `thread`. A host that embeds CX gives its own
 screen to `ProgramRunOptionsScreen` of `cx.ProgramRun`. Arguments and stdin are the input of an
@@ -295,7 +295,7 @@ provider checks the path again, so it never trusts the bytes it gets.
 |---|---|---|
 | `FileOpen` | path, integer 0 the mode: 1 read, 2 create or empty, 3 read and write keeping the content | resource, the file handle |
 | `FileClose` | resource | code |
-| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `CommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.ReadAllText` | bytes, integer 0 the count read |
+| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `CommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.FileTextReadFof` | bytes, integer 0 the count read |
 | `FileWrite` | resource, the bytes | integer 0 the count written |
 | `FileSeek` | resource, integer 0 the offset, integer 1 the `io.Seek*` whence | integer 0 the new offset |
 | `FileSync` | resource | code |
@@ -304,8 +304,8 @@ provider checks the path again, so it never trusts the bytes it gets.
 | `WorkingDirectoryRead` | nothing | bytes, empty on the ram disk |
 
 The modes are fixed numbers because the `os.O_*` flags differ between
-hosts. A typed read or write such as `os.ReadI32` is one `FileRead` or
-`FileWrite` of its little endian bytes, and `os.ReadStr` and `os.WriteStr`
+hosts. A typed read or write such as `os.FileDescriptorI32ReadFon` is one `FileRead` or
+`FileWrite` of its little endian bytes, and `os.FileDescriptorStringWithByteCountReadFon` and `os.FileDescriptorStringWithByteCountWriteFon`
 are two, the length and then the bytes, as the two `binary` calls were.
 `fileprovider.FileSystemProvider` runs every kind on any backing. Its name
 is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm

@@ -400,8 +400,8 @@ with `RuntimeErrorRecordBackstop` set so that a chain node keeps running.
 `TestFunctionalRuntimeFaultRaised` checks that no fault class reaches it.
 
 Class A failures in a CX program are returned to it. A CX library call that
-touches a file, a path or the network, such as `os.Open`, `os.ReadStr`,
-`os.Create` or the `tcp` package calls, returns an error value as one of its
+touches a file, a path or the network, such as `os.FileWithReadAccessOpenFon`, `os.FileDescriptorStringWithByteCountReadFon`,
+`os.FileCreateFon` or the `tcp` package calls, returns an error value as one of its
 results, and the CX program checks it. Today the `os` calls return a success
 `bool` or an invalid handle and the `tcp` calls an error string. The phases
 of #196 give each of them a coded error value.

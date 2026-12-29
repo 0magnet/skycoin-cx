@@ -7,8 +7,8 @@
 # Opcode constants and Op functions spell the CX function they number, as
 # every row of OpcodeLifecycleTable does: cxir.CxProgramImageDataStartGet,
 # Read and Write (rows 929 to 931, decision D153),
-# compiler.CxCompilerErrorMessageRead (row 964), and os.ReadStr and
-# os.WriteStr. CX programs call them by these names, as
+# and compiler.CxCompilerErrorMessageRead (row 964). CX programs call them by
+# these names, as
 # t8-cx-command-cx/run-cxir_test.go does. The ir constants are
 # ir.OpcodeNameTable without the Opcode prefix, the text that
 # cxir.CxOpcodeNameGet returns to a program and cxir.CxOpcodeByNameGet looks
@@ -139,8 +139,8 @@ t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglGetShaderInfoLog
 # of skycoin-cx#756 rename the lowest tier first.
 
 # t1
-# OpcodeFileReadStr and OpcodeFileWriteStr spell the CX functions os.ReadStr
-# and os.WriteStr that they number, as the other opcode constants do.
+# OpcodeFileReadStr and OpcodeFileWriteStr spell os.ReadStr and os.WriteStr,
+# the names of their CX functions before language version 2612290003.
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeFileReadStr
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeFileWriteStr
 #
@@ -501,81 +501,12 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.UDPWriteTo
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.Update
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.Write
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.WriteWaitSet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ArgCount
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ArgRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.Close
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.Create
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.DirectoryCreate
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.DirectoryList
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.DirectoryRemove
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.Exit
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.GetWorkingDirectory
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.InputLineRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.LogFile
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.Open
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.OpenReadWrite
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.OutputFlush
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.EnvironmentVariableRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunKill
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunOutputSplit
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunPoll
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunStart
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunWait
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadAllText
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadBOOL
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadF32
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadF32Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadF64
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadF64Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI16
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI16Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI32
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI32Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI64
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI64Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI8
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadI8Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadStr
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI16
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI16Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI32
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI32Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI64
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI64Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI8
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadUI8Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.Remove
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.Seek
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.Sync
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.TerminalClear
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.TerminalCursorMove
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.TerminalCursorVisibleSet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.TerminalKeyRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.TerminalRawSet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.TerminalSizeGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.TerminalStyleSet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteBOOL
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteF32
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteF32Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteF64
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteF64Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI16
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI16Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI32
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI32Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI64
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI64Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI8
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteI8Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteStr
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI16
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI16Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI32
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI32Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI64
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI64Slice
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI8
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.WriteUI8Slice
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.eq
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.uneq
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxArrayElementTypeGet
