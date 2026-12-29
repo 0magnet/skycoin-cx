@@ -10,7 +10,7 @@ import (
 // A host that enables the file library and sets no ProgramFileSystem gives a
 // program file commands that fail, and an empty working directory.
 func TestFunctionalProgramFileSystemMissing(t *testing.T) {
-	prgrm := ProgramNew()
+	prgrm := CxAstWithPackagesMakeFof()
 	prgrm.ProgramLibrariesEnabled = LibrariesDefault()
 	prgrm.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
 	source := `package main
@@ -27,7 +27,7 @@ func main() {
 	printf("directory [%s]\n", os.WorkingDirectoryPathReadFof())
 }
 `
-	if errorLines, err := ProgramCompile(prgrm, []ast.CXSourceFilePathText{"file-system-missing.cx"}, []string{source}); err != nil {
+	if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, []ast.CXSourceFilePathText{"file-system-missing.cx"}, []string{source}); err != nil {
 		t.Fatalf("%v %q", err, errorLines)
 	}
 	const want = "create -1\nopen -1\nopen read write -1\nremove false\ndirectory create false\ndirectory remove false\ndirectory list [] false\ndirectory []\n"

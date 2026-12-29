@@ -10,9 +10,9 @@ import (
 /*
 passone perform cxpartial parsing using partialparsing.y and partialparsing.go
 */
-func Passone(source string) int {
+func CxDeclarationsPassExecuteFon(source string) int {
 
-	parseErrors := partialparsing.Parse(partialparsing.CXSourceText(source))
+	parseErrors := partialparsing.CxDeclarationsParseFon(partialparsing.CXSourceText(source))
 
 	return parseErrors
 }
@@ -21,9 +21,9 @@ func Passone(source string) int {
 passtwo perform cxparsingcompletor parsing using parsingcompletor.y and full-parser-yacc.go
 */
 
-func Passtwo(b *bytes.Buffer) int {
+func CxFullSourcePassExecuteFon(b *bytes.Buffer) int {
 
-	parseErrors := fullparsing.Parse(fullparsing.LexerNew(b))
+	parseErrors := fullparsing.CxSourceTokensParseFon(fullparsing.LexerNew(b))
 
 	return parseErrors
 }

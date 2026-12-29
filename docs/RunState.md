@@ -62,7 +62,7 @@ them ends.
 `CxRunState.CxRunStateCodeRead` says what a run does now. It is one number with one
 name, not a state and a reason, so two values cannot disagree. Both loops write
 the same field. Any goroutine may read it while the program runs. A host of
-`ProgramRun` gives a `ProgramRunStateReader` in its options. The program cannot
+`SourceFilesExecuteFon` gives a `SourceFilesExecuteStateReader` in its options. The program cannot
 read the state, as it would differ from run to run.
 
 | Number | Name | The run |
@@ -120,8 +120,8 @@ run host-command-execute : 100 times, 0.802ms
 run host-answer-wait : 1 times, 103.962ms
 ```
 
-A Go program sets `ProgramRunStateReaderCounted` and calls
-`ProgramRunStateReaderCountRead`. The time comes from the clock of the host, read
+A Go program sets `SourceFilesExecuteStateReaderCounted` and calls
+`SourceFilesExecuteStateReaderCountReadFof`. The time comes from the clock of the host, read
 at each change of the state. It never reaches the program, its record or its
 replay. Two clock reads take about 65 ns, so with a profile a short command
 takes about twice as long. Without a profile no clock is read.

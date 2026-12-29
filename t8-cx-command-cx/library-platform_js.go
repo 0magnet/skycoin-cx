@@ -8,5 +8,5 @@ import (
 // libraryPlatformLibraries are the libraries cx has only in a browser,
 // sys/js, gated by --enable=js.
 func libraryPlatformLibraries() []extension.Library {
-	return []extension.Library{javascript.Library()}
+	return []extension.Library{javascript.BrowserJavascriptLibraryMakeFof()}
 }

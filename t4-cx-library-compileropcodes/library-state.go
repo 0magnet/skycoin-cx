@@ -14,7 +14,7 @@ import (
 // D139 on #412. LibraryCompiler is nil in a build that does not link the Go
 // compiler, where every parse fails with an error.
 type LibraryState struct {
-	LibraryCompiler      Compiler
+	LibraryCompiler      CxSourceCompiler
 	LibraryOperations    opcodetable.OpcodeSet
 	LibraryOutputMode    output.CxIrRunOutputMode
 	LibraryTypeTable     []byte
@@ -112,7 +112,7 @@ func (state *LibraryState) astOf(astGid int64) *astSlot {
 
 // SourceParse parses the appended source files into an AST and returns its
 // handle, -1 after a syntax error or when every AST is in use. A program
-// with type errors gets a handle, and ProgramTypeCheck counts them.
+// with type errors gets a handle, and CxCompilerAstErrorCountReadFof counts them.
 func (state *LibraryState) SourceParse(store *ir.ImageStore) int64 {
 	free := -1
 	for i := range state.libraryAsts {
@@ -164,9 +164,9 @@ func (state *LibraryState) AstRelease(astGid int64) int32 {
 	return 0
 }
 
-// ProgramTypeCheck returns the errors of the parse of an AST, 0 when it
+// CxCompilerAstErrorCountReadFof returns the errors of the parse of an AST, 0 when it
 // has none, -1 for no AST. The Go compiler checks types while it parses.
-func (state *LibraryState) ProgramTypeCheck(astGid int64) int32 {
+func (state *LibraryState) CxCompilerAstErrorCountReadFof(astGid int64) int32 {
 	slot := state.astOf(astGid)
 	if slot == nil {
 		return -1
@@ -181,7 +181,7 @@ func (state *LibraryState) programImage(store *ir.ImageStore, prgrm *ast.CXProgr
 		state.errorAdd(0, errorTextStoreFull)
 		return -1
 	}
-	file, problem := state.LibraryCompiler.CompilerProgramLower(prgrm)
+	file, problem := state.LibraryCompiler.CxSourceCompilerAstToCxIrImageFileConvertFof(prgrm)
 	if len(problem) > 0 {
 		state.errorAdd(0, problem)
 		return -1
@@ -193,10 +193,10 @@ func (state *LibraryState) programImage(store *ir.ImageStore, prgrm *ast.CXProgr
 	return image
 }
 
-// ProgramLower lowers an AST without errors into a new image of store and
+// CxCompilerAstToCxIrImageConvertFon lowers an AST without errors into a new image of store and
 // returns its handle, -1 for no AST, one with errors, one that does not
 // lower or a full store.
-func (state *LibraryState) ProgramLower(store *ir.ImageStore, astGid int64) int64 {
+func (state *LibraryState) CxCompilerAstToCxIrImageConvertFon(store *ir.ImageStore, astGid int64) int64 {
 	state.errorsClear()
 	slot := state.astOf(astGid)
 	switch {
@@ -209,10 +209,10 @@ func (state *LibraryState) ProgramLower(store *ir.ImageStore, astGid int64) int6
 	return state.programImage(store, slot.astProgram)
 }
 
-// ProgramCompile parses, checks and lowers the appended source files into a
+// CxCompilerSourceFilesCompileFon parses, checks and lowers the appended source files into a
 // new image of store and returns its handle, -1 on any error. It keeps no
 // AST.
-func (state *LibraryState) ProgramCompile(store *ir.ImageStore) int64 {
+func (state *LibraryState) CxCompilerSourceFilesCompileFon(store *ir.ImageStore) int64 {
 	parse, ok := state.sourcesParse()
 	if !ok || len(parse.CompilerParseErrors) > 0 {
 		return -1

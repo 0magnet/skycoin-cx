@@ -17,9 +17,9 @@ func sourceRunStreams(t *testing.T, fileName string, source string, arguments ..
 		t.Fatal(err)
 	}
 	var stdoutBuffer, stderrBuffer bytes.Buffer
-	code = ProgramRun(append(append([]string{"--sandbox=" + directory}, arguments...), program), ProgramRunOptions{
-		ProgramRunOptionsStdoutWriter: &stdoutBuffer,
-		ProgramRunOptionsStderrWriter: &stderrBuffer,
+	code = SourceFilesExecuteFon(append(append([]string{"--sandbox=" + directory}, arguments...), program), SourceFilesExecuteOptions{
+		SourceFilesExecuteOptionsStdoutWriter: &stdoutBuffer,
+		SourceFilesExecuteOptionsStderrWriter: &stderrBuffer,
 	})
 	return code, stdoutBuffer.String(), stderrBuffer.String()
 }

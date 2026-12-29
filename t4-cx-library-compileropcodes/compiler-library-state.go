@@ -76,7 +76,7 @@ func LibraryPrepare(operations *opcodetable.OpcodeSet, mode output.CxIrRunOutput
 
 // LibraryCompilerSet gives the library the Go compiler, once at the start
 // of cx.
-func LibraryCompilerSet(compiler Compiler) {
+func LibraryCompilerSet(compiler CxSourceCompiler) {
 	Library.LibraryCompiler = compiler
 }
 

@@ -61,11 +61,11 @@ func VmOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, store
 	case ir.OpcodeCompilerCxCompilerSourceParse:
 		block.i64Write(state.SourceParse(store))
 	case ir.OpcodeCompilerCxCompilerProgramTypeCheck:
-		block.i32Write(state.ProgramTypeCheck(block.i64()))
+		block.i32Write(state.CxCompilerAstErrorCountReadFof(block.i64()))
 	case ir.OpcodeCompilerCxCompilerProgramLower:
-		block.i64Write(state.ProgramLower(store, block.i64()))
+		block.i64Write(state.CxCompilerAstToCxIrImageConvertFon(store, block.i64()))
 	case ir.OpcodeCompilerCxCompilerProgramCompile:
-		block.i64Write(state.ProgramCompile(store))
+		block.i64Write(state.CxCompilerSourceFilesCompileFon(store))
 	case ir.OpcodeCompilerCxCompilerErrorCountGet:
 		block.i32Write(state.ErrorCountGet())
 	case ir.OpcodeCompilerCxCompilerErrorMessageRead:

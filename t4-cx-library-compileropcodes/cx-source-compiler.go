@@ -8,11 +8,11 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// Compiler is the Go compiler of cx. CompilerSourcesParse parses, checks and
+// CxSourceCompiler is the Go compiler of cx. CompilerSourcesParse parses, checks and
 // adds *init, compiled with the library operations operations and the output
-// mode mode. CompilerProgramLower lowers a program without errors to an image
+// mode mode. CxSourceCompilerAstToCxIrImageFileConvertFof lowers a program without errors to an image
 // file, or returns why it does not lower. Both allocate.
-type Compiler interface {
+type CxSourceCompiler interface {
 	CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode) CompilerParse
-	CompilerProgramLower(prgrm *ast.CXProgram) (file []byte, problem []byte)
+	CxSourceCompilerAstToCxIrImageFileConvertFof(prgrm *ast.CXProgram) (file []byte, problem []byte)
 }

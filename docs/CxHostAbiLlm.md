@@ -90,13 +90,13 @@ network and no clock. An error that ended the run ends the replay in the same wa
 
 The state of the run is `decode-answer-wait` while it is suspended. The command has
 not run then. The vm returns to its caller with `StopDecodeWait`, and
-`ExecutorRunProgressContinue` gives the run back too. `Machine.Resume` waits and
+`ExecutorRunProgressRunResumeFon` gives the run back too. `Machine.Resume` waits and
 runs the command. The old loop waits in place. `ProgramStopRequest` ends a wait.
 
 ## The LLM executor
 
 `CxAbiLlmDecodeExecutor` in `t1-cx-core-cxabi` is what a host gives a run, as
-`ProgramRunOptionsDecodeExecutor` of `ProgramRun`, or as the executor of the `CxAbiHostLlmServer`
+`SourceFilesExecuteOptionsDecodeExecutor` of `SourceFilesExecuteFon`, or as the executor of the `CxAbiHostLlmServer`
 of `t2-cx-host-cxabihostllmserver` in `ProgramHostAbiHost` of a `CXProgram`. Without an
 `CxAbiHostLlmServer` every command of these host ABIs gives the error 9. CX has no executor of
 its own and knows no server or vendor. The one for servers with an HTTP interface is

@@ -5,7 +5,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// FunctionNativeExpressionAdd adds a native
+// FunctionBuiltinExpressionAddFon adds a native
 // expression to a function in cx program.
 //
 // The inputs are
@@ -20,7 +20,7 @@ import (
 //	Functions
 //	    0.- Function: TestFunction (inputOne i32) (outputOne i16)
 //
-// We use FunctionNativeExpressionAdd(cxprogram, "TestFunction", cxconstants.OpAdd).
+// We use FunctionBuiltinExpressionAddFon(cxprogram, "TestFunction", cxconstants.OpAdd).
 // The Result will be:
 // 0.- Package: main
 //
@@ -29,7 +29,7 @@ import (
 //	        0.- Expression: add()
 //
 // Note the new expression add() added in TestFunction.
-func FunctionNativeExpressionAdd(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType int) error {
+func FunctionBuiltinExpressionAddFon(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType int) error {
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 	// Now a constructor call, site S1591.
 	expCXLine := ast.CXLineExpressionMake(cxprogram, ast.SourceFileGidNil, -1, stringpool.StringGidNil)
@@ -90,7 +90,7 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName ast.CXNameT
 	return nil
 }
 
-// FunctionNativeExpressionAddAtLine adds a native expression
+// FunctionBuiltinExpressionAtIndexAddFon adds a native expression
 // at expression index N of a function in cx program.
 //
 // The inputs are
@@ -108,7 +108,7 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName ast.CXNameT
 //	        0.- Expression: add()
 //	        1.- Expression: div()
 //
-// We use FunctionNativeExpressionAddAtLine(cxprogram, "TestFunction", cxconstants.OpSub, 1).
+// We use FunctionBuiltinExpressionAtIndexAddFon(cxprogram, "TestFunction", cxconstants.OpSub, 1).
 // The Result will be:
 // 0.- Package: main
 //
@@ -119,7 +119,7 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName ast.CXNameT
 //	        2.- Expression: div()
 //
 // Note the new expression sub() is added at index 1.
-func FunctionNativeExpressionAddAtLine(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType, expressionIndex int) error {
+func FunctionBuiltinExpressionAtIndexAddFon(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType, expressionIndex int) error {
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
 	// Now a constructor call, site S1595.
 	expCXLine := ast.CXLineExpressionMake(cxprogram, ast.SourceFileGidNil, -1, stringpool.StringGidNil)

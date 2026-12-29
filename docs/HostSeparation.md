@@ -58,5 +58,5 @@ compiler or the runtime.
 The compiler reads no file. Its caller gives it the files of an imported
 package, the target that `#if` reads and the timers of a profile in
 `CxIrStateCompileHost` and `CxIrStateCompileTarget`. The cx command and
-`embedding.ProgramCompile` fill what is empty with
+`embedding.CxSourcesIntoCxAstCompileFon` fill what is empty with
 `compilehost.CompileHostProvide`.

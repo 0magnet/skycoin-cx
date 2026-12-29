@@ -65,7 +65,7 @@ func extensionTestRegister(t *testing.T) {
 	}
 }
 
-// extensionTestRun runs source with args through ProgramRun and returns its
+// extensionTestRun runs source with args through SourceFilesExecuteFon and returns its
 // exit code and its output.
 func extensionTestRun(t *testing.T, source string, args ...string) (int, string) {
 	t.Helper()
@@ -75,7 +75,7 @@ func extensionTestRun(t *testing.T, source string, args ...string) (int, string)
 		t.Fatal(err)
 	}
 	var output bytes.Buffer
-	code := ProgramRun(append(append([]string{"--sandbox=" + dir}, args...), program), ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output})
+	code := SourceFilesExecuteFon(append(append([]string{"--sandbox=" + dir}, args...), program), SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output})
 	return code, output.String()
 }
 

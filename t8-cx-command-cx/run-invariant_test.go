@@ -60,7 +60,7 @@ func TestFunctionalRunInvariantEndsOneOfManyRuns(t *testing.T) {
 		program := programRunTestProgramWrite(t, dir, fmt.Sprintf("run%d.cx", index), runInvariantTestSource(limit, broken))
 		runs.Go(func() {
 			var stdout, stderr bytes.Buffer
-			code := ProgramRun([]string{"--enable=toyassert", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsStderrWriter: &stderr})
+			code := SourceFilesExecuteFon([]string{"--enable=toyassert", "--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsStderrWriter: &stderr})
 			if broken == 1 {
 				if code != assert.ExitCode || stdout.Len() != 0 || !strings.Contains(stderr.String(), "run invariant violated at ") || !strings.Contains(stderr.String(), "CXFunction Gid 0x0 is nil or negative") {
 					t.Errorf("run %d on %s returned %d, stdout %q, stderr %q", index, executor, code, stdout.String(), stderr.String())

@@ -33,7 +33,7 @@ The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this 
 
 1. `actions.ConstantsInit`, `cxos.ConstantsInit` and `cxfx.ConstantsInit`
    fill the constant tables.
-2. `cxinit.ProgramMake` (`t6-cx-library-registry/library-package-register.go`) returns an empty
+2. `registry.CxAstWithoutPackagesMakeFof` (`t6-cx-library-registry/library-package-register.go`) returns an empty
    `*ast.CXProgram` and stores it in the package variable `actions.AST`.
    Every later stage writes into `actions.AST`.
 3. `cxinit.PackagesRegister` adds the native packages and registers the
@@ -363,7 +363,7 @@ string being a pointer to a heap or data object. `AFF` is
    Stack.Size bytes     Data.Size bytes        Heap.Size bytes
 ```
 
-`cxinit.ProgramMake` allocates `constants.STACK_SIZE` plus
+`registry.CxAstWithoutPackagesMakeFof` allocates `constants.STACK_SIZE` plus
 `ast.MinHeapSize()` bytes and sets `Stack.Size = constants.STACK_SIZE`,
 `Data.StartsAt = constants.STACK_SIZE` and
 `Heap.Pointer = constants.NULL_HEAP_ADDRESS_OFFSET`. `STACK_SIZE` defaults
@@ -380,7 +380,7 @@ run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
 * Data. `actions.PrimaryWrite` (`t4-cx-compiler-astbuild/primary-expression-write.go`) appends every
   literal and global to the data segment at compile time, grows
   `Data.Size` and moves `Heap.StartsAt` to `Data.StartsAt + Data.Size`.
-  `registry.ProgramMake` starts both at the stack size, so a program
+  `registry.CxAstWithoutPackagesMakeFof` starts both at the stack size, so a program
   without data has its heap right after the stack.
   A literal's `Offset` is absolute.
 * Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/program-memory-allocate.go`) allocates objects.
@@ -466,7 +466,7 @@ types but not offsets or opcode numbers.
 ```
 
 The listing below came from a throwaway test that runs the same steps as
-`cx` (`ConstantsInit`, `ProgramMake`, `PackagesRegister`,
+`cx` (`ConstantsInit`, `CxAstWithoutPackagesMakeFof`, `PackagesRegister`,
 `SourceStringsParse`, `SysInitFunctionAdd`) and walks
 `CXFunction.Expressions`, `CXAtomicOps`, `CXLines` and `CXTypeSignatures`.
 
@@ -695,7 +695,7 @@ core starts. A file without the magic is no built program, and the core
 prints a message and exits with `CX_COMPILATION_ERROR`. A trailer that does
 not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 
-`core.Register` registers the opcodes of the core, the built-in ones,
+`core.CxLanguagePackagesRegisterFon` registers the opcodes of the core, the built-in ones,
 `LibraryCall` and those of `sys/regexp`, `sys/time` and `os.CxIrRunExitFon`
 (`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
@@ -735,7 +735,7 @@ This document does not list the opcodes. The list is
   with its handler, signature and typed operator form. `make
   generate-opcodes` runs t2-cx-core-opcodegen, which writes the signature,
   operator and name tables of `t1-cx-core-opcodetable/opcode-signatures_gen.go` and
-  the opcode switch: `CoreOpcodeDispatch` in t5-cx-library-core, with the
+  the opcode switch: `CxLanguageOpcodeExecuteFon` in t5-cx-library-core, with the
   `nocxos` and `noregexp` groups in their own files, and `CxfxOpcodeDispatch`
   in t5-cx-library-graphics under the `cxfx` tag. Each case calls the handler directly,
   or, for a row whose handler is a call such as
@@ -1113,7 +1113,7 @@ and the rest of the program runs on vm.
   loop, with the frames of vm as roots.
 * A callback the operator makes, such as a key callback of `glfw.PollEvents`,
   runs on the old loop with its frame at the stack pointer of vm, as
-  `interpreter.Callback` runs it. It reads and extends the type table in the
+  `interpreter.CxFunctionInNestedLoopExecuteFon` runs it. It reads and extends the type table in the
   memory of vm, which `ExecutorVmRunMachine` gives the reflect, serialize and
   meta libraries of the old loop for the run, and the images of sys/cxir.
 * A runtime error or a panic in the handler stops vm with

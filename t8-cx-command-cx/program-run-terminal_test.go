@@ -79,7 +79,7 @@ func TestFunctionalProgramRunTerminal(t *testing.T) {
 			screen := &programRunTerminalScreen{programRunTerminalScreenColumns: int32(80 + index), programRunTerminalScreensRaw: &raw}
 			var output bytes.Buffer
 			argument := strings.Repeat(string(rune('a'+index)), index+1)
-			code := ProgramRun([]string{"--enable=terminal", program, "++" + argument}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsStdinReader: strings.NewReader(argument + argument + "\n"), ProgramRunOptionsScreen: screen, ProgramRunOptionsStopContext: ctx})
+			code := SourceFilesExecuteFon([]string{"--enable=terminal", program, "++" + argument}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output, SourceFilesExecuteOptionsStdinReader: strings.NewReader(argument + argument + "\n"), SourceFilesExecuteOptionsScreen: screen, SourceFilesExecuteOptionsStopContext: ctx})
 			want := fmt.Sprintf("size %d 24 raw true\nargument %d %d line %d %d\n", 80+index, index+1, 'a'+index, 2*(index+1), 'a'+index)
 			if code != valuetypes.CXSuccess || output.String() != want || screen.programRunTerminalScreenRaw.Load() {
 				ended <- fmt.Sprintf("program %d returned %d, printed %q, want %q, raw %v", index, code, output.String(), want, screen.programRunTerminalScreenRaw.Load())
@@ -125,7 +125,7 @@ func TestFunctionalProgramRunExtensionBesideNet(t *testing.T) {
 		code := make(chan int, 1)
 		go func() {
 			var output bytes.Buffer
-			code <- ProgramRun([]string{"--enable=toyblock", program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsStopContext: ctx})
+			code <- SourceFilesExecuteFon([]string{"--enable=toyblock", program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output, SourceFilesExecuteOptionsStopContext: ctx})
 		}()
 		return code
 	}

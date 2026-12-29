@@ -127,7 +127,7 @@ runs a script from the command line.
 1007 to 1013 (`os.TerminalWindowSizeReadFof` to `os.TerminalPressedKeyCodeReadFon`) are the
 `terminal` library. Prints reach the terminal in the output mode bound at
 load, `batch`, `instant` or `thread`. A host that embeds CX gives its own
-screen to `ProgramRunOptionsScreen` of `cx.ProgramRun`. Arguments and stdin are the input of an
+screen to `SourceFilesExecuteOptionsScreen` of `cx.SourceFilesExecuteFon`. Arguments and stdin are the input of an
 execution record. Keys and terminal size are not recorded.
 
 ### Graphics and input (cxfx)
@@ -312,7 +312,7 @@ is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm
 and `none` without a backing, and its file kinds are pure on `memory` and
 `none` and host state otherwise. The open files and the file log switch are
 `CXProgram.ProgramFiles`, by handle, which the old loop, the vm and an image
-the program runs share. `cx.ProgramRun` runs programs that use the file
+the program runs share. `cx.SourceFilesExecuteFon` runs programs that use the file
 library at the same time. Each opens its first file as handle 0, reaches only
 its own handles and sandbox, and has its files closed when it ends or is
 stopped. A command allocates nothing once the provider's buffers have

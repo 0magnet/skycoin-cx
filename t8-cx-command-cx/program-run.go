@@ -36,32 +36,32 @@ import (
 	"github.com/skycoin/skycoin-cx/t7-cx-tools-repl" // thin: only Repl, TargetFunctionName; only user of cxrepl, could merge it here
 )
 
-// Main runs the cx command with the arguments of the process.
-func Main() {
-	Run(os.Args[1:])
+// CommandExecuteFon runs the cx command with the arguments of the process.
+func CommandExecuteFon() {
+	CommandWithArgumentsExecuteFon(os.Args[1:])
 }
 
-// MainWithLibraries registers the libraries of binding modules and then runs
+// CommandWithLibrariesExecuteFon registers the libraries of binding modules and then runs
 // the cx command as Main does, so a main package of any module builds a cx
 // that calls them, see docs/Wrappinggolanglibraries.md.
-func MainWithLibraries(libraries ...extension.Library) {
+func CommandWithLibrariesExecuteFon(libraries ...extension.Library) {
 	for _, library := range libraries {
 		if err := extension.LibraryRegister(library); err != nil {
 			fmt.Fprintf(os.Stderr, "cx: %s\n", err)
 			os.Exit(valuetypes.CXInternalError)
 		}
 	}
-	Main()
+	CommandExecuteFon()
 }
 
-// Run runs the cx command tree of RootCommand with args. A run that fails
+// CommandWithArgumentsExecuteFon runs the cx command tree of RootCommand with args. A run that fails
 // ends the process with its exit code.
-func Run(args []string) {
+func CommandWithArgumentsExecuteFon(args []string) {
 	libraryBuiltInRegister()
 	commandRun(RootCommand(), args)
 }
 
-// programRunStateLock is held while a ProgramRun reads or writes the state
+// programRunStateLock is held while a SourceFilesExecuteFon reads or writes the state
 // the compiler, the flags of cx and some system libraries share in the
 // process: astbuild.AST and the parser, the heap and stack flags in
 // opcodetable, the opcode and library switches and the library tables. A run
@@ -77,13 +77,13 @@ var programRunStateLock sync.Mutex
 // VIOLATION: state outside State. Owner: t8-cx-command-cx; goes when the registered libraries keep their state per program.
 var programRunExtensionTurn = make(chan struct{}, 1)
 
-// ProgramRun compiles and runs the source files of args, which take the
+// SourceFilesExecuteFon compiles and runs the source files of args, which take the
 // flags of cx, inside the calling process, and returns the exit code cx would
 // end with. Unlike cx it does not lock the OS thread, set GOMAXPROCS, take
 // the terminal, profile or start the REPL, and os.CxIrRunExitFon in the program ends
 // only the program.
 //
-// ProgramRun may be called from several goroutines at once. The compiles
+// SourceFilesExecuteFon may be called from several goroutines at once. The compiles
 // take turns. The runs of programs go on at the same time, each with its own
 // open files, file log, sockets, arguments, input, screen and library objects,
 // see docs/RunState.md. A program that uses the compiler, cxshell or graphics
@@ -92,7 +92,7 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 // registered functions take turns with each other, except those that call only
 // libraries of extension.Library.LibraryProgramsConcurrent.
 // A run in the graphics build is not supported.
-func ProgramRun(args []string, options ProgramRunOptions) int {
+func SourceFilesExecuteFon(args []string, options SourceFilesExecuteOptions) int {
 	libraryBuiltInRegister()
 	programRunStateLock.Lock()
 	memoryLimits, fileLogEnabled := programRunMemoryLimitsOf(), filelog.HostFileAccessLogEnabledCheckFof()
@@ -103,7 +103,7 @@ func ProgramRun(args []string, options ProgramRunOptions) int {
 		programRunStateLock.Unlock()
 	})
 	defer options.programRunStateRelease()
-	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
+	compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 	// parseFlags rewrites args in place.
 	return runMain(append([]string(nil), args...), &options)
 }
@@ -133,7 +133,7 @@ func programRunStateShared(prgrm *ast.CXProgram) bool {
 // it compiles, may call registered functions of a library with one state per
 // process. It returns what ends the use of the registered libraries, and false
 // when the host stopped the run before its turn.
-func programRunExtensionStart(prgrm *ast.CXProgram, host *ProgramRunOptions) (end func(), started bool) {
+func programRunExtensionStart(prgrm *ast.CXProgram, host *SourceFilesExecuteOptions) (end func(), started bool) {
 	turnNeeded := prgrm.ProgramExtensionTurnNeeded || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler]
 	if !turnNeeded && !prgrm.ProgramExtensionFunctionUsed {
 		return func() {}, true
@@ -147,8 +147,8 @@ func programRunExtensionStart(prgrm *ast.CXProgram, host *ProgramRunOptions) (en
 		return programEnd, true
 	}
 	var stopped <-chan struct{}
-	if host != nil && host.ProgramRunOptionsStopContext != nil {
-		stopped = host.ProgramRunOptionsStopContext.Done()
+	if host != nil && host.SourceFilesExecuteOptionsStopContext != nil {
+		stopped = host.SourceFilesExecuteOptionsStopContext.Done()
 	}
 	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeLibraryOfOtherRunWait)
 	select {
@@ -169,36 +169,36 @@ func programRunExtensionStart(prgrm *ast.CXProgram, host *ProgramRunOptions) (en
 
 // programRunStopWatch stops prgrm when the stop context of host is done, and
 // returns what ends the watch.
-func programRunStopWatch(prgrm *ast.CXProgram, host *ProgramRunOptions) func() bool {
-	if host == nil || host.ProgramRunOptionsStopContext == nil {
+func programRunStopWatch(prgrm *ast.CXProgram, host *SourceFilesExecuteOptions) func() bool {
+	if host == nil || host.SourceFilesExecuteOptionsStopContext == nil {
 		return func() bool { return true }
 	}
-	return context.AfterFunc(host.ProgramRunOptionsStopContext, prgrm.ProgramStopRequest)
+	return context.AfterFunc(host.SourceFilesExecuteOptionsStopContext, prgrm.ProgramStopRequest)
 }
 
 // programRunHostApply gives prgrm the writers and the osproc runner of host.
 // A nil host is the cx command, which keeps the defaults.
-func programRunHostApply(prgrm *ast.CXProgram, host *ProgramRunOptions) {
+func programRunHostApply(prgrm *ast.CXProgram, host *SourceFilesExecuteOptions) {
 	if host == nil {
 		return
 	}
-	prgrm.ProgramStdoutWriter = host.ProgramRunOptionsStdoutWriter
-	prgrm.ProgramStderrWriter = host.ProgramRunOptionsStderrWriter
-	prgrm.ProgramOsprocCommandRun = host.ProgramRunOptionsOsprocCommandRun
-	if host.ProgramRunOptionsSourceText != "" {
+	prgrm.ProgramStdoutWriter = host.SourceFilesExecuteOptionsStdoutWriter
+	prgrm.ProgramStderrWriter = host.SourceFilesExecuteOptionsStderrWriter
+	prgrm.ProgramOsprocCommandRun = host.SourceFilesExecuteOptionsOsprocCommandRun
+	if host.SourceFilesExecuteOptionsSourceText != "" {
 		prgrm.CxIrState.CxIrStateCompileHost.CompileHostPackageRead = programRunPackageReadRefuse
 	}
-	if host.ProgramRunOptionsStateReader != nil {
-		host.ProgramRunOptionsStateReader.programRunStateReaderStart(&prgrm.CxRunState)
+	if host.SourceFilesExecuteOptionsStateReader != nil {
+		host.SourceFilesExecuteOptionsStateReader.programRunStateReaderStart(&prgrm.CxRunState)
 	}
 }
 
-// programRunSourceName is the file name of ProgramRunOptionsSourceText in errors.
+// programRunSourceName is the file name of SourceFilesExecuteOptionsSourceText in errors.
 const programRunSourceName ast.CXSourceFilePathText = "main.cx"
 
 // programRunSourceMissing reports whether a run has neither source files nor a source text.
-func programRunSourceMissing(sourceCode []*os.File, host *ProgramRunOptions) bool {
-	return len(sourceCode) == 0 && (host == nil || host.ProgramRunOptionsSourceText == "")
+func programRunSourceMissing(sourceCode []*os.File, host *SourceFilesExecuteOptions) bool {
+	return len(sourceCode) == 0 && (host == nil || host.SourceFilesExecuteOptionsSourceText == "")
 }
 
 // programRunPackageReadRefuse is the package reader of a run that reads no file.
@@ -208,23 +208,23 @@ func programRunPackageReadRefuse(_ *ast.CXProgram, importPath syspackages.Packag
 
 // programRunStdoutWriterOf and programRunStderrWriterOf return where the
 // run of host writes before its program exists.
-func programRunStdoutWriterOf(host *ProgramRunOptions) io.Writer {
-	if host == nil || host.ProgramRunOptionsStdoutWriter == nil {
+func programRunStdoutWriterOf(host *SourceFilesExecuteOptions) io.Writer {
+	if host == nil || host.SourceFilesExecuteOptionsStdoutWriter == nil {
 		return os.Stdout
 	}
-	return host.ProgramRunOptionsStdoutWriter
+	return host.SourceFilesExecuteOptionsStdoutWriter
 }
 
-func programRunStderrWriterOf(host *ProgramRunOptions) io.Writer {
-	if host == nil || host.ProgramRunOptionsStderrWriter == nil {
+func programRunStderrWriterOf(host *SourceFilesExecuteOptions) io.Writer {
+	if host == nil || host.SourceFilesExecuteOptionsStderrWriter == nil {
 		return os.Stderr
 	}
-	return host.ProgramRunOptionsStderrWriter
+	return host.SourceFilesExecuteOptionsStderrWriter
 }
 
 // runMain compiles and runs the source files of args, or starts the REPL,
 // and returns the exit code. host is nil for the cx command.
-func runMain(args []string, host *ProgramRunOptions) (code int) {
+func runMain(args []string, host *SourceFilesExecuteOptions) (code int) {
 	// The edge of the compile. runProgramCode is the edge of the run.
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
 		code = int(programrun.RunInvariantFailurePrint(programRunStderrWriterOf(host), failure))
@@ -275,15 +275,15 @@ func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
 
 // runProgramCode runs the parsed program, or starts the REPL for the cx
 // command, and returns the exit code.
-func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *ProgramRunOptions) (code int) {
+func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *SourceFilesExecuteOptions) (code int) {
 	prgrm := astbuild.AST
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
 		prgrm.ProgramTerminal.ScreenRawSet(false)
 		code = int(programrun.RunInvariantFailureEnd(prgrm, failure))
 	})
 	stderr := programRunStderrWriterOf(host)
-	if host != nil && host.ProgramRunOptionsFileSystem != nil {
-		astbuild.AST.ProgramFileSystem = host.ProgramRunOptionsFileSystem
+	if host != nil && host.SourceFilesExecuteOptionsFileSystem != nil {
+		astbuild.AST.ProgramFileSystem = host.SourceFilesExecuteOptionsFileSystem
 	} else {
 		sandboxRoot, err := hostpath.SandboxRootNew(options.sandbox)
 		if err != nil {
@@ -307,8 +307,8 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	var decodeExecutor cxabi.CxAbiLlmDecodeExecutor
 	var commandHost cxabi.CxAbiHost
 	if host != nil {
-		decodeExecutor = host.ProgramRunOptionsDecodeExecutor
-		commandHost = host.ProgramRunOptionsCxAbiHost
+		decodeExecutor = host.SourceFilesExecuteOptionsDecodeExecutor
+		commandHost = host.SourceFilesExecuteOptionsCxAbiHost
 	}
 	cxAbiHostCommandOutputFileEnd, problem := cxAbiHostCommandOutputFileStart(astbuild.AST, options, commandHost, decodeExecutor)
 	if problem != "" {
@@ -321,12 +321,12 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		astbuild.AST.ProgramStdinInit(os.Stdin)
 		programTerminal.ScreenSet(terminalos.ScreenNew())
 	} else {
-		stdin := host.ProgramRunOptionsStdinReader
+		stdin := host.SourceFilesExecuteOptionsStdinReader
 		if stdin == nil {
 			stdin = strings.NewReader("")
 		}
 		astbuild.AST.ProgramStdinInit(stdin)
-		programTerminal.ScreenHostSet(host.ProgramRunOptionsScreen)
+		programTerminal.ScreenHostSet(host.SourceFilesExecuteOptionsScreen)
 	}
 
 	if host == nil {
@@ -345,7 +345,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	}
 
 	if options.replMode || programRunSourceMissing(sourceCode, host) {
-		repl.Repl()
+		repl.StandardInputInReplExecuteFon()
 		return valuetypes.CXSuccess
 	}
 
@@ -394,7 +394,7 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 // runStartCode reads the flags and sets up the program state for args, the
 // part of a run before parsing. It returns false when there is nothing to
 // run, with the exit code. host is nil for the cx command.
-func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool, code int) {
+func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool, code int) {
 	stderr := programRunStderrWriterOf(host)
 	options = defaultCmdFlags()
 
@@ -520,7 +520,7 @@ func runStartCode(args []string, host *ProgramRunOptions) (options cxCmdFlags, c
 	// Init 7: actions.AST, the program state
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0062 S0063.
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	// Init 8: native packages in the program and the global opcode tables
 	registry.PackagesRegister(astbuild.AST)
 	programRunHostApply(astbuild.AST, host)

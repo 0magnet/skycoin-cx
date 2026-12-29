@@ -22,7 +22,7 @@ func FuzzLexer(f *testing.F) {
 		f.Add([]byte(source))
 	}
 	f.Fuzz(func(t *testing.T, source []byte) {
-		lexer := &Lexer{}
+		lexer := &CxDeclarationsLexer{}
 		lexer.init(bytes.NewReader(source), func(int, int, lexerProblemText) {})
 		for count := 0; ; count++ {
 			lexer.next()
@@ -40,7 +40,7 @@ func FuzzLexer(f *testing.F) {
 func TestFunctionalLexerTokenLong(t *testing.T) {
 	text := bytes.Repeat([]byte("é"), 1<<20)
 	for _, source := range [][]byte{append(append([]byte("`"), text...), '`'), append(append([]byte("/*"), text...), "*/5"...)} {
-		lexer := &Lexer{}
+		lexer := &CxDeclarationsLexer{}
 		lexer.init(bytes.NewReader(source), func(_, _ int, problem lexerProblemText) { t.Errorf("error %q", problem) })
 		lexer.next()
 		if kind := lexer.tok.yys; kind != STRING_LITERAL && kind != INT_LITERAL {

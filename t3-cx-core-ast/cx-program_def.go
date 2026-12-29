@@ -81,7 +81,7 @@ type CXProgram struct {
 	// VIOLATION HOST-071: H, the program holds the old command layer beside the ABI. It moves to a host package.
 	ProgramHostProvider hostcommand.HostCommandExecutor
 	// ProgramOsprocRun runs osproc.CommandWithJoinedOutputExecuteFon for vm, set by the osproc library when it
-	// links, see fileopcodes.OsprocProgramCommandRun. Nil in a build without it.
+	// links, see fileopcodes.OsCommandExecuteFon. Nil in a build without it.
 	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to a host package.
 	ProgramOsprocRun OsprocCommandRunFunction
 	// ProgramOsprocCommandRun answers the osproc.CommandWithJoinedOutputExecuteFon calls of both loops in
@@ -116,7 +116,7 @@ type CXProgram struct {
 
 	// ProgramHeapSizeInitialBytes, ProgramHeapFreeRatioMinimum and
 	// ProgramHeapFreeRatioMaximum size the heap of this run, so two programs in
-	// one process keep their own. ProgramMake copies them from opcodetable.
+	// one process keep their own. CxAstWithoutPackagesMakeFof copies them from opcodetable.
 	ProgramHeapSizeInitialBytes valuetypes.Pointer
 	ProgramHeapFreeRatioMinimum float32
 	ProgramHeapFreeRatioMaximum float32

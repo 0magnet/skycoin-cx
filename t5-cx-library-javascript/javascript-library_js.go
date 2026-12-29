@@ -16,9 +16,9 @@ import (
 // LibraryName is the name --enable takes for sys/js.
 const LibraryName = "js"
 
-// Library is sys/js for a js/wasm host to register with
-// extension.LibraryRegister or cx.MainWithLibraries.
-func Library() extension.Library {
+// BrowserJavascriptLibraryMakeFof is sys/js for a js/wasm host to register with
+// extension.LibraryRegister or cx.CommandWithLibrariesExecuteFon.
+func BrowserJavascriptLibraryMakeFof() extension.Library {
 	return extension.Library{
 		LibraryName:   LibraryName,
 		LibraryRunEnd: valueReferenceTableReset,

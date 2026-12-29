@@ -26,14 +26,14 @@ func LibrariesPrepare() {
 	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
 	netopcodes.ConstantsInit(astbuild.ConstI32Add)
 	graphics.ConstantsInit(astbuild.ConstI32Add)
-	compileropcodes.LibraryCompilerSet(Compiler{})
+	compileropcodes.LibraryCompilerSet(CxSourceCompilerInGo{})
 }
 
-// ProgramNew is a program with the native packages, as cx makes it before it
+// CxAstWithPackagesMakeFof is a program with the native packages, as cx makes it before it
 // parses. The host sets its ProgramLibrariesEnabled, see LibrariesDefault,
 // and ProgramOperationsEnabled before the compile.
-func ProgramNew() *ast.CXProgram {
-	prgrm := registry.ProgramMake()
+func CxAstWithPackagesMakeFof() *ast.CXProgram {
+	prgrm := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(prgrm)
 	return prgrm
 }
@@ -63,10 +63,10 @@ func CompilerStateReset(prgrm *ast.CXProgram) {
 	prgrm.Heap.GlobalsOffset = 0
 }
 
-// ProgramCompile compiles sources, named by fileNames, into prgrm with its
+// CxSourcesIntoCxAstCompileFon compiles sources, named by fileNames, into prgrm with its
 // *init, after CompilerStateReset. It returns the compile error lines as cx
 // prints them, and parsing.ErrCompilation when there are errors.
-func ProgramCompile(prgrm *ast.CXProgram, fileNames []ast.CXSourceFilePathText, sources []string) ([]string, error) {
+func CxSourcesIntoCxAstCompileFon(prgrm *ast.CXProgram, fileNames []ast.CXSourceFilePathText, sources []string) ([]string, error) {
 	CompilerStateReset(prgrm)
 	err := parsing.SourceStringsParseQuiet(sources, fileNames)
 	if !SyntaxErrorsReported(prgrm, err) {

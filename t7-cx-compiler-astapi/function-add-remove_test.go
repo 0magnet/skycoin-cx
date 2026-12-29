@@ -14,7 +14,7 @@ func TestFunctionalASTAPIFunctions(t *testing.T) {
 	t.Run("make program", func(t *testing.T) {
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 		// Now a constructor call, site S1606.
-		cxprogram = registry.ProgramMake()
+		cxprogram = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(cxprogram)
 	})
 
@@ -35,28 +35,28 @@ func TestFunctionalASTAPIFunctions(t *testing.T) {
 	})
 
 	t.Run("add first input to function", func(t *testing.T) {
-		err := astapi.FunctionNativeInputAdd(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32)
+		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add second input to function", func(t *testing.T) {
-		err := astapi.FunctionNativeInputAdd(cxprogram, "main", "TestFunction", "inputTwo", valuetypes.I32)
+		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputTwo", valuetypes.I32)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add first output to function", func(t *testing.T) {
-		err := astapi.FunctionNativeOutputAdd(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16)
+		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add second output to function", func(t *testing.T) {
-		err := astapi.FunctionNativeOutputAdd(cxprogram, "main", "TestFunction", "outputTwo", valuetypes.I16)
+		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputTwo", valuetypes.I16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}

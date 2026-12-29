@@ -20,7 +20,7 @@ func TestMain(m *testing.M) {
 	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0011 S0012.
-	astbuild.AST = registry.ProgramMake()
+	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	os.Exit(m.Run())
 }
@@ -29,7 +29,7 @@ func eval(t *testing.T, code string) string {
 	t.Helper()
 	stdout := os.Stdout
 	start := time.Now()
-	out := repl.Eval(code)
+	out := repl.CxSourceInReplExecuteFon(code)
 	if d := time.Since(start); d > 10*time.Second {
 		t.Fatalf("Eval took %v", d)
 	}
@@ -149,7 +149,7 @@ func TestFunctionalReplTargetFunctionPrompt(t *testing.T) {
 	})
 	os.Stdin, os.Stdout = inputReader, outputWriter
 	repl.TargetFunctionName = "loop"
-	repl.Repl()
+	repl.StandardInputInReplExecuteFon()
 	os.Stdin, os.Stdout = stdin, stdout
 	outputWriter.Close()
 	printed, _ := io.ReadAll(outputReader)
@@ -187,7 +187,7 @@ func replRunPiped(t *testing.T, input string) string {
 	})
 	os.Stdin, os.Stdout = inputReader, outputWriter
 	repl.TargetFunctionName = "main"
-	repl.Repl()
+	repl.StandardInputInReplExecuteFon()
 	os.Stdin, os.Stdout = stdin, stdout
 	outputWriter.Close()
 	return string(<-printed)

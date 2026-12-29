@@ -213,11 +213,11 @@ stack, which takes longer.
 `clock-monotonic_wait-nanoseconds` only starts the wait in the host, which is a
 `CxAbiHostClockWait` then. The run decides who waits.
 
-- `ExecutorRun`, `ExecutorRunPlanRun` and `ProgramRun` wait in place, so a Go
+- `ExecutorRun`, `ExecutorRunPlanRun` and `SourceFilesExecuteFon` wait in place, so a Go
   program that embeds cx changes nothing.
 - The vm returns to its caller with `StopTimeWait`. `Machine.Resume` waits for
   the rest, so a caller that only resumes also works without a change.
-- `ExecutorRunProgressStart` and `ExecutorRunProgressContinue` of
+- `ExecutorRunProgressStart` and `ExecutorRunProgressRunResumeFon` of
   `t6-cx-command-programrun` give the run back at each wait of `main` on both
   loops. `ExecutorRunProgressWaitNanosecondsRead` says for how long. One
   goroutine, or a timer of a browser page, can then serve many runs. A wait
@@ -261,7 +261,7 @@ outputs.
 
 `CxAbiHostFilesInMemory` of `t2-cx-host-cxabihostfilesinmemory` executes every command of this page
 and reaches nothing of the computer. A Go program that embeds cx picks it with
-`ProgramRunOptionsCxAbiHost` of `ProgramRun`, a new one for each run. The `cx`
+`SourceFilesExecuteOptionsCxAbiHost` of `SourceFilesExecuteFon`, a new one for each run. The `cx`
 command has no flag for it.
 
 Its state is one `CxAbiHostState`, an element of the array of a `CxAbiHostStateMng`.
@@ -286,7 +286,7 @@ Two runs of one program with the same options and input give the same output and
 same command output file, byte for byte. Two hosts in one process share nothing.
 
 Only commands go to this host. A program that also uses `sys/os` needs the same
-`FileSystemMemory` in `ProgramRunOptionsFileSystem`, and the libraries `net` and
+`FileSystemMemory` in `SourceFilesExecuteOptionsFileSystem`, and the libraries `net` and
 `osproc` still reach the computer when they are enabled.
 `make check-hostseparation` fails when the package imports `os`, `net`, `time` or
 `syscall`. The file system in memory takes its open flags from `os`

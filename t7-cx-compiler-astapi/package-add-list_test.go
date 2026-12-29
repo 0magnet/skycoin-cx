@@ -15,7 +15,7 @@ func TestFunctionalASTAPIPackages(t *testing.T) {
 	t.Run("make program", func(t *testing.T) {
 		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 		// Now a constructor call, site S1613.
-		cxprogram = registry.ProgramMake()
+		cxprogram = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(cxprogram)
 		nativePkgs = len(cxprogram.Packages)
 	})

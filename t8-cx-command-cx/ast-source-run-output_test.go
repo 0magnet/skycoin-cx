@@ -16,9 +16,9 @@ func astSourceProgramRunOutputText(t *testing.T, fileName string, source string,
 		t.Fatal(err)
 	}
 	var output bytes.Buffer
-	code := ProgramRun(append(arguments, fileName), ProgramRunOptions{
-		ProgramRunOptionsStdoutWriter: &output,
-		ProgramRunOptionsStderrWriter: &output,
+	code := SourceFilesExecuteFon(append(arguments, fileName), SourceFilesExecuteOptions{
+		SourceFilesExecuteOptionsStdoutWriter: &output,
+		SourceFilesExecuteOptionsStderrWriter: &output,
 	})
 	return code, output.String()
 }

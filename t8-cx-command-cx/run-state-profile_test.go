@@ -37,11 +37,11 @@ func main() {
 	printf("%s\n", text)
 }
 `)
-			reader := ProgramRunStateReader{ProgramRunStateReaderCounted: true}
+			reader := SourceFilesExecuteStateReader{SourceFilesExecuteStateReaderCounted: true}
 			var stdout, stderr bytes.Buffer
-			code := ProgramRun([]string{"--executor=" + executor, "--heap-initial=64K", "--enable=clock,osproc", "--sandbox=" + dir, program}, ProgramRunOptions{
-				ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsStderrWriter: &stderr, ProgramRunOptionsStateReader: &reader,
-				ProgramRunOptionsOsprocCommandRun: func([]byte, int32, int32, []byte) (int32, int32, []byte) {
+			code := SourceFilesExecuteFon([]string{"--executor=" + executor, "--heap-initial=64K", "--enable=clock,osproc", "--sandbox=" + dir, program}, SourceFilesExecuteOptions{
+				SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsStderrWriter: &stderr, SourceFilesExecuteOptionsStateReader: &reader,
+				SourceFilesExecuteOptionsOsprocCommandRun: func([]byte, int32, int32, []byte) (int32, int32, []byte) {
 					time.Sleep(time.Duration(holdNanoseconds))
 					return 0, 0, nil
 				},
@@ -55,18 +55,18 @@ func main() {
 				runstate.CxRunStateCodeHostAnswerWait:     1,
 				runstate.CxRunStateCodeEndedReturn:        1,
 			} {
-				if entryCount, _ := reader.ProgramRunStateReaderCountRead(state); entryCount != want {
+				if entryCount, _ := reader.SourceFilesExecuteStateReaderCountReadFof(state); entryCount != want {
 					t.Errorf("%s entered %d times, want %d", runstate.CxRunStateCodeNameOf(state), entryCount, want)
 				}
 			}
-			if entryCount, _ := reader.ProgramRunStateReaderCountRead(runstate.CxRunStateCodeHeapCollect); entryCount == 0 {
+			if entryCount, _ := reader.SourceFilesExecuteStateReaderCountReadFof(runstate.CxRunStateCodeHeapCollect); entryCount == 0 {
 				t.Error("heap-collect never entered")
 			}
-			if _, nanoseconds := reader.ProgramRunStateReaderCountRead(runstate.CxRunStateCodeHostAnswerWait); nanoseconds < holdNanoseconds {
+			if _, nanoseconds := reader.SourceFilesExecuteStateReaderCountReadFof(runstate.CxRunStateCodeHostAnswerWait); nanoseconds < holdNanoseconds {
 				t.Errorf("host-answer-wait for %d ns, want at least %d", nanoseconds, holdNanoseconds)
 			}
 			var printed bytes.Buffer
-			runStateProfilePrint(&printed, reader.programRunStateReaderState.Load())
+			runStateProfilePrint(&printed, reader.sourceFilesExecuteStateReaderState.Load())
 			if !strings.Contains(printed.String(), "run host-command-execute : 10 times, ") || strings.Contains(printed.String(), "input-wait") {
 				t.Errorf("printed %q", printed.String())
 			}
@@ -78,9 +78,9 @@ func main() {
 func TestFunctionalRunStateProfileOff(t *testing.T) {
 	dir := t.TempDir()
 	program := programRunTestProgramWrite(t, dir, "off.cx", "package main\n\nfunc main() {\n}\n")
-	var reader ProgramRunStateReader
-	ProgramRun([]string{"--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStateReader: &reader})
-	if entryCount, nanoseconds := reader.ProgramRunStateReaderCountRead(runstate.CxRunStateCodeInstructionsExecute); entryCount != 0 || nanoseconds != 0 {
+	var reader SourceFilesExecuteStateReader
+	SourceFilesExecuteFon([]string{"--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStateReader: &reader})
+	if entryCount, nanoseconds := reader.SourceFilesExecuteStateReaderCountReadFof(runstate.CxRunStateCodeInstructionsExecute); entryCount != 0 || nanoseconds != 0 {
 		t.Errorf("%d times, %d ns", entryCount, nanoseconds)
 	}
 }

@@ -104,7 +104,7 @@ type programRunNetProcess struct {
 	programRunNetProcessStop  context.CancelFunc
 }
 
-// programRunNetProcessStart runs source on executor through ProgramRun in a
+// programRunNetProcessStart runs source on executor through SourceFilesExecuteFon in a
 // sandbox of its own and stops it at the end of the test.
 func programRunNetProcessStart(t *testing.T, executor string, source string) *programRunNetProcess {
 	t.Helper()
@@ -129,7 +129,7 @@ func programRunFileProcessStart(t *testing.T, executor string, dir string, fileS
 	ended := make(chan struct{})
 	go func() {
 		defer close(ended)
-		code := ProgramRun([]string{"--enable=file,net", "--output-mode=instant", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: writer, ProgramRunOptionsStderrWriter: writer, ProgramRunOptionsStopContext: ctx, ProgramRunOptionsFileSystem: fileSystem})
+		code := SourceFilesExecuteFon([]string{"--enable=file,net", "--output-mode=instant", "--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: writer, SourceFilesExecuteOptionsStderrWriter: writer, SourceFilesExecuteOptionsStopContext: ctx, SourceFilesExecuteOptionsFileSystem: fileSystem})
 		if err := writer.Close(); err != nil {
 			t.Error(err)
 		}

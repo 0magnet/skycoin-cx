@@ -32,7 +32,7 @@ func functionValueCall(prgrm *ast.CXProgram, gid int64, arguments ...[]byte) fun
 		ast.RuntimeFaultRaise(prgrm, ast.RuntimeFunctionValueNil{})
 		return functionValueResults{}
 	}
-	frame := interpreter.Callback(prgrm, ast.CXFunctionGid(gid), arguments)
+	frame := interpreter.CxFunctionInNestedLoopExecuteFon(prgrm, ast.CXFunctionGid(gid), arguments)
 	if prgrm.RuntimeFaultRaised() {
 		return functionValueResults{}
 	}

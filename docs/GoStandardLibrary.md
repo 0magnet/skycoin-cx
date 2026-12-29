@@ -114,7 +114,7 @@ a handler that is no longer written is marked removed.
 
 A Go func input is a CX function value of the same signature
 (skycoin-cx#895). The handler wraps it in a Go func that calls the CX
-function on the old loop through `interpreter.Callback` and reads its
+function on the old loop through `interpreter.CxFunctionInNestedLoopExecuteFon` and reads its
 results, so the Go function calls back into CX for each element.
 
 ```

@@ -11,11 +11,11 @@ import (
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
-// Trailer describes the program a trailer marks.
-type Trailer struct {
-	TrailerOffset           uint64 // offset of the program from the start of the file
-	TrailerProgramSizeBytes uint64 // length of the program in bytes
-	TrailerChecksum         uint32 // CRC-32 (IEEE) of the program
+// CxExecutableFileTrailer describes the program a trailer marks.
+type CxExecutableFileTrailer struct {
+	CxExecutableFileTrailerOffset           uint64 // offset of the program from the start of the file
+	CxExecutableFileTrailerProgramSizeBytes uint64 // length of the program in bytes
+	CxExecutableFileTrailerChecksum         uint32 // CRC-32 (IEEE) of the program
 }
 
 // TrailerAppend returns core followed by program and its trailer.
@@ -33,19 +33,19 @@ func TrailerAppend(core []byte, program []byte) []byte {
 // TrailerDecode reads the trailer from tail, the last TrailerSizeBytes
 // bytes of a file of fileSizeBytes bytes. found is false when tail is no
 // trailer. problem is not empty when it is one that does not fit the file.
-func TrailerDecode(tail []byte, fileSizeBytes uint64) (trailer Trailer, found bool, problem TrailerProblemText) {
+func TrailerDecode(tail []byte, fileSizeBytes uint64) (trailer CxExecutableFileTrailer, found bool, problem TrailerProblemText) {
 	if len(tail) != TrailerSizeBytes || !bytes.Equal(tail[24:], []byte(TrailerMagic)) {
 		return trailer, false, ""
 	}
-	trailer.TrailerOffset = binary.LittleEndian.Uint64(tail[0:])
-	trailer.TrailerProgramSizeBytes = binary.LittleEndian.Uint64(tail[8:])
-	trailer.TrailerChecksum = binary.LittleEndian.Uint32(tail[16:])
+	trailer.CxExecutableFileTrailerOffset = binary.LittleEndian.Uint64(tail[0:])
+	trailer.CxExecutableFileTrailerProgramSizeBytes = binary.LittleEndian.Uint64(tail[8:])
+	trailer.CxExecutableFileTrailerChecksum = binary.LittleEndian.Uint32(tail[16:])
 	if version := binary.LittleEndian.Uint32(tail[20:]); version != TrailerFormatVersion {
 		return trailer, true, TrailerProblemText(fmt.Sprintf("trailer format %d, this core reads format %d", version, TrailerFormatVersion))
 	}
-	end := trailer.TrailerOffset + trailer.TrailerProgramSizeBytes
-	if end < trailer.TrailerOffset || end+TrailerSizeBytes != fileSizeBytes {
-		return trailer, true, TrailerProblemText(fmt.Sprintf("trailer gives a program of %d bytes at %d, which does not end at the trailer of a %d byte file", trailer.TrailerProgramSizeBytes, trailer.TrailerOffset, fileSizeBytes))
+	end := trailer.CxExecutableFileTrailerOffset + trailer.CxExecutableFileTrailerProgramSizeBytes
+	if end < trailer.CxExecutableFileTrailerOffset || end+TrailerSizeBytes != fileSizeBytes {
+		return trailer, true, TrailerProblemText(fmt.Sprintf("trailer gives a program of %d bytes at %d, which does not end at the trailer of a %d byte file", trailer.CxExecutableFileTrailerProgramSizeBytes, trailer.CxExecutableFileTrailerOffset, fileSizeBytes))
 	}
 	return trailer, true, ""
 }
@@ -79,11 +79,11 @@ func TrailerRead(path TrailerFilePathText) ([]byte, *sandbox.FileError) {
 	if problem != "" {
 		return nil, coreTrailerContentInvalid(path, problem)
 	}
-	program := make([]byte, trailer.TrailerProgramSizeBytes)
-	if _, err := file.ReadAt(program, int64(trailer.TrailerOffset)); err != nil && err != io.EOF {
+	program := make([]byte, trailer.CxExecutableFileTrailerProgramSizeBytes)
+	if _, err := file.ReadAt(program, int64(trailer.CxExecutableFileTrailerOffset)); err != nil && err != io.EOF {
 		return nil, sandbox.FileErrorWrap(sandbox.FileOperationRead, hostPath, err)
 	}
-	if crc32.ChecksumIEEE(program) != trailer.TrailerChecksum {
+	if crc32.ChecksumIEEE(program) != trailer.CxExecutableFileTrailerChecksum {
 		return nil, coreTrailerContentInvalid(path, "the appended program does not match its checksum")
 	}
 	return program, nil

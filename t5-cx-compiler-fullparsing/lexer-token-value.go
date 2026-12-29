@@ -9,7 +9,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-func (yylex Lexer) Error(msg string) {
+func (yylex CxSourceLexer) Error(msg string) {
 	yylex.stop()
 	tokenText := ""
 	if yylex.tok.yys == IDENTIFIER || yylex.tok.yys == SEMICOLON {
@@ -18,7 +18,7 @@ func (yylex Lexer) Error(msg string) {
 	astbuild.AST.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, astbuild.CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(astbuild.AST, ast.CompileErrorSyntaxText(msg, tokenText))})
 }
 
-func (yylex *Lexer) Lex(lval *yySymType) int {
+func (yylex *CxSourceLexer) Lex(lval *yySymType) int {
 	yylex.next()
 	lval.scancopy(yylex.tok)
 	astbuild.LineNo = lval.line
@@ -27,7 +27,7 @@ func (yylex *Lexer) Lex(lval *yySymType) int {
 	return lval.yys
 }
 
-func (yylex *Lexer) LexPrint(lval *yySymType) (int, int) {
+func (yylex *CxSourceLexer) LexPrint(lval *yySymType) (int, int) {
 	yylex.next()
 	lval.scancopy(yylex.tok)
 	astbuild.LineNo = lval.line
@@ -37,7 +37,7 @@ func (yylex *Lexer) LexPrint(lval *yySymType) (int, int) {
 	return lval.yys, lval.line
 }
 
-func (yylex *Lexer) Next() int {
+func (yylex *CxSourceLexer) CxSourceLexerTokenTakeFon() int {
 	yylex.next()
 	//fmt.Println(TokenName(yylex.tok.yys))
 	return yylex.tok.yys
@@ -49,8 +49,8 @@ func (yylex *Lexer) Next() int {
  }
 */
 
-func LexerNew(rdr io.Reader) *Lexer {
-	lx := &Lexer{}
+func LexerNew(rdr io.Reader) *CxSourceLexer {
+	lx := &CxSourceLexer{}
 	lx.init(rdr, func(l, c int, msg string) {
 		astbuild.AST.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, astbuild.CurrentFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(astbuild.AST, msg)})
 	})
@@ -86,16 +86,16 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 	lval.yys = tok.yys
 }
 
-// Identifiers returns the names of the expression text that can name a
+// ExpressionIdentifiersReadFof returns the names of the expression text that can name a
 // global or a function, alone or as a member of a package. The second name
 // after a period is a field, and a name before a colon is a key of a literal.
-func Identifiers(text string) []IdentifierReference {
+func ExpressionIdentifiersReadFof(text string) []IdentifierReference {
 	lexer := LexerNew(bytes.NewBufferString(text))
 	var references []IdentifierReference
 	var pending, qualifier ast.CXNameText
 	previous := 0
 	for {
-		kind := lexer.Next()
+		kind := lexer.CxSourceLexerTokenTakeFon()
 		if pending != "" && kind != COLON {
 			references = append(references, IdentifierReference{IdentifierReferenceName: pending})
 		}

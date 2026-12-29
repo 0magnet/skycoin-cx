@@ -106,10 +106,10 @@ func programRunExtensionStateStart(t *testing.T, library string, number int32) (
 	process = &programRunExtensionProcess{programRunExtensionProcessStop: stop, programRunExtensionProcessEnd: make(chan struct{})}
 	go func() {
 		defer close(process.programRunExtensionProcessEnd)
-		process.programRunExtensionProcessCode = ProgramRun([]string{"--enable=" + library, program}, ProgramRunOptions{
-			ProgramRunOptionsStdoutWriter: &process.programRunExtensionProcessOutput,
-			ProgramRunOptionsStderrWriter: &process.programRunExtensionProcessOutput,
-			ProgramRunOptionsStopContext:  ctx,
+		process.programRunExtensionProcessCode = SourceFilesExecuteFon([]string{"--enable=" + library, program}, SourceFilesExecuteOptions{
+			SourceFilesExecuteOptionsStdoutWriter: &process.programRunExtensionProcessOutput,
+			SourceFilesExecuteOptionsStderrWriter: &process.programRunExtensionProcessOutput,
+			SourceFilesExecuteOptionsStopContext:  ctx,
 		})
 	}()
 	t.Cleanup(func() {

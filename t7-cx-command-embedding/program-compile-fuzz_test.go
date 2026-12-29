@@ -21,9 +21,9 @@ func FuzzProgramCompile(f *testing.F) {
 	}
 	LibrariesPrepare()
 	f.Fuzz(func(t *testing.T, source string) {
-		prgrm := ProgramNew()
+		prgrm := CxAstWithPackagesMakeFof()
 		prgrm.ProgramLibrariesEnabled = LibrariesDefault()
-		if _, err := ProgramCompile(prgrm, []ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
+		if _, err := CxSourcesIntoCxAstCompileFon(prgrm, []ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
 			t.Log(err)
 		}
 	})

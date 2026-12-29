@@ -33,11 +33,11 @@ func sandboxMemoryTestRun(t *testing.T, options cxabihostfilesinmemory.CxAbiHost
 func sandboxMemoryHostTestRun(t *testing.T, host *cxabihostfilesinmemory.CxAbiHostFilesInMemory, fileSystem *sandbox.FileSystemMemory, directory string, path string, arguments ...string) executionRecordRun {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
-	code := ProgramRun(append(append([]string{"--sandbox=" + directory}, arguments...), path), ProgramRunOptions{
-		ProgramRunOptionsStdoutWriter: &stdout,
-		ProgramRunOptionsStderrWriter: &stderr,
-		ProgramRunOptionsFileSystem:   fileSystem,
-		ProgramRunOptionsCxAbiHost:    host,
+	code := SourceFilesExecuteFon(append(append([]string{"--sandbox=" + directory}, arguments...), path), SourceFilesExecuteOptions{
+		SourceFilesExecuteOptionsStdoutWriter: &stdout,
+		SourceFilesExecuteOptionsStderrWriter: &stderr,
+		SourceFilesExecuteOptionsFileSystem:   fileSystem,
+		SourceFilesExecuteOptionsCxAbiHost:    host,
 	})
 	if entries, err := os.ReadDir(directory); err != nil || len(entries) != 0 {
 		t.Errorf("the run left %d files in the directory, %v", len(entries), err)

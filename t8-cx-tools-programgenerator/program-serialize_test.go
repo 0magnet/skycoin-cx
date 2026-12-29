@@ -81,7 +81,7 @@ func TestFunctionalSerialize(t *testing.T) {
 func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXProgram {
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Now a constructor call, site S0013.
-	cxProgram := registry.ProgramMake()
+	cxProgram := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(cxProgram)
 
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
@@ -96,12 +96,12 @@ func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXP
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeInputAdd(cxProgram, "main", "TestFunction", "inputOne", valuetypes.I32)
+	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.I32)
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeOutputAdd(cxProgram, "main", "TestFunction", "outputOne", valuetypes.I32)
+	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.I32)
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}

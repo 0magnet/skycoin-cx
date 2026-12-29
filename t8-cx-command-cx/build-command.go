@@ -277,4 +277,4 @@ const buildCxshellRefusal = "the program uses the cxshell library, which no cx b
 
 // buildCoreLlmRefusal is why cx build makes no executable of a program of the host
 // ABIs of the LLM: a core has no LLM executor.
-const buildCoreLlmRefusal = "the program uses a host ABI of the LLM, which no cx build core links, run it from a Go program with cx.ProgramRun"
+const buildCoreLlmRefusal = "the program uses a host ABI of the LLM, which no cx build core links, run it from a Go program with cx.SourceFilesExecuteFon"

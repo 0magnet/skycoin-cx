@@ -69,7 +69,7 @@ func TestFunctionalClockWaitProgress(t *testing.T) {
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			waitCount := 0
 			for {
-				code, ended := progress.ExecutorRunProgressContinue()
+				code, ended := progress.ExecutorRunProgressRunResumeFon()
 				if ended {
 					if code != valuetypes.CXSuccess || progress.ExecutorRunProgressWaitNanosecondsRead() != 0 {
 						t.Errorf("exit code %d", code)
@@ -103,7 +103,7 @@ func TestFunctionalClockWaitProgressStop(t *testing.T) {
 			var stdout bytes.Buffer
 			prgrm, plan := clockWaitProgramCompile(t, "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tprintf(\"before\\n\")\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n\tprintf(\"after\\n\")\n}\n", executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
-			if _, ended := progress.ExecutorRunProgressContinue(); ended {
+			if _, ended := progress.ExecutorRunProgressRunResumeFon(); ended {
 				t.Fatal("the run ended")
 			}
 			if rest := progress.ExecutorRunProgressWaitNanosecondsRead(); rest < int64(59*time.Minute) {
@@ -113,7 +113,7 @@ func TestFunctionalClockWaitProgressStop(t *testing.T) {
 				t.Errorf("printed %q before the wait", stdout.String())
 			}
 			prgrm.ProgramStopRequest()
-			code, ended := progress.ExecutorRunProgressContinue()
+			code, ended := progress.ExecutorRunProgressRunResumeFon()
 			if !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "before\n" {
 				t.Errorf("exit code %d, ended %t, printed %q", code, ended, stdout.String())
 			}
@@ -124,7 +124,7 @@ func TestFunctionalClockWaitProgressStop(t *testing.T) {
 	}
 }
 
-// ProgramRun waits in place. Another goroutine reads time-wait and stops the
+// SourceFilesExecuteFon waits in place. Another goroutine reads time-wait and stops the
 // run during it.
 func TestFunctionalClockWaitProgramRunStop(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
@@ -133,10 +133,10 @@ func TestFunctionalClockWaitProgramRunStop(t *testing.T) {
 			program := programRunTestProgramWrite(t, dir, "wait.cx", "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n}\n")
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			var reader ProgramRunStateReader
+			var reader SourceFilesExecuteStateReader
 			ended := make(chan int, 1)
 			go func() {
-				ended <- ProgramRun([]string{"--executor=" + executor, "--enable=clock", "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStopContext: ctx, ProgramRunOptionsStateReader: &reader})
+				ended <- SourceFilesExecuteFon([]string{"--executor=" + executor, "--enable=clock", "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStopContext: ctx, SourceFilesExecuteOptionsStateReader: &reader})
 			}()
 			programRunStateWait(t, &reader, runstate.CxRunStateCodeTimeWait)
 			cancel()
@@ -189,7 +189,7 @@ func TestFunctionalClockWaitTimeSleep(t *testing.T) {
 			prgrm, plan := clockWaitProgramCompile(t, timeSleepSource, executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			for _, maximum := range []time.Duration{30 * time.Millisecond, time.Hour} {
-				if _, ended := progress.ExecutorRunProgressContinue(); ended {
+				if _, ended := progress.ExecutorRunProgressRunResumeFon(); ended {
 					t.Fatal("the run ended")
 				}
 				if rest := time.Duration(progress.ExecutorRunProgressWaitNanosecondsRead()); rest > maximum || maximum == time.Hour && rest < 59*time.Minute {
@@ -197,7 +197,7 @@ func TestFunctionalClockWaitTimeSleep(t *testing.T) {
 				}
 			}
 			prgrm.ProgramStopRequest()
-			if code, ended := progress.ExecutorRunProgressContinue(); !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "slept true\n" {
+			if code, ended := progress.ExecutorRunProgressRunResumeFon(); !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "slept true\n" {
 				t.Errorf("exit code %d, ended %t, printed %q", code, ended, stdout.String())
 			}
 		})

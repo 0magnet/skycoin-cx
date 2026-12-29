@@ -291,10 +291,10 @@ func FunctionSetGet(prgrm *ast.CXProgram, builtinNames []opcodetable.CXBuiltinNa
 
 // OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 // Now a constructor, site S0045.
-func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
+func SampleCxAstMakeFof(t *testing.T, withLiteral bool) *ast.CXProgram {
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
 	// Now a constructor call, site S0046.
-	cxProgram := registry.ProgramMake()
+	cxProgram := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(cxProgram)
 
 	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
@@ -309,12 +309,12 @@ func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeInputAdd(cxProgram, "main", "TestFunction", "inputOne", valuetypes.Code(valuetypes.I32))
+	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.Code(valuetypes.I32))
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeOutputAdd(cxProgram, "main", "TestFunction", "outputOne", valuetypes.Code(valuetypes.I32))
+	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.Code(valuetypes.I32))
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}

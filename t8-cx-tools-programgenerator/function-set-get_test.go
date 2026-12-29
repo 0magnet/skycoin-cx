@@ -12,9 +12,9 @@ import (
 )
 
 // functionSetGetProgram is a program with the native packages, as
-// SampleProgramGenerate makes it.
+// SampleCxAstMakeFof makes it.
 func functionSetGetProgram() *ast.CXProgram {
-	prgrm := registry.ProgramMake()
+	prgrm := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(prgrm)
 	return prgrm
 }

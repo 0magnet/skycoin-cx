@@ -190,7 +190,7 @@ Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
 ### Imports of t3-cx-core-ast by the interpreter and the IR base
 
 - t4-cx-compiler-lower/lower-program.go:20, lower-printf.go:12. Reads only
-- t4-cx-runtime-interpreter/program-run.go:11, callback-run.go:9
+- t4-cx-runtime-interpreter/program-run.go:11, cx-function-in-nested-loop-execute.go:9
 - t5-cx-library-core/library-opcode-register.go, t6-cx-command-programrun/executor-run.go
 - t4-cx-runtime-opcodes, allocating: op_aff.go:11, f32-opcodes.go:10, f64-opcodes.go:10,
   format-print-opcodes.go:11, i8-opcodes.go:9, i16-opcodes.go:9, i32-opcodes.go:9, i64-opcodes.go:9,

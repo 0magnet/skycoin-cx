@@ -24,17 +24,17 @@ import (
 // its standard output and standard error together.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsprocCommandWithJoinedOutputExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	runError, exitCode, output := OsprocProgramCommandRun(prgrm, inputs[0].StrBytesGet(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), inputs[3].StrBytesGet(prgrm))
+	runError, exitCode, output := OsCommandExecuteFon(prgrm, inputs[0].StrBytesGet(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), inputs[3].StrBytesGet(prgrm))
 	outputs[0].I32Set(prgrm, runError)
 	outputs[1].I32Set(prgrm, exitCode)
 	outputs[2].StrBytesSet(prgrm, output)
 }
 
-// OsprocProgramCommandRun runs osproc.CommandWithJoinedOutputExecuteFon for prgrm on both loops: by its
+// OsCommandExecuteFon runs osproc.CommandWithJoinedOutputExecuteFon for prgrm on both loops: by its
 // ProgramOsprocCommandRun when the host set one, its output cut to
 // outputSizeMaxBytes, otherwise by starting a process as OsprocRunBytes does.
 // The trace records either the same way.
-func OsprocProgramCommandRun(prgrm *ast.CXProgram, command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte) {
+func OsCommandExecuteFon(prgrm *ast.CXProgram, command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte) {
 	return osprocRunTraced(prgrm, prgrm.ProgramOsprocCommandRun, command, outputSizeMaxBytes, timeoutMilliseconds, directory)
 }
 
