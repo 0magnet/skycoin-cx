@@ -13,10 +13,10 @@ import (
 type ProgramFileState = struct{}
 
 // ProgramFileGet returns no file in a build without the file library.
-func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) filetable.File { return nil }
+func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) filetable.HostOpenFile { return nil }
 
 // ProgramFileLogOf returns no file log in a build without the file library.
-func (prgrm *CXProgram) ProgramFileLogOf() *sandbox.FileLog { return nil }
+func (prgrm *CXProgram) ProgramFileLogOf() *sandbox.FileAccessLog { return nil }
 
 // ProgramFileLogEnable does nothing in a build without the file library.
 func (prgrm *CXProgram) ProgramFileLogEnable(enable bool) {}

@@ -7,5 +7,5 @@ import "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 // program.
 type NetSource struct {
 	NetSourceMode       NetMode
-	NetSourceRecordFile hostpath.NetReplayRecordFile
+	NetSourceRecordFile hostpath.NetCommandOutputFile
 }

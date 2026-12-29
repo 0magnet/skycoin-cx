@@ -15,7 +15,7 @@ func DatabaseFileNew(pathText string) (DatabaseFile, error) {
 	return DatabaseFile{parts: parts}, nil
 }
 
-// Text returns the path as given.
-func (databaseFile DatabaseFile) Text() string {
+// HostPathTextReadFof returns the path as given.
+func (databaseFile DatabaseFile) HostPathTextReadFof() string {
 	return databaseFile.parts.text()
 }

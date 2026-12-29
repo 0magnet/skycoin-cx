@@ -47,7 +47,7 @@ func main() {
 	rootText := flag.String("root", "..", "the repository root")
 	check := flag.Bool("check", false, "fail when a generated file is out of date")
 	flag.Parse()
-	root, err := hostpath.PathNew(*rootText)
+	root, err := hostpath.HostPathMakeFof(*rootText)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "opcodegen: -root:", err)
 		os.Exit(1)
@@ -90,20 +90,20 @@ func main() {
 			fmt.Fprintln(os.Stderr, "opcodegen:", path, err)
 			os.Exit(1)
 		}
-		full, err := hostpath.PathNew(filepath.Join(root.Text(), string(path)))
+		full, err := hostpath.HostPathMakeFof(filepath.Join(root.HostPathTextReadFof(), string(path)))
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "opcodegen:", err)
 			os.Exit(1)
 		}
 		if *check {
-			old, _ := os.ReadFile(full.Text())
+			old, _ := os.ReadFile(full.HostPathTextReadFof())
 			if !bytes.Equal(old, source) {
 				fmt.Fprintf(os.Stderr, "opcodegen: %s is out of date, run make generate-opcodes\n", path)
 				failed = true
 			}
 			continue
 		}
-		if err := os.WriteFile(full.Text(), source, 0o644); err != nil {
+		if err := os.WriteFile(full.HostPathTextReadFof(), source, 0o644); err != nil {
 			fmt.Fprintln(os.Stderr, "opcodegen:", err)
 			os.Exit(1)
 		}

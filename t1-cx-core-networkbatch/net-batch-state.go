@@ -52,7 +52,7 @@ const (
 // arrays it allocates. Every program that runs has its own, so programs of
 // one process share no socket index, batch or clock. recordFile names the
 // replay record to write or read, and is the zero value in NetModeLive.
-func NetRunStart(mode NetMode, recordFile hostpath.NetReplayRecordFile) (*NetState, error) {
+func NetRunStart(mode NetMode, recordFile hostpath.NetCommandOutputFile) (*NetState, error) {
 	s := &NetState{
 		netMode:       mode,
 		netArrivals:   make(chan netArrival, NetArrivalCountMax),

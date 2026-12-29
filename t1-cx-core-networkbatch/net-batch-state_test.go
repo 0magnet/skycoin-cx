@@ -97,10 +97,10 @@ func testPayload(entries []testEntry, handle int32) string {
 
 func testRunStart(t *testing.T, mode NetMode, recordPathText string) *NetState {
 	t.Helper()
-	var recordFile hostpath.NetReplayRecordFile
+	var recordFile hostpath.NetCommandOutputFile
 	if recordPathText != "" {
 		var err error
-		if recordFile, err = hostpath.NetReplayRecordFileNew(recordPathText); err != nil {
+		if recordFile, err = hostpath.NetCommandOutputFileMakeFof(recordPathText); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -548,7 +548,7 @@ func BenchmarkNetUpdate(b *testing.B) {
 				continue
 			}
 			b.Run(fmt.Sprintf("sockets=%d/ready=%d", count, ready), func(b *testing.B) {
-				s, err := NetRunStart(NetModeLive, hostpath.NetReplayRecordFile{})
+				s, err := NetRunStart(NetModeLive, hostpath.NetCommandOutputFile{})
 				if err != nil {
 					b.Fatal(err)
 				}

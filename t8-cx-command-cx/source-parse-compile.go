@@ -100,7 +100,7 @@ func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, 
 func sourceFilesCompileNames(sourceFiles []hostpath.SourceFile) []ast.CXSourceFilePathText {
 	fileNames := make([]ast.CXSourceFilePathText, len(sourceFiles))
 	for index, sourceFile := range sourceFiles {
-		fileNames[index] = ast.CXSourceFilePathText(sourceFile.Text())
+		fileNames[index] = ast.CXSourceFilePathText(sourceFile.HostPathTextReadFof())
 	}
 	return fileNames
 }
@@ -147,7 +147,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 		r = os.Stdin
 	} else {
 		sourceFile := sourceFiles[0]
-		sourceFilePathText = ast.CXSourceFilePathText(sourceFile.Text())
+		sourceFilePathText = ast.CXSourceFilePathText(sourceFile.HostPathTextReadFof())
 		if len(sourceFiles) > 1 {
 			fmt.Fprintln(os.Stderr, "Multiple source files detected. Ignoring all except", sourceFilePathText)
 		}
@@ -158,7 +158,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 		}
 		defer r.Close()
 
-		bytesRead, err := os.ReadFile(sourceFile.Text())
+		bytesRead, err := os.ReadFile(sourceFile.HostPathTextReadFof())
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError reading:", sourceFilePathText, err)
 			return
@@ -169,7 +169,7 @@ func printTokenize(options cxCmdFlags, sourceFiles []hostpath.SourceFile, stdout
 	}
 
 	if options.lexerOutput != "" {
-		tokenPath, err := hostpath.PathNew(options.lexerOutput)
+		tokenPath, err := hostpath.HostPathMakeFof(options.lexerOutput)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "ProgramError writing:", options.lexerOutput, err)
 			return
@@ -209,10 +209,10 @@ func printProgramAST(options cxCmdFlags, cxArgs []string, sourceCode []*os.File)
 // WorkspaceSourceDirectory is the src directory of the workspace that imports
 // resolve under, from --cxpath, else CXPATH, else cx/ in the home directory.
 // It returns an error when none is known, as on js/wasm without HOME.
-func WorkspaceSourceDirectory(options cxCmdFlags) (hostpath.Path, error) {
+func WorkspaceSourceDirectory(options cxCmdFlags) (hostpath.HostPath, error) {
 	workspaceRoot, err := hostpath.WorkspaceRootResolve(options.cxpath, os.Getenv("CXPATH"), cxPathHomeDirectory)
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
 	return workspaceRoot.SourceDirectoryJoin()
 }

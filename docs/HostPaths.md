@@ -2,7 +2,7 @@
 
 This page is the policy for the paths of the host file system that cx and
 the tools read and write, the types of `t0-cx-library-driver/t0-cx-core-hostpath`. Program
-paths inside the sandbox, `sandbox.Path`, are covered in the file library
+paths inside the sandbox, `sandbox.CxProgramFilePath`, are covered in the file library
 section of the language guide and are unchanged by this page.
 
 ## The decision
@@ -28,7 +28,7 @@ Every host path is held as two parts.
 - The base is a directory that cx did not choose: the working directory, the
   project folder, or a directory the system gives. It may hold any byte but
   NUL. A base is registered once in the base table of the process and named
-  by a `hostpath.BaseGid`. When its text holds a byte outside printable ASCII,
+  by a `hostpath.HostPathBaseDirectoryGid`. When its text holds a byte outside printable ASCII,
   registration prints one warning to stderr.
 - The relative part is the path below the base. It holds only printable
   ASCII, the bytes 0x20 to 0x7e, and is at most 255 bytes, not counting the
@@ -48,12 +48,12 @@ registered never changes how another path is split.
 
 | Path | Base | Relative part |
 | --- | --- | --- |
-| A relative path, such as an argument `src/main.cx` or `-o out` | the working directory, `BaseGidWorkingDirectory` | the whole path |
+| A relative path, such as an argument `src/main.cx` or `-o out` | the working directory, `HostPathBaseDirectoryGidWorkingDirectory` | the whole path |
 | An absolute path below the working directory | the working directory, a project base | the rest |
 | A workspace from `--cxpath`, `CXPATH` or the home directory, `WorkspaceRoot` | the workspace itself, a project base, unless it is below another | `/src` and the import directories below it |
 | A source directory named on the command line, or an import directory, `SourceFileInDirectoryNew` | that directory, a project base | every file found below it |
 | The root of `--sandbox`, `SandboxRoot` | the root, a project base | the paths below it |
-| A directory the system gives as a directory, `CoreDirectory` and `OutputDirectory`: the cores cache key directory, the directory of the cx executable, a `--core` directory | the directory itself, a system base | each core or file joined to it |
+| A directory the system gives as a directory, `CxRuntimeExecutableDirectory` and `OutputDirectory`: the cores cache key directory, the directory of the cx executable, a `--core` directory | the directory itself, a system base | each core or file joined to it |
 | Any other absolute file path: a temporary directory under TMPDIR, the LLVM runtime in the user cache, an absolute `-o` | its directory, a system base | its last element |
 
 A path outside every project folder is a system path, so a file under TMPDIR,
@@ -106,18 +106,18 @@ otherwise valid, as the ASCII rule did, so it is left to the OS.
 
 ## The base table stays in the process
 
-A `BaseGid` is an index into a table of the process. It is never serialized,
+A `HostPathBaseDirectoryGid` is an index into a table of the process. It is never serialized,
 never written to a record or a file, and never reaches the program hash. The
 types keep only the Gid and the relative part, and every caller reads the path
 through `Text`, which joins them. The order in which bases are registered is
 therefore never visible outside the process. Interning order fed the program
 hash in #808, which is why this matters.
 
-`BaseGid` is not a tagged handle of [GidVariants.md](GidVariants.md). Those
+`HostPathBaseDirectoryGid` is not a tagged handle of [GidVariants.md](GidVariants.md). Those
 are the handles of CX programs, and `t0-cx-core-gidtag` is tier 0 like
 `t0-cx-library-driver/t0-cx-core-hostpath`, which cannot import it.
 
-The existing types, `Path`, `SourceFile`, `CoreDirectory` and the rest, carry
+The existing types, `Path`, `SourceFile`, `CxRuntimeExecutableDirectory` and the rest, carry
 the base Gid with their relative part rather than a second set of types. Their
 constructors still take the whole path, so the call sites that build them did
 not change, and the boundary is drawn in one place, the split in

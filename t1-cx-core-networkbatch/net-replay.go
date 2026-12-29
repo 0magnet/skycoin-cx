@@ -21,12 +21,12 @@ type netReplay struct {
 	// replaySockets are made at load for the accepted entries, so a replayed
 	// update allocates nothing.
 	replaySockets []netSocket
-	replayFile    hostpath.NetReplayRecordFile
+	replayFile    hostpath.NetCommandOutputFile
 }
 
 // replayLoad reads the record recordFile.
-func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) error {
-	recordPathText := recordFile.Text()
+func (replay *netReplay) replayLoad(recordFile hostpath.NetCommandOutputFile) error {
+	recordPathText := recordFile.HostPathTextReadFof()
 	content, err := os.ReadFile(recordPathText)
 	if err != nil {
 		return err

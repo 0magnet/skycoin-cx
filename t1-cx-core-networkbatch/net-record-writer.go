@@ -27,8 +27,8 @@ type netRecordWriter struct {
 }
 
 // recordOpen creates the record recordFile and writes its header.
-func (record *netRecordWriter) recordOpen(recordFile hostpath.NetReplayRecordFile) error {
-	file, err := os.Create(recordFile.Text())
+func (record *netRecordWriter) recordOpen(recordFile hostpath.NetCommandOutputFile) error {
+	file, err := os.Create(recordFile.HostPathTextReadFof())
 	if err != nil {
 		return err
 	}

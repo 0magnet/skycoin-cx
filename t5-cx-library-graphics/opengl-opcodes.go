@@ -68,7 +68,7 @@ var (
 
 // imageDecode decodes the png, jpeg or gif in file, picked by its first bytes
 // as image.Decode picks it, without the format name image.Decode returns.
-func imageDecode(file filetable.File) (image.Image, error) {
+func imageDecode(file filetable.HostOpenFile) (image.Image, error) {
 	reader := bufio.NewReader(file)
 	magic, _ := reader.Peek(len(imageMagicPng))
 	switch {
@@ -82,7 +82,7 @@ func imageDecode(file filetable.File) (image.Image, error) {
 	return nil, image.ErrFormat
 }
 
-func decodeImg(prgrm *ast.CXProgram, file filetable.File, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
+func decodeImg(prgrm *ast.CXProgram, file filetable.HostOpenFile, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
 	img, err := imageDecode(file)
 	if err != nil {
 		ast.RuntimeFaultRaise(prgrm, err)
@@ -126,7 +126,7 @@ const (
 	rgbeChannelExponent = 3
 )
 
-func unpack(file filetable.File, width valuetypes.Pointer, line []byte) bool {
+func unpack(file filetable.HostOpenFile, width valuetypes.Pointer, line []byte) bool {
 	if width < RgbeRunLengthRowWidthInPixelsMinimum || width > RgbeRunLengthRowWidthInPixelsMaximum {
 		return unpack_(file, width, line)
 	}
@@ -164,7 +164,7 @@ func unpack(file filetable.File, width valuetypes.Pointer, line []byte) bool {
 	return true
 }
 
-func unpack_(file filetable.File, width valuetypes.Pointer, line []byte) bool {
+func unpack_(file filetable.HostOpenFile, width valuetypes.Pointer, line []byte) bool {
 	var rshift uint
 	var repeat [4]byte
 	for width > 0 {
@@ -197,7 +197,7 @@ var (
 
 // hdrSizeRead reads the "-Y height +X width" line that follows the header of
 // an HDR file, through its newline.
-func hdrSizeRead(file filetable.File) (width int, height int, ok bool) {
+func hdrSizeRead(file filetable.HostOpenFile) (width int, height int, ok bool) {
 	var line [64]byte
 	lineSizeBytes := 0
 	for {
@@ -244,7 +244,7 @@ func hdrDecimal(field []byte) (int, bool) {
 }
 
 // VIOLATION STRHOT-197: E, prints why an HDR file does not decode and goes on without the texture, on a failure branch only, #432.
-func decodeHdr(file filetable.File) (pixelBytes []byte, i32Width int32, i32Height int32) {
+func decodeHdr(file filetable.HostOpenFile) (pixelBytes []byte, i32Width int32, i32Height int32) {
 	pixelBytes = nil
 	i32Width = 0
 	i32Height = 0
@@ -332,7 +332,7 @@ func decodeHdr(file filetable.File) (pixelBytes []byte, i32Width int32, i32Heigh
 // bound texture. With cpuCopy it keeps the pixels and returns their handle
 // into State.CxfxTexturePixelsTable, otherwise -1.
 func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level uint32, cpuCopy bool) int32 {
-	programPath, fileError := sandbox.PathClean(cxfxCallPoolReset(prgrm).StringPoolArenaFree(), pathBytes)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(cxfxCallPoolReset(prgrm).StringPoolArenaFree(), pathBytes)
 	if fileError != nil {
 		cxfxFileFailureReport(prgrm, cxfxFileFailureTexturePath, pathBytes, fileError, nil)
 		return -1

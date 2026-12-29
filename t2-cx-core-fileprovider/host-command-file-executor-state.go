@@ -10,5 +10,5 @@ import (
 // share one. The zero value is ready to use.
 type HostCommandFileExecutorState struct {
 	HostCommandFileExecutorStateTable filetable.FileTable
-	HostCommandFileExecutorStateLog   sandbox.FileLog
+	HostCommandFileExecutorStateLog   sandbox.FileAccessLog
 }

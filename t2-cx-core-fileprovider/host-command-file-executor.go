@@ -15,9 +15,9 @@ import (
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
-// fileSystemProviderReadKeep is the largest read buffer the provider keeps
+// hostCommandFileExecutorReadKeep is the largest read buffer the provider keeps
 // for the next read. A larger read gets a buffer of its own.
-const fileSystemProviderReadKeep = 1 << 16
+const hostCommandFileExecutorReadKeep = 1 << 16
 
 // HostCommandFileExecutor runs the file kinds on HostCommandFileExecutorFileSystem,
 // any backing: os, memory or localstorage. A nil file system fails every
@@ -29,7 +29,7 @@ type HostCommandFileExecutor struct {
 	// program. Nil keeps them in the provider.
 	HostCommandFileExecutorFiles    *HostCommandFileExecutorState
 	hostCommandFileExecutorFilesOwn HostCommandFileExecutorState
-	// fileSystemProviderPath holds the path PathClean checks again, sized
+	// hostCommandFileExecutorPath holds the path CxProgramFilePathInBufferMakeFon checks again, sized
 	// once for the longest path so it never grows.
 	hostCommandFileExecutorPath []byte
 	hostCommandFileExecutorRead []byte
@@ -41,9 +41,9 @@ func HostCommandFileExecutorMakeFof(fileSystem sandbox.FileSystem) *HostCommandF
 	return &HostCommandFileExecutor{HostCommandFileExecutorFileSystem: fileSystem}
 }
 
-// fileSystemProviderFilesOf returns the open files and the file log of the
+// hostCommandFileExecutorFilesOf returns the open files and the file log of the
 // program of provider.
-func (provider *HostCommandFileExecutor) fileSystemProviderFilesOf() *HostCommandFileExecutorState {
+func (provider *HostCommandFileExecutor) hostCommandFileExecutorFilesOf() *HostCommandFileExecutorState {
 	if provider.HostCommandFileExecutorFiles != nil {
 		return provider.HostCommandFileExecutorFiles
 	}
@@ -75,12 +75,12 @@ func (provider *HostCommandFileExecutor) HostCommandExecutorCommandExecuteFon(co
 	case hostcommand.HostCommandTypeCodeFileOpen:
 		provider.fileOpen(command, commandResult)
 	case hostcommand.HostCommandTypeCodeFileClose:
-		index, file := provider.fileSystemProviderFileOf(command.HostCommandResource)
+		index, file := provider.hostCommandFileExecutorFileOf(command.HostCommandResource)
 		switch {
 		case file == nil:
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
-		case !provider.fileSystemProviderFilesOf().HostCommandFileExecutorStateTable.FileClose(index):
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
+		case !provider.hostCommandFileExecutorFilesOf().HostCommandFileExecutorStateTable.FileClose(index):
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
 		}
 	case hostcommand.HostCommandTypeCodeFileRead:
 		if len(command.HostCommandBytes) > 0 {
@@ -89,49 +89,49 @@ func (provider *HostCommandFileExecutor) HostCommandExecutorCommandExecuteFon(co
 		}
 		provider.fileRead(command, commandResult)
 	case hostcommand.HostCommandTypeCodeFileWrite:
-		_, file := provider.fileSystemProviderFileOf(command.HostCommandResource)
+		_, file := provider.hostCommandFileExecutorFileOf(command.HostCommandResource)
 		if file == nil {
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
 			return
 		}
 		written, err := file.Write(command.HostCommandBytes)
 		commandResult.HostCommandResultIntegers[0] = int64(written)
 		if err != nil {
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
 		}
 	case hostcommand.HostCommandTypeCodeFileSeek:
-		_, file := provider.fileSystemProviderFileOf(command.HostCommandResource)
+		_, file := provider.hostCommandFileExecutorFileOf(command.HostCommandResource)
 		if file == nil {
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
 			return
 		}
 		position, err := file.Seek(command.HostCommandIntegers[0], int(command.HostCommandIntegers[1]))
 		if err != nil {
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
 			return
 		}
 		commandResult.HostCommandResultIntegers[0] = position
 	case hostcommand.HostCommandTypeCodeFileSync:
-		_, file := provider.fileSystemProviderFileOf(command.HostCommandResource)
+		_, file := provider.hostCommandFileExecutorFileOf(command.HostCommandResource)
 		switch {
 		case file == nil:
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
 		case file.Sync() != nil:
-			fileSystemProviderFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
+			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
 		}
 	case hostcommand.HostCommandTypeCodeFileRemove, hostcommand.HostCommandTypeCodeDirectoryTreeCreate, hostcommand.HostCommandTypeCodeDirectoryTreeRemove, hostcommand.HostCommandTypeCodeDirectoryEntriesRead:
 		provider.pathCommand(command, commandResult)
 	case hostcommand.HostCommandTypeCodeWorkingDirectoryRead:
-		commandResult.HostCommandResultBytes = provider.fileSystemProviderWorkingDirectoryRead()
+		commandResult.HostCommandResultBytes = provider.hostCommandFileExecutorWorkingDirectoryRead()
 	default:
-		fileSystemProviderFail(commandResult, sandbox.FileErrorCodeCommandInvalid)
+		hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeCommandInvalid)
 	}
 }
 
-// fileSystemProviderWorkingDirectoryRead returns the working directory of
+// hostCommandFileExecutorWorkingDirectoryRead returns the working directory of
 // the backing, nil without one.
 // VIOLATION STRHOT-376: B, the backing gives the directory only as a Go string, viewed for the copy into program memory, #412.
-func (provider *HostCommandFileExecutor) fileSystemProviderWorkingDirectoryRead() []byte {
+func (provider *HostCommandFileExecutor) hostCommandFileExecutorWorkingDirectoryRead() []byte {
 	if provider.HostCommandFileExecutorFileSystem == nil {
 		return nil
 	}
@@ -139,17 +139,17 @@ func (provider *HostCommandFileExecutor) fileSystemProviderWorkingDirectoryRead(
 	return unsafe.Slice(unsafe.StringData(directory), len(directory))
 }
 
-// path checks the program path of command again with sandbox.PathClean, so
+// path checks the program path of command again with sandbox.CxProgramFilePathInBufferMakeFon, so
 // a provider never trusts the bytes it is given, see docs/Sandbox.md
 // section 8. A refused path sets the failure in commandResult.
-func (provider *HostCommandFileExecutor) path(command *hostcommand.HostCommand, commandResult *hostcommand.HostCommandResult) (sandbox.Path, bool) {
+func (provider *HostCommandFileExecutor) path(command *hostcommand.HostCommand, commandResult *hostcommand.HostCommandResult) (sandbox.CxProgramFilePath, bool) {
 	if provider.hostCommandFileExecutorPath == nil {
-		provider.hostCommandFileExecutorPath = make([]byte, 0, sandbox.PathLengthMaximum)
+		provider.hostCommandFileExecutorPath = make([]byte, 0, sandbox.CxProgramFilePathLengthMaximum)
 	}
-	programPath, fileError := sandbox.PathCleanLogged(provider.hostCommandFileExecutorPath[:0], command.HostCommandBytes, &provider.fileSystemProviderFilesOf().HostCommandFileExecutorStateLog)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferWithFileAccessLogMakeFon(provider.hostCommandFileExecutorPath[:0], command.HostCommandBytes, &provider.hostCommandFileExecutorFilesOf().HostCommandFileExecutorStateLog)
 	if fileError != nil {
-		fileSystemProviderFail(commandResult, fileError.FileErrorCode)
-		return sandbox.Path{}, false
+		hostCommandFileExecutorFail(commandResult, fileError.FileErrorCode)
+		return sandbox.CxProgramFilePath{}, false
 	}
 	return programPath, true
 }
@@ -160,7 +160,7 @@ func (provider *HostCommandFileExecutor) fileOpen(command *hostcommand.HostComma
 		return
 	}
 	fileSystem := provider.HostCommandFileExecutorFileSystem
-	var file filetable.File
+	var file filetable.HostOpenFile
 	var fileError *sandbox.FileError
 	switch command.HostCommandIntegers[0] {
 	case hostcommand.HostCommandFileOpenModeRead:
@@ -170,14 +170,14 @@ func (provider *HostCommandFileExecutor) fileOpen(command *hostcommand.HostComma
 	case hostcommand.HostCommandFileOpenModeReadWrite:
 		file, fileError = sandbox.FileOpenReadWrite(fileSystem, programPath)
 	default:
-		fileSystemProviderFail(commandResult, sandbox.FileErrorCodeCommandInvalid)
+		hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeCommandInvalid)
 		return
 	}
 	if fileError != nil {
-		fileSystemProviderFail(commandResult, fileError.FileErrorCode)
+		hostCommandFileExecutorFail(commandResult, fileError.FileErrorCode)
 		return
 	}
-	commandResult.HostCommandResultResource = int64(provider.fileSystemProviderFilesOf().HostCommandFileExecutorStateTable.FileIndexTake(file))
+	commandResult.HostCommandResultResource = int64(provider.hostCommandFileExecutorFilesOf().HostCommandFileExecutorStateTable.FileIndexTake(file))
 }
 
 func (provider *HostCommandFileExecutor) fileReadWhole(command *hostcommand.HostCommand, commandResult *hostcommand.HostCommandResult) {
@@ -187,7 +187,7 @@ func (provider *HostCommandFileExecutor) fileReadWhole(command *hostcommand.Host
 	}
 	content, fileError := sandbox.FileRead(provider.HostCommandFileExecutorFileSystem, programPath)
 	if fileError != nil {
-		fileSystemProviderFail(commandResult, fileError.FileErrorCode)
+		hostCommandFileExecutorFail(commandResult, fileError.FileErrorCode)
 		return
 	}
 	commandResult.HostCommandResultBytes = content
@@ -196,24 +196,24 @@ func (provider *HostCommandFileExecutor) fileReadWhole(command *hostcommand.Host
 // fileRead reads exactly the count of command, as binary.Read did before
 // commands: io.ReadFull, so a short read fails.
 func (provider *HostCommandFileExecutor) fileRead(command *hostcommand.HostCommand, commandResult *hostcommand.HostCommandResult) {
-	_, file := provider.fileSystemProviderFileOf(command.HostCommandResource)
+	_, file := provider.hostCommandFileExecutorFileOf(command.HostCommandResource)
 	if file == nil {
-		fileSystemProviderFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
+		hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
 		return
 	}
 	count := command.HostCommandIntegers[0]
 	if uint64(count) > math.MaxInt {
-		fileSystemProviderFail(commandResult, sandbox.FileErrorCodeCommandInvalid)
+		hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeCommandInvalid)
 		return
 	}
 	buffer := provider.hostCommandFileExecutorRead
 	switch {
 	case count > 0 && int64(len(command.HostCommandTarget)) == count:
 		buffer = command.HostCommandTarget
-	case count > fileSystemProviderReadKeep:
+	case count > hostCommandFileExecutorReadKeep:
 		buffer = make([]byte, count)
 	case int64(cap(buffer)) < count:
-		buffer = make([]byte, fileSystemProviderReadKeep)
+		buffer = make([]byte, hostCommandFileExecutorReadKeep)
 		provider.hostCommandFileExecutorRead = buffer
 	}
 	read, err := io.ReadFull(file, buffer[:count])
@@ -221,9 +221,9 @@ func (provider *HostCommandFileExecutor) fileRead(command *hostcommand.HostComma
 	commandResult.HostCommandResultBytes = buffer[:read]
 	switch {
 	case errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF):
-		fileSystemProviderFail(commandResult, sandbox.FileErrorCodeEndOfFile)
+		hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeEndOfFile)
 	case err != nil:
-		fileSystemProviderFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
+		hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
 	}
 }
 
@@ -251,20 +251,20 @@ func (provider *HostCommandFileExecutor) pathCommand(command *hostcommand.HostCo
 		}
 	}
 	if fileError != nil {
-		fileSystemProviderFail(commandResult, fileError.FileErrorCode)
+		hostCommandFileExecutorFail(commandResult, fileError.FileErrorCode)
 	}
 }
 
-// fileSystemProviderFileOf returns the file table index in resource and
+// hostCommandFileExecutorFileOf returns the file table index in resource and
 // its open file, nil for one that is not open or outside int32.
-func (provider *HostCommandFileExecutor) fileSystemProviderFileOf(resource int64) (int32, filetable.File) {
+func (provider *HostCommandFileExecutor) hostCommandFileExecutorFileOf(resource int64) (int32, filetable.HostOpenFile) {
 	if resource < math.MinInt32 || resource > math.MaxInt32 {
 		return -1, nil
 	}
 	index := int32(resource)
-	return index, provider.fileSystemProviderFilesOf().HostCommandFileExecutorStateTable.FileGet(index)
+	return index, provider.hostCommandFileExecutorFilesOf().HostCommandFileExecutorStateTable.FileGet(index)
 }
 
-func fileSystemProviderFail(commandResult *hostcommand.HostCommandResult, code sandbox.FileErrorCode) {
+func hostCommandFileExecutorFail(commandResult *hostcommand.HostCommandResult, code sandbox.FileErrorCode) {
 	commandResult.HostCommandResultCode = int32(code)
 }

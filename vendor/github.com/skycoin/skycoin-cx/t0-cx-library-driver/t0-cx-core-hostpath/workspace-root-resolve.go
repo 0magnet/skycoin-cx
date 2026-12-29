@@ -36,11 +36,11 @@ func WorkspaceRootResolve(flagText string, environmentText string, homeDirectory
 			return WorkspaceRoot{}, fmt.Errorf("CXPATH is not set and there is no home directory: %w", err)
 		}
 		if home == "" {
-			return WorkspaceRoot{}, fmt.Errorf("CXPATH is not set and there is no home directory: %w", &PathRefusal{PathRefusalCode: PathRefusalCodeEmpty})
+			return WorkspaceRoot{}, fmt.Errorf("CXPATH is not set and there is no home directory: %w", &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeEmpty})
 		}
 		rootText = filepath.Join(home, "cx")
 	}
-	parts, refusal := pathDirectorySplit(rootText, BaseKindProject)
+	parts, refusal := pathDirectorySplit(rootText, HostPathBaseDirectoryTypeCodeProject)
 	if refusal != nil {
 		return WorkspaceRoot{}, fmt.Errorf("workspace: %w", refusal)
 	}
@@ -48,10 +48,10 @@ func WorkspaceRootResolve(flagText string, environmentText string, homeDirectory
 }
 
 // SourceDirectoryJoin returns the src directory of the workspace.
-func (workspaceRoot WorkspaceRoot) SourceDirectoryJoin() (Path, error) {
+func (workspaceRoot WorkspaceRoot) SourceDirectoryJoin() (HostPath, error) {
 	parts, refusal := workspaceRoot.parts.childJoin(sourceDirectoryElementText)
 	if refusal != nil {
-		return Path{}, refusal
+		return HostPath{}, refusal
 	}
-	return Path{parts: parts}, nil
+	return HostPath{parts: parts}, nil
 }

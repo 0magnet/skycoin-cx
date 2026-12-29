@@ -14,15 +14,15 @@ var db *bolt.DB
 // creating it and the program bucket if needed, and keeps it open until
 // Close. There is no default path, the caller chooses where the file lives.
 func Init[DatabaseFile validatedDatabaseFile](databaseFile DatabaseFile) error {
-	if databaseFile.Text() == "" {
+	if databaseFile.HostPathTextReadFof() == "" {
 		return errors.New("bolt: empty database path")
 	}
 	if db != nil {
 		return fmt.Errorf("bolt: %s is already open, call Close first", db.Path())
 	}
-	opened, err := bolt.Open(databaseFile.Text(), 0644, nil)
+	opened, err := bolt.Open(databaseFile.HostPathTextReadFof(), 0644, nil)
 	if err != nil {
-		return fmt.Errorf("bolt: open %s: %w", databaseFile.Text(), err)
+		return fmt.Errorf("bolt: open %s: %w", databaseFile.HostPathTextReadFof(), err)
 	}
 	err = opened.Update(func(tx *bolt.Tx) error {
 		_, err := tx.CreateBucketIfNotExists([]byte("program"))
@@ -30,7 +30,7 @@ func Init[DatabaseFile validatedDatabaseFile](databaseFile DatabaseFile) error {
 	})
 	if err != nil {
 		opened.Close()
-		return fmt.Errorf("bolt: create bucket in %s: %w", databaseFile.Text(), err)
+		return fmt.Errorf("bolt: create bucket in %s: %w", databaseFile.HostPathTextReadFof(), err)
 	}
 	db = opened
 	return nil

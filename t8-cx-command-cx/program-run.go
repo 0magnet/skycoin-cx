@@ -117,7 +117,7 @@ func programRunStateShared(prgrm *ast.CXProgram) bool {
 		switch library {
 		case opcodetable.LibraryCodeNet, opcodetable.LibraryCodeTerminal, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeCipher, opcodetable.LibraryCodeReflect, opcodetable.LibraryCodeSerialize, opcodetable.LibraryCodeMeta, opcodetable.LibraryCodeCxir, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom, opcodetable.LibraryCodeHostAbi, opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous:
 		case opcodetable.LibraryCodeFile:
-			if used && prgrm.ProgramFileSystem != nil && prgrm.ProgramFileSystem.FileSystemName() == sandbox.FileSystemLogName(sandbox.FileSystemBackingLocalStorage) {
+			if used && prgrm.ProgramFileSystem != nil && prgrm.ProgramFileSystem.FileSystemName() == sandbox.FileAccessLogFileSystemName(sandbox.FileSystemBackingLocalStorage) {
 				return true
 			}
 		default:

@@ -57,7 +57,7 @@ func main() { global buffer
 // side to plain Go peers on loopback and returns its net library and the peers.
 func runNetPeers(t *testing.T, count int) (*networkbatch.NetState, []net.Conn) {
 	t.Helper()
-	netState, err := networkbatch.NetRunStart(networkbatch.NetModeLive, hostpath.NetReplayRecordFile{})
+	netState, err := networkbatch.NetRunStart(networkbatch.NetModeLive, hostpath.NetCommandOutputFile{})
 	if err != nil {
 		t.Fatal(err)
 	}

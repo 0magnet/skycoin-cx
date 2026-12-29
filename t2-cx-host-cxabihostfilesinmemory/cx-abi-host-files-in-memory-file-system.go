@@ -33,11 +33,11 @@ func errorCommandError(operation sandbox.FileOperationCode, err error) cxabi.CxA
 // CxAbiHostFileSystemFileOpenFon opens path. The read and write mode creates a missing file, so
 // a read only open checks before that there is one.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileOpenFon(path []byte, access cxabi.CxAbiOsFileDescriptorAccessCode, created bool) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	programPath, fileError := sandbox.PathClean(nil, path)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
 	if fileError != nil {
 		return 0, fileErrorCommandError(fileError)
 	}
-	var file filetable.File
+	var file filetable.HostOpenFile
 	if created {
 		file, fileError = sandbox.FileCreate(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	} else {
@@ -107,7 +107,7 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileByteCountR
 
 // CxAbiHostFileSystemFileRemoveFon removes the file or empty directory at path.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
-	programPath, fileError := sandbox.PathClean(nil, path)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
 	if fileError == nil {
 		fileError = sandbox.FileRemove(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	}
@@ -115,7 +115,7 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileRemoveFon(
 }
 
 // fileAt returns the open file of resource, moved to position from whence.
-func (store *cxAbiHostFilesInMemoryFileSystem) fileAt(resource int64, position int64, whence int) (filetable.File, cxabi.CxAbiCommandStructErrorCode) {
+func (store *cxAbiHostFilesInMemoryFileSystem) fileAt(resource int64, position int64, whence int) (filetable.HostOpenFile, cxabi.CxAbiCommandStructErrorCode) {
 	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
 	if file == nil {
 		return nil, cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)

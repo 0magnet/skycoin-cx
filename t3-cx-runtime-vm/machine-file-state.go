@@ -13,7 +13,7 @@ import (
 type MachineFileState = fileprovider.HostCommandFileExecutorState
 
 // machineFileLog returns the file log of the program, nil without one.
-func (machine *Machine) machineFileLog() *sandbox.FileLog {
+func (machine *Machine) machineFileLog() *sandbox.FileAccessLog {
 	if machine.MachineFiles == nil {
 		return nil
 	}

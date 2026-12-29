@@ -11,9 +11,9 @@ import (
 )
 
 // validatedHostPath is a path type of t0-cx-library-driver/t0-cx-core-hostpath, such as
-// hostpath.Path. Both packages are tier 0, so this one cannot import it.
+// hostpath.HostPath. Both packages are tier 0, so this one cannot import it.
 type validatedHostPath interface {
-	Text() string
+	HostPathTextReadFof() string
 }
 
 // VIOLATION: state outside State. Owner: t0-cx-runtime-filelog; moves to ConfigMng in phase 2.
@@ -32,11 +32,11 @@ func Enabled() bool {
 // Open opens path for reading.
 func Open[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 	if enabled {
-		fmt.Printf("CXOpenFile: Opening '%s'\n", path.Text())
+		fmt.Printf("CXOpenFile: Opening '%s'\n", path.HostPathTextReadFof())
 	}
-	file, err := os.Open(path.Text())
+	file, err := os.Open(path.HostPathTextReadFof())
 	if enabled && err != nil {
-		fmt.Printf("CXOpenFile: Failed to open '%s': %v\n", path.Text(), err)
+		fmt.Printf("CXOpenFile: Failed to open '%s': %v\n", path.HostPathTextReadFof(), err)
 	}
 	return file, err
 }
@@ -44,11 +44,11 @@ func Open[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 // Create creates or truncates path.
 func Create[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 	if enabled {
-		fmt.Printf("Creating file : '', '%s'\n", path.Text())
+		fmt.Printf("Creating file : '', '%s'\n", path.HostPathTextReadFof())
 	}
-	file, err := os.Create(path.Text())
+	file, err := os.Create(path.HostPathTextReadFof())
 	if enabled && err != nil {
-		fmt.Printf("Failed to create file : '', '%s', err '%v'\n", path.Text(), err)
+		fmt.Printf("Failed to create file : '', '%s', err '%v'\n", path.HostPathTextReadFof(), err)
 	}
 	return file, err
 }
@@ -56,11 +56,11 @@ func Create[HostPath validatedHostPath](path HostPath) (*os.File, error) {
 // Stat returns the file information of path.
 func Stat[HostPath validatedHostPath](path HostPath) (os.FileInfo, error) {
 	if enabled {
-		fmt.Printf("Stating file : '', '%s'\n", path.Text())
+		fmt.Printf("Stating file : '', '%s'\n", path.HostPathTextReadFof())
 	}
-	fileStat, err := os.Stat(path.Text())
+	fileStat, err := os.Stat(path.HostPathTextReadFof())
 	if enabled && err != nil {
-		fmt.Printf("Failed to stat file : '', '%s', err '%v'\n", path.Text(), err)
+		fmt.Printf("Failed to stat file : '', '%s', err '%v'\n", path.HostPathTextReadFof(), err)
 	}
 	return fileStat, err
 }

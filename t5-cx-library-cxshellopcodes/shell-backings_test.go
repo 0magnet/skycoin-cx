@@ -56,12 +56,12 @@ func treeHash(t *testing.T, fileSystem sandbox.FileSystem) string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		slices.SortFunc(entries, func(left, right sandbox.FileSystemEntry) int {
-			return strings.Compare(string(left.FileSystemEntryName), string(right.FileSystemEntryName))
+		slices.SortFunc(entries, func(left, right sandbox.FileSystemDirectoryEntry) int {
+			return strings.Compare(string(left.FileSystemDirectoryEntryName), string(right.FileSystemDirectoryEntryName))
 		})
 		for _, entry := range entries {
-			child := path.Join(name, string(entry.FileSystemEntryName))
-			if entry.FileSystemEntryDirectory {
+			child := path.Join(name, string(entry.FileSystemDirectoryEntryName))
+			if entry.FileSystemDirectoryEntryDirectory {
 				hash.Write([]byte("d " + child + "\n"))
 				walk(child)
 				continue

@@ -46,7 +46,7 @@ func buildImage(options buildOptions) int {
 	if recursive && options.buildOptionsRecursionRefuse {
 		return valuetypes.CXCompilationError
 	}
-	if err := os.WriteFile(options.buildOptionsOutput.Text(), ir.ImageFileEncode(&image), 0o644); err != nil {
+	if err := os.WriteFile(options.buildOptionsOutput.HostPathTextReadFof(), ir.ImageFileEncode(&image), 0o644); err != nil {
 		return buildFail(err.Error())
 	}
 	return valuetypes.CXSuccess
