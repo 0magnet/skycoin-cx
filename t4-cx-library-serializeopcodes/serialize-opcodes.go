@@ -20,7 +20,7 @@ func cxValueBytes(prgrm *ast.CXProgram, cxValue *ast.CXValue) []byte {
 }
 
 func OpCxTypeEncodedSizeInBytesComputeFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.TypeEncodedSizeInBytesGet(prgrm.ProgramReflectTableOf().ReflectTableBytes, inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableTypeEncodedSizeInBytesReadFof(prgrm.ProgramReflectTableOf().ReflectTableBytes, inputs[0].I64Get(prgrm)))
 }
 
 func OpCxValueToBytesEncodeFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

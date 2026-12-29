@@ -78,7 +78,7 @@ func heapMemoryReserve(prgrm *CXProgram) {
 type memoryReserve struct {
 	memoryReserveLock      sync.Mutex
 	memoryReserveMemory    []byte
-	memoryReserveCollector gc.State
+	memoryReserveCollector gc.CollectionScratchMemory
 }
 
 var programMemoryReserve memoryReserve
@@ -91,9 +91,9 @@ func memoryReserveTake(prgrm *CXProgram, memoryCapacityBytes valuetypes.Pointer)
 	reserve := &programMemoryReserve
 	reserve.memoryReserveLock.Lock()
 	defer reserve.memoryReserveLock.Unlock()
-	if prgrm.Heap.Collector.StateStarts == nil {
+	if prgrm.Heap.Collector.CollectionScratchMemoryStarts == nil {
 		prgrm.Heap.Collector = reserve.memoryReserveCollector
-		reserve.memoryReserveCollector = gc.State{}
+		reserve.memoryReserveCollector = gc.CollectionScratchMemory{}
 	}
 	memory := reserve.memoryReserveMemory
 	if valuetypes.IntToPtrCast(cap(memory)) < memoryCapacityBytes {
@@ -119,13 +119,13 @@ func ProgramMemoryRelease(prgrm *CXProgram) {
 		reserve.memoryReserveMemory = prgrm.Memory[:0]
 	}
 	collector := prgrm.Heap.Collector
-	if !collector.StateCollecting && len(collector.StateSlots) > len(reserve.memoryReserveCollector.StateSlots) {
-		clear(collector.StateTypes)
-		collector.StateTypes = collector.StateTypes[:0]
+	if !collector.CollectionScratchMemoryCollecting && len(collector.CollectionScratchMemorySlots) > len(reserve.memoryReserveCollector.CollectionScratchMemorySlots) {
+		clear(collector.CollectionScratchMemoryTypes)
+		collector.CollectionScratchMemoryTypes = collector.CollectionScratchMemoryTypes[:0]
 		reserve.memoryReserveCollector = collector
 	}
 	prgrm.Memory = nil
-	prgrm.Heap.Collector = gc.State{}
+	prgrm.Heap.Collector = gc.CollectionScratchMemory{}
 }
 
 // MemoryResize sets the heap of prgrm to heapSizeBytes bytes, at most its cap.

@@ -20,13 +20,13 @@ func deserializeHeapCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 	}
 	// RunPrepare may swap in a reserved collector, see memoryReserveTake, so
 	// cached types must not outlive the check and keep a stale TypeIndex.
-	types, collectorTypes := prgrm.Heap.Types, len(prgrm.Heap.Collector.StateTypes)
+	types, collectorTypes := prgrm.Heap.Types, len(prgrm.Heap.Collector.CollectionScratchMemoryTypes)
 	for _, root := range gcGlobalRoots(prgrm) {
-		check.valueCheck(root.RootOffset, root.RootType)
+		check.valueCheck(root.CollectionRootOffset, root.CollectionRootType)
 	}
 	prgrm.Heap.Types = types
-	clear(prgrm.Heap.Collector.StateTypes[collectorTypes:])
-	prgrm.Heap.Collector.StateTypes = prgrm.Heap.Collector.StateTypes[:collectorTypes]
+	clear(prgrm.Heap.Collector.CollectionScratchMemoryTypes[collectorTypes:])
+	prgrm.Heap.Collector.CollectionScratchMemoryTypes = prgrm.Heap.Collector.CollectionScratchMemoryTypes[:collectorTypes]
 }
 
 // serializeHeapCheck holds the memory deserializeHeapCheck walks, the
@@ -71,27 +71,27 @@ func (check *serializeHeapCheck) objectsCheck(heapStartsAt valuetypes.Pointer, h
 }
 
 // valueCheck checks the references of the value of Type t at address.
-func (check *serializeHeapCheck) valueCheck(address valuetypes.Pointer, t *gc.Type) {
+func (check *serializeHeapCheck) valueCheck(address valuetypes.Pointer, t *gc.ReferenceLayout) {
 	if t == nil || check.decoder.serializeDecoderError != nil {
 		return
 	}
-	switch t.TypeKind {
-	case gc.KindPointer, gc.KindSlice, gc.KindStr:
+	switch t.ReferenceLayoutTypeKind {
+	case gc.ReferenceLayoutTypeKindPointer, gc.ReferenceLayoutTypeKindSlice, gc.ReferenceLayoutTypeKindText:
 		check.referenceCheck(address, t)
-	case gc.KindArray:
-		for i := valuetypes.Pointer(0); i < t.TypeElementCount; i++ {
-			check.valueCheck(address+i*t.TypeElementSizeBytes, t.TypeElement)
+	case gc.ReferenceLayoutTypeKindArray:
+		for i := valuetypes.Pointer(0); i < t.ReferenceLayoutElementCount; i++ {
+			check.valueCheck(address+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 		}
-	case gc.KindStruct:
-		for _, field := range t.TypeFields {
-			check.valueCheck(address+field.TypeFieldOffset, field.TypeFieldType)
+	case gc.ReferenceLayoutTypeKindStruct:
+		for _, field := range t.ReferenceLayoutFields {
+			check.valueCheck(address+field.ReferenceLayoutFieldOffset, field.ReferenceLayoutFieldType)
 		}
 	}
 }
 
 // referenceCheck checks the pointer, slice or str at slot and what it
 // leads to. Nil is 0, and a slot read before is not read again.
-func (check *serializeHeapCheck) referenceCheck(slot valuetypes.Pointer, t *gc.Type) {
+func (check *serializeHeapCheck) referenceCheck(slot valuetypes.Pointer, t *gc.ReferenceLayout) {
 	if !check.fits(slot, valuetypes.PointerSizeBytes) {
 		check.fail(slot)
 		return
@@ -104,12 +104,12 @@ func (check *serializeHeapCheck) referenceCheck(slot valuetypes.Pointer, t *gc.T
 	if pointer == 0 {
 		return
 	}
-	if t.TypeKind == gc.KindPointer {
+	if t.ReferenceLayoutTypeKind == gc.ReferenceLayoutTypeKindPointer {
 		if !check.fits(pointer, valuetypes.ObjectHeaderSizeBytes) {
 			check.fail(slot)
 			return
 		}
-		check.valueCheck(pointer+valuetypes.ObjectHeaderSizeBytes, t.TypeElement)
+		check.valueCheck(pointer+valuetypes.ObjectHeaderSizeBytes, t.ReferenceLayoutElement)
 		return
 	}
 	if !check.fits(pointer, valuetypes.ObjectHeaderSizeBytes) {
@@ -121,7 +121,7 @@ func (check *serializeHeapCheck) referenceCheck(slot valuetypes.Pointer, t *gc.T
 		check.fail(slot)
 		return
 	}
-	if t.TypeKind == gc.KindStr {
+	if t.ReferenceLayoutTypeKind == gc.ReferenceLayoutTypeKindText {
 		return
 	}
 	// A slice object is its header, the capacity and length, and the
@@ -133,14 +133,14 @@ func (check *serializeHeapCheck) referenceCheck(slot valuetypes.Pointer, t *gc.T
 	}
 	capacityCount := valuetypes.PtrRead(check.memory, pointer+valuetypes.ObjectHeaderSizeBytes)
 	elementCount := valuetypes.PtrRead(check.memory, pointer+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes)
-	if elementCount > capacityCount || uint64(capacityCount)*uint64(t.TypeElementSizeBytes) > uint64(pointer+objectSizeBytes-elements) {
+	if elementCount > capacityCount || uint64(capacityCount)*uint64(t.ReferenceLayoutElementSizeBytes) > uint64(pointer+objectSizeBytes-elements) {
 		check.fail(slot)
 		return
 	}
-	if t.TypeElement == nil {
+	if t.ReferenceLayoutElement == nil {
 		return
 	}
 	for i := valuetypes.Pointer(0); i < elementCount; i++ {
-		check.valueCheck(elements+i*t.TypeElementSizeBytes, t.TypeElement)
+		check.valueCheck(elements+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 	}
 }

@@ -32,10 +32,10 @@ var (
 // serializeFailed is the result of a walk that cannot encode or decode.
 const serializeFailed = -1
 
-// typeRecordWord returns word field of type number index, which TypeIndex
+// typeRecordWord returns word field of type number index, which ReflectTableTypeIndexReadFof
 // or a field record gave.
 func typeRecordWord(table []byte, index int32, field int) int32 {
-	return record(table, HeaderTypesOffset, index, TypeWordCount, field)
+	return record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, field)
 }
 
 // typeRecordValid reports whether index is a type number of table.
@@ -46,7 +46,7 @@ func typeRecordValid(table []byte, index int32) bool {
 // typeNamed reports whether type number index is named text, which tells
 // str and bool from the other scalars of their size.
 func typeNamed(table []byte, index int32, text []byte) bool {
-	nameIndex := typeRecordWord(table, index, TypeName)
+	nameIndex := typeRecordWord(table, index, ReflectTableTypeName)
 	if nameIndex < 0 || nameIndex >= word(table, HeaderTypeNameCount) {
 		return false
 	}
@@ -55,11 +55,11 @@ func typeNamed(table []byte, index int32, text []byte) bool {
 	return nameSizeBytes == int64(len(text)) && offset >= 0 && offset+nameSizeBytes <= int64(len(table)) && bytes.Equal(table[offset:offset+nameSizeBytes], text)
 }
 
-// TypeEncodedSizeInBytesGet returns the encoded size of a value of
+// ReflectTableTypeEncodedSizeInBytesReadFof returns the encoded size of a value of
 // type, -1 for no type, a type that does not encode, or one with a slice,
 // whose size depends on the value.
-func TypeEncodedSizeInBytesGet(table []byte, typeGid int64) int32 {
-	index, found := TypeIndex(table, typeGid)
+func ReflectTableTypeEncodedSizeInBytesReadFof(table []byte, typeGid int64) int32 {
+	index, found := ReflectTableTypeIndexReadFof(table, typeGid)
 	if !found {
 		return serializeFailed
 	}
@@ -74,20 +74,20 @@ func serializeSize(table []byte, index int32, depth int) int64 {
 	if depth > serializeDepthLimit || !typeRecordValid(table, index) {
 		return serializeFailed
 	}
-	switch typeRecordWord(table, index, TypeKind) {
-	case KindScalar:
+	switch typeRecordWord(table, index, ReflectTableTypeKind) {
+	case CxTypeKindScalar:
 		if typeNamed(table, index, typeNameStrText[:]) {
 			return SerializeStrSizeInBytes
 		}
-		if typeSizeBytes := typeRecordWord(table, index, TypeSizeBytes); typeSizeBytes > 0 {
+		if typeSizeBytes := typeRecordWord(table, index, ReflectTableTypeSizeBytes); typeSizeBytes > 0 {
 			return int64(typeSizeBytes)
 		}
-	case KindStruct:
-		first := typeRecordWord(table, index, TypeFieldFirst)
-		count := typeRecordWord(table, index, TypeFieldCount)
+	case CxTypeKindStruct:
+		first := typeRecordWord(table, index, ReflectTableTypeFieldFirst)
+		count := typeRecordWord(table, index, ReflectTableTypeFieldCount)
 		total := int64(0)
 		for ordinal := int32(0); ordinal < count; ordinal++ {
-			fieldSizeBytes := serializeSize(table, record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType), depth+1)
+			fieldSizeBytes := serializeSize(table, record(table, HeaderFieldsOffset, first+ordinal, ReflectTableFieldWordCount, ReflectTableFieldType), depth+1)
 			if fieldSizeBytes < 0 {
 				return serializeFailed
 			}
@@ -96,9 +96,9 @@ func serializeSize(table []byte, index int32, depth int) int64 {
 			}
 		}
 		return total
-	case KindArray:
-		elementCount := typeRecordWord(table, index, TypeElementCount)
-		elementSizeBytes := serializeSize(table, typeRecordWord(table, index, TypeElement), depth+1)
+	case CxTypeKindArray:
+		elementCount := typeRecordWord(table, index, ReflectTableTypeElementCount)
+		elementSizeBytes := serializeSize(table, typeRecordWord(table, index, ReflectTableTypeElement), depth+1)
 		if elementSizeBytes < 0 || elementCount < 0 || int64(elementCount)*elementSizeBytes > math.MaxInt32 {
 			return serializeFailed
 		}
@@ -140,8 +140,8 @@ func ValueDecode(table []byte, memory []byte, buffer []byte, valueMemory []byte,
 }
 
 func (walk *serializeWalk) serializeRun(valueMemory []byte, typeGid int64) int32 {
-	index, found := TypeIndex(walk.walkTable, typeGid)
-	if !found || int64(typeRecordWord(walk.walkTable, index, TypeSizeBytes)) > int64(len(valueMemory)) {
+	index, found := ReflectTableTypeIndexReadFof(walk.walkTable, typeGid)
+	if !found || int64(typeRecordWord(walk.walkTable, index, ReflectTableTypeSizeBytes)) > int64(len(valueMemory)) {
 		return serializeFailed
 	}
 	if !walk.serializeValue(valueMemory, index, 0) || walk.walkAt > math.MaxInt32 {
@@ -167,13 +167,13 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 	if depth > serializeDepthLimit || !typeRecordValid(table, index) {
 		return false
 	}
-	valueSizeBytes := int64(typeRecordWord(table, index, TypeSizeBytes))
+	valueSizeBytes := int64(typeRecordWord(table, index, ReflectTableTypeSizeBytes))
 	if valueSizeBytes <= 0 || valueSizeBytes > int64(len(valueMemory)) {
 		return false
 	}
 	valueMemory = valueMemory[:valueSizeBytes]
-	switch typeRecordWord(table, index, TypeKind) {
-	case KindScalar:
+	switch typeRecordWord(table, index, ReflectTableTypeKind) {
+	case CxTypeKindScalar:
 		if typeNamed(table, index, typeNameStrText[:]) {
 			return walk.serializeString(valueMemory)
 		}
@@ -190,12 +190,12 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 			copy(valueMemory, encoded)
 		}
 		return true
-	case KindStruct:
-		first := typeRecordWord(table, index, TypeFieldFirst)
-		count := typeRecordWord(table, index, TypeFieldCount)
+	case CxTypeKindStruct:
+		first := typeRecordWord(table, index, ReflectTableTypeFieldFirst)
+		count := typeRecordWord(table, index, ReflectTableTypeFieldCount)
 		for ordinal := int32(0); ordinal < count; ordinal++ {
-			fieldType := record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType)
-			offset := int64(record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldOffset))
+			fieldType := record(table, HeaderFieldsOffset, first+ordinal, ReflectTableFieldWordCount, ReflectTableFieldType)
+			offset := int64(record(table, HeaderFieldsOffset, first+ordinal, ReflectTableFieldWordCount, ReflectTableFieldOffset))
 			if !typeRecordValid(table, fieldType) || offset < 0 || offset > valueSizeBytes {
 				return false
 			}
@@ -204,10 +204,10 @@ func (walk *serializeWalk) serializeValue(valueMemory []byte, index int32, depth
 			}
 		}
 		return true
-	case KindArray:
-		return walk.serializeElements(valueMemory, typeRecordWord(table, index, TypeElement), int64(typeRecordWord(table, index, TypeElementCount)), depth)
-	case KindSlice:
-		return walk.serializeSlice(valueMemory, typeRecordWord(table, index, TypeElement), depth)
+	case CxTypeKindArray:
+		return walk.serializeElements(valueMemory, typeRecordWord(table, index, ReflectTableTypeElement), int64(typeRecordWord(table, index, ReflectTableTypeElementCount)), depth)
+	case CxTypeKindSlice:
+		return walk.serializeSlice(valueMemory, typeRecordWord(table, index, ReflectTableTypeElement), depth)
 	}
 	return false
 }
@@ -218,7 +218,7 @@ func (walk *serializeWalk) serializeElements(elements []byte, element int32, cou
 	if !typeRecordValid(walk.walkTable, element) {
 		return false
 	}
-	elementSizeBytes := int64(typeRecordWord(walk.walkTable, element, TypeSizeBytes))
+	elementSizeBytes := int64(typeRecordWord(walk.walkTable, element, ReflectTableTypeSizeBytes))
 	if elementSizeBytes <= 0 || count < 0 || count*elementSizeBytes > int64(len(elements)) {
 		return false
 	}

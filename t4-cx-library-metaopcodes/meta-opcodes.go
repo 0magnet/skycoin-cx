@@ -44,19 +44,19 @@ func OpCxPointerTypeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 }
 
 func OpCxFunctionDefinitionStartFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.FunctionDefinitionBegin(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionDefinitionStartFon(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxFunctionDefinitionInputAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.FunctionDefinitionInputAppend(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionDefinitionInputAppendFon(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
 }
 
 func OpCxFunctionDefinitionOutputAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.FunctionDefinitionOutputAppend(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionDefinitionOutputAppendFon(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
 }
 
 func OpCxFunctionDefinitionFinishFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.FunctionDefinitionFinish(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionDefinitionEndFon(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxPackageDefinitionStartFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

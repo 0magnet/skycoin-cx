@@ -25,7 +25,7 @@ func GidFaultOf(gid int64, typeTag uint8, live []bool, generations []uint32) Gid
 
 // Error names the Gid, the type and what is wrong.
 func (fault GidFault) Error() string {
-	typeName := string(NameTable[fault.GidFaultTypeTag])
+	typeName := string(GidTagNameTable[fault.GidFaultTypeTag])
 	gidText := "gid 0x" + strconv.FormatUint(uint64(fault.GidFaultGid), 16)
 	tag, index := GidTag(fault.GidFaultGid), GidSlotIndex(fault.GidFaultGid)
 	switch {
@@ -33,8 +33,8 @@ func (fault GidFault) Error() string {
 		return gidText + " names no " + typeName
 	case tag != fault.GidFaultTypeTag:
 		otherName := "0x" + strconv.FormatUint(uint64(tag), 16)
-		if int(tag) < len(NameTable) && NameTable[tag] != "" {
-			otherName = string(NameTable[tag])
+		if int(tag) < len(GidTagNameTable) && GidTagNameTable[tag] != "" {
+			otherName = string(GidTagNameTable[tag])
 		}
 		return gidText + " is of type " + otherName + ", not " + typeName
 	case index >= fault.GidFaultSlotCount:

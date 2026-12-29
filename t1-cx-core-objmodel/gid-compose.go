@@ -134,5 +134,5 @@ func GidFirstGenerationFailureReport(run *assert.RunInvariantState, gid int64, t
 }
 
 // GidTypeTagNameTable names the object type of each type tag, from the
-// generated gidtag.NameTable. An unused tag has an empty name.
-var GidTypeTagNameTable = gidtag.NameTable
+// generated gidtag.GidTagNameTable. An unused tag has an empty name.
+var GidTypeTagNameTable = gidtag.GidTagNameTable

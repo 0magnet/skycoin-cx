@@ -6,10 +6,10 @@ and a tag check work on every handle. Bits 32 to 55 differ by variant
 (decision D154). Tag `0x00` is `GidNil` and bit 63 stays 0, so every valid
 handle is positive.
 
-The tags are one table, `gidtag.Table` in
+The tags are one table, `gidtag.GidTagTable` in
 [t0-cx-core-gidtag/gid-tag-table.go](../t0-cx-core-gidtag/gid-tag-table.go). Each row has a
 name, a value, a variant, a range and the package that owns it.
-`make generate-gidtags` writes a constant per tag and `gidtag.NameTable`
+`make generate-gidtags` writes a constant per tag and `gidtag.GidTagNameTable`
 into `gid-tag-constants_gen.go`, and `make check-gidtags`, part of `make check`, fails
 when that file is stale. `TestFunctionalTableTags` fails when two tags share a value
 or a tag lies outside its range. A package declares its tag constant from
@@ -54,9 +54,9 @@ released.
 
 The type handle of sys/reflect (decision D153), tag `ReflectType`. The
 index is the type number in the reflect table, the kind byte is the
-`reflecttable.Kind*` of the type, so it is read with a shift and a mask,
+`reflecttable.CxTypeKind*` of the type, so it is read with a shift and a mask,
 and the 16 bit generation stays 1 because types are never released.
-`reflecttable.TypeGidCompose` builds one, and `reflecttable.TypeIndex`
+`reflecttable.ReflectTableTypeGidMakeFof` builds one, and `reflecttable.ReflectTableTypeIndexReadFof`
 refuses a handle whose kind byte differs from its record.
 
 ### Library resource handle
@@ -131,6 +131,6 @@ with the same index name different strings.
 
 ## Adding a tag
 
-Take the next free value of the range, add a row to `gidtag.Table`, run
+Take the next free value of the range, add a row to `gidtag.GidTagTable`, run
 `make generate-gidtags`, and declare the constant of the owning package as
 `gidtag.<Name>`. A tag is fixed forever, and a removed handle keeps its tag.

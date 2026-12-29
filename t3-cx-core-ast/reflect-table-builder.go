@@ -12,7 +12,7 @@ import (
 // one record.
 type reflectTableBuilder struct {
 	program    *CXProgram
-	builder    reflecttable.Builder
+	builder    reflecttable.ReflectTableBuilder
 	scalars    map[valuetypes.Code]int32
 	structs    map[*CXStruct]int32
 	composites map[reflectTableComposite]int32
@@ -79,17 +79,17 @@ func (rb *reflectTableBuilder) declarationType(specs []int, typ valuetypes.Code,
 	inner := specs[:len(specs)-1]
 	switch specs[len(specs)-1] {
 	case opcodetable.DeclarationPointer:
-		return rb.compositeType(reflecttable.KindPointer, rb.declarationType(inner, typ, strct, lengths), 0)
+		return rb.compositeType(reflecttable.CxTypeKindPointer, rb.declarationType(inner, typ, strct, lengths), 0)
 	case opcodetable.DeclarationSlice:
 		if len(lengths) > reflectArrayCount(inner) {
 			lengths = lengths[1:]
 		}
-		return rb.compositeType(reflecttable.KindSlice, rb.declarationType(inner, typ, strct, lengths), 0)
+		return rb.compositeType(reflecttable.CxTypeKindSlice, rb.declarationType(inner, typ, strct, lengths), 0)
 	case opcodetable.DeclarationArray:
 		if len(lengths) == 0 {
 			return rb.declarationType(inner, typ, strct, lengths)
 		}
-		return rb.compositeType(reflecttable.KindArray, rb.declarationType(inner, typ, strct, lengths[1:]), int32(lengths[0]))
+		return rb.compositeType(reflecttable.CxTypeKindArray, rb.declarationType(inner, typ, strct, lengths[1:]), int32(lengths[0]))
 	}
 	return rb.baseType(typ, strct)
 }
@@ -107,20 +107,20 @@ func (rb *reflectTableBuilder) scalarType(typ valuetypes.Code) int32 {
 	if index, found := rb.scalars[typ]; found {
 		return index
 	}
-	kind, sizeBytes := reflecttable.KindScalar, int32(0)
+	kind, sizeBytes := reflecttable.CxTypeKindScalar, int32(0)
 	if typ > valuetypes.UNUSED && typ < valuetypes.COUNT && typ.Size() != valuetypes.InvalidPointer {
 		sizeBytes = int32(typ.Size())
 	}
 	if typ == valuetypes.FUNC {
-		kind = reflecttable.KindFunction
+		kind = reflecttable.CxTypeKindFunction
 	}
 	typeNameIndex := int32(-1)
 	if typ > valuetypes.UNUSED && typ < valuetypes.COUNT {
-		typeNameIndex = rb.builder.BuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(typ.TypeName()))
+		typeNameIndex = rb.builder.ReflectTableBuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(typ.TypeName()))
 	}
-	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: kind, TypeSizeBytes: sizeBytes, TypeAlignment: max(sizeBytes, 1), TypeName: typeNameIndex,
-		TypeElement: -1, TypeElementCount: -1, TypeFunction: -1,
+	index := rb.builder.ReflectTableBuilderTypeAddFon(reflecttable.ReflectTableType{
+		ReflectTableTypeKind: kind, ReflectTableTypeSizeBytes: sizeBytes, ReflectTableTypeAlignment: max(sizeBytes, 1), ReflectTableTypeName: typeNameIndex,
+		ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1,
 	})
 	rb.scalars[typ] = index
 	return index
@@ -131,16 +131,16 @@ func (rb *reflectTableBuilder) compositeType(kind int32, element int32, elementC
 	if index, found := rb.composites[key]; found {
 		return index
 	}
-	elementRecord := rb.builder.BuilderTypes[element]
+	elementRecord := rb.builder.ReflectTableBuilderTypes[element]
 	sizeBytes, alignment := int32(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
-	if kind == reflecttable.KindArray {
-		sizeBytes, alignment = elementCount*elementRecord.TypeSizeBytes, elementRecord.TypeAlignment
+	if kind == reflecttable.CxTypeKindArray {
+		sizeBytes, alignment = elementCount*elementRecord.ReflectTableTypeSizeBytes, elementRecord.ReflectTableTypeAlignment
 	} else {
 		elementCount = -1
 	}
-	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: kind, TypeSizeBytes: sizeBytes, TypeAlignment: alignment, TypeName: -1,
-		TypeElement: element, TypeElementCount: elementCount, TypeFunction: -1,
+	index := rb.builder.ReflectTableBuilderTypeAddFon(reflecttable.ReflectTableType{
+		ReflectTableTypeKind: kind, ReflectTableTypeSizeBytes: sizeBytes, ReflectTableTypeAlignment: alignment, ReflectTableTypeName: -1,
+		ReflectTableTypeElement: element, ReflectTableTypeElementCount: elementCount, ReflectTableTypeFunction: -1,
 	})
 	rb.composites[key] = index
 	return index
@@ -153,35 +153,35 @@ func (rb *reflectTableBuilder) structType(strct *CXStruct) int32 {
 		return index
 	}
 	prgrm := rb.program
-	index := rb.builder.BuilderTypeAdd(reflecttable.Type{
-		TypeKind: reflecttable.KindStruct, TypeSizeBytes: int32(strct.StructSizeGet(prgrm)), TypeAlignment: 1,
-		TypeName:    rb.builder.BuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(strct.NameGid))),
-		TypeElement: -1, TypeElementCount: -1, TypeFunction: -1,
+	index := rb.builder.ReflectTableBuilderTypeAddFon(reflecttable.ReflectTableType{
+		ReflectTableTypeKind: reflecttable.CxTypeKindStruct, ReflectTableTypeSizeBytes: int32(strct.StructSizeGet(prgrm)), ReflectTableTypeAlignment: 1,
+		ReflectTableTypeName:    rb.builder.ReflectTableBuilderTypeNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(strct.NameGid))),
+		ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1,
 	})
 	rb.structs[strct] = index
-	fields := make([]reflecttable.Field, len(strct.Fields))
+	fields := make([]reflecttable.ReflectTableField, len(strct.Fields))
 	alignment := int32(1)
 	for ordinal, fieldIndex := range strct.Fields {
 		signature := prgrm.CXTypeSignatureFromArrayGet(fieldIndex)
 		specs, typ, fieldStruct, lengths := SignatureGCDeclaration(prgrm, signature)
 		fieldType := rb.declarationType(specs, typ, fieldStruct, lengths)
-		alignment = max(alignment, rb.builder.BuilderTypes[fieldType].TypeAlignment)
-		fields[ordinal] = reflecttable.Field{
-			FieldName:   rb.builder.BuilderMemberNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(signature.NameGid))),
-			FieldType:   fieldType,
-			FieldOffset: int32(StructFieldOffset(prgrm, strct, ordinal)),
+		alignment = max(alignment, rb.builder.ReflectTableBuilderTypes[fieldType].ReflectTableTypeAlignment)
+		fields[ordinal] = reflecttable.ReflectTableField{
+			ReflectTableFieldName:   rb.builder.ReflectTableBuilderMemberNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(signature.NameGid))),
+			ReflectTableFieldType:   fieldType,
+			ReflectTableFieldOffset: int32(StructFieldOffset(prgrm, strct, ordinal)),
 		}
 	}
 	methods := rb.structMethods(strct)
-	record := &rb.builder.BuilderTypes[index]
-	record.TypeAlignment = alignment
-	record.TypeFields = fields
-	record.TypeMethods = methods
+	record := &rb.builder.ReflectTableBuilderTypes[index]
+	record.ReflectTableTypeAlignment = alignment
+	record.ReflectTableTypeFields = fields
+	record.ReflectTableTypeMethods = methods
 	return index
 }
 
 // structMethods returns the methods of strct in name order.
-func (rb *reflectTableBuilder) structMethods(strct *CXStruct) []reflecttable.Method {
+func (rb *reflectTableBuilder) structMethods(strct *CXStruct) []reflecttable.ReflectTableMethod {
 	prgrm := rb.program
 	pkg, err := prgrm.PackageFromArrayGet(strct.Package)
 	if err != nil {
@@ -201,11 +201,11 @@ func (rb *reflectTableBuilder) structMethods(strct *CXStruct) []reflecttable.Met
 		}
 	}
 	sort.Slice(named, func(i, j int) bool { return named[i].methodName < named[j].methodName })
-	methods := make([]reflecttable.Method, len(named))
+	methods := make([]reflecttable.ReflectTableMethod, len(named))
 	for i, method := range named {
-		methods[i] = reflecttable.Method{
-			MethodName:     rb.builder.BuilderMemberNames.NamePoolIntern(method.methodName),
-			MethodFunction: rb.functionRecord(method.function),
+		methods[i] = reflecttable.ReflectTableMethod{
+			ReflectTableMethodName:     rb.builder.ReflectTableBuilderMemberNames.NamePoolIntern(method.methodName),
+			ReflectTableMethodFunction: rb.functionRecord(method.function),
 		}
 	}
 	return methods
@@ -218,8 +218,8 @@ func (rb *reflectTableBuilder) functionRecord(fn *CXFunction) int32 {
 		return index
 	}
 	prgrm := rb.program
-	index := rb.builder.BuilderFunctionAdd(reflecttable.Function{
-		FunctionName: rb.builder.BuilderMemberNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(fn.NameGid))),
+	index := rb.builder.ReflectTableBuilderFunctionAddFon(reflecttable.ReflectTableFunction{
+		ReflectTableFunctionName: rb.builder.ReflectTableBuilderMemberNames.NamePoolIntern(reflecttable.CXReflectionName(prgrm.CXProgramNameText(fn.NameGid))),
 	})
 	rb.functions[fn] = index
 	parameters := func(signatures []CXTypeSignatureIndex) []int32 {
@@ -232,7 +232,7 @@ func (rb *reflectTableBuilder) functionRecord(fn *CXFunction) int32 {
 	}
 	inputs := parameters(fn.InputsGet(prgrm))
 	outputs := parameters(fn.OutputsGet(prgrm))
-	rb.builder.BuilderFunctions[index].FunctionInputs = inputs
-	rb.builder.BuilderFunctions[index].FunctionOutputs = outputs
+	rb.builder.ReflectTableBuilderFunctions[index].ReflectTableFunctionInputs = inputs
+	rb.builder.ReflectTableBuilderFunctions[index].ReflectTableFunctionOutputs = outputs
 	return index
 }

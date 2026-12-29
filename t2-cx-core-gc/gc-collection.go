@@ -13,7 +13,7 @@ type gcCollection struct {
 	memory       []byte
 	heapStartsAt valuetypes.Pointer
 	heapPointer  valuetypes.Pointer
-	state        *State
+	state        *CollectionScratchMemory
 }
 
 // gcSlotsUpdate moves each reference the mark recorded, in address order,
@@ -21,14 +21,14 @@ type gcCollection struct {
 func (collection *gcCollection) gcSlotsUpdate() {
 	state := collection.state
 	memory := collection.memory
-	for summary := 0; summary <= state.StateSlotHigh/64; summary++ {
-		words := state.StateSlotWords[summary]
-		state.StateSlotWords[summary] = 0
+	for summary := 0; summary <= state.CollectionScratchMemorySlotHigh/64; summary++ {
+		words := state.CollectionScratchMemorySlotWords[summary]
+		state.CollectionScratchMemorySlotWords[summary] = 0
 		for words != 0 {
 			word := summary*64 + bits.TrailingZeros64(words)
 			words &= words - 1
-			slotBits := state.StateSlots[word]
-			state.StateSlots[word] = 0
+			slotBits := state.CollectionScratchMemorySlots[word]
+			state.CollectionScratchMemorySlots[word] = 0
 			for slotBits != 0 {
 				slot := valuetypes.IntToPtrCast(word*64 + bits.TrailingZeros64(slotBits))
 				slotBits &= slotBits - 1
@@ -41,18 +41,18 @@ func (collection *gcCollection) gcSlotsUpdate() {
 	}
 }
 
-// gcMarkValue marks what the value of Type t at address refers to.
-func (collection *gcCollection) gcMarkValue(address valuetypes.Pointer, t *Type) {
-	switch t.TypeKind {
-	case KindPointer, KindSlice, KindStr:
+// gcMarkValue marks what the value of ReferenceLayout t at address refers to.
+func (collection *gcCollection) gcMarkValue(address valuetypes.Pointer, t *ReferenceLayout) {
+	switch t.ReferenceLayoutTypeKind {
+	case ReferenceLayoutTypeKindPointer, ReferenceLayoutTypeKindSlice, ReferenceLayoutTypeKindText:
 		collection.gcMarkReference(address, t)
-	case KindArray:
-		for i := valuetypes.Pointer(0); i < t.TypeElementCount; i++ {
-			collection.gcMarkValue(address+i*t.TypeElementSizeBytes, t.TypeElement)
+	case ReferenceLayoutTypeKindArray:
+		for i := valuetypes.Pointer(0); i < t.ReferenceLayoutElementCount; i++ {
+			collection.gcMarkValue(address+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 		}
-	case KindStruct:
-		for _, field := range t.TypeFields {
-			collection.gcMarkValue(address+field.TypeFieldOffset, field.TypeFieldType)
+	case ReferenceLayoutTypeKindStruct:
+		for _, field := range t.ReferenceLayoutFields {
+			collection.gcMarkValue(address+field.ReferenceLayoutFieldOffset, field.ReferenceLayoutFieldType)
 		}
 	}
 }
@@ -61,7 +61,7 @@ func (collection *gcCollection) gcMarkValue(address valuetypes.Pointer, t *Type)
 // into, records slot for the update, and queues what the object holds. A
 // slot read before is skipped: CX gives a memory location one type, so the
 // first read queued all it refers to.
-func (collection *gcCollection) gcMarkReference(slot valuetypes.Pointer, t *Type) {
+func (collection *gcCollection) gcMarkReference(slot valuetypes.Pointer, t *ReferenceLayout) {
 	if uint64(slot)+uint64(valuetypes.PointerSizeBytes) > uint64(len(collection.memory)) {
 		return
 	}
@@ -72,37 +72,37 @@ func (collection *gcCollection) gcMarkReference(slot valuetypes.Pointer, t *Type
 	}
 	state := collection.state
 	word, bit := int(slot/64), slot%64
-	if state.StateSlots[word]&(1<<bit) != 0 {
+	if state.CollectionScratchMemorySlots[word]&(1<<bit) != 0 {
 		return
 	}
-	state.StateSlots[word] |= 1 << bit
-	state.StateSlotWords[word/64] |= 1 << (word % 64)
-	state.StateSlotHigh = max(state.StateSlotHigh, word)
+	state.CollectionScratchMemorySlots[word] |= 1 << bit
+	state.CollectionScratchMemorySlotWords[word/64] |= 1 << (word % 64)
+	state.CollectionScratchMemorySlotHigh = max(state.CollectionScratchMemorySlotHigh, word)
 	if collection.memory[heapObjectAddress] == 0 {
 		collection.memory[heapObjectAddress] = gcMarkLive
 	}
-	if t.TypeElement == nil {
+	if t.ReferenceLayoutElement == nil {
 		return
 	}
-	if pointer == heapObjectAddress && t.TypeIndex != 0 {
+	if pointer == heapObjectAddress && t.ReferenceLayoutIndex != 0 {
 		// The forwarding address field holds the type the object is queued
 		// with until the mark ends.
 		switch valuetypes.ObjectForwardingAddressRead(collection.memory, heapObjectAddress) {
 		case 0:
-			valuetypes.ObjectForwardingAddressWrite(collection.memory, heapObjectAddress, t.TypeIndex)
-			if len(state.StateWork) == cap(state.StateWork) {
+			valuetypes.ObjectForwardingAddressWrite(collection.memory, heapObjectAddress, t.ReferenceLayoutIndex)
+			if len(state.CollectionScratchMemoryWork) == cap(state.CollectionScratchMemoryWork) {
 				collection.memory[heapObjectAddress] = gcMarkPending
-				state.StateWorkOverflow = true
+				state.CollectionScratchMemoryWorkOverflow = true
 				return
 			}
-			state.StateWork = append(state.StateWork, heapObjectAddress)
+			state.CollectionScratchMemoryWork = append(state.CollectionScratchMemoryWork, heapObjectAddress)
 			return
-		case t.TypeIndex:
+		case t.ReferenceLayoutIndex:
 			return
 		}
 	}
-	// VIOLATION VMALLOC-011: grows StateViews past StateViewsSize, D97, #407.
-	state.StateViews = append(state.StateViews, Visit{VisitAddress: pointer, VisitType: t})
+	// VIOLATION VMALLOC-011: grows CollectionScratchMemoryViews past CollectionScratchMemoryViewCountComputeFof, D97, #407.
+	state.CollectionScratchMemoryViews = append(state.CollectionScratchMemoryViews, PointerToFollow{PointerToFollowAddress: pointer, PointerToFollowType: t})
 }
 
 // gcMarkDrain walks the queued objects and pointers until none is left,
@@ -112,10 +112,10 @@ func (collection *gcCollection) gcMarkDrain() {
 	memory := collection.memory
 	for {
 		collection.gcMarkQueuesDrain()
-		if !state.StateWorkOverflow {
+		if !state.CollectionScratchMemoryWorkOverflow {
 			return
 		}
-		state.StateWorkOverflow = false
+		state.CollectionScratchMemoryWorkOverflow = false
 		end := collection.heapStartsAt + collection.heapPointer
 		for heapObjectAddress := collection.heapStartsAt + opcodetable.NullHeapAddressOffset; heapObjectAddress < end; {
 			objectSizeBytes := valuetypes.ObjectSizeRead(memory, heapObjectAddress)
@@ -124,7 +124,7 @@ func (collection *gcCollection) gcMarkDrain() {
 			}
 			if memory[heapObjectAddress] == gcMarkPending {
 				memory[heapObjectAddress] = gcMarkLive
-				collection.gcVisit(heapObjectAddress, state.StateTypes[valuetypes.ObjectForwardingAddressRead(memory, heapObjectAddress)-1])
+				collection.gcVisit(heapObjectAddress, state.CollectionScratchMemoryTypes[valuetypes.ObjectForwardingAddressRead(memory, heapObjectAddress)-1])
 				collection.gcMarkQueuesDrain()
 			}
 			heapObjectAddress += objectSizeBytes
@@ -132,52 +132,52 @@ func (collection *gcCollection) gcMarkDrain() {
 	}
 }
 
-// gcMarkQueuesDrain walks what StateViews and StateWork hold.
+// gcMarkQueuesDrain walks what CollectionScratchMemoryViews and CollectionScratchMemoryWork hold.
 func (collection *gcCollection) gcMarkQueuesDrain() {
 	state := collection.state
 	for {
-		if n := len(state.StateViews); n > 0 {
-			visit := state.StateViews[n-1]
-			state.StateViews = state.StateViews[:n-1]
-			collection.gcVisit(visit.VisitAddress, visit.VisitType)
+		if n := len(state.CollectionScratchMemoryViews); n > 0 {
+			visit := state.CollectionScratchMemoryViews[n-1]
+			state.CollectionScratchMemoryViews = state.CollectionScratchMemoryViews[:n-1]
+			collection.gcVisit(visit.PointerToFollowAddress, visit.PointerToFollowType)
 			continue
 		}
-		n := len(state.StateWork)
+		n := len(state.CollectionScratchMemoryWork)
 		if n == 0 {
 			return
 		}
-		heapObjectAddress := state.StateWork[n-1]
-		state.StateWork = state.StateWork[:n-1]
-		collection.gcVisit(heapObjectAddress, state.StateTypes[valuetypes.ObjectForwardingAddressRead(collection.memory, heapObjectAddress)-1])
+		heapObjectAddress := state.CollectionScratchMemoryWork[n-1]
+		state.CollectionScratchMemoryWork = state.CollectionScratchMemoryWork[:n-1]
+		collection.gcVisit(heapObjectAddress, state.CollectionScratchMemoryTypes[valuetypes.ObjectForwardingAddressRead(collection.memory, heapObjectAddress)-1])
 	}
 }
 
-// gcVisit marks what the pointer or slice of Type t refers to. A pointer
+// gcVisit marks what the pointer or slice of ReferenceLayout t refers to. A pointer
 // to the heap is the address of the value less the object header.
-func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *Type) {
-	if t.TypeKind == KindPointer {
-		collection.gcMarkValue(pointer+valuetypes.ObjectHeaderSizeBytes, t.TypeElement)
+func (collection *gcCollection) gcVisit(pointer valuetypes.Pointer, t *ReferenceLayout) {
+	if t.ReferenceLayoutTypeKind == ReferenceLayoutTypeKindPointer {
+		collection.gcMarkValue(pointer+valuetypes.ObjectHeaderSizeBytes, t.ReferenceLayoutElement)
 		return
 	}
 	heapObjectAddress, _ := collection.gcObjectContaining(pointer)
 	elements := pointer + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes
 	end := heapObjectAddress + valuetypes.ObjectSizeRead(collection.memory, heapObjectAddress)
-	if elements > end || t.TypeElementSizeBytes == 0 {
+	if elements > end || t.ReferenceLayoutElementSizeBytes == 0 {
 		return
 	}
 	elementCount := valuetypes.PtrRead(collection.memory, pointer+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes)
-	elementCount = min(elementCount, (end-elements)/t.TypeElementSizeBytes)
+	elementCount = min(elementCount, (end-elements)/t.ReferenceLayoutElementSizeBytes)
 	for i := valuetypes.Pointer(0); i < elementCount; i++ {
-		collection.gcMarkValue(elements+i*t.TypeElementSizeBytes, t.TypeElement)
+		collection.gcMarkValue(elements+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 	}
 }
 
 // gcFrameAddress returns the address of the frame variable at offset of the
 // frame at framePointer. It returns false for an escaped local whose
 // declaration has not run yet. An offset outside the stack is an address.
-func (collection *gcCollection) gcFrameAddress(roots *RootTable, framePointer valuetypes.Pointer, offset valuetypes.Pointer) (valuetypes.Pointer, bool) {
+func (collection *gcCollection) gcFrameAddress(roots *CollectionRootTable, framePointer valuetypes.Pointer, offset valuetypes.Pointer) (valuetypes.Pointer, bool) {
 	if offset&opcodetable.EscapeOffsetFlag == 0 {
-		if offset >= roots.RootTableStackSizeBytes {
+		if offset >= roots.CollectionRootTableStackSizeBytes {
 			return offset, true
 		}
 		return offset + framePointer, true
@@ -189,10 +189,10 @@ func (collection *gcCollection) gcFrameAddress(roots *RootTable, framePointer va
 	return heapObjectAddress + valuetypes.ObjectHeaderSizeBytes, true
 }
 
-// gcObjectStartsBuild sets the bit of each heap object in StateStarts and
+// gcObjectStartsBuild sets the bit of each heap object in CollectionScratchMemoryStarts and
 // clears its mark and forwarding address, which a new object may not.
 func (collection *gcCollection) gcObjectStartsBuild() {
-	starts := collection.state.StateStarts
+	starts := collection.state.CollectionScratchMemoryStarts
 	end := collection.heapStartsAt + collection.heapPointer
 	for c := collection.heapStartsAt + opcodetable.NullHeapAddressOffset; c < end; {
 		offset := c - collection.heapStartsAt
@@ -213,7 +213,7 @@ func (collection *gcCollection) gcObjectContaining(pointer valuetypes.Pointer) (
 	if pointer < collection.heapStartsAt+opcodetable.NullHeapAddressOffset || pointer >= collection.heapStartsAt+collection.heapPointer {
 		return 0, false
 	}
-	starts := collection.state.StateStarts
+	starts := collection.state.CollectionScratchMemoryStarts
 	offset := pointer - collection.heapStartsAt
 	word := int(offset / 64)
 	// The starts at or below offset in its word.

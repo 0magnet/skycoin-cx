@@ -39,7 +39,7 @@ func OpCxValueTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 		outputs[0].I64Set(prgrm, 0)
 		return
 	}
-	outputs[0].I64Set(prgrm, reflecttable.TypeOfIndex(table(prgrm), index))
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableTypeByIndexReadFof(table(prgrm), index))
 }
 
 func OpCxStructFieldBytesReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -55,19 +55,19 @@ func OpCxStringPoolTextReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 }
 
 func OpCxTypeKindReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.TypeKindGet(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.CxTypeKindReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxTypeNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.TypeNameGet(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableTypeNameGidReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxTypeSizeInBytesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.TypeSizeInBytesGet(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableTypeSizeInBytesReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxTypeAlignmentInBytesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.TypeAlignmentInBytesGet(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableTypeAlignmentInBytesReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxStructFieldCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -95,15 +95,15 @@ func OpCxPointerTargetTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 func OpCxFunctionNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.FunctionNameGet(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionNameGidReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxFunctionInputCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.FunctionInputCountGet(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionInputCountReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxFunctionOutputCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.FunctionOutputCountGet(table(prgrm), inputs[0].I64Get(prgrm)))
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionOutputCountReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
 func OpCxStructFieldNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -127,11 +127,11 @@ func OpCxStructMethodFunctionReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue,
 }
 
 func OpCxFunctionInputTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.FunctionInputTypeGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionInputTypeReadFof(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
 func OpCxFunctionOutputTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.FunctionOutputTypeGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionOutputTypeReadFof(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
 func OpCxStructFieldOrdinalByNameFindFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

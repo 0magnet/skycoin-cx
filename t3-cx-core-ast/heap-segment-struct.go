@@ -25,7 +25,7 @@ type HeapSegmentStruct struct {
 	// GarbageCollectorPrepare.
 	Types *GCTypeCache
 	// Roots is the root table of the collection running, kept for reuse.
-	Roots gc.RootTable
+	Roots gc.CollectionRootTable
 	// Collector is the scratch memory of the collector.
-	Collector gc.State
+	Collector gc.CollectionScratchMemory
 }

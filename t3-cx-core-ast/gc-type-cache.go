@@ -9,22 +9,22 @@ import (
 type GCTypeCache struct {
 	// GCTypeCacheStructs is the Type of each struct, nil for one that holds
 	// no references.
-	GCTypeCacheStructs map[*CXStruct]*gc.Type
+	GCTypeCacheStructs map[*CXStruct]*gc.ReferenceLayout
 	// GCTypeCacheFrames are the roots of the frame of each function.
 	GCTypeCacheFrames map[*CXFunction]*GCFrameRoots
 	// GCTypeCacheGlobals are the roots of the globals, built from
 	// GCTypeCacheGlobalCount globals.
-	GCTypeCacheGlobals     []gc.Root
+	GCTypeCacheGlobals     []gc.CollectionRoot
 	GCTypeCacheGlobalCount int
 	// GCTypeCacheStrType is the Type of a str.
-	GCTypeCacheStrType *gc.Type
+	GCTypeCacheStrType *gc.ReferenceLayout
 	// GCTypeCacheFunctions is the number of functions whose roots
 	// GarbageCollectorPrepare built.
 	GCTypeCacheFunctions int
 }
 
 // gcBaseType returns the Type of a struct or basic value.
-func (cache *GCTypeCache) gcBaseType(prgrm *CXProgram, typ valuetypes.Code, strct *CXStruct) *gc.Type {
+func (cache *GCTypeCache) gcBaseType(prgrm *CXProgram, typ valuetypes.Code, strct *CXStruct) *gc.ReferenceLayout {
 	if strct == nil {
 		if typ == valuetypes.STR {
 			return cache.GCTypeCacheStrType
@@ -35,15 +35,15 @@ func (cache *GCTypeCache) gcBaseType(prgrm *CXProgram, typ valuetypes.Code, strc
 		return t
 	}
 	// A pointer or slice back to strct takes t before its fields are known.
-	t := &gc.Type{TypeKind: gc.KindStruct}
+	t := &gc.ReferenceLayout{ReferenceLayoutTypeKind: gc.ReferenceLayoutTypeKindStruct}
 	cache.GCTypeCacheStructs[strct] = t
 	for fieldIndex, fieldIdx := range strct.Fields {
 		specs, typ, fieldStruct, lengths := SignatureGCDeclaration(prgrm, prgrm.CXTypeSignatureFromArrayGet(fieldIdx))
 		if field := GCTypeOf(prgrm, specs, typ, fieldStruct, lengths); field != nil {
-			t.TypeFields = append(t.TypeFields, gc.TypeField{TypeFieldOffset: StructFieldOffset(prgrm, strct, fieldIndex), TypeFieldType: field})
+			t.ReferenceLayoutFields = append(t.ReferenceLayoutFields, gc.ReferenceLayoutField{ReferenceLayoutFieldOffset: StructFieldOffset(prgrm, strct, fieldIndex), ReferenceLayoutFieldType: field})
 		}
 	}
-	if len(t.TypeFields) == 0 {
+	if len(t.ReferenceLayoutFields) == 0 {
 		cache.GCTypeCacheStructs[strct] = nil
 		return nil
 	}
