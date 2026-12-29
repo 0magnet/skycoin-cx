@@ -151,7 +151,7 @@ func runCompilerPrepare(t *testing.T, table []byte) *ir.ImageStore {
 	}
 	store := ir.ImageStoreNew(ir.ImageStoreRoomDefault)
 	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
-	compileropcodes.LibraryPrepare(&operations, output.ModeBatch, table, store)
+	compileropcodes.LibraryPrepare(&operations, output.CxIrRunOutputModeBatch, table, store)
 	return store
 }
 

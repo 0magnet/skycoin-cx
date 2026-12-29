@@ -48,7 +48,7 @@ func corearchivewriteRun(t *testing.T, arguments ...string) (int, string) {
 // corearchivewriteCoresWrite writes a stand-in for every core of goos, which
 // share most of their bytes as real cores do, and returns the directory and
 // the cores by file name.
-func corearchivewriteCoresWrite(t *testing.T, goos corearchive.PlatformOperatingSystemName) (string, map[corearchive.EntryFileName][]byte) {
+func corearchivewriteCoresWrite(t *testing.T, goos corearchive.PlatformOperatingSystemName) (string, map[corearchive.CxRuntimeExecutableArchiveFileName][]byte) {
 	t.Helper()
 	directory := t.TempDir()
 	// Random bytes, so only the cores before a core in the window compress it.
@@ -56,7 +56,7 @@ func corearchivewriteCoresWrite(t *testing.T, goos corearchive.PlatformOperating
 	for index := range shared {
 		shared[index] = byte(generator.Uint32())
 	}
-	cores := map[corearchive.EntryFileName][]byte{}
+	cores := map[corearchive.CxRuntimeExecutableArchiveFileName][]byte{}
 	for index, libraries := range corearchive.LibrarySets {
 		name := corearchive.FileName(libraries, goos)
 		core := append([]byte(nil), shared...)
@@ -71,7 +71,7 @@ func corearchivewriteCoresWrite(t *testing.T, goos corearchive.PlatformOperating
 
 // corearchiveCoreByteFlip returns archive with one byte of the core
 // coreFileName changed, recompressed, so its sums file no longer matches.
-func corearchiveCoreByteFlip(t *testing.T, archive []byte, coreFileName corearchive.EntryFileName) []byte {
+func corearchiveCoreByteFlip(t *testing.T, archive []byte, coreFileName corearchive.CxRuntimeExecutableArchiveFileName) []byte {
 	t.Helper()
 	decoder, err := zstd.NewReader(bytes.NewReader(archive))
 	if err != nil {
@@ -96,7 +96,7 @@ func corearchiveCoreByteFlip(t *testing.T, archive []byte, coreFileName corearch
 		if err != nil {
 			t.Fatal(err)
 		}
-		if corearchive.EntryFileName(header.Name) == coreFileName {
+		if corearchive.CxRuntimeExecutableArchiveFileName(header.Name) == coreFileName {
 			content[0] ^= 1
 		}
 		if err := writer.WriteHeader(header); err != nil {
@@ -135,7 +135,7 @@ func TestIntegrationCoreArchiveWrite(t *testing.T) {
 		if again, err := os.ReadFile(second); err != nil || !bytes.Equal(archive, again) {
 			t.Fatalf("%s: two archives of the same cores differ", goos)
 		}
-		if platform, err := corearchive.Platform(archive); err != nil || string(platform) != string(goos)+"/arm64" {
+		if platform, err := corearchive.CxRuntimeExecutableArchivePlatformReadFof(archive); err != nil || string(platform) != string(goos)+"/arm64" {
 			t.Fatalf("%s: platform %q, %v", goos, platform, err)
 		}
 		total := 0
@@ -144,7 +144,7 @@ func TestIntegrationCoreArchiveWrite(t *testing.T) {
 			if goos == "windows" && !strings.HasSuffix(string(name), ".exe") {
 				t.Errorf("windows core %s has no .exe", name)
 			}
-			core, err := corearchive.CoreExtract(archive, name)
+			core, err := corearchive.CxRuntimeExecutableExtractFof(archive, name)
 			if err != nil || !bytes.Equal(core, want) {
 				t.Fatalf("%s: core %s extracted %d bytes, %v, want the %d written", goos, name, len(core), err, len(want))
 			}
@@ -152,11 +152,11 @@ func TestIntegrationCoreArchiveWrite(t *testing.T) {
 		if len(archive)*10 > total {
 			t.Errorf("%s: archive of %d bytes for %d bytes of cores that share their code, want one solid stream", goos, len(archive), total)
 		}
-		if _, err := corearchive.CoreExtract(archive, "cx-core-gl"); err == nil {
+		if _, err := corearchive.CxRuntimeExecutableExtractFof(archive, "cx-core-gl"); err == nil {
 			t.Errorf("%s: a core the archive lacks was extracted", goos)
 		}
 		name := corearchive.FileName(corearchive.LibrarySets[1], goos)
-		if _, err := corearchive.CoreExtract(corearchiveCoreByteFlip(t, archive, name), name); err == nil {
+		if _, err := corearchive.CxRuntimeExecutableExtractFof(corearchiveCoreByteFlip(t, archive, name), name); err == nil {
 			t.Errorf("%s: a core that does not match the sums was extracted", goos)
 		}
 	}

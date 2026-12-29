@@ -1131,7 +1131,7 @@ func (s *state) libraryCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, c
 }
 
 // opcodePrints reports whether the built-in opcode prints, printf,
-// string.PrintLine or a typed print. In ModeInstant and ModeThread an
+// string.PrintLine or a typed print. In CxIrRunOutputModeInstant and CxIrRunOutputModeThread an
 // OpcodeOutputHandOff follows it (decision D142).
 func (s *state) opcodePrints(opcode int) bool {
 	if opcode == s.statePrintfCode || opcode == s.statePrintLineCode {

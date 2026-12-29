@@ -583,10 +583,10 @@ func (store *ImageStore) slotDecode(slot *imageStoreSlot, file []byte) bool {
 		image.ImageOperationsEnabled[i] = reader.uint64Read()
 	}
 	mode := reader.uint32Read()
-	if mode >= uint32(output.ModeCount) {
+	if mode >= uint32(output.CxIrRunOutputModeCount) {
 		return false
 	}
-	image.ImageOutputMode = output.Mode(mode)
+	image.ImageOutputMode = output.CxIrRunOutputMode(mode)
 	return !reader.imageFileReaderShort && len(reader.imageFileReaderBytes) == 0
 }
 

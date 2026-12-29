@@ -54,7 +54,7 @@ var (
 // NameCheckAbiFindingReadFof returns why the name of a command or of a field breaks rules R21
 // to R27 of docs/NamingStandard.md, or "".
 func NameCheckAbiFindingReadFof(row NameRow) NameFindingText {
-	words := NameWords(NameDeclaredIdentifier(strings.ReplaceAll(string(row.DeclaredName), "-", "_")))
+	words := NameWords(NameDeclaredIdentifier(strings.ReplaceAll(string(row.NameRowDeclaredName), "-", "_")))
 	for _, word := range words {
 		if finding := NameCheckAbiRefusedWords[word]; finding != "" {
 			return finding
@@ -66,7 +66,7 @@ func NameCheckAbiFindingReadFof(row NameRow) NameFindingText {
 	if index := slices.Index(words, "descriptor"); index >= 0 && (index < 2 || words[index-1] != "file" || words[index-2] != "os") {
 		return "descriptor, R27 takes os_file_descriptor"
 	}
-	if row.Kind == "abi_command" {
+	if row.NameRowDeclarationType == "abi_command" {
 		return NameCheckAbiCommandFindingReadFof(row)
 	}
 	return NameCheckAbiFieldFindingReadFof(row, words)
@@ -74,10 +74,10 @@ func NameCheckAbiFindingReadFof(row NameRow) NameFindingText {
 
 // NameCheckAbiCommandFindingReadFof checks the form object_verb-information of rule R21.
 func NameCheckAbiCommandFindingReadFof(row NameRow) NameFindingText {
-	if !NameCheckAbiCommandPattern.MatchString(string(row.DeclaredName)) {
+	if !NameCheckAbiCommandPattern.MatchString(string(row.NameRowDeclaredName)) {
 		return "command not object_verb-information, R21"
 	}
-	commandObject, operation, _ := strings.Cut(string(row.DeclaredName), "_")
+	commandObject, operation, _ := strings.Cut(string(row.NameRowDeclaredName), "_")
 	verb, _, _ := strings.Cut(operation, "-")
 	if !NameCheckOperationVerbCheckFof(NameWordText(verb)) {
 		return NameFindingText(verb + " is not a verb, R21 has the verb after the object")
@@ -95,17 +95,17 @@ func NameCheckOperationVerbCheckFof(word NameWordText) bool {
 
 // NameCheckAbiFieldFindingReadFof checks the rules of a field, R22 to R26.
 func NameCheckAbiFieldFindingReadFof(row NameRow, words []NameWordText) NameFindingText {
-	if !NameCheckAbiFieldPattern.MatchString(string(row.DeclaredName)) {
+	if !NameCheckAbiFieldPattern.MatchString(string(row.NameRowDeclaredName)) {
 		return "field without the prefix input_ or output_, R23"
 	}
-	if (row.Kind == "abi_field_input" && words[0] != "input") || (row.Kind == "abi_field_output" && words[0] != "output") {
+	if (row.NameRowDeclarationType == "abi_field_input" && words[0] != "input") || (row.NameRowDeclarationType == "abi_field_output" && words[0] != "output") {
 		return NameFindingText("prefix " + words[0] + "_ in the other group of fields, R23")
 	}
 	bytesWord := slices.Contains(words, "bytes")
-	if bytesWord && row.Kind != "abi_field_bytes" {
+	if bytesWord && row.NameRowDeclarationType != "abi_field_bytes" {
 		return "bytes before the last field, R22"
 	}
-	if !bytesWord && row.Kind == "abi_field_bytes" {
+	if !bytesWord && row.NameRowDeclarationType == "abi_field_bytes" {
 		return "last field without the word bytes, R22"
 	}
 	if len(words) == 2 {
@@ -120,7 +120,7 @@ func NameCheckAbiFieldFindingReadFof(row NameRow, words []NameWordText) NameFind
 		hostObject := word == "string" || (word == "buffer" && words[wordIndex-1] == "byte")
 		specific = specific || hostObject || (!NameCheckAbiUnspecificWords[word] && !NameCheckTypeWords[word])
 	}
-	if slices.Contains(words, "offset") && !NameCheckAbiOffsetPartsPattern.MatchString(string(row.DeclaredName)) {
+	if slices.Contains(words, "offset") && !NameCheckAbiOffsetPartsPattern.MatchString(string(row.NameRowDeclaredName)) {
 		return "offset does not say which byte and from where, R25"
 	}
 	return ""

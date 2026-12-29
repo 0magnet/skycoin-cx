@@ -538,11 +538,11 @@ per-expression native copies.
 * With `includeMemory` the memory goes in too, from its first to its last
   nonzero byte. Without it `Deserialize` makes zeroed memory of the same
   size, so literals in the data segment read as zero.
-* With a non-nil `ast.SerializeCodec`, such as a `*lz4codec.Codec`
+* With a non-nil `ast.SerializeCodec`, such as a `*compression.Lz4BlockCodec`
   (`t0-cx-compiler-compression`), the memory always goes
-  in and the result is one LZ4 block from `Codec.Compress`. The block does
-  not store the original length, so `Codec.Decompress` relies on the limits
-  set in `lz4codec.Config`. `Deserialize` must be given a codec when the
+  in and the result is one LZ4 block from `Lz4BlockCodec.SerializedBytesCompressFon`. The block does
+  not store the original length, so `Lz4BlockCodec.SerializedBytesDecompressFon` relies on the limits
+  set in `compression.Lz4BlockCodecSizeLimits`. `Deserialize` must be given a codec when the
   bytes were compressed.
 * `Deserialize` leaves `CompileErrorPrint` nil. The caller sets it, as
   `printer.CompileErrorsRegister` does.

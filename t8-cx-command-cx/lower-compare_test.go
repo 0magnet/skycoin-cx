@@ -224,7 +224,7 @@ func lowerCompareClip(out []byte) []byte {
 }
 
 // lowerCompareHarnessRun matches a t1-cx-tools-programtest entry, its files and flags.
-var lowerCompareHarnessRun = regexp.MustCompile(`t\.(?:Run|RunEx|RunWant)\("([^"]+)"`)
+var lowerCompareHarnessRun = regexp.MustCompile(`t\.(?:CxTestWithExitCodeExecuteFon|CxTestWithFlagsExecuteFon|CxTestWithRequiredOutputTextExecuteFon)\("([^"]+)"`)
 
 // lowerComparePrograms lists each .cx file of tests/ alone, then each entry
 // of the t1-cx-tools-programtest harness that compiles several files together and passes

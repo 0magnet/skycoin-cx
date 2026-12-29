@@ -21,18 +21,18 @@ const (
 
 // runGuideSnippetTests compiles each ```cx block of LanguageGuide.md that has a func main with cx -ast.
 // A block fenced ```cx compile-error must fail to compile instead.
-func runGuideSnippetTests(t *testrunner.TestRunner, workingDir testrunner.DirectoryPathText) {
+func runGuideSnippetTests(t *testrunner.CxTestExecutor, workingDir testrunner.DirectoryPathText) {
 	guide, err := os.ReadFile(filepath.Join(string(workingDir), "..", "LanguageGuide.md"))
 	if err != nil {
 		fmt.Printf("guide snippets: %v\n", err)
-		t.TestCount++
+		t.CxTestExecutorTestCount++
 		return
 	}
 
 	snippetDir, err := os.MkdirTemp(string(workingDir), "guide-snippets-")
 	if err != nil {
 		fmt.Printf("guide snippets: %v\n", err)
-		t.TestCount++
+		t.CxTestExecutorTestCount++
 		return
 	}
 	defer os.RemoveAll(snippetDir)
@@ -68,10 +68,10 @@ func runGuideSnippetTests(t *testrunner.TestRunner, workingDir testrunner.Direct
 		snippetFileName := fmt.Sprintf("guide-L%04d.cx", startLine)
 		if err := os.WriteFile(filepath.Join(snippetDir, snippetFileName), []byte(source), 0o644); err != nil {
 			fmt.Printf("guide snippets: %v\n", err)
-			t.TestCount++
+			t.CxTestExecutorTestCount++
 			continue
 		}
 		path := filepath.Base(snippetDir) + "/" + snippetFileName
-		t.Run(testrunner.CommandLineText("-ast "+path), expectedCode, testrunner.TestDescriptionText(fmt.Sprintf("LanguageGuide.md line %d", startLine)))
+		t.CxTestWithExitCodeExecuteFon(testrunner.CommandLineText("-ast "+path), expectedCode, testrunner.TestDescriptionText(fmt.Sprintf("LanguageGuide.md line %d", startLine)))
 	}
 }

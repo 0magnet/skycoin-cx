@@ -36,7 +36,7 @@ func main() {
 		os.Exit(2)
 	}
 	var archive bytes.Buffer
-	if err := corearchive.Write(&archive, coreDirectory, corearchive.PlatformOperatingSystemName(*goos), corearchive.PlatformArchitectureName(*goarch)); err != nil {
+	if err := corearchive.CxRuntimeExecutableArchiveWriteFon(&archive, coreDirectory, corearchive.PlatformOperatingSystemName(*goos), corearchive.PlatformArchitectureName(*goarch)); err != nil {
 		fmt.Fprintln(os.Stderr, "corearchivewrite:", err)
 		os.Exit(1)
 	}

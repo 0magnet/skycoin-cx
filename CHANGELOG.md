@@ -6,6 +6,10 @@
 
 - `cx abi-host-server --agents=N --environments=N` runs the CX code of several agents in one process, each environment with its own files in memory, clock and random numbers. An agent connects over TCP on 127.0.0.1 with a key that the server prints, and sends structs such as `cx-ir-run_start-from-cx-source`. A Go program that embeds cx uses `t3-cx-host-cxabihostserver`. `ProgramRunOptionsSourceText` gives `ProgramRun` a CX source from memory. See docs/CxAbiHostServer.md.
 
+#### Go packages
+
+- The exported Go names of the output, names, testrunner, corearchive and compression packages say what they are, such as `compression.Lz4BlockCodec` for `compression.Codec` and `output.CxIrRunOutputWriter` for `output.Writer`. A renamed function ends with its verb and then `Fof`, when it changes no data, or `Fon`, when it does.
+
 #### Language
 
 - Language version 2612290007. The 23 functions of `sys/osproc`, `sys/time`, `sys/regexp`, `sys/gltext` and `sys/cxshell` have new names, and an old name is a compile error that says the new one, a method such as `Find` of `regexp.Regexp` too. Each name ends with its verb and then `Fof` or `Fon`. `osproc.Run` is now `osproc.CommandWithJoinedOutputExecuteFon` and `time.UnixNano` is `time.UnixTimeInNanosecondsReadFof`. LanguageGuide.md lists all of them.

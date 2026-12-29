@@ -151,7 +151,7 @@ func buildCoreFind(sources coresSources, libraries []syspackages.PackageLibraryN
 
 // coresCachedVerified returns the core name of directory when its hash is
 // the one of hashes, or of the sums file of directory when hashes is nil.
-func coresCachedVerified(directory hostpath.CoreDirectory, coreFileName corearchive.EntryFileName, hashes map[corearchive.EntryFileName]corearchive.EntryHashHexText) (hostpath.Path, bool) {
+func coresCachedVerified(directory hostpath.CoreDirectory, coreFileName corearchive.CxRuntimeExecutableArchiveFileName, hashes map[corearchive.CxRuntimeExecutableArchiveFileName]corearchive.CxRuntimeExecutableArchiveFileHashHexText) (hostpath.Path, bool) {
 	if hashes == nil {
 		sumsPath, err := directory.CoreFileJoin(string(corearchive.SumsFileName))
 		if err != nil {
@@ -179,7 +179,7 @@ func coresCachedVerified(directory hostpath.CoreDirectory, coreFileName corearch
 // coresArchiveExtract returns the core name of the archive cx carries,
 // unpacked into the cache under the version and the hash of the archive. A
 // cached core that does not match the archive is unpacked again.
-func coresArchiveExtract(sources coresSources, coreFileName corearchive.EntryFileName) (hostpath.Path, error) {
+func coresArchiveExtract(sources coresSources, coreFileName corearchive.CxRuntimeExecutableArchiveFileName) (hostpath.Path, error) {
 	archiveHash := digest.CxHashOfBytes(sources.coresSourcesArchive)
 	version := sources.coresSourcesVersion
 	if moduleVersionDevel(version) {
@@ -189,14 +189,14 @@ func coresArchiveExtract(sources coresSources, coreFileName corearchive.EntryFil
 	if err != nil {
 		return hostpath.Path{}, err
 	}
-	platform, err := corearchive.Platform(sources.coresSourcesArchive)
+	platform, err := corearchive.CxRuntimeExecutableArchivePlatformReadFof(sources.coresSourcesArchive)
 	if err != nil {
 		return hostpath.Path{}, err
 	}
 	if platform != corearchive.PlatformTextOf(corearchive.PlatformOperatingSystemName(runtime.GOOS), corearchive.PlatformArchitectureName(runtime.GOARCH)) {
 		return hostpath.Path{}, fmt.Errorf("cx carries the cores of %s, not of %s, rebuild cx with make build", platform, runtime.GOOS+"/"+runtime.GOARCH)
 	}
-	hashes, err := corearchive.Sums(sources.coresSourcesArchive)
+	hashes, err := corearchive.CxRuntimeExecutableArchiveFileHashesReadFof(sources.coresSourcesArchive)
 	if err != nil {
 		return hostpath.Path{}, err
 	}
@@ -207,7 +207,7 @@ func coresArchiveExtract(sources coresSources, coreFileName corearchive.EntryFil
 	if err != nil {
 		return hostpath.Path{}, err
 	}
-	core, err := corearchive.CoreExtract(sources.coresSourcesArchive, coreFileName)
+	core, err := corearchive.CxRuntimeExecutableExtractFof(sources.coresSourcesArchive, coreFileName)
 	if err != nil {
 		return hostpath.Path{}, err
 	}
@@ -305,7 +305,7 @@ func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hos
 		return hostpath.CoreDirectory{}, fmt.Errorf("go list -m %s@%s gave no module directory: %v", buildversion.ModulePath, version, err)
 	}
 
-	cores := map[corearchive.EntryFileName][]byte{}
+	cores := map[corearchive.CxRuntimeExecutableArchiveFileName][]byte{}
 	for _, libraries := range corearchive.LibrarySets {
 		coreFileName := buildCoreFileName(libraries)
 		tags := append([]string{"netgo", "osusergo", "cxcore"}, corearchive.LibraryTags(libraries)...)

@@ -104,7 +104,7 @@ linters:
         linters: [errcheck]
       - path: ^t0-cx-tools-objmodelgen/object-model-site-counts\.go$
         linters: [errcheck, gosec]
-      - path: ^t0-cx-tools-testrunner/test-runner\.go$
+      - path: ^t0-cx-tools-testrunner/cx-test-executor\.go$
         linters: [gosec]
       - path: ^t0-cx-tools-names/name-command\.go$
         linters: [errcheck]

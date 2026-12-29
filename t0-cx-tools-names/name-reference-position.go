@@ -2,8 +2,8 @@ package main
 
 // NameReferencePosition is where a declaration starts in its repository.
 type NameReferencePosition struct {
-	Repository NameRepositoryName
-	File       NameFilePathText
-	Line       int
-	Column     int
+	NameReferencePositionRepository NameRepositoryName
+	NameReferencePositionFile       NameFilePathText
+	NameReferencePositionLine       int
+	NameReferencePositionColumn     int
 }

@@ -21,7 +21,7 @@ type Compiler struct{}
 // CompilerSourcesParse compiles sources named by names as cx compiles the
 // files of its command line, with the operations and output mode of the
 // program that runs.
-func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.Mode) (parse compileropcodes.CompilerParse) {
+func (Compiler) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode) (parse compileropcodes.CompilerParse) {
 	saved := compilerStateSave()
 	defer saved.compilerStateRestore()
 	// The compiled program is a run of its own, so its failed check is an error

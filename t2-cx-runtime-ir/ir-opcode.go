@@ -161,7 +161,7 @@ const (
 	// PrintStrMode.
 	OpcodePrintStr
 	// OpcodeOutputHandOff passes the output of the prints before it on, which
-	// the lowering adds after every print in ModeInstant and ModeThread.
+	// the lowering adds after every print in CxIrRunOutputModeInstant and CxIrRunOutputModeThread.
 	// OpcodeOutputFlush writes the output and waits until it is written, the
 	// flush of the program (decision D142).
 	OpcodeOutputHandOff

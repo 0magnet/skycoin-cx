@@ -1,5 +1,5 @@
 // Package lz4codec holds the LZ4 block codec used to compress serialized CX
-// programs. All of its state lives in a Codec value that the caller creates,
+// programs. All of its state lives in an Lz4BlockCodec value that the caller creates,
 // initializes, passes and closes explicitly.
 package compression
 
@@ -12,12 +12,12 @@ import (
 const MaxRatio = 255
 
 var (
-	// ErrNotInitialized is returned when a Codec is used before Init.
-	ErrNotInitialized = errors.New("lz4codec: codec is not initialized, call Init first")
-	// ErrInitialized is returned when Init is called twice.
+	// ErrNotInitialized is returned when an Lz4BlockCodec is used before Lz4BlockCodecBuffersAllocateFon.
+	ErrNotInitialized = errors.New("lz4codec: codec is not initialized, call Lz4BlockCodecBuffersAllocateFon first")
+	// ErrInitialized is returned when Lz4BlockCodecBuffersAllocateFon is called twice.
 	ErrInitialized = errors.New("lz4codec: codec is already initialized")
-	// ErrClosed is returned when a Codec is used or initialized after Close.
+	// ErrClosed is returned when an Lz4BlockCodec is used or initialized after Close.
 	ErrClosed = errors.New("lz4codec: codec is closed")
-	// ErrNilCodec is returned when a method is called on a nil *Codec.
+	// ErrNilCodec is returned when a method is called on a nil *Lz4BlockCodec.
 	ErrNilCodec = errors.New("lz4codec: nil codec")
 )

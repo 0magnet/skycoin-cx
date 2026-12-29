@@ -14,10 +14,10 @@ import (
 
 // newProgramCodec sizes a codec for the sample programs, whose whole memory
 // is about 3 MiB.
-func newProgramCodec(t *testing.T) *compression.Codec {
+func newProgramCodec(t *testing.T) *compression.Lz4BlockCodec {
 	t.Helper()
-	c := &compression.Codec{}
-	if err := c.Init(compression.Config{MaxInput: 8 << 20, MaxOutput: 8 << 20}); err != nil {
+	c := &compression.Lz4BlockCodec{}
+	if err := c.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 8 << 20, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: 8 << 20}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
@@ -39,7 +39,7 @@ func TestFunctionalCompressionLZ4ProgramGolden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, err := c.Decompress(want)
+	plain, err := c.SerializedBytesDecompressFon(want)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestFunctionalCompressionLZ4ProgramGolden(t *testing.T) {
 		t.Fatal("decompressed bytes differ from the old output")
 	}
 	plain = append([]byte(nil), plain...)
-	got, err := c.Compress(plain)
+	got, err := c.SerializedBytesCompressFon(plain)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, err := c.Decompress(b)
+	plain, err := c.SerializedBytesDecompressFon(b)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,18 +120,18 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 // A codec that is not initialized or is closed is an error, not a panic.
 func TestFunctionalSerializeCodecMisuse(t *testing.T) {
 	prgrm := generateSampleProgramFromCXEvolves(t, false)
-	closed := &compression.Codec{}
-	if err := closed.Init(compression.Config{MaxInput: 1, MaxOutput: 1}); err != nil {
+	closed := &compression.Lz4BlockCodec{}
+	if err := closed.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 1, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: 1}); err != nil {
 		t.Fatal(err)
 	}
 	if err := closed.Close(); err != nil {
 		t.Fatal(err)
 	}
 	for name, tc := range map[string]struct {
-		c    *compression.Codec
+		c    *compression.Lz4BlockCodec
 		want error
 	}{
-		"before Init": {&compression.Codec{}, compression.ErrNotInitialized},
+		"before Init": {&compression.Lz4BlockCodec{}, compression.ErrNotInitialized},
 		"after Close": {closed, compression.ErrClosed},
 	} {
 		if _, err := ast.CXProgramSerialize(prgrm, false, tc.c); !errors.Is(err, tc.want) {
