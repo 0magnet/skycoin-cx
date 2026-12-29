@@ -28,7 +28,7 @@ type FileSystem interface {
 	// FileSystemDirectoryEntriesRead returns the entries of the directory
 	// programPath in any order. DirectoryList sorts them.
 	FileSystemDirectoryEntriesRead(programPath FileSystemPathText) ([]FileSystemEntry, error)
-	// FileSystemWorkingDirectoryRead returns what os.GetWorkingDirectory
+	// FileSystemWorkingDirectoryRead returns what os.WorkingDirectoryPathReadFof
 	// gives, the host directory for the OS backing.
 	FileSystemWorkingDirectoryRead() string
 }

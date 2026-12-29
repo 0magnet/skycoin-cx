@@ -5,7 +5,7 @@ import (
 	"io"
 )
 
-// FileLog is the file log of one program run, which os.LogFile and cx
+// FileLog is the file log of one program run, which os.FileAccessLogEnabledSetFon and cx
 // --debug-file-access turn on. The path a program passes carries it to the
 // file operations, so programs that run at the same time log apart. The zero
 // value and nil log nothing.
@@ -19,10 +19,10 @@ func (fileLog *FileLog) fileLogEnabled() bool {
 	return fileLog != nil && fileLog.FileLogWriter != nil
 }
 
-// fileLogPrint prints one line of the file log that os.LogFile turns on: the
+// fileLogPrint prints one line of the file log that os.FileAccessLogEnabledSetFon turns on: the
 // operation on pathText in root, or its failure when fileError is not nil.
 // A writer that fails gets no more lines, as the log is advice.
-// VIOLATION STRHOT-357: B, the file log text, only while os.LogFile has turned it on, #412.
+// VIOLATION STRHOT-357: B, the file log text, only while os.FileAccessLogEnabledSetFon has turned it on, #412.
 func (fileLog *FileLog) fileLogPrint(operation FileOperationCode, fileSystem FileSystem, pathText []byte, fileError *FileError) {
 	var err error
 	switch {
