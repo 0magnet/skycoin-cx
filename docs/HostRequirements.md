@@ -1,0 +1,160 @@
+# Requirements for the ways to run a CX host
+
+Synth asked for this document on 2026-12-29. It says what each way to run a
+host must do. [CxHostAbi.md](CxHostAbi.md) describes the commands and
+[HostSeparation.md](HostSeparation.md) the rule that CX reaches the computer
+through the host only.
+
+A CX program asks for work with commands. The host does the work. There are
+five ways to put the two together, and a server that offers many hosts.
+
+| | way | struct of the ABI | process of the host | memory of the buffers | state |
+|---|---|---|---|---|---|
+| A | native function without the ABI | no | same | shared | only in the C runtime of the LLVM target, to be replaced by B or C |
+| B | one function per ABI command | no | same | shared | not built |
+| C | ABI struct in the same process | yes | same | shared | built, used by both loops, `cx build` and js/wasm |
+| D | ABI struct to another process on the same computer | yes | other | shared between the two processes | not built |
+| E | ABI struct to a remote computer | yes | other | copied | not built |
+| F | CX host ABI server | yes | as C, D or E | as C, D or E | not built |
+
+## All ways
+
+1. The source of a CX program is the same for B to F. The caller that starts
+   the program picks the way, and the program cannot ask which one it has.
+2. B to F have the same commands with the same inputs, outputs and error
+   numbers. The table in `t1-cx-core-hostabi` is the only place that defines
+   them, and the code of every way is generated from it or reads it.
+3. The same commands on the same host give the same results in B to F. One test
+   program runs on every way, and the test compares the outputs.
+4. One function checks the permissions, in front of the host. A host does not
+   check them itself, and no way goes around the check.
+5. Record and replay work in B to F. A record made with one way replays with
+   every other one.
+6. A command that a host cannot answer returns an error. It does not end the
+   program and it does not wait for ever.
+7. The state of a run lies in its state struct. Two runs in one process share
+   nothing.
+
+## A. Native function without the ABI
+
+The compiled program calls the operating system or the C library itself, as
+the C runtime of `cx build --target=llvm` does today.
+
+1. This way has no permission check for each command, no record and no replay.
+   It is therefore only for a trusted program on the computer of its user.
+2. No new library uses it. HOST-064 of `host-codes.txt` lists the calls that
+   are left, and the list only shrinks.
+3. `cx build` says so when an executable contains such calls.
+
+## B. One function per ABI command
+
+The compiled program calls one function for each command. The inputs of the
+command are the arguments, the outputs and the error are the results.
+
+1. The function has the inputs and outputs of the command in the order of the
+   table. It has no other argument than the state of the run.
+2. No struct is written, so the call costs no more than a function call and
+   the work.
+3. Bytes are passed as an address and a count in the memory of the program.
+   The host does not keep the address after the call.
+4. It is for the native target. The build picks B or C, and a program cannot
+   mix them.
+5. A recorder in front of the function writes the same record as for C.
+
+## C. ABI struct in the same process
+
+The CX executor fills the struct and calls `CommandHostRun` of the host.
+
+1. The host reads the inputs in place and writes the outputs and the error in
+   place. No field is copied a second time.
+2. The host does not keep the address of the struct after the call.
+3. The program cannot reach the struct.
+4. A command that waits gives the run back to the caller, so one thread can
+   serve many runs.
+
+## D. ABI struct to another process on the same computer
+
+The host runs as a daemon. An error or a crash of the host does not reach the
+memory of the program, and the operating system limits what the host may do.
+
+1. The two processes share the ring of the structs and the memory of the
+   buffers. Nothing else is shared.
+2. The host copies the inputs out of the shared memory before it checks them,
+   so a changed input after the check has no effect.
+3. No field holds an address of a process. Every place is an index into the
+   shared memory, as `buffer_address` is today.
+4. The connection starts with the language version and a checksum of the
+   command table. A host with another table refuses the connection.
+5. Only the user that started the daemon can connect, unless its caller allows
+   others.
+6. When the host process ends, the run ends with a runtime error that says so.
+   When the program ends, the host closes its files and frees its strings and
+   buffers.
+7. The program waits without using the processor while the host works.
+
+## E. ABI struct to a remote computer
+
+The structs go over a network connection, such as TCP or a skywire connection.
+
+1. The bytes on the connection are the struct as it lies in memory, little
+   endian, followed by the bytes of the command. There is no second format.
+2. No memory is shared. Before a command that reads a buffer, the changed bytes
+   of that buffer are sent. After a command that writes one, the written bytes
+   come back.
+3. Several structs can be sent together when none needs a result of another
+   one before it.
+4. Both sides check the key of the other one, and the connection is encrypted.
+   Plain TCP is for tests on one computer.
+5. Each struct has a sequence number on the connection. After a lost
+   connection the program asks for the result of the last number. The host
+   does no command twice.
+6. A time limit decides when a connection is lost. The run then waits or ends,
+   as its caller chose.
+7. The host limits the size of a struct, of the buffers and of the commands
+   per second, because it does not trust the other side.
+8. Permissions belong to the key of the other side, and the remote host checks
+   them.
+
+## F. CX host ABI server
+
+The server holds an array of environments and gives them to agents. An
+environment is one host with its own state.
+
+1. An environment has its own files, clock, random seed, strings, buffers,
+   permissions and limits. Nothing in it can be reached from another one.
+2. An environment has a gid. An agent has the gids of one or more environments
+   and reaches only these. The server checks this for every command.
+3. The number of agents and of environments has a limit that the caller sets.
+4. The commands that create, copy, stop and remove an environment and that give
+   one to an agent are an ABI of their own. A CX program that runs in an
+   environment does not have them.
+5. Each environment names its host, for example the real computer or a host
+   that keeps everything in memory.
+6. An environment over its limit ends alone. The others go on.
+7. An environment can be saved and restored, and goes on with the same
+   results.
+8. Each environment has its own record. Its replay does not need the others.
+9. An agent connects by C, D or E, and the environment is the same for all
+   three.
+10. Two agents may share an environment only when the caller allows it. The
+    order of their commands is then part of the record.
+
+## Tests
+
+| test | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|
+| the same program gives the same output | yes | yes | yes | yes | yes | yes |
+| a forbidden command is refused | no | yes | yes | yes | yes | yes |
+| a record replays, also with another way | no | yes | yes | yes | yes | yes |
+| the host ends during a command | no | no | no | yes | yes | yes |
+| the connection ends and comes back | no | no | no | no | yes | with E |
+| a host with another command table is refused | no | no | no | yes | yes | yes |
+| N environments do not reach each other | no | no | no | no | no | yes |
+
+## Order
+
+1. One test program on every target that exists.
+2. A host that keeps everything in memory.
+3. F with C, N environments in one process.
+4. D and then E, first as a way to run one host, then for F.
+5. B or C for the native target, which replaces A, and C for the image target.

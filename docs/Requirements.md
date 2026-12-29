@@ -32,6 +32,9 @@ or pull request is named.
    `cxshell` runs inside the process on the environment's file backing, with
    no host processes, network or clock.
 
+The ways to run a host, from a function call to a server, have their own
+[requirements](HostRequirements.md).
+
 ## Dependencies and builds
 
 7. **Dependencies are packaged locally.** (2026-12-02) A project keeps its
