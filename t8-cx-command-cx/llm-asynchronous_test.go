@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
@@ -319,9 +320,18 @@ func TestFunctionalLlmDecodeWaitStop(t *testing.T) {
 			var reader ProgramRunStateReader
 			var output bytes.Buffer
 			ended := make(chan int, 1)
+			decodeExecutor := decodeExecutorScriptedMake(2, 1)
 			go func() {
-				ended <- ProgramRun([]string{"--executor=" + executor, llmLibraries, "--sandbox=" + t.TempDir(), path}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStopContext: ctx, ProgramRunOptionsStateReader: &reader, ProgramRunOptionsDecodeExecutor: decodeExecutorScriptedMake(2, 1)})
+				ended <- ProgramRun([]string{"--executor=" + executor, llmLibraries, "--sandbox=" + t.TempDir(), path}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStopContext: ctx, ProgramRunOptionsStateReader: &reader, ProgramRunOptionsDecodeExecutor: decodeExecutor})
 			}()
+			// The run is in the same state during the waits that bring an answer.
+			select {
+			case <-decodeExecutor.decodeExecutorScriptedLastWait:
+			case code := <-ended:
+				t.Fatalf("the run ended with %d", code)
+			case <-time.After(30 * time.Second):
+				t.Fatal("the run does not wait for its last output")
+			}
 			programRunStateWait(t, &reader, runstate.CxRunStateCodeDecodeAnswerWait)
 			cancel()
 			if code := <-ended; code != valuetypes.CXRuntimeStopped {

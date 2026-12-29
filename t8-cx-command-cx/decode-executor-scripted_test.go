@@ -19,12 +19,15 @@ type decodeExecutorScripted struct {
 	contexts                    map[int64][]int32
 	waitCount                   int
 	removeCount                 int
-	waitEnd                     chan struct{}
-	waitEndOnce                 sync.Once
+	// decodeExecutorScriptedLastWait closes when the wait without an answer starts.
+	decodeExecutorScriptedLastWait     chan struct{}
+	decodeExecutorScriptedLastWaitOnce sync.Once
+	waitEnd                            chan struct{}
+	waitEndOnce                        sync.Once
 }
 
 func decodeExecutorScriptedMake(order ...int) *decodeExecutorScripted {
-	return &decodeExecutorScripted{decodeExecutorScriptedOrder: order, answers: map[int64]cxabi.CxAbiLlmDecodeOutput{}, contexts: map[int64][]int32{}, waitEnd: make(chan struct{})}
+	return &decodeExecutorScripted{decodeExecutorScriptedOrder: order, answers: map[int64]cxabi.CxAbiLlmDecodeOutput{}, contexts: map[int64][]int32{}, waitEnd: make(chan struct{}), decodeExecutorScriptedLastWait: make(chan struct{})}
 }
 
 func (executor *decodeExecutorScripted) CxAbiLlmDecodeExecutorDecodeStartFon(decodeGid int64, contextTokens []int32) {
@@ -41,6 +44,7 @@ func (executor *decodeExecutorScripted) CxAbiLlmDecodeExecutorOutputReadFof(deco
 func (executor *decodeExecutorScripted) CxAbiLlmDecodeExecutorOutputWaitFof(int64) {
 	executor.waitCount++
 	if len(executor.decodeExecutorScriptedOrder) == 0 {
+		executor.decodeExecutorScriptedLastWaitOnce.Do(func() { close(executor.decodeExecutorScriptedLastWait) })
 		<-executor.waitEnd
 		return
 	}
