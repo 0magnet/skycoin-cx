@@ -110,7 +110,8 @@ runs the command. The old loop waits in place. `ProgramStopRequest` ends a wait.
 `ProgramRunOptionsDecodeExecutor` of `ProgramRun`, or as the executor of the `LlmHost`
 of `t2-cx-host-hostabillm` in `ProgramHostAbiHost` of a `CXProgram`. Without an
 `LlmHost` every command of these host ABIs gives the error 9. CX has no executor of
-its own and knows no server or vendor. The executor
-repeats failed requests, keeps its own log with times, and decides which failure
-ends the run. The `cx` command has none, so each decode gives the error 9 there.
+its own and knows no server or vendor. The one for servers with an HTTP interface is
+`llmexecutor-go` in [skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents).
+An executor repeats failed requests, keeps its own log with times, and decides which
+failure ends the run. The `cx` command has none, so each decode gives the error 9 there.
 `cx build` refuses a program that uses these host ABIs.
