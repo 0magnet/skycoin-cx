@@ -4,8 +4,8 @@ package output
 
 import "io"
 
-// ThreadAvailable says that this build runs one thread, so ModeThread writes
-// as ModeInstant.
+// ThreadAvailable says that this build runs one thread, so CxIrRunOutputModeThread writes
+// as CxIrRunOutputModeInstant.
 const ThreadAvailable = false
 
 type ring struct{}

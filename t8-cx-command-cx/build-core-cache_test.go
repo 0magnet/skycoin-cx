@@ -36,7 +36,7 @@ func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
 		}
 	}
 	var archive bytes.Buffer
-	if err := corearchive.Write(&archive, directory, corearchive.PlatformOperatingSystemName(goos), corearchive.PlatformArchitectureName(goarch)); err != nil {
+	if err := corearchive.CxRuntimeExecutableArchiveWriteFon(&archive, directory, corearchive.PlatformOperatingSystemName(goos), corearchive.PlatformArchitectureName(goarch)); err != nil {
 		t.Fatal(err)
 	}
 	return archive.Bytes()
@@ -100,8 +100,8 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	if err := os.MkdirAll(built, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cores := map[corearchive.EntryFileName][]byte{corearchive.EntryFileName(name): []byte("built " + name)}
-	if err := os.WriteFile(filepath.Join(built, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+	cores := map[corearchive.CxRuntimeExecutableArchiveFileName][]byte{corearchive.CxRuntimeExecutableArchiveFileName(name): []byte("built " + name)}
+	if err := os.WriteFile(filepath.Join(built, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(built, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
@@ -171,7 +171,7 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(directory, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(directory, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(directory, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
@@ -202,7 +202,7 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	if err := os.MkdirAll(longBuilt, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(longBuilt, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(longBuilt, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(longBuilt, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {

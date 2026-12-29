@@ -51,7 +51,7 @@ var (
 // in output mode mode. table is the type table of reflect and store the
 // images of the old loop, nil on vm, which passes its own to every call. It
 // keeps LibraryCompiler.
-func LibraryPrepare(operations *opcodetable.OpcodeSet, mode output.Mode, table []byte, store *ir.ImageStore) {
+func LibraryPrepare(operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode, table []byte, store *ir.ImageStore) {
 	room := LibraryRoomDefault
 	Library = LibraryState{
 		LibraryCompiler:      Library.LibraryCompiler,

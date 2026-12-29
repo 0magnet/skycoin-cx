@@ -29,7 +29,7 @@ const buildCommand = "build"
 
 // buildCoreName starts the file name of every core binary, see
 // buildCoreFileName.
-const buildCoreName = string(corearchive.CoreName)
+const buildCoreName = string(corearchive.CxRuntimeExecutableFileNamePrefix)
 
 // buildTargetTexts are the --target spellings of the codes.
 var buildTargetTexts = [...]string{
@@ -214,7 +214,7 @@ func buildOutputDefault(sources []string) (string, string) {
 // buildCoreFileName returns the file name of the core that links exactly
 // libraries, in number order: cx-core, then -<library> for each, so
 // cx-core-file-net links file and net. make build builds every one.
-func buildCoreFileName(libraries []syspackages.PackageLibraryName) corearchive.EntryFileName {
+func buildCoreFileName(libraries []syspackages.PackageLibraryName) corearchive.CxRuntimeExecutableArchiveFileName {
 	return corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(runtime.GOOS))
 }
 

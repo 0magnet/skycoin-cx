@@ -110,8 +110,8 @@ func ImageFileDecode(file []byte) (Image, ImageFileProblem) {
 	for i := range image.ImageOperationsEnabled {
 		image.ImageOperationsEnabled[i] = reader.uint64Read()
 	}
-	if mode := reader.uint32Read(); mode < uint32(output.ModeCount) {
-		image.ImageOutputMode = output.Mode(mode)
+	if mode := reader.uint32Read(); mode < uint32(output.CxIrRunOutputModeCount) {
+		image.ImageOutputMode = output.CxIrRunOutputMode(mode)
 	} else if !reader.imageFileReaderShort {
 		return Image{}, ImageFileProblemVersion
 	}

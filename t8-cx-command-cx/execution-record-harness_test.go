@@ -44,7 +44,7 @@ func executionRecordHarnessNew(t *testing.T) executionRecordHarness {
 // directory returns the folder name runs in, the class folder of tests/
 // that holds its first program, or tests/ itself.
 func (harness executionRecordHarness) directory(name string) string {
-	return string(testrunner.ProgramDirectoryPathFind(testrunner.DirectoryPathText(harness.tests), strings.Fields(name)))
+	return string(testrunner.TestClassDirectoryPathFindFof(testrunner.DirectoryPathText(harness.tests), strings.Fields(name)))
 }
 
 // cxArguments returns the cx arguments of name with the program arguments

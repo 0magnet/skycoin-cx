@@ -58,12 +58,12 @@ func coreImageRun() int32 {
 	if coreImageClockRead(&image) {
 		machine.MachineClockCxAbiProgramRunHostReference = cxabi.CxAbiProgramRunHostReferenceMakeFof(cxAbiHostImageClock{})
 	}
-	return coreImageMachineRun(machine, output.WriterNew(os.Stdout, image.ImageOutputMode))
+	return coreImageMachineRun(machine, output.CxIrRunOutputWriterMakeFon(os.Stdout, image.ImageOutputMode))
 }
 
 // coreImageMachineRun runs the init entry and then main, as
 // ExecutorVmRunMachine of t6-cx-command-programrun does.
-func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
+func coreImageMachineRun(machine *vm.Machine, writer *output.CxIrRunOutputWriter) int32 {
 	image := machine.MachineImage
 	framePointer := uint32(0)
 	if image.ImageEntryInit != ir.ImageFuncNone {
@@ -85,13 +85,13 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 // stop, and waiting until it is written at every stop but a full output.
 // An error prints the line a native program prints, with no call stack,
 // as the image holds no variable values to print. ended is an os.CxIrRunExitFon.
-func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
+func coreImageEntryRun(machine *vm.Machine, writer *output.CxIrRunOutputWriter, entry uint32, framePointer uint32) (code int32, ended bool) {
 	stop := machine.Run(entry, framePointer)
 	for {
 		if stop == vm.StopOutputFull {
-			writer.WriterHandOff(machine.MachineOutput)
+			writer.CxIrRunOutputWriterBytesWriteFon(machine.MachineOutput)
 		} else {
-			writer.WriterFlush(machine.MachineOutput)
+			writer.CxIrRunOutputWriterFlushFon(machine.MachineOutput)
 		}
 		machine.MachineOutput = machine.MachineOutput[:0]
 		switch {

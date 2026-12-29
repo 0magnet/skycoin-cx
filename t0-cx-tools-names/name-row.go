@@ -2,15 +2,15 @@ package main
 
 // NameRow is one declared name and where it is declared.
 type NameRow struct {
-	Repository   NameRepositoryName
-	Language     NameLanguageName
-	Package      NamePackageName
-	File         NameFilePathText
-	Line         int
-	Column       int
-	DeclaredName NameDeclaredIdentifier
-	Kind         NameKindName
-	Parent       NameParentText
-	Exported     bool
-	TestFile     bool
+	NameRowRepository      NameRepositoryName
+	NameRowLanguage        NameLanguageName
+	NameRowPackage         NamePackageName
+	NameRowFile            NameFilePathText
+	NameRowLine            int
+	NameRowColumn          int
+	NameRowDeclaredName    NameDeclaredIdentifier
+	NameRowDeclarationType NameDeclarationTypeName
+	NameRowParent          NameParentText
+	NameRowExported        bool
+	NameRowTestFile        bool
 }

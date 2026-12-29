@@ -308,8 +308,8 @@ func buildLlvmRuntime(clang string, directory hostpath.Path, defines []string) (
 
 // buildLlvmOutputThread reports whether mode writes the output from a
 // second thread, which a native program starts (decision D142).
-func buildLlvmOutputThread(mode output.Mode) bool {
-	return mode == output.ModeThread
+func buildLlvmOutputThread(mode output.CxIrRunOutputMode) bool {
+	return mode == output.CxIrRunOutputModeThread
 }
 
 // buildLlvmCxirRefusal is why a program that calls sys/cxir has no native

@@ -121,7 +121,7 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 
 	image.ImageOperationsEnabled = prgrm.ProgramOperationsEnabled
 	image.ImageOutputMode = prgrm.ProgramOutputMode
-	s.stateHandOff = prgrm.ProgramOutputMode != output.ModeBatch
+	s.stateHandOff = prgrm.ProgramOutputMode != output.CxIrRunOutputModeBatch
 
 	if packageIndex, found := prgrm.Packages[prgrm.CxIrState.CxIrStateNameMain]; found {
 		mainPackage, err := prgrm.PackageFromArrayGet(packageIndex)

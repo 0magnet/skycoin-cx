@@ -79,7 +79,7 @@ func (c *GoCollector) AbiCommandRowAddFon(row *ast.CompositeLit) {
 }
 
 // AbiCommandFieldsAddFon records the names of a list of fields. nil is a command without them.
-func (c *GoCollector) AbiCommandFieldsAddFon(fieldNames ast.Expr, kind NameKindName, commandName NameParentText) {
+func (c *GoCollector) AbiCommandFieldsAddFon(fieldNames ast.Expr, kind NameDeclarationTypeName, commandName NameParentText) {
 	if fieldNames == nil || types.ExprString(fieldNames) == "nil" {
 		return
 	}
@@ -95,7 +95,7 @@ func (c *GoCollector) AbiCommandFieldsAddFon(fieldNames ast.Expr, kind NameKindN
 
 // AbiCommandTextAddFon records a string literal, or the Go text of any other expression, which
 // no rule of the names accepts.
-func (c *GoCollector) AbiCommandTextAddFon(expression ast.Expr, kind NameKindName, commandName NameParentText) NameParentText {
+func (c *GoCollector) AbiCommandTextAddFon(expression ast.Expr, kind NameDeclarationTypeName, commandName NameParentText) NameParentText {
 	declaredText := types.ExprString(expression)
 	if literal, ok := expression.(*ast.BasicLit); ok && literal.Kind == token.STRING {
 		if unquoted, err := strconv.Unquote(literal.Value); err == nil {

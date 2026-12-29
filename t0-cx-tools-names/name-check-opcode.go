@@ -10,10 +10,10 @@ var NameCheckOpcodeForeignPackages = map[NamePackageName]bool{"gl": true, "glfw"
 // verb last and then Fof or Fon, or has a word of rule R2, or "".
 func NameCheckOpcodeFindingReadFof(row NameRow) NameFindingText {
 	// A command of a host ABI is an opcode too. Its row of the command table is checked.
-	if NameCheckOpcodeForeignPackages[row.Package] || strings.HasPrefix(string(row.Package), "cx-host-abi") {
+	if NameCheckOpcodeForeignPackages[row.NameRowPackage] || strings.HasPrefix(string(row.NameRowPackage), "cx-host-abi") {
 		return ""
 	}
-	functionName := strings.TrimPrefix(string(row.DeclaredName), string(row.Package)+".")
+	functionName := strings.TrimPrefix(string(row.NameRowDeclaredName), string(row.NameRowPackage)+".")
 	words := NameWords(NameDeclaredIdentifier(functionName))
 	last := len(words) - 1
 	if last < 1 || (words[last] != "fof" && words[last] != "fon") {

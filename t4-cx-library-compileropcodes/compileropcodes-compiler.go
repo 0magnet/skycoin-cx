@@ -13,6 +13,6 @@ import (
 // mode mode. CompilerProgramLower lowers a program without errors to an image
 // file, or returns why it does not lower. Both allocate.
 type Compiler interface {
-	CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.Mode) CompilerParse
+	CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode) CompilerParse
 	CompilerProgramLower(prgrm *ast.CXProgram) (file []byte, problem []byte)
 }

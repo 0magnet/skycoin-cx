@@ -148,11 +148,11 @@ func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
 // other stop waits until the output is written, so an error or a failed test
 // prints after it. ended is an os.CxIrRunExitFon or a stop of the run, which end it with
 // its code. Any other code than CXSuccess ends the run too.
-func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, stop vm.Stop) (code int32, ended bool) {
+func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.CxIrRunOutputWriter, stop vm.Stop) (code int32, ended bool) {
 	if stop == vm.StopOutputFull {
-		writer.WriterHandOff(machine.MachineOutput)
+		writer.CxIrRunOutputWriterBytesWriteFon(machine.MachineOutput)
 	} else {
-		writer.WriterFlush(machine.MachineOutput)
+		writer.CxIrRunOutputWriterFlushFon(machine.MachineOutput)
 	}
 	machine.MachineOutput = machine.MachineOutput[:0]
 	switch {
@@ -177,9 +177,9 @@ func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.Machine, writer *outp
 
 // executorWriter returns the writer of mode for a run of prgrm, made at the
 // first run of prgrm in mode, so a run allocates nothing (decision D142).
-func executorWriter(prgrm *ast.CXProgram, mode output.Mode) *output.Writer {
+func executorWriter(prgrm *ast.CXProgram, mode output.CxIrRunOutputMode) *output.CxIrRunOutputWriter {
 	if prgrm.ProgramVmOutputWriters[mode] == nil {
-		prgrm.ProgramVmOutputWriters[mode] = output.WriterNew(&executorStdout{executorStdoutProgram: prgrm}, mode)
+		prgrm.ProgramVmOutputWriters[mode] = output.CxIrRunOutputWriterMakeFon(&executorStdout{executorStdoutProgram: prgrm}, mode)
 	}
 	return prgrm.ProgramVmOutputWriters[mode]
 }

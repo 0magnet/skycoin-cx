@@ -29,7 +29,7 @@ func DockerFileNamesReadFof(repository NameRepositoryName, root string) ([]NameR
 		if err != nil {
 			return err
 		}
-		rows = append(rows, NameRow{Repository: repository, Language: NameLanguageDocker, File: NameFilePathText(filepath.ToSlash(relativePath)), Line: 1, Column: 1, DeclaredName: NameDeclaredIdentifier(entry.Name()), Kind: "docker_file"})
+		rows = append(rows, NameRow{NameRowRepository: repository, NameRowLanguage: NameLanguageDocker, NameRowFile: NameFilePathText(filepath.ToSlash(relativePath)), NameRowLine: 1, NameRowColumn: 1, NameRowDeclaredName: NameDeclaredIdentifier(entry.Name()), NameRowDeclarationType: "docker_file"})
 		return nil
 	})
 	return rows, err
@@ -37,10 +37,10 @@ func DockerFileNamesReadFof(repository NameRepositoryName, root string) ([]NameR
 
 // NameCheckDockerFileFindingReadFof returns why a Docker file breaks rule R28, or "".
 func NameCheckDockerFileFindingReadFof(row NameRow) NameFindingText {
-	if path.Dir(string(row.File)) != "docker" {
+	if path.Dir(string(row.NameRowFile)) != "docker" {
 		return "Docker file outside of docker/, R28"
 	}
-	if imageName, found := strings.CutSuffix(string(row.DeclaredName), ".dockerfile"); !found || imageName == "" {
+	if imageName, found := strings.CutSuffix(string(row.NameRowDeclaredName), ".dockerfile"); !found || imageName == "" {
 		return "Docker file not named IMAGE.dockerfile, R28"
 	}
 	return ""

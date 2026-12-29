@@ -67,12 +67,12 @@ func opcodeTableNamesReadFof(repository NameRepositoryName, root string, tableFi
 			if dot := strings.LastIndex(opcodeName, "."); dot > 0 {
 				namespace = NamePackageName(opcodeName[:dot])
 			}
-			kind := NameKindName("opcode")
+			kind := NameDeclarationTypeName("opcode")
 			if deprecated, ok := entry.Elts[nameIndex+2].(*ast.BasicLit); !ok || deprecated.Value != "0" {
 				kind = "opcode_deprecated"
 			}
 			position := fileSet.Position(literal.Pos())
-			rows = append(rows, NameRow{Repository: repository, Language: NameLanguageCX, Package: namespace, File: tableFile, Line: position.Line, Column: position.Column, DeclaredName: NameDeclaredIdentifier(opcodeName), Kind: kind, Exported: true})
+			rows = append(rows, NameRow{NameRowRepository: repository, NameRowLanguage: NameLanguageCX, NameRowPackage: namespace, NameRowFile: tableFile, NameRowLine: position.Line, NameRowColumn: position.Column, NameRowDeclaredName: NameDeclaredIdentifier(opcodeName), NameRowDeclarationType: kind, NameRowExported: true})
 		}
 		return false
 	})

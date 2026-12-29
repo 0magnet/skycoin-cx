@@ -59,7 +59,7 @@ type CXProgram struct {
 	ProgramOperationsEnabled opcodetable.OpcodeSet
 	// ProgramOutputMode is how the prints of a vm run reach the terminal, set
 	// from --output-mode and stored in a built program (decision D142).
-	ProgramOutputMode output.Mode
+	ProgramOutputMode output.CxIrRunOutputMode
 
 	// RuntimeError is the runtime error that ended the old loop, printed by
 	// the printer package once the loop has returned.
@@ -126,7 +126,7 @@ type CXProgram struct {
 
 	// ProgramVmOutputWriters are the writers a vm run of this program prints
 	// through, one per output mode, made at the first run in the mode.
-	ProgramVmOutputWriters [output.ModeCount]*output.Writer
+	ProgramVmOutputWriters [output.CxIrRunOutputModeCount]*output.CxIrRunOutputWriter
 
 	// ProgramOsprocTraceSink receives each osproc.CommandWithJoinedOutputExecuteFon and
 	// osproc.CommandWithSeparateOutputsExecuteFon when the host traces the run, nil otherwise.

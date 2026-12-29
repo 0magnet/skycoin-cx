@@ -19,17 +19,17 @@ func CXTokenize(source []byte) []CXToken {
 			return false
 		}
 		last := tokens[len(tokens)-1]
-		switch last.Kind {
+		switch last.CxTokenTypeCode {
 		case CXTokenIdent, CXTokenNumber, CXTokenString:
 			return true
 		case CXTokenPunctuation:
-			return last.Text == ")" || last.Text == "]" || last.Text == "}" || last.Text == "++" || last.Text == "--"
+			return last.CxTokenText == ")" || last.CxTokenText == "]" || last.CxTokenText == "}" || last.CxTokenText == "++" || last.CxTokenText == "--"
 		}
 		return false
 	}
 	newline := func() {
 		if semicolonNeeded() {
-			tokens = append(tokens, CXToken{Kind: CXTokenSemicolon, Text: "\n", Line: line, Column: column})
+			tokens = append(tokens, CXToken{CxTokenTypeCode: CXTokenSemicolon, CxTokenText: "\n", CxTokenLine: line, CxTokenColumn: column})
 		}
 		line++
 		column = 1
@@ -82,7 +82,7 @@ func CXTokenize(source []byte) []CXToken {
 			if position < len(source) && source[position] == current {
 				advance(1)
 			}
-			tokens = append(tokens, CXToken{Kind: CXTokenString, Text: CXTokenText(source[start:position]), Line: startLine, Column: startColumn})
+			tokens = append(tokens, CXToken{CxTokenTypeCode: CXTokenString, CxTokenText: CXTokenText(source[start:position]), CxTokenLine: startLine, CxTokenColumn: startColumn})
 		case CXIdentByte(current) || current >= 0x80:
 			start, startColumn := position, column
 			kind := CXTokenIdent
@@ -92,7 +92,7 @@ func CXTokenize(source []byte) []CXToken {
 			for position < len(source) && (CXIdentByte(source[position]) || source[position] >= 0x80 || (kind == CXTokenNumber && source[position] == '.')) {
 				advance(1)
 			}
-			tokens = append(tokens, CXToken{Kind: kind, Text: CXTokenText(source[start:position]), Line: line, Column: startColumn})
+			tokens = append(tokens, CXToken{CxTokenTypeCode: kind, CxTokenText: CXTokenText(source[start:position]), CxTokenLine: line, CxTokenColumn: startColumn})
 		default:
 			text := CXTokenText(current)
 			for _, operator := range CXOperators {
@@ -105,12 +105,12 @@ func CXTokenize(source []byte) []CXToken {
 			if text == ";" {
 				kind = CXTokenSemicolon
 			}
-			tokens = append(tokens, CXToken{Kind: kind, Text: text, Line: line, Column: column})
+			tokens = append(tokens, CXToken{CxTokenTypeCode: kind, CxTokenText: text, CxTokenLine: line, CxTokenColumn: column})
 			advance(len(text))
 		}
 	}
 	if semicolonNeeded() {
-		tokens = append(tokens, CXToken{Kind: CXTokenSemicolon, Text: "\n", Line: line, Column: column})
+		tokens = append(tokens, CXToken{CxTokenTypeCode: CXTokenSemicolon, CxTokenText: "\n", CxTokenLine: line, CxTokenColumn: column})
 	}
 	return tokens
 }
@@ -122,9 +122,9 @@ func CXIdentByte(current byte) bool {
 
 // CXFileNames returns the names declared in one CX file.
 func CXFileNames(repository NameRepositoryName, file NameFilePathText, source []byte) []NameRow {
-	parser := &CXParser{Tokens: CXTokenize(source), Repository: repository, File: file, TestFile: CXTestFile(file)}
+	parser := &CXParser{CxParserTokens: CXTokenize(source), CxParserRepository: repository, CxParserFile: file, CxParserTestFile: CXTestFile(file)}
 	parser.FileParse()
-	return parser.Rows
+	return parser.CxParserRows
 }
 
 // CXTestFile reports whether a CX file is a test program or a test fixture.

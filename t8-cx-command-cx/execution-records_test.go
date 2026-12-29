@@ -476,11 +476,11 @@ const executionRecordsImageFlagsEnv = "CX_EXECUTION_RECORDS_IMAGE_FLAGS"
 // without its class folder, from this package's folder.
 func testsProgramPathText(name string) string {
 	tests := testrunner.DirectoryPathText(filepath.Join("..", "tests"))
-	return filepath.Join(string(testrunner.ProgramDirectoryPathFind(tests, []string{name})), name)
+	return filepath.Join(string(testrunner.TestClassDirectoryPathFindFof(tests, []string{name})), name)
 }
 
 // testsProgramDirectoryText returns the folder of tests a run of args runs
 // in, the class folder that holds its first program, or tests itself.
 func testsProgramDirectoryText(tests string, args []string) string {
-	return string(testrunner.ProgramDirectoryPathFind(testrunner.DirectoryPathText(tests), args))
+	return string(testrunner.TestClassDirectoryPathFindFof(testrunner.DirectoryPathText(tests), args))
 }

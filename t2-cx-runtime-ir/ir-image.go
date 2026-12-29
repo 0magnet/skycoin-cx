@@ -50,7 +50,7 @@ type Image struct {
 	// ImageOutputMode is how the prints reach the terminal. The lowering
 	// adds OpcodeOutputHandOff for it, and the runner picks the writer of it
 	// before the run, so no print tests it (decision D142).
-	ImageOutputMode output.Mode
+	ImageOutputMode output.CxIrRunOutputMode
 }
 
 // ImageDataEnd returns the first byte after the data segment, where the

@@ -42,8 +42,8 @@ func packageStoreText(t *testing.T, key string) string {
 	if err != nil {
 		t.Fatalf("key %s: %v", key, err)
 	}
-	var codec compression.Codec
-	if err := codec.Init(compression.Config{MaxInput: 1, MaxOutput: compression.MaxRatio*len(block) + 64}); err != nil {
+	var codec compression.Lz4BlockCodec
+	if err := codec.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 1, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: compression.MaxRatio*len(block) + 64}); err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
@@ -51,7 +51,7 @@ func packageStoreText(t *testing.T, key string) string {
 			t.Error(err)
 		}
 	}()
-	text, err := codec.Decompress(block)
+	text, err := codec.SerializedBytesDecompressFon(block)
 	if err != nil {
 		t.Fatalf("key %s: %v", key, err)
 	}

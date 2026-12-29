@@ -171,7 +171,7 @@ func serializeUnusedManagersCheck(state *CxIrState) error {
 // compressCopy compresses b with codec and copies the result out of the
 // codec's buffer.
 func compressCopy(codec SerializeCodec, b []byte) ([]byte, error) {
-	out, err := codec.Compress(b)
+	out, err := codec.SerializedBytesCompressFon(b)
 	if err != nil {
 		return nil, err
 	}
@@ -181,7 +181,7 @@ func compressCopy(codec SerializeCodec, b []byte) ([]byte, error) {
 // decompressCopy decompresses b with codec and copies the result out of the
 // codec's buffer.
 func decompressCopy(codec SerializeCodec, b []byte) ([]byte, error) {
-	out, err := codec.Decompress(b)
+	out, err := codec.SerializedBytesDecompressFon(b)
 	if err != nil {
 		return nil, err
 	}
@@ -1250,12 +1250,12 @@ func serializeFunctionGidValid(prgrm *CXProgram, gid CXFunctionGid) bool {
 
 // deserializeOutputMode reads the output mode of a program. A mode this cx
 // does not have fails.
-func deserializeOutputMode(decoder *serializeDecoder, mode *output.Mode) {
+func deserializeOutputMode(decoder *serializeDecoder, mode *output.CxIrRunOutputMode) {
 	if modeCode := decoder.serializeDecoderUint(); decoder.serializeDecoderError == nil {
-		if modeCode >= uint64(output.ModeCount) {
-			decoder.serializeDecoderFailWith(serializeFailureOutputMode, modeCode, output.ModeCount)
+		if modeCode >= uint64(output.CxIrRunOutputModeCount) {
+			decoder.serializeDecoderFailWith(serializeFailureOutputMode, modeCode, output.CxIrRunOutputModeCount)
 			return
 		}
-		*mode = output.Mode(modeCode)
+		*mode = output.CxIrRunOutputMode(modeCode)
 	}
 }

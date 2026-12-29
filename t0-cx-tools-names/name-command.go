@@ -179,22 +179,22 @@ func NameDirectorySkipCheckFof(directoryBaseName string) bool {
 func NameRowsSort(rows []NameRow) {
 	sort.Slice(rows, func(leftIndex, rightIndex int) bool {
 		left, right := rows[leftIndex], rows[rightIndex]
-		if left.Repository != right.Repository {
-			return left.Repository < right.Repository
+		if left.NameRowRepository != right.NameRowRepository {
+			return left.NameRowRepository < right.NameRowRepository
 		}
-		if left.File != right.File {
-			return left.File < right.File
+		if left.NameRowFile != right.NameRowFile {
+			return left.NameRowFile < right.NameRowFile
 		}
-		if left.Line != right.Line {
-			return left.Line < right.Line
+		if left.NameRowLine != right.NameRowLine {
+			return left.NameRowLine < right.NameRowLine
 		}
-		if left.Column != right.Column {
-			return left.Column < right.Column
+		if left.NameRowColumn != right.NameRowColumn {
+			return left.NameRowColumn < right.NameRowColumn
 		}
-		if left.Kind != right.Kind {
-			return left.Kind < right.Kind
+		if left.NameRowDeclarationType != right.NameRowDeclarationType {
+			return left.NameRowDeclarationType < right.NameRowDeclarationType
 		}
-		return left.DeclaredName < right.DeclaredName
+		return left.NameRowDeclaredName < right.NameRowDeclaredName
 	})
 }
 
@@ -206,7 +206,7 @@ func NameRowsWrite(output io.Writer, rows []NameRow) error {
 		return err
 	}
 	for _, row := range rows {
-		record := []string{string(row.Repository), string(row.Language), string(row.Package), string(row.File), strconv.Itoa(row.Line), strconv.Itoa(row.Column), string(row.DeclaredName), string(row.Kind), string(row.Parent), string(YesNo(row.Exported)), string(YesNo(row.TestFile))}
+		record := []string{string(row.NameRowRepository), string(row.NameRowLanguage), string(row.NameRowPackage), string(row.NameRowFile), strconv.Itoa(row.NameRowLine), strconv.Itoa(row.NameRowColumn), string(row.NameRowDeclaredName), string(row.NameRowDeclarationType), string(row.NameRowParent), string(YesNo(row.NameRowExported)), string(YesNo(row.NameRowTestFile))}
 		if err := writer.Write(record); err != nil {
 			return err
 		}

@@ -51,8 +51,8 @@ func packageDatabaseValueWrite(t *testing.T, databasePath string, key string, va
 // stores, so the damage is in the text form and not in the compression.
 func packageDatabaseCompressed(t *testing.T, text string) []byte {
 	t.Helper()
-	var codec compression.Codec
-	if err := codec.Init(compression.Config{MaxInput: len(text), MaxOutput: len(text)}); err != nil {
+	var codec compression.Lz4BlockCodec
+	if err := codec.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: len(text), Lz4BlockCodecSizeLimitsOutputMaximumInBytes: len(text)}); err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
@@ -60,7 +60,7 @@ func packageDatabaseCompressed(t *testing.T, text string) []byte {
 			t.Error(err)
 		}
 	}()
-	block, err := codec.Compress([]byte(text))
+	block, err := codec.SerializedBytesCompressFon([]byte(text))
 	if err != nil {
 		t.Fatal(err)
 	}

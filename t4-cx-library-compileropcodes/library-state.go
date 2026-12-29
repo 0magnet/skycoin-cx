@@ -16,7 +16,7 @@ import (
 type LibraryState struct {
 	LibraryCompiler      Compiler
 	LibraryOperations    opcodetable.OpcodeSet
-	LibraryOutputMode    output.Mode
+	LibraryOutputMode    output.CxIrRunOutputMode
 	LibraryTypeTable     []byte
 	LibraryImageStore    *ir.ImageStore
 	librarySourceNames   [][]byte
