@@ -180,10 +180,10 @@ type CXProgram struct {
 	// VIOLATION HOST-080: H, the program holds the sockets of the host. It moves to a host package.
 	ProgramNet *ProgramNetState
 
-	// ProgramHostAbi is the host ABI of the run, its ring and its host, set by
+	// ProgramCxAbiProgramRunHostReference names the ring of the run and its host, set by
 	// the executor when the program uses the library, nil otherwise.
-	ProgramCxAbiProgramRunState *cxabi.CxAbiProgramRunState
-	// ProgramHostAbiHost answers the commands of the host ABI, set by the host
+	ProgramCxAbiProgramRunHostReference *cxabi.CxAbiProgramRunHostReference
+	// ProgramCxAbiHost answers the commands of the host ABI, set by the host
 	// before the run, such as a recorder. Nil is a live host.
 	ProgramCxAbiHost cxabi.CxAbiHost
 
@@ -202,7 +202,7 @@ type CXProgram struct {
 	ProgramExtensionLibrariesEnabled []bool
 
 	// ProgramRandomSeeded lets the program use the rand opcodes without
-	// --enable=random. A host sets it with a ProgramHostAbiHost whose random bits
+	// --enable=random. A host sets it with a ProgramCxAbiHost whose random bits
 	// are the same on every run, see cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof.
 	ProgramRandomSeeded bool
 

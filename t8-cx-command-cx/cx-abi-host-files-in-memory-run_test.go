@@ -11,6 +11,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	cxabihostfilesinmemory "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostfilesinmemory"
 )
 
@@ -21,12 +22,22 @@ func sandboxMemoryTestRun(t *testing.T, options cxabihostfilesinmemory.CxAbiHost
 	if options.CxAbiHostFilesInMemoryOptionsFileSystem == nil {
 		options.CxAbiHostFilesInMemoryOptionsFileSystem = sandbox.FileSystemMemoryMake()
 	}
+	host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMakeFof(1), options)
+	if !created {
+		t.Fatal("no free state")
+	}
+	return sandboxMemoryHostTestRun(t, host, options.CxAbiHostFilesInMemoryOptionsFileSystem, directory, path, arguments...)
+}
+
+// sandboxMemoryHostTestRun runs the program at path on host, whose files are fileSystem.
+func sandboxMemoryHostTestRun(t *testing.T, host *cxabihostfilesinmemory.CxAbiHostFilesInMemory, fileSystem *sandbox.FileSystemMemory, directory string, path string, arguments ...string) executionRecordRun {
+	t.Helper()
 	var stdout, stderr bytes.Buffer
 	code := ProgramRun(append(append([]string{"--sandbox=" + directory}, arguments...), path), ProgramRunOptions{
 		ProgramRunOptionsStdoutWriter: &stdout,
 		ProgramRunOptionsStderrWriter: &stderr,
-		ProgramRunOptionsFileSystem:   options.CxAbiHostFilesInMemoryOptionsFileSystem,
-		ProgramRunOptionsCxAbiHost:    cxabihostfilesinmemory.CxAbiHostFilesInMemoryMakeFof(options),
+		ProgramRunOptionsFileSystem:   fileSystem,
+		ProgramRunOptionsCxAbiHost:    host,
 	})
 	if entries, err := os.ReadDir(directory); err != nil || len(entries) != 0 {
 		t.Errorf("the run left %d files in the directory, %v", len(entries), err)
@@ -167,7 +178,8 @@ func main() {
 	path, error3 := cx_host_abi.string_create("same")
 	own, error4 := cx_host_abi.string_create("other-NUMBER")
 	buffer, address, error5 := cx_host_abi.buffer_create(1L)
-	printf("errors %d %d %d %d %d\n", error1, error2, error3, error4, error5)
+	number, error6 := cx_host_abi.random_i64_generate()
+	printf("errors %d %d %d %d %d, number %d\n", error1, error2, error3, error4, error5 + error6, number)
 	file, error = cx_host_abi.file_create(own)
 	errors = error
 	for i := 0; i < 200; i++ {
@@ -187,18 +199,23 @@ func main() {
 }
 `
 
-// Two programs that run at once in one process, each on its own host, never see
-// a file, string or buffer of the other.
+// Two programs that run at once, each in its own state of one manager, never see
+// a file, string or buffer of the other. Their equal seeds give equal output.
 func TestIntegrationSandboxMemorySeparate(t *testing.T) {
-	const want = "errors 0 1001 0 0 0\nerrors 0, sys/os has the file true\n"
+	const want = "errors 0 1001 0 0 0, number -6013934507156142119\nerrors 0, sys/os has the file true\n"
 	var fileSystems [2]*sandbox.FileSystemMemory
 	ended := make(chan executionRecordRun, len(fileSystems))
+	states := cxabi.CxAbiHostStateMngMakeFof(len(fileSystems))
 	for index := range fileSystems {
 		fileSystems[index] = sandbox.FileSystemMemoryMake()
 		source := strings.NewReplacer("NUMBER", strconv.Itoa(index+1), "OTHER", strconv.Itoa(2-index)).Replace(sandboxMemorySeparateSource)
+		host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(states, cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsFileSystem: fileSystems[index]})
+		if !created {
+			t.Fatal("no free state")
+		}
 		program, directory := hostAbiProgramWrite(t, source), t.TempDir()
 		go func() {
-			ended <- sandboxMemoryTestRun(t, cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsFileSystem: fileSystems[index]}, directory, program, "--enable="+hostAbiTargetLibraries)
+			ended <- sandboxMemoryHostTestRun(t, host, fileSystems[index], directory, program, "--enable="+hostAbiTargetLibraries)
 		}()
 	}
 	for range fileSystems {

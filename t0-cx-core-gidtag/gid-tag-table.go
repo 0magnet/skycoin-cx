@@ -51,4 +51,5 @@ var Table = []Tag{
 	{"HashState", 0x24, VariantObject, RangeSystemLibrary, "t1-cx-core-cipherstate"},
 	{"LlmContext", 0x25, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-cxabihostllmserver"},
 	{"LlmDecode", 0x26, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-cxabihostllmserver"},
+	{"CxAbiHostState", 0x27, VariantObject, RangeSystemLibrary, "t1-cx-core-cxabi"},
 }

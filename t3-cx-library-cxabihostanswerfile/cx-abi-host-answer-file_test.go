@@ -13,22 +13,23 @@ import (
 
 // recordTestRun runs count commands test_sum-product and buffer_create on host.
 func recordTestRun(host cxabi.CxAbiHost, count int) bool {
-	state := cxabi.CxAbiProgramRunStateMakeFof(host, 8)
+	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
+	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateBufferMemoryAddress = 8
 	memory := make([]byte, 8+cxabi.CxAbiBufferMemorySizeBytes)
 	for index := range count {
 		commandType, offset := cxabi.CxAbiCommandStructTypeCodeTestSumProduct, cxabi.CxAbiCommandStructTestSumProductFirstNumberOffset
 		if index%2 == 1 {
 			commandType, offset = cxabi.CxAbiCommandStructTypeCodeBufferCreate, cxabi.CxAbiCommandStructBufferCreateByteCountOffset
 		}
-		command, _ := state.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
+		command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
 		command.CxAbiCommandStructFieldWriteFon(offset, int64(index))
 		if commandType == cxabi.CxAbiCommandStructTypeCodeTestSumProduct {
 			command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructTestSumProductSecondNumberOffset, 3)
 		}
-		if !state.CxAbiProgramRunStateCommandStructSendFon(command, memory) {
+		if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
 			return false
 		}
-		state.CxAbiProgramRunStateCommandStructReleaseFon()
+		reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
 	}
 	return true
 }

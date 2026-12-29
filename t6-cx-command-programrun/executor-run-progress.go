@@ -65,10 +65,10 @@ func (progress *ExecutorRunProgress) ExecutorRunProgressContinue() (exitCode int
 // waits, 0 when it can go on.
 func (progress *ExecutorRunProgress) ExecutorRunProgressWaitNanosecondsRead() int64 {
 	prgrm := progress.executorRunProgressProgram
-	if progress.executorRunProgressEnded || prgrm.ProgramCxAbiProgramRunState == nil {
+	if progress.executorRunProgressEnded || prgrm.ProgramCxAbiProgramRunHostReference == nil {
 		return 0
 	}
-	return prgrm.ProgramCxAbiProgramRunState.CxAbiProgramRunStateClockWaitNanosecondsReadFof()
+	return prgrm.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof()
 }
 
 // executorRunProgressEnd keeps the exit code and closes what the run opened.

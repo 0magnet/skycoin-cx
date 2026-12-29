@@ -274,8 +274,16 @@ files, can move behind this interface later.
 
 `CxAbiHostFilesInMemory` of `t2-cx-host-cxabihostfilesinmemory` answers every command of this page
 and reaches nothing of the computer. A Go program that embeds cx picks it with
-`ProgramRunOptionsCommandHost` of `ProgramRun`, a new one for each run. The `cx`
+`ProgramRunOptionsCxAbiHost` of `ProgramRun`, a new one for each run. The `cx`
 command has no flag for it.
+
+Its state is one `CxAbiHostState`, an element of the array of a `CxAbiHostStateMng`.
+The state holds the strings, buffers, files, clocks, random numbers and the program
+run. `CxAbiHostFilesInMemoryCreateFon` takes a free element, and
+`CxAbiHostStateRemoveFon` releases it after the run. A `CxAbiHostStateGid` names the
+element. The gid of a removed state finds nothing, and every command on it gives the
+error 9. One goroutine at a time makes and removes states, and the programs in
+different states may run at the same time.
 
 - Files lie in a `sandbox.FileSystemMemory`. The caller may give one with files in
   it and read it after the run. Two hosts must not share one.

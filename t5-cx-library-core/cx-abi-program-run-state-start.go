@@ -10,8 +10,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// HostAbiRunStart gives prgrm a host ABI of its own when it calls the
-// library cx-host-abi, clock, random or one of the LLM. ProgramHostAbiHost answers
+// CxAbiProgramRunStateStartFon gives prgrm a host ABI of its own when it calls the
+// library cx-host-abi, clock, random or one of the LLM. ProgramCxAbiHost answers
 // it, or a live host, with files when the run enables the library file. A live host
 // alone refuses the commands of the LLM.
 func CxAbiProgramRunStateStartFon(prgrm *ast.CXProgram) {
@@ -28,8 +28,10 @@ func CxAbiProgramRunStateStartFon(prgrm *ast.CXProgram) {
 		}
 		host = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(fileProviderOf, nil)
 	}
-	prgrm.ProgramCxAbiProgramRunState = cxabi.CxAbiProgramRunStateMakeFof(host, hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageCxHostAbiNameText, cxabi.CxAbiBufferMemoryNameText))
-	prgrm.ProgramCxAbiProgramRunState.CxAbiProgramRunStateLlmTokenMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageLlmContextNameText, cxabi.CxAbiLlmTokenMemoryNameText)
+	prgrm.ProgramCxAbiProgramRunHostReference = cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
+	state := prgrm.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceState
+	state.CxAbiProgramRunStateBufferMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageCxHostAbiNameText, cxabi.CxAbiBufferMemoryNameText)
+	state.CxAbiProgramRunStateLlmTokenMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageLlmContextNameText, cxabi.CxAbiLlmTokenMemoryNameText)
 }
 
 // hostAbiGlobalAddress returns the address of a global of a host ABI package, 0 for

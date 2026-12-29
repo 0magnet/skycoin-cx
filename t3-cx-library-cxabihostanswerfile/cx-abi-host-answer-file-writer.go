@@ -66,3 +66,9 @@ func (host *CxAbiHostAnswerFileWriter) CxAbiHostAnswerFileWriterEndWriteFon() er
 	host.cxAbiHostAnswerFileWriterEntriesWrite()
 	return host.cxAbiHostAnswerFileWriterError
 }
+
+// CxAbiHostProgramRunStateStartFon returns the state of a new run, which the inner host
+// may keep.
+func (host *CxAbiHostAnswerFileWriter) CxAbiHostProgramRunStateStartFon() *cxabi.CxAbiProgramRunState {
+	return cxabi.CxAbiHostProgramRunStateStartFon(host.cxAbiHostAnswerFileWriterInnerHost)
+}

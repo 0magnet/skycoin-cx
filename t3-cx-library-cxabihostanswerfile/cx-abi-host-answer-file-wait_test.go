@@ -9,12 +9,12 @@ import (
 	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 )
 
-func recordWaitTestRun(t *testing.T, host cxabi.CxAbiHost, waitNanoseconds int64) (state *cxabi.CxAbiProgramRunState, ran bool) {
+func recordWaitTestRun(t *testing.T, host cxabi.CxAbiHost, waitNanoseconds int64) (reference *cxabi.CxAbiProgramRunHostReference, ran bool) {
 	t.Helper()
-	state = cxabi.CxAbiProgramRunStateMakeFof(host, 0)
-	command, _ := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
+	reference = cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
+	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, waitNanoseconds)
-	return state, state.CxAbiProgramRunStateCommandStructSendFon(command, nil)
+	return reference, reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, nil)
 }
 
 // A recorded run waits as its live host does. Its replay holds the command and
@@ -22,12 +22,12 @@ func recordWaitTestRun(t *testing.T, host cxabi.CxAbiHost, waitNanoseconds int64
 func TestFunctionalReplayWaitNone(t *testing.T) {
 	var record bytes.Buffer
 	recordHost := CxAbiHostAnswerFileWriterMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), &record)
-	state, ran := recordWaitTestRun(t, recordHost, int64(time.Hour))
-	if !ran || state.CxAbiProgramRunStateClockWaitNanosecondsReadFof() == 0 {
+	reference, ran := recordWaitTestRun(t, recordHost, int64(time.Hour))
+	if !ran || reference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof() == 0 {
 		t.Fatal("the recorded run does not wait")
 	}
-	state.CxAbiProgramRunStateClockWaitEndFon()
-	state.CxAbiProgramRunStateClockWaitBlockFon()
+	reference.CxAbiProgramRunHostReferenceClockWaitEndFon()
+	reference.CxAbiProgramRunHostReferenceClockWaitBlockFon()
 	if err := recordHost.CxAbiHostAnswerFileWriterEndWriteFon(); err != nil {
 		t.Fatal(err)
 	}
@@ -35,8 +35,8 @@ func TestFunctionalReplayWaitNone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if state, ran = recordWaitTestRun(t, replayHost, int64(time.Hour)); !ran || state.CxAbiProgramRunStateClockWaitNanosecondsReadFof() != 0 {
-		t.Errorf("the replay ran %t and has a wait of %d ns", ran, state.CxAbiProgramRunStateClockWaitNanosecondsReadFof())
+	if reference, ran = recordWaitTestRun(t, replayHost, int64(time.Hour)); !ran || reference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof() != 0 {
+		t.Errorf("the replay ran %t and has a wait of %d ns", ran, reference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof())
 	}
 	if err := replayHost.CxAbiHostAnswerFileReaderDifferenceReadFof(); err != nil {
 		t.Error(err)

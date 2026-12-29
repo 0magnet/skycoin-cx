@@ -14,7 +14,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"            // thin: only ProgramMemoryRelease, SourceFileGidNil; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter" // thin: only RunCompiled; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"     // thin: only CompileErrorsPrint, RuntimeErrorPrint; no depth gain
-	core "github.com/skycoin/skycoin-cx/t5-cx-library-core"   // thin: only HostAbiRunStart; no depth gain
+	core "github.com/skycoin/skycoin-cx/t5-cx-library-core"   // thin: only CxAbiProgramRunStateStartFon; no depth gain
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"    // thin: only MakeProgram, RegisterPackages; no depth gain
 
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"       // thin: only AST, LineNo; no depth gain
