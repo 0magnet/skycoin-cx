@@ -35,8 +35,8 @@ func runHeapPrograms() []runHeapProgram {
 }
 
 // runHeapCompile compiles the test program path with the heap sizes initHeap
-// and heapCap into a fresh actions.AST, prepared to run.
-func runHeapCompile(tb testing.TB, path string, initHeap valuetypes.CxMemoryAddress, heapCap valuetypes.CxMemoryAddress) {
+// and heapCap into a fresh program, prepared to run.
+func runHeapCompile(tb testing.TB, compileState *astbuild.CxCompileState, path string, initHeap valuetypes.CxMemoryAddress, heapCap valuetypes.CxMemoryAddress) {
 	source, err := os.ReadFile(testsProgramPathText(path))
 	if err != nil {
 		tb.Fatal(err)
@@ -44,15 +44,16 @@ func runHeapCompile(tb testing.TB, path string, initHeap valuetypes.CxMemoryAddr
 	initSize, maxSize := opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes
 	opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes = initHeap, heapCap
 	defer func() { opcodetable.HeapSizeInit, opcodetable.HeapSizeMaxBytes = initSize, maxSize }()
-	compileRunProgram(tb, runBenchProgram{name: path, source: string(source)})
-	interpreter.RunPrepare(astbuild.AST)
+	compileRunProgram(tb, compileState, runBenchProgram{name: path, source: string(source)})
+	interpreter.RunPrepare(compileState.CxCompileStateAst)
 }
 
 // TestFunctionalRunHeapAllocs fails when a heap heavy program makes a Go allocation or
 // starts a Go collection while it runs (D42). The heap, the scratch of the
 // collector and its root table are allocated by RunPrepare.
 func TestFunctionalRunHeapAllocs(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range runHeapPrograms() {
 		t.Run(fmt.Sprintf("%s/heap-initial-%d", p.path, p.initHeap), func(t *testing.T) {
 			discardStdout(t)
@@ -62,8 +63,8 @@ func TestFunctionalRunHeapAllocs(t *testing.T) {
 			const runs = 2
 			var compiled []*ast.CXProgram
 			for i := 0; i <= runs; i++ {
-				runHeapCompile(t, p.path, p.initHeap, p.heapCap)
-				compiled = append(compiled, astbuild.AST)
+				runHeapCompile(t, compileState, p.path, p.initHeap, p.heapCap)
+				compiled = append(compiled, compileState.CxCompileStateAst)
 			}
 			opcodetable.HeapSizeInit = p.initHeap
 			next := 0
@@ -95,14 +96,15 @@ func TestFunctionalRunHeapAllocs(t *testing.T) {
 // A slice past the heap cap stops the run with an out of memory error that
 // names the request and the cap, and a serialized program keeps its cap.
 func TestFunctionalRunHeapCapExceeded(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	discardStdout(t)
 	const heapCap = 64 << 10
-	runHeapCompile(t, "test-heap-cap-exceeded.cx", opcodetable.HeapSizeInit, heapCap)
-	if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+	runHeapCompile(t, compileState, "test-heap-cap-exceeded.cx", opcodetable.HeapSizeInit, heapCap)
+	if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 		t.Fatal(err)
 	}
-	record := astbuild.AST.RuntimeError
+	record := compileState.CxCompileStateAst.RuntimeError
 	if !record.RuntimeErrorRecordRaised || record.RuntimeErrorRecordCode != valuetypes.CXRuntimeHeapExhaustedError {
 		t.Fatalf("runtime error %v code %d, want CX_RUNTIME_HEAP_EXHAUSTED_ERROR", record.RuntimeErrorRecordRaised, record.RuntimeErrorRecordCode)
 	}
@@ -112,7 +114,7 @@ func TestFunctionalRunHeapCapExceeded(t *testing.T) {
 		t.Fatalf("panic value %#v, want a request of %d bytes and a cap of %d", record.RuntimeErrorRecordPanicValue, want, heapCap)
 	}
 
-	image, err := ast.CXProgramSerialize(astbuild.AST, true, nil)
+	image, err := ast.CXProgramSerialize(compileState.CxCompileStateAst, true, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,10 +143,10 @@ func main() {
 `
 
 // runHeapOutput compiles and runs the test program path, or "zero" for
-// runHeapZeroSource, into a fresh actions.AST and returns what it printed.
+// runHeapZeroSource, into a fresh program and returns what it printed.
 // poison fills the memory that the previous program leaves to the reserve
 // with 0xa5 first.
-func runHeapOutput(t *testing.T, path string, poison bool) string {
+func runHeapOutput(t *testing.T, compileState *astbuild.CxCompileState, path string, poison bool) string {
 	source := runHeapZeroSource
 	if path != "zero" {
 		text, err := os.ReadFile(testsProgramPathText(path))
@@ -155,13 +157,13 @@ func runHeapOutput(t *testing.T, path string, poison bool) string {
 	}
 	var reserved *byte
 	if poison {
-		memory := astbuild.AST.Memory[:cap(astbuild.AST.Memory)]
+		memory := compileState.CxCompileStateAst.Memory[:cap(compileState.CxCompileStateAst.Memory)]
 		for i := range memory {
 			memory[i] = 0xa5
 		}
 		reserved = unsafe.SliceData(memory)
 	}
-	ast.ProgramMemoryRelease(astbuild.AST)
+	ast.ProgramMemoryRelease(compileState.CxCompileStateAst)
 	out, err := os.CreateTemp(t.TempDir(), "stdout")
 	if err != nil {
 		t.Fatal(err)
@@ -170,12 +172,12 @@ func runHeapOutput(t *testing.T, path string, poison bool) string {
 	stdout := os.Stdout
 	os.Stdout = out
 	defer func() { os.Stdout = stdout }()
-	compileRunProgram(t, runBenchProgram{name: path, source: source})
-	interpreter.RunPrepare(astbuild.AST)
-	if poison && unsafe.SliceData(astbuild.AST.Memory) != reserved {
+	compileRunProgram(t, compileState, runBenchProgram{name: path, source: source})
+	interpreter.RunPrepare(compileState.CxCompileStateAst)
+	if poison && unsafe.SliceData(compileState.CxCompileStateAst.Memory) != reserved {
 		t.Fatalf("%s: RunPrepare did not take the released memory", path)
 	}
-	if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+	if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 		t.Fatal(err)
 	}
 	os.Stdout = stdout
@@ -190,24 +192,25 @@ func runHeapOutput(t *testing.T, path string, poison bool) string {
 // released program left prints other output than with fresh memory (D106).
 // The released memory is not cleared, so the heap clears what it grows into.
 func TestFunctionalProgramMemoryRelease(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, path := range []string{"zero", "test-gc.cx", "test-slices.cx", "test-gc-nested.cx", "test-array.cx"} {
 		t.Run(path, func(t *testing.T) {
-			want := runHeapOutput(t, path, false)
+			want := runHeapOutput(t, compileState, path, false)
 			if path == "zero" && want != "1000000 0\n" {
 				t.Fatalf("output %q, want %q", want, "1000000 0\n")
 			}
-			runHeapOutput(t, "test-gc.cx", false)
-			if got := runHeapOutput(t, path, true); got != want {
+			runHeapOutput(t, compileState, "test-gc.cx", false)
+			if got := runHeapOutput(t, compileState, path, true); got != want {
 				t.Errorf("output with released memory:\n%s\nwant:\n%s", got, want)
 			}
-			if got := runHeapOutput(t, path, false); got != want {
+			if got := runHeapOutput(t, compileState, path, false); got != want {
 				t.Errorf("output after a released program:\n%s\nwant:\n%s", got, want)
 			}
 		})
 	}
-	ast.ProgramMemoryRelease(astbuild.AST)
-	if astbuild.AST.Memory != nil {
+	ast.ProgramMemoryRelease(compileState.CxCompileStateAst)
+	if compileState.CxCompileStateAst.Memory != nil {
 		t.Error("a released program keeps its memory")
 	}
 }

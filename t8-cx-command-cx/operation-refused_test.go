@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	lower "github.com/skycoin/skycoin-cx/t4-cx-compiler-lower"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 )
@@ -20,7 +21,8 @@ func main() {
 // An embedder that runs a program without programrun.ExecutorRun, as the Android
 // playground did, ran a file opcode its run did not enable (D119).
 func TestFunctionalOperationRefusedOutsideExecutorRun(t *testing.T) {
-	prgrm := serializeCompile(t, "refused.cx", operationRefusedSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	prgrm := serializeCompile(t, compileState, "refused.cx", operationRefusedSource)
 	if prgrm.CXProgramOperationRefused() == 0 {
 		t.Fatal("os.FileDescriptorCloseFon is not refused without --enable=file")
 	}

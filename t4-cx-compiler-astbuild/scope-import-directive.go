@@ -9,18 +9,13 @@ import (
 	ast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-var importScoped importScopedState
-
 // importScopedDirectiveMaskingWarning is the text of the directive that makes
 // masking in the function after it a warning, see #487 D14.
 var importScopedDirectiveMaskingWarning = []byte("//cx:masking warning")
 
-// importScopedDirectives holds the lines that hold //cx:masking warning.
-var importScopedDirectives map[importScopedDirectiveKey]bool
-
 // ImportScopedDirectivesRead records the //cx:masking warning lines of the
 // source of file, which the function on the next line takes.
-func ImportScopedDirectivesRead(file ast.SourceFileGid, source []byte) {
+func ImportScopedDirectivesRead(compileState *CxCompileState, file ast.SourceFileGid, source []byte) {
 	if !bytes.Contains(source, importScopedDirectiveMaskingWarning) {
 		return
 	}
@@ -28,36 +23,37 @@ func ImportScopedDirectivesRead(file ast.SourceFileGid, source []byte) {
 		if !bytes.Equal(bytes.TrimSpace(text), importScopedDirectiveMaskingWarning) {
 			continue
 		}
-		if importScopedDirectives == nil {
-			importScopedDirectives = make(map[importScopedDirectiveKey]bool)
+		if compileState.cxCompileStateImportScopedDirectives == nil {
+			compileState.cxCompileStateImportScopedDirectives = make(map[importScopedDirectiveKey]bool)
 		}
-		importScopedDirectives[importScopedDirectiveKey{file, line + 1}] = true
+		compileState.cxCompileStateImportScopedDirectives[importScopedDirectiveKey{file, line + 1}] = true
 	}
 }
 
 // importScopedDirectiveMasking reports whether the line before line of file
 // holds //cx:masking warning.
-func importScopedDirectiveMasking(file ast.SourceFileGid, line int) bool {
-	return importScopedDirectives[importScopedDirectiveKey{file, line - 1}]
+func importScopedDirectiveMasking(compileState *CxCompileState, file ast.SourceFileGid, line int) bool {
+	return compileState.cxCompileStateImportScopedDirectives[importScopedDirectiveKey{file, line - 1}]
 }
 
 // importScopedBegin forgets the locals and shorthands of the function before.
-func importScopedBegin() {
-	importScoped = importScopedState{}
+func importScopedBegin(compileState *CxCompileState) {
+	compileState.cxCompileStateImportScoped = importScopedState{}
 }
 
 // ImportScopedDeclare declares import . "path" for names nil, and import
 // (names) "path" otherwise, at line and column of currentFile. A scope of
 // "file" brings the names into the file only, and "" into the package.
-func ImportScopedDeclare(prgrm *ast.CXProgram, path syspackages.PackageImportPathText, scope ImportScopeName, scopeLine int, scopeColumn int, names []ImportScopedName, currentFile ast.SourceFileGid, line int, column int) {
+func ImportScopedDeclare(compileState *CxCompileState, path syspackages.PackageImportPathText, scope ImportScopeName, scopeLine int, scopeColumn int, names []ImportScopedName, currentFile ast.SourceFileGid, line int, column int) {
+	prgrm := compileState.CxCompileStateAst
 	if scope != ImportScopePackage && scope != ImportScopeFile {
 		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportFormInvalid, currentFile, scopeLine, scopeColumn, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, "'"+ast.CompileErrorDescriptionText(scope)+"' cannot stand before an import, only file can")})
 		return
 	}
-	ImportDeclareAt(prgrm, path, currentFile, line, column)
+	ImportDeclareAt(compileState, path, currentFile, line, column)
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 	source := prgrm.CXProgramNameIntern(importPathLastElement(path))
@@ -111,7 +107,8 @@ func importScopedGlobal(prgrm *ast.CXProgram, pkg *ast.CXPackage, globalName str
 
 // importScopedMember reports whether name is a global, function or type of
 // source, or a function or constant of a built-in package.
-func importScopedMember(prgrm *ast.CXProgram, source *ast.CXPackage, memberName stringpool.StringGid) bool {
+func importScopedMember(compileState *CxCompileState, source *ast.CXPackage, memberName stringpool.StringGid) bool {
+	prgrm := compileState.CxCompileStateAst
 	if _, found := source.Functions[memberName]; found {
 		return true
 	}
@@ -127,13 +124,14 @@ func importScopedMember(prgrm *ast.CXProgram, source *ast.CXPackage, memberName 
 	if _, found := prgrm.CXProgramNativeFind(&ast.NativeNames, source.NameGid, stringpool.StringGidNil, memberName); found {
 		return true
 	}
-	_, found := prgrm.CXProgramNativeFind(&ConstNames, source.NameGid, stringpool.StringGidNil, memberName)
+	_, found := prgrm.CXProgramNativeFind(&compileState.CxCompileStateConstants.CompilerConstantTableNames, source.NameGid, stringpool.StringGidNil, memberName)
 	return found
 }
 
 // importScopedMembers lists the names of source an import of every name
 // brings in, in name order.
-func importScopedMembers(prgrm *ast.CXProgram, source *ast.CXPackage) []stringpool.StringGid {
+func importScopedMembers(compileState *CxCompileState, source *ast.CXPackage) []stringpool.StringGid {
+	prgrm := compileState.CxCompileStateAst
 	var names []stringpool.StringGid
 	for memberName := range source.Functions {
 		names = append(names, memberName)
@@ -146,7 +144,7 @@ func importScopedMembers(prgrm *ast.CXProgram, source *ast.CXPackage) []stringpo
 	}
 	sourceText := prgrm.CXProgramNameText(source.NameGid)
 	if syspackages.PackageDefault(syspackages.PackageName(sourceText)) {
-		for _, index := range []*ast.NativeNameIndex{&ast.NativeNames, &ConstNames} {
+		for _, index := range []*ast.NativeNameIndex{&ast.NativeNames, &compileState.CxCompileStateConstants.CompilerConstantTableNames} {
 			for _, entry := range index.NativeNameIndexPackage(syspackages.PackageName(sourceText)) {
 				names = append(names, prgrm.CXProgramNameIntern(ast.CXNameText(entry.NativeNameEntryText[len(sourceText)+1:])))
 			}
@@ -165,7 +163,8 @@ func importScopedMembers(prgrm *ast.CXProgram, source *ast.CXPackage) []stringpo
 
 // importScopedProvides returns the position at which scoped brings name
 // into scope, and false when it does not.
-func importScopedProvides(prgrm *ast.CXProgram, scoped *ast.CXProgramImportScoped, importedName stringpool.StringGid) (ast.CXProgramImportPosition, bool) {
+func importScopedProvides(compileState *CxCompileState, scoped *ast.CXProgramImportScoped, importedName stringpool.StringGid) (ast.CXProgramImportPosition, bool) {
+	prgrm := compileState.CxCompileStateAst
 	position := scoped.ImportScopedPosition
 	if scoped.ImportScopedNames != nil {
 		listed := importScopedListed(scoped.ImportScopedNames, importedName)
@@ -175,7 +174,7 @@ func importScopedProvides(prgrm *ast.CXProgram, scoped *ast.CXProgramImportScope
 		position = listed.ImportScopedNamePosition
 	}
 	source, err := prgrm.PackageGet(scoped.ImportScopedSource)
-	if err != nil || !importScopedMember(prgrm, source, importedName) {
+	if err != nil || !importScopedMember(compileState, source, importedName) {
 		return position, false
 	}
 	return position, true
@@ -184,14 +183,15 @@ func importScopedProvides(prgrm *ast.CXProgram, scoped *ast.CXProgramImportScope
 // importScopedFind returns the import into scope that brings name into file
 // of pkg and its position, a file import before a package import, and nil
 // when none does.
-func importScopedFind(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, importedName stringpool.StringGid) (*ast.CXProgramImportScoped, ast.CXProgramImportPosition) {
+func importScopedFind(compileState *CxCompileState, pkg *ast.CXPackage, file ast.SourceFileGid, importedName stringpool.StringGid) (*ast.CXProgramImportScoped, ast.CXProgramImportPosition) {
+	prgrm := compileState.CxCompileStateAst
 	for _, fileScope := range [2]bool{true, false} {
 		for index := range prgrm.ImportScoped {
 			scoped := &prgrm.ImportScoped[index]
 			if scoped.ImportScopedPackage != pkg.NameGid || scoped.ImportScopedFileScope != fileScope || fileScope && scoped.ImportScopedFile != file {
 				continue
 			}
-			if position, found := importScopedProvides(prgrm, scoped, importedName); found {
+			if position, found := importScopedProvides(compileState, scoped, importedName); found {
 				return scoped, position
 			}
 		}
@@ -216,11 +216,12 @@ func importScopedDeclared(prgrm *ast.CXProgram, pkg *ast.CXPackage, importedName
 
 // ImportScopedSource returns the package an import into scope brings name of
 // file of pkg from, nil when name is declared in pkg or no import brings it.
-func ImportScopedSource(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, importedName stringpool.StringGid) *ast.CXPackage {
+func ImportScopedSource(compileState *CxCompileState, pkg *ast.CXPackage, file ast.SourceFileGid, importedName stringpool.StringGid) *ast.CXPackage {
+	prgrm := compileState.CxCompileStateAst
 	if len(prgrm.ImportScoped) == 0 || importScopedDeclared(prgrm, pkg, importedName) {
 		return nil
 	}
-	scoped, _ := importScopedFind(prgrm, pkg, file, importedName)
+	scoped, _ := importScopedFind(compileState, pkg, file, importedName)
 	if scoped == nil {
 		return nil
 	}
@@ -234,28 +235,29 @@ func ImportScopedSource(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.Sourc
 // importScopedIdentifier returns the expressions of source.name for a name an
 // import into scope brings in, as if the body had said source.name, and nil
 // for any other name.
-func importScopedIdentifier(prgrm *ast.CXProgram, importedName stringpool.StringGid) []ast.CXExpression {
-	if len(prgrm.ImportScoped) == 0 || importScoped.locals[importedName] {
+func importScopedIdentifier(compileState *CxCompileState, importedName stringpool.StringGid) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
+	if len(prgrm.ImportScoped) == 0 || compileState.cxCompileStateImportScoped.locals[importedName] {
 		return nil
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
-	source := ImportScopedSource(prgrm, pkg, CurrentFile, importedName)
+	source := ImportScopedSource(compileState, pkg, compileState.CxCompileStateFile, importedName)
 	if source == nil {
 		return nil
 	}
 	list := &prgrm.CxIrState.CompileErrorList
 	line, column := list.CompileErrorListTokenLine, list.CompileErrorListTokenColumn
-	exprs := PostfixExpressionField(prgrm, primaryIdentifierExpressions(prgrm, source.NameGid), prgrm.CXProgramNameText(importedName))
+	exprs := PostfixExpressionField(compileState, primaryIdentifierExpressions(compileState, source.NameGid), prgrm.CXProgramNameText(importedName))
 	if len(exprs) > 0 {
-		if importScoped.shorthands == nil {
-			importScoped.shorthands = make(map[importScopedShorthandKey]importScopedShorthand)
+		if compileState.cxCompileStateImportScoped.shorthands == nil {
+			compileState.cxCompileStateImportScoped.shorthands = make(map[importScopedShorthandKey]importScopedShorthand)
 		}
 		last := exprs[len(exprs)-1]
-		importScoped.shorthands[importScopedShorthandKey{last.Index, last.Type}] = importScopedShorthand{shorthandName: importedName, line: line, column: column}
+		compileState.cxCompileStateImportScoped.shorthands[importScopedShorthandKey{last.Index, last.Type}] = importScopedShorthand{shorthandName: importedName, line: line, column: column}
 	}
 	return exprs
 }
@@ -263,44 +265,46 @@ func importScopedIdentifier(prgrm *ast.CXProgram, importedName stringpool.String
 // ImportScopedShortDeclaration returns the target of a := as the local it
 // declares. A shorthand the parser read as pkg.name is the name again, which
 // hides the import for the rest of the function.
-func ImportScopedShortDeclaration(prgrm *ast.CXProgram, target []ast.CXExpression) []ast.CXExpression {
-	if len(target) == 0 || importScoped.shorthands == nil {
+func ImportScopedShortDeclaration(compileState *CxCompileState, target []ast.CXExpression) []ast.CXExpression {
+	if len(target) == 0 || compileState.cxCompileStateImportScoped.shorthands == nil {
 		return target
 	}
 	last := target[len(target)-1]
-	shorthand, found := importScoped.shorthands[importScopedShorthandKey{last.Index, last.Type}]
+	shorthand, found := compileState.cxCompileStateImportScoped.shorthands[importScopedShorthandKey{last.Index, last.Type}]
 	if !found {
 		return target
 	}
-	if importScoped.locals == nil {
-		importScoped.locals = make(map[stringpool.StringGid]bool)
+	if compileState.cxCompileStateImportScoped.locals == nil {
+		compileState.cxCompileStateImportScoped.locals = make(map[stringpool.StringGid]bool)
 	}
-	importScoped.locals[shorthand.shorthandName] = true
-	position := TokenPositionPush(shorthand.line, shorthand.column)
-	defer TokenPositionPop(position)
-	return primaryIdentifierExpressions(prgrm, shorthand.shorthandName)
+	compileState.cxCompileStateImportScoped.locals[shorthand.shorthandName] = true
+	position := TokenPositionPush(compileState, shorthand.line, shorthand.column)
+	defer TokenPositionPop(compileState, position)
+	return primaryIdentifierExpressions(compileState, shorthand.shorthandName)
 }
 
 // ImportScopedLocalsDeclare records that the function being parsed declares
 // the variables names, which hide the imports into scope from here on.
-func ImportScopedLocalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument) {
+func ImportScopedLocalsDeclare(compileState *CxCompileState, names []*ast.CXArgument) {
+	prgrm := compileState.CxCompileStateAst
 	if len(prgrm.ImportScoped) == 0 {
 		return
 	}
-	if importScoped.locals == nil {
-		importScoped.locals = make(map[stringpool.StringGid]bool)
+	if compileState.cxCompileStateImportScoped.locals == nil {
+		compileState.cxCompileStateImportScoped.locals = make(map[stringpool.StringGid]bool)
 	}
 	for _, localArgument := range names {
 		if localArgument != nil {
-			importScoped.locals[localArgument.NameGid] = true
+			compileState.cxCompileStateImportScoped.locals[localArgument.NameGid] = true
 		}
 	}
 }
 
 // importScopedStruct returns the struct name an import into scope brings into
 // file of pkg, nil when none does.
-func importScopedStruct(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, structName stringpool.StringGid) *ast.CXStruct {
-	source := ImportScopedSource(prgrm, pkg, file, structName)
+func importScopedStruct(compileState *CxCompileState, pkg *ast.CXPackage, file ast.SourceFileGid, structName stringpool.StringGid) *ast.CXStruct {
+	prgrm := compileState.CxCompileStateAst
+	source := ImportScopedSource(compileState, pkg, file, structName)
 	if source == nil {
 		return nil
 	}
@@ -313,8 +317,9 @@ func importScopedStruct(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.Sourc
 
 // importScopedGlobalPackage returns the package an import into scope brings
 // the global name of the current file from, nil when none does.
-func importScopedGlobalPackage(prgrm *ast.CXProgram, pkg *ast.CXPackage, globalName stringpool.StringGid) *ast.CXPackage {
-	source := ImportScopedSource(prgrm, pkg, CurrentFile, globalName)
+func importScopedGlobalPackage(compileState *CxCompileState, pkg *ast.CXPackage, globalName stringpool.StringGid) *ast.CXPackage {
+	prgrm := compileState.CxCompileStateAst
+	source := ImportScopedSource(compileState, pkg, compileState.CxCompileStateFile, globalName)
 	if source == nil || !importScopedGlobal(prgrm, source, globalName) {
 		return nil
 	}
@@ -324,17 +329,18 @@ func importScopedGlobalPackage(prgrm *ast.CXProgram, pkg *ast.CXPackage, globalN
 // importScopedMaskCheck reports a local, parameter or result of the function
 // being checked that has a name an import into scope brings in, a warning
 // under //cx:masking warning.
-func importScopedMaskCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage, typeSig *ast.CXTypeSignature, importedName stringpool.StringGid) {
+func importScopedMaskCheck(compileState *CxCompileState, pkg *ast.CXPackage, typeSig *ast.CXTypeSignature, importedName stringpool.StringGid) {
+	prgrm := compileState.CxCompileStateAst
 	if len(prgrm.ImportScoped) == 0 {
 		return
 	}
 	file, _, _ := ast.CXArgumentDebugPosition(prgrm, typeSig.ArgDetails)
-	scoped, position := importScopedFind(prgrm, pkg, file, importedName)
+	scoped, position := importScopedFind(compileState, pkg, file, importedName)
 	if scoped == nil {
 		return
 	}
 	code := ast.CompileErrorCodeImportMasking
-	if scopeGlobals.maskingWarning {
+	if compileState.cxCompileStateScopeGlobals.maskingWarning {
 		code = ast.CompileErrorCodeImportMaskingWarning
 	}
 	prgrm.CXProgramCompileErrorAddDebug(code, typeSig.ArgDetails, ast.CompileErrorOperands{int64(importedName), int64(position.ImportFile), int64(position.ImportLine), int64(position.ImportColumn)})
@@ -350,7 +356,8 @@ func importScopedMaskReport(prgrm *ast.CXProgram, importedName stringpool.String
 // the package does not have, and every name they bring in that a global,
 // function, type or imported package of pkg, or an earlier import into the
 // same scope, has too. It runs once the declarations of pkg are known.
-func ImportScopedCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
+func ImportScopedCheck(compileState *CxCompileState, pkg *ast.CXPackage) {
+	prgrm := compileState.CxCompileStateAst
 	for index := range prgrm.ImportScoped {
 		scoped := &prgrm.ImportScoped[index]
 		if scoped.ImportScopedPackage != pkg.NameGid {
@@ -362,10 +369,10 @@ func ImportScopedCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 		}
 		var names []stringpool.StringGid
 		if scoped.ImportScopedNames == nil {
-			names = importScopedMembers(prgrm, source)
+			names = importScopedMembers(compileState, source)
 		}
 		for _, listed := range scoped.ImportScopedNames {
-			if !importScopedMember(prgrm, source, listed.ImportScopedNameText) {
+			if !importScopedMember(compileState, source, listed.ImportScopedNameText) {
 				position := listed.ImportScopedNamePosition
 				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeImportNameUnknown, position.ImportFile, position.ImportLine, position.ImportColumn, ast.CompileErrorOperands{int64(listed.ImportScopedNameText), int64(source.NameGid)})
 				continue
@@ -373,15 +380,16 @@ func ImportScopedCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 			names = append(names, listed.ImportScopedNameText)
 		}
 		for _, importedName := range names {
-			position, _ := importScopedProvides(prgrm, scoped, importedName)
-			importScopedCheckName(prgrm, pkg, index, importedName, position)
+			position, _ := importScopedProvides(compileState, scoped, importedName)
+			importScopedCheckName(compileState, pkg, index, importedName, position)
 		}
 	}
 }
 
 // importScopedCheckName reports what name, which import number index of pkg
 // brings in at position, masks.
-func importScopedCheckName(prgrm *ast.CXProgram, pkg *ast.CXPackage, index int, importedName stringpool.StringGid, position ast.CXProgramImportPosition) {
+func importScopedCheckName(compileState *CxCompileState, pkg *ast.CXPackage, index int, importedName stringpool.StringGid, position ast.CXProgramImportPosition) {
+	prgrm := compileState.CxCompileStateAst
 	if glbl, err := pkg.GlobalGet(prgrm, importedName); err == nil {
 		file, line, column := ast.CXArgumentDebugPosition(prgrm, glbl.ArgDetails)
 		importScopedMaskReport(prgrm, importedName, file, line, column, position)
@@ -411,26 +419,22 @@ func importScopedCheckName(prgrm *ast.CXProgram, pkg *ast.CXPackage, index int, 
 		if earlier.ImportScopedFileScope && scoped.ImportScopedFileScope && earlier.ImportScopedFile != scoped.ImportScopedFile {
 			continue
 		}
-		if earlierPosition, found := importScopedProvides(prgrm, earlier, importedName); found {
+		if earlierPosition, found := importScopedProvides(compileState, earlier, importedName); found {
 			importScopedMaskReport(prgrm, importedName, position.ImportFile, position.ImportLine, position.ImportColumn, earlierPosition)
 			return
 		}
 	}
 }
 
-// importScopedNamesPending holds the names of import (a, b) "pkg" the
-// parser has read, so its value stack holds no list of names.
-var importScopedNamesPending []ImportScopedName
-
 // ImportScopedNamesAdd records a name of import (a, b) "pkg" at its position.
-func ImportScopedNamesAdd(importedName ast.CXNameText, line int, column int) {
-	importScopedNamesPending = append(importScopedNamesPending, ImportScopedName{ImportScopedNameText: importedName, Line: line, Column: column})
+func ImportScopedNamesAdd(compileState *CxCompileState, importedName ast.CXNameText, line int, column int) {
+	compileState.cxCompileStateImportScopedNamesPending = append(compileState.cxCompileStateImportScopedNamesPending, ImportScopedName{ImportScopedNameText: importedName, Line: line, Column: column})
 }
 
 // ImportScopedNamesTake returns the names ImportScopedNamesAdd recorded and
 // forgets them.
-func ImportScopedNamesTake() []ImportScopedName {
-	names := importScopedNamesPending
-	importScopedNamesPending = nil
+func ImportScopedNamesTake(compileState *CxCompileState) []ImportScopedName {
+	names := compileState.cxCompileStateImportScopedNamesPending
+	compileState.cxCompileStateImportScopedNamesPending = nil
 	return names
 }

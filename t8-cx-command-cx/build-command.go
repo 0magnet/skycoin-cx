@@ -42,6 +42,7 @@ var buildTargetTexts = [...]string{
 // the exit code. Every failure is CXCompilationError with a message on
 // stderr.
 func buildRun(command *cobra.Command, args []string) int {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	options, problem := buildOptionsParse(args)
 	if options.buildOptionsHelp {
 		commandHelpOf(command)
@@ -50,7 +51,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if problem != "" {
 		return buildFail(problem + ", see cx build --help")
 	}
-	compileOptions, cxArgs, sourceCode, sourceFiles, start := runStart(options.buildOptionsCompile)
+	compileOptions, cxArgs, sourceCode, sourceFiles, start := runStart(compileState, options.buildOptionsCompile)
 	if !start {
 		return valuetypes.CXSuccess
 	}
@@ -75,36 +76,36 @@ func buildRun(command *cobra.Command, args []string) int {
 		options.buildOptionsOutput = outputFile
 	}
 	if options.buildOptionsTarget == buildTargetCodeLlvm {
-		astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
+		compileState.CxCompileStateAst.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
 	}
-	if !parseProgram(compileOptions, sourceFilesCompileNames(sourceFiles), sourceCode) {
+	if !parseProgram(compileState, compileOptions, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		return valuetypes.CXCompilationError
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCxshell] {
+	if compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeCxshell] {
 		return buildFail(buildCxshellRefusal)
 	}
 	if options.buildOptionsTarget == buildTargetCodeImage {
-		return buildImage(options)
+		return buildImage(compileState, options)
 	}
 	if options.buildOptionsTarget == buildTargetCodeLlvm {
-		return buildLlvm(options)
+		return buildLlvm(compileState, options)
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
+	if compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
 		return buildFail(buildCoreCompilerRefusal)
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
+	if compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
 		return buildFail(buildCoreLlmRefusal)
 	}
 
-	if missing := core.OpcodesMissingListJoin(astbuild.AST); missing != "" {
+	if missing := core.OpcodesMissingListJoin(compileState.CxCompileStateAst); missing != "" {
 		return buildFail(fmt.Sprintf("the core has no module outside the Go standard library, and the program uses opcodes it does not include: %s", missing))
 	}
-	program, err := buildProgramImage()
+	program, err := buildProgramImage(compileState)
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	active := core.LibrariesActive(astbuild.AST)
-	for library, used := range astbuild.AST.ProgramLibrariesUsed {
+	active := core.LibrariesActive(compileState.CxCompileStateAst)
+	for library, used := range compileState.CxCompileStateAst.ProgramLibrariesUsed {
 		active[library] = active[library] && used && !opcodetable.LibraryInEveryCxRuntimeExecutableCheckFof(library)
 	}
 	libraries := core.LibraryNames(active)
@@ -139,15 +140,15 @@ func buildRun(command *cobra.Command, args []string) int {
 // buildProgramImage keeps the enabled libraries the compiled program calls
 // and returns the program as cx build appends it to the core. Its hash is
 // the program hash of an execution record, see docs/ExecutionRecords.md.
-func buildProgramImage() ([]byte, error) {
-	core.LibrariesEnabledResolve(astbuild.AST)
-	for library, enabled := range astbuild.AST.ProgramLibrariesEnabled {
-		astbuild.AST.ProgramLibrariesEnabled[library] = enabled && astbuild.AST.ProgramLibrariesUsed[library]
-		if !astbuild.AST.ProgramLibrariesUsed[library] {
-			astbuild.AST.ProgramOperationsEnabled.OpcodeSetLibraryRemove(library)
+func buildProgramImage(compileState *astbuild.CxCompileState) ([]byte, error) {
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	for library, enabled := range compileState.CxCompileStateAst.ProgramLibrariesEnabled {
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[library] = enabled && compileState.CxCompileStateAst.ProgramLibrariesUsed[library]
+		if !compileState.CxCompileStateAst.ProgramLibrariesUsed[library] {
+			compileState.CxCompileStateAst.ProgramOperationsEnabled.OpcodeSetLibraryRemove(library)
 		}
 	}
-	return ast.CXProgramSerialize(astbuild.AST, true, nil)
+	return ast.CXProgramSerialize(compileState.CxCompileStateAst, true, nil)
 }
 
 // buildOutputDefault names the output of cx build without -o in the working

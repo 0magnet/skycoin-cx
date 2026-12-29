@@ -18,14 +18,15 @@ import (
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
 )
 
-// LibrariesPrepare adds the constants of the libraries. A host calls it once
-// before its first compile, and calling it
-// again changes nothing.
-func LibrariesPrepare() {
-	astbuild.ConstantsInit()
-	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
-	netopcodes.ConstantsInit(astbuild.ConstI32Add)
-	graphics.ConstantsInit(astbuild.ConstI32Add)
+// LibrariesConstantTableMakeFof returns the constants of cx and of the libraries. A host
+// makes the table once and gives it to each compile, which only reads it.
+func LibrariesConstantTableMakeFof() *astbuild.CompilerConstantTable {
+	table := astbuild.CompilerConstantTableMakeFof()
+	fileopcodes.ConstantsInit(table.CompilerConstantTableI32AddFon)
+	netopcodes.ConstantsInit(table.CompilerConstantTableI32AddFon)
+	graphics.ConstantsInit(table.CompilerConstantTableI32AddFon)
+	table.CompilerConstantTableNames.NativeNameIndexSort()
+	return table
 }
 
 // CxAstWithPackagesMakeFof is a program with the native packages, as cx makes it before it
@@ -46,20 +47,14 @@ func LibrariesDefault() (enabled [opcodetable.LibraryCount]bool) {
 	return enabled
 }
 
-// CompilerStateReset makes prgrm the program the compiler builds and clears
-// what the compile before left in the compiler: the current file and line,
-// the error flag, the heap offset, the temporary variables and the scopes.
-// It gives prgrm the Go compiler of sys/compiler, and the files and target of this
-// computer where it has none.
-func CompilerStateReset(prgrm *ast.CXProgram) {
+// CompilerStateReset starts a compile with compileState: it clears what a compile before
+// left there, and the error flag and heap offset of the program. It gives the program the
+// Go compiler of sys/compiler, and the files and target of this computer where it has none.
+func CompilerStateReset(compileState *astbuild.CxCompileState) {
+	prgrm, constants := compileState.CxCompileStateAst, compileState.CxCompileStateConstants
 	compilehost.CompileHostProvide(prgrm)
-	compileropcodes.LibraryCompilerSet(prgrm, CxSourceCompilerInGo{})
-	astbuild.AST = prgrm
-	astbuild.CurrentFile = ast.SourceFileGidNil
-	astbuild.LineNo = 0
-	astbuild.LineText = ""
-	astbuild.TemporaryVariableCounter = 0
-	astbuild.ScopeStateReset()
+	compileropcodes.LibraryCompilerSet(prgrm, CxSourceCompilerInGo{CxSourceCompilerInGoRunning: prgrm, CxSourceCompilerInGoConstants: constants})
+	*compileState = *astbuild.CxCompileStateMakeFof(prgrm, constants)
 	prgrm.CxIrState.CompileErrorList.CompileErrorListFailed = false
 	prgrm.Heap.GlobalsOffset = 0
 }
@@ -67,17 +62,18 @@ func CompilerStateReset(prgrm *ast.CXProgram) {
 // CxSourcesIntoCxAstCompileFon compiles sources, named by fileNames, into prgrm with its
 // *init, after CompilerStateReset. It returns the compile error lines as cx
 // prints them, and parsing.ErrCompilation when there are errors.
-func CxSourcesIntoCxAstCompileFon(prgrm *ast.CXProgram, fileNames []ast.CXSourceFilePathText, sources []string) ([]string, error) {
-	CompilerStateReset(prgrm)
-	err := parsing.SourceStringsParseQuiet(sources, fileNames)
+func CxSourcesIntoCxAstCompileFon(prgrm *ast.CXProgram, constants *astbuild.CompilerConstantTable, fileNames []ast.CXSourceFilePathText, sources []string) ([]string, error) {
+	compileState := astbuild.CxCompileStateMakeFof(prgrm, constants)
+	CompilerStateReset(compileState)
+	err := parsing.SourceStringsParseQuiet(compileState, sources, fileNames)
 	if !SyntaxErrorsReported(prgrm, err) {
 		if _, missing := prgrm.FunctionGet(prgrm.CxIrState.CxIrStateNameMain, prgrm.CxIrState.CxIrStateNameMain); missing != nil {
-			MainPackageAdd(prgrm)
+			MainPackageAdd(compileState)
 		}
-		if initError := parsing.SysInitFunctionAdd(prgrm); initError != nil && err == nil {
+		if initError := parsing.SysInitFunctionAdd(compileState); initError != nil && err == nil {
 			err = errors.Join(parsing.ErrCompilation, initError)
 		}
-		astbuild.LineNo = 0
+		compileState.CxCompileStateLineSourceIndex = 0
 	}
 	if prgrm.CxIrState.CompileErrorList.CompileErrorListFailed && err == nil {
 		err = parsing.ErrCompilation
@@ -96,7 +92,8 @@ func compileErrorTexts(prgrm *ast.CXProgram) []string {
 }
 
 // MainPackageAdd adds a main package with an empty main function to prgrm.
-func MainPackageAdd(prgrm *ast.CXProgram) {
+func MainPackageAdd(compileState *astbuild.CxCompileState) {
+	prgrm := compileState.CxCompileStateAst
 	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 	// Now a constructor call, site S0058.
 	mod := ast.PackageMake(prgrm.CxIrState.CxIrStateNameMain)
@@ -106,6 +103,6 @@ func MainPackageAdd(prgrm *ast.CXProgram) {
 	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 	// Now an arena getter, site S0060.
 	modPkg := &prgrm.CXPackages[modIdx]
-	_, fn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameMain, astbuild.CurrentFile, astbuild.LineNo)
+	_, fn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameMain, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	modPkg.FunctionAdd(prgrm, fn)
 }

@@ -11,7 +11,8 @@ import (
 // the CXFunctionGid of the function it names, so the opcode reads the
 // function without a name lookup at run time (#432). An argument that is not
 // a function name is a compile error.
-func functionReferenceInputsResolve(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator) {
+func functionReferenceInputsResolve(compileState *CxCompileState, expression *ast.CXAtomicOperator) {
+	prgrm := compileState.CxCompileStateAst
 	operator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
 	if operator == nil || !operator.BuiltIn() || expression.Inputs == nil {
 		return
@@ -33,7 +34,7 @@ func functionReferenceInputsResolve(prgrm *ast.CXProgram, expression *ast.CXAtom
 		}
 		var literal [8]byte
 		valuetypes.I64Write(literal[:], 0, int64(function))
-		received[i] = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, PrimaryWrite(prgrm, valuetypes.CxTypeCodeI64, literal[:], false))
+		received[i] = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, PrimaryWrite(compileState, valuetypes.CxTypeCodeI64, literal[:], false))
 	}
 }
 
@@ -84,7 +85,8 @@ func functionReferenceTarget(prgrm *ast.CXProgram, typeSig *ast.CXTypeSignature)
 // CXFunctionGid, the value of a function type (skycoin-cx#895). It runs
 // after TypesCheck, which compares the signature of the function with the
 // function type the input goes to.
-func functionValueInputsResolve(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator) {
+func functionValueInputsResolve(compileState *CxCompileState, expression *ast.CXAtomicOperator) {
+	prgrm := compileState.CxCompileStateAst
 	if expression.Inputs == nil {
 		return
 	}
@@ -101,7 +103,7 @@ func functionValueInputsResolve(prgrm *ast.CXProgram, expression *ast.CXAtomicOp
 		var literal [8]byte
 		valuetypes.I64Write(literal[:], 0, int64(function))
 		// A function value literal, so append and the type checks see the element type.
-		functionLiteral := PrimaryWrite(prgrm, valuetypes.CxTypeCodeI64, literal[:], false)
+		functionLiteral := PrimaryWrite(compileState, valuetypes.CxTypeCodeI64, literal[:], false)
 		functionLiteral.Type = valuetypes.CxTypeCodeFunction
 		functionLiteral.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
 		received[i] = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, functionLiteral)

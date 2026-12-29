@@ -301,7 +301,7 @@ var constantDefinitionTable = [...]constantDefinition{
 }
 
 // ConstantsInit registers the gl.*, glfw.*, gltext.* and al.* constants
-// through constantAdd, ConstI32Add of the compiler.
+// through constantAdd, CompilerConstantTableI32AddFon of the compiler.
 func ConstantsInit(constantAdd func(code int, constantName opcodetable.CXBuiltinName, constantI32 int32)) {
 	for constantIndex, constant := range constantDefinitionTable {
 		constantAdd(constantCodeFirst+constantIndex, constant.constantName, constant.constantI32)

@@ -10,9 +10,12 @@ import (
 	"unicode/utf8"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 type CxSourceLexer struct {
+	compileState *astbuild.CxCompileState
+
 	line, column                       int             //line and column numbers
 	lineText                           strings.Builder // text of the current source line, whose String is no copy
 	bufferBegin, bufferRead, bufferEnd int             //used for buffer mechanics

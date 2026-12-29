@@ -33,6 +33,7 @@ func main() {
 // the error in its place with refuse, and the depth and stack line of a
 // program without one (decision D144).
 func TestFunctionalBuildCallGraphReport(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, c := range []struct {
 		name          string
 		source        string
@@ -101,9 +102,9 @@ func main() {
 }
 `, true, false, "", false},
 	} {
-		initProgram()
-		compileRunSources(t, []string{c.name}, []string{c.source})
-		image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+		initProgram(compileState)
+		compileRunSources(t, compileState, []string{c.name}, []string{c.source})
+		image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 		if len(failures) > 0 {
 			t.Fatalf("%s does not lower: %+v", c.name, failures)
 		}

@@ -24,10 +24,10 @@ var compileBenchmarkPrograms = []string{
 }
 
 // compileBenchmarkObjectCount is the number of IR objects in the arenas and
-// managers of actions.AST, reported per compile so object model changes show
+// managers of the program, reported per compile so object model changes show
 // up.
-func compileBenchmarkObjectCount() int {
-	program := astbuild.AST
+func compileBenchmarkObjectCount(compileState *astbuild.CxCompileState) int {
+	program := compileState.CxCompileStateAst
 	return len(program.CXPackages) + program.CxIrState.CXFunctionMng.CXFunctionCountReadFof() + len(program.CXStructs) +
 		len(program.CXAtomicOps) + program.CxIrState.CXLineMng.CXLineCountReadFof() + program.CxIrState.CXArgumentMng.CXArgumentCountReadFof() +
 		program.CxIrState.CXTypeSignatureMng.CXTypeSignatureCountReadFof() + program.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayCountReadFof() +
@@ -39,13 +39,14 @@ func compileBenchmarkObjectCount() int {
 // does, and the fresh program each compile starts from is not timed.
 // It is the baseline for the object model migration, see docs/ObjectModel.md.
 func BenchmarkCompile(b *testing.B) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, programPath := range compileBenchmarkPrograms {
 		source, err := os.ReadFile(testsProgramPathText(programPath))
 		if err != nil {
 			b.Fatal(err)
 		}
 		b.Run(filepath.Base(programPath), func(b *testing.B) {
-			initProgram()
+			initProgram(compileState)
 			b.ReportAllocs()
 			b.ResetTimer()
 			objectCount := 0
@@ -53,17 +54,17 @@ func BenchmarkCompile(b *testing.B) {
 				b.StopTimer()
 				// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 				// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0054 S0055.
-				astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-				registry.PackagesRegister(astbuild.AST)
+				compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+				registry.PackagesRegister(compileState.CxCompileStateAst)
 				b.StartTimer()
-				if err := parsing.SourceStringsParse([]string{string(source)}, []ast.CXSourceFilePathText{ast.CXSourceFilePathText(programPath)}); err != nil {
+				if err := parsing.SourceStringsParse(compileState, []string{string(source)}, []ast.CXSourceFilePathText{ast.CXSourceFilePathText(programPath)}); err != nil {
 					b.Fatalf("%s: %v", programPath, err)
 				}
-				if err := parsing.SysInitFunctionAdd(astbuild.AST); err != nil {
+				if err := parsing.SysInitFunctionAdd(compileState); err != nil {
 					b.Fatalf("%s: %v", programPath, err)
 				}
 				b.StopTimer()
-				objectCount = compileBenchmarkObjectCount()
+				objectCount = compileBenchmarkObjectCount(compileState)
 				b.StartTimer()
 			}
 			b.ReportMetric(float64(objectCount), "irobjects/op")

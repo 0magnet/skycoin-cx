@@ -18,10 +18,11 @@ type AffordanceClauseParsed struct {
 // AffordanceLiteral compiles the aff literal #{clauses}. It writes a zero
 // aff value to the data segment, which AffordanceLiteralsResolve fills once
 // every function body is compiled.
-func AffordanceLiteral(prgrm *ast.CXProgram, clauses []AffordanceClauseParsed, line int) []ast.CXExpression {
+func AffordanceLiteral(compileState *CxCompileState, clauses []AffordanceClauseParsed, line int) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	literal := ast.AffordanceLiteral{
 		AffordanceLiteralPackage:   prgrm.CurrentPackage,
-		AffordanceLiteralFile:      CurrentFile,
+		AffordanceLiteralFile:      compileState.CxCompileStateFile,
 		AffordanceLiteralFirstLine: line,
 	}
 	for _, clause := range clauses {
@@ -32,12 +33,12 @@ func AffordanceLiteral(prgrm *ast.CXProgram, clauses []AffordanceClauseParsed, l
 			}
 		}
 		if kind == ast.AffordanceClauseCount {
-			affordanceErrorAt(prgrm, clause.AffordanceClauseParsedLine, clause.AffordanceClauseParsedColumn, "unknown clause '"+ast.CompileErrorDescriptionText(clause.AffordanceClauseParsedName)+"', expected mem, pkg, fn, var or strct")
+			affordanceErrorAt(compileState, clause.AffordanceClauseParsedLine, clause.AffordanceClauseParsedColumn, "unknown clause '"+ast.CompileErrorDescriptionText(clause.AffordanceClauseParsedName)+"', expected mem, pkg, fn, var or strct")
 			continue
 		}
 		argument := &literal.AffordanceLiteralClauses[kind]
 		if argument.AffordanceClauseArgumentName != stringpool.StringGidNil {
-			affordanceErrorAt(prgrm, clause.AffordanceClauseParsedLine, clause.AffordanceClauseParsedColumn, "clause '"+ast.CompileErrorDescriptionText(clause.AffordanceClauseParsedName)+"' given twice")
+			affordanceErrorAt(compileState, clause.AffordanceClauseParsedLine, clause.AffordanceClauseParsedColumn, "clause '"+ast.CompileErrorDescriptionText(clause.AffordanceClauseParsedName)+"' given twice")
 			continue
 		}
 		argument.AffordanceClauseArgumentName = prgrm.CXProgramNameIntern(clause.AffordanceClauseParsedArgument)
@@ -46,7 +47,7 @@ func AffordanceLiteral(prgrm *ast.CXProgram, clauses []AffordanceClauseParsed, l
 	}
 	literal.AffordanceLiteralOffset = prgrm.Data.StartsAt + prgrm.Data.SizeBytes
 	prgrm.CXProgramAffordanceLiteralAdd(literal)
-	return PrimaryExpressionsWrite(prgrm, valuetypes.CxTypeCodeAffordance, make([]byte, valuetypes.AffSizeBytes), false)
+	return PrimaryExpressionsWrite(compileState, valuetypes.CxTypeCodeAffordance, make([]byte, valuetypes.AffSizeBytes), false)
 }
 
 // AffordanceLiteralsResolve writes the value of each aff literal compiled
@@ -203,8 +204,9 @@ func affordanceFunctionVariable(prgrm *ast.CXProgram, fn *ast.CXFunction, variab
 	return variable, found, false
 }
 
-func affordanceErrorAt(prgrm *ast.CXProgram, line int, column int, text ast.CompileErrorDescriptionText) {
-	affordanceErrorFile(prgrm, CurrentFile, line, column, text)
+func affordanceErrorAt(compileState *CxCompileState, line int, column int, text ast.CompileErrorDescriptionText) {
+	prgrm := compileState.CxCompileStateAst
+	affordanceErrorFile(prgrm, compileState.CxCompileStateFile, line, column, text)
 }
 
 func affordanceErrorFile(prgrm *ast.CXProgram, file ast.SourceFileGid, line int, column int, text ast.CompileErrorDescriptionText) {

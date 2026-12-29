@@ -418,13 +418,13 @@ func executionRecordsWrite(t *testing.T, harness executionRecordHarness, path st
 
 // executionRecordsProgramHashChild prints the program hash of the program
 // args name and exits, with CXCompilationError when it does not compile.
-func executionRecordsProgramHashChild(args []string) {
+func executionRecordsProgramHashChild(compileState *astbuild.CxCompileState, args []string) {
 	libraryBuiltInRegister()
-	options, _, sourceCode, sourceFiles, start := runStart(args)
-	if !start || !parseProgram(options, sourceFilesCompileNames(sourceFiles), sourceCode) {
+	options, _, sourceCode, sourceFiles, start := runStart(compileState, args)
+	if !start || !parseProgram(compileState, options, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		os.Exit(valuetypes.CXCompilationError)
 	}
-	image, err := buildProgramImage()
+	image, err := buildProgramImage(compileState)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(executionRecordsChildFailed)
@@ -436,13 +436,13 @@ func executionRecordsProgramHashChild(args []string) {
 // executionRecordsImageChild runs args as cx does, except that the compiled
 // program goes through the image cx build appends, as a built program
 // loads it, before it runs.
-func executionRecordsImageChild(args []string) {
+func executionRecordsImageChild(compileState *astbuild.CxCompileState, args []string) {
 	libraryBuiltInRegister()
-	options, cxArgs, sourceCode, sourceFiles, start := runStart(args)
-	if !start || !parseProgram(options, sourceFilesCompileNames(sourceFiles), sourceCode) {
+	options, cxArgs, sourceCode, sourceFiles, start := runStart(compileState, args)
+	if !start || !parseProgram(compileState, options, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		os.Exit(valuetypes.CXCompilationError)
 	}
-	image, err := buildProgramImage()
+	image, err := buildProgramImage(compileState)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(executionRecordsChildFailed)
@@ -454,10 +454,10 @@ func executionRecordsImageChild(args []string) {
 	}
 	printer.CompileErrorsRegister(prgrm)
 	// The flags of the run, such as --net-replay, were set on the compiled program.
-	prgrm.CxRunState.CxRunStateNetSource = astbuild.AST.CxRunState.CxRunStateNetSource
-	compileropcodes.LibraryCompilerSet(prgrm, embedding.CxSourceCompilerInGo{})
-	astbuild.AST = prgrm
-	runProgram(options, cxArgs, sourceCode)
+	prgrm.CxRunState.CxRunStateNetSource = compileState.CxCompileStateAst.CxRunState.CxRunStateNetSource
+	compileropcodes.LibraryCompilerSet(prgrm, embedding.CxSourceCompilerInGo{CxSourceCompilerInGoRunning: prgrm, CxSourceCompilerInGoConstants: compileState.CxCompileStateConstants})
+	compileState.CxCompileStateAst = prgrm
+	runProgram(compileState, options, cxArgs, sourceCode)
 	os.Exit(valuetypes.CXSuccess)
 }
 

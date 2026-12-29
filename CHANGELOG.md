@@ -20,6 +20,7 @@
 - `valuetypes.Pointer` is `CxMemoryAddress`, `valuetypes.Code` is `CxTypeCode` and its constants start with it, such as `CxTypeCodeI32` for `I32`. `lower.Program` is `CxAstToCxIrImageConvertFof`. The library registration of `extension` says Registered, such as `RegisteredLibraryDefinition` for `Library`. A program that registers its own library needs the new names.
 - `vm.Machine` is `CxIrVirtualMachine`, `vm.Stop` is `CxIrRunStopCode` and `ir.Image` is `CxIrImage`, with `CxIrFunction`, `CxIrInstruction` and `CxIrSourceLine` for `Func`, `Instr` and `Line`. Their methods and fields change with them, such as `CxIrVirtualMachineRunResumeFon` for `Resume`.
 - Four functions of `astbuild` say what they make, such as `AssignmentExpressionsMakeFon` for `Assignment` and `SymbolTableSymbolAddFon` for `SymbolsTableUpdate`.
+- Needs action for Go programs that embed CX: the compiler keeps no state in variables of the process. `embedding.LibrariesPrepare()` is `LibrariesConstantTableMakeFof()`, which returns the table of constants, and `embedding.CxSourcesIntoCxAstCompileFon` takes that table after the program. `astbuild.CxCompileState` replaces `astbuild.AST`, `CurrentFile`, `LineNo` and `LineText`, and the functions of `astbuild`, `fullparsing`, `partialparsing`, `parsing`, `repl` and `typechecker` that used them take it.
 
 #### Language
 

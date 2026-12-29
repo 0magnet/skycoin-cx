@@ -41,17 +41,17 @@ func main() {
 // runFileLoopAllocs returns the allocations of one old loop run of source
 // with COUNT replaced by count, on a memory file system, each run on its own
 // compile as in runPrintAllocs.
-func runFileLoopAllocs(t *testing.T, count int) float64 {
+func runFileLoopAllocs(t *testing.T, compileState *astbuild.CxCompileState, count int) float64 {
 	t.Helper()
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		compileRunProgram(t, runBenchProgram{name: "file", source: strings.ReplaceAll(runFileWriteReadLoopSource, "COUNT", strconv.Itoa(count))})
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
-		core.LibrariesEnabledResolve(astbuild.AST)
-		astbuild.AST.ProgramFileSystem = sandbox.FileSystemMemoryMake()
-		interpreter.RunPrepare(astbuild.AST)
-		compiled = append(compiled, astbuild.AST)
+		compileRunProgram(t, compileState, runBenchProgram{name: "file", source: strings.ReplaceAll(runFileWriteReadLoopSource, "COUNT", strconv.Itoa(count))})
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
+		core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+		compileState.CxCompileStateAst.ProgramFileSystem = sandbox.FileSystemMemoryMake()
+		interpreter.RunPrepare(compileState.CxCompileStateAst)
+		compiled = append(compiled, compileState.CxCompileStateAst)
 	}
 	next := 0
 	return testing.AllocsPerRun(runs, func() {
@@ -67,11 +67,12 @@ func runFileLoopAllocs(t *testing.T, count int) float64 {
 // old loop. Both runs allocate the same, so the file commands allocate
 // nothing, docs/Sandbox.md section 2.
 func TestFunctionalRunFileLoopAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
-	once := runFileLoopAllocs(t, 1)
-	thousand := runFileLoopAllocs(t, 1000)
+	once := runFileLoopAllocs(t, compileState, 1)
+	thousand := runFileLoopAllocs(t, compileState, 1000)
 	if thousand != once {
 		t.Errorf("%.0f allocations a run with 1000 loops, %.0f with 1", thousand, once)
 	}

@@ -27,8 +27,8 @@ const buildImageHostAbiRefusal = "the program calls sys/cx_host_abi, which cx-co
 // vm subset, or one that uses a library cx-core-image leaves out, is
 // refused. -stack-size sets the stack of the image, which a microcontroller
 // needs far below the 1 MB default.
-func buildImage(options buildOptions) int {
-	image, problem, code := programrun.ExecutorImageBuild(astbuild.AST)
+func buildImage(compileState *astbuild.CxCompileState, options buildOptions) int {
+	image, problem, code := programrun.ExecutorImageBuild(compileState.CxCompileStateAst)
 	if problem != "" {
 		fmt.Fprintf(os.Stderr, "cx build: %s\n", problem)
 		return int(code)

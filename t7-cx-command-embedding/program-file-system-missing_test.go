@@ -27,7 +27,7 @@ func main() {
 	printf("directory [%s]\n", os.WorkingDirectoryPathReadFof())
 }
 `
-	if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, []ast.CXSourceFilePathText{"file-system-missing.cx"}, []string{source}); err != nil {
+	if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, LibrariesConstantTableMakeFof(), []ast.CXSourceFilePathText{"file-system-missing.cx"}, []string{source}); err != nil {
 		t.Fatalf("%v %q", err, errorLines)
 	}
 	const want = "create -1\nopen -1\nopen read write -1\nremove false\ndirectory create false\ndirectory remove false\ndirectory list [] false\ndirectory []\n"

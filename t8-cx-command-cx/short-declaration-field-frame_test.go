@@ -37,9 +37,10 @@ func main() {
 // read copy all of s, 160 KB here, which made a loop of such reads 250 times
 // slower than var x i32 = s.f.
 func TestFunctionalShortDeclarationFieldFrame(t *testing.T) {
-	compileRunProgram(t, runBenchProgram{name: "short-declaration-field", source: shortDeclarationFieldFrameSource})
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	compileRunProgram(t, compileState, runBenchProgram{name: "short-declaration-field", source: shortDeclarationFieldFrameSource})
 	for _, name := range []string{"flat", "nested"} {
-		if frame := runCallbackFunction(t, astbuild.AST, name).FrameSizeBytes; frame > 64 {
+		if frame := runCallbackFunction(t, compileState.CxCompileStateAst, name).FrameSizeBytes; frame > 64 {
 			t.Errorf("%s has a frame of %d bytes, want at most 64", name, frame)
 		}
 	}

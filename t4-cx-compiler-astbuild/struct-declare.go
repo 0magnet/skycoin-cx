@@ -20,12 +20,13 @@ import (
 //	 file, line, column - the position of the name. Both passes declare each
 //				   struct, and a struct of the package declared at another
 //				   position is a redeclaration.
-func StructDeclare(prgrm *ast.CXProgram, structName ast.CXNameText, structFields []*ast.CXArgument, file ast.SourceFileGid, line int, column int) {
+func StructDeclare(compileState *CxCompileState, structName ast.CXNameText, structFields []*ast.CXArgument, file ast.SourceFileGid, line int, column int) {
+	prgrm := compileState.CxCompileStateAst
 	// Make sure we are inside a package.
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 
@@ -33,7 +34,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName ast.CXNameText, structFields
 	strct, err := prgrm.StructGet(prgrm.CXProgramNameIntern(structName), pkg.NameGid)
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 
@@ -162,7 +163,8 @@ func PackageRedeclarationCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 // the struct types declared after them. Pass one sizes a struct type where it
 // is used, so a type declared later counted as empty and a global got too
 // little memory, skycoin-cx#727. Pass two declares the structs again.
-func StructSizesResolve(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
+func StructSizesResolve(compileState *CxCompileState, packages []*ast.CXPackage) {
+	prgrm := compileState.CxCompileStateAst
 	resolved := make(map[*ast.CXStruct]bool)
 	for _, pkg := range packages {
 		// pkg.Structs is a map, so the structs go in the order they were added.
@@ -177,7 +179,7 @@ func StructSizesResolve(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
 	}
 	for _, pkg := range packages {
 		for _, glblIdx := range pkg.Globals.Fields {
-			structGlobalStorageResolve(prgrm, pkg, prgrm.CXTypeSignatureFromArrayGet(glblIdx), resolved)
+			structGlobalStorageResolve(compileState, pkg, prgrm.CXTypeSignatureFromArrayGet(glblIdx), resolved)
 		}
 	}
 }
@@ -231,7 +233,8 @@ func structArgSizeResolve(prgrm *ast.CXProgram, arg *ast.CXArgument, resolved ma
 // structGlobalStorageResolve moves the global glbl of pkg to new zeroed
 // memory when its resolved struct type needs more than pass one gave it.
 // Nothing refers to the old memory before pass two.
-func structGlobalStorageResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, glbl *ast.CXTypeSignature, resolved map[*ast.CXStruct]bool) {
+func structGlobalStorageResolve(compileState *CxCompileState, pkg *ast.CXPackage, glbl *ast.CXTypeSignature, resolved map[*ast.CXStruct]bool) {
+	prgrm := compileState.CxCompileStateAst
 	if glbl.Type != ast.TypeCXArgumentDeprecate {
 		return
 	}
@@ -251,7 +254,7 @@ func structGlobalStorageResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, glbl *
 	}
 	currentPackage := prgrm.CurrentPackage
 	prgrm.CurrentPackage = ast.CXPackageIndex(pkg.Index)
-	storage := PrimaryWrite(prgrm, arg.Type, make([]byte, needed), true)
+	storage := PrimaryWrite(compileState, arg.Type, make([]byte, needed), true)
 	prgrm.CurrentPackage = currentPackage
 	arg.Offset = storage.Offset
 	if glbl.Offset.CxMemoryAddressValidCheckFof() {

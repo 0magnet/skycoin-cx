@@ -31,7 +31,8 @@ var runtimeFaultPrograms = []runtimeFaultProgram{
 // with the runtime error recorded, and the error never reaches the recover
 // of the run boundary, which only a Go panic, a bug, reaches.
 func TestFunctionalRuntimeFaultRaised(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range runtimeFaultPrograms {
 		// A failed assert also clears a flag of the process that other tests read.
 		if p.exitCode == valuetypes.CXAssert {
@@ -44,8 +45,8 @@ func TestFunctionalRuntimeFaultRaised(t *testing.T) {
 				opcodetable.HeapSizeMaxBytes = p.heapCap
 			}
 			defer func() { opcodetable.HeapSizeMaxBytes = heapCap }()
-			compileRunSources(t, []string{p.name + ".cx"}, []string{p.source})
-			prgrm := astbuild.AST
+			compileRunSources(t, compileState, []string{p.name + ".cx"}, []string{p.source})
+			prgrm := compileState.CxCompileStateAst
 			if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
 				t.Fatalf("run returned %v, want a recorded runtime error", err)
 			}

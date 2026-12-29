@@ -19,15 +19,15 @@ func affordanceSource(body string) string {
 }
 
 // affordanceCompile compiles source and returns the compile errors as text.
-func affordanceCompile(t *testing.T, source string) []string {
+func affordanceCompile(t *testing.T, compileState *astbuild.CxCompileState, source string) []string {
 	t.Helper()
-	initProgram()
-	parsing.SourceStringsParse([]string{source}, []ast.CXSourceFilePathText{"aff.cx"})
+	initProgram(compileState)
+	parsing.SourceStringsParse(compileState, []string{source}, []ast.CXSourceFilePathText{"aff.cx"})
 	var errors []string
-	for _, record := range astbuild.AST.CxIrState.CompileErrorList.CompileErrorListRecords {
+	for _, record := range compileState.CxCompileStateAst.CxIrState.CompileErrorList.CompileErrorListRecords {
 		text := fmt.Sprintf("%d", record.CompileErrorRecordCode)
 		if record.CompileErrorRecordCode == ast.CompileErrorCodeAffordanceInvalid || record.CompileErrorRecordCode == ast.CompileErrorCodeSyntax {
-			text = string(astbuild.AST.CXProgramNameText(stringpool.StringGid(record.CompileErrorRecordOperands[0])))
+			text = string(compileState.CxCompileStateAst.CXProgramNameText(stringpool.StringGid(record.CompileErrorRecordOperands[0])))
 		}
 		errors = append(errors, fmt.Sprintf("%d:%d %s", record.CompileErrorRecordLine, record.CompileErrorRecordColumn, text))
 	}
@@ -37,6 +37,7 @@ func affordanceCompile(t *testing.T, source string) []string {
 // Each form of the literal parses to the value its clauses name. The
 // literal is the last data of the program, after the global g.
 func TestFunctionalAffordanceLiteralParse(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	type expected struct {
 		kind     ast.AffordanceKind
 		item     string
@@ -63,10 +64,10 @@ func TestFunctionalAffordanceLiteralParse(t *testing.T) {
 		{"#{fn(main) var(a)}", expected{ast.AffordanceKindLocal, "main", "a"}},
 	} {
 		t.Run(test.literal, func(t *testing.T) {
-			if errors := affordanceCompile(t, affordanceSource("\ta = "+test.literal)); len(errors) > 0 {
+			if errors := affordanceCompile(t, compileState, affordanceSource("\ta = "+test.literal)); len(errors) > 0 {
 				t.Fatalf("compile errors %q", errors)
 			}
-			prgrm := astbuild.AST
+			prgrm := compileState.CxCompileStateAst
 			value := ast.AffordanceValueRead(prgrm.Memory, prgrm.Data.StartsAt+prgrm.Data.SizeBytes-valuetypes.AffSizeBytes)
 			pkg, err := prgrm.PackageGet(prgrm.CxIrState.CxIrStateNameMain)
 			if err != nil {
@@ -98,6 +99,7 @@ func TestFunctionalAffordanceLiteralParse(t *testing.T) {
 // clause does not find, is a compile error at that clause, and an aff value
 // and other types do not mix.
 func TestFunctionalAffordanceLiteralErrors(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, test := range []struct {
 		body string
 		want string
@@ -124,7 +126,7 @@ func TestFunctionalAffordanceLiteralErrors(t *testing.T) {
 		{"\tvar c aff\n\tc = a + a", ""},
 	} {
 		t.Run(test.body, func(t *testing.T) {
-			errors := affordanceCompile(t, affordanceSource(test.body))
+			errors := affordanceCompile(t, compileState, affordanceSource(test.body))
 			if len(errors) == 0 {
 				t.Fatalf("no compile error, want %q", test.want)
 			}
@@ -139,6 +141,7 @@ func TestFunctionalAffordanceLiteralErrors(t *testing.T) {
 // CXSELECT and the kind, and Deserialize refuses it, since it loads whole
 // programs only.
 func TestFunctionalAffordanceSerializeDeclarations(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, test := range []struct {
 		literal string
 		kind    ast.AffordanceKind
@@ -148,10 +151,10 @@ func TestFunctionalAffordanceSerializeDeclarations(t *testing.T) {
 		{"#{strct(Point)}", ast.AffordanceKindStruct},
 	} {
 		t.Run(test.literal, func(t *testing.T) {
-			if errors := affordanceCompile(t, affordanceSource("\ta = "+test.literal)); len(errors) > 0 {
+			if errors := affordanceCompile(t, compileState, affordanceSource("\ta = "+test.literal)); len(errors) > 0 {
 				t.Fatalf("compile errors %q", errors)
 			}
-			prgrm := astbuild.AST
+			prgrm := compileState.CxCompileStateAst
 			value := ast.AffordanceValueRead(prgrm.Memory, prgrm.Data.StartsAt+prgrm.Data.SizeBytes-valuetypes.AffSizeBytes)
 			b, ok := ast.AffordanceSerialize(prgrm, value)
 			if !ok {

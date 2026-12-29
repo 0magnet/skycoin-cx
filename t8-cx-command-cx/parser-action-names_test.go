@@ -4,12 +4,14 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 // The value of a global without a type depends only on the globals it names,
 // so neither the key x of a struct literal nor the field x after p. makes x
 // and p a cycle.
 func TestFunctionalGlobalInferredFieldNames(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	const source = `package main
 type P struct {
 	x i32
@@ -21,7 +23,7 @@ func main() {
 	i32.print(x)
 }
 `
-	printed, problems := sourceCompileRunOutput(t, ast.CompileTarget{}, source)
+	printed, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{}, source)
 	if problems != nil || printed != "4\n" {
 		t.Errorf("printed %q, errors %q, want 4", printed, problems)
 	}
@@ -30,6 +32,7 @@ func main() {
 // a, b := f() declares a local for a name an import into scope brings in, as
 // a single := does, so the global keeps its value.
 func TestFunctionalParserActionMultipleAssignmentImportScoped(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	const source = `package geometry
 var Count i32 = 7
 
@@ -50,7 +53,7 @@ func main() {
 	shown()
 }
 `
-	printed, problems := sourceCompileRunOutput(t, ast.CompileTarget{}, source)
+	printed, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{}, source)
 	if printed != "1 2\n7\n" {
 		t.Errorf("printed %q, errors %q, want 1 2 and 7", printed, problems)
 	}

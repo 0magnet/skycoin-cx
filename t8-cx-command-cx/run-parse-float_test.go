@@ -41,10 +41,11 @@ func main() {
 // TestFunctionalRunParseFloatAllocs fails when string.NumberStringToF32ConvertFof or
 // string.NumberStringToF64ConvertFof allocates on the old loop (#412, D92).
 func TestFunctionalRunParseFloatAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	p := runBenchProgram{name: "parsefloat", source: runParseFloatSource}
-	if allocs := runPrintAllocs(t, p); allocs != 0 {
+	if allocs := runPrintAllocs(t, compileState, p); allocs != 0 {
 		t.Errorf("%.0f allocations per run, want 0", allocs)
 	}
 }
@@ -52,17 +53,18 @@ func TestFunctionalRunParseFloatAllocs(t *testing.T) {
 // BenchmarkRunParseFloat times the old loop run of TestFunctionalRunParseFloatAllocs,
 // 1300 float parses.
 func BenchmarkRunParseFloat(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	discardStdout(b)
 	p := runBenchProgram{name: "parsefloat", source: runParseFloatSource}
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		b.StopTimer()
-		compileRunProgram(b, p)
-		interpreter.RunPrepare(astbuild.AST)
+		compileRunProgram(b, compileState, p)
+		interpreter.RunPrepare(compileState.CxCompileStateAst)
 		b.StartTimer()
-		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+		if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -71,7 +73,8 @@ func BenchmarkRunParseFloat(b *testing.B) {
 // TestFunctionalRunParseFloatOutput fails when the program of TestFunctionalRunParseFloatAllocs
 // stops early or prints other values.
 func TestFunctionalRunParseFloatOutput(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	out, err := os.CreateTemp(t.TempDir(), "stdout")
 	if err != nil {
 		t.Fatal(err)
@@ -80,9 +83,9 @@ func TestFunctionalRunParseFloatOutput(t *testing.T) {
 	os.Stdout = out
 	defer func() { os.Stdout = stdout }()
 	defer out.Close()
-	compileRunProgram(t, runBenchProgram{name: "parsefloat", source: runParseFloatSource})
-	interpreter.RunPrepare(astbuild.AST)
-	if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+	compileRunProgram(t, compileState, runBenchProgram{name: "parsefloat", source: runParseFloatSource})
+	interpreter.RunPrepare(compileState.CxCompileStateAst)
+	if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 		t.Fatal(err)
 	}
 	os.Stdout = stdout

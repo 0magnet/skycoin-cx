@@ -63,8 +63,8 @@ func buildLlvmOptions() llvm.CxIrLlvmModuleOptions {
 // which clang compiles from the IR, written beside it with .ll in place of
 // .exe, and the C runtime. A program outside the vm subset is refused with
 // the message vm gives.
-func buildLlvm(options buildOptions) int {
-	prgrm := astbuild.AST
+func buildLlvm(compileState *astbuild.CxCompileState, options buildOptions) int {
+	prgrm := compileState.CxCompileStateAst
 	core.LibrariesEnabledResolve(prgrm)
 	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	prgrm.CxIrState.StringPool.StringPoolFreeze()

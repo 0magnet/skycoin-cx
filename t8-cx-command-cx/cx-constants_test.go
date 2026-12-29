@@ -6,6 +6,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 const runCxConstantsSource = `package main
@@ -21,7 +22,8 @@ func main() {
 
 // Each cx.* constant a program reads is the exit code or size of its name.
 func TestFunctionalCxConstants(t *testing.T) {
-	printed, problems := sourceCompileRunOutput(t, ast.CompileTarget{}, runCxConstantsSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	printed, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{}, runCxConstantsSource)
 	want := fmt.Sprintf("%d %d %d %d %d %d\n%d %d %d %d %d\n%d\n",
 		valuetypes.CXSuccess, valuetypes.CXCompilationError, valuetypes.CXPanic, valuetypes.CXInternalError, valuetypes.CXAssert, valuetypes.CXRuntimeError,
 		valuetypes.CXRuntimeStackOverflowError, valuetypes.CXRuntimeHeapExhaustedError, valuetypes.CXRuntimeInvalidArgument, valuetypes.CXRuntimeSliceIndexOutOfRange, valuetypes.CXRuntimeNotImplemented,

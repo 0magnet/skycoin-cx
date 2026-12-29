@@ -16,13 +16,13 @@ import (
 
 // sourceCompileRunOutput compiles source as main.cx for target, runs it
 // and returns what it printed, or the compile errors.
-func sourceCompileRunOutput(t *testing.T, target ast.CompileTarget, source string) (string, []string) {
+func sourceCompileRunOutput(t *testing.T, compileState *astbuild.CxCompileState, target ast.CompileTarget, source string) (string, []string) {
 	t.Helper()
-	if problems := compileTimeIfCompile(t, target, source); problems != nil {
+	if problems := compileTimeIfCompile(t, compileState, target, source); problems != nil {
 		return "", problems
 	}
 	printed := captureStdout(t, func() {
-		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+		if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -32,6 +32,7 @@ func sourceCompileRunOutput(t *testing.T, target ast.CompileTarget, source strin
 // The branch #if keeps for each kind of condition, with the lines of the
 // source kept, so a later compile error names its own line.
 func TestFunctionalCompileTimeIfBranches(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	cases := []struct {
 		name    string
 		globals string
@@ -55,14 +56,14 @@ func TestFunctionalCompileTimeIfBranches(t *testing.T) {
 	}
 	for _, c := range cases {
 		source := "package main\n" + c.globals + "func main() {\n" + c.body + "}\n"
-		printed, problems := sourceCompileRunOutput(t, ast.CompileTarget{}, source)
+		printed, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{}, source)
 		if problems != nil || printed != c.printed {
 			t.Errorf("%s: printed %q, errors %q, want %q", c.name, printed, problems, c.printed)
 		}
 	}
 
 	source := "package main\nfunc main() {\n#if false {\n\ti32.print(1)\n} #else {\n\ti32.print(2)\n}\n\tvar x i32 = \"line 8\"\n\ti32.print(x)\n}\n"
-	if _, problems := sourceCompileRunOutput(t, ast.CompileTarget{}, source); len(problems) != 1 || !strings.Contains(problems[0], "main.cx:8:") {
+	if _, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{}, source); len(problems) != 1 || !strings.Contains(problems[0], "main.cx:8:") {
 		t.Errorf("error after #if: %q, want one at main.cx:8", problems)
 	}
 }
@@ -70,6 +71,7 @@ func TestFunctionalCompileTimeIfBranches(t *testing.T) {
 // A condition that is not constant, or a #if or #else that is not well
 // formed, is refused at its place with a message that says why.
 func TestFunctionalCompileTimeIfRefusals(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	cases := []struct {
 		name    string
 		globals string
@@ -98,7 +100,7 @@ func TestFunctionalCompileTimeIfRefusals(t *testing.T) {
 		if c.name == "open" {
 			source = "package main\nfunc main() {\n}\n#if true {\n"
 		}
-		if _, problems := sourceCompileRunOutput(t, ast.CompileTarget{}, source); len(problems) == 0 || problems[0] != "error: "+c.want {
+		if _, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{}, source); len(problems) == 0 || problems[0] != "error: "+c.want {
 			t.Errorf("%s: errors %q, want %q", c.name, problems, c.want)
 		}
 	}
@@ -107,8 +109,9 @@ func TestFunctionalCompileTimeIfRefusals(t *testing.T) {
 // In a host independent compile #if reads consts, cx.Version and
 // cx.HostIndependent, and no library is enabled.
 func TestFunctionalCompileTimeIfHostIndependentConstants(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	source := "package main\nconst N = 2\nfunc main() {\n#if cx.HostIndependent && !cx.LibraryEnabled(\"terminal\") && N == 2 && cx.Version > 0 { i32.print(1) } #else { i32.print(2) }\n}\n"
-	if printed, problems := sourceCompileRunOutput(t, ast.CompileTarget{CompileTargetHostIndependent: true}, source); problems != nil || printed != "1\n" {
+	if printed, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{CompileTargetHostIndependent: true}, source); problems != nil || printed != "1\n" {
 		t.Errorf("host independent: printed %q, errors %q, want 1", printed, problems)
 	}
 }
@@ -116,18 +119,19 @@ func TestFunctionalCompileTimeIfHostIndependentConstants(t *testing.T) {
 // In a host independent compile cx.LibraryEnabled is false even for a
 // library --enable names, so every host compiles the same program.
 func TestFunctionalCompileTimeIfHostIndependentLibraryEnabled(t *testing.T) {
-	initProgram()
-	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-	registry.PackagesRegister(astbuild.AST)
-	astbuild.AST.CxIrState.CxIrStateCompileTarget = ast.CompileTarget{CompileTargetHostIndependent: true}
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
-	astbuild.TemporaryVariableCounter = 0
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+	registry.PackagesRegister(compileState.CxCompileStateAst)
+	compileState.CxCompileStateAst.CxIrState.CxIrStateCompileTarget = ast.CompileTarget{CompileTargetHostIndependent: true}
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
+	compileState.CxCompileStateTemporaryVariableCount = 0
 	source := "package main\nfunc main() {\n#if cx.LibraryEnabled(\"cipher\") { i32.print(1) } #else { i32.print(2) }\n}\n"
-	if err := compileSourceStrings([]ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
+	if err := compileSourceStrings(compileState, []ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
 		t.Fatal(err)
 	}
 	printed := captureStdout(t, func() {
-		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+		if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -164,17 +168,18 @@ func TestFunctionalCompileTimeIfLibraryOperationEnabled(t *testing.T) {
 // of another package as package.name, and the value of that const reads the
 // consts of its own package, so two packages may declare the same name.
 func TestFunctionalCompileTimeIfPackageConstants(t *testing.T) {
-	initProgram()
-	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-	registry.PackagesRegister(astbuild.AST)
-	astbuild.TemporaryVariableCounter = 0
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+	registry.PackagesRegister(compileState.CxCompileStateAst)
+	compileState.CxCompileStateTemporaryVariableCount = 0
 	librarySource := "package lib\nconst N = 1\nconst M = N + 10\nfunc Zero() (zero i32) {\n\treturn 0\n}\n"
 	mainSource := "package main\nimport \"lib\"\nconst N = 2\nfunc main() {\n\ti32.print(lib.Zero())\n#if lib.M == 11 && lib.N == 1 && N == 2 { i32.print(1) } #else { i32.print(2) }\n}\n"
-	if err := compileSourceStrings([]ast.CXSourceFilePathText{"lib.cx", "main.cx"}, []string{librarySource, mainSource}); err != nil {
+	if err := compileSourceStrings(compileState, []ast.CXSourceFilePathText{"lib.cx", "main.cx"}, []string{librarySource, mainSource}); err != nil {
 		t.Fatal(err)
 	}
 	printed := captureStdout(t, func() {
-		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+		if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 	})

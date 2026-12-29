@@ -73,9 +73,9 @@ func (index *NativeNameIndex) NativeNameIndexChanged() {
 	index.NativeNameIndexGeneration++
 }
 
-// nativeNameIndexSort sorts the entries by name. Of a name added twice since
+// NativeNameIndexSort sorts the entries by name. Of a name added twice since
 // the last sort, the later code stays.
-func (index *NativeNameIndex) nativeNameIndexSort() {
+func (index *NativeNameIndex) NativeNameIndexSort() {
 	if index.NativeNameIndexSorted {
 		return
 	}
@@ -97,7 +97,7 @@ func (index *NativeNameIndex) nativeNameIndexSort() {
 // NativeNameIndexText returns the entry named text, for tools and tests that
 // name a built-in in Go source.
 func (index *NativeNameIndex) NativeNameIndexText(text opcodetable.CXBuiltinName) (NativeNameEntry, bool) {
-	index.nativeNameIndexSort()
+	index.NativeNameIndexSort()
 	position, found := slices.BinarySearchFunc(index.NativeNameIndexEntries, text, nativeNameEntryCompareText)
 	if !found || (index.NativeNameIndexLinkedOnly && !NativeLinked(index.NativeNameIndexEntries[position].NativeNameEntryCode)) {
 		return NativeNameEntry{}, false
@@ -119,7 +119,7 @@ func (index *NativeNameIndex) NativeNameIndexCodeText(code int) opcodetable.CXBu
 // NativeNameIndexPackage returns the entries whose name is "pkg." followed by
 // a member name, in name order.
 func (index *NativeNameIndex) NativeNameIndexPackage(pkg syspackages.PackageName) []NativeNameEntry {
-	index.nativeNameIndexSort()
+	index.NativeNameIndexSort()
 	entries := index.NativeNameIndexEntries
 	first, _ := slices.BinarySearchFunc(entries, opcodetable.CXBuiltinName(pkg), nativeNameEntryCompareText)
 	end := first
@@ -180,7 +180,7 @@ func nativeNameByteCompare(left byte, right byte) int {
 
 // nativeNameIndexFind looks the name parts up, comparing their bytes.
 func (index *NativeNameIndex) nativeNameIndexFind(parts *[3][]byte) (NativeNameEntry, bool) {
-	index.nativeNameIndexSort()
+	index.NativeNameIndexSort()
 	// A loop instead of slices.BinarySearchFunc, whose callback makes parts
 	// escape to the heap.
 	entries := index.NativeNameIndexEntries

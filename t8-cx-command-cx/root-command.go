@@ -15,6 +15,7 @@ import (
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
 )
 
@@ -133,11 +134,12 @@ func commandRootOf(command *cobra.Command) *cobra.Command {
 
 // commandRootRun compiles and runs the source files of args.
 func commandRootRun(command *cobra.Command, args []string) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	commandRootRunning = commandRootOf(command)
 	// The graphics library runs GL and GLFW on the main thread.
 	runtime.LockOSThread()
 	runtime.GOMAXPROCS(2)
-	if code := runMain(args, nil); code != valuetypes.CXSuccess {
+	if code := runMain(compileState, args, nil); code != valuetypes.CXSuccess {
 		os.Exit(code)
 	}
 	operationCountPrint()

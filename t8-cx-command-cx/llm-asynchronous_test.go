@@ -78,11 +78,11 @@ const llmLibraries = "--enable=cx-host-abi-llm-context,cx-host-abi-llm-asynchron
 
 // llmStateRun runs source on one loop and returns its output, the hash of its whole
 // memory at the end, and the output file of its commands.
-func llmStateRun(t *testing.T, source string, vmUsed bool, executor cxabi.CxAbiLlmDecodeExecutor) (output string, memoryHash uint32, outputFile string) {
+func llmStateRun(t *testing.T, compileState *astbuild.CxCompileState, source string, vmUsed bool, executor cxabi.CxAbiLlmDecodeExecutor) (output string, memoryHash uint32, outputFile string) {
 	t.Helper()
-	initProgram()
-	compileRunSources(t, []string{"llm.cx"}, []string{source})
-	prgrm := astbuild.AST
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"llm.cx"}, []string{source})
+	prgrm := compileState.CxCompileStateAst
 	var stdout, firstRun bytes.Buffer
 	prgrm.ProgramStdoutWriter = &stdout
 	for _, library := range []int{opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous} {
@@ -117,12 +117,13 @@ func llmStateRun(t *testing.T, source string, vmUsed bool, executor cxabi.CxAbiL
 
 // Outputs in every order give the same output, the same memory and the same output file.
 func TestFunctionalLlmOutputOrder(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	var outputFiles []string
 	for _, vmUsed := range []bool{false, true} {
 		var memoryHashes []uint32
 		for _, order := range [][]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}} {
 			executor := decodeExecutorScriptedMake(order...)
-			output, memoryHash, outputFile := llmStateRun(t, llmOrderSource, vmUsed, executor)
+			output, memoryHash, outputFile := llmStateRun(t, compileState, llmOrderSource, vmUsed, executor)
 			if output != llmOrderOutput {
 				t.Errorf("vm %t, order %v printed\n%s", vmUsed, order, output)
 			}

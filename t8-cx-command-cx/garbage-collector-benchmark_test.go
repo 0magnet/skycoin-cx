@@ -24,7 +24,8 @@ var gcBenchPrograms = []string{
 // initial heap of 0 bytes. The compile and RunPrepare, which allocates the
 // heap and the collector scratch for the heap cap, are not timed.
 func BenchmarkRunGC(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	initHeap := opcodetable.HeapSizeInit
 	opcodetable.HeapSizeInit = 0
 	defer func() { opcodetable.HeapSizeInit = initHeap }()
@@ -40,11 +41,11 @@ func BenchmarkRunGC(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				b.StopTimer()
-				ast.ProgramMemoryRelease(astbuild.AST)
-				compileRunProgram(b, p)
-				interpreter.RunPrepare(astbuild.AST)
+				ast.ProgramMemoryRelease(compileState.CxCompileStateAst)
+				compileRunProgram(b, compileState, p)
+				interpreter.RunPrepare(compileState.CxCompileStateAst)
 				b.StartTimer()
-				if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+				if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 					b.Fatal(err)
 				}
 			}

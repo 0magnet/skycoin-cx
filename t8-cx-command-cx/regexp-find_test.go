@@ -16,17 +16,18 @@ import (
 // Compile and Find in a loop leave the program the size it was, as they
 // once added an argument on every call (#120).
 func TestFunctionalRegexpFindLoopProgramSize(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	source := "package main\nimport \"sys/regexp\"\nfunc main() {\n\tvar r regexp.Regexp\n\tvar e str\n\tvar s str\n\tfor i := 0; i < 100; i++ {\n\t\tr, e = regexp.RegularExpressionWithErrorTextCompileFon(\"b+\")\n\t\ts = r.FirstMatchTextFindFof(\"abbbc\")\n\t}\n\tprintf(\"%s %s\\n\", s, e)\n}\n"
-	if problems := compileTimeIfCompile(t, ast.CompileTarget{}, source); problems != nil {
+	if problems := compileTimeIfCompile(t, compileState, ast.CompileTarget{}, source); problems != nil {
 		t.Fatalf("compile errors: %q", problems)
 	}
-	before := astbuild.AST.CxIrState.CXArgumentMng.CXArgumentCountReadFof()
+	before := compileState.CxCompileStateAst.CxIrState.CXArgumentMng.CXArgumentCountReadFof()
 	printed := captureStdout(t, func() {
-		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+		if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 	})
-	if after := astbuild.AST.CxIrState.CXArgumentMng.CXArgumentCountReadFof(); printed != "bbb \n" || after != before {
+	if after := compileState.CxCompileStateAst.CxIrState.CXArgumentMng.CXArgumentCountReadFof(); printed != "bbb \n" || after != before {
 		t.Errorf("printed %q, arguments %d before and %d after, want bbb and no change", printed, before, after)
 	}
 }

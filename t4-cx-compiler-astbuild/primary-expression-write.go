@@ -32,14 +32,15 @@ func derefOpFound(arg *ast.CXArgument, spec int) bool {
 // for them. The caller takes the argument or releases it. A str
 // literal points to itself, storage being the zero value of a variable,
 // whose pointer stays nil.
-func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, byts []byte, storage bool) *ast.CXArgument {
+func PrimaryWrite(compileState *CxCompileState, typeCode valuetypes.CxTypeCode, byts []byte, storage bool) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
-	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, CurrentFile, LineNo)
+	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	arg.TypeSet(typeCode)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 
@@ -83,14 +84,15 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, byts []b
 }
 
 // PrimaryWrite writes those bytes to prgrm.Data and returns a []CXExpression.
-func PrimaryExpressionsWrite(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, byts []byte, sliceTyped bool) []ast.CXExpression {
+func PrimaryExpressionsWrite(compileState *CxCompileState, typeCode valuetypes.CxTypeCode, byts []byte, sliceTyped bool) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
-	arg := PrimaryWrite(prgrm, typeCode, byts, sliceTyped)
+	arg := PrimaryWrite(compileState, typeCode, byts, sliceTyped)
 
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1055.
@@ -106,23 +108,25 @@ func PrimaryExpressionsWrite(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCod
 }
 
 // PrimaryIdentifier creates an identifier expression with an output name of 'ident'.
-func PrimaryIdentifier(prgrm *ast.CXProgram, ident ast.CXNameText) []ast.CXExpression {
+func PrimaryIdentifier(compileState *CxCompileState, ident ast.CXNameText) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	identGid := prgrm.CXProgramNameIntern(ident)
-	if exprs := importScopedIdentifier(prgrm, identGid); exprs != nil {
+	if exprs := importScopedIdentifier(compileState, identGid); exprs != nil {
 		return exprs
 	}
-	return primaryIdentifierExpressions(prgrm, identGid)
+	return primaryIdentifierExpressions(compileState, identGid)
 }
 
 // primaryIdentifierExpressions is PrimaryIdentifier for an interned name.
-func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.StringGid) []ast.CXExpression {
+func primaryIdentifierExpressions(compileState *CxCompileState, identGid stringpool.StringGid) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
-	_, arg := ast.ArgumentMake(prgrm, identGid, CurrentFile, LineNo) // fix: line numbers in errors sometimes report +1 or -1. Issue #195
+	_, arg := ast.ArgumentMake(prgrm, identGid, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex) // fix: line numbers in errors sometimes report +1 or -1. Issue #195
 	arg.TypeSet(valuetypes.CxTypeCodeIdentifier)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 
@@ -133,7 +137,7 @@ func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.Stri
 	// Now an arena getter, site S1081.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
@@ -146,12 +150,13 @@ func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.Stri
 }
 
 // ArgsAllBasicTypes checks if all the input arguments in an expressions are of basic type.
-func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
+func ArgsAllBasicTypes(compileState *CxCompileState, expr *ast.CXExpression) bool {
+	prgrm := compileState.CxCompileStateAst
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1084.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return false
 	}
 
@@ -193,14 +198,14 @@ type TokenPosition struct {
 // TokenPositionPush makes line and column, where the rule being reduced
 // starts, the column of the records made until TokenPositionPop, as the
 // parser may have read the token after the rule already.
-func TokenPositionPush(line int, column int) TokenPosition {
-	list := &AST.CxIrState.CompileErrorList
+func TokenPositionPush(compileState *CxCompileState, line int, column int) TokenPosition {
+	list := &compileState.CxCompileStateAst.CxIrState.CompileErrorList
 	position := TokenPosition{list.CompileErrorListTokenLine, list.CompileErrorListTokenColumn}
-	AST.CXProgramCompileErrorTokenSet(CurrentFile, line, column)
+	compileState.CxCompileStateAst.CXProgramCompileErrorTokenSet(compileState.CxCompileStateFile, line, column)
 	return position
 }
 
 // TokenPositionPop restores the position TokenPositionPush returned.
-func TokenPositionPop(position TokenPosition) {
-	AST.CXProgramCompileErrorTokenSet(CurrentFile, position.TokenPositionLine, position.TokenPositionColumn)
+func TokenPositionPop(compileState *CxCompileState, position TokenPosition) {
+	compileState.CxCompileStateAst.CXProgramCompileErrorTokenSet(compileState.CxCompileStateFile, position.TokenPositionLine, position.TokenPositionColumn)
 }

@@ -20,6 +20,7 @@ import (
 )
 
 func TestTypeChecker_ParseDeclarationSpecifier(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	tests := []struct {
 		scenario                                string
 		testString                              string
@@ -136,33 +137,33 @@ func TestTypeChecker_ParseDeclarationSpecifier(t *testing.T) {
 		t.Run(tc.scenario, func(t *testing.T) {
 			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1528 S1529.
-			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-			registry.PackagesRegister(astbuild.AST)
+			compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+			registry.PackagesRegister(compileState.CxCompileStateAst)
 
 			if tc.strctName != "" {
 
 				// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 				// Now a constructor call, site S1530.
-				pkg := ast.PackageMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.pkgName)))
+				pkg := ast.PackageMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(tc.pkgName)))
 				// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 				// Now an arena insert, site S1531.
-				pkgIdx := astbuild.AST.PackageAdd(pkg)
+				pkgIdx := compileState.CxCompileStateAst.PackageAdd(pkg)
 				// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 				// Now a constructor call, site S1532.
-				strct := ast.StructMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.strctName)))
+				strct := ast.StructMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(tc.strctName)))
 				strct.Package = ast.CXPackageIndex(pkgIdx)
-				pkg = pkg.StructAdd(astbuild.AST, strct)
+				pkg = pkg.StructAdd(compileState.CxCompileStateAst, strct)
 
 			}
 
 			if tc.pkgName != "" {
-				astbuild.ImportDeclare(astbuild.AST, syspackages.PackageImportPathText(tc.pkgName), astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno)
+				astbuild.ImportDeclare(compileState, syspackages.PackageImportPathText(tc.pkgName), compileState.CxCompileStateAst.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno)
 			}
 
 			var gotDeclarationSpecifier *ast.CXArgument
-			gotDeclarationSpecifier, gotErr := typechecker.DeclarationSpecifierParse(astbuild.AST, []byte(tc.testString), astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno, gotDeclarationSpecifier)
-			gotTypeSignature := ast.CXTypeSignatureRepresentationOfCXArgGet(astbuild.AST, gotDeclarationSpecifier)
-			gotDeclarationSpecifierFormattedString := string(ast.FormattedTypeGet(astbuild.AST, gotTypeSignature))
+			gotDeclarationSpecifier, gotErr := typechecker.DeclarationSpecifierParse(compileState, []byte(tc.testString), compileState.CxCompileStateAst.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno, gotDeclarationSpecifier)
+			gotTypeSignature := ast.CXTypeSignatureRepresentationOfCXArgGet(compileState.CxCompileStateAst, gotDeclarationSpecifier)
+			gotDeclarationSpecifierFormattedString := string(ast.FormattedTypeGet(compileState.CxCompileStateAst, gotTypeSignature))
 
 			if gotDeclarationSpecifierFormattedString != tc.wantDeclarationSpecifierFormattedString {
 				t.Errorf("want %s, got %s", tc.wantDeclarationSpecifierFormattedString, gotDeclarationSpecifierFormattedString)
@@ -186,6 +187,7 @@ func TestTypeChecker_ParseDeclarationSpecifier(t *testing.T) {
 }
 
 func TestTypeChecker_ParseParameterDeclaration(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	tests := []struct {
 		scenario                                string
 		testString                              string
@@ -264,34 +266,34 @@ func TestTypeChecker_ParseParameterDeclaration(t *testing.T) {
 		t.Run(tc.scenario, func(t *testing.T) {
 			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1533 S1534.
-			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-			registry.PackagesRegister(astbuild.AST)
+			compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+			registry.PackagesRegister(compileState.CxCompileStateAst)
 
 			var pkg *ast.CXPackage
 			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now a constructor call, site S1535.
-			pkg = ast.PackageMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.pkgName)))
+			pkg = ast.PackageMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(tc.pkgName)))
 			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1536.
-			pkgIdx := astbuild.AST.PackageAdd(pkg)
+			pkgIdx := compileState.CxCompileStateAst.PackageAdd(pkg)
 
 			if tc.strctName != "" {
 				// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 				// Now a constructor call, site S1537.
-				strct := ast.StructMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(tc.strctName)))
+				strct := ast.StructMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(tc.strctName)))
 				strct.Package = ast.CXPackageIndex(pkgIdx)
-				pkg = pkg.StructAdd(astbuild.AST, strct)
+				pkg = pkg.StructAdd(compileState.CxCompileStateAst, strct)
 			}
 
 			if tc.pkgName != "" {
-				astbuild.ImportDeclare(astbuild.AST, syspackages.PackageImportPathText(tc.pkgName), astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno)
+				astbuild.ImportDeclare(compileState, syspackages.PackageImportPathText(tc.pkgName), compileState.CxCompileStateAst.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno)
 			}
 
 			var gotParameterDeclaration *ast.CXArgument
-			gotParameterDeclaration, gotErr := typechecker.ParameterDeclarationParse(astbuild.AST, []byte(tc.testString), pkg, astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno)
-			gotParameterDeclarationFormattedName := ast.FormattedNameGet(astbuild.AST, gotParameterDeclaration, false, pkg)
-			gotTypeSignature := ast.CXTypeSignatureRepresentationOfCXArgGet(astbuild.AST, gotParameterDeclaration)
-			gotParameterDeclarationFormattedType := ast.FormattedTypeGet(astbuild.AST, gotTypeSignature)
+			gotParameterDeclaration, gotErr := typechecker.ParameterDeclarationParse(compileState, []byte(tc.testString), pkg, compileState.CxCompileStateAst.CXProgramSourceFileIntern(ast.CXSourceFilePathText(tc.fileName)), tc.lineno)
+			gotParameterDeclarationFormattedName := ast.FormattedNameGet(compileState.CxCompileStateAst, gotParameterDeclaration, false, pkg)
+			gotTypeSignature := ast.CXTypeSignatureRepresentationOfCXArgGet(compileState.CxCompileStateAst, gotParameterDeclaration)
+			gotParameterDeclarationFormattedType := ast.FormattedTypeGet(compileState.CxCompileStateAst, gotTypeSignature)
 			gotParameterDeclarationFormattedString := string(gotParameterDeclarationFormattedName) + " " + string(gotParameterDeclarationFormattedType)
 
 			if gotParameterDeclarationFormattedString != tc.wantParameterDeclarationFormattedString {
@@ -313,6 +315,7 @@ func TestTypeChecker_ParseParameterDeclaration(t *testing.T) {
 }
 
 func TestTypeChecker_ParseImports(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 
 	tests := []struct {
 		scenario string
@@ -343,8 +346,8 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1538 S1539.
-			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-			registry.PackagesRegister(astbuild.AST)
+			compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+			registry.PackagesRegister(compileState.CxCompileStateAst)
 
 			srcBytes, err := os.ReadFile(tc.testDir)
 			if err != nil {
@@ -358,9 +361,9 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = typechecker.ImportsParse(Imports)
+			err = typechecker.ImportsParse(compileState, Imports)
 
-			program := astbuild.AST
+			program := compileState.CxCompileStateAst
 
 			for _, wantImport := range tc.imports {
 
@@ -374,7 +377,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 						panic(err)
 					}
 
-					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.NameGid))) {
+					if syspackages.PackageDefault(syspackages.PackageName(compileState.CxCompileStateAst.CXProgramNameText(pkg.NameGid))) {
 						continue
 					}
 
@@ -386,7 +389,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 							panic(err)
 						}
 
-						gotImport = string(astbuild.AST.CXProgramNameText(impPkg.NameGid))
+						gotImport = string(compileState.CxCompileStateAst.CXProgramNameText(impPkg.NameGid))
 
 						if gotImport == wantImport {
 							match = true
@@ -405,6 +408,7 @@ func TestTypeChecker_ParseImports(t *testing.T) {
 }
 
 func TestTypeChecker_ParseGlobals(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 
 	type GlobalTypeSignature struct {
 		Package string
@@ -527,8 +531,8 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1542 S1543.
-			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-			registry.PackagesRegister(astbuild.AST)
+			compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+			registry.PackagesRegister(compileState.CxCompileStateAst)
 
 			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
@@ -556,12 +560,12 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			err = typechecker.GlobalsParse(files, Globals)
+			err = typechecker.GlobalsParse(compileState, files, Globals)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			program := astbuild.AST
+			program := compileState.CxCompileStateAst
 
 			// Index is the global's position in its package, since the
 			// native packages register type signatures before main.
@@ -579,7 +583,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 					gotGlobal := program.CXTypeSignatureFromArrayGet(globalIdx)
 					if string(program.CXProgramNameText(gotGlobal.NameGid)) == wantGlobal.Name {
 						gotIndex = i
-						gotGlobalType = string(ast.FormattedTypeGet(astbuild.AST, gotGlobal))
+						gotGlobalType = string(ast.FormattedTypeGet(compileState.CxCompileStateAst, gotGlobal))
 						break
 					}
 				}
@@ -608,6 +612,7 @@ func TestTypeChecker_ParseGlobals(t *testing.T) {
 // }
 
 func TestTypeChecker_ParseStructs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 
 	type StructFieldTypeSignature struct {
 		Index int
@@ -693,8 +698,8 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1545 S1546.
-			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-			registry.PackagesRegister(astbuild.AST)
+			compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+			registry.PackagesRegister(compileState.CxCompileStateAst)
 
 			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
@@ -716,10 +721,10 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 			structs, err := declarationextractor.StructsExtract(ReplaceCommentsWithWhitespaces, files[0].FileName)
 
 			// The native packages register structs first, so count from the first new one.
-			firstStruct := len(astbuild.AST.CXStructs)
-			typechecker.StructsParse(files, structs)
+			firstStruct := len(compileState.CxCompileStateAst.CXStructs)
+			typechecker.StructsParse(compileState, files, structs)
 
-			program := astbuild.AST
+			program := compileState.CxCompileStateAst
 
 			for _, wantStruct := range tc.structTypeSignatures {
 
@@ -740,16 +745,16 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 						t.Log(err)
 					}
 
-					if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(pkg.NameGid))) {
+					if syspackages.PackageDefault(syspackages.PackageName(compileState.CxCompileStateAst.CXProgramNameText(pkg.NameGid))) {
 						continue
 					}
 
 					for _, structIdx := range pkg.Structs {
 						gotStruct = program.CXStructs[structIdx]
 
-						if string(astbuild.AST.CXProgramNameText(gotStruct.NameGid)) == wantStruct.Name &&
-							string(astbuild.AST.CXProgramNameText(gotPkgName)) == wantStruct.Package {
-							ast3 += fmt.Sprintf("want %s %d. %s, got %s %d. %s\n", wantStruct.Package, wantStruct.Index, wantStruct.Name, astbuild.AST.CXProgramNameText(gotPkgName), gotStruct.Index-firstStruct, astbuild.AST.CXProgramNameText(gotStruct.NameGid))
+						if string(compileState.CxCompileStateAst.CXProgramNameText(gotStruct.NameGid)) == wantStruct.Name &&
+							string(compileState.CxCompileStateAst.CXProgramNameText(gotPkgName)) == wantStruct.Package {
+							ast3 += fmt.Sprintf("want %s %d. %s, got %s %d. %s\n", wantStruct.Package, wantStruct.Index, wantStruct.Name, compileState.CxCompileStateAst.CXProgramNameText(gotPkgName), gotStruct.Index-firstStruct, compileState.CxCompileStateAst.CXProgramNameText(gotStruct.NameGid))
 
 							if gotStruct.Index-firstStruct != wantStruct.Index || len(gotStruct.Fields) != len(wantStruct.Fields) {
 								ast3 += fmt.Sprintf("want %d fields, got %d fields", len(wantStruct.Fields), len(gotStruct.Fields))
@@ -768,7 +773,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 
 									if string(program.CXProgramNameText(gotField.NameGid)) == wantField.Name {
 
-										gotFieldType = string(ast.FormattedTypeGet(astbuild.AST, gotField))
+										gotFieldType = string(ast.FormattedTypeGet(compileState.CxCompileStateAst, gotField))
 
 										ast3 += fmt.Sprintf("want field %d. %s %s, got %d. %s %s\n", wantField.Index, wantField.Name, wantField.Type, gotFieldIndex, program.CXProgramNameText(gotField.NameGid), gotFieldType)
 
@@ -802,6 +807,7 @@ func TestTypeChecker_ParseStructs(t *testing.T) {
 }
 
 func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 
 	type CXFunc struct {
 		Name    string
@@ -872,8 +878,8 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1550 S1551.
-			astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-			registry.PackagesRegister(astbuild.AST)
+			compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+			registry.PackagesRegister(compileState.CxCompileStateAst)
 
 			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
@@ -898,9 +904,9 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 			funcs, err := declarationextractor.FuncsExtract(ReplaceStringContentsWithWhitespaces, files[0].FileName)
 
-			typechecker.FuncHeadersParse(files, funcs)
+			typechecker.FuncHeadersParse(compileState, files, funcs)
 
-			program := astbuild.AST
+			program := compileState.CxCompileStateAst
 
 			for _, wantFunc := range tc.functionCXs {
 
@@ -927,7 +933,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 					for _, gotFuncIdx := range pkg.Functions {
 						gotFunc = program.CxIrState.CXFunctionMng.CXFunctionReadFof(gotFuncIdx)
-						gotFuncName = string(astbuild.AST.CXProgramNameText(gotFunc.NameGid))
+						gotFuncName = string(compileState.CxCompileStateAst.CXProgramNameText(gotFunc.NameGid))
 
 						var inps bytes.Buffer
 						var outs bytes.Buffer
@@ -940,7 +946,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 
 						if gotFuncName == wantFuncName &&
 							gotFunc.Index == wantFunc.Index &&
-							string(astbuild.AST.CXProgramNameText(pkg.NameGid)) == wantFunc.Package {
+							string(compileState.CxCompileStateAst.CXProgramNameText(pkg.NameGid)) == wantFunc.Package {
 							if gotFuncInputs == wantFuncInputs && gotFuncOutputs == wantFuncOutputs {
 								match = true
 							}
@@ -962,6 +968,7 @@ func TestTypeChecker_ParseFuncHeaders(t *testing.T) {
 }
 
 func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 
 	type Global struct {
 		Name string
@@ -1207,7 +1214,8 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
 
-			astbuild.AST = nil
+			compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+			registry.PackagesRegister(compileState.CxCompileStateAst)
 
 			_, _, sourceCode, perr := sourceargs.SourceFileArgumentsParseFof([]string{tc.testDir}, true, hostpath.SourceFileNew)
 			if perr != nil {
@@ -1229,12 +1237,12 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 				t.Fatal(gotErr)
 			}
 
-			err = typechecker.AllDeclarationsParse(files, Imports, Globals, Structs, Funcs)
+			err = typechecker.AllDeclarationsParse(compileState, files, Imports, Globals, Structs, Funcs)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			program := astbuild.AST
+			program := compileState.CxCompileStateAst
 
 			for _, wantPkg := range tc.wantProgram {
 				gotPkg, err := program.PackageGet(program.CXProgramNameIntern(ast.CXNameText(wantPkg.Name)))
@@ -1242,7 +1250,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					t.Fatal(err)
 				}
 
-				if syspackages.PackageDefault(syspackages.PackageName(astbuild.AST.CXProgramNameText(gotPkg.NameGid))) {
+				if syspackages.PackageDefault(syspackages.PackageName(compileState.CxCompileStateAst.CXProgramNameText(gotPkg.NameGid))) {
 					continue
 				}
 
@@ -1271,7 +1279,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					}
 
 					if !match {
-						t.Errorf("want global %s %s %s, got %s %s %s", wantPkg.Name, wantGlobal.Name, wantGlobal.Type, astbuild.AST.CXProgramNameText(gotPkg.NameGid), gotGlobalName, gotGlobalType)
+						t.Errorf("want global %s %s %s, got %s %s %s", wantPkg.Name, wantGlobal.Name, wantGlobal.Type, compileState.CxCompileStateAst.CXProgramNameText(gotPkg.NameGid), gotGlobalName, gotGlobalType)
 					}
 				}
 
@@ -1285,7 +1293,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					for _, structIdx := range gotPkg.Structs {
 						gotStruct = program.CXStructs[structIdx]
 
-						if string(astbuild.AST.CXProgramNameText(gotStruct.NameGid)) == wantStruct.Name {
+						if string(compileState.CxCompileStateAst.CXProgramNameText(gotStruct.NameGid)) == wantStruct.Name {
 
 							var fieldMatch int
 							for _, wantField := range wantStruct.Fields {
@@ -1322,7 +1330,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 
 					}
 					if !match {
-						t.Errorf("want %s %s, got %s %s\n%s", wantPkg.Name, wantStruct.Name, astbuild.AST.CXProgramNameText(gotPkg.NameGid), astbuild.AST.CXProgramNameText(gotStruct.NameGid), fields)
+						t.Errorf("want %s %s, got %s %s\n%s", wantPkg.Name, wantStruct.Name, compileState.CxCompileStateAst.CXProgramNameText(gotPkg.NameGid), compileState.CxCompileStateAst.CXProgramNameText(gotStruct.NameGid), fields)
 					}
 
 				}
@@ -1341,7 +1349,7 @@ func TestTypeChecker_ParseAllDeclarations(t *testing.T) {
 					var gotFuncOutputs string
 					for _, gotFuncIdx := range gotPkg.Functions {
 						gotFunc := program.CxIrState.CXFunctionMng.CXFunctionReadFof(gotFuncIdx)
-						gotFuncName = string(astbuild.AST.CXProgramNameText(gotFunc.NameGid))
+						gotFuncName = string(compileState.CxCompileStateAst.CXProgramNameText(gotFunc.NameGid))
 
 						var inps bytes.Buffer
 						var outs bytes.Buffer

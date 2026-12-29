@@ -15,6 +15,8 @@ import (
 )
 
 type CxDeclarationsLexer struct {
+	compileState *astbuild.CxCompileState
+
 	line, column                       int    //line and column numbers
 	bufferBegin, bufferRead, bufferEnd int    //used for buffer mechanics
 	buf                                []byte //buffer

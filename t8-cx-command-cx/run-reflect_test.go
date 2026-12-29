@@ -50,23 +50,24 @@ func main() {
 
 // runReflectCompile compiles runReflectSource with the reflect library
 // enabled.
-func runReflectCompile(tb testing.TB) *ast.CXProgram {
-	compileRunProgram(tb, runBenchProgram{name: "reflect", source: runReflectSource})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	return astbuild.AST
+func runReflectCompile(tb testing.TB, compileState *astbuild.CxCompileState) *ast.CXProgram {
+	compileRunProgram(tb, compileState, runBenchProgram{name: "reflect", source: runReflectSource})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	return compileState.CxCompileStateAst
 }
 
 // TestFunctionalRunReflectAllocs fails when a reflect function allocates Go memory on
 // the old loop. The table is built once before the run (decision D150).
 func TestFunctionalRunReflectAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		prgrm := runReflectCompile(t)
+		prgrm := runReflectCompile(t, compileState)
 		interpreter.RunPrepare(prgrm)
 		compiled = append(compiled, prgrm)
 	}
@@ -88,10 +89,11 @@ func TestFunctionalRunReflectAllocs(t *testing.T) {
 // TestFunctionalRunVmReflectAllocs fails when the reflect functions do not lower or
 // allocate on vm.
 func TestFunctionalRunVmReflectAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	runReflectCompile(t)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	initProgram(compileState)
+	runReflectCompile(t, compileState)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}

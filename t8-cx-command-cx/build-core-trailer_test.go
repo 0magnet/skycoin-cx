@@ -111,18 +111,19 @@ func TestIntegrationBuildCoreProgramFile(t *testing.T) {
 // program of a later cx can, is refused by the core, which names the
 // opcode by its number.
 func TestIntegrationBuildCoreOpcodeUnknown(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	dir := t.TempDir()
 	corePath := buildTestCore(t, dir)
 	coreBinary, err := os.ReadFile(corePath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if problems := compileTimeIfCompile(t, ast.CompileTarget{}, "package main\nfunc main() {\n\ti32.print(1)\n}\n"); problems != nil {
+	if problems := compileTimeIfCompile(t, compileState, ast.CompileTarget{}, "package main\nfunc main() {\n\ti32.print(1)\n}\n"); problems != nil {
 		t.Fatalf("compile errors: %q", problems)
 	}
 	changed := false
-	for index := 0; index < astbuild.AST.CXProgramFunctionSlotCount(); index++ {
-		if fn := astbuild.AST.CXProgramFunctionSlotLive(index); fn != nil && fn.Opcode != 0 {
+	for index := 0; index < compileState.CxCompileStateAst.CXProgramFunctionSlotCount(); index++ {
+		if fn := compileState.CxCompileStateAst.CXProgramFunctionSlotLive(index); fn != nil && fn.Opcode != 0 {
 			fn.Opcode = 1 << 30
 			changed = true
 		}
@@ -130,7 +131,7 @@ func TestIntegrationBuildCoreOpcodeUnknown(t *testing.T) {
 	if !changed {
 		t.Fatal("the program calls no opcode")
 	}
-	program, err := ast.CXProgramSerialize(astbuild.AST, true, nil)
+	program, err := ast.CXProgramSerialize(compileState.CxCompileStateAst, true, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

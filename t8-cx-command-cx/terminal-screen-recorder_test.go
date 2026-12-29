@@ -46,6 +46,7 @@ const terminalScreenKeyCount = 38
 // reaches the terminal, and the keys of the input, cursor, editing and
 // function keys, a lone escape and unknown sequences, decode in order.
 func TestFunctionalTerminalScreenSequencesAndKeys(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	screen := &terminalScreenRecorder{terminalScreenRecorderInput: [][]byte{
 		[]byte("a\x1b[A\x1b[B\x1bOC\x1b[D"),
 		[]byte("\x1b[3~\x1b[5~\x1b[6~\x1b[H\x1b[4~\x1bOP\x1b[15~\x1b[24~\x1b[1;5A"),
@@ -79,11 +80,11 @@ func main() {
 	printf("cooked %%v\n", os.TerminalRawInputModeSetFon(false))
 }
 `, terminalScreenKeyCount)
-	compileRunSources(t, []string{"screen.cx"}, []string{source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
-	astbuild.AST.ProgramTerminal.ScreenSet(screen)
+	compileRunSources(t, compileState, []string{"screen.cx"}, []string{source})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
+	compileState.CxCompileStateAst.ProgramTerminal.ScreenSet(screen)
 	var code int32
-	printed := captureStdout(t, func() { code = programrun.ExecutorRun(astbuild.AST, programrun.ExecutorOld, nil) })
+	printed := captureStdout(t, func() { code = programrun.ExecutorRun(compileState.CxCompileStateAst, programrun.ExecutorOld, nil) })
 
 	keys := []int32{'a', terminal.KeyUp, terminal.KeyDown, terminal.KeyRight, terminal.KeyLeft, terminal.KeyDelete,
 		terminal.KeyPageUp, terminal.KeyPageDown, terminal.KeyHome, terminal.KeyEnd, terminal.KeyFunction1,

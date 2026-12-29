@@ -127,18 +127,19 @@ func runNetEchoed(t *testing.T, peers []net.Conn) {
 // TestFunctionalRunNetAllocs fails when an update, a ready read, a read or a write of
 // the net library allocates Go memory on the old loop (#407, #508).
 func TestFunctionalRunNetAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	netState, peers := runNetPeers(t, 4)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
-		core.LibrariesEnabledResolve(astbuild.AST)
-		astbuild.AST.ProgramNet = netState
-		interpreter.RunPrepare(astbuild.AST)
-		compiled = append(compiled, astbuild.AST)
+		compileRunProgram(t, compileState, runBenchProgram{name: "net", source: runNetSource})
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
+		core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+		compileState.CxCompileStateAst.ProgramNet = netState
+		interpreter.RunPrepare(compileState.CxCompileStateAst)
+		compiled = append(compiled, compileState.CxCompileStateAst)
 	}
 	payload := []byte("ab")
 	next := 0
@@ -157,13 +158,14 @@ func TestFunctionalRunNetAllocs(t *testing.T) {
 
 // TestFunctionalRunVmNetAllocs is TestFunctionalRunNetAllocs on vm, which must lower the program.
 func TestFunctionalRunVmNetAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	netState, peers := runNetPeers(t, 4)
-	compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	compileRunProgram(t, compileState, runBenchProgram{name: "net", source: runNetSource})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}

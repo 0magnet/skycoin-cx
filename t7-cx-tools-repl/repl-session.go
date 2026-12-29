@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 // sessionSourceFileNames and sessionSourceFileTexts are the files the cx
@@ -152,8 +153,8 @@ func (session *sessionSource) sessionFunctionBodyEndFind(functionName ast.CXName
 // sessionRun compiles and runs sourceTexts, or prints their syntax tree when
 // printTree is set. It keeps them as the session when they succeed, and
 // returns what the run printed after what the run before it printed.
-func (session *sessionSource) sessionRun(sourceTexts []string, printTree bool) string {
-	outputText, succeeded := programEvaluateTimed(sourceTexts, session.sessionSourceNames, printTree)
+func (session *sessionSource) sessionRun(compileState *astbuild.CxCompileState, sourceTexts []string, printTree bool) string {
+	outputText, succeeded := programEvaluateTimed(compileState, sourceTexts, session.sessionSourceNames, printTree)
 	if printTree {
 		return outputText
 	}
@@ -173,13 +174,13 @@ func (session *sessionSource) sessionRun(sourceTexts []string, printTree bool) s
 // for it. A statement goes at the end of the selected function, and anything
 // else is a declaration at the end of the REPL's own source. ":func name"
 // selects a function and ":dp" or ":dProgram" prints the syntax tree.
-func (session *sessionSource) sessionInputRun(input string) string {
+func (session *sessionSource) sessionInputRun(compileState *astbuild.CxCompileState, input string) string {
 	command := strings.TrimSpace(input)
 	switch {
 	case command == "":
 		return ""
 	case command == ":dp" || command == ":dProgram":
-		return session.sessionRun(session.sessionSourceTexts, true)
+		return session.sessionRun(compileState, session.sessionSourceTexts, true)
 	case strings.HasPrefix(command, ":func"):
 		match := sessionFunctionSelectPattern.FindStringSubmatch(command)
 		if match == nil {
@@ -205,5 +206,5 @@ func (session *sessionSource) sessionInputRun(input string) string {
 	} else {
 		sourceTexts[len(sourceTexts)-1] += input + "\n"
 	}
-	return session.sessionRun(sourceTexts, false)
+	return session.sessionRun(compileState, sourceTexts, false)
 }
