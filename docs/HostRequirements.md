@@ -13,7 +13,7 @@ five ways to put the two together, and a server that offers many hosts.
 | A | native function without the ABI | no | same | shared | only in the C runtime of the LLVM target, to be replaced by B or C |
 | B | one function per ABI command | no | same | shared | not built |
 | C | ABI struct in the same process | yes | same | shared | built, used by both loops, `cx build` and js/wasm |
-| D | ABI struct to another process on the same computer | yes | other | shared between the two processes | not built |
+| D | ABI struct to another process on the same computer | yes | other | copied over loopback | not built |
 | E | ABI struct to a remote computer | yes | other | copied | not built |
 | F | CX host ABI server | yes | as C, D or E | as C, D or E | not built |
 
@@ -74,23 +74,26 @@ The CX executor fills the struct and calls `CommandHostRun` of the host.
 
 ## D. ABI struct to another process on the same computer
 
-The host runs as a daemon. An error or a crash of the host does not reach the
-memory of the program, and the operating system limits what the host may do.
+The host runs as a daemon and listens on a TCP port of 127.0.0.1. An error or a
+crash of the host does not reach the memory of the program. Synth chose writes
+over loopback on 2026-12-29, without shared memory and without a futex.
 
-1. The two processes share the ring of the structs and the memory of the
-   buffers. Nothing else is shared.
-2. The host copies the inputs out of the shared memory before it checks them,
-   so a changed input after the check has no effect.
-3. No field holds an address of a process. Every place is an index into the
-   shared memory, as `buffer_address` is today.
-4. The connection starts with the language version and a checksum of the
+1. The bytes on the connection are those of E, and the same code sends them.
+   Only the address differs.
+2. The processes share no memory.
+3. No thread blocks on a read or a write. The executor writes a command and
+   runs other programs until the answer is there.
+4. A program can send many commands in one write. The answers come back in the
+   same order.
+5. Only a program that needs a result is suspended, and it goes on when the
+   result arrives.
+6. The connection starts with the language version and a checksum of the
    command table. A host with another table refuses the connection.
-5. Only the user that started the daemon can connect, unless its caller allows
-   others.
-6. When the host process ends, the run ends with a runtime error that says so.
+7. Every user of the computer can reach a port of 127.0.0.1. So the host
+   accepts a connection only with a key that its caller gave to the program.
+8. When the host process ends, the run ends with a runtime error that says so.
    When the program ends, the host closes its files and frees its strings and
    buffers.
-7. The program waits without using the processor while the host works.
 
 ## E. ABI struct to a remote computer
 
@@ -101,7 +104,7 @@ The structs go over a network connection, such as TCP or a skywire connection.
 2. No memory is shared. Before a command that reads a buffer, the changed bytes
    of that buffer are sent. After a command that writes one, the written bytes
    come back.
-3. Several structs can be sent together when none needs a result of another
+3. As in D, no thread blocks. Several structs can be sent together when none needs a result of another
    one before it.
 4. Both sides check the key of the other one, and the connection is encrypted.
    Plain TCP is for tests on one computer.
