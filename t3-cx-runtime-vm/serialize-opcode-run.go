@@ -21,7 +21,7 @@ func serializeOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32
 	const valueOffset = 2 * machinePointerSizeBytes
 	switch op {
 	case ir.OpcodeSerializeCxSerializeEncodedSizeInBytesGet:
-		valuetypes.I32Write(memory, at(8), reflecttable.TypeEncodedSizeInBytesGet(types, valuetypes.I64Read(memory, at(0))))
+		valuetypes.I32Write(memory, at(8), reflecttable.ReflectTableTypeEncodedSizeInBytesReadFof(types, valuetypes.I64Read(memory, at(0))))
 	case ir.OpcodeSerializeCxSerializeValueEncode:
 		valuetypes.I32Write(memory, at(2*valueOffset+8), reflecttable.ValueEncode(types, program, reflectBlockBytes(memory, offset), valuetypes.I64Read(memory, at(valueOffset)), reflectBlockBytes(memory, offset+valueOffset+8)))
 	case ir.OpcodeSerializeCxSerializeValueDecode:

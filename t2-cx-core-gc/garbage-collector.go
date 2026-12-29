@@ -8,7 +8,7 @@ import (
 )
 
 // The mark byte of an object header. gcMarkPending is an object the mark
-// queued when StateWork was full, found again by a scan of the heap.
+// queued when CollectionScratchMemoryWork was full, found again by a scan of the heap.
 const (
 	gcMarkLive    = 1
 	gcMarkPending = 2
@@ -16,27 +16,27 @@ const (
 
 // GarbageCollectorCollect collects the heap of memory that starts at
 // heapStartsAt and is used up to heapStartsAt+heapPointer. It marks every
-// object reachable from roots, walking each root by its Type and
+// object reachable from roots, walking each root by its ReferenceLayout and
 // recording each reference it reads, then gives each live object its new
 // address, moves the recorded references to the new addresses and slides
 // the objects down. It returns the new heap pointer. state is prepared by
-// StatePrepare for the heap and memory.
-func GarbageCollectorCollect(memory []byte, heapStartsAt valuetypes.Pointer, heapPointer valuetypes.Pointer, roots *RootTable, state *State) valuetypes.Pointer {
+// CollectionScratchMemoryAllocateFon for the heap and memory.
+func GarbageCollectorCollect(memory []byte, heapStartsAt valuetypes.Pointer, heapPointer valuetypes.Pointer, roots *CollectionRootTable, state *CollectionScratchMemory) valuetypes.Pointer {
 	collection := gcCollection{memory: memory, heapStartsAt: heapStartsAt, heapPointer: heapPointer, state: state}
-	state.StateCollecting = true
+	state.CollectionScratchMemoryCollecting = true
 	collection.gcObjectStartsBuild()
-	state.StateWork = state.StateWork[:0]
-	state.StateViews = state.StateViews[:0]
-	state.StateWorkOverflow = false
-	state.StateSlotHigh = 0
+	state.CollectionScratchMemoryWork = state.CollectionScratchMemoryWork[:0]
+	state.CollectionScratchMemoryViews = state.CollectionScratchMemoryViews[:0]
+	state.CollectionScratchMemoryWorkOverflow = false
+	state.CollectionScratchMemorySlotHigh = 0
 
-	for _, root := range roots.RootTableGlobals {
-		collection.gcMarkValue(root.RootOffset, root.RootType)
+	for _, root := range roots.CollectionRootTableGlobals {
+		collection.gcMarkValue(root.CollectionRootOffset, root.CollectionRootType)
 	}
-	for _, frame := range roots.RootTableFrames {
-		for _, root := range frame.RootFrameRoots {
-			if address, found := collection.gcFrameAddress(roots, frame.RootFramePointer, root.RootOffset); found {
-				collection.gcMarkValue(address+root.RootInner, root.RootType)
+	for _, frame := range roots.CollectionRootTableFrames {
+		for _, root := range frame.CollectionRootFrameRoots {
+			if address, found := collection.gcFrameAddress(roots, frame.CollectionRootFramePointer, root.CollectionRootOffset); found {
+				collection.gcMarkValue(address+root.CollectionRootInner, root.CollectionRootType)
 			}
 		}
 	}
@@ -70,7 +70,7 @@ func GarbageCollectorCollect(memory []byte, heapStartsAt valuetypes.Pointer, hea
 		}
 		heapObjectAddress += objectSizeBytes
 	}
-	clear(state.StateStarts[:heapPointer/64+1])
-	state.StateCollecting = false
+	clear(state.CollectionScratchMemoryStarts[:heapPointer/64+1])
+	state.CollectionScratchMemoryCollecting = false
 	return forward
 }

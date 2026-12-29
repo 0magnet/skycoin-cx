@@ -24,25 +24,25 @@ slides the objects down. It imports t0-cx-core-valuetypes and t1-cx-core-opcodet
 
 ```go
 func GarbageCollectorCollect(memory []byte, heapStartsAt types.Pointer,
-	heapPointer types.Pointer, roots *RootTable, state *State) types.Pointer
+	heapPointer types.Pointer, roots *CollectionRootTable, state *CollectionScratchMemory) types.Pointer
 ```
 
 - `memory` and the heap bounds `heapStartsAt` to `heapStartsAt+heapPointer`.
-- `roots`, a `RootTable`: the global roots, each a `Root` with an address
-  and a `Type`, the live frames, each a `RootFrame` with its frame
+- `roots`, a `CollectionRootTable`: the global roots, each a `CollectionRoot` with an address
+  and a `ReferenceLayout`, the live frames, each a `CollectionRootFrame` with its frame
   pointer and the roots of its function, and the stack size.
-- `state`, the collector's scratch memory. `StatePrepare` allocates it
+- `state`, the collector's scratch memory. `CollectionScratchMemoryAllocateFon` allocates it
   once for the heap cap, and a collection allocates nothing, see "The heap
   cap" below.
 
-It returns the new heap pointer. A `Type` says where a value holds
+It returns the new heap pointer. A `ReferenceLayout` says where a value holds
 pointers, slices and strs. A nil `*Type` holds none, so values without
 references cost nothing to walk.
 
 The collector sees no CX IR, no `CXProgram`, no call stack and no opcode.
 t3-cx-core-ast builds the root table: `gcGlobalRoots` and `gcFrameRoots` in
 t3-cx-core-ast/garbage-collector-type-cache.go turn the globals and each function's `ListOfSlots` and
-`ListOfPointers` into `Root`s, cached in `Heap.Types`.
+`ListOfPointers` into `CollectionRoot`s, cached in `Heap.Types`.
 `GarbageCollectorPrepare` builds them for the globals and every function
 before the run. `make
 check-gcreach` fails when any package but t3-cx-core-ast imports t2-cx-core-gc.
@@ -95,8 +95,8 @@ before the run:
   `MemoryResize` grows the heap by reslicing into it and zeroing the new
   bytes, and shrinks it by reslicing.
 - the root table: the roots of the globals and of every function, and
-  `RootTableFrames` for a full call stack.
-- the scratch, `State`, by `StatePrepare`.
+  `CollectionRootTableFrames` for a full call stack.
+- the scratch, `CollectionScratchMemory`, by `CollectionScratchMemoryAllocateFon`.
 
 An embedding program that loads programs one after another calls
 `ast.ProgramMemoryRelease` on a program it is done with. Its memory and
@@ -109,10 +109,10 @@ program before the next.
 
 | Scratch | Size | Use |
 | --- | --- | --- |
-| `StateStarts` | a bit per byte of the heap cap, cap/8 bytes | where each object starts, for the object a pointer points into. It replaces the sorted list of object addresses |
-| `StateSlots` and `StateSlotWords` | a bit per byte of memory, and a bit per word of that | the references the mark read. Its set bits are the references to update, in address order, so the sort of the old list is gone |
-| `StateWork` | cap/1024 entries, at least 256 | objects to walk. The type to walk an object with is in its forwarding address field until the mark ends, which replaces the map of followed pointers |
-| `StateViews` | memory/512 entries, at least 256 | pointers into an object, as `&s[1]`, and pointers to an object already queued with another type |
+| `CollectionScratchMemoryStarts` | a bit per byte of the heap cap, cap/8 bytes | where each object starts, for the object a pointer points into. It replaces the sorted list of object addresses |
+| `CollectionScratchMemorySlots` and `CollectionScratchMemorySlotWords` | a bit per byte of memory, and a bit per word of that | the references the mark read. Its set bits are the references to update, in address order, so the sort of the old list is gone |
+| `CollectionScratchMemoryWork` | cap/1024 entries, at least 256 | objects to walk. The type to walk an object with is in its forwarding address field until the mark ends, which replaces the map of followed pointers |
+| `CollectionScratchMemoryViews` | memory/512 entries, at least 256 | pointers into an object, as `&s[1]`, and pointers to an object already queued with another type |
 
 For the default cap of 64M the scratch is about 19 MB of Go memory. Pages
 the collection does not touch are not committed on Linux, macOS and Windows.
@@ -120,9 +120,9 @@ the collection does not touch are not committed on Linux, macOS and Windows.
 The mark follows a reference only the first time it reads its slot. CX gives
 a memory location one type, so the first read queued everything the
 reference leads to, and the slot bitmap ends the walk of a cycle. An object
-that does not fit a full `StateWork` is left marked pending, and the mark
+that does not fit a full `CollectionScratchMemoryWork` is left marked pending, and the mark
 scans the heap for pending objects once the queues are empty, so a deep list
-needs no more scratch. More pointers into objects than `StateViews` holds
+needs no more scratch. More pointers into objects than `CollectionScratchMemoryViews` holds
 at once grow it, the one Go allocation a collection can make, VMALLOC-011 and
 decision D97.
 
@@ -296,14 +296,14 @@ the collector between steps.
   does not tick, because `gcTick` at line 31 is false there.
 - `GarbageCollectorCheck` (t3-cx-core-ast/garbage-collector-trigger.go:13) compares `Heap.Pressure` with
   `Heap.PressureLimit`, which costs two loads and a compare.
-- `GarbageCollectorTrigger` (t3-cx-core-ast/garbage-collector-trigger.go:23) builds a `RootTable` from
+- `GarbageCollectorTrigger` (t3-cx-core-ast/garbage-collector-trigger.go:23) builds a `CollectionRootTable` from
   `gcGlobalRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:232) and, for each live call, the call's
   `FramePointer` and `gcFrameRoots` (t3-cx-core-ast/garbage-collector-type-cache.go:197). It then calls the
   collector and resizes the heap with `heapFreeRatioKeep`
   (t3-cx-core-ast/garbage-collector-trigger.go:48).
 - `GarbageCollectorCollect` (t2-cx-core-gc/garbage-collector.go:108) receives the memory,
-  the heap bounds, the `RootTable` (t2-cx-core-gc/garbage-collector.go:68) and its own
-  `State` (t2-cx-core-gc/garbage-collector.go:82). It imports only t0-cx-core-valuetypes and
+  the heap bounds, the `CollectionRootTable` (t2-cx-core-gc/garbage-collector.go:68) and its own
+  `CollectionScratchMemory` (t2-cx-core-gc/garbage-collector.go:82). It imports only t0-cx-core-valuetypes and
   t1-cx-core-opcodetable and sees no CX IR, no `CXProgram` and no call stack.
 - `Heap.Pinned`, the `types.Allocator` hook, `types.Write_obj`,
   `types.Write_str`, `types.AllocWrite_obj_data` and
@@ -330,7 +330,7 @@ t4-cx-runtime-interpreter: runLoop step, then GarbageCollectorCheck / GarbageCol
    +----------+--> t3-cx-core-ast: SequenceAllocate (grows, counts), garbage-collector-type-cache.go (root
                    table), garbage-collector-trigger.go (check, trigger, heap resize)
                       |
-                      v  memory, heap bounds, RootTable, State
+                      v  memory, heap bounds, CollectionRootTable, CollectionScratchMemory
                  t2-cx-core-gc: GarbageCollectorCollect
                       |
                  t0-cx-core-valuetypes, t1-cx-core-opcodetable
@@ -382,7 +382,7 @@ This part gives the cost of the change as measured on the base commit
 
 Reference counting by type would increment the count of the object a value
 of a GC type points to when it is stored and decrement the one it replaces.
-Values whose `Type` is nil, atomic values and arrays of them, would cost
+Values whose `ReferenceLayout` is nil, atomic values and arrays of them, would cost
 nothing. It is not implemented, and the choice is open.
 
 | | Mark and compact tick | Reference counting by type |

@@ -238,9 +238,9 @@ func main() {
 func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	initProgram()
-	var builder reflecttable.Builder
-	builder.BuilderMetaRoom = true
-	table := builder.BuilderEncode()
+	var builder reflecttable.ReflectTableBuilder
+	builder.ReflectTableBuilderMetaRoom = true
+	table := builder.ReflectTableBuilderEncodeFof()
 	store := runCompilerPrepare(t, nil)
 	state := &compileropcodes.Library
 	state.SourceFileAppend(store, store.ImageStoreStringPoolTextAppend([]byte("ast.cx")), []byte(runCompilerAstSource), int32(len(runCompilerAstSource)))

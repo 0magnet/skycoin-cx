@@ -2,7 +2,7 @@
 
 package gidtag
 
-// The tags of Table, untyped so they convert to objmodel.TypeTag and uint8.
+// The tags of GidTagTable, untyped so they convert to objmodel.TypeTag and uint8.
 const (
 	CXProgram               = 0x01
 	CXPackage               = 0x02
@@ -38,8 +38,8 @@ const (
 	CompilerAst             = 0x44
 )
 
-// NameTable names each tag of Table. An unused tag has an empty name.
-var NameTable = [256]TagConstantName{
+// GidTagNameTable names each tag of GidTagTable. An unused tag has an empty name.
+var GidTagNameTable = [256]GidTagConstantName{
 	0x01: "CXProgram",
 	0x02: "CXPackage",
 	0x03: "CXFunction",

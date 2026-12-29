@@ -7,27 +7,27 @@ import (
 // testTable is a struct Node with a field value i32 and a field next *Node,
 // a method Visit(Node, i32) bool, and an array [3]i32.
 func testTable() []byte {
-	var builder Builder
-	i32 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSizeBytes: 4, TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("i32"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
-	boolean := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSizeBytes: 1, TypeAlignment: 1, TypeName: builder.BuilderTypeNames.NamePoolIntern("bool"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
-	node := builder.BuilderTypeAdd(Type{TypeKind: KindStruct, TypeSizeBytes: 8, TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("Node"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
-	pointer := builder.BuilderTypeAdd(Type{TypeKind: KindPointer, TypeSizeBytes: 4, TypeAlignment: 4, TypeName: -1, TypeElement: node, TypeElementCount: -1, TypeFunction: -1})
-	builder.BuilderTypeAdd(Type{TypeKind: KindArray, TypeSizeBytes: 12, TypeAlignment: 4, TypeName: -1, TypeElement: i32, TypeElementCount: 3, TypeFunction: -1})
-	visit := builder.BuilderFunctionAdd(Function{FunctionName: builder.BuilderMemberNames.NamePoolIntern("Node.Visit"), FunctionInputs: []int32{node, i32}, FunctionOutputs: []int32{boolean}})
-	builder.BuilderTypes[node].TypeFields = []Field{
-		{FieldName: builder.BuilderMemberNames.NamePoolIntern("value"), FieldType: i32, FieldOffset: 0},
-		{FieldName: builder.BuilderMemberNames.NamePoolIntern("next"), FieldType: pointer, FieldOffset: 4},
+	var builder ReflectTableBuilder
+	i32 := builder.ReflectTableBuilderTypeAddFon(ReflectTableType{ReflectTableTypeKind: CxTypeKindScalar, ReflectTableTypeSizeBytes: 4, ReflectTableTypeAlignment: 4, ReflectTableTypeName: builder.ReflectTableBuilderTypeNames.NamePoolIntern("i32"), ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1})
+	boolean := builder.ReflectTableBuilderTypeAddFon(ReflectTableType{ReflectTableTypeKind: CxTypeKindScalar, ReflectTableTypeSizeBytes: 1, ReflectTableTypeAlignment: 1, ReflectTableTypeName: builder.ReflectTableBuilderTypeNames.NamePoolIntern("bool"), ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1})
+	node := builder.ReflectTableBuilderTypeAddFon(ReflectTableType{ReflectTableTypeKind: CxTypeKindStruct, ReflectTableTypeSizeBytes: 8, ReflectTableTypeAlignment: 4, ReflectTableTypeName: builder.ReflectTableBuilderTypeNames.NamePoolIntern("Node"), ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1})
+	pointer := builder.ReflectTableBuilderTypeAddFon(ReflectTableType{ReflectTableTypeKind: CxTypeKindPointer, ReflectTableTypeSizeBytes: 4, ReflectTableTypeAlignment: 4, ReflectTableTypeName: -1, ReflectTableTypeElement: node, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1})
+	builder.ReflectTableBuilderTypeAddFon(ReflectTableType{ReflectTableTypeKind: CxTypeKindArray, ReflectTableTypeSizeBytes: 12, ReflectTableTypeAlignment: 4, ReflectTableTypeName: -1, ReflectTableTypeElement: i32, ReflectTableTypeElementCount: 3, ReflectTableTypeFunction: -1})
+	visit := builder.ReflectTableBuilderFunctionAddFon(ReflectTableFunction{ReflectTableFunctionName: builder.ReflectTableBuilderMemberNames.NamePoolIntern("Node.Visit"), ReflectTableFunctionInputs: []int32{node, i32}, ReflectTableFunctionOutputs: []int32{boolean}})
+	builder.ReflectTableBuilderTypes[node].ReflectTableTypeFields = []ReflectTableField{
+		{ReflectTableFieldName: builder.ReflectTableBuilderMemberNames.NamePoolIntern("value"), ReflectTableFieldType: i32, ReflectTableFieldOffset: 0},
+		{ReflectTableFieldName: builder.ReflectTableBuilderMemberNames.NamePoolIntern("next"), ReflectTableFieldType: pointer, ReflectTableFieldOffset: 4},
 	}
-	builder.BuilderTypes[node].TypeMethods = []Method{{MethodName: builder.BuilderMemberNames.NamePoolIntern("Visit"), MethodFunction: visit}}
-	return builder.BuilderEncode()
+	builder.ReflectTableBuilderTypes[node].ReflectTableTypeMethods = []ReflectTableMethod{{ReflectTableMethodName: builder.ReflectTableBuilderMemberNames.NamePoolIntern("Visit"), ReflectTableMethodFunction: visit}}
+	return builder.ReflectTableBuilderEncodeFof()
 }
 
 // A table cut short reads as no type and no name. Every table a program
 // reads is built whole.
 func TestUnreachableAssertTableTruncated(t *testing.T) {
 	table := testTable()
-	node := TypeOfIndex(table, 2)
-	if TypeKindGet(table[:20], node) != KindInvalid || NameTextRead(table[:20], TypeNameGet(table, node), make([]byte, 8)) != -1 {
+	node := ReflectTableTypeByIndexReadFof(table, 2)
+	if CxTypeKindReadFof(table[:20], node) != CxTypeKindInvalid || NameTextRead(table[:20], ReflectTableTypeNameGidReadFof(table, node), make([]byte, 8)) != -1 {
 		t.Errorf("a truncated table reads past its end")
 	}
 }

@@ -346,10 +346,10 @@ generate-hostabi: ## Regenerate the struct offsets of t1-cx-core-cxabi and the t
 check-hostabi: ## Check that the struct offsets and tables of the host ABI are up to date with CxAbiCommandStructDefinitionCxHostAbiTable
 	go run ./t2-cx-tools-cxabicommandstructoffsets -check
 
-generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.Table, see docs/GidVariants.md
+generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.GidTagTable, see docs/GidVariants.md
 	go run ./t1-cx-tools-gidtaggen
 
-check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to date with gidtag.Table
+check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to date with gidtag.GidTagTable
 	go run ./t1-cx-tools-gidtaggen -check
 
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md

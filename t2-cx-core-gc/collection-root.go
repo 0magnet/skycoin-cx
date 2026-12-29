@@ -1,0 +1,14 @@
+package gc
+
+import (
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+)
+
+// CollectionRoot is a value the collection starts from. A frame root has a frame
+// offset, flagged with EscapeOffsetFlag when the local escaped, and a
+// global root an address. CollectionRootInner is added after the frame address.
+type CollectionRoot struct {
+	CollectionRootOffset valuetypes.Pointer
+	CollectionRootInner  valuetypes.Pointer
+	CollectionRootType   *ReferenceLayout
+}

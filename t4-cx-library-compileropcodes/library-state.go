@@ -317,7 +317,7 @@ func (state *LibraryState) AstPackageFunctionGet(table []byte, astGid int64, pkg
 	if !slot.astTypesAppend(table) || record < 0 || int(record) >= len(slot.astFunctionMap) {
 		return 0
 	}
-	return reflecttable.FunctionOfIndex(table, slot.astFunctionMap[record])
+	return reflecttable.ReflectTableFunctionByIndexReadFof(table, slot.astFunctionMap[record])
 }
 
 // AstPackageStructGet returns the reflect type handle of struct ordinal of
@@ -332,5 +332,5 @@ func (state *LibraryState) AstPackageStructGet(table []byte, astGid int64, pkg i
 	if !slot.astTypesAppend(table) || record < 0 || int(record) >= len(slot.astTypeMap) {
 		return 0
 	}
-	return reflecttable.TypeOfIndex(table, slot.astTypeMap[record])
+	return reflecttable.ReflectTableTypeByIndexReadFof(table, slot.astTypeMap[record])
 }

@@ -34,7 +34,7 @@ func ReflectTableBuild(prgrm *CXProgram) ReflectTable {
 		composites: map[reflectTableComposite]int32{},
 		functions:  map[*CXFunction]int32{},
 	}
-	rb.builder.BuilderMetaRoom = prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeMeta] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler]
+	rb.builder.ReflectTableBuilderMetaRoom = prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeMeta] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler]
 	table := ReflectTable{ReflectTableTypes: map[CXTypeSignatureIndex]int32{}}
 	for index := 0; index < prgrm.CXProgramFunctionSlotCount(); index++ {
 		fn := prgrm.CXProgramFunctionSlotLive(index)
@@ -61,7 +61,7 @@ func ReflectTableBuild(prgrm *CXProgram) ReflectTable {
 			table.ReflectTableTypes[inputs[0]] = rb.valueType(prgrm.CXTypeSignatureFromArrayGet(inputs[0]))
 		}
 	}
-	table.ReflectTableBytes = rb.builder.BuilderEncode()
+	table.ReflectTableBytes = rb.builder.ReflectTableBuilderEncodeFof()
 	return table
 }
 
@@ -85,5 +85,5 @@ func ReflectTableDeclarationsBuild(prgrm *CXProgram, structs []*CXStruct, functi
 	for i, fn := range functions {
 		functionRecords[i] = rb.functionRecord(fn)
 	}
-	return rb.builder.BuilderEncode(), structTypes, functionRecords
+	return rb.builder.ReflectTableBuilderEncodeFof(), structTypes, functionRecords
 }

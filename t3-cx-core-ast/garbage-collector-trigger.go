@@ -35,9 +35,9 @@ func GarbageCollectorPrepare(prgrm *CXProgram) {
 func GarbageCollectorTrigger(prgrm *CXProgram) {
 	heap := &prgrm.Heap
 	roots := &heap.Roots
-	roots.RootTableGlobals = gcGlobalRoots(prgrm)
-	roots.RootTableStackSizeBytes = prgrm.Stack.SizeBytes
-	frames := roots.RootTableFrames[:0]
+	roots.CollectionRootTableGlobals = gcGlobalRoots(prgrm)
+	roots.CollectionRootTableStackSizeBytes = prgrm.Stack.SizeBytes
+	frames := roots.CollectionRootTableFrames[:0]
 	// After the last return CallStackTop is invalid and no frame is live.
 	for c := valuetypes.Pointer(0); prgrm.CallStackTop.Valid() && c <= prgrm.CallStackTop; c++ {
 		call := &prgrm.CallStack[c]
@@ -45,9 +45,9 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 		if call.Function == CXFunctionGidNil {
 			continue
 		}
-		frames = append(frames, gc.RootFrame{RootFramePointer: call.FramePointer, RootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Function))})
+		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: call.FramePointer, CollectionRootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Function))})
 	}
-	roots.RootTableFrames = frames
+	roots.CollectionRootTableFrames = frames
 	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHeapCollect)
 	heap.Pointer = gc.GarbageCollectorCollect(prgrm.Memory, heap.StartsAt, heap.Pointer, roots, &heap.Collector)
 	heapFreeRatioKeep(prgrm)
@@ -95,10 +95,10 @@ func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.Pointer, 
 		}
 		cache.GCTypeCacheFunctions = functions
 	}
-	if cap(heap.Roots.RootTableFrames) < len(prgrm.CallStack) {
-		heap.Roots.RootTableFrames = make([]gc.RootFrame, 0, len(prgrm.CallStack))
+	if cap(heap.Roots.CollectionRootTableFrames) < len(prgrm.CallStack) {
+		heap.Roots.CollectionRootTableFrames = make([]gc.CollectionRootFrame, 0, len(prgrm.CallStack))
 	}
-	gc.StatePrepare(&heap.Collector, heapCap, memorySizeBytes)
+	gc.CollectionScratchMemoryAllocateFon(&heap.Collector, heapCap, memorySizeBytes)
 }
 
 // GarbageCollectorVmCollect collects the heap of a vm run, from heapStartsAt
@@ -111,14 +111,14 @@ func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.Pointer, 
 func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt valuetypes.Pointer, heapPointer valuetypes.Pointer, frameCount int, frameAt func(int) (uint32, uint32)) valuetypes.Pointer {
 	heap := &prgrm.Heap
 	roots := &heap.Roots
-	roots.RootTableGlobals = gcGlobalRoots(prgrm)
-	roots.RootTableStackSizeBytes = prgrm.Stack.SizeBytes
-	frames := roots.RootTableFrames[:0]
+	roots.CollectionRootTableGlobals = gcGlobalRoots(prgrm)
+	roots.CollectionRootTableStackSizeBytes = prgrm.Stack.SizeBytes
+	frames := roots.CollectionRootTableFrames[:0]
 	for i := 0; i < frameCount; i++ {
 		function, framePointer := frameAt(i)
 		fn := prgrm.CXProgramFunctionSlotLive(int(function))
-		frames = append(frames, gc.RootFrame{RootFramePointer: valuetypes.Pointer(framePointer), RootFrameRoots: gcFrameRoots(prgrm, fn)})
+		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: valuetypes.Pointer(framePointer), CollectionRootFrameRoots: gcFrameRoots(prgrm, fn)})
 	}
-	roots.RootTableFrames = frames
+	roots.CollectionRootTableFrames = frames
 	return gc.GarbageCollectorCollect(memory, heapStartsAt, heapPointer, roots, &heap.Collector)
 }

@@ -11,24 +11,24 @@ import (
 	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
-// The kinds CxTypeKindReadFof returns. KindInvalid is the kind of no type.
+// The kinds CxTypeKindReadFof returns. CxTypeKindInvalid is the kind of no type.
 const (
-	KindInvalid  int32 = 0
-	KindScalar   int32 = 1
-	KindStruct   int32 = 2
-	KindArray    int32 = 3
-	KindSlice    int32 = 4
-	KindPointer  int32 = 5
-	KindFunction int32 = 6
+	CxTypeKindInvalid  int32 = 0
+	CxTypeKindScalar   int32 = 1
+	CxTypeKindStruct   int32 = 2
+	CxTypeKindArray    int32 = 3
+	CxTypeKindSlice    int32 = 4
+	CxTypeKindPointer  int32 = 5
+	CxTypeKindFunction int32 = 6
 )
 
 // The type tags of the handles, see docs/GidVariants.md. MemberNameTag is
 // the StringGid tag, though member names have their own pool in the table.
 const (
-	TypeTag       objmodel.TypeTag = gidtag.ReflectType
-	FunctionTag   objmodel.TypeTag = gidtag.ReflectFunction
-	TypeNameTag   objmodel.TypeTag = gidtag.ReflectTypeName
-	MemberNameTag objmodel.TypeTag = gidtag.String
+	ReflectTableTypeTag     objmodel.TypeTag = gidtag.ReflectType
+	ReflectTableFunctionTag objmodel.TypeTag = gidtag.ReflectFunction
+	ReflectTableTypeNameTag objmodel.TypeTag = gidtag.ReflectTypeName
+	MemberNameTag           objmodel.TypeTag = gidtag.String
 )
 
 // The words of the table header, each an int32 at four times its number.
@@ -69,47 +69,47 @@ const (
 	HeaderWordCount
 )
 
-// The words of a type record. TypeElement is the element of an array, a
-// slice or a pointer, TypeElementCount the length of an array and TypeFunction the
+// The words of a type record. ReflectTableTypeElement is the element of an array, a
+// slice or a pointer, ReflectTableTypeElementCount the length of an array and ReflectTableTypeFunction the
 // function record of a function type, each -1 when there is none.
 const (
-	TypeKind = iota
-	TypeSizeBytes
-	TypeAlignment
-	TypeName
-	TypeElement
-	TypeElementCount
-	TypeFieldFirst
-	TypeFieldCount
-	TypeMethodFirst
-	TypeMethodCount
-	TypeFunction
-	TypeWordCount
+	ReflectTableTypeKind = iota
+	ReflectTableTypeSizeBytes
+	ReflectTableTypeAlignment
+	ReflectTableTypeName
+	ReflectTableTypeElement
+	ReflectTableTypeElementCount
+	ReflectTableTypeFieldFirst
+	ReflectTableTypeFieldCount
+	ReflectTableTypeMethodFirst
+	ReflectTableTypeMethodCount
+	ReflectTableTypeFunction
+	ReflectTableTypeWordCount
 )
 
 // The words of a field record.
 const (
-	FieldName = iota
-	FieldType
-	FieldOffset
-	FieldWordCount
+	ReflectTableFieldName = iota
+	ReflectTableFieldType
+	ReflectTableFieldOffset
+	ReflectTableFieldWordCount
 )
 
 // The words of a method record, its name and its function record.
 const (
-	MethodName = iota
-	MethodFunction
-	MethodWordCount
+	ReflectTableMethodName = iota
+	ReflectTableMethodFunction
+	ReflectTableMethodWordCount
 )
 
 // The words of a function record. Its parameter types are the inputs and
-// then the outputs from FunctionParameterFirst on.
+// then the outputs from ReflectTableFunctionParameterFirst on.
 const (
-	FunctionName = iota
-	FunctionInputCount
-	FunctionOutputCount
-	FunctionParameterFirst
-	FunctionWordCount
+	ReflectTableFunctionName = iota
+	ReflectTableFunctionInputCount
+	ReflectTableFunctionOutputCount
+	ReflectTableFunctionParameterFirst
+	ReflectTableFunctionWordCount
 )
 
 // NameWordCount is the size of a name entry in words, its offset from the
@@ -139,8 +139,8 @@ func record(table []byte, section int, recordIndex int32, recordWordCount int, f
 // TypeHandle returns the handle of type number index of kind, bits 0 to 31
 // the index, 32 to 39 the kind, 40 to 55 the generation and 56 to 63 the tag
 // (D153).
-func TypeGidCompose(index int32, kind int32) int64 {
-	return int64(uint64(TypeTag)<<56 | uint64(generation)<<40 | uint64(uint8(kind))<<32 | uint64(uint32(index)))
+func ReflectTableTypeGidMakeFof(index int32, kind int32) int64 {
+	return int64(uint64(ReflectTableTypeTag)<<56 | uint64(generation)<<40 | uint64(uint8(kind))<<32 | uint64(uint32(index)))
 }
 
 // interned returns the Gid of slot index of the pool with tag, generation 1.
@@ -148,33 +148,33 @@ func interned(tag objmodel.TypeTag, index int32) int64 {
 	return int64(uint64(tag)<<56 | uint64(generation)<<32 | uint64(uint32(index)))
 }
 
-// TypeIndex returns the type number of handle, false when handle is no type
+// ReflectTableTypeIndexReadFof returns the type number of handle, false when handle is no type
 // of table. The kind bits must match the record.
-func TypeIndex(table []byte, typeGid int64) (int32, bool) {
-	if objmodel.GidTypeTag(typeGid) != TypeTag || uint64(typeGid)>>40&0xFFFF != generation {
+func ReflectTableTypeIndexReadFof(table []byte, typeGid int64) (int32, bool) {
+	if objmodel.GidTypeTag(typeGid) != ReflectTableTypeTag || uint64(typeGid)>>40&0xFFFF != generation {
 		return 0, false
 	}
 	index := int64(objmodel.GidIndex(typeGid))
 	if index >= int64(word(table, HeaderTypeCount)) {
 		return 0, false
 	}
-	if record(table, HeaderTypesOffset, int32(index), TypeWordCount, TypeKind) != int32(uint64(typeGid)>>32&0xFF) {
+	if record(table, HeaderTypesOffset, int32(index), ReflectTableTypeWordCount, ReflectTableTypeKind) != int32(uint64(typeGid)>>32&0xFF) {
 		return 0, false
 	}
 	return int32(index), true
 }
 
 // typeWord returns word field of the type of handle, and false when handle
-// is no type or not of kind, any kind when kind is KindInvalid.
+// is no type or not of kind, any kind when kind is CxTypeKindInvalid.
 func typeWord(table []byte, typeGid int64, kind int32, field int) (int32, bool) {
-	index, found := TypeIndex(table, typeGid)
+	index, found := ReflectTableTypeIndexReadFof(table, typeGid)
 	if !found {
 		return 0, false
 	}
-	if kind != KindInvalid && record(table, HeaderTypesOffset, index, TypeWordCount, TypeKind) != kind {
+	if kind != CxTypeKindInvalid && record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeKind) != kind {
 		return 0, false
 	}
-	return record(table, HeaderTypesOffset, index, TypeWordCount, field), true
+	return record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, field), true
 }
 
 // typeGidOf returns the handle of type number index, 0 for -1 and for a
@@ -183,43 +183,43 @@ func typeGidOf(table []byte, index int32) int64 {
 	if index < 0 || index >= word(table, HeaderTypeCount) {
 		return 0
 	}
-	kind := record(table, HeaderTypesOffset, index, TypeWordCount, TypeKind)
-	if kind == KindInvalid {
+	kind := record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeKind)
+	if kind == CxTypeKindInvalid {
 		return 0
 	}
-	return TypeGidCompose(index, kind)
+	return ReflectTableTypeGidMakeFof(index, kind)
 }
 
-// TypeOfIndex returns the handle of type number index, which the compiler
+// ReflectTableTypeByIndexReadFof returns the handle of type number index, which the compiler
 // gives CxValueTypeReadFof.
-func TypeOfIndex(table []byte, index int32) int64 {
+func ReflectTableTypeByIndexReadFof(table []byte, index int32) int64 {
 	return typeGidOf(table, index)
 }
 
-// TypeKindGet returns the kind of type, KindInvalid for no type.
-func TypeKindGet(table []byte, typeGid int64) int32 {
-	kind, _ := typeWord(table, typeGid, KindInvalid, TypeKind)
+// CxTypeKindReadFof returns the kind of type, CxTypeKindInvalid for no type.
+func CxTypeKindReadFof(table []byte, typeGid int64) int32 {
+	kind, _ := typeWord(table, typeGid, CxTypeKindInvalid, ReflectTableTypeKind)
 	return kind
 }
 
-// TypeNameGet returns the type name Gid of type, 0 when it has no name.
-func TypeNameGet(table []byte, typeGid int64) int64 {
-	nameIndex, found := typeWord(table, typeGid, KindInvalid, TypeName)
+// ReflectTableTypeNameGidReadFof returns the type name Gid of type, 0 when it has no name.
+func ReflectTableTypeNameGidReadFof(table []byte, typeGid int64) int64 {
+	nameIndex, found := typeWord(table, typeGid, CxTypeKindInvalid, ReflectTableTypeName)
 	if !found || nameIndex < 0 {
 		return 0
 	}
-	return interned(TypeNameTag, nameIndex)
+	return interned(ReflectTableTypeNameTag, nameIndex)
 }
 
-// TypeSizeInBytesGet returns the size of a value of type, -1 for no type.
-func TypeSizeInBytesGet(table []byte, typeGid int64) int32 {
-	return typeWordOrMinus(table, typeGid, KindInvalid, TypeSizeBytes)
+// ReflectTableTypeSizeInBytesReadFof returns the size of a value of type, -1 for no type.
+func ReflectTableTypeSizeInBytesReadFof(table []byte, typeGid int64) int32 {
+	return typeWordOrMinus(table, typeGid, CxTypeKindInvalid, ReflectTableTypeSizeBytes)
 }
 
-// TypeAlignmentInBytesGet returns the natural alignment of type, -1 for no
+// ReflectTableTypeAlignmentInBytesReadFof returns the natural alignment of type, -1 for no
 // type. CX packs struct fields, so a field offset need not be a multiple.
-func TypeAlignmentInBytesGet(table []byte, typeGid int64) int32 {
-	return typeWordOrMinus(table, typeGid, KindInvalid, TypeAlignment)
+func ReflectTableTypeAlignmentInBytesReadFof(table []byte, typeGid int64) int32 {
+	return typeWordOrMinus(table, typeGid, CxTypeKindInvalid, ReflectTableTypeAlignment)
 }
 
 func typeWordOrMinus(table []byte, typeGid int64, kind int32, field int) int32 {
@@ -233,26 +233,26 @@ func typeWordOrMinus(table []byte, typeGid int64, kind int32, field int) int32 {
 // StructFieldCountGet returns the field count of a struct type, -1 for any
 // other handle.
 func StructFieldCountGet(table []byte, structType int64) int32 {
-	return typeWordOrMinus(table, structType, KindStruct, TypeFieldCount)
+	return typeWordOrMinus(table, structType, CxTypeKindStruct, ReflectTableTypeFieldCount)
 }
 
 // structField returns word field of field ordinal of a struct type.
 func structField(table []byte, structType int64, ordinal int32, field int) (int32, bool) {
-	first, found := typeWord(table, structType, KindStruct, TypeFieldFirst)
+	first, found := typeWord(table, structType, CxTypeKindStruct, ReflectTableTypeFieldFirst)
 	if !found {
 		return 0, false
 	}
-	count, _ := typeWord(table, structType, KindStruct, TypeFieldCount)
+	count, _ := typeWord(table, structType, CxTypeKindStruct, ReflectTableTypeFieldCount)
 	if ordinal < 0 || ordinal >= count {
 		return 0, false
 	}
-	return record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, field), true
+	return record(table, HeaderFieldsOffset, first+ordinal, ReflectTableFieldWordCount, field), true
 }
 
 // StructFieldNameGet returns the name Gid of field ordinal, 0 when there is
 // no such field.
 func StructFieldNameGet(table []byte, structType int64, ordinal int32) int64 {
-	nameIndex, found := structField(table, structType, ordinal, FieldName)
+	nameIndex, found := structField(table, structType, ordinal, ReflectTableFieldName)
 	if !found {
 		return 0
 	}
@@ -262,7 +262,7 @@ func StructFieldNameGet(table []byte, structType int64, ordinal int32) int64 {
 // StructFieldTypeGet returns the type of field ordinal, 0 when there is no
 // such field.
 func StructFieldTypeGet(table []byte, structType int64, ordinal int32) int64 {
-	index, found := structField(table, structType, ordinal, FieldType)
+	index, found := structField(table, structType, ordinal, ReflectTableFieldType)
 	if !found {
 		return 0
 	}
@@ -272,7 +272,7 @@ func StructFieldTypeGet(table []byte, structType int64, ordinal int32) int64 {
 // StructFieldOffsetInBytesGet returns the offset of field ordinal in the
 // struct, -1 when there is no such field.
 func StructFieldOffsetInBytesGet(table []byte, structType int64, ordinal int32) int32 {
-	offset, found := structField(table, structType, ordinal, FieldOffset)
+	offset, found := structField(table, structType, ordinal, ReflectTableFieldOffset)
 	if !found {
 		return -1
 	}
@@ -294,11 +294,11 @@ func StructFieldOrdinalByNameGet(table []byte, structType int64, nameGid int64) 
 // structFieldSpan returns the offset and size of field ordinal, false when
 // it does not fit in a value of valueSizeBytes bytes.
 func structFieldSpan(table []byte, structType int64, ordinal int32, valueSizeBytes int) (int, int, bool) {
-	offset, found := structField(table, structType, ordinal, FieldOffset)
+	offset, found := structField(table, structType, ordinal, ReflectTableFieldOffset)
 	if !found {
 		return 0, 0, false
 	}
-	fieldSizeBytes := TypeSizeInBytesGet(table, StructFieldTypeGet(table, structType, ordinal))
+	fieldSizeBytes := ReflectTableTypeSizeInBytesReadFof(table, StructFieldTypeGet(table, structType, ordinal))
 	if offset < 0 || fieldSizeBytes < 0 || int64(offset)+int64(fieldSizeBytes) > int64(valueSizeBytes) {
 		return 0, 0, false
 	}
@@ -329,26 +329,26 @@ func StructFieldValueWrite(table []byte, valueMemory []byte, structType int64, o
 // StructMethodCountGet returns the method count of a struct type, -1 for
 // any other handle.
 func StructMethodCountGet(table []byte, structType int64) int32 {
-	return typeWordOrMinus(table, structType, KindStruct, TypeMethodCount)
+	return typeWordOrMinus(table, structType, CxTypeKindStruct, ReflectTableTypeMethodCount)
 }
 
 // structMethod returns word field of method ordinal of a struct type.
 func structMethod(table []byte, structType int64, ordinal int32, field int) (int32, bool) {
-	first, found := typeWord(table, structType, KindStruct, TypeMethodFirst)
+	first, found := typeWord(table, structType, CxTypeKindStruct, ReflectTableTypeMethodFirst)
 	if !found {
 		return 0, false
 	}
-	count, _ := typeWord(table, structType, KindStruct, TypeMethodCount)
+	count, _ := typeWord(table, structType, CxTypeKindStruct, ReflectTableTypeMethodCount)
 	if ordinal < 0 || ordinal >= count {
 		return 0, false
 	}
-	return record(table, HeaderMethodsOffset, first+ordinal, MethodWordCount, field), true
+	return record(table, HeaderMethodsOffset, first+ordinal, ReflectTableMethodWordCount, field), true
 }
 
 // StructMethodNameGet returns the name Gid of method ordinal, 0 when there
 // is no such method. The methods are in name order.
 func StructMethodNameGet(table []byte, structType int64, ordinal int32) int64 {
-	nameIndex, found := structMethod(table, structType, ordinal, MethodName)
+	nameIndex, found := structMethod(table, structType, ordinal, ReflectTableMethodName)
 	if !found {
 		return 0
 	}
@@ -358,21 +358,21 @@ func StructMethodNameGet(table []byte, structType int64, ordinal int32) int64 {
 // StructMethodFunctionGet returns the function handle of method ordinal, 0
 // when there is no such method.
 func StructMethodFunctionGet(table []byte, structType int64, ordinal int32) int64 {
-	function, found := structMethod(table, structType, ordinal, MethodFunction)
+	function, found := structMethod(table, structType, ordinal, ReflectTableMethodFunction)
 	if !found {
 		return 0
 	}
-	return interned(FunctionTag, function)
+	return interned(ReflectTableFunctionTag, function)
 }
 
 // ArrayLengthGet returns the length of an array type, -1 for any other
 // handle.
 func ArrayLengthGet(table []byte, arrayType int64) int32 {
-	return typeWordOrMinus(table, arrayType, KindArray, TypeElementCount)
+	return typeWordOrMinus(table, arrayType, CxTypeKindArray, ReflectTableTypeElementCount)
 }
 
 func elementGet(table []byte, typeGid int64, kind int32) int64 {
-	element, found := typeWord(table, typeGid, kind, TypeElement)
+	element, found := typeWord(table, typeGid, kind, ReflectTableTypeElement)
 	if !found {
 		return 0
 	}
@@ -382,29 +382,29 @@ func elementGet(table []byte, typeGid int64, kind int32) int64 {
 // ArrayElementTypeGet returns the element type of an array type, 0 for any
 // other handle.
 func ArrayElementTypeGet(table []byte, arrayType int64) int64 {
-	return elementGet(table, arrayType, KindArray)
+	return elementGet(table, arrayType, CxTypeKindArray)
 }
 
 // SliceElementTypeGet returns the element type of a slice type, 0 for any
 // other handle.
 func SliceElementTypeGet(table []byte, sliceType int64) int64 {
-	return elementGet(table, sliceType, KindSlice)
+	return elementGet(table, sliceType, CxTypeKindSlice)
 }
 
 // PointerElementTypeGet returns the type a pointer type points to, 0 for
 // any other handle.
 func PointerElementTypeGet(table []byte, pointerType int64) int64 {
-	return elementGet(table, pointerType, KindPointer)
+	return elementGet(table, pointerType, CxTypeKindPointer)
 }
 
 // functionIndex returns the function record of a function handle or of a
 // function type, false for any other handle.
 func functionIndex(table []byte, function int64) (int32, bool) {
-	if objmodel.GidTypeTag(function) == TypeTag {
-		index, found := typeWord(table, function, KindFunction, TypeFunction)
+	if objmodel.GidTypeTag(function) == ReflectTableTypeTag {
+		index, found := typeWord(table, function, CxTypeKindFunction, ReflectTableTypeFunction)
 		return index, found && index >= 0
 	}
-	if objmodel.GidTypeTag(function) != FunctionTag || objmodel.GidGeneration(function) != generation {
+	if objmodel.GidTypeTag(function) != ReflectTableFunctionTag || objmodel.GidGeneration(function) != generation {
 		return 0, false
 	}
 	index := int64(objmodel.GidIndex(function))
@@ -414,13 +414,13 @@ func functionIndex(table []byte, function int64) (int32, bool) {
 	return int32(index), true
 }
 
-// FunctionNameGet returns the name Gid of function, 0 when it has none.
-func FunctionNameGet(table []byte, function int64) int64 {
+// ReflectTableFunctionNameGidReadFof returns the name Gid of function, 0 when it has none.
+func ReflectTableFunctionNameGidReadFof(table []byte, function int64) int64 {
 	index, found := functionIndex(table, function)
 	if !found {
 		return 0
 	}
-	nameIndex := record(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionName)
+	nameIndex := record(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionName)
 	if nameIndex < 0 {
 		return 0
 	}
@@ -432,19 +432,19 @@ func functionWordOrMinus(table []byte, function int64, field int) int32 {
 	if !found {
 		return -1
 	}
-	return record(table, HeaderFunctionsOffset, index, FunctionWordCount, field)
+	return record(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, field)
 }
 
-// FunctionInputCountGet returns the input count of function, the receiver
+// ReflectTableFunctionInputCountReadFof returns the input count of function, the receiver
 // of a method first, -1 for no function.
-func FunctionInputCountGet(table []byte, function int64) int32 {
-	return functionWordOrMinus(table, function, FunctionInputCount)
+func ReflectTableFunctionInputCountReadFof(table []byte, function int64) int32 {
+	return functionWordOrMinus(table, function, ReflectTableFunctionInputCount)
 }
 
-// FunctionOutputCountGet returns the output count of function, -1 for no
+// ReflectTableFunctionOutputCountReadFof returns the output count of function, -1 for no
 // function.
-func FunctionOutputCountGet(table []byte, function int64) int32 {
-	return functionWordOrMinus(table, function, FunctionOutputCount)
+func ReflectTableFunctionOutputCountReadFof(table []byte, function int64) int32 {
+	return functionWordOrMinus(table, function, ReflectTableFunctionOutputCount)
 }
 
 // functionParameterGet returns the type of parameter ordinal after skip
@@ -454,27 +454,27 @@ func functionParameterGet(table []byte, function int64, ordinal int32, outputs b
 	if !found {
 		return 0
 	}
-	inputCount := record(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionInputCount)
+	inputCount := record(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionInputCount)
 	count, skip := inputCount, int32(0)
 	if outputs {
-		count, skip = record(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionOutputCount), inputCount
+		count, skip = record(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionOutputCount), inputCount
 	}
 	if ordinal < 0 || ordinal >= count {
 		return 0
 	}
-	first := record(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionParameterFirst)
+	first := record(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionParameterFirst)
 	return typeGidOf(table, record(table, HeaderParametersOffset, first+skip+ordinal, 1, 0))
 }
 
-// FunctionInputTypeGet returns the type of input ordinal of function, 0 when
+// ReflectTableFunctionInputTypeReadFof returns the type of input ordinal of function, 0 when
 // there is no such input.
-func FunctionInputTypeGet(table []byte, function int64, ordinal int32) int64 {
+func ReflectTableFunctionInputTypeReadFof(table []byte, function int64, ordinal int32) int64 {
 	return functionParameterGet(table, function, ordinal, false)
 }
 
-// FunctionOutputTypeGet returns the type of output ordinal of function, 0
+// ReflectTableFunctionOutputTypeReadFof returns the type of output ordinal of function, 0
 // when there is no such output.
-func FunctionOutputTypeGet(table []byte, function int64, ordinal int32) int64 {
+func ReflectTableFunctionOutputTypeReadFof(table []byte, function int64, ordinal int32) int64 {
 	return functionParameterGet(table, function, ordinal, true)
 }
 
@@ -484,7 +484,7 @@ func FunctionOutputTypeGet(table []byte, function int64, ordinal int32) int64 {
 func NameTextRead(table []byte, nameGid int64, buffer []byte) int32 {
 	countWord, entriesWord := HeaderMemberNameCount, HeaderMemberNamesOffset
 	switch objmodel.GidTypeTag(nameGid) {
-	case TypeNameTag:
+	case ReflectTableTypeNameTag:
 		countWord, entriesWord = HeaderTypeNameCount, HeaderTypeNamesOffset
 	case MemberNameTag:
 	default:

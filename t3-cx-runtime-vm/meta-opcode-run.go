@@ -35,13 +35,13 @@ func metaOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32) {
 	case ir.OpcodeMetaCxPointerTypeCreate:
 		valuetypes.I64Write(memory, at(8), reflecttable.PointerTypeCreate(types, first))
 	case ir.OpcodeMetaCxFunctionDefinitionBegin:
-		valuetypes.I64Write(memory, at(8), reflecttable.FunctionDefinitionBegin(types, first))
+		valuetypes.I64Write(memory, at(8), reflecttable.ReflectTableFunctionDefinitionStartFon(types, first))
 	case ir.OpcodeMetaCxFunctionDefinitionInputAppend:
-		valuetypes.I32Write(memory, at(24), reflecttable.FunctionDefinitionInputAppend(types, first, second, third))
+		valuetypes.I32Write(memory, at(24), reflecttable.ReflectTableFunctionDefinitionInputAppendFon(types, first, second, third))
 	case ir.OpcodeMetaCxFunctionDefinitionOutputAppend:
-		valuetypes.I32Write(memory, at(24), reflecttable.FunctionDefinitionOutputAppend(types, first, second, third))
+		valuetypes.I32Write(memory, at(24), reflecttable.ReflectTableFunctionDefinitionOutputAppendFon(types, first, second, third))
 	case ir.OpcodeMetaCxFunctionDefinitionFinish:
-		valuetypes.I32Write(memory, at(8), reflecttable.FunctionDefinitionFinish(types, first))
+		valuetypes.I32Write(memory, at(8), reflecttable.ReflectTableFunctionDefinitionEndFon(types, first))
 	case ir.OpcodeMetaCxPackageDefinitionBegin:
 		valuetypes.I64Write(memory, at(8), reflecttable.PackageDefinitionBegin(types, first))
 	case ir.OpcodeMetaCxPackageDefinitionFinish:
