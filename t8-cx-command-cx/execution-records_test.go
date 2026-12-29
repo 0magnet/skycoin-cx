@@ -20,8 +20,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
+	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
+	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
 )
 
 // executionRecordsFileName is the record file in tests/, see
@@ -453,6 +455,7 @@ func executionRecordsImageChild(args []string) {
 	printer.CompileErrorsRegister(prgrm)
 	// The flags of the run, such as --net-replay, were set on the compiled program.
 	prgrm.CxRunState.CxRunStateNetSource = astbuild.AST.CxRunState.CxRunStateNetSource
+	compileropcodes.LibraryCompilerSet(prgrm, embedding.CxSourceCompilerInGo{})
 	astbuild.AST = prgrm
 	runProgram(options, cxArgs, sourceCode)
 	os.Exit(valuetypes.CXSuccess)

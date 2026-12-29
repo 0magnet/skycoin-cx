@@ -18,15 +18,14 @@ import (
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
 )
 
-// LibrariesPrepare adds the constants of the libraries and gives sys/compiler
-// its Compiler. A host calls it once before its first compile, and calling it
+// LibrariesPrepare adds the constants of the libraries. A host calls it once
+// before its first compile, and calling it
 // again changes nothing.
 func LibrariesPrepare() {
 	astbuild.ConstantsInit()
 	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
 	netopcodes.ConstantsInit(astbuild.ConstI32Add)
 	graphics.ConstantsInit(astbuild.ConstI32Add)
-	compileropcodes.LibraryCompilerSet(CxSourceCompilerInGo{})
 }
 
 // CxAstWithPackagesMakeFof is a program with the native packages, as cx makes it before it
@@ -50,9 +49,11 @@ func LibrariesDefault() (enabled [opcodetable.LibraryCount]bool) {
 // CompilerStateReset makes prgrm the program the compiler builds and clears
 // what the compile before left in the compiler: the current file and line,
 // the error flag, the heap offset, the temporary variables and the scopes.
-// It gives prgrm the files and target of this computer where it has none.
+// It gives prgrm the Go compiler of sys/compiler, and the files and target of this
+// computer where it has none.
 func CompilerStateReset(prgrm *ast.CXProgram) {
 	compilehost.CompileHostProvide(prgrm)
+	compileropcodes.LibraryCompilerSet(prgrm, CxSourceCompilerInGo{})
 	astbuild.AST = prgrm
 	astbuild.CurrentFile = ast.SourceFileGidNil
 	astbuild.LineNo = 0

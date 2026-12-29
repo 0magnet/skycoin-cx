@@ -15,6 +15,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	reflecttable "github.com/skycoin/skycoin-cx/t2-cx-core-reflecttable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
 )
@@ -144,14 +145,14 @@ func main() {
 
 // runCompilerPrepare makes the library state of a run with the default
 // libraries and the Go compiler of cx, and its store.
-func runCompilerPrepare(t *testing.T, table []byte) *ir.ImageStore {
+func runCompilerPrepare(t *testing.T) *ir.ImageStore {
 	_, operations, problem := librariesEnabledParse("")
 	if problem != "" {
 		t.Fatal(problem)
 	}
 	store := ir.ImageStoreNew(ir.ImageStoreRoomDefault)
-	compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
-	compileropcodes.LibraryPrepare(&operations, output.CxIrRunOutputModeBatch, table, store)
+	compileropcodes.LibraryCompilerSet(astbuild.AST, embedding.CxSourceCompilerInGo{})
+	compileropcodes.LibraryPrepare(astbuild.AST, &operations, output.CxIrRunOutputModeBatch, nil, store)
 	return store
 }
 
@@ -159,8 +160,8 @@ func runCompilerPrepare(t *testing.T, table []byte) *ir.ImageStore {
 // program with type errors, of one with a syntax error and of a second file.
 func TestFunctionalRunCompilerErrors(t *testing.T) {
 	initProgram()
-	store := runCompilerPrepare(t, nil)
-	state := &compileropcodes.Library
+	store := runCompilerPrepare(t)
+	state := compileropcodes.LibraryStateOf(astbuild.AST)
 	name := store.ImageStoreStringPoolTextAppend([]byte("errors.cx"))
 	state.SourceFileAppend(store, name, []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
 	ast := state.SourceParse(store)
@@ -241,8 +242,8 @@ func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
 	var builder reflecttable.ReflectTableBuilder
 	builder.ReflectTableBuilderMetaRoom = true
 	table := builder.ReflectTableBuilderEncodeFof()
-	store := runCompilerPrepare(t, nil)
-	state := &compileropcodes.Library
+	store := runCompilerPrepare(t)
+	state := compileropcodes.LibraryStateOf(astbuild.AST)
 	state.SourceFileAppend(store, store.ImageStoreStringPoolTextAppend([]byte("ast.cx")), []byte(runCompilerAstSource), int32(len(runCompilerAstSource)))
 	ast := state.SourceParse(store)
 	if ast <= 0 {
@@ -267,7 +268,7 @@ func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
 				at += 4
 			}
 		}
-		compileropcodes.VmOpcodeRun(op, memory, blockAt, tableAt, store)
+		state.VmOpcodeRun(op, memory, blockAt, tableAt, store)
 		return valuetypes.I64Read(memory, valuetypes.Pointer(at))
 	}
 	reads := func() {
@@ -339,8 +340,8 @@ func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	initProgram()
-	store := runCompilerPrepare(t, nil)
-	state := &compileropcodes.Library
+	store := runCompilerPrepare(t)
+	state := compileropcodes.LibraryStateOf(astbuild.AST)
 	encoded := make([]byte, 1<<20)
 	dir := t.TempDir()
 	for i, name := range []string{"examples/testing-packages.cx", "examples/hello-world.cx", "functional/issue-218.cx", "functional/test-var-grouped.cx", "examples/fibonacci-recursive.cx", "examples/testing-packages.cx"} {
@@ -366,5 +367,26 @@ func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
 		if store.ImageStoreImageRelease(image) != 0 {
 			t.Errorf("%s: the image does not release", name)
 		}
+	}
+}
+
+// TestFunctionalRunCompilerStatePerRun checks that a second run sees no program and
+// no error of the first, and that the release of the first keeps the second.
+func TestFunctionalRunCompilerStatePerRun(t *testing.T) {
+	initProgram()
+	firstStore, first := runCompilerPrepare(t), compileropcodes.LibraryStateOf(astbuild.AST)
+	firstProgram := astbuild.AST
+	first.SourceFileAppend(firstStore, firstStore.ImageStoreStringPoolTextAppend([]byte("errors.cx")), []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
+	firstAst := first.SourceParse(firstStore)
+	initProgram()
+	secondStore, second := runCompilerPrepare(t), compileropcodes.LibraryStateOf(astbuild.AST)
+	if first.ErrorCountGet() != 2 || second.ErrorCountGet() != 0 || second.CxCompilerAstErrorCountReadFof(firstAst) != -1 {
+		t.Fatalf("the first run has %d errors and the second %d, want 2 and 0", first.ErrorCountGet(), second.ErrorCountGet())
+	}
+	second.SourceFileAppend(secondStore, secondStore.ImageStoreStringPoolTextAppend([]byte("ast.cx")), []byte(runCompilerAstSource), int32(len(runCompilerAstSource)))
+	secondAst := second.SourceParse(secondStore)
+	firstProgram.CxRunState.CxRunStateRelease()
+	if secondAst <= 0 || second.CxCompilerAstErrorCountReadFof(secondAst) != 0 {
+		t.Fatalf("the program of the second run has %d errors after the first run ended, want 0", second.CxCompilerAstErrorCountReadFof(secondAst))
 	}
 }

@@ -47,13 +47,12 @@ func (block *vmBlock) i32Write(operand int32) {
 // VmOpcodeRun runs the compiler opcode op on the block at offset, the
 // vm.CompilerOpcodeRunner cx gives a machine (decision D152). table is the
 // address of the type table of reflect in memory.
-func VmOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, store *ir.ImageStore) {
+func (state *LibraryState) VmOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, store *ir.ImageStore) {
 	block := vmBlock{memory: memory, at: offset}
 	var types []byte
 	if table < uint32(len(memory)) {
 		types = memory[table:]
 	}
-	state := &Library
 	switch op {
 	case ir.OpcodeCompilerCxCompilerSourceFileAppend:
 		fileNameGid, text, textSizeBytes := block.i64(), block.bytes(), block.i32()
