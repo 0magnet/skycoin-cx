@@ -287,7 +287,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		return valuetypes.CXCompilationError
 	}
 	defer traceStop()
-	var decodeExecutor hostabi.DecodeExecutor
+	var decodeExecutor hostabi.LlmDecodeExecutor
 	if host != nil {
 		decodeExecutor = host.ProgramRunOptionsDecodeExecutor
 	}

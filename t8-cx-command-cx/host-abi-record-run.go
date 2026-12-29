@@ -17,7 +17,7 @@ import (
 // none, and records or replays its host ABI commands by
 // --host-abi-record and --host-abi-replay. end follows the run and returns what
 // went wrong. problem is why the run cannot start.
-func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags, decodeExecutor hostabi.DecodeExecutor) (end func() string, problem string) {
+func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags, decodeExecutor hostabi.LlmDecodeExecutor) (end func() string, problem string) {
 	flagName, recordPathText := "--host-abi-record", options.hostAbiRecord
 	switch {
 	case options.hostAbiRecord != "" && options.hostAbiReplay != "":

@@ -68,7 +68,7 @@ const (
 	// for it and runs the command, so nothing of the program shows the wait.
 	StopDecodeWait
 	// StopDecodeContextTooLong and StopDecodeRequestInvalid are the errors of a
-	// decode that end the run, hostabi.DecodeRunEnded.
+	// decode that end the run, hostabi.LlmDecodeRunEnded.
 	StopDecodeContextTooLong
 	StopDecodeRequestInvalid
 	// StopCount is one past the last Stop.

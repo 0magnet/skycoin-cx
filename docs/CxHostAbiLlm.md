@@ -106,7 +106,7 @@ runs the command. The old loop waits in place. `ProgramStopRequest` ends a wait.
 
 ## The LLM executor
 
-`DecodeExecutor` in `t1-cx-core-hostabi` is what a host gives a run, as
+`LlmDecodeExecutor` in `t1-cx-core-hostabi` is what a host gives a run, as
 `ProgramRunOptionsDecodeExecutor` of `ProgramRun`, or as the executor of the `LlmHost`
 of `t2-cx-host-hostabillm` in `ProgramHostAbiHost` of a `CXProgram`. Without an
 `LlmHost` every command of these host ABIs gives the error 9. CX has no executor of

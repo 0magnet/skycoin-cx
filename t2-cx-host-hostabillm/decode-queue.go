@@ -9,7 +9,7 @@ import (
 
 // decodeRow is one decode that the program added and did not remove.
 type decodeRow struct {
-	decodeRowAnswer hostabi.DecodeAnswer
+	decodeRowAnswer hostabi.LlmDecodeAnswer
 	// decodeRowTokensGid is 0 until decode_tokens-read gave the answer a place.
 	decodeRowTokensGid    int64
 	decodeRowTokenAddress int64
@@ -51,7 +51,7 @@ func (host *LlmHost) decodeQueueContextAdd(command hostabi.Command, tokenMemory 
 	*row = decodeRow{decodeRowGeneration: hostabi.ResourceGidGenerationNext(row.decodeRowGeneration), decodeRowUsed: true}
 	decodeGid := hostabi.ResourceGidMake(gidtag.LlmDecode, index, row.decodeRowGeneration)
 	command.CommandFieldSet(hostabi.LlmAsynchronousDecodeQueueContextAddDecodeGidOffset, decodeGid)
-	host.llmHostDecodeExecutor.DecodeExecutorContextAdd(decodeGid, contextTokens)
+	host.llmHostDecodeExecutor.LlmDecodeExecutorContextAdd(decodeGid, contextTokens)
 }
 
 // decodeTokensRead gives the answer its place in token_memory at the first read, so
@@ -63,9 +63,9 @@ func (host *LlmHost) decodeTokensRead(command hostabi.Command, tokenMemory []byt
 		command.CommandErrorSet(hostabi.CommandErrorDecodeInvalid)
 		return
 	}
-	command.CommandErrorSet(row.decodeRowAnswer.DecodeAnswerError)
-	tokens := row.decodeRowAnswer.DecodeAnswerTokens
-	if row.decodeRowAnswer.DecodeAnswerError != hostabi.CommandErrorNone || len(tokens) == 0 {
+	command.CommandErrorSet(row.decodeRowAnswer.LlmDecodeAnswerError)
+	tokens := row.decodeRowAnswer.LlmDecodeAnswerTokens
+	if row.decodeRowAnswer.LlmDecodeAnswerError != hostabi.CommandErrorNone || len(tokens) == 0 {
 		return
 	}
 	if row.decodeRowTokensGid == 0 {
@@ -94,7 +94,7 @@ func (host *LlmHost) decodeQueueContextRemove(command hostabi.Command) {
 		host.llmHostTokens.BufferTableReferenceRemove(row.decodeRowTokensGid)
 	}
 	*row = decodeRow{decodeRowGeneration: row.decodeRowGeneration}
-	host.llmHostDecodeExecutor.DecodeExecutorContextRemove(decodeGid)
+	host.llmHostDecodeExecutor.LlmDecodeExecutorContextRemove(decodeGid)
 }
 
 // decodeRowOf returns the row of decodeGid, nil for a gid of no decode or of a
@@ -111,7 +111,7 @@ func (host *LlmHost) decodeRowOf(decodeGid int64) *decodeRow {
 // program has to wait.
 func (host *LlmHost) decodeAnswerTake(decodeGid int64, row *decodeRow) bool {
 	if !row.decodeRowAnswered {
-		row.decodeRowAnswer, row.decodeRowAnswered = host.llmHostDecodeExecutor.DecodeExecutorAnswerRead(decodeGid)
+		row.decodeRowAnswer, row.decodeRowAnswered = host.llmHostDecodeExecutor.LlmDecodeExecutorAnswerRead(decodeGid)
 	}
 	return row.decodeRowAnswered
 }

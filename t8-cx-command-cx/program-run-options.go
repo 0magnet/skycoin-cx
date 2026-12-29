@@ -43,7 +43,7 @@ type ProgramRunOptions struct {
 
 	// ProgramRunOptionsDecodeExecutor runs the decodes of sys/cx_host_abi_llm_asynchronous.
 	// The host makes one for each run and stops it after the run. Nil refuses each decode.
-	ProgramRunOptionsDecodeExecutor hostabi.DecodeExecutor
+	ProgramRunOptionsDecodeExecutor hostabi.LlmDecodeExecutor
 
 	// programRunStateRelease ends the part of the run that holds
 	// programRunStateLock. ProgramRun sets it.

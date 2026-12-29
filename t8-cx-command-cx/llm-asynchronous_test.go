@@ -77,7 +77,7 @@ const llmLibraries = "--enable=cx-host-abi-llm-context,cx-host-abi-llm-asynchron
 
 // llmStateRun runs source on one loop and returns its output, the hash of its whole
 // memory at the end, and the record of its commands.
-func llmStateRun(t *testing.T, source string, vmUsed bool, executor hostabi.DecodeExecutor) (output string, memoryHash uint32, record string) {
+func llmStateRun(t *testing.T, source string, vmUsed bool, executor hostabi.LlmDecodeExecutor) (output string, memoryHash uint32, record string) {
 	t.Helper()
 	initProgram()
 	compileRunSources(t, []string{"llm.cx"}, []string{source})
@@ -139,7 +139,7 @@ func TestFunctionalLlmAnswerOrder(t *testing.T) {
 }
 
 // llmProgramRun runs the program at path with ProgramRun.
-func llmProgramRun(t *testing.T, path string, executor hostabi.DecodeExecutor, arguments ...string) (string, int) {
+func llmProgramRun(t *testing.T, path string, executor hostabi.LlmDecodeExecutor, arguments ...string) (string, int) {
 	t.Helper()
 	var output bytes.Buffer
 	code := ProgramRun(append(append([]string{"--sandbox=" + t.TempDir(), llmLibraries}, arguments...), path), ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsDecodeExecutor: executor})

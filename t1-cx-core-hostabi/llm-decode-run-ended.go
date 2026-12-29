@@ -1,10 +1,10 @@
 package hostabi
 
-// DecodeRunEnded is the runtime error of a run that an error of a decode ends.
+// LlmDecodeRunEnded is the runtime error of a run that an error of a decode ends.
 // vm.StopDescriptions holds the same texts.
-type DecodeRunEnded CommandError
+type LlmDecodeRunEnded CommandError
 
-func (runEnded DecodeRunEnded) Error() string {
+func (runEnded LlmDecodeRunEnded) Error() string {
 	if CommandError(runEnded) == CommandErrorDecodeContextTooLong {
 		return "the context of a decode is too long for the LLM"
 	}
