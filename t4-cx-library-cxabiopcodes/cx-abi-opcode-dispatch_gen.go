@@ -11,25 +11,25 @@ import (
 func CxAbiOpcodeDispatchFon(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 1045:
-		OpTestSumProduct(prgrm, inputs, outputs)
+		OpTestSumProductCalculate(prgrm, inputs, outputs)
 	case 1046:
 		OpStringCreate(prgrm, inputs, outputs)
 	case 1047:
 		OpStringReferenceRemove(prgrm, inputs, outputs)
 	case 1048:
-		OpBufferCreate(prgrm, inputs, outputs)
+		OpByteBufferCreate(prgrm, inputs, outputs)
 	case 1049:
-		OpBufferReferenceAdd(prgrm, inputs, outputs)
+		OpByteBufferReferenceAdd(prgrm, inputs, outputs)
 	case 1050:
-		OpBufferReferenceRemove(prgrm, inputs, outputs)
+		OpByteBufferReferenceRemove(prgrm, inputs, outputs)
 	case 1051:
-		OpBufferBytesWrite(prgrm, inputs, outputs)
+		OpByteBufferBytesWrite(prgrm, inputs, outputs)
 	case 1052:
-		OpBufferBytesRead(prgrm, inputs, outputs)
+		OpByteBufferBytesRead(prgrm, inputs, outputs)
 	case 1062:
 		OpClockMonotonicNanosecondsRead(prgrm, inputs, outputs)
 	case 1063:
-		OpRandomI64Generate(prgrm, inputs, outputs)
+		OpRandomNumberI64Generate(prgrm, inputs, outputs)
 	case 1064:
 		OpClockWallNanosecondsRead(prgrm, inputs, outputs)
 	case 1065:

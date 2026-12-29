@@ -11,16 +11,16 @@ import (
 // The file commands of the host ABI, docs/CxHostAbi.md. They belong to the
 // library file, so what allows os.Open allows them.
 
-func OpHostAbiFileOpenRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileOpenRead, inputs, outputs)
+func OpHostAbiFileReadAccessOpen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileReadAccessOpen, inputs, outputs)
 }
 
-func OpHostAbiFileOpenWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileOpenWrite, inputs, outputs)
+func OpHostAbiFileWriteAccessOpen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileWriteAccessOpen, inputs, outputs)
 }
 
-func OpHostAbiFileOpenAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileOpenAppend, inputs, outputs)
+func OpHostAbiFileAppendAccessOpen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileAppendAccessOpen, inputs, outputs)
 }
 
 func OpHostAbiFileCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -39,8 +39,8 @@ func OpHostAbiFileBytesWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileBytesWrite, inputs, outputs)
 }
 
-func OpHostAbiFileSizeRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileSizeRead, inputs, outputs)
+func OpHostAbiFileByteCountRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeFileByteCountRead, inputs, outputs)
 }
 
 func OpHostAbiFileRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

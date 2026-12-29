@@ -17,11 +17,11 @@ func refused(path str) {
 	var file i64
 	var error i64
 	var gid i64 = pathStore(path)
-	file, error = cx_host_abi.file_open_read(gid)
+	file, error = cx_host_abi.file_read_access_open(gid)
 	printf("open-read %s: file %d, error %d\n", path, file, error)
-	file, error = cx_host_abi.file_open_write(gid)
+	file, error = cx_host_abi.file_write_access_open(gid)
 	printf("open-write %s: file %d, error %d\n", path, file, error)
-	file, error = cx_host_abi.file_open_append(gid)
+	file, error = cx_host_abi.file_append_access_open(gid)
 	printf("open-append %s: file %d, error %d\n", path, file, error)
 	printf("remove %s: error %d\n", path, cx_host_abi.file_remove(gid))
 }
@@ -39,8 +39,8 @@ func main() {
 	var i i64
 
 	path := pathStore("a.bin")
-	buffer, address, bufferError := cx_host_abi.buffer_create(5000L)
-	printf("buffer_create error %d\n", bufferError)
+	buffer, address, bufferError := cx_host_abi.byte_buffer_create(5000L)
+	printf("byte-buffer_create error %d\n", bufferError)
 	for i = 0L; i < 5000L; i++ {
 		cx_host_abi.buffer_memory[address + i] = i64.ui8(i % 251L)
 	}
@@ -53,7 +53,7 @@ func main() {
 	printf("write over the end %d, error %d\n", count, error)
 	count, error = cx_host_abi.file_bytes_write(file, 5003L, buffer, 4999L, 1L)
 	printf("write after a gap %d, error %d\n", count, error)
-	size, error = cx_host_abi.file_size_read(file)
+	size, error = cx_host_abi.file_byte_count_read(file)
 	printf("size %d, error %d\n", size, error)
 	count, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, 1L)
 	printf("read a file opened to write %d, error %d\n", count, error)
@@ -67,12 +67,12 @@ func main() {
 	printf("write of no buffer %d, error %d\n", count, error)
 	printf("close error %d\n", cx_host_abi.file_close(file))
 	printf("close again error %d\n", cx_host_abi.file_close(file))
-	size, error = cx_host_abi.file_size_read(file)
+	size, error = cx_host_abi.file_byte_count_read(file)
 	printf("size of a closed file %d, error %d\n", size, error)
 	count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 1L)
 	printf("write to a closed file %d, error %d\n", count, error)
 
-	reader, readerError := cx_host_abi.file_open_read(path)
+	reader, readerError := cx_host_abi.file_read_access_open(path)
 	printf("open-read error %d, new id %v\n", readerError, reader != file)
 	for i = 0L; i < 5000L; i++ {
 		cx_host_abi.buffer_memory[address + i] = 255UB
@@ -96,24 +96,24 @@ func main() {
 	printf("close error %d\n", cx_host_abi.file_close(reader))
 
 	cx_host_abi.buffer_memory[address] = 77UB
-	writer, writerError := cx_host_abi.file_open_write(path)
+	writer, writerError := cx_host_abi.file_write_access_open(path)
 	printf("open-write error %d\n", writerError)
 	count, error = cx_host_abi.file_bytes_write(writer, 1L, buffer, 0L, 1L)
-	size, error = cx_host_abi.file_size_read(writer)
+	size, error = cx_host_abi.file_byte_count_read(writer)
 	printf("open-write keeps the file, size %d, error %d\n", size, error)
 	error = cx_host_abi.file_close(writer)
 
-	adder, adderError := cx_host_abi.file_open_append(path)
+	adder, adderError := cx_host_abi.file_append_access_open(path)
 	printf("open-append error %d\n", adderError)
 	count, error = cx_host_abi.file_bytes_write(adder, 0L, buffer, 0L, 1L)
 	printf("append %d, error %d\n", count, error)
 	count, error = cx_host_abi.file_bytes_write(adder, 5L, buffer, 0L, 1L)
 	printf("append at an offset %d, error %d\n", count, error)
-	size, error = cx_host_abi.file_size_read(adder)
+	size, error = cx_host_abi.file_byte_count_read(adder)
 	printf("size %d, error %d\n", size, error)
 	error = cx_host_abi.file_close(adder)
 
-	reader, readerError = cx_host_abi.file_open_read(path)
+	reader, readerError = cx_host_abi.file_read_access_open(path)
 	count, error = cx_host_abi.file_bytes_read(reader, 0L, buffer, 0L, 2L)
 	printf("%d %d\n", cx_host_abi.buffer_memory[address], cx_host_abi.buffer_memory[address + 1L])
 	count, error = cx_host_abi.file_bytes_read(reader, 5004L, buffer, 0L, 9L)
@@ -128,7 +128,7 @@ func main() {
 	createRefused("../created.txt")
 	createRefused("/created.txt")
 	createRefused("missing/a.bin")
-	file, error = cx_host_abi.file_open_read(0L)
+	file, error = cx_host_abi.file_read_access_open(0L)
 	printf("open-read of no string: file %d, error %d\n", file, error)
 
 	var opened i32

@@ -6,16 +6,16 @@ writes the outputs and the error into the same struct. Each command is one
 opcode, `cx-host-abi.<object>_<what>-<verb>`.
 
 A CX name cannot hold a hyphen, so the package is `cx_host_abi` and
-`cx-host-abi.test_sum-product` is called as
+`cx-host-abi.test_sum-product-calculate` is called as
 
     import "sys/cx_host_abi"
 
-    sum, product, error := cx_host_abi.test_sum_product(3L, 4L)
+    sum, product, error := cx_host_abi.test_sum_product_calculate(3L, 4L)
 
 A function takes the inputs of its command in order and returns the outputs and
 then the error. An error of 0 is success. With another error the other outputs
 are 0 and mean nothing. The bytes of `string_create` are a `str`, which gives
-`byte_count` too. Those of `buffer_bytes-write` and `buffer_bytes-read` are a
+`byte_count` too. Those of `byte-buffer_bytes-write` and `byte-buffer_bytes-read` are a
 `ui8` array or slice of at least `byte_count` bytes.
 
 ## Commands
@@ -26,25 +26,25 @@ n is the count of bytes, rounded up to a multiple of 8.
 
 | type | command | inputs | outputs | bytes |
 |---|---|---|---|---|
-| `0x0001` | `test_sum-product` | `first_number`, `second_number` | `sum`, `product` | 48 |
+| `0x0001` | `test_sum-product-calculate` | `first_number`, `second_number` | `sum`, `product` | 48 |
 | `0x8002` | `string_create` | `byte_count`, bytes | `string_gid` | 32 + n |
 | `0x0003` | `string_reference-remove` | `string_gid` | none | 24 |
-| `0x0004` | `buffer_create` | `byte_count` | `buffer_gid`, `buffer_address` | 40 |
-| `0x0005` | `buffer_reference-add` | `buffer_gid` | none | 24 |
-| `0x0006` | `buffer_reference-remove` | `buffer_gid` | none | 24 |
-| `0x8007` | `buffer_bytes-write` | `buffer_gid`, `buffer_position`, `byte_count`, bytes | none | 40 + n |
-| `0x8008` | `buffer_bytes-read` | `buffer_gid`, `buffer_position`, `byte_count` | bytes | 40 + n |
-| `0x0009` | `file_open-read` | `path_string_gid` | `file_gid` | 32 |
-| `0x000A` | `file_open-write` | `path_string_gid` | `file_gid` | 32 |
-| `0x000B` | `file_open-append` | `path_string_gid` | `file_gid` | 32 |
+| `0x0004` | `byte-buffer_create` | `byte_count` | `buffer_gid`, `buffer_address` | 40 |
+| `0x0005` | `byte-buffer_reference-add` | `buffer_gid` | none | 24 |
+| `0x0006` | `byte-buffer_reference-remove` | `buffer_gid` | none | 24 |
+| `0x8007` | `byte-buffer_bytes-write` | `buffer_gid`, `buffer_position`, `byte_count`, bytes | none | 40 + n |
+| `0x8008` | `byte-buffer_bytes-read` | `buffer_gid`, `buffer_position`, `byte_count` | bytes | 40 + n |
+| `0x0009` | `file_read-access-open` | `path_string_gid` | `file_gid` | 32 |
+| `0x000A` | `file_write-access-open` | `path_string_gid` | `file_gid` | 32 |
+| `0x000B` | `file_append-access-open` | `path_string_gid` | `file_gid` | 32 |
 | `0x000C` | `file_create` | `path_string_gid` | `file_gid` | 32 |
 | `0x000D` | `file_close` | `file_gid` | none | 24 |
 | `0x000E` | `file_bytes-read` | `file_gid`, `file_position`, `buffer_gid`, `buffer_position`, `byte_count` | `byte_count_read` | 64 |
 | `0x000F` | `file_bytes-write` | `file_gid`, `file_position`, `buffer_gid`, `buffer_position`, `byte_count` | `byte_count_written` | 64 |
-| `0x0010` | `file_size-read` | `file_gid` | `file_byte_count` | 32 |
+| `0x0010` | `file_byte-count-read` | `file_gid` | `file_byte_count` | 32 |
 | `0x0011` | `file_remove` | `path_string_gid` | none | 24 |
 | `0x001A` | `clock-monotonic_nanoseconds-read` | none | `nanoseconds` | 24 |
-| `0x001B` | `random_i64-generate` | none | `number` | 24 |
+| `0x001B` | `random-number_i64-generate` | none | `number` | 24 |
 | `0x0029` | `clock-wall_nanoseconds-read` | none | `nanoseconds` | 24 |
 | `0x002A` | `clock-monotonic_nanoseconds-wait` | `wait_nanoseconds` | none | 24 |
 
@@ -52,25 +52,25 @@ The offset of each field in its struct:
 
 | command | offsets |
 |---|---|
-| `test_sum-product` | 16 `first_number`, 24 `second_number`, 32 `sum`, 40 `product` |
+| `test_sum-product-calculate` | 16 `first_number`, 24 `second_number`, 32 `sum`, 40 `product` |
 | `string_create` | 16 `byte_count`, 24 `string_gid`, 32 bytes |
 | `string_reference-remove` | 16 `string_gid` |
-| `buffer_create` | 16 `byte_count`, 24 `buffer_gid`, 32 `buffer_address` |
-| `buffer_reference-add` | 16 `buffer_gid` |
-| `buffer_reference-remove` | 16 `buffer_gid` |
-| `buffer_bytes-write` | 16 `buffer_gid`, 24 `buffer_position`, 32 `byte_count`, 40 bytes |
-| `buffer_bytes-read` | 16 `buffer_gid`, 24 `buffer_position`, 32 `byte_count`, 40 bytes |
-| `file_open-read` | 16 `path_string_gid`, 24 `file_gid` |
-| `file_open-write` | 16 `path_string_gid`, 24 `file_gid` |
-| `file_open-append` | 16 `path_string_gid`, 24 `file_gid` |
+| `byte-buffer_create` | 16 `byte_count`, 24 `buffer_gid`, 32 `buffer_address` |
+| `byte-buffer_reference-add` | 16 `buffer_gid` |
+| `byte-buffer_reference-remove` | 16 `buffer_gid` |
+| `byte-buffer_bytes-write` | 16 `buffer_gid`, 24 `buffer_position`, 32 `byte_count`, 40 bytes |
+| `byte-buffer_bytes-read` | 16 `buffer_gid`, 24 `buffer_position`, 32 `byte_count`, 40 bytes |
+| `file_read-access-open` | 16 `path_string_gid`, 24 `file_gid` |
+| `file_write-access-open` | 16 `path_string_gid`, 24 `file_gid` |
+| `file_append-access-open` | 16 `path_string_gid`, 24 `file_gid` |
 | `file_create` | 16 `path_string_gid`, 24 `file_gid` |
 | `file_close` | 16 `file_gid` |
 | `file_bytes-read` | 16 `file_gid`, 24 `file_position`, 32 `buffer_gid`, 40 `buffer_position`, 48 `byte_count`, 56 `byte_count_read` |
 | `file_bytes-write` | 16 `file_gid`, 24 `file_position`, 32 `buffer_gid`, 40 `buffer_position`, 48 `byte_count`, 56 `byte_count_written` |
-| `file_size-read` | 16 `file_gid`, 24 `file_byte_count` |
+| `file_byte-count-read` | 16 `file_gid`, 24 `file_byte_count` |
 | `file_remove` | 16 `path_string_gid` |
 | `clock-monotonic_nanoseconds-read` | 16 `nanoseconds` |
-| `random_i64-generate` | 16 `number` |
+| `random-number_i64-generate` | 16 `number` |
 | `clock-wall_nanoseconds-read` | 16 `nanoseconds` |
 | `clock-monotonic_nanoseconds-wait` | 16 `wait_nanoseconds` |
 
@@ -110,8 +110,8 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 
 - `string_create` of the same bytes gives the same gid and adds one reference.
   `string_reference-remove` takes one away and frees the string at 0.
-- `buffer_create` gives a cleared buffer with one reference.
-  `buffer_reference-add` adds one and `buffer_reference-remove` takes one away.
+- `byte-buffer_create` gives a cleared buffer with one reference.
+  `byte-buffer_reference-add` adds one and `byte-buffer_reference-remove` takes one away.
 - The bytes of all buffers are the global `cx_host_abi.buffer_memory`, an array
   of 1048576 `ui8`. The `buffer_address` is an index into it, a multiple of 4096,
   and it does not change. A program fills a buffer in place with
@@ -123,13 +123,13 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 
 - `path_string_gid` is the gid of a stored string. The path rules are those of
   `sys/os`, see [Sandbox.md](Sandbox.md).
-- `file_create` makes a file or empties it. `file_open-write` and
-  `file_open-append` keep the content and give error 1001 for a missing file.
-- Only a file of `file_open-read` can be read, and only the others written.
+- `file_create` makes a file or empties it. `file_write-access-open` and
+  `file_append-access-open` keep the content and give error 1001 for a missing file.
+- Only a file of `file_read-access-open` can be read, and only the others written.
 - `file_bytes-read` and `file_bytes-write` copy `byte_count` bytes between
   `file_position` of the file and `buffer_position` of the buffer, in place. At
   the end of the file `byte_count_read` is smaller and the error is 0.
-- `file_open-append` writes at the end of the file, and `file_position` must be 0.
+- `file_append-access-open` writes at the end of the file, and `file_position` must be 0.
 - A program holds at most 256 of these files open. They close when it ends.
 - The files share the table of open files with `sys/os`. Do not pass a handle of
   one to the other.
@@ -144,7 +144,7 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
   the monotonic clock. 0 does not wait and a negative number gives the error 2.
   A stop of the run ends the wait. A replay does not wait. `time.Sleep` uses this
   command and takes a negative time as 0.
-- `random_i64-generate` gives 64 random bits. A run with a seed gives the same
+- `random-number_i64-generate` gives 64 random bits. A run with a seed gives the same
   numbers each time, from the same source as `i64.rand`.
 
 ## Errors
@@ -199,11 +199,11 @@ runs each on an Intel i7-2600, at a load of 0.9 before the run.
 |---|---|---|
 | empty loop | 376 | 27 |
 | fill the fields of a struct in CX, add and multiply | 1720 | 85 |
-| `test_sum-product`, the same work as a command | 577 | 78 |
+| `test_sum-product-calculate`, the same work as a command | 577 | 78 |
 | `time.UnixNano`, the wall clock command | 516 | 106 |
 | `i64.rand`, the random command | 513 | 83 |
 | `string_create` and `string_reference-remove` | 790 | 237 |
-| `buffer_create` and `buffer_reference-remove` | 669 | 159 |
+| `byte-buffer_create` and `byte-buffer_reference-remove` | 669 | 159 |
 | write 4096 bytes, `file_bytes-write` | 2852 | 1996 |
 | write 4096 bytes, `os.Seek` and `os.WriteUI8Slice` | 2882 | 1872 |
 | read 4096 bytes, `file_bytes-read` | 2858 | 2037 |
@@ -243,7 +243,7 @@ replay host does not wait, so a replay takes no longer than its instructions.
 nothing outside the program. The file commands belong to the library `file`, so
 a program that uses them runs with `--enable=file,cx-host-abi`, and the sandbox,
 file log and trace of `sys/os` apply to them. In the same way the clock commands
-belong to the library `clock` and `random_i64-generate` to `random`.
+belong to the library `clock` and `random-number_i64-generate` to `random`.
 
 | target | commands | |
 |---|---|---|

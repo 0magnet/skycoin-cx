@@ -1,4 +1,4 @@
-buffer_create error 0
+byte-buffer_create error 0
 create error 0
 write 5000, error 0
 write over the end 2, error 0

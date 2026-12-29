@@ -71,7 +71,7 @@ func main() {
 	for i := 0; i < 3; i++ {
 		monotonic, error = cx_host_abi.clock_monotonic_nanoseconds_read()
 		wall, error = cx_host_abi.clock_wall_nanoseconds_read()
-		number, error = cx_host_abi.random_i64_generate()
+		number, error = cx_host_abi.random_number_i64_generate()
 		printf("%d %d %d\n", monotonic, wall, number)
 		error = cx_host_abi.clock_monotonic_nanoseconds_wait(3600000000000L)
 	}
@@ -79,7 +79,7 @@ func main() {
 	printf("%d %d\n", time.UnixNano(), i64.rand(0L, 1000000L))
 	path, error1 := cx_host_abi.string_create("a.txt")
 	file, error2 := cx_host_abi.file_create(path)
-	buffer, address, error3 := cx_host_abi.buffer_create(8L)
+	buffer, address, error3 := cx_host_abi.byte_buffer_create(8L)
 	count, error4 := cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 8L)
 	printf("%d %d %d %d %d %d\n", path, file, buffer, address, count, error1 + error2 + error3 + error4)
 }
@@ -133,14 +133,14 @@ func main() {
 		files[i], error = cx_host_abi.file_create(path)
 		printf("create %d: error %d, no file %v\n", i, error, files[i] == 0L)
 	}
-	buffer, address, error1 := cx_host_abi.buffer_create(8192L)
+	buffer, address, error1 := cx_host_abi.byte_buffer_create(8192L)
 	count, error2 := cx_host_abi.file_bytes_write(files[0], 0L, buffer, 0L, 6000L)
 	printf("write %d, error %d\n", count, error2)
 	count, error2 = cx_host_abi.file_bytes_write(files[1], 0L, buffer, 0L, 4001L)
 	printf("write %d, error %d\n", count, error2)
 	count, error2 = cx_host_abi.file_bytes_write(files[1], 4611686018427387904L, buffer, 0L, 1L)
 	printf("write %d, error %d\n", count, error2)
-	size, error3 := cx_host_abi.file_size_read(files[1])
+	size, error3 := cx_host_abi.file_byte_count_read(files[1])
 	printf("size %d, error %d\n", size, error3)
 	count, error2 = cx_host_abi.file_bytes_write(files[1], 0L, buffer, 0L, 4000L)
 	printf("write %d, error %d\n", count, error2)
@@ -174,11 +174,11 @@ func main() {
 	var error i64
 	var errors i64
 	other, error1 := cx_host_abi.string_create("other-OTHER")
-	missing, error2 := cx_host_abi.file_open_read(other)
+	missing, error2 := cx_host_abi.file_read_access_open(other)
 	path, error3 := cx_host_abi.string_create("same")
 	own, error4 := cx_host_abi.string_create("other-NUMBER")
-	buffer, address, error5 := cx_host_abi.buffer_create(1L)
-	number, error6 := cx_host_abi.random_i64_generate()
+	buffer, address, error5 := cx_host_abi.byte_buffer_create(1L)
+	number, error6 := cx_host_abi.random_number_i64_generate()
 	printf("errors %d %d %d %d %d, number %d\n", error1, error2, error3, error4, error5 + error6, number)
 	file, error = cx_host_abi.file_create(own)
 	errors = error
@@ -189,7 +189,7 @@ func main() {
 		count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 1L)
 		errors = errors + error + cx_host_abi.file_close(file)
 		cx_host_abi.buffer_memory[address] = 0UB
-		file, error = cx_host_abi.file_open_read(path)
+		file, error = cx_host_abi.file_read_access_open(path)
 		errors = errors + error
 		count, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, 1L)
 		errors = errors + error + cx_host_abi.file_close(file)

@@ -23,13 +23,13 @@ func TestFunctionalRandomSeededEqual(t *testing.T) {
 	want := rand.NewChaCha8([32]byte([]byte(seed)))
 	host := CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte([]byte(seed))).Uint64)
 	for range 3 {
-		if got, number := cxAbiHostOperatingSystemTestRun(t, host, cxabi.CxAbiCommandStructTypeCodeRandomI64Generate), int64(want.Uint64()); got != number {
+		if got, number := cxAbiHostOperatingSystemTestRun(t, host, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate), int64(want.Uint64()); got != number {
 			t.Errorf("a seeded host gives %d, the source %d", got, number)
 		}
 	}
 	unseeded := CxAbiHostOperatingSystemMakeFof(nil, nil)
-	first := cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomI64Generate)
-	if cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomI64Generate) == first {
+	first := cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate)
+	if cxAbiHostOperatingSystemTestRun(t, unseeded, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate) == first {
 		t.Error("two random numbers are equal")
 	}
 }

@@ -112,8 +112,8 @@ type, interned and library resource handles.
 | `0x12` | `CxirName` | interned | t2-cx-runtime-ir | name of the sys/cxir image store |
 | `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.RunStart` |
 | `0x21` | `HostAbiString` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.string_create` |
-| `0x22` | `HostAbiBuffer` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.buffer_create` |
-| `0x23` | `HostAbiFile` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.file_open-read` |
+| `0x22` | `HostAbiBuffer` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.byte-buffer_create` |
+| `0x23` | `HostAbiFile` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.file_read-access-open` |
 | `0x25` | `LlmContext` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-context.context_create` |
 | `0x26` | `LlmDecode` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-asynchronous.decode-queue_context-add` |
 | `0x27` | `CxAbiHostState` | object | t1-cx-core-cxabi | server, one environment of `CxAbiHostStateMng` |

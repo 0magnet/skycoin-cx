@@ -4,27 +4,27 @@ package cxabi
 // place. It gives any other command CxAbiCommandStructErrorCodeCommandUnsupported.
 func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiCommandStructBytes, bufferMemory []byte) {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
-	case CxAbiCommandStructTypeCodeTestSumProduct:
+	case CxAbiCommandStructTypeCodeTestSumProductCalculate:
 		testSumProduct(command)
 	case CxAbiCommandStructTypeCodeStringCreate:
 		state.stringCreate(command)
 	case CxAbiCommandStructTypeCodeStringReferenceRemove:
 		state.stringReferenceRemove(command)
-	case CxAbiCommandStructTypeCodeBufferCreate:
+	case CxAbiCommandStructTypeCodeByteBufferCreate:
 		state.bufferCreate(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeBufferReferenceAdd:
+	case CxAbiCommandStructTypeCodeByteBufferReferenceAdd:
 		state.bufferReferenceAdd(command)
-	case CxAbiCommandStructTypeCodeBufferReferenceRemove:
+	case CxAbiCommandStructTypeCodeByteBufferReferenceRemove:
 		state.bufferReferenceRemove(command)
-	case CxAbiCommandStructTypeCodeBufferBytesWrite:
+	case CxAbiCommandStructTypeCodeByteBufferBytesWrite:
 		state.bufferBytesWrite(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeBufferBytesRead:
+	case CxAbiCommandStructTypeCodeByteBufferBytesRead:
 		state.bufferBytesRead(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeFileOpenRead:
+	case CxAbiCommandStructTypeCodeFileReadAccessOpen:
 		state.fileOpen(command, CxAbiFileAccessCodeRead, false)
-	case CxAbiCommandStructTypeCodeFileOpenWrite:
+	case CxAbiCommandStructTypeCodeFileWriteAccessOpen:
 		state.fileOpen(command, CxAbiFileAccessCodeWrite, false)
-	case CxAbiCommandStructTypeCodeFileOpenAppend:
+	case CxAbiCommandStructTypeCodeFileAppendAccessOpen:
 		state.fileOpen(command, CxAbiFileAccessCodeAppend, false)
 	case CxAbiCommandStructTypeCodeFileCreate:
 		state.fileOpen(command, CxAbiFileAccessCodeWrite, true)
@@ -34,7 +34,7 @@ func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiComman
 		state.fileBytesRead(command, bufferMemory)
 	case CxAbiCommandStructTypeCodeFileBytesWrite:
 		state.fileBytesWrite(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeFileSizeRead:
+	case CxAbiCommandStructTypeCodeFileByteCountRead:
 		state.fileSizeRead(command)
 	case CxAbiCommandStructTypeCodeFileRemove:
 		state.fileRemove(command)
@@ -44,7 +44,7 @@ func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiComman
 		state.clockWallNanosecondsRead(command)
 	case CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait:
 		state.clockMonotonicNanosecondsWait(command)
-	case CxAbiCommandStructTypeCodeRandomI64Generate:
+	case CxAbiCommandStructTypeCodeRandomNumberI64Generate:
 		state.randomI64Generate(command)
 	default:
 		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeCommandUnsupported)

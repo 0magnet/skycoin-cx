@@ -11,20 +11,20 @@ import (
 	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 )
 
-// outputFileTestRun runs count commands test_sum-product and buffer_create on host.
+// outputFileTestRun runs count commands test_sum-product-calculate and byte-buffer_create on host.
 func outputFileTestRun(host cxabi.CxAbiHost, count int) bool {
 	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
 	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateBufferMemoryAddress = 8
 	memory := make([]byte, 8+cxabi.CxAbiBufferMemorySizeBytes)
 	for index := range count {
-		commandType, offset := cxabi.CxAbiCommandStructTypeCodeTestSumProduct, cxabi.CxAbiCommandStructTestSumProductFirstNumberOffset
+		commandType, offset := cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate, cxabi.CxAbiCommandStructTestSumProductCalculateFirstNumberOffset
 		if index%2 == 1 {
-			commandType, offset = cxabi.CxAbiCommandStructTypeCodeBufferCreate, cxabi.CxAbiCommandStructBufferCreateByteCountOffset
+			commandType, offset = cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, cxabi.CxAbiCommandStructByteBufferCreateByteCountOffset
 		}
 		command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
 		command.CxAbiCommandStructFieldWriteFon(offset, int64(index))
-		if commandType == cxabi.CxAbiCommandStructTypeCodeTestSumProduct {
-			command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructTestSumProductSecondNumberOffset, 3)
+		if commandType == cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate {
+			command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructTestSumProductCalculateSecondNumberOffset, 3)
 		}
 		if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
 			return false

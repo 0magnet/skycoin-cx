@@ -4,8 +4,8 @@ import "math"
 
 // The offsets of the fields that the commands which open a file share.
 const (
-	fileOpenPathOffset = CxAbiCommandStructFileOpenReadPathStringGidOffset
-	fileOpenFileOffset = CxAbiCommandStructFileOpenReadFileGidOffset
+	fileOpenPathOffset = CxAbiCommandStructFileReadAccessOpenPathStringGidOffset
+	fileOpenFileOffset = CxAbiCommandStructFileReadAccessOpenFileGidOffset
 )
 
 func (state *CxAbiHostState) fileOpen(command CxAbiCommandStructBytes, access CxAbiFileAccessCode, created bool) {
@@ -93,13 +93,13 @@ func (state *CxAbiHostState) fileBytes(command CxAbiCommandStructBytes, bufferMe
 }
 
 func (state *CxAbiHostState) fileSizeRead(command CxAbiCommandStructBytes) {
-	resource, _, open := state.cxAbiHostStateFiles.CxAbiFileMngFileFindFof(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructFileSizeReadFileGidOffset))
+	resource, _, open := state.cxAbiHostStateFiles.CxAbiFileMngFileFindFof(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructFileByteCountReadFileGidOffset))
 	if !open {
 		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeFileGidInvalid)
 		return
 	}
 	byteCount, commandError := state.CxAbiHostStateFileSystem.CxAbiHostFileSystemFileByteCountReadFon(resource)
-	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructFileSizeReadFileByteCountOffset, byteCount)
+	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructFileByteCountReadFileByteCountOffset, byteCount)
 	command.CxAbiCommandStructErrorCodeWriteFon(commandError)
 }
 

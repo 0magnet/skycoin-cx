@@ -26,8 +26,8 @@ const hostAbiTargetRandomSource = `package main
 import "sys/cx_host_abi"
 
 func main() {
-	first, error1 := cx_host_abi.random_i64_generate()
-	second, error2 := cx_host_abi.random_i64_generate()
+	first, error1 := cx_host_abi.random_number_i64_generate()
+	second, error2 := cx_host_abi.random_number_i64_generate()
 	printf("errors %d %d, two numbers differ %v\n", error1, error2, first != second)
 }
 `

@@ -396,6 +396,17 @@ package opcodetable
 // 2612280005  assigned     1068 cx-host-abi-llm-asynchronous.decode-queue_context-add
 // 2612280005  assigned     1069 cx-host-abi-llm-asynchronous.decode_tokens-read
 // 2612280005  assigned     1070 cx-host-abi-llm-asynchronous.decode-queue_context-remove
+// 2612290001  renamed      1045 cx-host-abi.test_sum-product cx-host-abi.test_sum-product-calculate
+// 2612290001  renamed      1048 cx-host-abi.buffer_create cx-host-abi.byte-buffer_create
+// 2612290001  renamed      1049 cx-host-abi.buffer_reference-add cx-host-abi.byte-buffer_reference-add
+// 2612290001  renamed      1050 cx-host-abi.buffer_reference-remove cx-host-abi.byte-buffer_reference-remove
+// 2612290001  renamed      1051 cx-host-abi.buffer_bytes-write cx-host-abi.byte-buffer_bytes-write
+// 2612290001  renamed      1052 cx-host-abi.buffer_bytes-read cx-host-abi.byte-buffer_bytes-read
+// 2612290001  renamed      1053 cx-host-abi.file_open-read cx-host-abi.file_read-access-open
+// 2612290001  renamed      1054 cx-host-abi.file_open-write cx-host-abi.file_write-access-open
+// 2612290001  renamed      1055 cx-host-abi.file_open-append cx-host-abi.file_append-access-open
+// 2612290001  renamed      1060 cx-host-abi.file_size-read cx-host-abi.file_byte-count-read
+// 2612290001  renamed      1063 cx-host-abi.random_i64-generate cx-host-abi.random-number_i64-generate
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

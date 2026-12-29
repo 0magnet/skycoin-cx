@@ -273,7 +273,7 @@ func definitionGroup(row opcodetable.OpcodeDefinition) (opcodetable.OpcodeGroup,
 }
 
 // nativeNameOf returns the name a program calls the opcode by. A CX name has
-// no hyphen, so cx-host-abi.test_sum-product is cx_host_abi.test_sum_product.
+// no hyphen, so cx-host-abi.test_sum-product-calculate is cx_host_abi.test_sum_product_calculate.
 func nativeNameOf(opcodeName opcodetable.CXBuiltinName) opcodetable.CXBuiltinName {
 	return opcodetable.CXBuiltinName(strings.ReplaceAll(string(opcodeName), "-", "_"))
 }

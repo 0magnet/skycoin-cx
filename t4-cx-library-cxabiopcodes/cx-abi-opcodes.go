@@ -6,8 +6,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-func OpTestSumProduct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeTestSumProduct, inputs, outputs)
+func OpTestSumProductCalculate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate, inputs, outputs)
 }
 
 // OpStringCreate is string_create(text str) (string i64, error i64).
@@ -26,38 +26,38 @@ func OpStringReferenceRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeStringReferenceRemove, inputs, outputs)
 }
 
-func OpBufferCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeBufferCreate, inputs, outputs)
+func OpByteBufferCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, inputs, outputs)
 }
 
-func OpBufferReferenceAdd(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeBufferReferenceAdd, inputs, outputs)
+func OpByteBufferReferenceAdd(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceAdd, inputs, outputs)
 }
 
-func OpBufferReferenceRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeBufferReferenceRemove, inputs, outputs)
+func OpByteBufferReferenceRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceRemove, inputs, outputs)
 }
 
-// OpBufferBytesWrite is buffer_bytes_write(buffer i64, start i64, count i64, bytes)
+// OpByteBufferBytesWrite is byte_buffer_bytes_write(buffer i64, start i64, count i64, bytes)
 // (error i64), with the bytes in a ui8 array or slice.
-func OpBufferBytesWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite, inputs, outputs)
+func OpByteBufferBytesWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferBytesWrite, inputs, outputs)
 	if command == nil {
 		return
 	}
-	copy(command[cxabi.CxAbiCommandStructBufferBytesWriteBytesOffset:], content)
+	copy(command[cxabi.CxAbiCommandStructByteBufferBytesWriteBytesOffset:], content)
 	cxAbiCommandFinish(prgrm, command, 3, outputs)
 }
 
-// OpBufferBytesRead is buffer_bytes_read(buffer i64, start i64, count i64, bytes)
+// OpByteBufferBytesRead is byte_buffer_bytes_read(buffer i64, start i64, count i64, bytes)
 // (error i64). An error leaves the bytes of the program as they were.
-func OpBufferBytesRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeBufferBytesRead, inputs, outputs)
+func OpByteBufferBytesRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferBytesRead, inputs, outputs)
 	if command == nil {
 		return
 	}
 	if cxAbiCommandFinish(prgrm, command, 3, outputs) && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
-		copy(content, command[cxabi.CxAbiCommandStructBufferBytesReadBytesOffset:])
+		copy(content, command[cxabi.CxAbiCommandStructByteBufferBytesReadBytesOffset:])
 	}
 }
 
@@ -100,9 +100,9 @@ func OpClockWallNanosecondsRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, inputs, outputs)
 }
 
-// OpRandomI64Generate belongs to the library random, as i64.rand does.
-func OpRandomI64Generate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeRandomI64Generate, inputs, outputs)
+// OpRandomNumberI64Generate belongs to the library random, as i64.rand does.
+func OpRandomNumberI64Generate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate, inputs, outputs)
 }
 
 // OpClockMonotonicNanosecondsWait belongs to the library clock, as time.Sleep.
