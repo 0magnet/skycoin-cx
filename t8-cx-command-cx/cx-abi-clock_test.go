@@ -70,17 +70,17 @@ func TestIntegrationHostAbiClockLibraries(t *testing.T) {
 	}
 }
 
-// A replay gives the time and the random numbers of the recorded run.
+// A replay gives the time and the random numbers of the run that wrote the file.
 func TestIntegrationHostAbiClockReplayEqual(t *testing.T) {
 	program := hostAbiProgramWrite(t, hostAbiClockRandomPrintSource)
-	record := filepath.Join(t.TempDir(), "run.cxabi")
-	recorded, code := hostAbiFileRun(t, t.TempDir(), program, "--enable=clock,random", "--host-abi-record="+record)
-	if code != valuetypes.CXSuccess || !strings.HasSuffix(recorded, " 0\n") {
-		t.Fatalf("exit %d\n%s", code, recorded)
+	outputFile := filepath.Join(t.TempDir(), "run.cxabi")
+	firstRun, code := hostAbiFileRun(t, t.TempDir(), program, "--enable=clock,random", "--host-abi-record="+outputFile)
+	if code != valuetypes.CXSuccess || !strings.HasSuffix(firstRun, " 0\n") {
+		t.Fatalf("exit %d\n%s", code, firstRun)
 	}
 	for _, executor := range []string{"old", "vm"} {
-		if replayed, code := hostAbiFileRun(t, t.TempDir(), program, "--executor="+executor, "--enable=clock,random", "--host-abi-replay="+record); code != valuetypes.CXSuccess || replayed != recorded {
-			t.Errorf("%s: exit %d and %s, recorded %s", executor, code, replayed, recorded)
+		if replayed, code := hostAbiFileRun(t, t.TempDir(), program, "--executor="+executor, "--enable=clock,random", "--host-abi-replay="+outputFile); code != valuetypes.CXSuccess || replayed != firstRun {
+			t.Errorf("%s: exit %d and %s, first run %s", executor, code, replayed, firstRun)
 		}
 	}
 }

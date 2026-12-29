@@ -160,7 +160,7 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 | 6 | too many buffers |
 | 7 | no free part of `buffer_memory` is large enough |
 | 8 | the reference count is at its maximum |
-| 9 | the host of this run does not answer the command |
+| 9 | the host of this run does not execute the command |
 | 10 | the gid names no open file |
 | 11 | too many open files |
 | 12 | the file was not opened for this |
@@ -170,22 +170,22 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 | 1005, 1006, 1008 | there is no sandbox, the system call failed, the file was closed |
 | 1011, 1012 | too many files and directories, or too many bytes in files |
 
-## Record and replay
+## Command output file and replay
 
     cx --enable=file,cx-host-abi --host-abi-record=run.cxabi program.cx
     cx --enable=file,cx-host-abi --host-abi-replay=run.cxabi program.cx
 
-The record holds each command of the run with a checksum of its inputs, its
-error, its outputs and the bytes it read from a file. A replay takes the answers
-of the file, clock and random commands from the record and opens no file. It
+The command output file holds each command of the run with a checksum of its inputs, its
+error, its outputs and the bytes it read from a file. A replay takes the outputs
+of the file, clock and random commands from it and opens no file. It
 computes the test, string and buffer commands again and compares them. The program then prints what
-it printed in the recorded run.
+it printed in the run that wrote the file.
 
 A replay stops with a runtime error at the first command that differs, and says
-which one. It fails as well when the program ends before the record does. A
-record that was cut off, because the recorded run was killed, is refused.
+which one. It fails as well when the program ends before the file does. A
+file that was cut off, because its run was killed, is refused.
 
-Only commands of the host ABI are recorded. A program that also calls `sys/os`,
+Only commands of the host ABI are in the file. A program that also calls `sys/os`,
 `sys/time` or the `rand` functions, or reads its input, depends on those too. The net
 library has [its own record](Networking.md).
 
@@ -234,7 +234,7 @@ stack, which takes longer.
   goroutine, or a timer of a browser page, can then serve many runs. A wait
   inside `*init` or a callback of the old loop stays in place.
 
-`ProgramStopRequest` ends a wait at once. A record holds the command. The
+`ProgramStopRequest` ends a wait at once. The output file holds the command. The
 replay host does not wait, so a replay takes no longer than its instructions.
 
 ## Where it runs
@@ -249,11 +249,11 @@ belong to the library `clock` and `random_i64-generate` to `random`.
 |---|---|---|
 | old loop | yes | `cx --executor=old` |
 | vm | yes | `cx --executor=vm` |
-| record and replay | yes | on both loops |
+| output file and replay | yes | on both loops |
 | host in memory | yes | both loops, `t2-cx-host-cxabihostfilesinmemory`, from Go only |
 | `cx build` | yes | the files are those of the working directory |
 | `cx build --target=llvm` | no, refused | the C runtime has no ring and no host |
-| `cx build --target=image` | no, refused | `cx-core-image` answers only `time.UnixNano` and `time.UnixMilli` |
+| `cx build --target=image` | no, refused | `cx-core-image` executes only `time.UnixNano` and `time.UnixMilli` |
 | js/wasm | yes | both loops under Node, with the files in memory |
 
 A refused program ends `cx build` with an error that names the host ABI or its
@@ -265,14 +265,14 @@ not part of it.
 ## The host
 
 `CxAbiHost` in `t1-cx-core-cxabi` is the one boundary between a program and
-what answers its commands. It gets a struct and the buffer memory and fills in
+what executes its commands. It gets a struct and the buffer memory and fills in
 the outputs. The structs, the opcodes and the program know nothing of the host
 behind it. The state of the libraries that `CXProgram` holds today, such as open
 files, can move behind this interface later.
 
 ## The host in memory
 
-`CxAbiHostFilesInMemory` of `t2-cx-host-cxabihostfilesinmemory` answers every command of this page
+`CxAbiHostFilesInMemory` of `t2-cx-host-cxabihostfilesinmemory` executes every command of this page
 and reaches nothing of the computer. A Go program that embeds cx picks it with
 `ProgramRunOptionsCxAbiHost` of `ProgramRun`, a new one for each run. The `cx`
 command has no flag for it.
@@ -296,7 +296,7 @@ different states may run at the same time.
   nothing. A removed file counts until it is closed.
 
 Two runs of one program with the same options and input give the same output and the
-same record, byte for byte. Two hosts in one process share nothing.
+same command output file, byte for byte. Two hosts in one process share nothing.
 
 Only commands go to this host. A program that also uses `sys/os` needs the same
 `FileSystemMemory` in `ProgramRunOptionsFileSystem`, and the libraries `net` and

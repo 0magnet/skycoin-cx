@@ -15,25 +15,25 @@ func (host *CxAbiHostLlmServer) CxAbiHostClockWaitBlockFon() {
 	}
 }
 
-// CxAbiHostClockWaitEndFon ends every wait, for a time and for an answer.
+// CxAbiHostClockWaitEndFon ends every wait, for a time and for an output.
 func (host *CxAbiHostLlmServer) CxAbiHostClockWaitEndFon() {
 	if host.cxAbiHostLlmServerInnerWait != nil {
 		host.cxAbiHostLlmServerInnerWait.CxAbiHostClockWaitEndFon()
 	}
 	if host.cxAbiHostLlmServerDecodeExecutor != nil {
-		host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorAnswerWaitEndFon()
+		host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorOutputWaitEndFon()
 	}
 }
 
-// CxAbiHostLlmDecodeAnswerMissingCheckFon reports whether decodeGid names a decode without an answer.
-func (host *CxAbiHostLlmServer) CxAbiHostLlmDecodeAnswerMissingCheckFon(decodeGid int64) bool {
+// CxAbiHostLlmDecodeOutputMissingCheckFon reports whether decodeGid names a decode without an output.
+func (host *CxAbiHostLlmServer) CxAbiHostLlmDecodeOutputMissingCheckFon(decodeGid int64) bool {
 	row := host.cxAbiLlmDecodeFindFof(decodeGid)
-	return row != nil && !host.decodeAnswerTake(decodeGid, row)
+	return row != nil && !host.decodeOutputTake(decodeGid, row)
 }
 
-// CxAbiHostLlmDecodeAnswerWaitFon returns when there is an answer or after CxAbiHostClockWaitEndFon.
-func (host *CxAbiHostLlmServer) CxAbiHostLlmDecodeAnswerWaitFon(decodeGid int64) {
+// CxAbiHostLlmDecodeOutputWaitFon returns when there is an output or after CxAbiHostClockWaitEndFon.
+func (host *CxAbiHostLlmServer) CxAbiHostLlmDecodeOutputWaitFon(decodeGid int64) {
 	if host.cxAbiLlmDecodeFindFof(decodeGid) != nil {
-		host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorAnswerWaitFof(decodeGid)
+		host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorOutputWaitFof(decodeGid)
 	}
 }

@@ -1,4 +1,4 @@
-// Package cxabihostoperatingsystem answers the commands of the CX host ABI for a live run,
+// Package cxabihostoperatingsystem executes the commands of the CX host ABI for a live run,
 // docs/CxHostAbi.md. Each system has its own file.
 package cxabihostoperatingsystem
 
@@ -37,8 +37,8 @@ func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.Provider,
 	return host
 }
 
-// CxAbiHostCommandStructAnswerFon answers command in place. A live host never ends the program.
-func (host *CxAbiHostOperatingSystem) CxAbiHostCommandStructAnswerFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
+// CxAbiHostCommandExecuteFon executes command in place. A live host never ends the program.
+func (host *CxAbiHostOperatingSystem) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
 	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead:
 		host.clockMonotonicNanosecondsRead(command)
@@ -49,7 +49,7 @@ func (host *CxAbiHostOperatingSystem) CxAbiHostCommandStructAnswerFon(command cx
 	case cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead:
 		clockWallNanosecondsRead(command)
 	default:
-		host.cxAbiHostOperatingSystemResources.CxAbiHostStateCommandAnswerFon(command, bufferMemory)
+		host.cxAbiHostOperatingSystemResources.CxAbiHostStateCommandExecuteFon(command, bufferMemory)
 	}
 	return true
 }

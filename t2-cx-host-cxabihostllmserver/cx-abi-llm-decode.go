@@ -9,13 +9,13 @@ import (
 
 // cxAbiLlmDecode is one decode that the program added and did not remove.
 type cxAbiLlmDecode struct {
-	cxAbiLlmDecodeAnswer cxabi.CxAbiLlmDecodeAnswer
-	// cxAbiLlmDecodeTokensGid is 0 until decode_tokens-read gave the answer a place.
-	cxAbiLlmDecodeTokensGid    int64
-	cxAbiLlmDecodeTokenAddress int64
-	cxAbiLlmDecodeGeneration   uint32
-	cxAbiLlmDecodeUsed         bool
-	cxAbiLlmDecodeAnswered     bool
+	cxAbiLlmDecodeOutput cxabi.CxAbiLlmDecodeOutput
+	// cxAbiLlmDecodeTokensGid is 0 until decode_tokens-read gave the output a place.
+	cxAbiLlmDecodeTokensGid     int64
+	cxAbiLlmDecodeTokenAddress  int64
+	cxAbiLlmDecodeGeneration    uint32
+	cxAbiLlmDecodeUsed          bool
+	cxAbiLlmDecodeOutputWritten bool
 }
 
 // decodeQueueContextAdd gives the executor a copy of the context, so later writes of
@@ -54,18 +54,18 @@ func (host *CxAbiHostLlmServer) decodeQueueContextAdd(command cxabi.CxAbiCommand
 	host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorDecodeStartFon(decodeGid, contextTokens)
 }
 
-// decodeTokensRead gives the answer its place in token_memory at the first read, so
-// the order in which answers arrive does not change an address.
+// decodeTokensRead gives the output its place in token_memory at the first read, so
+// the order in which outputs arrive does not change an address.
 func (host *CxAbiHostLlmServer) decodeTokensRead(command cxabi.CxAbiCommandStructBytes, tokenMemory []byte) {
 	decodeGid := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmAsynchronousDecodeTokensReadDecodeGidOffset)
 	row := host.cxAbiLlmDecodeFindFof(decodeGid)
-	if row == nil || !host.decodeAnswerTake(decodeGid, row) {
+	if row == nil || !host.decodeOutputTake(decodeGid, row) {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeLlmDecodeGidInvalid)
 		return
 	}
-	command.CxAbiCommandStructErrorCodeWriteFon(row.cxAbiLlmDecodeAnswer.CxAbiLlmDecodeAnswerErrorCode)
-	tokens := row.cxAbiLlmDecodeAnswer.CxAbiLlmDecodeAnswerTokens
-	if row.cxAbiLlmDecodeAnswer.CxAbiLlmDecodeAnswerErrorCode != cxabi.CxAbiCommandStructErrorCodeNone || len(tokens) == 0 {
+	command.CxAbiCommandStructErrorCodeWriteFon(row.cxAbiLlmDecodeOutput.CxAbiLlmDecodeOutputErrorCode)
+	tokens := row.cxAbiLlmDecodeOutput.CxAbiLlmDecodeOutputTokens
+	if row.cxAbiLlmDecodeOutput.CxAbiLlmDecodeOutputErrorCode != cxabi.CxAbiCommandStructErrorCodeNone || len(tokens) == 0 {
 		return
 	}
 	if row.cxAbiLlmDecodeTokensGid == 0 {
@@ -107,11 +107,11 @@ func (host *CxAbiHostLlmServer) cxAbiLlmDecodeFindFof(decodeGid int64) *cxAbiLlm
 	return &host.cxAbiHostLlmServerDecodes[index]
 }
 
-// decodeAnswerTake keeps the answer of row once there is one. False means that the
+// decodeOutputTake keeps the output of row once there is one. False means that the
 // program has to wait.
-func (host *CxAbiHostLlmServer) decodeAnswerTake(decodeGid int64, row *cxAbiLlmDecode) bool {
-	if !row.cxAbiLlmDecodeAnswered {
-		row.cxAbiLlmDecodeAnswer, row.cxAbiLlmDecodeAnswered = host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorAnswerReadFof(decodeGid)
+func (host *CxAbiHostLlmServer) decodeOutputTake(decodeGid int64, row *cxAbiLlmDecode) bool {
+	if !row.cxAbiLlmDecodeOutputWritten {
+		row.cxAbiLlmDecodeOutput, row.cxAbiLlmDecodeOutputWritten = host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorOutputReadFof(decodeGid)
 	}
-	return row.cxAbiLlmDecodeAnswered
+	return row.cxAbiLlmDecodeOutputWritten
 }

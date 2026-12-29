@@ -11,7 +11,7 @@ import (
 )
 
 // CxAbiProgramRunStateStartFon gives prgrm a host ABI of its own when it calls the
-// library cx-host-abi, clock, random or one of the LLM. ProgramCxAbiHost answers
+// library cx-host-abi, clock, random or one of the LLM. ProgramCxAbiHost executes
 // it, or a live host, with files when the run enables the library file. A live host
 // alone refuses the commands of the LLM.
 func CxAbiProgramRunStateStartFon(prgrm *ast.CXProgram) {

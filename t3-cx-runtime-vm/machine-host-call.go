@@ -18,7 +18,7 @@ func (machine *Machine) timeRead(op ir.Opcode, c uint32) Stop {
 	}
 	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, 0)
 	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
-		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
+		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 	}
 	now := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset)
 	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()

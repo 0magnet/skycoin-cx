@@ -1,4 +1,4 @@
-// Package cxabihostfilesinmemory answers the commands of the CX host ABI and keeps
+// Package cxabihostfilesinmemory executes the commands of the CX host ABI and keeps
 // everything in memory, docs/CxHostAbi.md. It reaches nothing of the computer.
 package cxabihostfilesinmemory
 
@@ -8,7 +8,7 @@ import (
 )
 
 // CxAbiHostFilesInMemory is the cxabi.CxAbiHost of one environment. It holds no state,
-// only the gid of it. Its answers follow from the options and the commands before.
+// only the gid of it. Its outputs follow from the options and the commands before.
 type CxAbiHostFilesInMemory struct {
 	cxAbiHostFilesInMemoryStates   *cxabi.CxAbiHostStateMng
 	CxAbiHostFilesInMemoryStateGid cxabi.CxAbiHostStateGid
@@ -46,15 +46,15 @@ func CxAbiHostFilesInMemoryCreateFon(states *cxabi.CxAbiHostStateMng, options Cx
 	return &CxAbiHostFilesInMemory{states, gid}, true
 }
 
-// CxAbiHostCommandStructAnswerFon answers command in place and never ends the program. After
+// CxAbiHostCommandExecuteFon executes command in place and never ends the program. After
 // the state is removed every command gives CxAbiCommandStructErrorCodeCommandUnsupported.
-func (host *CxAbiHostFilesInMemory) CxAbiHostCommandStructAnswerFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
+func (host *CxAbiHostFilesInMemory) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
 	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
 	if state == nil {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeCommandUnsupported)
 		return true
 	}
-	state.CxAbiHostStateCommandAnswerFon(command, bufferMemory)
+	state.CxAbiHostStateCommandExecuteFon(command, bufferMemory)
 	return true
 }
 

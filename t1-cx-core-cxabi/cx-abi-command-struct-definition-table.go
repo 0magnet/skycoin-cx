@@ -1,5 +1,5 @@
 // Package cxabi is the base of the CX host ABI, docs/CxHostAbi.md. A command
-// is one struct in the ring of a program, and a CxAbiHost answers it in place.
+// is one struct in the ring of a program, and a CxAbiHost executes it in place.
 package cxabi
 
 //go:generate go run ../t2-cx-tools-cxabicommandstructoffsets -root ..

@@ -98,8 +98,8 @@ func filesInMemoryTestHost(t *testing.T, states *cxabi.CxAbiHostStateMng, option
 	return host
 }
 
-// Two states of one manager give the same answers for equal seeds, also when their
-// commands alternate. A removed state answers nothing, and its slot starts empty.
+// Two states of one manager give the same outputs for equal seeds, also when their
+// commands alternate. A removed state executes nothing, and its slot starts empty.
 func TestFunctionalFilesInMemoryStates(t *testing.T) {
 	states := cxabi.CxAbiHostStateMngMakeFof(2)
 	options := CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsRandomSeed: [32]byte{7}}

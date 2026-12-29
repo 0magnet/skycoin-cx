@@ -1,4 +1,4 @@
-// Package cxabihostllmserver answers the commands of the host ABIs of the LLM,
+// Package cxabihostllmserver executes the commands of the host ABIs of the LLM,
 // docs/CxHostAbiLlm.md. A cxabi.CxAbiLlmDecodeExecutor of the embedder runs the decodes.
 package cxabihostllmserver
 
@@ -23,8 +23,8 @@ func CxAbiHostLlmServerMakeFof(inner cxabi.CxAbiHost, decodeExecutor cxabi.CxAbi
 	return &CxAbiHostLlmServer{cxAbiHostLlmServerInnerHost: inner, cxAbiHostLlmServerInnerWait: innerWait, cxAbiHostLlmServerDecodeExecutor: decodeExecutor}
 }
 
-// CxAbiHostCommandStructAnswerFon runs command. For a command of the LLM memory is token_memory.
-func (host *CxAbiHostLlmServer) CxAbiHostCommandStructAnswerFon(command cxabi.CxAbiCommandStructBytes, memory []byte) bool {
+// CxAbiHostCommandExecuteFon runs command. For a command of the LLM memory is token_memory.
+func (host *CxAbiHostLlmServer) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, memory []byte) bool {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
 	case cxabi.CxAbiCommandStructTypeCodeLlmContextContextCreate:
 		host.contextCreate(command, memory)
@@ -37,7 +37,7 @@ func (host *CxAbiHostLlmServer) CxAbiHostCommandStructAnswerFon(command cxabi.Cx
 	case cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextRemove:
 		host.decodeQueueContextRemove(command)
 	default:
-		return host.cxAbiHostLlmServerInnerHost.CxAbiHostCommandStructAnswerFon(command, memory)
+		return host.cxAbiHostLlmServerInnerHost.CxAbiHostCommandExecuteFon(command, memory)
 	}
 	return true
 }

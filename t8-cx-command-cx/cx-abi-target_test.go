@@ -34,7 +34,7 @@ func hostAbiTargets(t *testing.T, dir string) []hostAbiTarget {
 	targets := []hostAbiTarget{
 		{hostAbiTargetName: "old loop", hostAbiTargetRun: hostAbiTargetLoopRunMake("old")},
 		{hostAbiTargetName: "vm", hostAbiTargetRun: hostAbiTargetLoopRunMake("vm")},
-		{hostAbiTargetName: "record and replay", hostAbiTargetRun: hostAbiTargetReplayRun},
+		{hostAbiTargetName: "output file and replay", hostAbiTargetRun: hostAbiTargetReplayRun},
 		{hostAbiTargetName: "host in memory", hostAbiTargetRun: hostAbiTargetSandboxMemoryRun},
 	}
 	for _, libraries := range [][]syspackages.PackageLibraryName{nil, {"file"}} {
@@ -69,16 +69,16 @@ func hostAbiTargetCxRun(t *testing.T, directory string, arguments ...string) exe
 	return executionRecordProcess(t, os.Args[0], []string{"CX_TEST_RUN_MAIN=1"}, directory, "", arguments...)
 }
 
-// hostAbiTargetReplayRun records a run on vm and returns its replay on the old
+// hostAbiTargetReplayRun writes the output file of a run on vm and returns its replay on the old
 // loop in another directory, which must print the same.
 func hostAbiTargetReplayRun(t *testing.T, sandbox string, program hostAbiTargetProgram) executionRecordRun {
-	record := filepath.Join(t.TempDir(), "run.cxabi")
+	outputFile := filepath.Join(t.TempDir(), "run.cxabi")
 	enable := "--enable=" + program.hostAbiTargetProgramLibraries
-	recorded := hostAbiTargetCxRun(t, sandbox, "--executor=vm", enable, "--host-abi-record="+record, program.hostAbiTargetProgramPath)
+	firstRun := hostAbiTargetCxRun(t, sandbox, "--executor=vm", enable, "--host-abi-record="+outputFile, program.hostAbiTargetProgramPath)
 	replaySandbox := t.TempDir()
-	replayed := hostAbiTargetCxRun(t, replaySandbox, "--executor=old", enable, "--host-abi-replay="+record, program.hostAbiTargetProgramPath)
-	if string(replayed.stdout) != string(recorded.stdout) || replayed.exitCode != recorded.exitCode {
-		t.Errorf("the replay gives exit %d and\n%s\nthe recorded run exit %d and\n%s", replayed.exitCode, replayed.stdout, recorded.exitCode, recorded.stdout)
+	replayed := hostAbiTargetCxRun(t, replaySandbox, "--executor=old", enable, "--host-abi-replay="+outputFile, program.hostAbiTargetProgramPath)
+	if string(replayed.stdout) != string(firstRun.stdout) || replayed.exitCode != firstRun.exitCode {
+		t.Errorf("the replay gives exit %d and\n%s\nthe first run exit %d and\n%s", replayed.exitCode, replayed.stdout, firstRun.exitCode, firstRun.stdout)
 	}
 	if entries, err := os.ReadDir(replaySandbox); err != nil || len(entries) != 0 {
 		t.Errorf("the replay left %d files, %v", len(entries), err)

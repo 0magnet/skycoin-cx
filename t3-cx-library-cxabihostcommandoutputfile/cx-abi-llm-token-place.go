@@ -1,4 +1,4 @@
-package cxabihostanswerfile
+package cxabihostcommandoutputfile
 
 import cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 

@@ -33,7 +33,7 @@ func main() {
 `
 
 // hostAbiTargetCommandsSource calls each command of definitions with inputs
-// of 0 and tests that the host answers it.
+// of 0 and tests that the host executes it.
 func hostAbiTargetCommandsSource(definitions []cxabi.CxAbiCommandStructDefinition) string {
 	var source strings.Builder
 	source.WriteString("package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tvar bytes [8]ui8\n")
@@ -54,7 +54,7 @@ func hostAbiTargetCommandsSource(definitions []cxabi.CxAbiCommandStructDefinitio
 		}
 		function := strings.ReplaceAll(string(definition.CxAbiCommandStructDefinitionNameText), "-", "_")
 		source.WriteString("\t" + strings.Join(append(outputs, "error"+number), ", ") + " := cx_host_abi." + function + "(" + strings.Join(inputs, ", ") + ")\n")
-		source.WriteString("\ttest(error" + number + " == 9L, false, \"" + function + " is not answered\")\n")
+		source.WriteString("\ttest(error" + number + " == 9L, false, \"" + function + " is not executed\")\n")
 	}
 	source.WriteString("}\n")
 	return source.String()

@@ -25,6 +25,14 @@ FileLogUn).
 | blockimage | no project prefix (R11), words run together | cxos.file-block |
 | cx.program, programhost, ProgramRun | "shit lang, vague", program names nothing specific | none set. Name the specific thing, and put the proposal to Synth |
 
+## Words Synth rejected on 2026-12-29 (dev group 2119)
+
+| Rejected | Why | Replacement |
+|---|---|---|
+| answer, response | does not say which fields, or who writes them | Input for the fields that CX code writes, Output for the fields that the host writes |
+| to answer | hides the operation | Execute: read the input, do the operation, write the output |
+| record | does not say what the file holds | CommandOutputFile |
+
 ## Spotting a vague name
 
 Ask the three questions of the standard's procedure. What does it hold or do,

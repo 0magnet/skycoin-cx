@@ -7,11 +7,11 @@ import (
 )
 
 // decodeTokensReadRun runs decode_tokens-read with operands, its gid first. Without
-// an answer it stops before the command, which then runs after Resume.
+// an output it stops before the command, which then runs after Resume.
 func (machine *Machine) decodeTokensReadRun(reference *cxabi.CxAbiProgramRunHostReference, operands []ir.Instr) Stop {
 	decodeGidOperand := &operands[0]
 	decodeGid := rI64(machine.MachineMemory, decodeGidOperand.InstrA+machine.MachineFramePointer&-uint32(decodeGidOperand.InstrMode&ir.InstrModeFrameA))
-	if reference.CxAbiProgramRunHostReferenceLlmDecodeAnswerMissingCheckFon(decodeGid) {
+	if reference.CxAbiProgramRunHostReferenceLlmDecodeOutputMissingCheckFon(decodeGid) {
 		machine.machineResumePc = machine.MachinePc
 		machine.machineDecodeWaiting = true
 		return StopDecodeWait
@@ -31,11 +31,11 @@ func (machine *Machine) decodeTokensReadRun(reference *cxabi.CxAbiProgramRunHost
 	return stopSlow
 }
 
-// decodeWaitFinish waits for the answer after StopDecodeWait. It returns false when
+// decodeWaitFinish waits for the output after StopDecodeWait. It returns false when
 // the host stopped the run.
 func (machine *Machine) decodeWaitFinish() bool {
 	machine.machineDecodeWaiting = false
 	machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeDecodeAnswerWait)
-	machine.MachineCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceLlmDecodeAnswerWaitFon()
+	machine.MachineCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceLlmDecodeOutputWaitFon()
 	return !machine.MachineStopRequested.Load()
 }

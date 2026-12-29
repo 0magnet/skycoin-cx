@@ -24,19 +24,19 @@ func main() {
 `
 
 // time.UnixNano, time.UnixMilli and the rand opcodes take what the host
-// answers, so a replay prints the same times and numbers on either loop.
+// outputs, so a replay prints the same times and numbers on either loop.
 func TestIntegrationClockRandomOpcodesReplayEqual(t *testing.T) {
 	path := hostAbiProgramWrite(t, clockRandomOldOpcodeSource)
 	for _, executor := range []string{"old", "vm"} {
-		recordPath := filepath.Join(t.TempDir(), "run.cxabi")
-		recorded, code := hostAbiFileRun(t, t.TempDir(), path, "--enable=clock,random", "--executor="+executor, "--host-abi-record="+recordPath)
+		outputFilePath := filepath.Join(t.TempDir(), "run.cxabi")
+		firstRun, code := hostAbiFileRun(t, t.TempDir(), path, "--enable=clock,random", "--executor="+executor, "--host-abi-record="+outputFilePath)
 		if code != valuetypes.CXSuccess {
-			t.Fatalf("%s: exit %d\n%s", executor, code, recorded)
+			t.Fatalf("%s: exit %d\n%s", executor, code, firstRun)
 		}
 		for _, replayExecutor := range []string{"old", "vm"} {
-			replayed, code := hostAbiFileRun(t, t.TempDir(), path, "--enable=clock,random", "--executor="+replayExecutor, "--host-abi-replay="+recordPath)
-			if replayed != recorded || code != valuetypes.CXSuccess {
-				t.Errorf("recorded on %s, replayed on %s: exit %d and\n%s, want\n%s", executor, replayExecutor, code, replayed, recorded)
+			replayed, code := hostAbiFileRun(t, t.TempDir(), path, "--enable=clock,random", "--executor="+replayExecutor, "--host-abi-replay="+outputFilePath)
+			if replayed != firstRun || code != valuetypes.CXSuccess {
+				t.Errorf("first run on %s, replayed on %s: exit %d and\n%s, want\n%s", executor, replayExecutor, code, replayed, firstRun)
 			}
 		}
 	}

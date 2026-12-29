@@ -148,16 +148,16 @@ func TestFunctionalClockWaitProgramRunStop(t *testing.T) {
 	}
 }
 
-// Each loop replays the record of the other one with the same output.
+// Each loop replays the output file of the other one with the same output.
 func TestIntegrationClockWaitReplayEqual(t *testing.T) {
 	program := hostAbiProgramWrite(t, clockWaitSource)
 	for _, executor := range []string{"old", "vm"} {
-		record := filepath.Join(t.TempDir(), "run.cxabi")
-		if recorded, code := hostAbiFileRun(t, t.TempDir(), program, "--executor="+executor, "--enable=clock", "--host-abi-record="+record); code != valuetypes.CXSuccess || recorded != clockWaitOutput {
-			t.Fatalf("%s: exit %d\n%s", executor, code, recorded)
+		outputFile := filepath.Join(t.TempDir(), "run.cxabi")
+		if firstRun, code := hostAbiFileRun(t, t.TempDir(), program, "--executor="+executor, "--enable=clock", "--host-abi-record="+outputFile); code != valuetypes.CXSuccess || firstRun != clockWaitOutput {
+			t.Fatalf("%s: exit %d\n%s", executor, code, firstRun)
 		}
 		for _, replayExecutor := range []string{"old", "vm"} {
-			if replayed, code := hostAbiFileRun(t, t.TempDir(), program, "--executor="+replayExecutor, "--enable=clock", "--host-abi-replay="+record); code != valuetypes.CXSuccess || replayed != clockWaitOutput {
+			if replayed, code := hostAbiFileRun(t, t.TempDir(), program, "--executor="+replayExecutor, "--enable=clock", "--host-abi-replay="+outputFile); code != valuetypes.CXSuccess || replayed != clockWaitOutput {
 				t.Errorf("%s of %s: exit %d\n%s", replayExecutor, executor, code, replayed)
 			}
 		}

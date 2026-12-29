@@ -17,7 +17,7 @@ or bytes. [Requirements.md](Requirements.md) has the reasons, and the rules of
     count, start, error := cx_host_abi_llm_asynchronous.decode_tokens_read(decode)
 
 `cx-host-abi-llm-asynchronous` is the asynchronous mode, in which nobody waits for
-the answer. It takes the gid of a context and uses nothing else of the other host
+the output. It takes the gid of a context and uses nothing else of the other host
 ABI, so a later store of contexts can replace that one.
 
 ## Commands
@@ -50,8 +50,8 @@ A token is an `i32` number of the tokenizer of the LLM. CX never looks at the
 number. The LLM executor of the host says what it means. An executor for a server
 that takes and returns only text may use one token for each byte of UTF-8.
 
-`token_memory` holds the tokens of every context and every answer that was read,
-262144 in total. `token_address` is an index into it. Each context and each answer
+`token_memory` holds the tokens of every context and every output that was read,
+262144 in total. `token_address` is an index into it. Each context and each output
 takes a multiple of 1024 tokens. The tokens of a new context are 0.
 
 ## Commands of a context
@@ -64,16 +64,16 @@ takes a multiple of 1024 tokens. The tokens of a new context are 0.
 
 - `decode-queue_context-add` starts a decode of the context as it is now and
   returns at once. Later writes to the context do not reach the decode. The queue
-  holds 64 decodes that were added and not removed, with or without an answer.
+  holds 64 decodes that were added and not removed, with or without an output.
 - `decode_tokens-read` returns all tokens of the decode. The run is suspended until
   they are there. A second read gives the same tokens at the same address.
-- `decode-queue_context-remove` removes the decode, with or without an answer, and
+- `decode-queue_context-remove` removes the decode, with or without an output, and
   frees its tokens. Every later read of it gives the error 15.
 
-The program cannot see time, that it was suspended, the order in which answers
-arrived, or a failure that passed. The answer gets its place in `token_memory` when
+The program cannot see time, that it was suspended, the order in which outputs
+arrived, or a failure that passed. The output gets its place in `token_memory` when
 the program reads it, not when it arrives, and a full queue does not depend on the
-answers. The same answers therefore give the same state.
+outputs. The same outputs therefore give the same state.
 
 ## Errors
 
@@ -91,10 +91,10 @@ program cannot catch them. They are a context that is too long for the LLM (17) 
 a request that is not valid (18), such as a number that is no token of the LLM.
 The request is not sent again and the context is not shortened.
 
-## Record and replay
+## Command output file and replay
 
-A [record](CxHostAbi.md#record-and-replay) holds the tokens of each context that was
-added and of each answer that was read, and no time. A replay needs no LLM, no
+A [command output file](CxHostAbi.md#command-output-file-and-replay) holds the tokens of each context that was
+added and of each output that was read, and no time. A replay needs no LLM, no
 network and no clock. An error that ended the run ends the replay in the same way.
 
 ## Waiting

@@ -17,7 +17,7 @@ const (
 	CxAbiCommandStructErrorCodeBufferMngFull      CxAbiCommandStructErrorCode = 6
 	CxAbiCommandStructErrorCodeBufferMemoryFull   CxAbiCommandStructErrorCode = 7
 	CxAbiCommandStructErrorCodeReferenceCountFull CxAbiCommandStructErrorCode = 8
-	// CxAbiCommandStructErrorCodeCommandUnsupported is a command the host of the run does not answer.
+	// CxAbiCommandStructErrorCodeCommandUnsupported is a command the host of the run does not execute.
 	CxAbiCommandStructErrorCodeCommandUnsupported CxAbiCommandStructErrorCode = 9
 	CxAbiCommandStructErrorCodeFileGidInvalid     CxAbiCommandStructErrorCode = 10
 	CxAbiCommandStructErrorCodeFileMngFull        CxAbiCommandStructErrorCode = 11
@@ -35,7 +35,7 @@ const (
 	CxAbiCommandStructErrorCodeLlmDecodeGidInvalid     CxAbiCommandStructErrorCode = 15
 	CxAbiCommandStructErrorCodeLlmDecodeCountFull      CxAbiCommandStructErrorCode = 16
 	CxAbiCommandStructErrorCodeLlmDecodeContextTooLong CxAbiCommandStructErrorCode = 17
-	// CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid is a request that the LLM can never answer,
+	// CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid is a request that the LLM can never decode,
 	// such as a number that is no token of it.
 	CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid CxAbiCommandStructErrorCode = 18
 )

@@ -7,7 +7,7 @@ import (
 
 type cxAbiProgramRunStateTestHost struct{ commands []CxAbiCommandStructTypeCode }
 
-func (host *cxAbiProgramRunStateTestHost) CxAbiHostCommandStructAnswerFon(command CxAbiCommandStructBytes, _ []byte) bool {
+func (host *cxAbiProgramRunStateTestHost) CxAbiHostCommandExecuteFon(command CxAbiCommandStructBytes, _ []byte) bool {
 	host.commands = append(host.commands, command.CxAbiCommandStructTypeCodeReadFof())
 	for offset := CxAbiCommandStructHeaderErrorCodeOffset; offset < len(command); offset += CxAbiCommandStructFieldSizeBytes {
 		command.CxAbiCommandStructFieldWriteFon(offset, -1)
