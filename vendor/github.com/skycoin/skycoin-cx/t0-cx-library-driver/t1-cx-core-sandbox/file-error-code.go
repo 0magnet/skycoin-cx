@@ -22,6 +22,9 @@ const (
 	FileErrorCodeResourceNotOpen FileErrorCode = 1008
 	FileErrorCodeCommandInvalid  FileErrorCode = 1009
 	FileErrorCodeEndOfFile       FileErrorCode = 1010
+	// The two limits of a ram disk, see FileSystemMemoryLimitsSet.
+	FileErrorCodeEntryCountMaximum FileErrorCode = 1011
+	FileErrorCodeByteCountMaximum  FileErrorCode = 1012
 )
 
 var filePathReasonText = [...]FileErrorReportText{
@@ -52,6 +55,10 @@ func fileErrorFromFileSystemError(operation FileOperationCode, pathText []byte, 
 		code = FileErrorCodeNotFound
 	case errors.Is(fileSystemError, fs.ErrPermission):
 		code = FileErrorCodePermissionDenied
+	case errors.Is(fileSystemError, errFileSystemMemoryEntryCountMaximum):
+		code = FileErrorCodeEntryCountMaximum
+	case errors.Is(fileSystemError, errFileSystemMemoryByteCountMaximum):
+		code = FileErrorCodeByteCountMaximum
 	}
 	return &FileError{
 		FileErrorCode:      code,

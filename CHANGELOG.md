@@ -121,6 +121,7 @@
 
 #### Added
 
+- `sandboxmemory.SandboxMemoryHost` answers the commands of `sys/cx_host_abi`, the clock and the random functions and keeps everything in memory. Files, clocks and random numbers follow from its options, so two runs are equal byte for byte. A limit on the files gives the errors 1011 and 1012. A Go program that embeds cx picks it with the new `ProgramRunOptionsCommandHost` of `ProgramRun`. See docs/CxHostAbi.md.
 - `cx --debug-profile N` prints how often the run entered each state of docs/RunState.md and how long it stayed there. A Go program reads the same counts with `ProgramRunStateReaderCounted`. The clock is read only with a profile.
 - `CxRunState.CxRunStateCodeRead` says what a run does now, such as `instructions-execute`, `host-answer-wait`, `input-wait` or `ended-return`, on the vm and on the old loop. A Go program that calls `ProgramRun` reads it from any goroutine through `ProgramRunOptionsStateReader` while the program runs. docs/RunState.md lists the states. Nothing changes for a CX program.
 - vm runs the float math of package math: `isnan`, `pow`, `acos`, `cos`, `asin`, `sin`, `sqrt`, `log`, `log2`, `log10`, `exp`, `tan`, `atan`, `atan2`, `tanh` and `floor` of f32 and f64, so a program that calls `f32.sin` no longer falls back to the old loop. `cx build --target=llvm` compiles `isnan`, `sqrt` and `floor` and refuses the others, whose C library result can differ from Go in the last bit. `test-float-math-trigonometry.cx` checks them against Go
@@ -336,6 +337,7 @@
 
 #### Fixed
 
+- With `--file-system=memory`, and in the browser, a write far past the end of a file ended the whole process. It fails now, as the files hold at most 1 GiB together, and a Go program that embeds cx can set other limits with `FileSystemMemoryLimitsSet`. A write of no bytes past the end no longer makes the file longer.
 - `--min-heap-free` and `--max-heap-free` refuse a value outside 0 to 1 before the program runs, with exit code 2, as `--heap-max` refuses a wrong size. Such a value was taken as it was.
 - `--heap-initial`, `--heap-max` and `--stack-size` refuse a size cx cannot read, such as `-1K`, `9e10G` or `many`. cx names the flag and the value, says what is allowed and exits with 2 before the program runs. Some of these sizes were ignored and some ended cx with a Go panic. A size above the limit of cx is lowered with one line on stderr. A `--min-heap-free` near 1 with a large heap grows the heap to its cap, which was a Go panic too.
 - An error in `sys/gl`, `sys/al`, `sys/glfw` or `sys/gltext`, such as a missing picture or two objects in a `gl.GenBuffers` call, is raised as a runtime error of the program. It was a Go panic that the loop turned into the same error.

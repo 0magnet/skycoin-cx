@@ -39,8 +39,21 @@ var hostPackageNames = map[string][]string{
 	"math": {"Acos", "Acosh", "Asin", "Asinh", "Atan", "Atan2", "Atanh", "Cbrt", "Cos", "Cosh", "Erf", "Erfc", "Erfcinv", "Erfinv", "Exp", "Exp2", "Expm1", "Gamma", "Hypot", "J0", "J1", "Jn", "Lgamma", "Log", "Log10", "Log1p", "Log2", "Pow", "Sin", "Sincos", "Sinh", "Tan", "Tanh", "Y0", "Y1", "Yn"},
 }
 
+// hostPackagesMemory are the host packages that keep everything in memory. They
+// use nothing of the computer and import none of hostImportsMemoryRefused.
+var hostPackagesMemory = map[string]bool{
+	"t2-cx-host-sandboxmemory": true,
+}
+
+// hostImportsMemoryRefused are the standard packages, with those below them, that a
+// package of hostPackagesMemory does not import for any name.
+var hostImportsMemoryRefused = []string{"net", "os", "plugin", "runtime", "syscall", "time", "unsafe"}
+
 // hostPackageNamesPure are names of the packages above that reach no host.
 var hostPackageNamesPure = map[string]bool{
+	// The numbers follow from the seed that the caller gives.
+	"math/rand/v2.ChaCha8":    true,
+	"math/rand/v2.NewChaCha8": true,
 	// Views of the memory of CX itself.
 	"unsafe.Slice":      true,
 	"unsafe.SliceData":  true,
