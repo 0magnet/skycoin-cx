@@ -1,0 +1,18 @@
+2147483647
+
+2147483647
+strconv.Atoi: parsing "2147483648": value out of range
+-2147483648
+
+-2147483648
+strconv.Atoi: parsing "-2147483649": value out of range
+2147483647
+strconv.Atoi: parsing "99999999999999999999": value out of range
+-2147483648
+strconv.Atoi: parsing "-99999999999999999999": value out of range
+42
+
+0
+strconv.Atoi: parsing "4_2": invalid syntax
+0
+strconv.Atoi: parsing "": invalid syntax

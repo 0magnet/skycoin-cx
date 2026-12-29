@@ -122,3 +122,22 @@ func TestFunctionalGoTimeParseOfHostTimeZone(t *testing.T) {
 		t.Errorf("in UTC %q, in New York %q", outputs[0], outputs[1])
 	}
 }
+
+// gostrconv.Atoi gives what strconv.Atoi gives with a 32 bit int. The .out
+// file is the output of a Go program built for GOARCH=386, make test-wasm reads it too.
+func TestFunctionalGoStrconvAtoiInI32Range(t *testing.T) {
+	const program = "../tests/javascript/test-gostd-atoi-range"
+	source, err := os.ReadFile(program + ".cx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := os.ReadFile(program + ".out")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, executor := range []string{"old", "vm", "auto"} {
+		if code, output := extensionTestRun(t, string(source), "--executor="+executor); code != 0 || output != string(want) {
+			t.Errorf("%s: exit %d, output %q, want %q", executor, code, output, want)
+		}
+	}
+}

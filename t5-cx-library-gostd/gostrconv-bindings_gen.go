@@ -152,7 +152,7 @@ func opGostrconvAppendUint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 // VIOLATION STRHOT-416: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGostrconvAtoi(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
-	output0, output1 := strconv.Atoi(input0)
+	output0, output1 := strconvAtoiInI32RangeFof(input0)
 	outputs[0].I32Set(prgrm, int32(output0))
 	errorOutput(prgrm, &outputs[1], output1)
 }
