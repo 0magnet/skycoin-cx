@@ -13,11 +13,11 @@ import (
 	hostabirecord "github.com/skycoin/skycoin-cx/t3-cx-library-hostabirecord"
 )
 
-// hostAbiRecordStart gives prgrm its host of the LLM with decodeExecutor, nil for
-// none, and records or replays its host ABI commands by
+// hostAbiRecordStart gives prgrm commandHost, nil for a live host, and its host of
+// the LLM with decodeExecutor, nil for none, and records or replays its commands by
 // --host-abi-record and --host-abi-replay. end follows the run and returns what
 // went wrong. problem is why the run cannot start.
-func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags, decodeExecutor hostabi.LlmDecodeExecutor) (end func() string, problem string) {
+func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags, commandHost hostabi.CommandHost, decodeExecutor hostabi.LlmDecodeExecutor) (end func() string, problem string) {
 	flagName, recordPathText := "--host-abi-record", options.hostAbiRecord
 	switch {
 	case options.hostAbiRecord != "" && options.hostAbiReplay != "":
@@ -25,8 +25,9 @@ func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags, decodeExecutor
 	case options.hostAbiReplay != "":
 		flagName, recordPathText = "--host-abi-replay", options.hostAbiReplay
 	case options.hostAbiRecord == "":
+		prgrm.ProgramHostAbiHost = commandHost
 		if prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
-			prgrm.ProgramHostAbiHost = hostabillm.LlmHostMake(hostabilive.LiveHostMake(prgrm.ProgramHostProviderOf, nil), decodeExecutor)
+			prgrm.ProgramHostAbiHost = hostabillm.LlmHostMake(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
 		}
 		return func() string { return "" }, ""
 	}
@@ -41,7 +42,7 @@ func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags, decodeExecutor
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
-	host := hostabirecord.RecordHostMake(hostabillm.LlmHostMake(hostabilive.LiveHostMake(prgrm.ProgramHostProviderOf, nil), decodeExecutor), file)
+	host := hostabirecord.RecordHostMake(hostabillm.LlmHostMake(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor), file)
 	prgrm.ProgramHostAbiHost = host
 	return func() string {
 		err := host.RecordHostEnd()
@@ -53,6 +54,14 @@ func hostAbiRecordStart(prgrm *ast.CXProgram, options cxCmdFlags, decodeExecutor
 		}
 		return ""
 	}, ""
+}
+
+// hostAbiCommandHostOf returns commandHost, or a live host for prgrm without one.
+func hostAbiCommandHostOf(prgrm *ast.CXProgram, commandHost hostabi.CommandHost) hostabi.CommandHost {
+	if commandHost == nil {
+		return hostabilive.LiveHostMake(prgrm.ProgramHostProviderOf, nil)
+	}
+	return commandHost
 }
 
 // hostAbiReplayStart answers prgrm from the record at recordPath. Its live host

@@ -168,6 +168,7 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 | 1002 | the system denies access |
 | 1003, 1004 | the path is invalid or leaves the sandbox |
 | 1005, 1006, 1008 | there is no sandbox, the system call failed, the file was closed |
+| 1011, 1012 | too many files and directories, or too many bytes in files |
 
 ## Record and replay
 
@@ -249,6 +250,7 @@ belong to the library `clock` and `random_i64-generate` to `random`.
 | old loop | yes | `cx --executor=old` |
 | vm | yes | `cx --executor=vm` |
 | record and replay | yes | on both loops |
+| host in memory | yes | both loops, `t2-cx-host-sandboxmemory`, from Go only |
 | `cx build` | yes | the files are those of the working directory |
 | `cx build --target=llvm` | no, refused | the C runtime has no ring and no host |
 | `cx build --target=image` | no, refused | `cx-core-image` answers only `time.UnixNano` and `time.UnixMilli` |
@@ -267,3 +269,30 @@ what answers its commands. It gets a struct and the buffer memory and fills in
 the outputs. The structs, the opcodes and the program know nothing of the host
 behind it. The state of the libraries that `CXProgram` holds today, such as open
 files, can move behind this interface later.
+
+## The host in memory
+
+`SandboxMemoryHost` of `t2-cx-host-sandboxmemory` answers every command of this page
+and reaches nothing of the computer. A Go program that embeds cx picks it with
+`ProgramRunOptionsCommandHost` of `ProgramRun`, a new one for each run. The `cx`
+command has no flag for it.
+
+- Files lie in a `sandbox.FileSystemMemory`. The caller may give one with files in
+  it and read it after the run. Two hosts must not share one.
+- The monotonic clock starts at 0 and the wall clock at the time that the caller
+  gives. Each reading of one of them moves both by a fixed step, 1000 ns by default.
+  A wait moves both by its time and returns at once. Nothing else moves them.
+- The random numbers follow from a seed of 32 bytes.
+- By default a run has at most 1024 files and directories with 67108864 bytes
+  together. A command over a limit gives the error 1011 or 1012 and changes
+  nothing. A removed file counts until it is closed.
+
+Two runs of one program with the same options and input give the same output and the
+same record, byte for byte. Two hosts in one process share nothing.
+
+Only commands go to this host. A program that also uses `sys/os` needs the same
+`FileSystemMemory` in `ProgramRunOptionsFileSystem`, and the libraries `net` and
+`osproc` still reach the computer when they are enabled.
+`make check-hostseparation` fails when the package imports `os`, `net`, `time` or
+`syscall`. The file system in memory takes its open flags from `os`
+([HOST-012](HostDefects.md)) and calls nothing of it.

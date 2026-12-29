@@ -288,10 +288,12 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	}
 	defer traceStop()
 	var decodeExecutor hostabi.LlmDecodeExecutor
+	var commandHost hostabi.CommandHost
 	if host != nil {
 		decodeExecutor = host.ProgramRunOptionsDecodeExecutor
+		commandHost = host.ProgramRunOptionsCommandHost
 	}
-	hostAbiRecordEnd, problem := hostAbiRecordStart(astbuild.AST, options, decodeExecutor)
+	hostAbiRecordEnd, problem := hostAbiRecordStart(astbuild.AST, options, commandHost, decodeExecutor)
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)
 		return valuetypes.CXCompilationError

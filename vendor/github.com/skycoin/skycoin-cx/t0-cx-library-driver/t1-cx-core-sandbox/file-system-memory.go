@@ -20,6 +20,11 @@ type FileSystemMemory struct {
 	// give one ram disk to programs that run at the same time.
 	fileSystemMemoryLock  sync.Mutex
 	fileSystemMemoryNodes map[FileSystemPathText]*fileSystemMemoryNode
+	// The counts cover every node, the root and the removed ones that are open too.
+	fileSystemMemoryEntryCount        int
+	fileSystemMemoryByteCount         int64
+	fileSystemMemoryEntryCountMaximum int
+	fileSystemMemoryByteCountMaximum  int64
 }
 
 // The failures of the ram disk other than fs.ErrNotExist and fs.ErrClosed.
@@ -36,7 +41,7 @@ var (
 
 // FileSystemMemoryMake returns an empty ram disk, its root directory only.
 func FileSystemMemoryMake() *FileSystemMemory {
-	return &FileSystemMemory{fileSystemMemoryNodes: map[FileSystemPathText]*fileSystemMemoryNode{".": {fileSystemMemoryNodeDirectory: true}}}
+	return &FileSystemMemory{fileSystemMemoryEntryCount: 1, fileSystemMemoryByteCountMaximum: FileSystemMemoryByteCountMaximumDefault, fileSystemMemoryNodes: map[FileSystemPathText]*fileSystemMemoryNode{".": {fileSystemMemoryNodeDirectory: true}}}
 }
 
 // FileSystemName names the ram disk.
@@ -73,15 +78,19 @@ func (fileSystem *FileSystemMemory) FileSystemFileOpen(programPath FileSystemPat
 			return nil, err
 		}
 		node = &fileSystemMemoryNode{}
-		fileSystem.fileSystemMemoryNodes[FileSystemPathText(strings.Clone(string(programPath)))] = node
+		if err := fileSystem.fileSystemMemoryNodeAdd(FileSystemPathText(strings.Clone(string(programPath))), node); err != nil {
+			return nil, &fs.PathError{Op: string(fileSystemCallOpen), Path: string(programPath), Err: err}
+		}
 	}
 	writable := flag&(os.O_WRONLY|os.O_RDWR) != 0
 	if node.fileSystemMemoryNodeDirectory && writable {
 		return nil, &fs.PathError{Op: string(fileSystemCallOpen), Path: string(programPath), Err: errFileSystemMemoryDirectory}
 	}
 	if flag&os.O_TRUNC != 0 && writable {
+		fileSystem.fileSystemMemoryByteCount -= int64(len(node.fileSystemMemoryNodeContent))
 		node.fileSystemMemoryNodeContent = node.fileSystemMemoryNodeContent[:0]
 	}
+	node.fileSystemMemoryNodeOpenCount++
 	return &fileSystemMemoryFile{fileSystemMemoryFileOwner: fileSystem, fileSystemMemoryFileNode: node, fileSystemMemoryFileName: FileSystemPathText(strings.Clone(string(programPath))), fileSystemMemoryFileWritable: writable}, nil
 }
 
@@ -96,7 +105,7 @@ func (fileSystem *FileSystemMemory) FileSystemFileRemove(programPath FileSystemP
 	if node.fileSystemMemoryNodeDirectory && fileSystem.fileSystemMemoryChildAny(programPath) {
 		return &fs.PathError{Op: string(fileSystemCallRemove), Path: string(programPath), Err: errFileSystemMemoryDirectoryNotEmpty}
 	}
-	delete(fileSystem.fileSystemMemoryNodes, programPath)
+	fileSystem.fileSystemMemoryNodeRemove(programPath)
 	return nil
 }
 
@@ -132,7 +141,9 @@ func (fileSystem *FileSystemMemory) fileSystemMemoryDirectoryTreeCreate(programP
 			return err
 		}
 	}
-	fileSystem.fileSystemMemoryNodes[FileSystemPathText(strings.Clone(string(programPath)))] = &fileSystemMemoryNode{fileSystemMemoryNodeDirectory: true}
+	if err := fileSystem.fileSystemMemoryNodeAdd(FileSystemPathText(strings.Clone(string(programPath))), &fileSystemMemoryNode{fileSystemMemoryNodeDirectory: true}); err != nil {
+		return &fs.PathError{Op: string(fileSystemCallDirectoryCreate), Path: string(programPath), Err: err}
+	}
 	return nil
 }
 
@@ -149,7 +160,7 @@ func (fileSystem *FileSystemMemory) FileSystemDirectoryTreeRemove(programPath Fi
 	prefix := programPath + "/"
 	for key := range fileSystem.fileSystemMemoryNodes {
 		if key == programPath || strings.HasPrefix(string(key), string(prefix)) {
-			delete(fileSystem.fileSystemMemoryNodes, key)
+			fileSystem.fileSystemMemoryNodeRemove(key)
 		}
 	}
 	return nil
@@ -193,11 +204,17 @@ func (programPath FileSystemPathText) fileSystemPathBase() FileSystemPathText {
 }
 
 // FileSystemMemoryEntryWrite makes programPath a directory, or a file that
-// holds content, for a backing that loads its files into a ram disk.
+// holds content, for a caller that puts files into a ram disk. It counts for the
+// limits and is never refused.
 func (fileSystem *FileSystemMemory) FileSystemMemoryEntryWrite(programPath FileSystemPathText, directory bool, content []byte) {
 	fileSystem.fileSystemMemoryLock.Lock()
 	defer fileSystem.fileSystemMemoryLock.Unlock()
+	if _, found := fileSystem.fileSystemMemoryNodes[programPath]; found {
+		fileSystem.fileSystemMemoryNodeRemove(programPath)
+	}
 	fileSystem.fileSystemMemoryNodes[programPath] = &fileSystemMemoryNode{fileSystemMemoryNodeDirectory: directory, fileSystemMemoryNodeContent: content}
+	fileSystem.fileSystemMemoryEntryCount++
+	fileSystem.fileSystemMemoryByteCount += int64(len(content))
 }
 
 // FileSystemMemoryEntriesVisit calls visit for every directory and file but

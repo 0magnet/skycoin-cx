@@ -35,6 +35,7 @@ func hostAbiTargets(t *testing.T, dir string) []hostAbiTarget {
 		{hostAbiTargetName: "old loop", hostAbiTargetRun: hostAbiTargetLoopRunMake("old")},
 		{hostAbiTargetName: "vm", hostAbiTargetRun: hostAbiTargetLoopRunMake("vm")},
 		{hostAbiTargetName: "record and replay", hostAbiTargetRun: hostAbiTargetReplayRun},
+		{hostAbiTargetName: "host in memory", hostAbiTargetRun: hostAbiTargetSandboxMemoryRun},
 	}
 	for _, libraries := range [][]syspackages.PackageLibraryName{nil, {"file"}} {
 		buildTestCore(t, dir, libraries...)

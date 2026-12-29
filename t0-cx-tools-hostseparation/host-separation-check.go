@@ -125,7 +125,7 @@ func sourceScan(root string) ([]hostSite, map[string]string, error) {
 		case strings.HasSuffix(relative, ".c.txt"):
 			found, err = cFileScan(path, relative, comments)
 		}
-		if strings.Contains(relative, "-cx-host-") {
+		if strings.Contains(relative, "-cx-host-") && !hostPackagesMemory[relative[:strings.LastIndex(relative, "/")]] {
 			// The host itself needs no code. One it has marks a defect that is left there.
 			found = slices.DeleteFunc(found, func(site hostSite) bool { return site.siteCode == "" })
 		}
@@ -172,6 +172,9 @@ func goFileScan(path string, relative string, comments map[string]string) ([]hos
 	}
 	hostNames := hostImports(file, relative)
 	var sites []hostSite
+	if hostPackagesMemory[relative[:strings.LastIndex(relative, "/")]] {
+		sites = hostMemoryImportsFind(files, file, relative)
+	}
 	for _, declaration := range file.Decls {
 		if general, ok := declaration.(*ast.GenDecl); ok && general.Tok == token.IMPORT {
 			continue
@@ -248,8 +251,9 @@ func hostImports(file *ast.File, relative string) map[string]string {
 			continue
 		}
 		if ownPath, own := strings.CutPrefix(importPath, modulePath); own {
-			// A library is the host side, and a host package may use another.
-			if !hostPackagesOwn[ownPath] || hostPackagesOwn[folder] || strings.Contains(folder, "-cx-library-") {
+			// A library is the host side, and a host package may use another. The rule
+			// for a host in memory is that of hostMemoryImportsFind.
+			if !hostPackagesOwn[ownPath] || hostPackagesOwn[folder] || hostPackagesMemory[folder] || strings.Contains(folder, "-cx-library-") {
 				continue
 			}
 			importPath = ownPath

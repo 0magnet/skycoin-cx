@@ -45,6 +45,11 @@ type ProgramRunOptions struct {
 	// The host makes one for each run and stops it after the run. Nil refuses each decode.
 	ProgramRunOptionsDecodeExecutor hostabi.LlmDecodeExecutor
 
+	// ProgramRunOptionsCommandHost answers the commands of the host ABI, with the
+	// clock and random functions, for one run. It does not answer sys/os or the other
+	// libraries. Nil uses the computer.
+	ProgramRunOptionsCommandHost hostabi.CommandHost
+
 	// programRunStateRelease ends the part of the run that holds
 	// programRunStateLock. ProgramRun sets it.
 	programRunStateRelease func()
