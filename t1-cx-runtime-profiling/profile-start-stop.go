@@ -1,5 +1,5 @@
 // VIOLATION HOST-059: P, reads the clock, writes profiles, ends the process and keeps its state per process. It
-// moves to cx-host.
+// moves to a host package.
 
 package profiling
 

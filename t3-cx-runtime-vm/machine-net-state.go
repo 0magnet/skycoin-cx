@@ -1,6 +1,6 @@
 //go:build !cxcore || cxcorelibrarynet
 
-// VIOLATION HOST-096: H, the machine holds the sockets of the host. It moves to cx-host.
+// VIOLATION HOST-096: H, the machine holds the sockets of the host. It moves to a host package.
 
 package vm
 

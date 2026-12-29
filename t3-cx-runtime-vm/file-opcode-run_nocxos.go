@@ -1,6 +1,6 @@
 //go:build nocxos || (cxcore && !cxcorelibraryfile)
 
-// VIOLATION HOST-091: H, the executor names the old command layer. It moves to cx-host.
+// VIOLATION HOST-091: H, the executor names the old command layer. It moves to a host package.
 
 package vm
 

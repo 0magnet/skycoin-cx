@@ -12,6 +12,7 @@ by rule and do not restate it.
 
 ## Index
 
+- [concepts-and-questions.md](concepts-and-questions.md): the core concepts C1 to C13 and the questions Q1 to Q13 that test a name.
 - [levels-and-separators.md](levels-and-separators.md): project.system.object, what the dot and the hyphen mean (R11).
 - [prefix-and-order.md](prefix-and-order.md): shared prefix not folder, import order numbers, general to specific (R4, R12, R15, R17).
 - [imports-and-depth.md](imports-and-depth.md): no cross-system imports, no upward imports, no cycles, constant depth, and the go list commands that check them (R13 to R18).

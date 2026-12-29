@@ -1,4 +1,4 @@
-// VIOLATION HOST-045: F, reads the record file outside the sandbox. It moves to cx-host.
+// VIOLATION HOST-045: F, reads the record file outside the sandbox. It moves to a host package.
 
 package networkbatch
 

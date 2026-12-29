@@ -15,7 +15,7 @@ five ways to put the two together, and a server that offers many hosts.
 | C | ABI struct in the same process | yes | same | shared | built, used by both loops, `cx build` and js/wasm |
 | D | ABI struct to another process on the same computer | yes | other | copied over loopback | not built |
 | E | ABI struct to a remote computer | yes | other | copied | not built |
-| F | CX host ABI server | yes | as C, D or E | as C, D or E | not built |
+| F | CX ABI host server | yes | same | shared | not built |
 
 ## All ways
 
@@ -118,29 +118,50 @@ The structs go over a network connection, such as TCP or a skywire connection.
 8. Permissions belong to the key of the other side, and the remote host checks
    them.
 
-## F. CX host ABI server
+## F. CX ABI host server
 
-The server holds an array of environments and gives them to agents. An
-environment is one host with its own state.
+The server is one process, `cx-abi-host-server`. It runs the CX code of the
+agents itself, each in an environment with its own state. It is not built yet.
 
-1. An environment has its own files, clock, random seed, strings, buffers,
-   permissions and limits. Nothing in it can be reached from another one.
-2. An environment has a gid. An agent has the gids of one or more environments
-   and reaches only these. The server checks this for every command.
-3. The number of agents and of environments has a limit that the caller sets.
-4. The commands that create, copy, stop and remove an environment and that give
-   one to an agent are an ABI of their own. A CX program that runs in an
+1. A command of the CX code stays a function call inside of the server. It
+   crosses no connection and is as fast as in C.
+2. An agent connects over TCP on 127.0.0.1 and only for the commands of the
+   server itself. Nothing is shared by memory, there is no futex, and no read
+   or write blocks. The arrival of an answer is the event that lets the run
+   that needs it go on.
+3. `CxAbiHostServerState` is the only state. It holds `CxAbiHostStateMng` with
+   one `CxAbiHostState` for each environment, and `CxAbiHostConnectionMng` with
+   one `CxAbiHostConnection` for each agent that is connected.
+4. A `CxAbiHostState` has the strings, buffers, files, clock, random seed and
+   run state of its environment. Nothing in it can be reached from another one.
+5. A `CxAbiHostStateGid` names an environment. An agent has the gids of one or
+   more environments and reaches only these. The server checks this for every
+   command with `CxAbiHostConnectionHostStateAllowedFof`.
+6. The caller sets the largest number of agents and of environments.
+7. The commands of the server are an ABI of their own. The CX code in an
    environment does not have them.
-5. Each environment names its host, for example the real computer or a host
-   that keeps everything in memory.
-6. An environment over its limit ends alone. The others go on.
-7. An environment can be saved and restored, and goes on with the same
-   results.
-8. Each environment has its own record. Its replay does not need the others.
-9. An agent connects by C, D or E, and the environment is the same for all
-   three.
-10. Two agents may share an environment only when the caller allows it. The
-    order of their commands is then part of the record.
+8. Each environment names its host, for example `cx-abi-host.operating-system`
+   or `cx-abi-host.files-in-memory`.
+9. An environment over its limit ends alone. The others go on.
+10. An environment can be saved and loaded, and goes on with the same results.
+    Saving, loading and teardown act on one `CxAbiHostState`.
+11. Each environment has its own answer file. A run that reads it does not need
+    the others.
+12. Two agents may share an environment only when the caller allows it. The
+    order of their commands is then part of the answer file.
+13. An agent connects with a key that the caller gave to it, as every user of
+    the computer can reach the port.
+
+Planned names. Nothing of them exists, and each is tested with the questions
+of [NamingStandard.md](NamingStandard.md) again before it is built.
+
+| kind | names |
+|---|---|
+| commands of the server | `environment_create`, `environment_remove`, `environment-execution_start`, `environment-execution_exit-code-read`, `environment-execution_output-bytes-read`, `environment-execution_stop` |
+| fields of these commands | `environment_execution_gid`, `cx_ir_image_bytes`, `environment_index`, `cx_agent_gid` |
+| files and network | `file-directory_*`, `network-tcp-socket_*`, `network-udp-socket_*`, `network-domain-name_address-resolve` |
+| operating system | `operating-system-variable_text-read` |
+| graphics and browser | `graphics-window_event-read`, `graphics-asynchronous_*`, `browser-javascript_function-call` |
 
 ## Tests
 
@@ -158,6 +179,6 @@ environment is one host with its own state.
 
 1. One test program on every target that exists.
 2. A host that keeps everything in memory.
-3. F with C, N environments in one process.
+3. F, N environments in one process.
 4. D and then E, first as a way to run one host, then for F.
 5. B or C for the native target, which replaces A, and C for the image target.

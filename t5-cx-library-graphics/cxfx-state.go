@@ -31,7 +31,7 @@ const (
 )
 
 // VIOLATION: state outside State. Owner: t5-cx-library-graphics; GLFW and GL are per process, see D45.
-// VIOLATION HOST-126: H, one text buffer for the GL calls of all programs of the process. It moves to cx-host.
+// VIOLATION HOST-126: H, one text buffer for the GL calls of all programs of the process. It moves to a host package.
 var cxfxState State
 
 // cxfxTableIndexAssertFailure ends the run for an index out of its table's

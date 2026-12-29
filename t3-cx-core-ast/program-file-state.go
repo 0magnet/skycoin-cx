@@ -1,6 +1,6 @@
 //go:build !nocxos && (!cxcore || cxcorelibraryfile)
 
-// VIOLATION HOST-083: H, the program holds the open files and the file log. It moves to cx-host.
+// VIOLATION HOST-083: H, the program holds the open files and the file log. It moves to a host package.
 
 package ast
 

@@ -4,11 +4,12 @@ Approved by the lead developer on 2026-12-03. The Naming section of [AGENTS.md](
 
 ## Purpose
 
-This document is the naming standard for the CX code, skycoin-cx and skycoin-cx-agents, and states the source behind each rule. A name is accepted when it passes every rule. A name that is challenged is defended by citing the rule and its source, or it is changed and the rule is corrected, so the same name is not argued twice. The document has five sections:
+This document is the naming standard for the CX code, skycoin-cx and skycoin-cx-agents, and states the source behind each rule. A name is accepted when it passes every rule. A name that is challenged is defended by citing the rule and its source, or it is changed and the rule is corrected, so the same name is not argued twice. The document has six sections:
 
 - The sources lists each source once, with what it establishes.
 - The rules states each rule, the sources that support it, and an example from this code.
 - The structure rules states how projects, systems and objects are named, numbered and allowed to import each other.
+- The core concepts and the test questions names the questions that test a name.
 - The conflicts records where the sources disagree and which side this standard takes, and why.
 - The procedure describes how a name is checked before it is proposed.
 
@@ -76,6 +77,10 @@ These rules supersede the following.
 - The package folder form `t<N>-cx-<layer>-<subject>` and the CX file form `N00202-tui-terminal-input-line-read.cx` of NamingWorkflow.md join levels with hyphens and carry a tier number. Under R11 the levels are joined with dots and hyphens join words inside one level. Existing folders and files are renamed in their own changes, as AGENTS.md requires for renames.
 - The tier number of a package (Conventions.md, rule 1) is one plus the highest tier it imports. It is a depth, not the import order number of R15. Where the two disagree, R15 orders projects and systems.
 - R10 holds names that leave the process. The library name cxshell leaves the process, as programs import `sys/cxshell`, yet R20 renames it to shellscript by the owner's decision. The rename is a language change with its own version and changelog entry.
+
+## The core concepts and the test questions
+
+[.claude/skills/cx-naming/concepts-and-questions.md](../.claude/skills/cx-naming/concepts-and-questions.md) lists the concepts C1 to C13 behind the rules, each with the number of the message of Synth it comes from, and the questions Q1 to Q13. The wording of both is ours. A new or changed name is tested with every question that applies, and a name that fails one is changed. Where a concept and an earlier rule disagree, the concept is newer and wins. C7 puts Fof or Fon after the verb of a function, Fof when it changes no data and Fon when it does.
 
 ## The conflicts
 

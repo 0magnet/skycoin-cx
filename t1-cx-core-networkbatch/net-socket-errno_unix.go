@@ -1,6 +1,6 @@
 //go:build unix
 
-// VIOLATION HOST-047: N, the socket error numbers of the host. It moves to cx-host.
+// VIOLATION HOST-047: N, the socket error numbers of the host. It moves to a host package.
 
 package networkbatch
 

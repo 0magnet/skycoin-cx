@@ -1,6 +1,6 @@
 //go:build cxfx
 
-// VIOLATION HOST-131: G, pins memory of CX for the graphics processor. It moves to cx-host.
+// VIOLATION HOST-131: G, pins memory of CX for the graphics processor. It moves to a host package.
 
 package graphics
 

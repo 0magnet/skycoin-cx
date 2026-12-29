@@ -1,6 +1,6 @@
 //go:build unix && !linux && !solaris && !tinygo
 
-// VIOLATION HOST-058: P, replaces a file descriptor of the process. It moves to cx-host.
+// VIOLATION HOST-058: P, replaces a file descriptor of the process. It moves to a host package.
 
 package profiling
 
