@@ -46,6 +46,7 @@ func RootCommand() *cobra.Command {
 		commandBuild(),
 		commandCores(),
 		commandShell(),
+		commandCxAbiHostServer(),
 		commandRootAlias("env", "Print the CX environment (GOROOT, GOPATH, CX version, binary location)"),
 		commandRootAlias("version", "Print the CX version"),
 	)

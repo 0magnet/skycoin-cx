@@ -41,6 +41,10 @@ type ProgramRunOptions struct {
 	// host makes one for each run. Nil reads nothing.
 	ProgramRunOptionsStateReader *ProgramRunStateReader
 
+	// ProgramRunOptionsSourceText is the CX source of the run in place of source files in the
+	// arguments. It is named main.cx and imports no package from a file. Empty uses the files.
+	ProgramRunOptionsSourceText string
+
 	// ProgramRunOptionsDecodeExecutor runs the decodes of sys/cx_host_abi_llm_asynchronous.
 	// The host makes one for each run and stops it after the run. Nil refuses each decode.
 	ProgramRunOptionsDecodeExecutor cxabi.CxAbiLlmDecodeExecutor

@@ -40,6 +40,24 @@ const (
 	CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid CxAbiCommandStructErrorCode = 18
 )
 
+// The errors of the commands of cx-abi-host-server, docs/CxAbiHostServer.md.
+const (
+	// CxAbiCommandStructErrorCodeHostStateGidInvalid is a gid of no environment, or of one that
+	// the agent may not use.
+	CxAbiCommandStructErrorCodeHostStateGidInvalid CxAbiCommandStructErrorCode = 19
+	CxAbiCommandStructErrorCodeHostStateMngFull    CxAbiCommandStructErrorCode = 20
+	// CxAbiCommandStructErrorCodeCxIrRunNotEnded is a start while the last run goes on.
+	CxAbiCommandStructErrorCodeCxIrRunNotEnded CxAbiCommandStructErrorCode = 21
+	// CxAbiCommandStructErrorCodeCxIrRunNotStarted is a read or stop before the first run.
+	CxAbiCommandStructErrorCodeCxIrRunNotStarted CxAbiCommandStructErrorCode = 22
+	// CxAbiCommandStructErrorCodeCxIrRunExitCodeReadWaiting is a second read of an exit code while
+	// the first one waits.
+	CxAbiCommandStructErrorCodeCxIrRunExitCodeReadWaiting CxAbiCommandStructErrorCode = 23
+	CxAbiCommandStructErrorCodeAgentKeyInvalid            CxAbiCommandStructErrorCode = 24
+	// CxAbiCommandStructErrorCodeAgentConnected is a key whose agent has a live connection.
+	CxAbiCommandStructErrorCodeAgentConnected CxAbiCommandStructErrorCode = 25
+)
+
 // CxAbiCommandStructErrorCodeRunEndCheckFof reports whether the error ends the run like a runtime error.
 func (commandError CxAbiCommandStructErrorCode) CxAbiCommandStructErrorCodeRunEndCheckFof() bool {
 	return commandError == CxAbiCommandStructErrorCodeLlmDecodeContextTooLong || commandError == CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid

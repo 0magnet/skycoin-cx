@@ -11,6 +11,7 @@ import (
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
+	syspackages "github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	sourceargs "github.com/skycoin/skycoin-cx/t0-cx-host-sourceargs"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
@@ -184,9 +185,25 @@ func programRunHostApply(prgrm *ast.CXProgram, host *ProgramRunOptions) {
 	prgrm.ProgramStdoutWriter = host.ProgramRunOptionsStdoutWriter
 	prgrm.ProgramStderrWriter = host.ProgramRunOptionsStderrWriter
 	prgrm.ProgramOsprocCommandRun = host.ProgramRunOptionsOsprocCommandRun
+	if host.ProgramRunOptionsSourceText != "" {
+		prgrm.CxIrState.CxIrStateCompileHost.CompileHostPackageRead = programRunPackageReadRefuse
+	}
 	if host.ProgramRunOptionsStateReader != nil {
 		host.ProgramRunOptionsStateReader.programRunStateReaderStart(&prgrm.CxRunState)
 	}
+}
+
+// programRunSourceName is the file name of ProgramRunOptionsSourceText in errors.
+const programRunSourceName ast.CXSourceFilePathText = "main.cx"
+
+// programRunSourceMissing reports whether a run has neither source files nor a source text.
+func programRunSourceMissing(sourceCode []*os.File, host *ProgramRunOptions) bool {
+	return len(sourceCode) == 0 && (host == nil || host.ProgramRunOptionsSourceText == "")
+}
+
+// programRunPackageReadRefuse is the package reader of a run that reads no file.
+func programRunPackageReadRefuse(_ *ast.CXProgram, importPath syspackages.PackageImportPathText) ([]ast.CompileSource, error) {
+	return nil, fmt.Errorf("%s: a source text imports no package from a file", importPath)
 }
 
 // programRunStdoutWriterOf and programRunStderrWriterOf return where the
@@ -221,7 +238,7 @@ func runMain(args []string, host *ProgramRunOptions) (code int) {
 	if !start {
 		return code
 	}
-	if host != nil && (options.replMode || len(sourceCode) == 0) {
+	if host != nil && (options.replMode || programRunSourceMissing(sourceCode, host)) {
 		fmt.Fprintln(programRunStderrWriterOf(host), "no source files, and the REPL does not run in process")
 		return valuetypes.CXCompilationError
 	}
@@ -327,7 +344,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		return valuetypes.CXCompilationError
 	}
 
-	if options.replMode || len(sourceCode) == 0 {
+	if options.replMode || programRunSourceMissing(sourceCode, host) {
 		repl.Repl()
 		return valuetypes.CXSuccess
 	}

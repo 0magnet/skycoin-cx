@@ -164,6 +164,7 @@ when its place is used again. A program holds at most 1024 strings and 256 buffe
 | 10 | the gid names no open file |
 | 11 | too many open files |
 | 12 | the file was not opened for this |
+| 19 to 25 | only for agents, see [CxAbiHostServer.md](CxAbiHostServer.md) |
 | 1001 | the file does not exist |
 | 1002 | the system denies access |
 | 1003, 1004 | the path is invalid or leaves the sandbox |

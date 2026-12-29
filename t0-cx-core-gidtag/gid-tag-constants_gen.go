@@ -30,6 +30,7 @@ const (
 	LlmContext            = 0x25
 	LlmDecode             = 0x26
 	CxAbiHostState        = 0x27
+	CxAbiHostConnection   = 0x28
 	ReflectType           = 0x40
 	ReflectFunction       = 0x41
 	MetaPackage           = 0x42
@@ -65,6 +66,7 @@ var NameTable = [256]TagConstantName{
 	0x25: "LlmContext",
 	0x26: "LlmDecode",
 	0x27: "CxAbiHostState",
+	0x28: "CxAbiHostConnection",
 	0x40: "ReflectType",
 	0x41: "ReflectFunction",
 	0x42: "MetaPackage",
