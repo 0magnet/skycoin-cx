@@ -23,11 +23,11 @@ func CxAbiOpcodeCommandStructSendFon(prgrm *ast.CXProgram, commandType cxabi.CxA
 // cxAbiCommandTake takes a struct. Without room for it, it sets the outputs
 // to 0 and the error, the last output, and returns false.
 func cxAbiCommandTake(prgrm *ast.CXProgram, commandType cxabi.CxAbiCommandStructTypeCode, bytesCount int, outputs []ast.CXValue) (cxabi.CxAbiCommandStructBytes, bool) {
-	if prgrm.ProgramCxAbiProgramRunState == nil {
+	if prgrm.ProgramCxAbiProgramRunHostReference == nil {
 		ast.RuntimeFaultRaise(prgrm, cxAbiUnprepared{})
 		return nil, false
 	}
-	command, taken := prgrm.ProgramCxAbiProgramRunState.CxAbiProgramRunStateCommandStructReserveFon(commandType, bytesCount)
+	command, taken := prgrm.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, bytesCount)
 	if !taken {
 		cxAbiErrorSet(prgrm, outputs, cxabi.CxAbiCommandStructErrorCodeCommandStructRingFull)
 	}
@@ -44,7 +44,7 @@ func cxAbiErrorSet(prgrm *ast.CXProgram, outputs []ast.CXValue, commandError cxa
 // cxAbiCommandFinish runs command, copies its outputs, the fields after
 // inputCount, and its error out. False means that the program ended.
 func cxAbiCommandFinish(prgrm *ast.CXProgram, command cxabi.CxAbiCommandStructBytes, inputCount int, outputs []ast.CXValue) bool {
-	if !prgrm.ProgramCxAbiProgramRunState.CxAbiProgramRunStateCommandStructSendFon(command, prgrm.Memory) {
+	if !prgrm.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, prgrm.Memory) {
 		ast.RuntimeFaultRaise(prgrm, cxabi.CxAbiHostAnswerFileDifferenceError{})
 		return false
 	}
@@ -53,6 +53,6 @@ func cxAbiCommandFinish(prgrm *ast.CXProgram, command cxabi.CxAbiCommandStructBy
 		outputs[index].I64Set(prgrm, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructHeaderSizeBytes+cxabi.CxAbiCommandStructFieldSizeBytes*(inputCount+index)))
 	}
 	outputs[last].I64Set(prgrm, int64(command.CxAbiCommandStructErrorCodeReadFof()))
-	prgrm.ProgramCxAbiProgramRunState.CxAbiProgramRunStateCommandStructReleaseFon()
+	prgrm.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
 	return true
 }

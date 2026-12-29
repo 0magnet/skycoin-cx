@@ -21,8 +21,8 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 	if ir.OpcodeClock(op) {
 		return machine.timeRead(op, in.InstrC+machine.MachineFramePointer&-uint32(in.InstrMode&ir.InstrModeFrameC>>2))
 	}
-	state := machine.MachineCxAbiProgramRunState
-	if state == nil {
+	reference := machine.MachineCxAbiProgramRunHostReference
+	if reference == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
 	if op >= ir.OpcodeHostAbiFileOpenRead && op <= ir.OpcodeHostAbiFileRemove {
@@ -32,39 +32,39 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 		}
 		machine.machineResumePc += in.InstrN
 		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
-		stop := machine.hostAbiOperandsRun(state, ir.OpcodeCxAbiCommandStructTypeCodeFindFof(op), code[machine.MachinePc+1:machine.machineResumePc])
+		stop := machine.hostAbiOperandsRun(reference, ir.OpcodeCxAbiCommandStructTypeCodeFindFof(op), code[machine.MachinePc+1:machine.machineResumePc])
 		machine.MachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	}
 	if op == ir.OpcodeHostAbiLlmAsynchronousDecodeTokensRead {
-		return machine.decodeTokensReadRun(state, code[machine.machineResumePc:machine.machineResumePc+in.InstrN])
+		return machine.decodeTokensReadRun(reference, code[machine.machineResumePc:machine.machineResumePc+in.InstrN])
 	}
 	if op == ir.OpcodeHostAbiClockMonotonicNanosecondsWait {
-		return machine.clockWaitRun(state, in, code[machine.machineResumePc:machine.machineResumePc+in.InstrN])
+		return machine.clockWaitRun(reference, in, code[machine.machineResumePc:machine.machineResumePc+in.InstrN])
 	}
 	if in.InstrM != 0 {
-		return machine.randomNumberGenerate(state, in)
+		return machine.randomNumberGenerate(reference, in)
 	}
 	commandType := ir.OpcodeCxAbiCommandStructTypeCodeFindFof(op)
 	if !commandType.CxAbiCommandStructTypeCodeVariableSizeCheckFof() {
 		machine.machineResumePc += in.InstrN
-		return machine.hostAbiOperandsRun(state, commandType, code[machine.MachinePc+1:machine.machineResumePc])
+		return machine.hostAbiOperandsRun(reference, commandType, code[machine.MachinePc+1:machine.machineResumePc])
 	}
 	if op == ir.OpcodeHostAbiStringCreate {
-		return machine.hostAbiStringCreate(state, offset)
+		return machine.hostAbiStringCreate(reference, offset)
 	}
-	return machine.hostAbiBufferBytes(state, commandType, offset)
+	return machine.hostAbiBufferBytes(reference, commandType, offset)
 }
 
 // hostAbiOperandsRun runs a command of fixed size with operands, its inputs and
 // then the outputs the program takes, all i64. ImageCheck checked their offsets.
-func (machine *Machine) hostAbiOperandsRun(state *cxabi.CxAbiProgramRunState, commandType cxabi.CxAbiCommandStructTypeCode, operands []ir.Instr) Stop {
-	command, _ := state.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
-	return machine.hostAbiCommandOperandsRun(state, command, operands)
+func (machine *Machine) hostAbiOperandsRun(reference *cxabi.CxAbiProgramRunHostReference, commandType cxabi.CxAbiCommandStructTypeCode, operands []ir.Instr) Stop {
+	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
+	return machine.hostAbiCommandOperandsRun(reference, command, operands)
 }
 
 // hostAbiCommandOperandsRun runs command, which the caller took.
-func (machine *Machine) hostAbiCommandOperandsRun(state *cxabi.CxAbiProgramRunState, command cxabi.CxAbiCommandStructBytes, operands []ir.Instr) Stop {
+func (machine *Machine) hostAbiCommandOperandsRun(reference *cxabi.CxAbiProgramRunHostReference, command cxabi.CxAbiCommandStructBytes, operands []ir.Instr) Stop {
 	memory := machine.MachineMemory
 	framePointer := machine.MachineFramePointer
 	for len(operands) > 0 && operands[0].InstrOpcode == ir.OpcodeCallArg {
@@ -72,7 +72,7 @@ func (machine *Machine) hostAbiCommandOperandsRun(state *cxabi.CxAbiProgramRunSt
 		wUI64(command, in.InstrC, rUI64(memory, in.InstrA+framePointer&-uint32(in.InstrMode&ir.InstrModeFrameA)))
 		operands = operands[1:]
 	}
-	if !state.CxAbiProgramRunStateCommandStructSendFon(command, memory) {
+	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
 		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
 	}
 	for i := range operands {
@@ -83,24 +83,24 @@ func (machine *Machine) hostAbiCommandOperandsRun(state *cxabi.CxAbiProgramRunSt
 }
 
 // hostAbiStringCreate runs string_create on the block str, string, error.
-func (machine *Machine) hostAbiStringCreate(state *cxabi.CxAbiProgramRunState, offset uint32) Stop {
+func (machine *Machine) hostAbiStringCreate(reference *cxabi.CxAbiProgramRunHostReference, offset uint32) Stop {
 	text, valid := memoryStrRead(machine.MachineMemory, offset, machine.machineHeapEnd)
 	if !valid {
 		return machine.slowStop(StopAddressInvalid)
 	}
 	outputs := offset + machinePointerSizeBytes
-	command, taken := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeStringCreate, len(text))
+	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeStringCreate, len(text))
 	if !taken {
 		return machine.hostAbiRefuse(cxabi.CxAbiCommandStructTypeCodeStringCreate, outputs, cxabi.CxAbiCommandStructErrorCodeCommandStructRingFull)
 	}
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructStringCreateByteCountOffset, int64(len(text)))
 	copy(command[cxabi.CxAbiCommandStructStringCreateBytesOffset:], text)
-	return machine.hostAbiFinish(state, command, hostAbiBlockFieldSizeBytes, outputs)
+	return machine.hostAbiFinish(reference, command, hostAbiBlockFieldSizeBytes, outputs)
 }
 
 // hostAbiBufferBytes runs buffer_bytes_write or buffer_bytes_read on the block
 // buffer, start, count, the address and size of a ui8 array, error.
-func (machine *Machine) hostAbiBufferBytes(state *cxabi.CxAbiProgramRunState, commandType cxabi.CxAbiCommandStructTypeCode, offset uint32) Stop {
+func (machine *Machine) hostAbiBufferBytes(reference *cxabi.CxAbiProgramRunHostReference, commandType cxabi.CxAbiCommandStructTypeCode, offset uint32) Stop {
 	memory := machine.MachineMemory
 	bytesOperand := offset + 3*hostAbiBlockFieldSizeBytes
 	address := rPointer(memory, bytesOperand)
@@ -114,7 +114,7 @@ func (machine *Machine) hostAbiBufferBytes(state *cxabi.CxAbiProgramRunState, co
 		return machine.hostAbiRefuse(commandType, outputs, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange)
 	}
 	content := memory[address : address+uint64(count)]
-	command, taken := state.CxAbiProgramRunStateCommandStructReserveFon(commandType, len(content))
+	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, len(content))
 	if !taken {
 		return machine.hostAbiRefuse(commandType, outputs, cxabi.CxAbiCommandStructErrorCodeCommandStructRingFull)
 	}
@@ -122,7 +122,7 @@ func (machine *Machine) hostAbiBufferBytes(state *cxabi.CxAbiProgramRunState, co
 	if commandType == cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite {
 		copy(command[cxabi.CxAbiCommandStructBufferBytesWriteBytesOffset:], content)
 	}
-	stop := machine.hostAbiFinish(state, command, bytesOperand-offset, outputs)
+	stop := machine.hostAbiFinish(reference, command, bytesOperand-offset, outputs)
 	if stop == stopSlow && commandType == cxabi.CxAbiCommandStructTypeCodeBufferBytesRead && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
 		copy(content, command[cxabi.CxAbiCommandStructBufferBytesReadBytesOffset:])
 	}
@@ -131,14 +131,14 @@ func (machine *Machine) hostAbiBufferBytes(state *cxabi.CxAbiProgramRunState, co
 
 // hostAbiFinish runs command and copies its outputs, the fields after
 // inputBytes, and its error to the block at outputs.
-func (machine *Machine) hostAbiFinish(state *cxabi.CxAbiProgramRunState, command cxabi.CxAbiCommandStructBytes, inputBytes uint32, outputs uint32) Stop {
-	if !state.CxAbiProgramRunStateCommandStructSendFon(command, machine.MachineMemory) {
+func (machine *Machine) hostAbiFinish(reference *cxabi.CxAbiProgramRunHostReference, command cxabi.CxAbiCommandStructBytes, inputBytes uint32, outputs uint32) Stop {
+	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
 		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
 	}
 	fieldsEnd := uint32(cxabi.CxAbiCommandStructFixedSizeBytesTable[command.CxAbiCommandStructTypeCodeReadFof().CxAbiCommandStructTypeCodeTableIndexReadFof()])
 	copied := copy(machine.MachineMemory[outputs:], command[cxabi.CxAbiCommandStructHeaderSizeBytes+inputBytes:fieldsEnd])
 	valuetypes.I64Write(machine.MachineMemory, valuetypes.Pointer(outputs+uint32(copied)), int64(command.CxAbiCommandStructErrorCodeReadFof()))
-	state.CxAbiProgramRunStateCommandStructReleaseFon()
+	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
 	return stopSlow
 }
 

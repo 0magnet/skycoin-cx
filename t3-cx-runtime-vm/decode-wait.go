@@ -8,17 +8,17 @@ import (
 
 // decodeTokensReadRun runs decode_tokens-read with operands, its gid first. Without
 // an answer it stops before the command, which then runs after Resume.
-func (machine *Machine) decodeTokensReadRun(state *cxabi.CxAbiProgramRunState, operands []ir.Instr) Stop {
+func (machine *Machine) decodeTokensReadRun(reference *cxabi.CxAbiProgramRunHostReference, operands []ir.Instr) Stop {
 	decodeGidOperand := &operands[0]
 	decodeGid := rI64(machine.MachineMemory, decodeGidOperand.InstrA+machine.MachineFramePointer&-uint32(decodeGidOperand.InstrMode&ir.InstrModeFrameA))
-	if state.CxAbiProgramRunStateLlmDecodeAnswerMissingCheckFon(decodeGid) {
+	if reference.CxAbiProgramRunHostReferenceLlmDecodeAnswerMissingCheckFon(decodeGid) {
 		machine.machineResumePc = machine.MachinePc
 		machine.machineDecodeWaiting = true
 		return StopDecodeWait
 	}
 	machine.machineResumePc += uint32(len(operands))
-	command, _ := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeTokensRead, 0)
-	stop := machine.hostAbiCommandOperandsRun(state, command, operands)
+	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeTokensRead, 0)
+	stop := machine.hostAbiCommandOperandsRun(reference, command, operands)
 	if stop != stopSlow {
 		return stop
 	}
@@ -36,6 +36,6 @@ func (machine *Machine) decodeTokensReadRun(state *cxabi.CxAbiProgramRunState, o
 func (machine *Machine) decodeWaitFinish() bool {
 	machine.machineDecodeWaiting = false
 	machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeDecodeAnswerWait)
-	machine.MachineCxAbiProgramRunState.CxAbiProgramRunStateLlmDecodeAnswerWaitFon()
+	machine.MachineCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceLlmDecodeAnswerWaitFon()
 	return !machine.MachineStopRequested.Load()
 }

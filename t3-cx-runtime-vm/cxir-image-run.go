@@ -30,7 +30,7 @@ func (machine *Machine) cxirRun() Stop {
 	child.MachineTerminal = machine.MachineTerminal
 	child.MachineNet = machine.MachineNet
 	child.MachineRunState = machine.MachineRunState
-	child.MachineClockCxAbiProgramRunState = machine.MachineClockCxAbiProgramRunState
+	child.MachineClockCxAbiProgramRunHostReference = machine.MachineClockCxAbiProgramRunHostReference
 	child.machineFilesSet(machine.MachineFiles)
 	child.MachineHeapFreeRatioMinimum = machine.MachineHeapFreeRatioMinimum
 	child.MachineHeapFreeRatioMaximum = machine.MachineHeapFreeRatioMaximum

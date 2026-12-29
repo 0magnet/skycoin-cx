@@ -45,7 +45,7 @@ type ProgramRunOptions struct {
 	// The host makes one for each run and stops it after the run. Nil refuses each decode.
 	ProgramRunOptionsDecodeExecutor cxabi.CxAbiLlmDecodeExecutor
 
-	// ProgramRunOptionsCommandHost answers the commands of the host ABI, with the
+	// ProgramRunOptionsCxAbiHost answers the commands of the host ABI, with the
 	// clock and random functions, for one run. It does not answer sys/os or the other
 	// libraries. Nil uses the computer.
 	ProgramRunOptionsCxAbiHost cxabi.CxAbiHost

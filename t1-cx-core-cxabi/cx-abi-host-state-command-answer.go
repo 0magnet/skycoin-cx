@@ -1,16 +1,6 @@
 package cxabi
 
-// CxAbiHostState holds the strings, buffers and open files of one program and
-// answers their commands, so that every host answers them in one way.
-type CxAbiHostState struct {
-	cxAbiHostStateStrings CxAbiStringMng
-	cxAbiHostStateBuffers CxAbiBufferMng
-	cxAbiHostStateFiles   CxAbiFileMng
-	// CxAbiHostStateFileSystem holds the files, nil for a host without any.
-	CxAbiHostStateFileSystem CxAbiHostFileSystem
-}
-
-// CxAbiHostStateCommandAnswerFon answers a test, string, buffer or file command in
+// CxAbiHostStateCommandAnswerFon answers command from the state alone, in
 // place. It gives any other command CxAbiCommandStructErrorCodeCommandUnsupported.
 func (state *CxAbiHostState) CxAbiHostStateCommandAnswerFon(command CxAbiCommandStructBytes, bufferMemory []byte) {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
@@ -48,6 +38,14 @@ func (state *CxAbiHostState) CxAbiHostStateCommandAnswerFon(command CxAbiCommand
 		state.fileSizeRead(command)
 	case CxAbiCommandStructTypeCodeFileRemove:
 		state.fileRemove(command)
+	case CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead:
+		state.clockMonotonicNanosecondsRead(command)
+	case CxAbiCommandStructTypeCodeClockWallNanosecondsRead:
+		state.clockWallNanosecondsRead(command)
+	case CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait:
+		state.clockMonotonicNanosecondsWait(command)
+	case CxAbiCommandStructTypeCodeRandomI64Generate:
+		state.randomI64Generate(command)
 	default:
 		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeCommandUnsupported)
 	}

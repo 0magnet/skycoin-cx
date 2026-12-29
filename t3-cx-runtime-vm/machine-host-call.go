@@ -12,16 +12,16 @@ import (
 // timeRead runs OpcodeTimeUnixNano and OpcodeTimeUnixMilli with the wall clock
 // command of the host ABI, as OpTimeUnixNano and OpTimeUnixMilli do.
 func (machine *Machine) timeRead(op ir.Opcode, c uint32) Stop {
-	state := machine.MachineClockCxAbiProgramRunState
-	if state == nil {
+	reference := machine.MachineClockCxAbiProgramRunHostReference
+	if reference == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
-	command, taken := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, 0)
-	if !taken || !state.CxAbiProgramRunStateCommandStructSendFon(command, machine.MachineMemory) {
+	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, 0)
+	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
 		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
 	}
 	now := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset)
-	state.CxAbiProgramRunStateCommandStructReleaseFon()
+	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
 	if op == ir.OpcodeTimeUnixMilli {
 		now /= int64(time.Millisecond)
 	}

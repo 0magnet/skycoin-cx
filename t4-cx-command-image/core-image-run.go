@@ -56,7 +56,7 @@ func coreImageRun() int32 {
 	machine := vm.MachineNew(&image, coreImageOutputSizeBytes)
 	machine.MachineTerminal.ArgsSet(args)
 	if coreImageClockRead(&image) {
-		machine.MachineClockCxAbiProgramRunState = cxabi.CxAbiProgramRunStateMakeFof(cxAbiHostImageClock{}, 0)
+		machine.MachineClockCxAbiProgramRunHostReference = cxabi.CxAbiProgramRunHostReferenceMakeFof(cxAbiHostImageClock{})
 	}
 	return coreImageMachineRun(machine, output.WriterNew(os.Stdout, image.ImageOutputMode))
 }

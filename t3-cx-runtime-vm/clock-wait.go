@@ -10,33 +10,33 @@ import (
 
 // timeSleepRun runs the wait command for time.Sleep, with its i32 milliseconds
 // at A. A negative time is 0, as on the old loop.
-func (machine *Machine) timeSleepRun(state *cxabi.CxAbiProgramRunState, in *ir.Instr) Stop {
+func (machine *Machine) timeSleepRun(reference *cxabi.CxAbiProgramRunHostReference, in *ir.Instr) Stop {
 	milliseconds := rI32(machine.MachineMemory, in.InstrA+machine.MachineFramePointer&-uint32(in.InstrMode&ir.InstrModeFrameA))
-	command, _ := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
+	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
-	if !state.CxAbiProgramRunStateCommandStructSendFon(command, machine.MachineMemory) {
+	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
 		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
 	}
-	return machine.clockWaitStop(state)
+	return machine.clockWaitStop(reference)
 }
 
 // clockWaitRun runs the wait command, with its operands after it, and stops
 // with StopTimeWait while the host still waits. A replay goes on at once.
-func (machine *Machine) clockWaitRun(state *cxabi.CxAbiProgramRunState, in *ir.Instr, operands []ir.Instr) Stop {
+func (machine *Machine) clockWaitRun(reference *cxabi.CxAbiProgramRunHostReference, in *ir.Instr, operands []ir.Instr) Stop {
 	if in.InstrM != 0 {
-		return machine.timeSleepRun(state, in)
+		return machine.timeSleepRun(reference, in)
 	}
 	machine.machineResumePc += in.InstrN
-	if stop := machine.hostAbiOperandsRun(state, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, operands); stop != stopSlow {
+	if stop := machine.hostAbiOperandsRun(reference, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, operands); stop != stopSlow {
 		return stop
 	}
-	return machine.clockWaitStop(state)
+	return machine.clockWaitStop(reference)
 }
 
 // clockWaitStop returns StopTimeWait at the next instruction when the last
 // command started a wait.
-func (machine *Machine) clockWaitStop(state *cxabi.CxAbiProgramRunState) Stop {
-	if state.CxAbiProgramRunStateClockWaitNanosecondsReadFof() == 0 {
+func (machine *Machine) clockWaitStop(reference *cxabi.CxAbiProgramRunHostReference) Stop {
+	if reference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof() == 0 {
 		return stopSlow
 	}
 	machine.machineTimeWaiting = true
@@ -48,7 +48,7 @@ func (machine *Machine) clockWaitStop(state *cxabi.CxAbiProgramRunState) Stop {
 func (machine *Machine) clockWaitFinish() bool {
 	machine.machineTimeWaiting = false
 	machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
-	machine.MachineCxAbiProgramRunState.CxAbiProgramRunStateClockWaitBlockFon()
+	machine.MachineCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceClockWaitBlockFon()
 	return !machine.MachineStopRequested.Load()
 }
 
@@ -58,5 +58,5 @@ func (machine *Machine) MachineTimeWaitNanosecondsRead() int64 {
 	if !machine.machineTimeWaiting {
 		return 0
 	}
-	return machine.MachineCxAbiProgramRunState.CxAbiProgramRunStateClockWaitNanosecondsReadFof()
+	return machine.MachineCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof()
 }

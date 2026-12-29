@@ -11,8 +11,9 @@ import (
 // host and returns its first output and its error.
 func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []byte, commandType cxabi.CxAbiCommandStructTypeCode, text string, inputs ...int64) (int64, cxabi.CxAbiCommandStructErrorCode) {
 	t.Helper()
-	state := cxabi.CxAbiProgramRunStateMakeFof(host, 8)
-	command, taken := state.CxAbiProgramRunStateCommandStructReserveFon(commandType, len(text))
+	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
+	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateBufferMemoryAddress = 8
+	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, len(text))
 	if !taken {
 		t.Fatal("no struct")
 	}
@@ -21,7 +22,7 @@ func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []b
 	}
 	fieldsEnd := cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]
 	copy(command[fieldsEnd:], text)
-	if !state.CxAbiProgramRunStateCommandStructSendFon(command, memory) {
+	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
 		t.Fatal("the host ended the program")
 	}
 	output := cxabi.CxAbiCommandStructHeaderSizeBytes + cxabi.CxAbiCommandStructFieldSizeBytes*len(inputs)
@@ -35,7 +36,8 @@ func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []b
 // the commands of the LLM.
 func TestFunctionalSandboxMemoryHostGids(t *testing.T) {
 	memory := make([]byte, 8+cxabi.CxAbiBufferMemorySizeBytes)
-	owner, other := CxAbiHostFilesInMemoryMakeFof(CxAbiHostFilesInMemoryOptions{}), CxAbiHostFilesInMemoryMakeFof(CxAbiHostFilesInMemoryOptions{})
+	states := cxabi.CxAbiHostStateMngMakeFof(2)
+	owner, other := filesInMemoryTestHost(t, states, CxAbiHostFilesInMemoryOptions{}), filesInMemoryTestHost(t, states, CxAbiHostFilesInMemoryOptions{})
 	path, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeStringCreate, "a", 1)
 	file, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeFileCreate, "", path)
 	buffer, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeBufferCreate, "", 8)
@@ -65,7 +67,7 @@ func TestFunctionalSandboxMemoryHostGids(t *testing.T) {
 // The numbers are the same on every platform, and the clocks stop at the
 // largest time and do not go back.
 func TestFunctionalSandboxMemoryHostClockRandom(t *testing.T) {
-	host := CxAbiHostFilesInMemoryMakeFof(CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 5})
+	host := filesInMemoryTestHost(t, cxabi.CxAbiHostStateMngMakeFof(1), CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 5})
 	for index, step := range []struct {
 		commandType cxabi.CxAbiCommandStructTypeCode
 		inputs      []int64
@@ -84,5 +86,56 @@ func TestFunctionalSandboxMemoryHostClockRandom(t *testing.T) {
 		if got, commandError := sandboxMemoryTestRun(t, host, nil, step.commandType, "", step.inputs...); got != step.want || commandError != step.wantError {
 			t.Errorf("step %d gives %d, error %d, want %d, error %d", index, got, commandError, step.want, step.wantError)
 		}
+	}
+}
+
+func filesInMemoryTestHost(t *testing.T, states *cxabi.CxAbiHostStateMng, options CxAbiHostFilesInMemoryOptions) *CxAbiHostFilesInMemory {
+	t.Helper()
+	host, created := CxAbiHostFilesInMemoryCreateFon(states, options)
+	if !created {
+		t.Fatal("no free state")
+	}
+	return host
+}
+
+// Two states of one manager give the same answers for equal seeds, also when their
+// commands alternate. A removed state answers nothing, and its slot starts empty.
+func TestFunctionalFilesInMemoryStates(t *testing.T) {
+	states := cxabi.CxAbiHostStateMngMakeFof(2)
+	options := CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsRandomSeed: [32]byte{7}}
+	hosts := []*CxAbiHostFilesInMemory{filesInMemoryTestHost(t, states, options), filesInMemoryTestHost(t, states, options)}
+	if _, created := CxAbiHostFilesInMemoryCreateFon(states, options); created {
+		t.Error("a full manager gives a third state")
+	}
+	commandTypes := []cxabi.CxAbiCommandStructTypeCode{cxabi.CxAbiCommandStructTypeCodeRandomI64Generate, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, cxabi.CxAbiCommandStructTypeCodeRandomI64Generate}
+	for _, commandType := range commandTypes {
+		first, _ := sandboxMemoryTestRun(t, hosts[0], nil, commandType, "")
+		if second, _ := sandboxMemoryTestRun(t, hosts[1], nil, commandType, ""); first != second {
+			t.Errorf("command %#x gives %d and %d", uint16(commandType), first, second)
+		}
+	}
+	for _, host := range hosts {
+		state := states.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
+		if reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host); state.CxAbiHostStateProgramRunState != reference.CxAbiProgramRunHostReferenceState {
+			t.Error("the state does not hold its program run")
+		}
+	}
+	removed := hosts[0]
+	if !states.CxAbiHostStateRemoveFon(removed.CxAbiHostFilesInMemoryStateGid) || states.CxAbiHostStateRemoveFon(removed.CxAbiHostFilesInMemoryStateGid) {
+		t.Error("a state is not removed exactly once")
+	}
+	next := filesInMemoryTestHost(t, states, options)
+	if number, commandError := sandboxMemoryTestRun(t, removed, nil, cxabi.CxAbiCommandStructTypeCodeRandomI64Generate, ""); number != 0 || commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
+		t.Errorf("a removed state gives %d, error %d", number, commandError)
+	}
+	if time, _ := sandboxMemoryTestRun(t, next, nil, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, ""); time != 0 {
+		t.Errorf("a new state starts at %d", time)
+	}
+	states.CxAbiHostStateMngTeardownFon()
+	if states.CxAbiHostStateLen() != 0 {
+		t.Errorf("%d states live after the teardown", states.CxAbiHostStateLen())
+	}
+	if _, commandError := sandboxMemoryTestRun(t, hosts[1], nil, cxabi.CxAbiCommandStructTypeCodeRandomI64Generate, ""); commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
+		t.Errorf("a state after the teardown gives error %d", commandError)
 	}
 }

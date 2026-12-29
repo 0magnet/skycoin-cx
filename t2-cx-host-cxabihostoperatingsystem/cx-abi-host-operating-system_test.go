@@ -10,9 +10,9 @@ import (
 // cxAbiHostOperatingSystemTestRun runs a command without inputs and returns its output.
 func cxAbiHostOperatingSystemTestRun(t *testing.T, host *CxAbiHostOperatingSystem, commandType cxabi.CxAbiCommandStructTypeCode) int64 {
 	t.Helper()
-	state := cxabi.CxAbiProgramRunStateMakeFof(host, 0)
-	command, taken := state.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
-	if !taken || !state.CxAbiProgramRunStateCommandStructSendFon(command, make([]byte, cxabi.CxAbiBufferMemorySizeBytes)) || command.CxAbiCommandStructErrorCodeReadFof() != cxabi.CxAbiCommandStructErrorCodeNone {
+	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
+	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
+	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, make([]byte, cxabi.CxAbiBufferMemorySizeBytes)) || command.CxAbiCommandStructErrorCodeReadFof() != cxabi.CxAbiCommandStructErrorCodeNone {
 		t.Fatalf("command %#x did not run", uint16(commandType))
 	}
 	return command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructHeaderSizeBytes)

@@ -3,27 +3,26 @@
 package cxabihostfilesinmemory
 
 import (
-	"math/rand/v2"
-
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 )
 
-// CxAbiHostFilesInMemory is the cxabi.CxAbiHost of one run. Its answers follow
-// from its options and the commands before.
+// CxAbiHostFilesInMemory is the cxabi.CxAbiHost of one environment. It holds no state,
+// only the gid of it. Its answers follow from the options and the commands before.
 type CxAbiHostFilesInMemory struct {
-	cxAbiHostFilesInMemoryResources    cxabi.CxAbiHostState
-	cxAbiHostFilesInMemoryRandomSource *rand.ChaCha8
-	// cxAbiHostFilesInMemoryClockMonotonicNanoseconds is the monotonic clock. The wall
-	// clock is always cxAbiHostFilesInMemoryClockWallStartNanoseconds ahead of it.
-	cxAbiHostFilesInMemoryClockMonotonicNanoseconds int64
-	cxAbiHostFilesInMemoryClockWallStartNanoseconds int64
-	cxAbiHostFilesInMemoryClockReadStepNanoseconds  int64
+	cxAbiHostFilesInMemoryStates   *cxabi.CxAbiHostStateMng
+	CxAbiHostFilesInMemoryStateGid cxabi.CxAbiHostStateGid
 }
 
-// CxAbiHostFilesInMemoryMakeFof returns a host for one run. An option of 0 or below
-// takes its default, but for the start of the wall clock.
-func CxAbiHostFilesInMemoryMakeFof(options CxAbiHostFilesInMemoryOptions) *CxAbiHostFilesInMemory {
+// CxAbiHostFilesInMemoryCreateFon makes a state of options in states and returns its host,
+// false when states is full. An option of 0 or below takes its default, but for the
+// start of the wall clock. The caller removes the state after the run.
+func CxAbiHostFilesInMemoryCreateFon(states *cxabi.CxAbiHostStateMng, options CxAbiHostFilesInMemoryOptions) (*CxAbiHostFilesInMemory, bool) {
+	gid := states.CxAbiHostStateCreateFon()
+	state := states.CxAbiHostStateFindFof(gid)
+	if state == nil {
+		return nil, false
+	}
 	fileSystem := options.CxAbiHostFilesInMemoryOptionsFileSystem
 	if fileSystem == nil {
 		fileSystem = sandbox.FileSystemMemoryMake()
@@ -40,29 +39,32 @@ func CxAbiHostFilesInMemoryMakeFof(options CxAbiHostFilesInMemoryOptions) *CxAbi
 	if clockReadStepNanoseconds <= 0 {
 		clockReadStepNanoseconds = CxAbiHostFilesInMemoryClockReadStepNanosecondsDefault
 	}
-	return &CxAbiHostFilesInMemory{
-		cxAbiHostFilesInMemoryResources:                 cxabi.CxAbiHostState{CxAbiHostStateFileSystem: &cxAbiHostFilesInMemoryFileSystem{cxAbiHostFilesInMemoryFileSystemFileSystem: fileSystem}},
-		cxAbiHostFilesInMemoryRandomSource:              rand.NewChaCha8(options.CxAbiHostFilesInMemoryOptionsRandomSeed),
-		cxAbiHostFilesInMemoryClockWallStartNanoseconds: options.CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds,
-		cxAbiHostFilesInMemoryClockReadStepNanoseconds:  clockReadStepNanoseconds,
-	}
+	state.CxAbiHostStateFileSystem = &cxAbiHostFilesInMemoryFileSystem{cxAbiHostFilesInMemoryFileSystemFileSystem: fileSystem}
+	state.CxAbiHostStateRandomNumberGenerator.Seed(options.CxAbiHostFilesInMemoryOptionsRandomSeed)
+	state.CxAbiHostStateClockWallStartNanoseconds = options.CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds
+	state.CxAbiHostStateClockReadStepNanoseconds = clockReadStepNanoseconds
+	return &CxAbiHostFilesInMemory{states, gid}, true
 }
 
-// CxAbiHostCommandStructAnswerFon answers command in place. It never ends the program.
+// CxAbiHostCommandStructAnswerFon answers command in place and never ends the program. After
+// the state is removed every command gives CxAbiCommandStructErrorCodeCommandUnsupported.
 func (host *CxAbiHostFilesInMemory) CxAbiHostCommandStructAnswerFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
-	switch command.CxAbiCommandStructTypeCodeReadFof() {
-	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead:
-		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsReadNanosecondsOffset, host.cxAbiHostFilesInMemoryClockMonotonicNanoseconds)
-		host.clockAdvance(host.cxAbiHostFilesInMemoryClockReadStepNanoseconds)
-	case cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead:
-		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset, nanosecondsAdd(host.cxAbiHostFilesInMemoryClockWallStartNanoseconds, host.cxAbiHostFilesInMemoryClockMonotonicNanoseconds))
-		host.clockAdvance(host.cxAbiHostFilesInMemoryClockReadStepNanoseconds)
-	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait:
-		host.clockMonotonicNanosecondsWait(command)
-	case cxabi.CxAbiCommandStructTypeCodeRandomI64Generate:
-		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructRandomI64GenerateNumberOffset, int64(host.cxAbiHostFilesInMemoryRandomSource.Uint64()))
-	default:
-		host.cxAbiHostFilesInMemoryResources.CxAbiHostStateCommandAnswerFon(command, bufferMemory)
+	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
+	if state == nil {
+		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeCommandUnsupported)
+		return true
 	}
+	state.CxAbiHostStateCommandAnswerFon(command, bufferMemory)
 	return true
+}
+
+// CxAbiHostProgramRunStateStartFon keeps the state of the new run in the state of the
+// environment.
+func (host *CxAbiHostFilesInMemory) CxAbiHostProgramRunStateStartFon() *cxabi.CxAbiProgramRunState {
+	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
+	if state == nil {
+		return nil
+	}
+	state.CxAbiHostStateProgramRunState = cxabi.CxAbiProgramRunStateMakeFof()
+	return state.CxAbiHostStateProgramRunState
 }
