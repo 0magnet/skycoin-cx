@@ -37,27 +37,27 @@ func main() {
 
 	numbers[1] = 5L
 	pairs[2].last = 7L
-	sum, product, error = cx_host_abi.test_sum_product_calculate(numbers[k], pairs[k + 1].last)
+	sum, product, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(numbers[k], pairs[k + 1].last)
 	printf("%d %d %d\n", sum, product, error)
 	pointer = &numbers[1]
-	sum, product, error = cx_host_abi.test_sum_product_calculate(*pointer, 11L)
+	sum, product, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(*pointer, 11L)
 	printf("%d %d %d\n", sum, product, error)
-	globalPair.last, numbers[k], error = cx_host_abi.test_sum_product_calculate(20L, 2L)
+	globalPair.last, numbers[k], error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(20L, 2L)
 	printf("%d %d %d\n", globalPair.last, numbers[1], error)
-	*pointer, pairs[0].first, numbers[2] = cx_host_abi.test_sum_product_calculate(numbers[1], numbers[1])
+	*pointer, pairs[0].first, numbers[2] = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(numbers[1], numbers[1])
 	printf("%d %d %d\n", numbers[1], pairs[0].first, numbers[2])
 
 	i = 2L
-	i, numbers[i], error = cx_host_abi.test_sum_product_calculate(1L, 6L)
+	i, numbers[i], error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(1L, 6L)
 	printf("%d %d %d\n", i, numbers[2], numbers[3])
 	i = 3L
-	numbers[i], i, error = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	numbers[i], i, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 	printf("%d %d %d\n", i, numbers[2], numbers[3])
-	numbers[k], numbers[1], sum = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	numbers[k], numbers[1], sum = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 	printf("%d\n", numbers[1])
-	sum, sum, sum = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	sum, sum, sum = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 	printf("%d\n", sum)
-	numbers[k + 9], sum, error = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	numbers[k + 9], sum, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 }
 `
 
@@ -78,23 +78,23 @@ func TestIntegrationHostAbiOperands(t *testing.T) {
 }
 
 // hostAbiOperandsImage is an image that ImageCheck passes: main runs one
-// test_sum-product-calculate on its frame.
+// command-struct-test_calculate-i64-sum-and-product on its frame.
 func hostAbiOperandsImage() ir.Image {
 	image := ir.Image{
 		ImageFuncs: []ir.Func{{FuncCode: []ir.Instr{
-			{InstrOpcode: ir.OpcodeHostAbiTestSumProductCalculate, InstrN: 5},
-			{InstrOpcode: ir.OpcodeCallArg, InstrA: 0, InstrC: cxabi.CxAbiCommandStructTestSumProductCalculateFirstNumberOffset, InstrN: 8, InstrMode: ir.InstrModeFrameA},
-			{InstrOpcode: ir.OpcodeCallArg, InstrA: 8, InstrC: cxabi.CxAbiCommandStructTestSumProductCalculateSecondNumberOffset, InstrN: 8, InstrMode: ir.InstrModeFrameA},
-			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructTestSumProductCalculateSumOffset, InstrC: 16, InstrN: 8, InstrMode: ir.InstrModeFrameC},
-			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructTestSumProductCalculateProductOffset, InstrC: 24, InstrN: 8, InstrMode: ir.InstrModeFrameC},
-			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructHeaderErrorCodeOffset, InstrC: 32, InstrN: 8, InstrMode: ir.InstrModeFrameC},
+			{InstrOpcode: ir.OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct, InstrN: 5},
+			{InstrOpcode: ir.OpcodeCallArg, InstrA: 0, InstrC: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64LeftOperandOffset, InstrN: 8, InstrMode: ir.InstrModeFrameA},
+			{InstrOpcode: ir.OpcodeCallArg, InstrA: 8, InstrC: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64RightOperandOffset, InstrN: 8, InstrMode: ir.InstrModeFrameA},
+			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductOutputI64SumOffset, InstrC: 16, InstrN: 8, InstrMode: ir.InstrModeFrameC},
+			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductOutputI64ProductOffset, InstrC: 24, InstrN: 8, InstrMode: ir.InstrModeFrameC},
+			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset, InstrC: 32, InstrN: 8, InstrMode: ir.InstrModeFrameC},
 			{InstrOpcode: ir.OpcodeJump, InstrM: 7},
 			{InstrOpcode: ir.OpcodeReturn},
 		}, FuncFrameSizeBytes: 40}},
 		ImageStackSizeBytes: 64, ImageDataStart: 64, ImageData: make([]byte, 16),
 		ImageEntryMain: 0, ImageEntryInit: ir.ImageFuncNone,
 	}
-	image.ImageOperationsEnabled.OpcodeSetAdd(ir.OpcodeLibraryOperation(ir.OpcodeHostAbiTestSumProductCalculate))
+	image.ImageOperationsEnabled.OpcodeSetAdd(ir.OpcodeLibraryOperation(ir.OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct))
 	return image
 }
 
@@ -128,7 +128,7 @@ func TestFunctionalHostAbiOperandsImageCheck(t *testing.T) {
 		{"a jump to an operand", func(_ *ir.Image, code []ir.Instr) { code[6].InstrM = 3 }, ir.ImageCheckProblemCall},
 		{"an operand without a command", func(_ *ir.Image, code []ir.Instr) { code[0] = ir.Instr{InstrOpcode: ir.OpcodeZero} }, ir.ImageCheckProblemCall},
 		{"a rand opcode", func(_ *ir.Image, code []ir.Instr) {
-			code[0] = ir.Instr{InstrOpcode: ir.OpcodeHostAbiRandomNumberI64Generate, InstrM: uint32(valuetypes.UI64)}
+			code[0] = ir.Instr{InstrOpcode: ir.OpcodeHostAbiRandomNumberGenerateI64, InstrM: uint32(valuetypes.UI64)}
 		}, ir.ImageCheckProblemOperation},
 		{"a command with the type of a rand opcode", func(_ *ir.Image, code []ir.Instr) { code[0].InstrM = uint32(valuetypes.UI64) }, ir.ImageCheckProblemCall},
 		{"a command with bytes without its block", func(image *ir.Image, code []ir.Instr) {

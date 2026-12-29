@@ -68,7 +68,7 @@ That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx f
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
 `i8.rand` to `f64.rand` opcodes are the `random` library (13), off unless
 `--enable=random`, and ask the host with the host ABI command
-`random-number_i64-generate`, so a record holds the numbers.
+`random-number_generate-i64`, so a record holds the numbers.
 
 Discouraged, because they break self-containment (#822). Each is off by
 default and has a deterministic alternative.

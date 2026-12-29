@@ -47,7 +47,7 @@ var Table = []Tag{
 	{"CommandRun", 0x20, VariantLibraryResource, RangeSystemLibrary, "t1-cx-library-osprocstate"},
 	{"HostAbiString", 0x21, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-cxabi"},
 	{"HostAbiBuffer", 0x22, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-cxabi"},
-	{"HostAbiFile", 0x23, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-cxabi"},
+	{"HostAbiOsFileDescriptor", 0x23, VariantLibraryResource, RangeSystemLibrary, "t1-cx-core-cxabi"},
 	{"HashState", 0x24, VariantObject, RangeSystemLibrary, "t1-cx-core-cipherstate"},
 	{"LlmContext", 0x25, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-cxabihostllmserver"},
 	{"LlmDecode", 0x26, VariantLibraryResource, RangeSystemLibrary, "t2-cx-host-cxabihostllmserver"},

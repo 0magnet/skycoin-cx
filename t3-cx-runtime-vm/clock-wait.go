@@ -12,8 +12,8 @@ import (
 // at A. A negative time is 0, as on the old loop.
 func (machine *Machine) timeSleepRun(reference *cxabi.CxAbiProgramRunHostReference, in *ir.Instr) Stop {
 	milliseconds := rI32(machine.MachineMemory, in.InstrA+machine.MachineFramePointer&-uint32(in.InstrMode&ir.InstrModeFrameA))
-	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
+	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, 0)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicWaitNanosecondsInputClockMonotonicNanosecondsToWaitOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
 	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
 		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 	}
@@ -27,7 +27,7 @@ func (machine *Machine) clockWaitRun(reference *cxabi.CxAbiProgramRunHostReferen
 		return machine.timeSleepRun(reference, in)
 	}
 	machine.machineResumePc += in.InstrN
-	if stop := machine.hostAbiOperandsRun(reference, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, operands); stop != stopSlow {
+	if stop := machine.hostAbiOperandsRun(reference, cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, operands); stop != stopSlow {
 		return stop
 	}
 	return machine.clockWaitStop(reference)

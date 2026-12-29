@@ -12,7 +12,7 @@ import (
 )
 
 // cxAbiHostServerStateCommandExecute executes one command in place and sends its output. The
-// output of cx-ir-run_exit-code-read goes out at the end of the run.
+// output of cx-ir-run_wait-for-exit-code goes out at the end of the run.
 func (server *CxAbiHostServerState) cxAbiHostServerStateCommandExecute(event cxAbiHostConnectionCommand) {
 	connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFindFof(event.cxAbiHostConnectionCommandConnectionGid)
 	if connection == nil {
@@ -26,7 +26,7 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateCommandExecute(event cxA
 		commandError = cxabi.CxAbiCommandStructErrorCodeCommandUnsupported
 	case len(command) < cxAbiHostServerCommandStructFixedSizeBytesReadFof(definition):
 		commandError = cxabi.CxAbiCommandStructErrorCodeInputOutOfRange
-	case definition.CxAbiCommandStructDefinitionTypeCode == CxAbiHostServerCommandStructTypeCodeAgentKeyCompare:
+	case definition.CxAbiCommandStructDefinitionTypeCode == CxAbiHostServerCommandStructTypeCodeAgentIdentifyByAgentKey:
 		if server.cxAbiHostServerStateAgentIndexFind(command) != connection.CxAbiHostConnectionAgentIndex {
 			commandError = cxabi.CxAbiCommandStructErrorCodeAgentKeyInvalid
 		}
@@ -42,15 +42,15 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateCommandExecute(event cxA
 		switch definition.CxAbiCommandStructDefinitionTypeCode {
 		case CxAbiHostServerCommandStructTypeCodeHostStateRemove:
 			server.cxAbiHostServerStateHostStateRemove(connection, gid)
-		case CxAbiHostServerCommandStructTypeCodeCxIrRunStart:
+		case CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource:
 			commandError = server.cxIrRunStart(run, gid, command)
-		case CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead:
+		case CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode:
 			if run.cxAbiHostServerCxIrRunRunningCheckFof() && run.cxAbiHostServerCxIrRunExitCodeRead == nil {
 				run.cxAbiHostServerCxIrRunExitCodeRead, run.cxAbiHostServerCxIrRunExitCodeReadConnection = command, event.cxAbiHostConnectionCommandConnectionGid
 				return
 			}
 			commandError = cxIrRunExitCodeRead(run, command)
-		case CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead:
+		case CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes:
 			command, commandError = server.cxIrRunPrintedBytesRead(run, command)
 		case CxAbiHostServerCommandStructTypeCodeCxIrRunStop:
 			commandError = cxabi.CxAbiCommandStructErrorCodeCxIrRunNotStarted
@@ -69,9 +69,9 @@ func (server *CxAbiHostServerState) hostStateCreate(connection *CxAbiHostConnect
 	fileSystem := sandbox.FileSystemMemoryMake()
 	options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{
 		CxAbiHostFilesInMemoryOptionsFileSystem:                fileSystem,
-		CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: command.CxAbiCommandStructFieldReadFof(CxAbiHostServerHostStateCreateClockWallStartNanosecondsOffset),
+		CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: command.CxAbiCommandStructFieldReadFof(CxAbiHostServerHostStateCreateInputClockWallStartNanosecondsSince1970UtcOffset),
 	}
-	copy(options.CxAbiHostFilesInMemoryOptionsRandomSeed[:], command[CxAbiHostServerHostStateCreateRandomSeedOffset:CxAbiHostServerHostStateCreateRandomSeedOffset+cxabi.CxAbiCommandStructFieldSizeBytes])
+	copy(options.CxAbiHostFilesInMemoryOptionsRandomSeed[:], command[CxAbiHostServerHostStateCreateInputRandomNumberGeneratorSeedOffset:CxAbiHostServerHostStateCreateInputRandomNumberGeneratorSeedOffset+cxabi.CxAbiCommandStructFieldSizeBytes])
 	host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(server.cxAbiHostServerStateHostStates, options)
 	if !created {
 		return cxabi.CxAbiCommandStructErrorCodeHostStateMngFull
@@ -79,7 +79,7 @@ func (server *CxAbiHostServerState) hostStateCreate(connection *CxAbiHostConnect
 	gid := host.CxAbiHostFilesInMemoryStateGid
 	connection.CxAbiHostConnectionHostStateGids = append(connection.CxAbiHostConnectionHostStateGids, gid)
 	server.cxAbiHostServerStateCxIrRuns[gidtag.GidSlotIndex(int64(gid))] = cxAbiHostServerCxIrRun{cxAbiHostServerCxIrRunHost: host, cxAbiHostServerCxIrRunFileSystem: fileSystem}
-	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerHostStateCreateHostStateGidOffset, int64(gid))
+	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerHostStateCreateOutputHostStateGidOffset, int64(gid))
 	return cxabi.CxAbiCommandStructErrorCodeNone
 }
 
@@ -103,8 +103,8 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateHostStateRelease(gid cxa
 
 // cxIrRunStart starts a run of the CX source in command on its own goroutine.
 func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gid cxabi.CxAbiHostStateGid, command cxabi.CxAbiCommandStructBytes) cxabi.CxAbiCommandStructErrorCode {
-	byteCount := command.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunStartCxSourceByteCountOffset)
-	if byteCount < 0 || byteCount > int64(len(command)-CxAbiHostServerCxIrRunStartBytesOffset) {
+	byteCount := command.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunStartFromCxSourceInputCxSourceByteCountOffset)
+	if byteCount < 0 || byteCount > int64(len(command)-CxAbiHostServerCxIrRunStartFromCxSourceInputCxSourceBytesOffset) {
 		return cxabi.CxAbiCommandStructErrorCodeInputOutOfRange
 	}
 	if run.cxAbiHostServerCxIrRunRunningCheckFof() {
@@ -120,7 +120,7 @@ func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gi
 	input := CxAbiHostServerCxIrRunInput{
 		CxAbiHostServerCxIrRunInputHost:          run.cxAbiHostServerCxIrRunHost,
 		CxAbiHostServerCxIrRunInputFileSystem:    run.cxAbiHostServerCxIrRunFileSystem,
-		CxAbiHostServerCxIrRunInputCxSource:      slices.Clone(command[CxAbiHostServerCxIrRunStartBytesOffset:][:byteCount]),
+		CxAbiHostServerCxIrRunInputCxSource:      slices.Clone(command[CxAbiHostServerCxIrRunStartFromCxSourceInputCxSourceBytesOffset:][:byteCount]),
 		CxAbiHostServerCxIrRunInputPrintedWriter: printed,
 		CxAbiHostServerCxIrRunInputStop:          stop,
 	}
@@ -158,17 +158,17 @@ func cxIrRunExitCodeRead(run *cxAbiHostServerCxIrRun, command cxabi.CxAbiCommand
 	if !run.cxAbiHostServerCxIrRunEnded {
 		return cxabi.CxAbiCommandStructErrorCodeCxIrRunExitCodeReadWaiting
 	}
-	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerCxIrRunExitCodeReadExitCodeOffset, int64(run.cxAbiHostServerCxIrRunExitCode))
+	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerCxIrRunWaitForExitCodeOutputCxIrRunExitCodeOffset, int64(run.cxAbiHostServerCxIrRunExitCode))
 	return cxabi.CxAbiCommandStructErrorCodeNone
 }
 
 // cxIrRunPrintedBytesRead returns a struct that is as long as the bytes it read.
 func (server *CxAbiHostServerState) cxIrRunPrintedBytesRead(run *cxAbiHostServerCxIrRun, command cxabi.CxAbiCommandStructBytes) (cxabi.CxAbiCommandStructBytes, cxabi.CxAbiCommandStructErrorCode) {
-	command = command[:CxAbiHostServerCxIrRunPrintedBytesReadBytesOffset]
-	binary.LittleEndian.PutUint32(command[cxabi.CxAbiCommandStructHeaderLengthOffset:], uint32(len(command)))
-	position := command.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunPrintedBytesReadPrintedPositionOffset)
-	byteCount := command.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunPrintedBytesReadByteCountOffset)
-	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerCxIrRunPrintedBytesReadByteCountReadOffset, 0)
+	command = command[:CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedBytesReadOffset]
+	binary.LittleEndian.PutUint32(command[cxabi.CxAbiCommandStructHeaderCommandStructByteCountOffset:], uint32(len(command)))
+	position := command.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunReadPrintedBytesInputCxIrRunPrintedFirstByteOffsetFromRunOutputStartOffset)
+	byteCount := command.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunReadPrintedBytesInputCxIrRunPrintedByteCountToReadOffset)
+	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedByteCountReadOffset, 0)
 	if run.cxAbiHostServerCxIrRunStop == nil {
 		return command, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotStarted
 	}
@@ -177,11 +177,11 @@ func (server *CxAbiHostServerState) cxIrRunPrintedBytesRead(run *cxAbiHostServer
 	}
 	printed := make([]byte, byteCount)
 	printed = printed[:run.cxAbiHostServerCxIrRunPrinted.cxAbiHostServerPrintedBytesReadFof(position, printed)]
-	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerCxIrRunPrintedBytesReadByteCountReadOffset, int64(len(printed)))
+	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedByteCountReadOffset, int64(len(printed)))
 	command = append(command, printed...)
 	for len(command)%cxabi.CxAbiCommandStructFieldSizeBytes != 0 {
 		command = append(command, 0)
 	}
-	binary.LittleEndian.PutUint32(command[cxabi.CxAbiCommandStructHeaderLengthOffset:], uint32(len(command)))
+	binary.LittleEndian.PutUint32(command[cxabi.CxAbiCommandStructHeaderCommandStructByteCountOffset:], uint32(len(command)))
 	return command, cxabi.CxAbiCommandStructErrorCodeNone
 }

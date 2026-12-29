@@ -25,7 +25,7 @@ func serverTestAgentConnect(t *testing.T, address net.Addr, key CxAbiHostServerA
 		t.Fatal(err)
 	}
 	agent := &serverTestAgent{tcpSocket}
-	output := agent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeAgentKeyCompare, key[:], int64(len(key)))
+	output := agent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeAgentIdentifyByAgentKey, key[:], int64(len(key)))
 	return agent, output.CxAbiCommandStructErrorCodeReadFof()
 }
 
@@ -80,5 +80,5 @@ func (agent *serverTestAgent) serverTestAgentHostStateCreate(t *testing.T) int64
 	if commandError := output.CxAbiCommandStructErrorCodeReadFof(); commandError != cxabi.CxAbiCommandStructErrorCodeNone {
 		t.Fatalf("host-state_create gives error %d", commandError)
 	}
-	return output.CxAbiCommandStructFieldReadFof(CxAbiHostServerHostStateCreateHostStateGidOffset)
+	return output.CxAbiCommandStructFieldReadFof(CxAbiHostServerHostStateCreateOutputHostStateGidOffset)
 }

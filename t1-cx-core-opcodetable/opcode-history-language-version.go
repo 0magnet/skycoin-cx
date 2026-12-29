@@ -407,6 +407,30 @@ package opcodetable
 // 2612290001  renamed      1055 cx-host-abi.file_open-append cx-host-abi.file_append-access-open
 // 2612290001  renamed      1060 cx-host-abi.file_size-read cx-host-abi.file_byte-count-read
 // 2612290001  renamed      1063 cx-host-abi.random_i64-generate cx-host-abi.random-number_i64-generate
+// 2612290002  renamed      1045 cx-host-abi.test_sum-product-calculate cx-host-abi.command-struct-test_calculate-i64-sum-and-product
+// 2612290002  renamed      1047 cx-host-abi.string_reference-remove cx-host-abi.string_remove-reference
+// 2612290002  renamed      1049 cx-host-abi.byte-buffer_reference-add cx-host-abi.byte-buffer_add-reference
+// 2612290002  renamed      1050 cx-host-abi.byte-buffer_reference-remove cx-host-abi.byte-buffer_remove-reference
+// 2612290002  renamed      1051 cx-host-abi.byte-buffer_bytes-write cx-host-abi.byte-buffer_write-bytes-from-command-struct
+// 2612290002  renamed      1052 cx-host-abi.byte-buffer_bytes-read cx-host-abi.byte-buffer_read-bytes-to-command-struct
+// 2612290002  renamed      1053 cx-host-abi.file_read-access-open cx-host-abi.os-file_open-with-read-access
+// 2612290002  renamed      1054 cx-host-abi.file_write-access-open cx-host-abi.os-file_open-with-write-access
+// 2612290002  renamed      1055 cx-host-abi.file_append-access-open cx-host-abi.os-file_open-with-append-access
+// 2612290002  renamed      1056 cx-host-abi.file_create cx-host-abi.os-file_create
+// 2612290002  renamed      1057 cx-host-abi.file_close cx-host-abi.os-file-descriptor_close
+// 2612290002  renamed      1058 cx-host-abi.file_bytes-read cx-host-abi.os-file-descriptor_read-bytes-to-byte-buffer
+// 2612290002  renamed      1059 cx-host-abi.file_bytes-write cx-host-abi.os-file-descriptor_write-bytes-from-byte-buffer
+// 2612290002  renamed      1060 cx-host-abi.file_byte-count-read cx-host-abi.os-file-descriptor_read-file-byte-count
+// 2612290002  renamed      1061 cx-host-abi.file_remove cx-host-abi.os-file_remove
+// 2612290002  renamed      1062 cx-host-abi.clock-monotonic_nanoseconds-read cx-host-abi.clock-monotonic_read-nanoseconds
+// 2612290002  renamed      1063 cx-host-abi.random-number_i64-generate cx-host-abi.random-number_generate-i64
+// 2612290002  renamed      1064 cx-host-abi.clock-wall_nanoseconds-read cx-host-abi.clock-wall_read-nanoseconds
+// 2612290002  renamed      1065 cx-host-abi.clock-monotonic_nanoseconds-wait cx-host-abi.clock-monotonic_wait-nanoseconds
+// 2612290002  renamed      1066 cx-host-abi-llm-context.context_create cx-host-abi-llm-context.llm-context_create
+// 2612290002  renamed      1067 cx-host-abi-llm-context.context_remove cx-host-abi-llm-context.llm-context_remove
+// 2612290002  renamed      1068 cx-host-abi-llm-asynchronous.decode-queue_context-add cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context
+// 2612290002  renamed      1069 cx-host-abi-llm-asynchronous.decode_tokens-read cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens
+// 2612290002  renamed      1070 cx-host-abi-llm-asynchronous.decode-queue_context-remove cx-host-abi-llm-asynchronous.llm-decode-queue_remove-llm-decode
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

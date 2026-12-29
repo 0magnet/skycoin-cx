@@ -40,13 +40,13 @@ func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.Provider,
 // CxAbiHostCommandExecuteFon executes command in place. A live host never ends the program.
 func (host *CxAbiHostOperatingSystem) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
-	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead:
+	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds:
 		host.clockMonotonicNanosecondsRead(command)
-	case cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate:
+	case cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64:
 		host.randomI64Generate(command)
-	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait:
+	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds:
 		host.clockMonotonicNanosecondsWait(command)
-	case cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead:
+	case cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds:
 		clockWallNanosecondsRead(command)
 	default:
 		host.cxAbiHostOperatingSystemResources.CxAbiHostStateCommandExecuteFon(command, bufferMemory)

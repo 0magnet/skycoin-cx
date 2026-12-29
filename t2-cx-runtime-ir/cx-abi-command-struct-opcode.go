@@ -4,32 +4,32 @@ import cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 
 // opcodeHostAbiCommandTypes is the command of each host ABI opcode. Read only.
 var opcodeHostAbiCommandTypes = [...]cxabi.CxAbiCommandStructTypeCode{
-	OpcodeHostAbiTestSumProductCalculate - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate,
-	OpcodeHostAbiStringCreate - OpcodeHostAbiFirst:                            cxabi.CxAbiCommandStructTypeCodeStringCreate,
-	OpcodeHostAbiStringReferenceRemove - OpcodeHostAbiFirst:                   cxabi.CxAbiCommandStructTypeCodeStringReferenceRemove,
-	OpcodeHostAbiByteBufferCreate - OpcodeHostAbiFirst:                        cxabi.CxAbiCommandStructTypeCodeByteBufferCreate,
-	OpcodeHostAbiByteBufferReferenceAdd - OpcodeHostAbiFirst:                  cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceAdd,
-	OpcodeHostAbiByteBufferReferenceRemove - OpcodeHostAbiFirst:               cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceRemove,
-	OpcodeHostAbiByteBufferBytesWrite - OpcodeHostAbiFirst:                    cxabi.CxAbiCommandStructTypeCodeByteBufferBytesWrite,
-	OpcodeHostAbiByteBufferBytesRead - OpcodeHostAbiFirst:                     cxabi.CxAbiCommandStructTypeCodeByteBufferBytesRead,
-	OpcodeHostAbiFileReadAccessOpen - OpcodeHostAbiFirst:                      cxabi.CxAbiCommandStructTypeCodeFileReadAccessOpen,
-	OpcodeHostAbiFileWriteAccessOpen - OpcodeHostAbiFirst:                     cxabi.CxAbiCommandStructTypeCodeFileWriteAccessOpen,
-	OpcodeHostAbiFileAppendAccessOpen - OpcodeHostAbiFirst:                    cxabi.CxAbiCommandStructTypeCodeFileAppendAccessOpen,
-	OpcodeHostAbiFileCreate - OpcodeHostAbiFirst:                              cxabi.CxAbiCommandStructTypeCodeFileCreate,
-	OpcodeHostAbiFileClose - OpcodeHostAbiFirst:                               cxabi.CxAbiCommandStructTypeCodeFileClose,
-	OpcodeHostAbiFileBytesRead - OpcodeHostAbiFirst:                           cxabi.CxAbiCommandStructTypeCodeFileBytesRead,
-	OpcodeHostAbiFileBytesWrite - OpcodeHostAbiFirst:                          cxabi.CxAbiCommandStructTypeCodeFileBytesWrite,
-	OpcodeHostAbiFileByteCountRead - OpcodeHostAbiFirst:                       cxabi.CxAbiCommandStructTypeCodeFileByteCountRead,
-	OpcodeHostAbiFileRemove - OpcodeHostAbiFirst:                              cxabi.CxAbiCommandStructTypeCodeFileRemove,
-	OpcodeHostAbiClockMonotonicNanosecondsRead - OpcodeHostAbiFirst:           cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead,
-	OpcodeHostAbiRandomNumberI64Generate - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate,
-	OpcodeHostAbiClockWallNanosecondsRead - OpcodeHostAbiFirst:                cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead,
-	OpcodeHostAbiClockMonotonicNanosecondsWait - OpcodeHostAbiFirst:           cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait,
-	OpcodeHostAbiLlmContextContextCreate - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeLlmContextContextCreate,
-	OpcodeHostAbiLlmContextContextRemove - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeLlmContextContextRemove,
-	OpcodeHostAbiLlmAsynchronousDecodeQueueContextAdd - OpcodeHostAbiFirst:    cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextAdd,
-	OpcodeHostAbiLlmAsynchronousDecodeTokensRead - OpcodeHostAbiFirst:         cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeTokensRead,
-	OpcodeHostAbiLlmAsynchronousDecodeQueueContextRemove - OpcodeHostAbiFirst: cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextRemove,
+	OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct - OpcodeHostAbiFirst: cxabi.CxAbiCommandStructTypeCodeCommandStructTestCalculateI64SumAndProduct,
+	OpcodeHostAbiStringCreate - OpcodeHostAbiFirst:                               cxabi.CxAbiCommandStructTypeCodeStringCreate,
+	OpcodeHostAbiStringRemoveReference - OpcodeHostAbiFirst:                      cxabi.CxAbiCommandStructTypeCodeStringRemoveReference,
+	OpcodeHostAbiByteBufferCreate - OpcodeHostAbiFirst:                           cxabi.CxAbiCommandStructTypeCodeByteBufferCreate,
+	OpcodeHostAbiByteBufferAddReference - OpcodeHostAbiFirst:                     cxabi.CxAbiCommandStructTypeCodeByteBufferAddReference,
+	OpcodeHostAbiByteBufferRemoveReference - OpcodeHostAbiFirst:                  cxabi.CxAbiCommandStructTypeCodeByteBufferRemoveReference,
+	OpcodeHostAbiByteBufferWriteBytesFromCommandStruct - OpcodeHostAbiFirst:      cxabi.CxAbiCommandStructTypeCodeByteBufferWriteBytesFromCommandStruct,
+	OpcodeHostAbiByteBufferReadBytesToCommandStruct - OpcodeHostAbiFirst:         cxabi.CxAbiCommandStructTypeCodeByteBufferReadBytesToCommandStruct,
+	OpcodeHostAbiOsFileOpenWithReadAccess - OpcodeHostAbiFirst:                   cxabi.CxAbiCommandStructTypeCodeOsFileOpenWithReadAccess,
+	OpcodeHostAbiOsFileOpenWithWriteAccess - OpcodeHostAbiFirst:                  cxabi.CxAbiCommandStructTypeCodeOsFileOpenWithWriteAccess,
+	OpcodeHostAbiOsFileOpenWithAppendAccess - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeOsFileOpenWithAppendAccess,
+	OpcodeHostAbiOsFileCreate - OpcodeHostAbiFirst:                               cxabi.CxAbiCommandStructTypeCodeOsFileCreate,
+	OpcodeHostAbiOsFileDescriptorClose - OpcodeHostAbiFirst:                      cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorClose,
+	OpcodeHostAbiOsFileDescriptorReadBytesToByteBuffer - OpcodeHostAbiFirst:      cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer,
+	OpcodeHostAbiOsFileDescriptorWriteBytesFromByteBuffer - OpcodeHostAbiFirst:   cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromByteBuffer,
+	OpcodeHostAbiOsFileDescriptorReadFileByteCount - OpcodeHostAbiFirst:          cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadFileByteCount,
+	OpcodeHostAbiOsFileRemove - OpcodeHostAbiFirst:                               cxabi.CxAbiCommandStructTypeCodeOsFileRemove,
+	OpcodeHostAbiClockMonotonicReadNanoseconds - OpcodeHostAbiFirst:              cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds,
+	OpcodeHostAbiRandomNumberGenerateI64 - OpcodeHostAbiFirst:                    cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64,
+	OpcodeHostAbiClockWallReadNanoseconds - OpcodeHostAbiFirst:                   cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds,
+	OpcodeHostAbiClockMonotonicWaitNanoseconds - OpcodeHostAbiFirst:              cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds,
+	OpcodeHostAbiLlmContextCreate - OpcodeHostAbiFirst:                           cxabi.CxAbiCommandStructTypeCodeLlmContextCreate,
+	OpcodeHostAbiLlmContextRemove - OpcodeHostAbiFirst:                           cxabi.CxAbiCommandStructTypeCodeLlmContextRemove,
+	OpcodeHostAbiLlmDecodeQueueAddLlmContext - OpcodeHostAbiFirst:                cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueAddLlmContext,
+	OpcodeHostAbiLlmDecodeReadDecodedTokens - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeLlmDecodeReadDecodedTokens,
+	OpcodeHostAbiLlmDecodeQueueRemoveLlmDecode - OpcodeHostAbiFirst:              cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueRemoveLlmDecode,
 }
 
 // OpcodeHostAbiCommandType returns the command of op, for which OpcodeHostAbi
@@ -60,7 +60,7 @@ func imageCheckHostAbiOperands(op Opcode, operands []Instr) bool {
 			continue
 		}
 		output := in.InstrA >= outputsStart && in.InstrA < uint32(cxabi.CxAbiCommandStructFixedSizeBytesTable[index]) && in.InstrA%cxabi.CxAbiCommandStructFieldSizeBytes == 0
-		if in.InstrOpcode != OpcodeCallResult || !output && in.InstrA != cxabi.CxAbiCommandStructHeaderErrorCodeOffset {
+		if in.InstrOpcode != OpcodeCallResult || !output && in.InstrA != cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset {
 			return false
 		}
 	}

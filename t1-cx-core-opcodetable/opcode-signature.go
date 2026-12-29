@@ -133,13 +133,13 @@ var opcodeLibraryAssignmentTable = [...]OpcodeLibraryAssignment{
 	{"i8.rand", LibraryCodeRandom}, {"i16.rand", LibraryCodeRandom}, {"i32.rand", LibraryCodeRandom}, {"i64.rand", LibraryCodeRandom},
 	{"ui8.rand", LibraryCodeRandom}, {"ui16.rand", LibraryCodeRandom}, {"ui32.rand", LibraryCodeRandom}, {"ui64.rand", LibraryCodeRandom},
 	{"f32.rand", LibraryCodeRandom}, {"f64.rand", LibraryCodeRandom},
-	{"cx-host-abi.clock-monotonic_nanoseconds-read", LibraryCodeClock}, {"cx-host-abi.clock-wall_nanoseconds-read", LibraryCodeClock},
-	{"cx-host-abi.clock-monotonic_nanoseconds-wait", LibraryCodeClock},
-	{"cx-host-abi.random-number_i64-generate", LibraryCodeRandom},
-	{"cx-host-abi-llm-context.context_create", LibraryCodeLlmContext}, {"cx-host-abi-llm-context.context_remove", LibraryCodeLlmContext},
-	{"cx-host-abi-llm-asynchronous.decode-queue_context-add", LibraryCodeLlmAsynchronous},
-	{"cx-host-abi-llm-asynchronous.decode_tokens-read", LibraryCodeLlmAsynchronous},
-	{"cx-host-abi-llm-asynchronous.decode-queue_context-remove", LibraryCodeLlmAsynchronous},
+	{"cx-host-abi.clock-monotonic_read-nanoseconds", LibraryCodeClock}, {"cx-host-abi.clock-wall_read-nanoseconds", LibraryCodeClock},
+	{"cx-host-abi.clock-monotonic_wait-nanoseconds", LibraryCodeClock},
+	{"cx-host-abi.random-number_generate-i64", LibraryCodeRandom},
+	{"cx-host-abi-llm-context.llm-context_create", LibraryCodeLlmContext}, {"cx-host-abi-llm-context.llm-context_remove", LibraryCodeLlmContext},
+	{"cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context", LibraryCodeLlmAsynchronous},
+	{"cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens", LibraryCodeLlmAsynchronous},
+	{"cx-host-abi-llm-asynchronous.llm-decode-queue_remove-llm-decode", LibraryCodeLlmAsynchronous},
 }
 
 // opcodeLibraryByCode is the library of each opcode of

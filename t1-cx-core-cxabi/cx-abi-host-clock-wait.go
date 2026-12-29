@@ -1,6 +1,6 @@
 package cxabi
 
-// CxAbiHostClockWait is a CxAbiHost whose clock-monotonic_nanoseconds-wait only
+// CxAbiHostClockWait is a CxAbiHost whose clock-monotonic_wait-nanoseconds only
 // starts the wait, so the run can return to its caller. A replay has none.
 type CxAbiHostClockWait interface {
 	// CxAbiHostClockWaitNanosecondsReadFof returns the rest of the wait, 0 when it is

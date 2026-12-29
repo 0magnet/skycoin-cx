@@ -1144,11 +1144,11 @@ cx --enable=file,net program.cx
 | `meta` | every function of `sys/meta`, see [The meta library](#the-meta-library) |
 | `cxir` | every function of `sys/cxir`, see [The cxir library](#the-cxir-library) |
 | `compiler` | every function of `sys/compiler`, see [The compiler library](#the-compiler-library) |
-| `cx-host-abi` | the test, string and buffer commands of `sys/cx_host_abi`, see [docs/CxHostAbi.md](docs/CxHostAbi.md) |
-| `cx-host-abi-llm-context` | `context_create` and `context_remove` of `sys/cx_host_abi_llm_context`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
+| `cx-host-abi` | the test, string and byte buffer commands of `sys/cx_host_abi`, see [docs/CxHostAbi.md](docs/CxHostAbi.md) |
+| `cx-host-abi-llm-context` | `llm_context_create` and `llm_context_remove` of `sys/cx_host_abi_llm_context`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
 | `cx-host-abi-llm-asynchronous` | every function of `sys/cx_host_abi_llm_asynchronous`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
 | `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
-| `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_number_i64_generate` of `sys/cx_host_abi`. Discouraged, see below |
+| `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_number_generate_i64` of `sys/cx_host_abi`. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
 
 `os.Exit`, `sys/regexp` and `sys/string` are not system libraries. They
@@ -5820,3 +5820,36 @@ name is a compile error.
 | 1055 | `file_open_append` | `file_append_access_open` |
 | 1060 | `file_size_read` | `file_byte_count_read` |
 | 1063 | `random_i64_generate` | `random_number_i64_generate` |
+
+## Version 2612290002, 2026-12-29
+
+Twenty-four functions of the host ABIs have a new name, the object, then the verb, then
+what the verb needs. The opcodes, parameters and results stay the same. An old name is a
+compile error. The global `cx_host_abi.buffer_memory` is `cx_host_abi.byte_buffer_memory`.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 1045 | `test_sum_product_calculate` | `command_struct_test_calculate_i64_sum_and_product` |
+| 1047 | `string_reference_remove` | `string_remove_reference` |
+| 1049 | `byte_buffer_reference_add` | `byte_buffer_add_reference` |
+| 1050 | `byte_buffer_reference_remove` | `byte_buffer_remove_reference` |
+| 1051 | `byte_buffer_bytes_write` | `byte_buffer_write_bytes_from_command_struct` |
+| 1052 | `byte_buffer_bytes_read` | `byte_buffer_read_bytes_to_command_struct` |
+| 1053 | `file_read_access_open` | `os_file_open_with_read_access` |
+| 1054 | `file_write_access_open` | `os_file_open_with_write_access` |
+| 1055 | `file_append_access_open` | `os_file_open_with_append_access` |
+| 1056 | `file_create` | `os_file_create` |
+| 1057 | `file_close` | `os_file_descriptor_close` |
+| 1058 | `file_bytes_read` | `os_file_descriptor_read_bytes_to_byte_buffer` |
+| 1059 | `file_bytes_write` | `os_file_descriptor_write_bytes_from_byte_buffer` |
+| 1060 | `file_byte_count_read` | `os_file_descriptor_read_file_byte_count` |
+| 1061 | `file_remove` | `os_file_remove` |
+| 1062 | `clock_monotonic_nanoseconds_read` | `clock_monotonic_read_nanoseconds` |
+| 1063 | `random_number_i64_generate` | `random_number_generate_i64` |
+| 1064 | `clock_wall_nanoseconds_read` | `clock_wall_read_nanoseconds` |
+| 1065 | `clock_monotonic_nanoseconds_wait` | `clock_monotonic_wait_nanoseconds` |
+| 1066 | `context_create` | `llm_context_create` |
+| 1067 | `context_remove` | `llm_context_remove` |
+| 1068 | `decode_queue_context_add` | `llm_decode_queue_add_llm_context` |
+| 1069 | `decode_tokens_read` | `llm_decode_read_decoded_tokens` |
+| 1070 | `decode_queue_context_remove` | `llm_decode_queue_remove_llm_decode` |

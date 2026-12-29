@@ -43,11 +43,11 @@ func (machine *Machine) randomNumberGenerate(reference *cxabi.CxAbiProgramRunHos
 	}
 	if !ranged || maximum > minimum {
 		for accepted := false; !accepted; {
-			command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate, 0)
+			command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, 0)
 			if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
 				return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
 			}
-			randomBits, accepted = uint64(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructRandomNumberI64GenerateNumberOffset)), true
+			randomBits, accepted = uint64(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructRandomNumberGenerateI64OutputRandomNumberI64Offset)), true
 			if count != 0 {
 				randomBits, accepted = cxabi.CxAbiRandomNumberReduceFof(randomBits, count)
 			}

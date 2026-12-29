@@ -18,7 +18,7 @@ func (s *state) timeSleep(code []ir.Instr, inputs []ast.CXTypeSignatureIndex) ([
 	if reason != ReasonNone {
 		return code, false
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeHostAbiClockMonotonicNanosecondsWait, InstrM: uint32(valuetypes.I32)}
+	in := ir.Instr{InstrOpcode: ir.OpcodeHostAbiClockMonotonicWaitNanoseconds, InstrM: uint32(valuetypes.I32)}
 	operandSet(s.stateProgram, &in, 0, milliseconds)
 	return append(lowered, in), true
 }

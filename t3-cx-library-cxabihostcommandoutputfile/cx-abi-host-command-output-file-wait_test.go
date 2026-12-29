@@ -12,8 +12,8 @@ import (
 func outputFileWaitTestRun(t *testing.T, host cxabi.CxAbiHost, waitNanoseconds int64) (reference *cxabi.CxAbiProgramRunHostReference, ran bool) {
 	t.Helper()
 	reference = cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
-	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, waitNanoseconds)
+	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, 0)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicWaitNanosecondsInputClockMonotonicNanosecondsToWaitOffset, waitNanoseconds)
 	return reference, reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, nil)
 }
 

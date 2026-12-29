@@ -11,39 +11,39 @@ import (
 func CxAbiOpcodeDispatchFon(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 1045:
-		OpTestSumProductCalculate(prgrm, inputs, outputs)
+		OpCommandStructTestCalculateI64SumAndProduct(prgrm, inputs, outputs)
 	case 1046:
 		OpStringCreate(prgrm, inputs, outputs)
 	case 1047:
-		OpStringReferenceRemove(prgrm, inputs, outputs)
+		OpStringRemoveReference(prgrm, inputs, outputs)
 	case 1048:
 		OpByteBufferCreate(prgrm, inputs, outputs)
 	case 1049:
-		OpByteBufferReferenceAdd(prgrm, inputs, outputs)
+		OpByteBufferAddReference(prgrm, inputs, outputs)
 	case 1050:
-		OpByteBufferReferenceRemove(prgrm, inputs, outputs)
+		OpByteBufferRemoveReference(prgrm, inputs, outputs)
 	case 1051:
-		OpByteBufferBytesWrite(prgrm, inputs, outputs)
+		OpByteBufferWriteBytesFromCommandStruct(prgrm, inputs, outputs)
 	case 1052:
-		OpByteBufferBytesRead(prgrm, inputs, outputs)
+		OpByteBufferReadBytesToCommandStruct(prgrm, inputs, outputs)
 	case 1062:
-		OpClockMonotonicNanosecondsRead(prgrm, inputs, outputs)
+		OpClockMonotonicReadNanoseconds(prgrm, inputs, outputs)
 	case 1063:
-		OpRandomNumberI64Generate(prgrm, inputs, outputs)
+		OpRandomNumberGenerateI64(prgrm, inputs, outputs)
 	case 1064:
-		OpClockWallNanosecondsRead(prgrm, inputs, outputs)
+		OpClockWallReadNanoseconds(prgrm, inputs, outputs)
 	case 1065:
-		OpClockMonotonicNanosecondsWait(prgrm, inputs, outputs)
+		OpClockMonotonicWaitNanoseconds(prgrm, inputs, outputs)
 	case 1066:
-		OpLlmContextContextCreate(prgrm, inputs, outputs)
+		OpLlmContextCreate(prgrm, inputs, outputs)
 	case 1067:
-		OpLlmContextContextRemove(prgrm, inputs, outputs)
+		OpLlmContextRemove(prgrm, inputs, outputs)
 	case 1068:
-		OpLlmAsynchronousDecodeQueueContextAdd(prgrm, inputs, outputs)
+		OpLlmDecodeQueueAddLlmContext(prgrm, inputs, outputs)
 	case 1069:
-		OpLlmAsynchronousDecodeTokensRead(prgrm, inputs, outputs)
+		OpLlmDecodeReadDecodedTokens(prgrm, inputs, outputs)
 	case 1070:
-		OpLlmAsynchronousDecodeQueueContextRemove(prgrm, inputs, outputs)
+		OpLlmDecodeQueueRemoveLlmDecode(prgrm, inputs, outputs)
 	default:
 		return false
 	}

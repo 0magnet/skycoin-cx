@@ -28,7 +28,7 @@ func cxAbiHostCommandOutputFileEntriesCheck(entries []byte) error {
 		if len(entries) < sizeBytes {
 			return cxAbiHostCommandOutputFileError("the output file is cut off")
 		}
-		if commandType == cxabi.CxAbiCommandStructTypeCodeFileBytesRead {
+		if commandType == cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer {
 			byteCount := int64(binary.LittleEndian.Uint64(entries[cxAbiHostCommandOutputFileEntryHeaderSizeBytes:]))
 			if byteCount < 0 || byteCount > int64(len(entries)-sizeBytes) {
 				return cxAbiHostCommandOutputFileError("the output file is cut off")

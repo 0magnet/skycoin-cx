@@ -206,7 +206,7 @@ func generate() (*generated, error) {
 			gen.codeCount = row.Code + 1
 		}
 		if defined[row.Code] {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: nativeNameOf(row.BuiltinName), NativeNameCode: row.Code})
+			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: opcodetable.OpcodeNativeNameMakeFof(row.BuiltinName), NativeNameCode: row.Code})
 		}
 	}
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
@@ -270,10 +270,4 @@ func definitionGroup(row opcodetable.OpcodeDefinition) (opcodetable.OpcodeGroup,
 		group = opcodetable.OpcodeGroupOsproc
 	}
 	return group, known
-}
-
-// nativeNameOf returns the name a program calls the opcode by. A CX name has
-// no hyphen, so cx-host-abi.test_sum-product-calculate is cx_host_abi.test_sum_product_calculate.
-func nativeNameOf(opcodeName opcodetable.CXBuiltinName) opcodetable.CXBuiltinName {
-	return opcodetable.CXBuiltinName(strings.ReplaceAll(string(opcodeName), "-", "_"))
 }

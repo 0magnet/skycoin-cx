@@ -58,7 +58,7 @@ func (s *state) hostAbiCommand(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator
 		}
 		in := ir.Instr{InstrOpcode: ir.OpcodeCallResult, InstrA: hostAbiFieldOffset(len(inputs) + i), InstrN: cxabi.CxAbiCommandStructFieldSizeBytes}
 		if i == calleeOutputCount-1 {
-			in.InstrA = cxabi.CxAbiCommandStructHeaderErrorCodeOffset
+			in.InstrA = cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset
 		}
 		operandSet(prgrm, &in, 2, output)
 		operands = append(operands, in)

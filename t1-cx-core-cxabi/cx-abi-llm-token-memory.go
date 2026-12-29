@@ -9,7 +9,7 @@ const (
 )
 
 // CxAbiLlmTokenSizeBytes is the size of a token, an i32, and CxAbiLlmTokenMemoryTokenCount the count of
-// tokens in token_memory, which has the size of buffer_memory.
+// tokens in token_memory, which has the size of byte_buffer_memory.
 const (
 	CxAbiLlmTokenSizeBytes        = 4
 	CxAbiLlmTokenMemoryTokenCount = CxAbiBufferMemorySizeBytes / CxAbiLlmTokenSizeBytes

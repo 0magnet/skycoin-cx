@@ -6,8 +6,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-func OpTestSumProductCalculate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate, inputs, outputs)
+func OpCommandStructTestCalculateI64SumAndProduct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeCommandStructTestCalculateI64SumAndProduct, inputs, outputs)
 }
 
 // OpStringCreate is string_create(text str) (string i64, error i64).
@@ -17,47 +17,47 @@ func OpStringCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 	if !taken {
 		return
 	}
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructStringCreateByteCountOffset, int64(len(text)))
-	copy(command[cxabi.CxAbiCommandStructStringCreateBytesOffset:], text)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructStringCreateInputStringByteCountOffset, int64(len(text)))
+	copy(command[cxabi.CxAbiCommandStructStringCreateInputStringBytesOffset:], text)
 	cxAbiCommandFinish(prgrm, command, 1, outputs)
 }
 
-func OpStringReferenceRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeStringReferenceRemove, inputs, outputs)
+func OpStringRemoveReference(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeStringRemoveReference, inputs, outputs)
 }
 
 func OpByteBufferCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, inputs, outputs)
 }
 
-func OpByteBufferReferenceAdd(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceAdd, inputs, outputs)
+func OpByteBufferAddReference(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferAddReference, inputs, outputs)
 }
 
-func OpByteBufferReferenceRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceRemove, inputs, outputs)
+func OpByteBufferRemoveReference(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferRemoveReference, inputs, outputs)
 }
 
-// OpByteBufferBytesWrite is byte_buffer_bytes_write(buffer i64, start i64, count i64, bytes)
-// (error i64), with the bytes in a ui8 array or slice.
-func OpByteBufferBytesWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferBytesWrite, inputs, outputs)
+// OpByteBufferWriteBytesFromCommandStruct takes (buffer i64, start i64, count i64, bytes)
+// and returns (error i64), with the bytes in a ui8 array or slice.
+func OpByteBufferWriteBytesFromCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferWriteBytesFromCommandStruct, inputs, outputs)
 	if command == nil {
 		return
 	}
-	copy(command[cxabi.CxAbiCommandStructByteBufferBytesWriteBytesOffset:], content)
+	copy(command[cxabi.CxAbiCommandStructByteBufferWriteBytesFromCommandStructInputByteBufferBytesToWriteOffset:], content)
 	cxAbiCommandFinish(prgrm, command, 3, outputs)
 }
 
-// OpByteBufferBytesRead is byte_buffer_bytes_read(buffer i64, start i64, count i64, bytes)
-// (error i64). An error leaves the bytes of the program as they were.
-func OpByteBufferBytesRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferBytesRead, inputs, outputs)
+// OpByteBufferReadBytesToCommandStruct takes (buffer i64, start i64, count i64, bytes),
+// and returns (error i64). An error leaves the bytes of the program as they were.
+func OpByteBufferReadBytesToCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferReadBytesToCommandStruct, inputs, outputs)
 	if command == nil {
 		return
 	}
 	if cxAbiCommandFinish(prgrm, command, 3, outputs) && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
-		copy(content, command[cxabi.CxAbiCommandStructByteBufferBytesReadBytesOffset:])
+		copy(content, command[cxabi.CxAbiCommandStructByteBufferReadBytesToCommandStructOutputByteBufferBytesReadOffset:])
 	}
 }
 
@@ -90,51 +90,51 @@ func cxAbiBytesCommandTake(prgrm *ast.CXProgram, commandType cxabi.CxAbiCommandS
 	return command, content[:count]
 }
 
-// OpClockMonotonicNanosecondsRead and OpClockWallNanosecondsRead belong to the
+// OpClockMonotonicReadNanoseconds and OpClockWallReadNanoseconds belong to the
 // library clock, as time.UnixNano does.
-func OpClockMonotonicNanosecondsRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, inputs, outputs)
+func OpClockMonotonicReadNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, inputs, outputs)
 }
 
-func OpClockWallNanosecondsRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, inputs, outputs)
+func OpClockWallReadNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds, inputs, outputs)
 }
 
-// OpRandomNumberI64Generate belongs to the library random, as i64.rand does.
-func OpRandomNumberI64Generate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate, inputs, outputs)
+// OpRandomNumberGenerateI64 belongs to the library random, as i64.rand does.
+func OpRandomNumberGenerateI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, inputs, outputs)
 }
 
-// OpClockMonotonicNanosecondsWait belongs to the library clock, as time.Sleep.
-func OpClockMonotonicNanosecondsWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, inputs, outputs)
+// OpClockMonotonicWaitNanoseconds belongs to the library clock, as time.Sleep.
+func OpClockMonotonicWaitNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, inputs, outputs)
 	prgrm.ProgramTimeWaitRun()
 }
 
-func OpLlmContextContextCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmContextContextCreate, inputs, outputs)
+func OpLlmContextCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmContextCreate, inputs, outputs)
 }
 
-func OpLlmContextContextRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmContextContextRemove, inputs, outputs)
+func OpLlmContextRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmContextRemove, inputs, outputs)
 }
 
-func OpLlmAsynchronousDecodeQueueContextAdd(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextAdd, inputs, outputs)
+func OpLlmDecodeQueueAddLlmContext(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueAddLlmContext, inputs, outputs)
 }
 
-// OpLlmAsynchronousDecodeTokensRead waits for the output before the command runs, so
+// OpLlmDecodeReadDecodedTokens waits for the output before the command runs, so
 // nothing of the program shows the wait.
-func OpLlmAsynchronousDecodeTokensRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpLlmDecodeReadDecodedTokens(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if !prgrm.ProgramDecodeWaitRun(inputs[0].I64Get(prgrm)) {
 		return
 	}
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeTokensRead, inputs, outputs)
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmDecodeReadDecodedTokens, inputs, outputs)
 	if commandError := cxabi.CxAbiCommandStructErrorCode(outputs[2].I64Get(prgrm)); commandError.CxAbiCommandStructErrorCodeRunEndCheckFof() && !prgrm.RuntimeFaultRaised() {
 		ast.RuntimeFaultRaise(prgrm, cxabi.CxAbiLlmDecodeRunEndError(commandError))
 	}
 }
 
-func OpLlmAsynchronousDecodeQueueContextRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextRemove, inputs, outputs)
+func OpLlmDecodeQueueRemoveLlmDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueRemoveLlmDecode, inputs, outputs)
 }

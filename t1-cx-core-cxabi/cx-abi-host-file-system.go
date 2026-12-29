@@ -5,7 +5,7 @@ package cxabi
 type CxAbiHostFileSystem interface {
 	// CxAbiHostFileSystemFileOpenFon opens path for access. With created it makes the file or
 	// empties it, without it a missing file is an error.
-	CxAbiHostFileSystemFileOpenFon(path []byte, access CxAbiFileAccessCode, created bool) (int64, CxAbiCommandStructErrorCode)
+	CxAbiHostFileSystemFileOpenFon(path []byte, access CxAbiOsFileDescriptorAccessCode, created bool) (int64, CxAbiCommandStructErrorCode)
 	CxAbiHostFileSystemFileCloseFon(resource int64) CxAbiCommandStructErrorCode
 	// CxAbiHostFileSystemFileBytesReadFon fills target from position on. The end of the file
 	// gives a smaller count and no error.

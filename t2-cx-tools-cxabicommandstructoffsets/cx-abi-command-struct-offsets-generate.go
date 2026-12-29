@@ -106,16 +106,16 @@ func cxAbiCommandStructOffsetsSourceMakeFof() ([]byte, error) {
 				return nil, fmt.Errorf("%s has type %d, not above the row before it", definition.CxAbiCommandStructDefinitionNameText, definition.CxAbiCommandStructDefinitionTypeCode)
 			}
 			previousIndex = commandIndex
-			if definition.CxAbiCommandStructDefinitionTypeCode.CxAbiCommandStructTypeCodeVariableSizeCheckFof() != (definition.CxAbiCommandStructDefinitionVariableBytesDirection != cxabi.CxAbiCommandStructVariableBytesDirectionNone) {
+			if definition.CxAbiCommandStructDefinitionTypeCode.CxAbiCommandStructTypeCodeVariableSizeCheckFof() != (definition.CxAbiCommandStructDefinitionBytesFieldName != "") {
 				return nil, fmt.Errorf("%s has the wrong variable size bit", definition.CxAbiCommandStructDefinitionNameText)
 			}
-			commandGoName := commandAbi.CxAbiDefinitionGoNamePrefixText + cxAbiGoNameMakeFof(string(definition.CxAbiCommandStructDefinitionNameText))
+			commandGoName := cxAbiGoNameMakeFof(string(definition.CxAbiCommandStructDefinitionNameText))
 			fmt.Fprintf(&b, "\tCxAbiCommandStructTypeCode%s CxAbiCommandStructTypeCode = 0x%04X\n", commandGoName, uint16(definition.CxAbiCommandStructDefinitionTypeCode))
 			for field, fieldName := range cxAbiCommandStructFieldNamesReadFof(definition) {
 				fmt.Fprintf(&b, "\tCxAbiCommandStruct%s%sOffset = %d\n", commandGoName, cxAbiGoNameMakeFof(string(fieldName)), cxabi.CxAbiCommandStructHeaderSizeBytes+cxabi.CxAbiCommandStructFieldSizeBytes*field)
 			}
-			if definition.CxAbiCommandStructDefinitionVariableBytesDirection != cxabi.CxAbiCommandStructVariableBytesDirectionNone {
-				fmt.Fprintf(&b, "\tCxAbiCommandStruct%sBytesOffset = %d\n", commandGoName, cxAbiCommandStructFixedSizeBytesCountFof(definition))
+			if bytesFieldName := definition.CxAbiCommandStructDefinitionBytesFieldName; bytesFieldName != "" {
+				fmt.Fprintf(&b, "\tCxAbiCommandStruct%s%sOffset = %d\n", commandGoName, cxAbiGoNameMakeFof(string(bytesFieldName)), cxAbiCommandStructFixedSizeBytesCountFof(definition))
 			}
 			fmt.Fprintf(&sizes, "\t%d: %d,\n", commandIndex, cxAbiCommandStructFixedSizeBytesCountFof(definition))
 			fmt.Fprintf(&inputCounts, "\t%d: %d,\n", commandIndex, len(definition.CxAbiCommandStructDefinitionInputFieldNames))
@@ -129,11 +129,12 @@ func cxAbiCommandStructOffsetsSourceMakeFof() ([]byte, error) {
 	return format.Source(b.Bytes())
 }
 
-// cxAbiCommandStructFieldNamesJoinFof joins names, and says when there are none.
-func cxAbiCommandStructFieldNamesJoinFof(names []cxabi.CxAbiCommandStructFieldNameText) string {
+// cxAbiCommandStructFieldOffsetsJoinFof joins names, each after its offset. The first one
+// lies at offset.
+func cxAbiCommandStructFieldOffsetsJoinFof(names []cxabi.CxAbiCommandStructFieldNameText, offset int) string {
 	texts := make([]string, len(names))
 	for index, fieldName := range names {
-		texts[index] = "`" + string(fieldName) + "`"
+		texts[index] = fmt.Sprintf("%d `%s`", offset+cxabi.CxAbiCommandStructFieldSizeBytes*index, fieldName)
 	}
 	if len(texts) == 0 {
 		return "none"
@@ -141,10 +142,10 @@ func cxAbiCommandStructFieldNamesJoinFof(names []cxabi.CxAbiCommandStructFieldNa
 	return strings.Join(texts, ", ")
 }
 
-// documentTables returns the command table and the struct of each command. With
-// abiNamed each name starts with its host ABI.
+// cxAbiDocumentTablesMakeFof returns the table of the commands with the offset of each field.
+// With abiNamed each name starts with its host ABI.
 func cxAbiDocumentTablesMakeFof(commandAbis []cxabi.CxAbiDefinition, abiNamed bool) []byte {
-	var commands, offsetRows bytes.Buffer
+	var commands bytes.Buffer
 	for _, commandAbi := range commandAbis {
 		abiPrefix := ""
 		if abiNamed {
@@ -152,23 +153,15 @@ func cxAbiDocumentTablesMakeFof(commandAbis []cxabi.CxAbiDefinition, abiNamed bo
 		}
 		for index := range commandAbi.CxAbiDefinitionCommandStructDefinitions {
 			definition := &commandAbi.CxAbiDefinitionCommandStructDefinitions[index]
-			inputs, outputs, structBytes := cxAbiCommandStructFieldNamesJoinFof(definition.CxAbiCommandStructDefinitionInputFieldNames), cxAbiCommandStructFieldNamesJoinFof(definition.CxAbiCommandStructDefinitionOutputFieldNames), fmt.Sprint(cxAbiCommandStructFixedSizeBytesCountFof(definition))
-			switch definition.CxAbiCommandStructDefinitionVariableBytesDirection {
-			case cxabi.CxAbiCommandStructVariableBytesDirectionInput:
-				inputs, structBytes = inputs+", bytes", structBytes+" + n"
-			case cxabi.CxAbiCommandStructVariableBytesDirectionOutput:
-				outputs, structBytes = "bytes", structBytes+" + n"
+			fixedSizeBytes := cxAbiCommandStructFixedSizeBytesCountFof(definition)
+			bytesField, structBytes := "none", fmt.Sprint(fixedSizeBytes)
+			if definition.CxAbiCommandStructDefinitionBytesFieldName != "" {
+				bytesField, structBytes = fmt.Sprintf("%d `%s`", fixedSizeBytes, definition.CxAbiCommandStructDefinitionBytesFieldName), structBytes+" + n"
 			}
-			fmt.Fprintf(&commands, "| `0x%04X` | `%s%s` | %s | %s | %s |\n", uint16(definition.CxAbiCommandStructDefinitionTypeCode), abiPrefix, definition.CxAbiCommandStructDefinitionNameText, inputs, outputs, structBytes)
-			var offsets []string
-			for field, fieldName := range cxAbiCommandStructFieldNamesReadFof(definition) {
-				offsets = append(offsets, fmt.Sprintf("%d `%s`", cxabi.CxAbiCommandStructHeaderSizeBytes+cxabi.CxAbiCommandStructFieldSizeBytes*field, fieldName))
-			}
-			if definition.CxAbiCommandStructDefinitionVariableBytesDirection != cxabi.CxAbiCommandStructVariableBytesDirectionNone {
-				offsets = append(offsets, fmt.Sprintf("%d bytes", cxAbiCommandStructFixedSizeBytesCountFof(definition)))
-			}
-			fmt.Fprintf(&offsetRows, "| `%s%s` | %s |\n", abiPrefix, definition.CxAbiCommandStructDefinitionNameText, strings.Join(offsets, ", "))
+			inputs := cxAbiCommandStructFieldOffsetsJoinFof(definition.CxAbiCommandStructDefinitionInputFieldNames, cxabi.CxAbiCommandStructHeaderSizeBytes)
+			outputs := cxAbiCommandStructFieldOffsetsJoinFof(definition.CxAbiCommandStructDefinitionOutputFieldNames, cxabi.CxAbiCommandStructHeaderSizeBytes+cxabi.CxAbiCommandStructFieldSizeBytes*len(definition.CxAbiCommandStructDefinitionInputFieldNames))
+			fmt.Fprintf(&commands, "| `0x%04X` | `%s%s` | %s | %s | %s | %s |\n", uint16(definition.CxAbiCommandStructDefinitionTypeCode), abiPrefix, definition.CxAbiCommandStructDefinitionNameText, inputs, outputs, bytesField, structBytes)
 		}
 	}
-	return []byte("\n| type | command | inputs | outputs | bytes |\n|---|---|---|---|---|\n" + commands.String() + "\nThe offset of each field in its struct:\n\n| command | offsets |\n|---|---|\n" + offsetRows.String() + "\n")
+	return []byte("\n| type | command | INPUT | OUTPUT | BYTES | size |\n|---|---|---|---|---|---|\n" + commands.String() + "\n")
 }

@@ -113,9 +113,9 @@ type, interned and library resource handles.
 | `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.RunStart` |
 | `0x21` | `HostAbiString` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.string_create` |
 | `0x22` | `HostAbiBuffer` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.byte-buffer_create` |
-| `0x23` | `HostAbiFile` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.file_read-access-open` |
-| `0x25` | `LlmContext` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-context.context_create` |
-| `0x26` | `LlmDecode` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-asynchronous.decode-queue_context-add` |
+| `0x23` | `HostAbiOsFileDescriptor` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.os-file_open-with-read-access` |
+| `0x25` | `LlmContext` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-context.llm-context_create` |
+| `0x26` | `LlmDecode` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context` |
 | `0x27` | `CxAbiHostState` | object | t1-cx-core-cxabi | server, one environment of `CxAbiHostStateMng` |
 | `0x28` | `CxAbiHostConnection` | object | t3-cx-host-cxabihostserver | server, one agent that is connected |
 | `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxTypeOfValueGet` |

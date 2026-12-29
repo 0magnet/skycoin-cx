@@ -70,8 +70,8 @@ func (host *CxAbiHostCommandOutputFileReader) cxAbiHostCommandOutputFileReaderCo
 	command.CxAbiCommandStructErrorCodeWriteFon(outputFileErrorCode)
 	host.cxAbiHostCommandOutputFileReaderContexts.cxAbiLlmContextTokenPlaceLearn(command)
 	host.cxAbiHostCommandOutputFileReaderEntries = host.cxAbiHostCommandOutputFileReaderContexts.commandTokensReplay(host.cxAbiHostCommandOutputFileReaderEntries, command, bufferMemory)
-	if commandType == cxabi.CxAbiCommandStructTypeCodeFileBytesRead {
-		byteCount := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructFileBytesReadByteCountReadOffset)
+	if commandType == cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer {
+		byteCount := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferOutputOsFileByteCountReadOffset)
 		copy(host.cxAbiHostCommandOutputFileReaderAddresses.fileBytes(command, byteCount, bufferMemory), host.cxAbiHostCommandOutputFileReaderEntries[:byteCount])
 		host.cxAbiHostCommandOutputFileReaderEntries = host.cxAbiHostCommandOutputFileReaderEntries[byteCount:]
 	}

@@ -7,8 +7,8 @@ import "errors"
 // the end of a file ends the whole process.
 const FileSystemMemoryByteCountMaximumDefault = 1 << 30
 
-// The failures of a call that goes over a limit of the ram disk. A write over it
-// writes nothing.
+// The failures of a call that goes over a limit of the ram disk. A write over it writes
+// the bytes that fit.
 var (
 	errFileSystemMemoryEntryCountMaximum = errors.New("too many files and directories")
 	errFileSystemMemoryByteCountMaximum  = errors.New("too many bytes in files")
@@ -66,4 +66,9 @@ func (fileSystem *FileSystemMemory) fileSystemMemoryNodeGrow(node *fileSystemMem
 	node.fileSystemMemoryNodeContent = append(node.fileSystemMemoryNodeContent, make([]byte, missing)...)
 	fileSystem.fileSystemMemoryByteCount += missing
 	return nil
+}
+
+// fileSystemMemoryNodeEndMaximum returns how long the content of node may become.
+func (fileSystem *FileSystemMemory) fileSystemMemoryNodeEndMaximum(node *fileSystemMemoryNode) int64 {
+	return int64(len(node.fileSystemMemoryNodeContent)) + max(0, fileSystem.fileSystemMemoryByteCountMaximum-fileSystem.fileSystemMemoryByteCount)
 }

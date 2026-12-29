@@ -17,11 +17,11 @@ import "sys/cx_host_abi"
 import "sys/time"
 
 func main() {
-	first, error1 := cx_host_abi.clock_monotonic_nanoseconds_read()
+	first, error1 := cx_host_abi.clock_monotonic_read_nanoseconds()
 	before := time.UnixNano()
-	wall, error2 := cx_host_abi.clock_wall_nanoseconds_read()
+	wall, error2 := cx_host_abi.clock_wall_read_nanoseconds()
 	after := time.UnixNano()
-	second, error3 := cx_host_abi.clock_monotonic_nanoseconds_read()
+	second, error3 := cx_host_abi.clock_monotonic_read_nanoseconds()
 	test(error1 + error2 + error3, 0L, "errors")
 	test(first >= 0L && second >= first, true, "monotonic order")
 	test(after < before || wall >= before && wall <= after, true, "wall clock")
@@ -33,9 +33,9 @@ const hostAbiClockRandomPrintSource = `package main
 import "sys/cx_host_abi"
 
 func main() {
-	wall, error1 := cx_host_abi.clock_wall_nanoseconds_read()
-	monotonic, error2 := cx_host_abi.clock_monotonic_nanoseconds_read()
-	number, error3 := cx_host_abi.random_number_i64_generate()
+	wall, error1 := cx_host_abi.clock_wall_read_nanoseconds()
+	monotonic, error2 := cx_host_abi.clock_monotonic_read_nanoseconds()
+	number, error3 := cx_host_abi.random_number_generate_i64()
 	printf("%d %d %d %d\n", wall, monotonic, number, error1 + error2 + error3)
 }
 `

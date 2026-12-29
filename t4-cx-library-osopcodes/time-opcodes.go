@@ -12,13 +12,13 @@ import (
 // OpTimeUnixMilli reads the host clock for the clock library, discouraged as it
 // breaks self-containment. Pass the time in as an argument instead.
 func OpTimeUnixMilli(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead)/int64(time.Millisecond))
+	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds)/int64(time.Millisecond))
 }
 
 // OpTimeUnixNano reads the host clock for the clock library, discouraged as it
 // breaks self-containment. Pass the time in as an argument instead.
 func OpTimeUnixNano(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead))
+	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds))
 }
 
 // OpTimeSleep waits on the host clock for the clock library, discouraged as it

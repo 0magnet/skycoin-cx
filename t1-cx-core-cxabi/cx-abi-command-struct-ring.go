@@ -53,9 +53,9 @@ func (ring *CxAbiCommandStructRing) CxAbiCommandStructRingBytesReserveFon(comman
 }
 
 func (ring *CxAbiCommandStructRing) cxAbiCommandStructRingHeaderWrite(offset uint64, commandType CxAbiCommandStructTypeCode, lengthBytes uint64) {
-	binary.LittleEndian.PutUint32(ring.cxAbiCommandStructRingMemory[offset+CxAbiCommandStructHeaderLengthOffset:], uint32(lengthBytes))
+	binary.LittleEndian.PutUint32(ring.cxAbiCommandStructRingMemory[offset+CxAbiCommandStructHeaderCommandStructByteCountOffset:], uint32(lengthBytes))
 	binary.LittleEndian.PutUint16(ring.cxAbiCommandStructRingMemory[offset+CxAbiCommandStructHeaderTypeCodeOffset:], uint16(commandType))
-	binary.LittleEndian.PutUint16(ring.cxAbiCommandStructRingMemory[offset+CxAbiCommandStructHeaderFlagsOffset:], 0)
+	binary.LittleEndian.PutUint16(ring.cxAbiCommandStructRingMemory[offset+CxAbiCommandStructHeaderCommandReservedZeroBitsOffset:], 0)
 }
 
 // CxAbiCommandStructRingOldestTakeFon returns the oldest command that has not run and marks it as run,
@@ -63,7 +63,7 @@ func (ring *CxAbiCommandStructRing) cxAbiCommandStructRingHeaderWrite(offset uin
 func (ring *CxAbiCommandStructRing) CxAbiCommandStructRingOldestTakeFon() (CxAbiCommandStructBytes, bool) {
 	for ring.cxAbiCommandStructRingExecuted < ring.cxAbiCommandStructRingWritten {
 		offset := ring.cxAbiCommandStructRingExecuted % uint64(len(ring.cxAbiCommandStructRingMemory))
-		lengthBytes := uint64(binary.LittleEndian.Uint32(ring.cxAbiCommandStructRingMemory[offset+CxAbiCommandStructHeaderLengthOffset:]))
+		lengthBytes := uint64(binary.LittleEndian.Uint32(ring.cxAbiCommandStructRingMemory[offset+CxAbiCommandStructHeaderCommandStructByteCountOffset:]))
 		ring.cxAbiCommandStructRingExecuted += lengthBytes
 		command := CxAbiCommandStructBytes(ring.cxAbiCommandStructRingMemory[offset : offset+lengthBytes : offset+lengthBytes])
 		if binary.LittleEndian.Uint16(command[CxAbiCommandStructHeaderTypeCodeOffset:]) != 0 {
