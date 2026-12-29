@@ -82,9 +82,11 @@ or pull request is named.
 A program sends a request to an LLM in one of two modes. In the attended mode a
 person waits for the answer. In the asynchronous mode nobody waits. The commands of
 the asynchronous mode exist, see [CxHostAbiLlm.md](CxHostAbiLlm.md). The LLM
-executor that repeats, reschedules and escalates is not built yet. Of the attended
-mode only the turn failure exists, in
-[skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents).
+executor that repeats, reschedules and escalates is `llmexecutor-go` in
+[skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents), and the cx-agent
+executor there lists the runs that require attention. Requests run in the host only.
+The CX executor, the other place of requirement 16, does not run them yet.
+Of the attended mode only the turn failure exists, in the same repository.
 
 15. **Each mode has its own host ABI.** (2026-12-28) The commands of the
     asynchronous mode are separate from those of the attended mode.
