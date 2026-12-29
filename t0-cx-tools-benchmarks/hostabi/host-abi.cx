@@ -54,7 +54,7 @@ func commandsTime(rounds i64) {
 
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
-		sum, product, error = cx_host_abi.test_sum_product(i, 3L)
+		sum, product, error = cx_host_abi.test_sum_product_calculate(i, 3L)
 		total = total + sum
 	}
 	resultPrint("sum-product-command", start, rounds)
@@ -82,8 +82,8 @@ func commandsTime(rounds i64) {
 
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
-		gid, address, error = cx_host_abi.buffer_create(64L)
-		error = cx_host_abi.buffer_reference_remove(gid)
+		gid, address, error = cx_host_abi.byte_buffer_create(64L)
+		error = cx_host_abi.byte_buffer_reference_remove(gid)
 	}
 	resultPrint("buffer-create-remove", start, rounds)
 	if total == 1L {
@@ -100,7 +100,7 @@ func filesTime(rounds i64, byteCount i64) {
 	var position i64
 
 	path, stored := cx_host_abi.string_create("host-abi-benchmark.tmp")
-	buffer, address, created := cx_host_abi.buffer_create(65536L)
+	buffer, address, created := cx_host_abi.byte_buffer_create(65536L)
 	file, opened := cx_host_abi.file_create(path)
 	start := time.UnixNano()
 	for i = 0L; i < rounds; i++ {
@@ -113,7 +113,7 @@ func filesTime(rounds i64, byteCount i64) {
 	resultPrint("write-command", start, rounds)
 	error = cx_host_abi.file_close(file)
 
-	file, opened = cx_host_abi.file_open_read(path)
+	file, opened = cx_host_abi.file_read_access_open(path)
 	start = time.UnixNano()
 	for i = 0L; i < rounds; i++ {
 		done, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, byteCount)
@@ -152,7 +152,7 @@ func filesTime(rounds i64, byteCount i64) {
 	resultPrint("read-os", start, rounds)
 	ok = os.Close(handle)
 	ok = os.Remove("host-abi-benchmark.tmp")
-	error = cx_host_abi.buffer_reference_remove(buffer)
+	error = cx_host_abi.byte_buffer_reference_remove(buffer)
 	if wrong != 0L {
 		printf("wrong %d\n", wrong)
 	}

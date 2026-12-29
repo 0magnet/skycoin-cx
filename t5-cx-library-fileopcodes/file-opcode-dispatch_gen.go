@@ -131,11 +131,11 @@ func FileOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 977:
 		OpOsDirectoryList(prgrm, inputs, outputs)
 	case 1053:
-		OpHostAbiFileOpenRead(prgrm, inputs, outputs)
+		OpHostAbiFileReadAccessOpen(prgrm, inputs, outputs)
 	case 1054:
-		OpHostAbiFileOpenWrite(prgrm, inputs, outputs)
+		OpHostAbiFileWriteAccessOpen(prgrm, inputs, outputs)
 	case 1055:
-		OpHostAbiFileOpenAppend(prgrm, inputs, outputs)
+		OpHostAbiFileAppendAccessOpen(prgrm, inputs, outputs)
 	case 1056:
 		OpHostAbiFileCreate(prgrm, inputs, outputs)
 	case 1057:
@@ -145,7 +145,7 @@ func FileOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 1059:
 		OpHostAbiFileBytesWrite(prgrm, inputs, outputs)
 	case 1060:
-		OpHostAbiFileSizeRead(prgrm, inputs, outputs)
+		OpHostAbiFileByteCountRead(prgrm, inputs, outputs)
 	case 1061:
 		OpHostAbiFileRemove(prgrm, inputs, outputs)
 	default:

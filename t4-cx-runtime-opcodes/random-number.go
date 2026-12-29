@@ -22,7 +22,7 @@ func randomBelow(prgrm *ast.CXProgram, n uint64) uint64 {
 
 // randomUint64 returns 64 random bits from the host of prgrm.
 func randomUint64(prgrm *ast.CXProgram) uint64 {
-	return uint64(prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeRandomI64Generate))
+	return uint64(prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate))
 }
 
 // randomInRange returns a number in [minimum, maximum), or

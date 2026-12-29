@@ -25,7 +25,7 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 	if reference == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
-	if op >= ir.OpcodeHostAbiFileOpenRead && op <= ir.OpcodeHostAbiFileRemove {
+	if op >= ir.OpcodeHostAbiFileReadAccessOpen && op <= ir.OpcodeHostAbiFileRemove {
 		if machine.fileLogOutputFlushNeeded() {
 			machine.machineResumePc = machine.MachinePc
 			return StopOutputFlush
@@ -98,7 +98,7 @@ func (machine *Machine) hostAbiStringCreate(reference *cxabi.CxAbiProgramRunHost
 	return machine.hostAbiFinish(reference, command, hostAbiBlockFieldSizeBytes, outputs)
 }
 
-// hostAbiBufferBytes runs buffer_bytes_write or buffer_bytes_read on the block
+// hostAbiBufferBytes runs byte_buffer_bytes_write or byte_buffer_bytes_read on the block
 // buffer, start, count, the address and size of a ui8 array, error.
 func (machine *Machine) hostAbiBufferBytes(reference *cxabi.CxAbiProgramRunHostReference, commandType cxabi.CxAbiCommandStructTypeCode, offset uint32) Stop {
 	memory := machine.MachineMemory
@@ -119,12 +119,12 @@ func (machine *Machine) hostAbiBufferBytes(reference *cxabi.CxAbiProgramRunHostR
 		return machine.hostAbiRefuse(commandType, outputs, cxabi.CxAbiCommandStructErrorCodeCommandStructRingFull)
 	}
 	copy(command[cxabi.CxAbiCommandStructHeaderSizeBytes:], memory[offset:bytesOperand])
-	if commandType == cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite {
-		copy(command[cxabi.CxAbiCommandStructBufferBytesWriteBytesOffset:], content)
+	if commandType == cxabi.CxAbiCommandStructTypeCodeByteBufferBytesWrite {
+		copy(command[cxabi.CxAbiCommandStructByteBufferBytesWriteBytesOffset:], content)
 	}
 	stop := machine.hostAbiFinish(reference, command, bytesOperand-offset, outputs)
-	if stop == stopSlow && commandType == cxabi.CxAbiCommandStructTypeCodeBufferBytesRead && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
-		copy(content, command[cxabi.CxAbiCommandStructBufferBytesReadBytesOffset:])
+	if stop == stopSlow && commandType == cxabi.CxAbiCommandStructTypeCodeByteBufferBytesRead && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
+		copy(content, command[cxabi.CxAbiCommandStructByteBufferBytesReadBytesOffset:])
 	}
 	return stop
 }

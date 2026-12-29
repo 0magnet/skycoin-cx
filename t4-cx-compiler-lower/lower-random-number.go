@@ -16,7 +16,7 @@ func (s *state) randomNumber(code []ir.Instr, opcode int, inputs []ast.CXTypeSig
 		return code, false
 	}
 	typeCode := signature.OpcodeSignatureOutputs()[0].OpcodeParameterType
-	in := ir.Instr{InstrOpcode: ir.OpcodeHostAbiRandomI64Generate, InstrM: uint32(typeCode)}
+	in := ir.Instr{InstrOpcode: ir.OpcodeHostAbiRandomNumberI64Generate, InstrM: uint32(typeCode)}
 	lowered := code
 	for i, signatureIndex := range inputs {
 		var input operand

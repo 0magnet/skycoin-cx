@@ -135,7 +135,7 @@ var opcodeLibraryAssignmentTable = [...]OpcodeLibraryAssignment{
 	{"f32.rand", LibraryCodeRandom}, {"f64.rand", LibraryCodeRandom},
 	{"cx-host-abi.clock-monotonic_nanoseconds-read", LibraryCodeClock}, {"cx-host-abi.clock-wall_nanoseconds-read", LibraryCodeClock},
 	{"cx-host-abi.clock-monotonic_nanoseconds-wait", LibraryCodeClock},
-	{"cx-host-abi.random_i64-generate", LibraryCodeRandom},
+	{"cx-host-abi.random-number_i64-generate", LibraryCodeRandom},
 	{"cx-host-abi-llm-context.context_create", LibraryCodeLlmContext}, {"cx-host-abi-llm-context.context_remove", LibraryCodeLlmContext},
 	{"cx-host-abi-llm-asynchronous.decode-queue_context-add", LibraryCodeLlmAsynchronous},
 	{"cx-host-abi-llm-asynchronous.decode_tokens-read", LibraryCodeLlmAsynchronous},

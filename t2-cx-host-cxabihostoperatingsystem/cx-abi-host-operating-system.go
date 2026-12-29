@@ -42,7 +42,7 @@ func (host *CxAbiHostOperatingSystem) CxAbiHostCommandExecuteFon(command cxabi.C
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
 	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead:
 		host.clockMonotonicNanosecondsRead(command)
-	case cxabi.CxAbiCommandStructTypeCodeRandomI64Generate:
+	case cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate:
 		host.randomI64Generate(command)
 	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait:
 		host.clockMonotonicNanosecondsWait(command)

@@ -35,7 +35,7 @@ import "sys/cx_host_abi"
 func main() {
 	wall, error1 := cx_host_abi.clock_wall_nanoseconds_read()
 	monotonic, error2 := cx_host_abi.clock_monotonic_nanoseconds_read()
-	number, error3 := cx_host_abi.random_i64_generate()
+	number, error3 := cx_host_abi.random_number_i64_generate()
 	printf("%d %d %d %d\n", wall, monotonic, number, error1 + error2 + error3)
 }
 `

@@ -28,7 +28,7 @@ func (state *CxAbiHostState) clockAdvance(nanoseconds int64) {
 }
 
 func (state *CxAbiHostState) randomI64Generate(command CxAbiCommandStructBytes) {
-	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructRandomI64GenerateNumberOffset, int64(state.CxAbiHostStateRandomNumberGenerator.Uint64()))
+	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructRandomNumberI64GenerateNumberOffset, int64(state.CxAbiHostStateRandomNumberGenerator.Uint64()))
 }
 
 // nanosecondsAdd adds passed, not below 0, and stops at the largest i64, so a

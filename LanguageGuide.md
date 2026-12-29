@@ -1148,7 +1148,7 @@ cx --enable=file,net program.cx
 | `cx-host-abi-llm-context` | `context_create` and `context_remove` of `sys/cx_host_abi_llm_context`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
 | `cx-host-abi-llm-asynchronous` | every function of `sys/cx_host_abi_llm_asynchronous`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
 | `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
-| `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_i64_generate` of `sys/cx_host_abi`. Discouraged, see below |
+| `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_number_i64_generate` of `sys/cx_host_abi`. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
 
 `os.Exit`, `sys/regexp` and `sys/string` are not system libraries. They
@@ -5800,3 +5800,23 @@ Opcodes 1066 to 1070 are the host ABIs of the LLM, `context_create` and
 `decode_tokens_read` and `decode_queue_context_remove` of
 `sys/cx_host_abi_llm_asynchronous`. Each package has its own library. See
 [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md).
+
+## Version 2612290001, 2026-12-29
+
+Eleven functions of `sys/cx_host_abi` have a new name that says what they act on
+and ends with a verb. The opcodes, parameters and results stay the same. An old
+name is a compile error.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 1045 | `test_sum_product` | `test_sum_product_calculate` |
+| 1048 | `buffer_create` | `byte_buffer_create` |
+| 1049 | `buffer_reference_add` | `byte_buffer_reference_add` |
+| 1050 | `buffer_reference_remove` | `byte_buffer_reference_remove` |
+| 1051 | `buffer_bytes_write` | `byte_buffer_bytes_write` |
+| 1052 | `buffer_bytes_read` | `byte_buffer_bytes_read` |
+| 1053 | `file_open_read` | `file_read_access_open` |
+| 1054 | `file_open_write` | `file_write_access_open` |
+| 1055 | `file_open_append` | `file_append_access_open` |
+| 1060 | `file_size_read` | `file_byte_count_read` |
+| 1063 | `random_i64_generate` | `random_number_i64_generate` |

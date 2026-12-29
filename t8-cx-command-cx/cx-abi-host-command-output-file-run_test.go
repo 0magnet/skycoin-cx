@@ -54,8 +54,8 @@ import "sys/os"
 func main() {
 	global cx_host_abi.buffer_memory
 	path, stored := cx_host_abi.string_create("in.txt")
-	file, opened := cx_host_abi.file_open_read(path)
-	buffer, address, created := cx_host_abi.buffer_create(8L)
+	file, opened := cx_host_abi.file_read_access_open(path)
+	buffer, address, created := cx_host_abi.byte_buffer_create(8L)
 	count, error := cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, BYTECOUNT)
 	printf("%d %d %d\n", count, error, cx_host_abi.buffer_memory[address])
 	os.Exit(3)

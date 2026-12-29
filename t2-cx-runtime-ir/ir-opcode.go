@@ -337,25 +337,25 @@ const (
 	// per output or error taken. One with bytes has a packed block at sp.
 	// The random command with M set is a rand opcode: M is the type of the
 	// number it writes at C, from the range A to B. An image file refuses it.
-	OpcodeHostAbiTestSumProduct
+	OpcodeHostAbiTestSumProductCalculate
 	OpcodeHostAbiStringCreate
 	OpcodeHostAbiStringReferenceRemove
-	OpcodeHostAbiBufferCreate
-	OpcodeHostAbiBufferReferenceAdd
-	OpcodeHostAbiBufferReferenceRemove
-	OpcodeHostAbiBufferBytesWrite
-	OpcodeHostAbiBufferBytesRead
-	OpcodeHostAbiFileOpenRead
-	OpcodeHostAbiFileOpenWrite
-	OpcodeHostAbiFileOpenAppend
+	OpcodeHostAbiByteBufferCreate
+	OpcodeHostAbiByteBufferReferenceAdd
+	OpcodeHostAbiByteBufferReferenceRemove
+	OpcodeHostAbiByteBufferBytesWrite
+	OpcodeHostAbiByteBufferBytesRead
+	OpcodeHostAbiFileReadAccessOpen
+	OpcodeHostAbiFileWriteAccessOpen
+	OpcodeHostAbiFileAppendAccessOpen
 	OpcodeHostAbiFileCreate
 	OpcodeHostAbiFileClose
 	OpcodeHostAbiFileBytesRead
 	OpcodeHostAbiFileBytesWrite
-	OpcodeHostAbiFileSizeRead
+	OpcodeHostAbiFileByteCountRead
 	OpcodeHostAbiFileRemove
 	OpcodeHostAbiClockMonotonicNanosecondsRead
-	OpcodeHostAbiRandomI64Generate
+	OpcodeHostAbiRandomNumberI64Generate
 	OpcodeHostAbiClockWallNanosecondsRead
 	OpcodeHostAbiClockMonotonicNanosecondsWait
 	OpcodeHostAbiLlmContextContextCreate

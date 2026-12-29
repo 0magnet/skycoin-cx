@@ -27,13 +27,13 @@ const (
 var cxAbiHostCommandOutputFileChecksumTable = crc32.MakeTable(crc32.Castagnoli)
 
 // bufferAddresses holds the address of each buffer, learned from
-// buffer_create, so that the bytes a file command moves can be found.
+// byte-buffer_create, so that the bytes a file command moves can be found.
 type bufferAddresses [cxabi.CxAbiBufferCountMaximum]int64
 
-// bufferAddressLearn keeps the address a buffer_create gave.
+// bufferAddressLearn keeps the address a byte-buffer_create gave.
 func (addresses *bufferAddresses) bufferAddressLearn(command cxabi.CxAbiCommandStructBytes) {
-	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeBufferCreate && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
-		addresses[uint32(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructBufferCreateBufferGidOffset))%cxabi.CxAbiBufferCountMaximum] = command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructBufferCreateBufferAddressOffset)
+	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeByteBufferCreate && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
+		addresses[uint32(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructByteBufferCreateBufferGidOffset))%cxabi.CxAbiBufferCountMaximum] = command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructByteBufferCreateBufferAddressOffset)
 	}
 }
 
@@ -60,7 +60,7 @@ func (addresses *bufferAddresses) inputChecksum(command cxabi.CxAbiCommandStruct
 	fieldsEnd := commandInputsEnd(commandType)
 	checksum := crc32.Update(uint32(commandType), cxAbiHostCommandOutputFileChecksumTable, command[cxabi.CxAbiCommandStructHeaderSizeBytes:fieldsEnd])
 	switch commandType {
-	case cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite:
+	case cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeByteBufferBytesWrite:
 		checksum = crc32.Update(checksum, cxAbiHostCommandOutputFileChecksumTable, command[cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]:])
 	case cxabi.CxAbiCommandStructTypeCodeFileBytesWrite:
 		checksum = crc32.Update(checksum, cxAbiHostCommandOutputFileChecksumTable, addresses.fileBytes(command, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructFileBytesWriteByteCountOffset), bufferMemory))
@@ -68,13 +68,13 @@ func (addresses *bufferAddresses) inputChecksum(command cxabi.CxAbiCommandStruct
 	return checksum
 }
 
-// outputChecksum covers the bytes buffer_bytes-read gives, 0 for a command
+// outputChecksum covers the bytes byte-buffer_bytes-read gives, 0 for a command
 // without output bytes.
 func outputChecksum(command cxabi.CxAbiCommandStructBytes) uint32 {
-	if command.CxAbiCommandStructTypeCodeReadFof() != cxabi.CxAbiCommandStructTypeCodeBufferBytesRead {
+	if command.CxAbiCommandStructTypeCodeReadFof() != cxabi.CxAbiCommandStructTypeCodeByteBufferBytesRead {
 		return 0
 	}
-	return crc32.Checksum(command[cxabi.CxAbiCommandStructBufferBytesReadBytesOffset:], cxAbiHostCommandOutputFileChecksumTable)
+	return crc32.Checksum(command[cxabi.CxAbiCommandStructByteBufferBytesReadBytesOffset:], cxAbiHostCommandOutputFileChecksumTable)
 }
 
 func commandInputsEnd(commandType cxabi.CxAbiCommandStructTypeCode) int {
@@ -91,9 +91,9 @@ func commandOutputs(command cxabi.CxAbiCommandStructBytes) []byte {
 // a replay computes them. The outputs of every other command come from outside.
 func commandComputed(commandType cxabi.CxAbiCommandStructTypeCode) bool {
 	switch commandType {
-	case cxabi.CxAbiCommandStructTypeCodeTestSumProduct, cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeStringReferenceRemove,
-		cxabi.CxAbiCommandStructTypeCodeBufferCreate, cxabi.CxAbiCommandStructTypeCodeBufferReferenceAdd, cxabi.CxAbiCommandStructTypeCodeBufferReferenceRemove,
-		cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite, cxabi.CxAbiCommandStructTypeCodeBufferBytesRead:
+	case cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate, cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeStringReferenceRemove,
+		cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceAdd, cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceRemove,
+		cxabi.CxAbiCommandStructTypeCodeByteBufferBytesWrite, cxabi.CxAbiCommandStructTypeCodeByteBufferBytesRead:
 		return true
 	}
 	return false

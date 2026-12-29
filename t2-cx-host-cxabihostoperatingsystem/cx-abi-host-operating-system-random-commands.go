@@ -13,5 +13,5 @@ func (host *CxAbiHostOperatingSystem) randomI64Generate(command cxabi.CxAbiComma
 	if randomBitsNext == nil {
 		randomBitsNext = rand.Uint64
 	}
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructRandomI64GenerateNumberOffset, int64(randomBitsNext()))
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructRandomNumberI64GenerateNumberOffset, int64(randomBitsNext()))
 }
