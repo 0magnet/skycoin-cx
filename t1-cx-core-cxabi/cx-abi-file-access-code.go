@@ -7,4 +7,6 @@ const (
 	CxAbiFileAccessCodeRead CxAbiFileAccessCode = iota + 1
 	CxAbiFileAccessCodeWrite
 	CxAbiFileAccessCodeAppend
+	// CxAbiFileAccessCodeReadWrite allows both commands on one file.
+	CxAbiFileAccessCodeReadWrite
 )

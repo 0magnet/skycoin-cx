@@ -26,23 +26,25 @@ func hostAbiFileRun(t *testing.T, sandbox string, path string, arguments ...stri
 
 // Both loops and both file systems give the same output as before.
 func TestIntegrationHostAbiFileDeterministic(t *testing.T) {
-	path, err := filepath.Abs(testsProgramPathText("test-host-abi-file.cx"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want, err := os.ReadFile("testdata/host-abi-file.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, arguments := range [][]string{
-		{"--executor=old", "--file-system=os"},
-		{"--executor=vm", "--file-system=os"},
-		{"--executor=old", "--file-system=memory"},
-		{"--executor=vm", "--file-system=memory"},
-	} {
-		out, code := hostAbiFileRun(t, t.TempDir(), path, append(arguments, "--enable=file,cx-host-abi")...)
-		if out != string(want) || code != valuetypes.CXSuccess {
-			t.Errorf("%v: exit %d and\n%s", arguments, code, out)
+	for _, name := range []string{"host-abi-file", "host-abi-file-directory"} {
+		path, err := filepath.Abs(testsProgramPathText("test-" + name + ".cx"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := os.ReadFile("testdata/" + name + ".txt")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, arguments := range [][]string{
+			{"--executor=old", "--file-system=os"},
+			{"--executor=vm", "--file-system=os"},
+			{"--executor=old", "--file-system=memory"},
+			{"--executor=vm", "--file-system=memory"},
+		} {
+			out, code := hostAbiFileRun(t, t.TempDir(), path, append(arguments, "--enable=file,cx-host-abi")...)
+			if out != string(want) || code != valuetypes.CXSuccess {
+				t.Errorf("%s %v: exit %d and\n%s", name, arguments, code, out)
+			}
 		}
 	}
 }
@@ -72,21 +74,28 @@ func TestIntegrationHostAbiFileStaysInSandbox(t *testing.T) {
 		t.Logf("symlink cases skipped: %v", symlinkErr)
 	}
 	var source strings.Builder
-	source.WriteString("package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tvar path i64\n\tvar file i64\n\tvar error i64\n")
+	source.WriteString("package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tvar path i64\n\tvar file i64\n\tvar written i64\n\tvar error i64\n\tbuffer, address, created := cx_host_abi.byte_buffer_create(100L)\n")
 	for index, path := range rejected {
 		number := strconv.Itoa(index)
 		source.WriteString("\tpath, error = cx_host_abi.string_create(" + sandboxCxQuote(path) + ")\n\ttest(error, 0L, \"string_create " + number + "\")\n")
-		for _, operation := range []string{"file_read_access_open", "file_write_access_open", "file_append_access_open", "file_create"} {
+		for _, operation := range []string{"file_read_access_open", "file_write_access_open", "file_append_access_open", "file_read_write_access_open", "file_create"} {
 			source.WriteString("\tfile, error = cx_host_abi." + operation + "(path)\n\ttest(file, 0L, \"" + operation + " " + number + "\")\n\ttest(error > 1000L, true, \"" + operation + " error " + number + "\")\n")
 		}
-		source.WriteString("\ttest(cx_host_abi.file_remove(path) > 1000L, true, \"file_remove " + number + "\")\n")
+		for _, operation := range []string{"file_remove", "file_directory_tree_create", "file_directory_tree_remove"} {
+			source.WriteString("\ttest(cx_host_abi." + operation + "(path) > 1000L, true, \"" + operation + " " + number + "\")\n")
+		}
+		source.WriteString("\tfile, written, error = cx_host_abi.file_directory_entries_read(path, buffer, 0L, 100L)\n\ttest(error > 1000L && file == 0L, true, \"file_directory_entries_read " + number + "\")\n")
 	}
 	if symlinkErr == nil {
 		// Only the link itself is in the sandbox, so file_remove may take it.
 		source.WriteString("\tpath, error = cx_host_abi.string_create(\"link.txt\")\n")
-		for _, operation := range []string{"file_read_access_open", "file_write_access_open", "file_append_access_open", "file_create"} {
+		for _, operation := range []string{"file_read_access_open", "file_write_access_open", "file_append_access_open", "file_read_write_access_open", "file_create"} {
 			source.WriteString("\tfile, error = cx_host_abi." + operation + "(path)\n\ttest(file, 0L, \"" + operation + " link.txt\")\n")
 		}
+	}
+	if symlinkErr == nil {
+		// This removes the link and nothing behind it, which the end of the test checks.
+		source.WriteString("\tpath, error = cx_host_abi.string_create(\"linkdir\")\n\terror = cx_host_abi.file_directory_tree_remove(path)\n")
 	}
 	source.WriteString("}\n")
 	program := filepath.Join(dir, "p.cx")

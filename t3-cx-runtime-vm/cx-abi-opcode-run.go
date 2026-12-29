@@ -25,7 +25,7 @@ func (machine *Machine) hostAbiOpcodeRun() Stop {
 	if reference == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
-	if op >= ir.OpcodeHostAbiFileReadAccessOpen && op <= ir.OpcodeHostAbiFileRemove {
+	if op >= ir.OpcodeHostAbiFileReadAccessOpen && op <= ir.OpcodeHostAbiFileRemove || op >= ir.OpcodeHostAbiFileDirectoryTreeCreate && op <= ir.OpcodeHostAbiFileDirectoryWorkingPathRead {
 		if machine.fileLogOutputFlushNeeded() {
 			machine.machineResumePc = machine.MachinePc
 			return StopOutputFlush

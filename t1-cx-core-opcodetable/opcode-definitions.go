@@ -921,4 +921,10 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1068, "cx-host-abi-llm-asynchronous.decode-queue_context-add", "cxabiopcodes.OpLlmAsynchronousDecodeQueueContextAdd", "i64", "i64 i64", ""},
 	{1069, "cx-host-abi-llm-asynchronous.decode_tokens-read", "cxabiopcodes.OpLlmAsynchronousDecodeTokensRead", "i64", "i64 i64 i64", ""},
 	{1070, "cx-host-abi-llm-asynchronous.decode-queue_context-remove", "cxabiopcodes.OpLlmAsynchronousDecodeQueueContextRemove", "i64", "i64", ""},
+	{1071, "cx-host-abi.file-directory_tree-create", "fileopcodes.OpHostAbiFileDirectoryTreeCreate", "i64", "i64", ""},
+	{1072, "cx-host-abi.file-directory_entries-read", "fileopcodes.OpHostAbiFileDirectoryEntriesRead", "i64 i64 i64 i64", "i64 i64 i64", ""},
+	{1073, "cx-host-abi.file_bytes-sync", "fileopcodes.OpHostAbiFileBytesSync", "i64", "i64", ""},
+	{1074, "cx-host-abi.file_read-write-access-open", "fileopcodes.OpHostAbiFileReadWriteAccessOpen", "i64", "i64 i64", ""},
+	{1075, "cx-host-abi.file-directory_tree-remove", "fileopcodes.OpHostAbiFileDirectoryTreeRemove", "i64", "i64", ""},
+	{1076, "cx-host-abi.file-directory-working_path-read", "fileopcodes.OpHostAbiFileDirectoryWorkingPathRead", "i64 i64 i64", "i64 i64 i64", ""},
 }

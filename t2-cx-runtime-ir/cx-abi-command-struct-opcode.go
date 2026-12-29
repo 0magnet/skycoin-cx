@@ -30,6 +30,12 @@ var opcodeHostAbiCommandTypes = [...]cxabi.CxAbiCommandStructTypeCode{
 	OpcodeHostAbiLlmAsynchronousDecodeQueueContextAdd - OpcodeHostAbiFirst:    cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextAdd,
 	OpcodeHostAbiLlmAsynchronousDecodeTokensRead - OpcodeHostAbiFirst:         cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeTokensRead,
 	OpcodeHostAbiLlmAsynchronousDecodeQueueContextRemove - OpcodeHostAbiFirst: cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextRemove,
+	OpcodeHostAbiFileDirectoryTreeCreate - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeFileDirectoryTreeCreate,
+	OpcodeHostAbiFileDirectoryEntriesRead - OpcodeHostAbiFirst:                cxabi.CxAbiCommandStructTypeCodeFileDirectoryEntriesRead,
+	OpcodeHostAbiFileBytesSync - OpcodeHostAbiFirst:                           cxabi.CxAbiCommandStructTypeCodeFileBytesSync,
+	OpcodeHostAbiFileReadWriteAccessOpen - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeFileReadWriteAccessOpen,
+	OpcodeHostAbiFileDirectoryTreeRemove - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeFileDirectoryTreeRemove,
+	OpcodeHostAbiFileDirectoryWorkingPathRead - OpcodeHostAbiFirst:            cxabi.CxAbiCommandStructTypeCodeFileDirectoryWorkingPathRead,
 }
 
 // OpcodeHostAbiCommandType returns the command of op, for which OpcodeHostAbi

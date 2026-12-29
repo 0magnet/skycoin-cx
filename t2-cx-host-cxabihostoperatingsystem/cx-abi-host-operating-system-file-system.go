@@ -91,3 +91,30 @@ func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileByteCoun
 func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
 	return store.commandRun(hostcommand.CommandFileRemoveMake(path))
 }
+
+// CxAbiHostFileSystemFileBytesSyncFon returns when the written bytes are on the disk.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileBytesSyncFon(resource int64) cxabi.CxAbiCommandStructErrorCode {
+	return store.commandRun(hostcommand.CommandFileSyncMake(resource))
+}
+
+// CxAbiHostFileSystemDirectoryTreeCreateFon makes the directory and each missing one above it.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemDirectoryTreeCreateFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
+	return store.commandRun(hostcommand.CommandDirectoryTreeCreateMake(path))
+}
+
+// CxAbiHostFileSystemDirectoryTreeRemoveFon removes path and everything below it.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemDirectoryTreeRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
+	return store.commandRun(hostcommand.CommandDirectoryTreeRemoveMake(path))
+}
+
+// CxAbiHostFileSystemDirectoryEntriesReadFof returns the sorted names of the entries.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemDirectoryEntriesReadFof(path []byte) ([]byte, cxabi.CxAbiCommandStructErrorCode) {
+	commandError := store.commandRun(hostcommand.CommandDirectoryEntriesReadMake(path))
+	return store.cxAbiHostOperatingSystemFileSystemResult.CommandResultBytes, commandError
+}
+
+// CxAbiHostFileSystemDirectoryWorkingPathReadFof returns the working directory of cx.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemDirectoryWorkingPathReadFof() []byte {
+	store.commandRun(hostcommand.CommandWorkingDirectoryReadMake())
+	return store.cxAbiHostOperatingSystemFileSystemResult.CommandResultBytes
+}

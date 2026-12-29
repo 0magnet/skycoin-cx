@@ -363,6 +363,12 @@ const (
 	OpcodeHostAbiLlmAsynchronousDecodeQueueContextAdd
 	OpcodeHostAbiLlmAsynchronousDecodeTokensRead
 	OpcodeHostAbiLlmAsynchronousDecodeQueueContextRemove
+	OpcodeHostAbiFileDirectoryTreeCreate
+	OpcodeHostAbiFileDirectoryEntriesRead
+	OpcodeHostAbiFileBytesSync
+	OpcodeHostAbiFileReadWriteAccessOpen
+	OpcodeHostAbiFileDirectoryTreeRemove
+	OpcodeHostAbiFileDirectoryWorkingPathRead
 	// OpcodeExtensionCall runs the vm form of the registered function InstrN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall

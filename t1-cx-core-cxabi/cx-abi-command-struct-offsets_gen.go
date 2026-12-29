@@ -66,6 +66,15 @@ const (
 	CxAbiCommandStructFileByteCountReadFileByteCountOffset                                              = 24
 	CxAbiCommandStructTypeCodeFileRemove                                     CxAbiCommandStructTypeCode = 0x0011
 	CxAbiCommandStructFileRemovePathStringGidOffset                                                     = 16
+	CxAbiCommandStructTypeCodeFileDirectoryTreeCreate                        CxAbiCommandStructTypeCode = 0x0012
+	CxAbiCommandStructFileDirectoryTreeCreatePathStringGidOffset                                        = 16
+	CxAbiCommandStructTypeCodeFileDirectoryEntriesRead                       CxAbiCommandStructTypeCode = 0x0013
+	CxAbiCommandStructFileDirectoryEntriesReadPathStringGidOffset                                       = 16
+	CxAbiCommandStructFileDirectoryEntriesReadBufferGidOffset                                           = 24
+	CxAbiCommandStructFileDirectoryEntriesReadBufferPositionOffset                                      = 32
+	CxAbiCommandStructFileDirectoryEntriesReadByteCountOffset                                           = 40
+	CxAbiCommandStructFileDirectoryEntriesReadEntryCountOffset                                          = 48
+	CxAbiCommandStructFileDirectoryEntriesReadByteCountWrittenOffset                                    = 56
 	CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead                  CxAbiCommandStructTypeCode = 0x001A
 	CxAbiCommandStructClockMonotonicNanosecondsReadNanosecondsOffset                                    = 16
 	CxAbiCommandStructTypeCodeRandomNumberI64Generate                        CxAbiCommandStructTypeCode = 0x001B
@@ -74,6 +83,19 @@ const (
 	CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset                                         = 16
 	CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait                  CxAbiCommandStructTypeCode = 0x002A
 	CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset                                = 16
+	CxAbiCommandStructTypeCodeFileBytesSync                                  CxAbiCommandStructTypeCode = 0x002B
+	CxAbiCommandStructFileBytesSyncFileGidOffset                                                        = 16
+	CxAbiCommandStructTypeCodeFileReadWriteAccessOpen                        CxAbiCommandStructTypeCode = 0x002C
+	CxAbiCommandStructFileReadWriteAccessOpenPathStringGidOffset                                        = 16
+	CxAbiCommandStructFileReadWriteAccessOpenFileGidOffset                                              = 24
+	CxAbiCommandStructTypeCodeFileDirectoryTreeRemove                        CxAbiCommandStructTypeCode = 0x002D
+	CxAbiCommandStructFileDirectoryTreeRemovePathStringGidOffset                                        = 16
+	CxAbiCommandStructTypeCodeFileDirectoryWorkingPathRead                   CxAbiCommandStructTypeCode = 0x002E
+	CxAbiCommandStructFileDirectoryWorkingPathReadBufferGidOffset                                       = 16
+	CxAbiCommandStructFileDirectoryWorkingPathReadBufferPositionOffset                                  = 24
+	CxAbiCommandStructFileDirectoryWorkingPathReadByteCountOffset                                       = 32
+	CxAbiCommandStructFileDirectoryWorkingPathReadPathByteCountOffset                                   = 40
+	CxAbiCommandStructFileDirectoryWorkingPathReadByteCountWrittenOffset                                = 48
 	CxAbiCommandStructTypeCodeLlmContextContextCreate                        CxAbiCommandStructTypeCode = 0x0101
 	CxAbiCommandStructLlmContextContextCreateTokenCountOffset                                           = 16
 	CxAbiCommandStructLlmContextContextCreateContextGidOffset                                           = 24
@@ -111,10 +133,16 @@ var CxAbiCommandStructFixedSizeBytesTable = [...]int{
 	15:  64,
 	16:  32,
 	17:  24,
+	18:  24,
+	19:  64,
 	26:  24,
 	27:  24,
 	41:  24,
 	42:  24,
+	43:  24,
+	44:  32,
+	45:  24,
+	46:  56,
 	257: 40,
 	258: 24,
 	273: 32,
@@ -142,10 +170,16 @@ var CxAbiCommandStructInputFieldCountTable = [...]int{
 	15:  5,
 	16:  1,
 	17:  1,
+	18:  1,
+	19:  4,
 	26:  0,
 	27:  0,
 	41:  0,
 	42:  1,
+	43:  1,
+	44:  1,
+	45:  1,
+	46:  3,
 	257: 1,
 	258: 1,
 	273: 1,

@@ -43,10 +43,16 @@ n is the count of bytes, rounded up to a multiple of 8.
 | `0x000F` | `file_bytes-write` | `file_gid`, `file_position`, `buffer_gid`, `buffer_position`, `byte_count` | `byte_count_written` | 64 |
 | `0x0010` | `file_byte-count-read` | `file_gid` | `file_byte_count` | 32 |
 | `0x0011` | `file_remove` | `path_string_gid` | none | 24 |
+| `0x0012` | `file-directory_tree-create` | `path_string_gid` | none | 24 |
+| `0x0013` | `file-directory_entries-read` | `path_string_gid`, `buffer_gid`, `buffer_position`, `byte_count` | `entry_count`, `byte_count_written` | 64 |
 | `0x001A` | `clock-monotonic_nanoseconds-read` | none | `nanoseconds` | 24 |
 | `0x001B` | `random-number_i64-generate` | none | `number` | 24 |
 | `0x0029` | `clock-wall_nanoseconds-read` | none | `nanoseconds` | 24 |
 | `0x002A` | `clock-monotonic_nanoseconds-wait` | `wait_nanoseconds` | none | 24 |
+| `0x002B` | `file_bytes-sync` | `file_gid` | none | 24 |
+| `0x002C` | `file_read-write-access-open` | `path_string_gid` | `file_gid` | 32 |
+| `0x002D` | `file-directory_tree-remove` | `path_string_gid` | none | 24 |
+| `0x002E` | `file-directory-working_path-read` | `buffer_gid`, `buffer_position`, `byte_count` | `path_byte_count`, `byte_count_written` | 56 |
 
 The offset of each field in its struct:
 
@@ -69,10 +75,16 @@ The offset of each field in its struct:
 | `file_bytes-write` | 16 `file_gid`, 24 `file_position`, 32 `buffer_gid`, 40 `buffer_position`, 48 `byte_count`, 56 `byte_count_written` |
 | `file_byte-count-read` | 16 `file_gid`, 24 `file_byte_count` |
 | `file_remove` | 16 `path_string_gid` |
+| `file-directory_tree-create` | 16 `path_string_gid` |
+| `file-directory_entries-read` | 16 `path_string_gid`, 24 `buffer_gid`, 32 `buffer_position`, 40 `byte_count`, 48 `entry_count`, 56 `byte_count_written` |
 | `clock-monotonic_nanoseconds-read` | 16 `nanoseconds` |
 | `random-number_i64-generate` | 16 `number` |
 | `clock-wall_nanoseconds-read` | 16 `nanoseconds` |
 | `clock-monotonic_nanoseconds-wait` | 16 `wait_nanoseconds` |
+| `file_bytes-sync` | 16 `file_gid` |
+| `file_read-write-access-open` | 16 `path_string_gid`, 24 `file_gid` |
+| `file-directory_tree-remove` | 16 `path_string_gid` |
+| `file-directory-working_path-read` | 16 `buffer_gid`, 24 `buffer_position`, 32 `byte_count`, 40 `path_byte_count`, 48 `byte_count_written` |
 
 <!-- end of the generated part -->
 

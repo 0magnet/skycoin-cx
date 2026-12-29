@@ -407,6 +407,12 @@ package opcodetable
 // 2612290001  renamed      1055 cx-host-abi.file_open-append cx-host-abi.file_append-access-open
 // 2612290001  renamed      1060 cx-host-abi.file_size-read cx-host-abi.file_byte-count-read
 // 2612290001  renamed      1063 cx-host-abi.random_i64-generate cx-host-abi.random-number_i64-generate
+// 2612290002  assigned     1071 cx-host-abi.file-directory_tree-create
+// 2612290002  assigned     1072 cx-host-abi.file-directory_entries-read
+// 2612290002  assigned     1073 cx-host-abi.file_bytes-sync
+// 2612290002  assigned     1074 cx-host-abi.file_read-write-access-open
+// 2612290002  assigned     1075 cx-host-abi.file-directory_tree-remove
+// 2612290002  assigned     1076 cx-host-abi.file-directory-working_path-read
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

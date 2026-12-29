@@ -1,0 +1,82 @@
+package main
+
+import "sys/cx_host_abi"
+
+// Prints the results of the directory commands of the host ABI, and of the two
+// file commands added with them, in a sandbox that starts empty.
+
+func pathStore(path str) (gid i64) {
+	var error i64
+	gid, error = cx_host_abi.string_create(path)
+	if error != 0L {
+		printf("string_create %s error %d\n", path, error)
+	}
+}
+
+func entriesPrint(path str, buffer i64, address i64, position i64, room i64) {
+	global cx_host_abi.buffer_memory
+	entries, written, error := cx_host_abi.file_directory_entries_read(pathStore(path), buffer, position, room)
+	printf("entries of %s: %d, bytes %d, error %d\n", path, entries, written, error)
+	var i i64
+	for i = 0L; i < written; i++ {
+		printf("%d ", cx_host_abi.buffer_memory[address + position + i])
+	}
+	printf("\n")
+}
+
+func main() {
+	global cx_host_abi.buffer_memory
+	var count i64
+	var error i64
+	var file i64
+	var size i64
+	var written i64
+	var pathError i64
+	buffer, address, bufferError := cx_host_abi.byte_buffer_create(100L)
+	printf("byte-buffer_create error %d\n", bufferError)
+
+	printf("tree-create error %d\n", cx_host_abi.file_directory_tree_create(pathStore("d/e/f")))
+	printf("tree-create again error %d\n", cx_host_abi.file_directory_tree_create(pathStore("d/e/f")))
+	file, error = cx_host_abi.file_create(pathStore("d/b.txt"))
+	error = cx_host_abi.file_close(file)
+	printf("tree-create over a file refused %v\n", cx_host_abi.file_directory_tree_create(pathStore("d/b.txt/g")) != 0L)
+
+	entriesPrint("d", buffer, address, 0L, 100L)
+	entriesPrint("d", buffer, address, 10L, 9L)
+	entriesPrint("d", buffer, address, 0L, 8L)
+	entriesPrint("d", buffer, address, 0L, 5L)
+	entriesPrint("d", buffer, address, 0L, 0L)
+	entriesPrint("d/e/f", buffer, address, 0L, 100L)
+	count, size, error = cx_host_abi.file_directory_entries_read(pathStore("d/b.txt"), buffer, 0L, 100L)
+	printf("entries of a file refused %v\n", error != 0L)
+	entriesPrint("missing", buffer, address, 0L, 100L)
+	entriesPrint("..", buffer, address, 0L, 100L)
+	entriesPrint("d", buffer, address, 0L, 101L)
+	entriesPrint("d", 0L, address, 0L, 10L)
+
+	file, error = cx_host_abi.file_read_write_access_open(pathStore("d/missing.txt"))
+	printf("read-write-access-open of a missing file: file %d, error %d\n", file, error)
+	cx_host_abi.buffer_memory[address] = 65UB
+	cx_host_abi.buffer_memory[address + 1L] = 66UB
+	file, error = cx_host_abi.file_read_write_access_open(pathStore("d/b.txt"))
+	printf("read-write-access-open error %d\n", error)
+	count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 2L)
+	printf("write %d, error %d\n", count, error)
+	printf("sync error %d\n", cx_host_abi.file_bytes_sync(file))
+	count, error = cx_host_abi.file_bytes_read(file, 1L, buffer, 5L, 9L)
+	printf("read %d, error %d: %d\n", count, error, cx_host_abi.buffer_memory[address + 5L])
+	printf("close error %d\n", cx_host_abi.file_close(file))
+	printf("sync of a closed file error %d\n", cx_host_abi.file_bytes_sync(file))
+
+	size, written, pathError = cx_host_abi.file_directory_working_path_read(buffer, 0L, 100L)
+	printf("path-read the whole path %v, error %d\n", size == written || written == 100L, pathError)
+	size, written, pathError = cx_host_abi.file_directory_working_path_read(buffer, 99L, 2L)
+	printf("path-read past the buffer %d, %d, error %d\n", size, written, pathError)
+
+	printf("tree-remove of the sandbox error %d\n", cx_host_abi.file_directory_tree_remove(pathStore(".")))
+	printf("tree-remove outside error %d\n", cx_host_abi.file_directory_tree_remove(pathStore("../x")))
+	printf("tree-remove of no string error %d\n", cx_host_abi.file_directory_tree_remove(0L))
+	printf("tree-remove error %d\n", cx_host_abi.file_directory_tree_remove(pathStore("d")))
+	entriesPrint(".", buffer, address, 0L, 100L)
+	printf("tree-remove of nothing error %d\n", cx_host_abi.file_directory_tree_remove(pathStore("d")))
+}

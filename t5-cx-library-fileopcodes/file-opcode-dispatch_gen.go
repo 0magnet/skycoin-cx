@@ -148,6 +148,18 @@ func FileOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		OpHostAbiFileByteCountRead(prgrm, inputs, outputs)
 	case 1061:
 		OpHostAbiFileRemove(prgrm, inputs, outputs)
+	case 1071:
+		OpHostAbiFileDirectoryTreeCreate(prgrm, inputs, outputs)
+	case 1072:
+		OpHostAbiFileDirectoryEntriesRead(prgrm, inputs, outputs)
+	case 1073:
+		OpHostAbiFileBytesSync(prgrm, inputs, outputs)
+	case 1074:
+		OpHostAbiFileReadWriteAccessOpen(prgrm, inputs, outputs)
+	case 1075:
+		OpHostAbiFileDirectoryTreeRemove(prgrm, inputs, outputs)
+	case 1076:
+		OpHostAbiFileDirectoryWorkingPathRead(prgrm, inputs, outputs)
 	default:
 		return false
 	}
