@@ -14,7 +14,7 @@ trap 'rm -rf "$dir"' EXIT
 localstorage_run() {
 	storage=$1
 	shift
-	node --experimental-webstorage --localstorage-file="$storage" "$exec_node" "$wasm" --enable=file --file-system=localstorage "$@"
+	node --no-concurrent-sparkplug --no-concurrent-recompilation --experimental-webstorage --localstorage-file="$storage" "$exec_node" "$wasm" --enable=file --file-system=localstorage "$@"
 }
 
 if [ "$(node --experimental-webstorage --localstorage-file="$dir/probe" -e "console.log(typeof localStorage)" 2>/dev/null)" != object ]; then
