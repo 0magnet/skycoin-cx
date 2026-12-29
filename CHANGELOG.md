@@ -15,6 +15,7 @@
 - The exported Go names of the module `t0-cx-library-driver` say what they are, such as `hostpath.HostPath` for `hostpath.Path`, `sandbox.CxProgramFilePath` for `sandbox.Path` and `filelogdriver.FileLogFileTreeInMemory` for `filelogdriver.FileLogDriver`.
 - The exported Go names of the small packages in tiers 0 to 2 say what they are, such as `cxshell.ShellScriptExecuteFon` for `cxshell.Run`, `buildversion.CxVersionReadFof` for `buildversion.Version` and `terminal.CharacterScreen` for `terminal.Screen`.
 - The exported Go names of the packages in tiers 4 to 8 without a use outside say what they are, such as `cx.SourceFilesExecuteFon` for `cx.ProgramRun`, `cx.CommandWithLibrariesExecuteFon` for `cx.MainWithLibraries` and `embedding.CxSourcesIntoCxAstCompileFon` for `embedding.ProgramCompile`.
+- The compiler library keeps its source files, programs and errors in the state of a run and not in one variable of the process. `compileropcodes.LibraryStateOf` gives the state, and `compileropcodes.LibraryCompilerSet` takes the program.
 
 #### Language
 

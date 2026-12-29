@@ -64,10 +64,9 @@ func executorOldLoopOperatorRunner(prgrm *ast.CXProgram) vm.OldLoopOperatorRunne
 
 // executorOldLoopLibrariesShare gives the old loop the type table, image store
 // and image of machine, so a callback an operator makes finds the types and
-// images the program made on vm. It returns what takes them back. The compiler
-// state is shared by the process, and a host gives it to one program at a time.
+// images the program made on vm. It returns what takes them back.
 func executorOldLoopLibrariesShare(prgrm *ast.CXProgram, machine *vm.Machine) (end func()) {
-	image := machine.MachineImage
+	image, state := machine.MachineImage, compileropcodes.LibraryStateOf(prgrm)
 	if tableStart := ir.ImageTypeTableStart(image); len(image.ImageTypeTable) != 0 {
 		tableEnd := ir.ImageScratchStart(image)
 		prgrm.ProgramReflectTableSet(ast.ReflectTable{ReflectTableBytes: machine.MachineMemory[tableStart:tableEnd:tableEnd], ReflectTableTypes: ast.ReflectTableBuild(prgrm).ReflectTableTypes})
@@ -76,14 +75,14 @@ func executorOldLoopLibrariesShare(prgrm *ast.CXProgram, machine *vm.Machine) (e
 		*cxiropcodes.LibraryStateOf(prgrm) = cxiropcodes.LibraryState{LibraryImageStore: machine.MachineImageStore, LibraryImageRunner: machine.MachineImageRunner, LibraryImageCurrent: image}
 	}
 	if machine.MachineCompiler != nil {
-		compileropcodes.Library.LibraryTypeTable = prgrm.ProgramReflectTableOf().ReflectTableBytes
-		compileropcodes.Library.LibraryImageStore = machine.MachineImageStore
+		state.LibraryTypeTable = prgrm.ProgramReflectTableOf().ReflectTableBytes
+		state.LibraryImageStore = machine.MachineImageStore
 	}
 	return func() {
 		prgrm.ProgramReflectTableSet(ast.ReflectTable{})
 		*cxiropcodes.LibraryStateOf(prgrm) = cxiropcodes.LibraryState{}
 		if machine.MachineCompiler != nil {
-			compileropcodes.Library.LibraryTypeTable, compileropcodes.Library.LibraryImageStore = nil, nil
+			state.LibraryTypeTable, state.LibraryImageStore = nil, nil
 		}
 	}
 }

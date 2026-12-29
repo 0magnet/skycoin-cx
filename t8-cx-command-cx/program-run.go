@@ -103,7 +103,6 @@ func SourceFilesExecuteFon(args []string, options SourceFilesExecuteOptions) int
 		programRunStateLock.Unlock()
 	})
 	defer options.programRunStateRelease()
-	compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 	// parseFlags rewrites args in place.
 	return runMain(append([]string(nil), args...), &options)
 }
@@ -515,7 +514,7 @@ func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmd
 
 	// Init 4-9 run here, after the flags, so the heap flags size the program.
 	// Init 1-3 are package vars (see the VIOLATION comments).
-	// Init 4-6: the constants of cx, os, net, gl, glfw and al, and the compiler of sys/compiler.
+	// Init 4-6: the constants of cx, os, net, gl, glfw and al.
 	embedding.LibrariesPrepare()
 	// Init 7: actions.AST, the program state
 	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
@@ -528,6 +527,7 @@ func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmd
 	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
 	astbuild.AST.ProgramFileLogEnable(options.debugFileAccess)
 	compilehost.CompileHostProvide(astbuild.AST)
+	compileropcodes.LibraryCompilerSet(astbuild.AST, embedding.CxSourceCompilerInGo{})
 	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
 	// Init 9: built-in opcode and operator tables
 

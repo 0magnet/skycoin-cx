@@ -12,6 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
+	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // AstTag is the tag of an AST handle, see docs/GidVariants.md.
@@ -35,9 +36,6 @@ var LibraryRoomDefault = LibraryRoom{
 	LibraryRoomErrorBytes:  16 << 10,
 }
 
-// Library is the state of the compiler library.
-var Library LibraryState
-
 // The texts of the errors the library adds itself.
 var (
 	errorTextUnlinked   = []byte("error: this build of cx does not link the Go compiler, run the program with cx")
@@ -47,14 +45,14 @@ var (
 	errorTextAstInvalid = []byte("error: no such AST")
 )
 
-// LibraryPrepare makes the room of a run that enables operations and writes
+// LibraryPrepare makes the room of a run of prgrm that enables operations and writes
 // in output mode mode. table is the type table of reflect and store the
 // images of the old loop, nil on vm, which passes its own to every call. It
 // keeps LibraryCompiler.
-func LibraryPrepare(operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode, table []byte, store *ir.ImageStore) {
-	room := LibraryRoomDefault
-	Library = LibraryState{
-		LibraryCompiler:      Library.LibraryCompiler,
+func LibraryPrepare(prgrm *ast.CXProgram, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode, table []byte, store *ir.ImageStore) {
+	room, state := LibraryRoomDefault, LibraryStateOf(prgrm)
+	*state = LibraryState{
+		LibraryCompiler:      state.LibraryCompiler,
 		LibraryOperations:    *operations,
 		LibraryOutputMode:    mode,
 		LibraryTypeTable:     table,
@@ -69,15 +67,15 @@ func LibraryPrepare(operations *opcodetable.OpcodeSet, mode output.CxIrRunOutput
 		libraryNamesScratch:  make([][]byte, room.LibraryRoomSourceFiles),
 		librarySourceScratch: make([][]byte, room.LibraryRoomSourceFiles),
 	}
-	for i := range Library.libraryAsts {
-		Library.libraryAsts[i].astGeneration = 1
+	for i := range state.libraryAsts {
+		state.libraryAsts[i].astGeneration = 1
 	}
 }
 
-// LibraryCompilerSet gives the library the Go compiler, once at the start
-// of cx.
-func LibraryCompilerSet(compiler CxSourceCompiler) {
-	Library.LibraryCompiler = compiler
+// LibraryCompilerSet gives the library of prgrm the Go compiler, before prgrm
+// runs.
+func LibraryCompilerSet(prgrm *ast.CXProgram, compiler CxSourceCompiler) {
+	LibraryStateOf(prgrm).LibraryCompiler = compiler
 }
 
 // astGidCompose returns the handle of AST slot index.

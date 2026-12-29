@@ -51,7 +51,7 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler] {
 		// vm passes its type table and image store to every call (D152).
-		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, nil, nil)
+		compileropcodes.LibraryPrepare(prgrm, &prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, nil, nil)
 	}
 
 	if executor != ExecutorOld {

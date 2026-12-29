@@ -15,9 +15,7 @@ import (
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
-	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
 )
 
 // RootCommand returns the cx command tree, for another program to add under
@@ -139,7 +137,6 @@ func commandRootRun(command *cobra.Command, args []string) {
 	// The graphics library runs GL and GLFW on the main thread.
 	runtime.LockOSThread()
 	runtime.GOMAXPROCS(2)
-	compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 	if code := runMain(args, nil); code != valuetypes.CXSuccess {
 		os.Exit(code)
 	}
@@ -165,7 +162,6 @@ func commandRootAlias(aliasName, short string) *cobra.Command {
 func commandExitRun(run func(*cobra.Command, []string) int) func(*cobra.Command, []string) {
 	return func(command *cobra.Command, args []string) {
 		commandRootRunning = commandRootOf(command)
-		compileropcodes.LibraryCompilerSet(embedding.CxSourceCompilerInGo{})
 		os.Exit(commandCodeOf(run, command, args))
 	}
 }

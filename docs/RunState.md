@@ -47,15 +47,17 @@ releases its objects through its managers.
 | where the net library reads from | `NetSource` | `t2-cx-core-runstate` |
 | types that reflect, serialize and meta read | `ReflectTableRunState` | `t3-cx-core-ast` |
 | images of the cxir library | `LibraryState` | `t4-cx-library-cxiropcodes` |
+| source files, programs and errors of the compiler library | `LibraryState` | `t4-cx-library-compileropcodes` |
 | compiled regular expressions | `CompiledMng`, `LibraryState` | `t4-cx-library-regexp` |
 | Go objects that a program holds by number | `objectReferenceTable` | `t5-cx-library-gostd` |
 | windows, events, fonts, pictures and callbacks | `RunState` | `t5-cx-library-graphics` |
 
 The tables of the graphics library are not made by the generator yet. One text
 buffer for the GL calls still belongs to the process.
-The compiler library, the JavaScript library and the shell also have one state
+The JavaScript library and the shell also have one state
 for the process. No other such program runs before a program that calls one of
-them ends.
+them ends. The compiler library has its state per run, but the Go compiler it
+runs works on one program at a time, so its programs wait for each other too.
 
 ## What a run does
 

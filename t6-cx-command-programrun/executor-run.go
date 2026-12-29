@@ -104,7 +104,7 @@ func executorVmMachineMake(prgrm *ast.CXProgram, image *ir.Image, cxArgs []strin
 		}
 	}
 	if ir.ImageCompilerEnabled(image) {
-		machine.MachineCompiler = compileropcodes.VmOpcodeRun
+		machine.MachineCompiler = compileropcodes.LibraryStateOf(prgrm).VmOpcodeRun
 	}
 	return machine
 }
@@ -250,6 +250,6 @@ func LibrariesPrepare(prgrm *ast.CXProgram) {
 		cxiropcodes.LibraryPrepare(prgrm, current, &prgrm.ProgramOperationsEnabled)
 	}
 	if compilerActive {
-		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, prgrm.ProgramReflectTableOf().ReflectTableBytes, cxiropcodes.LibraryStateOf(prgrm).LibraryImageStore)
+		compileropcodes.LibraryPrepare(prgrm, &prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, prgrm.ProgramReflectTableOf().ReflectTableBytes, cxiropcodes.LibraryStateOf(prgrm).LibraryImageStore)
 	}
 }

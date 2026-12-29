@@ -33,7 +33,6 @@ t3-cx-core-ast/opcode-dispatch-table.go|OpcodeDispatch
 t3-cx-core-ast/operation-count.go|OperationCount
 t3-cx-core-ast/program-memory-allocate.go|programMemoryReserve
 t3-cx-runtime-vm/operation-count.go|OperationCount
-t4-cx-library-compileropcodes/compiler-library-state.go|Library
 t5-cx-library-gostd/binding-function-value.go|functionValueResultZero
 t5-cx-library-graphics/cxfx-state.go|cxfxState
 t5-cx-library-javascript/javascript-library_js.go|exceptionCatchingApply

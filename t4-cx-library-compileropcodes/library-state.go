@@ -10,7 +10,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// LibraryState is the state of the compiler library, its one global, see
+// LibraryState is the state of the compiler library in one run, see
 // D139 on #412. LibraryCompiler is nil in a build that does not link the Go
 // compiler, where every parse fails with an error.
 type LibraryState struct {
@@ -333,4 +333,20 @@ func (state *LibraryState) AstPackageStructGet(table []byte, astGid int64, pkg i
 		return 0
 	}
 	return reflecttable.ReflectTableTypeByIndexReadFof(table, slot.astTypeMap[record])
+}
+
+// LibraryStateRelease drops the programs and the room of the run.
+func (state *LibraryState) LibraryStateRelease() {
+	*state = LibraryState{}
+}
+
+// LibraryStateOf returns the compiler library state of the run of prgrm, an
+// empty one when nothing prepared it.
+func LibraryStateOf(prgrm *ast.CXProgram) *LibraryState {
+	state, found := prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler].(*LibraryState)
+	if !found {
+		state = &LibraryState{}
+		prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler] = state
+	}
+	return state
 }
