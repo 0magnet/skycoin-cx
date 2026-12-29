@@ -1,6 +1,6 @@
 //go:build js
 
-// VIOLATION HOST-046: N, the socket error numbers of the host. It moves to cx-host.
+// VIOLATION HOST-046: N, the socket error numbers of the host. It moves to a host package.
 
 package networkbatch
 

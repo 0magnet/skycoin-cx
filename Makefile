@@ -308,7 +308,7 @@ check-strhot: ## Check that every string operation on the run path of the old lo
 check-strhot-gui: ## check-strhot, failing when the cxfx build of t5-cx-library-graphics does not compile (needs cgo and X11/GL/OpenAL headers)
 	CX_STRHOT_CXFX=1 ./check-strhot.sh
 
-check-hostseparation: ## Check that every use of the host outside cx-host has a HOST code and that the list only shrinks, see docs/HostSeparation.md
+check-hostseparation: ## Check that every use of the host outside of the host packages has a HOST code and that the list only shrinks, see docs/HostSeparation.md
 	go run ./t0-cx-tools-hostseparation
 
 generate-hostdefects: ## Regenerate the tables of docs/HostDefects.md from host-codes.txt

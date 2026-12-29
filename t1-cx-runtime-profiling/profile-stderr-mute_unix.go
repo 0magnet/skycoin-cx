@@ -1,6 +1,6 @@
 //go:build unix && !solaris && !tinygo
 
-// VIOLATION HOST-060: P, replaces the stderr of the process with a pipe. It moves to cx-host.
+// VIOLATION HOST-060: P, replaces the stderr of the process with a pipe. It moves to a host package.
 
 package profiling
 

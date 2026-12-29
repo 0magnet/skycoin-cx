@@ -72,17 +72,17 @@ type CXProgram struct {
 	// ProgramFileSystem is the backing every file opcode reaches its files
 	// through, set by the host before the run, see sandbox.FileSystem and
 	// #433. Nil means file opcodes fail.
-	// VIOLATION HOST-070: H, the program holds the files of the host. It moves to cx-host.
+	// VIOLATION HOST-070: H, the program holds the files of the host. It moves to a host package.
 	ProgramFileSystem sandbox.FileSystem
 
 	// ProgramHostProvider runs the host commands of the run, set by the host
 	// before the run, such as a recorder, see docs/Sandbox.md. Nil runs the
 	// file commands on ProgramFileSystem, see ProgramHostProviderOf.
-	// VIOLATION HOST-071: H, the program holds the old command layer beside the ABI. It moves to cx-host.
+	// VIOLATION HOST-071: H, the program holds the old command layer beside the ABI. It moves to a host package.
 	ProgramHostProvider hostcommand.Provider
 	// ProgramOsprocRun runs osproc.Run for vm, set by the osproc library when it
 	// links, see fileopcodes.OsprocProgramCommandRun. Nil in a build without it.
-	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to cx-host.
+	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to a host package.
 	ProgramOsprocRun OsprocCommandRunFunction
 	// ProgramOsprocCommandRun answers the osproc.Run calls of both loops in
 	// place of a started process, set by a host that embeds the run. Nil
@@ -92,7 +92,7 @@ type CXProgram struct {
 	// ProgramStdoutWriter and ProgramStderrWriter take the output of the run,
 	// set by a host that embeds it. Nil writes to the os.Stdout and os.Stderr
 	// of the moment, see ProgramStdoutWriterOf and ProgramStderrWriterOf.
-	// VIOLATION HOST-073: H, the program holds the output streams of the host. It moves to cx-host.
+	// VIOLATION HOST-073: H, the program holds the output streams of the host. It moves to a host package.
 	ProgramStdoutWriter io.Writer
 	ProgramStderrWriter io.Writer
 
@@ -132,13 +132,13 @@ type CXProgram struct {
 	// osproc.RunOutputSplit when the host traces the run, nil otherwise.
 	// ProgramOsprocCallPool and ProgramOsprocCommandWords hold the words of
 	// the command of one osproc call and are reset when the call starts.
-	// VIOLATION HOST-076: H, the program holds the trace of the host. It moves to cx-host.
+	// VIOLATION HOST-076: H, the program holds the trace of the host. It moves to a host package.
 	ProgramOsprocTraceSink    hosttrace.TraceSink
 	ProgramOsprocCallPool     stringpool.StringPool
 	ProgramOsprocCommandWords []stringpool.StringGid
 	// programFileProvider is the provider ProgramHostProviderOf gives when
 	// ProgramHostProvider is nil.
-	// VIOLATION HOST-077: H, the program holds the old command layer beside the ABI. It moves to cx-host.
+	// VIOLATION HOST-077: H, the program holds the old command layer beside the ABI. It moves to a host package.
 	programFileProvider fileprovider.FileSystemProvider
 	// ProgramFiles is the file library of the run, its open files and its file
 	// log, and ProgramOsLibrary what its opcodes keep on the old loop.
@@ -177,7 +177,7 @@ type CXProgram struct {
 
 	// ProgramNet is the net library of the run, its sockets, batch and clock,
 	// set by the executor when the program uses the library, nil otherwise.
-	// VIOLATION HOST-080: H, the program holds the sockets of the host. It moves to cx-host.
+	// VIOLATION HOST-080: H, the program holds the sockets of the host. It moves to a host package.
 	ProgramNet *ProgramNetState
 
 	// ProgramHostAbi is the host ABI of the run, its ring and its host, set by

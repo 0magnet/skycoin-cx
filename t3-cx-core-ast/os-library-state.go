@@ -1,4 +1,4 @@
-// VIOLATION HOST-082: H, the state of the file opcodes holds commands of the old layer. It moves to cx-host.
+// VIOLATION HOST-082: H, the state of the file opcodes holds commands of the old layer. It moves to a host package.
 
 package ast
 

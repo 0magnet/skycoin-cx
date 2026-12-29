@@ -1,4 +1,4 @@
-// VIOLATION HOST-041: C, takes arrivals from goroutines in the order they come. It moves to cx-host.
+// VIOLATION HOST-041: C, takes arrivals from goroutines in the order they come. It moves to a host package.
 
 package networkbatch
 

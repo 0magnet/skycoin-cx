@@ -389,6 +389,6 @@ func report(w io.Writer, sites []hostSite, comments map[string]string, codes map
 	for _, problem := range problems {
 		fmt.Fprintln(w, problem)
 	}
-	fmt.Fprintf(w, "%d uses of the host outside cx-host, %d HOST codes\n", len(sites), codeCount)
+	fmt.Fprintf(w, "%d uses of the host outside of the host packages, %d HOST codes\n", len(sites), codeCount)
 	return len(problems) == 0
 }

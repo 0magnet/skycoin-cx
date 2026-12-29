@@ -20,6 +20,10 @@ through the steps in order and write findings as you go.
 6. List the vague names with fixes ([vague-words.md](vague-words.md)). One
    line each, the name, the rule it breaks and the proposed name.
 
+7. Test each name with the questions Q1 to Q13 of
+   [concepts-and-questions.md](concepts-and-questions.md). A name that fails
+   gets the number of the question next to it.
+
 ## Output format
 
 Synth asked for this form. The lines below show the form only, not real findings. First the items, numbered, one per line, project

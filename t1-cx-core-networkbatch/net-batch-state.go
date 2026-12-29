@@ -1,4 +1,4 @@
-// VIOLATION HOST-042: T, reads the clock and waits on a timer and a channel. It moves to cx-host.
+// VIOLATION HOST-042: T, reads the clock and waits on a timer and a channel. It moves to a host package.
 
 // Package netbatch is the runtime of the CX net library, see
 // docs/Networking.md and skycoin-cx#508.

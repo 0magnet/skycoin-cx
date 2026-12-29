@@ -1,4 +1,4 @@
-# HOST codes, the places outside cx-host that use the host, or keep its state,
+# HOST codes, the places outside of the host packages that use the host, or keep its state,
 # see docs/HostSeparation.md. A code never changes its number, a new one takes
 # the next free number. The list only shrinks.
 #
@@ -16,7 +16,7 @@
 # EFFECT is what the place can break. D determinism, S sandbox, R replay.
 # SIZE is the size of the repair. S one function, M one package, L several.
 # COMMAND is the command of the ABI that replaces the place, new: before one
-# that does not exist yet, host when the code moves to cx-host, tools when it
+# that does not exist yet, host when the code moves to a host package, tools when it
 # moves to the tools, - when no command is needed.
 HOST-001 F removed 0 - M host t0-cx-compiler-packagestore/bolt-database.go * the compiler keeps packages in a database file of the host
 HOST-002 F removed 0 S M host t0-cx-compiler-sourceargs/source-argument-parse.go * the compiler opens and lists source files itself
