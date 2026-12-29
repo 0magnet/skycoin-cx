@@ -148,6 +148,8 @@ test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js t
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
 	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
 	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=js tests/javascript/test-javascript-library.cx | diff tests/javascript/test-javascript-library.out -
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --executor=old tests/javascript/test-gostd-atoi-range.cx | diff tests/javascript/test-gostd-atoi-range.out -
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --executor=vm tests/javascript/test-gostd-atoi-range.cx | diff tests/javascript/test-gostd-atoi-range.out -
 	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=old tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
 	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=vm tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .

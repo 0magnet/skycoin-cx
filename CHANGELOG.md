@@ -360,6 +360,7 @@
 
 #### Fixed
 
+- `gostrconv.Atoi` gave the low 32 bits of a number outside of i32 and no error. It now gives the nearest limit of i32 and the text of the range error, as Go does with a 32 bit int.
 - With `--file-system=memory`, and in the browser, a write far past the end of a file ended the whole process. It fails now, as the files hold at most 1 GiB together, and a Go program that embeds cx can set other limits with `FileSystemMemoryLimitsSet`. A write of no bytes past the end no longer makes the file longer.
 - `--min-heap-free` and `--max-heap-free` refuse a value outside 0 to 1 before the program runs, with exit code 2, as `--heap-max` refuses a wrong size. Such a value was taken as it was.
 - `--heap-initial`, `--heap-max` and `--stack-size` refuse a size cx cannot read, such as `-1K`, `9e10G` or `many`. cx names the flag and the value, says what is allowed and exits with 2 before the program runs. Some of these sizes were ignored and some ended cx with a Go panic. A size above the limit of cx is lowered with one line on stderr. A `--min-heap-free` near 1 with a large heap grows the heap to its cap, which was a Go panic too.

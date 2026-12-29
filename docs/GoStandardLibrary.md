@@ -76,7 +76,7 @@ It keeps those whose inputs and outputs all have a CX type:
 | Go | CX |
 |---|---|
 | bool, int8 to int64, uint8 to uint64, float32, float64 | the CX type of the same size |
-| int | i32, as CX counts with i32 |
+| int | i32, as CX counts with i32. `gostrconv.Atoi` gives the nearest limit of i32 and the range error for a number outside it, as Go does with a 32 bit int |
 | uint | ui64 |
 | string and a named string type | str |
 | a named number type, such as time.Duration | its number type |
