@@ -3,7 +3,7 @@ package vm
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
@@ -129,12 +129,12 @@ func (runner *ImageRunner) imageRunnerMainFramePointer() uint32 {
 // image of the caller, nil when it has none, and terminalState, netState,
 // files and runState are its libraries, which the image shares.
 // VIOLATION HOST-092: H, gives an image a terminal state of the host. It moves to a host package.
-func (runner *ImageRunner) ImageRunnerRun(current *ir.Image, imageGid int64, terminalState *terminal.ProgramState, netState *MachineNetState, files *MachineFileState, runState *runstate.CxRunState, clockHostAbi *hostabi.ProgramState, write func([]byte)) int32 {
+func (runner *ImageRunner) ImageRunnerRun(current *ir.Image, imageGid int64, terminalState *terminal.ProgramState, netState *MachineNetState, files *MachineFileState, runState *runstate.CxRunState, clockHostAbi *cxabi.CxAbiProgramRunState, write func([]byte)) int32 {
 	if runner.imageRunnerActive || !runner.imageRunnerStart(current, imageGid) {
 		return -1
 	}
 	machine := &runner.imageRunnerMachine
-	machine.MachineTerminal, machine.MachineNet, machine.MachineRunState, machine.MachineClockHostAbi = terminalState, netState, runState, clockHostAbi
+	machine.MachineTerminal, machine.MachineNet, machine.MachineRunState, machine.MachineClockCxAbiProgramRunState = terminalState, netState, runState, clockHostAbi
 	machine.machineFilesSet(files)
 	for {
 		_, done, code := runner.imageRunnerResume()

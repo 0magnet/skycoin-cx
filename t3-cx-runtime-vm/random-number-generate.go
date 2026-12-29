@@ -4,14 +4,14 @@ import (
 	"math"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
 // randomNumberGenerate runs a rand opcode, i8.rand to f64.rand, from the bits of
 // the host. The signed ones take a range at A and B, and an empty one gives 0.
 // It writes at C the number the operator of the old loop writes.
-func (machine *Machine) randomNumberGenerate(state *hostabi.ProgramState, in *ir.Instr) Stop {
+func (machine *Machine) randomNumberGenerate(state *cxabi.CxAbiProgramRunState, in *ir.Instr) Stop {
 	memory := machine.MachineMemory
 	framePointer := machine.MachineFramePointer
 	a := in.InstrA + framePointer&-uint32(in.InstrMode&ir.InstrModeFrameA)
@@ -43,13 +43,13 @@ func (machine *Machine) randomNumberGenerate(state *hostabi.ProgramState, in *ir
 	}
 	if !ranged || maximum > minimum {
 		for accepted := false; !accepted; {
-			command, _ := state.ProgramStateCommandTake(hostabi.CommandTypeRandomI64Generate, 0)
-			if !state.ProgramStateCommandRun(command, memory) {
-				return machine.slowStop(StopHostAbiEnded)
+			command, _ := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeRandomI64Generate, 0)
+			if !state.CxAbiProgramRunStateCommandStructSendFon(command, memory) {
+				return machine.slowStop(StopCxAbiHostAnswerFileDifference)
 			}
-			randomBits, accepted = uint64(command.CommandField(hostabi.RandomI64GenerateNumberOffset)), true
+			randomBits, accepted = uint64(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructRandomI64GenerateNumberOffset)), true
 			if count != 0 {
-				randomBits, accepted = hostabi.RandomNumberReduce(randomBits, count)
+				randomBits, accepted = cxabi.CxAbiRandomNumberReduceFof(randomBits, count)
 			}
 		}
 		randomBits += uint64(minimum)

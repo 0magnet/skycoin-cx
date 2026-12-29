@@ -17,8 +17,8 @@ import (
 	// allocates nothing, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
+	"github.com/skycoin/skycoin-cx/t4-cx-library-cxabiopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-cxiropcodes"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-hostabiopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-metaopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-reflectopcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-regexp"
@@ -40,7 +40,7 @@ func Register(prgrm *ast.CXProgram, libraryRegisters ...func(prgrm *ast.CXProgra
 	metaopcodes.PackageRegister(prgrm)
 	cxiropcodes.PackageRegister(prgrm)
 	compileropcodes.PackageRegister(prgrm)
-	hostabiopcodes.PackageRegister(prgrm)
+	cxabiopcodes.PackageRegister(prgrm)
 	for _, register := range libraryRegisters {
 		register(prgrm)
 	}

@@ -14,11 +14,11 @@ func TestFunctionalHostMemoryScan(t *testing.T) {
 		source string
 		want   []string
 	}{
-		{"import (\n\t\"math/rand/v2\"\n\n\t\"github.com/skycoin/skycoin-cx/t1-cx-core-hostabi\"\n)\n\nvar a = rand.NewChaCha8([32]byte{})\nvar b hostabi.CommandHost\n", nil},
+		{"import (\n\t\"math/rand/v2\"\n\n\t\"github.com/skycoin/skycoin-cx/t1-cx-core-cxabi\"\n)\n\nvar a = rand.NewChaCha8([32]byte{})\nvar b cxabi.CxAbiHost\n", nil},
 		{"import \"math/rand/v2\"\n\nvar a = rand.Uint64()\n", []string{"math/rand/v2.Uint64"}},
 		{"import \"time\"\n\nvar a time.Duration\n", []string{"time"}},
 		{"import (\n\t\"net/http\"\n\t\"os\"\n\t\"syscall\"\n)\n", []string{"net/http", "os", "syscall"}},
-		{"import \"github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive\"\n", []string{"github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"}},
+		{"import \"github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem\"\n", []string{"github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"}},
 		{"func a() { go a() }\n", []string{"go statement"}},
 	} {
 		root := t.TempDir()

@@ -38,7 +38,7 @@ var dispatchGroups = []dispatchGroup{
 	{opcodetable.OpcodeGroupMeta, "t4-cx-library-metaopcodes/meta-opcode-dispatch", "metaopcodes", "MetaOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupCxir, "t4-cx-library-cxiropcodes/cxir-opcode-dispatch", "cxiropcodes", "CxirOpcodeDispatch", "", "", "", ""},
 	{opcodetable.OpcodeGroupCompiler, "t4-cx-library-compileropcodes/compiler-opcode-dispatch", "compileropcodes", "CompilerOpcodeDispatch", "", "", "", ""},
-	{opcodetable.OpcodeGroupHostAbi, "t4-cx-library-hostabiopcodes/host-abi-opcode-dispatch", "hostabiopcodes", "HostAbiOpcodeDispatch", "", "", "", ""},
+	{opcodetable.OpcodeGroupHostAbi, "t4-cx-library-cxabiopcodes/cx-abi-opcode-dispatch", "cxabiopcodes", "CxAbiOpcodeDispatchFon", "", "", "", ""},
 }
 
 // cxfxDispatchWebglPath is the cxfx switch of the js/wasm build, which calls

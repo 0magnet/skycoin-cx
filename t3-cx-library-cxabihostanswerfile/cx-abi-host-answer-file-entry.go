@@ -1,0 +1,109 @@
+// Package cxabihostanswerfile records the commands of the CX host ABI of one run and
+// replays them, docs/CxHostAbi.md. Both are a cxabi.CxAbiHost around another.
+package cxabihostanswerfile
+
+import (
+	"encoding/binary"
+	"hash/crc32"
+
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
+)
+
+// recordHeader starts a record. Its number changes with the layout.
+const recordHeader = "cx-host-abi record 1\n"
+
+// An entry is the command type as u16, the checksum of the inputs and of the
+// output bytes as u32, the error and the outputs as i64, all little endian. The
+// bytes file_bytes-read put into a buffer or the tokens of a decode follow. The last entry is
+// cxAbiHostAnswerFileEntryEnd and the count of commands as i64.
+const (
+	cxAbiHostAnswerFileEntryEnd             = 0
+	cxAbiHostAnswerFileEntryTypeSizeBytes   = 2
+	cxAbiHostAnswerFileEntryHeaderSizeBytes = cxAbiHostAnswerFileEntryTypeSizeBytes + 4 + 4 + 8
+	cxAbiHostAnswerFileFieldSizeBytes       = 8
+)
+
+// cxAbiHostAnswerFileChecksumTable is the polynomial that processors compute. Read only.
+var cxAbiHostAnswerFileChecksumTable = crc32.MakeTable(crc32.Castagnoli)
+
+// bufferAddresses holds the address of each buffer, learned from
+// buffer_create, so that the bytes a file command moves can be found.
+type bufferAddresses [cxabi.CxAbiBufferCountMaximum]int64
+
+// bufferAddressLearn keeps the address a buffer_create gave.
+func (addresses *bufferAddresses) bufferAddressLearn(command cxabi.CxAbiCommandStructBytes) {
+	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeBufferCreate && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
+		addresses[uint32(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructBufferCreateBufferGidOffset))%cxabi.CxAbiBufferCountMaximum] = command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructBufferCreateBufferAddressOffset)
+	}
+}
+
+// fileBytes returns byteCount bytes of the buffer a file_bytes-read or
+// file_bytes-write names, which have one layout, nil when they lie outside.
+func (addresses *bufferAddresses) fileBytes(command cxabi.CxAbiCommandStructBytes, byteCount int64, bufferMemory []byte) []byte {
+	index := uint32(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructFileBytesReadBufferGidOffset))
+	position := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructFileBytesReadBufferPositionOffset)
+	memoryBytes := int64(len(bufferMemory))
+	if index >= cxabi.CxAbiBufferCountMaximum || position < 0 || position > memoryBytes || byteCount < 0 || byteCount > memoryBytes {
+		return nil
+	}
+	start := addresses[index] + position
+	if start+byteCount > memoryBytes {
+		return nil
+	}
+	return bufferMemory[start : start+byteCount]
+}
+
+// inputChecksum covers the type, the input fields and the input bytes, those of
+// the buffer for file_bytes-write.
+func (addresses *bufferAddresses) inputChecksum(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) uint32 {
+	commandType := command.CxAbiCommandStructTypeCodeReadFof()
+	fieldsEnd := commandInputsEnd(commandType)
+	checksum := crc32.Update(uint32(commandType), cxAbiHostAnswerFileChecksumTable, command[cxabi.CxAbiCommandStructHeaderSizeBytes:fieldsEnd])
+	switch commandType {
+	case cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite:
+		checksum = crc32.Update(checksum, cxAbiHostAnswerFileChecksumTable, command[cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]:])
+	case cxabi.CxAbiCommandStructTypeCodeFileBytesWrite:
+		checksum = crc32.Update(checksum, cxAbiHostAnswerFileChecksumTable, addresses.fileBytes(command, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructFileBytesWriteByteCountOffset), bufferMemory))
+	}
+	return checksum
+}
+
+// outputChecksum covers the bytes buffer_bytes-read gives, 0 for a command
+// without output bytes.
+func outputChecksum(command cxabi.CxAbiCommandStructBytes) uint32 {
+	if command.CxAbiCommandStructTypeCodeReadFof() != cxabi.CxAbiCommandStructTypeCodeBufferBytesRead {
+		return 0
+	}
+	return crc32.Checksum(command[cxabi.CxAbiCommandStructBufferBytesReadBytesOffset:], cxAbiHostAnswerFileChecksumTable)
+}
+
+func commandInputsEnd(commandType cxabi.CxAbiCommandStructTypeCode) int {
+	return cxabi.CxAbiCommandStructHeaderSizeBytes + cxabi.CxAbiCommandStructFieldSizeBytes*cxabi.CxAbiCommandStructInputFieldCountTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]
+}
+
+// commandOutputs returns the output fields of command.
+func commandOutputs(command cxabi.CxAbiCommandStructBytes) []byte {
+	commandType := command.CxAbiCommandStructTypeCodeReadFof()
+	return command[commandInputsEnd(commandType):cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]]
+}
+
+// commandComputed reports a command whose outputs follow from the run alone, so
+// a replay computes them. The outputs of every other command come from outside.
+func commandComputed(commandType cxabi.CxAbiCommandStructTypeCode) bool {
+	switch commandType {
+	case cxabi.CxAbiCommandStructTypeCodeTestSumProduct, cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeStringReferenceRemove,
+		cxabi.CxAbiCommandStructTypeCodeBufferCreate, cxabi.CxAbiCommandStructTypeCodeBufferReferenceAdd, cxabi.CxAbiCommandStructTypeCodeBufferReferenceRemove,
+		cxabi.CxAbiCommandStructTypeCodeBufferBytesWrite, cxabi.CxAbiCommandStructTypeCodeBufferBytesRead:
+		return true
+	}
+	return false
+}
+
+// cxAbiHostAnswerFileEntryAppend appends the entry of command, which ran, to buffer.
+func cxAbiHostAnswerFileEntryAppend(buffer []byte, command cxabi.CxAbiCommandStructBytes, inputs uint32) []byte {
+	buffer = binary.LittleEndian.AppendUint16(buffer, uint16(command.CxAbiCommandStructTypeCodeReadFof()))
+	buffer = binary.LittleEndian.AppendUint32(buffer, inputs)
+	buffer = binary.LittleEndian.AppendUint32(buffer, outputChecksum(command))
+	buffer = binary.LittleEndian.AppendUint64(buffer, uint64(command.CxAbiCommandStructErrorCodeReadFof()))
+	return append(buffer, commandOutputs(command)...)
+}

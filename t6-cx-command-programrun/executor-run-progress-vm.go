@@ -20,7 +20,7 @@ func (progress *ExecutorRunProgress) executorRunProgressVmPrepare() {
 	machine.MachineTerminal = &prgrm.ProgramTerminal
 	machine.MachineNet = prgrm.ProgramNet
 	machine.MachineRunState = &prgrm.CxRunState
-	machine.MachineHostAbi, machine.MachineClockHostAbi = prgrm.ProgramHostAbi, prgrm.ProgramHostAbi
+	machine.MachineCxAbiProgramRunState, machine.MachineClockCxAbiProgramRunState = prgrm.ProgramCxAbiProgramRunState, prgrm.ProgramCxAbiProgramRunState
 	machine.MachineFiles = &prgrm.ProgramFiles
 	machine.MachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
 	machine.MachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()

@@ -19,11 +19,11 @@ import (
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
 	"github.com/skycoin/skycoin-cx/t1-cx-host-terminalos"
 
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t1-cx-runtime-profiling"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
-	hostabilive "github.com/skycoin/skycoin-cx/t2-cx-host-hostabilive"
+	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-command-compilehost"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -287,11 +287,11 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		return valuetypes.CXCompilationError
 	}
 	defer traceStop()
-	var decodeExecutor hostabi.LlmDecodeExecutor
-	var commandHost hostabi.CommandHost
+	var decodeExecutor cxabi.CxAbiLlmDecodeExecutor
+	var commandHost cxabi.CxAbiHost
 	if host != nil {
 		decodeExecutor = host.ProgramRunOptionsDecodeExecutor
-		commandHost = host.ProgramRunOptionsCommandHost
+		commandHost = host.ProgramRunOptionsCxAbiHost
 	}
 	hostAbiRecordEnd, problem := hostAbiRecordStart(astbuild.AST, options, commandHost, decodeExecutor)
 	if problem != "" {
@@ -314,7 +314,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 
 	if host == nil {
 		if profiling.DebugProfile {
-			prgrm.CxRunState.CxRunStateProfileStart(hostabilive.ClockMonotonicMake())
+			prgrm.CxRunState.CxRunStateProfileStart(cxabihostoperatingsystem.CxAbiHostOperatingSystemClockMonotonicMakeFof())
 			defer runStateProfilePrint(os.Stdout, &prgrm.CxRunState)
 		}
 		profiling.ProfileStart("run")

@@ -3,7 +3,7 @@ package vm
 import (
 	"time"
 
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -12,16 +12,16 @@ import (
 // timeRead runs OpcodeTimeUnixNano and OpcodeTimeUnixMilli with the wall clock
 // command of the host ABI, as OpTimeUnixNano and OpTimeUnixMilli do.
 func (machine *Machine) timeRead(op ir.Opcode, c uint32) Stop {
-	state := machine.MachineClockHostAbi
+	state := machine.MachineClockCxAbiProgramRunState
 	if state == nil {
 		return machine.slowStop(StopOpcodeInvalid)
 	}
-	command, taken := state.ProgramStateCommandTake(hostabi.CommandTypeClockWallNanosecondsRead, 0)
-	if !taken || !state.ProgramStateCommandRun(command, machine.MachineMemory) {
-		return machine.slowStop(StopHostAbiEnded)
+	command, taken := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, 0)
+	if !taken || !state.CxAbiProgramRunStateCommandStructSendFon(command, machine.MachineMemory) {
+		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
 	}
-	now := command.CommandField(hostabi.ClockWallNanosecondsReadNanosecondsOffset)
-	state.ProgramStateCommandsReclaim()
+	now := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset)
+	state.CxAbiProgramRunStateCommandStructReleaseFon()
 	if op == ir.OpcodeTimeUnixMilli {
 		now /= int64(time.Millisecond)
 	}

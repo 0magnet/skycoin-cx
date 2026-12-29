@@ -60,7 +60,7 @@ const (
 	StopFunctionValueNil
 	// StopHostAbiEnded is a command after which the host of the host ABI ended
 	// the program, as a replay does when the program differs from the record.
-	StopHostAbiEnded
+	StopCxAbiHostAnswerFileDifference
 	// StopTimeWait is a wait for a time on the clock. MachineHostAbi has the rest
 	// of it. Resume waits for that rest, so a caller may also wait itself first.
 	StopTimeWait
@@ -68,7 +68,7 @@ const (
 	// for it and runs the command, so nothing of the program shows the wait.
 	StopDecodeWait
 	// StopDecodeContextTooLong and StopDecodeRequestInvalid are the errors of a
-	// decode that end the run, hostabi.LlmDecodeRunEnded.
+	// decode that end the run, cxabi.LlmDecodeRunEnded.
 	StopDecodeContextTooLong
 	StopDecodeRequestInvalid
 	// StopCount is one past the last Stop.

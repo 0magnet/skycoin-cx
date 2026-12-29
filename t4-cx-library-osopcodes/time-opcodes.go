@@ -5,20 +5,20 @@ package osopcodes
 import (
 	"time"
 
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // OpTimeUnixMilli reads the host clock for the clock library, discouraged as it
 // breaks self-containment. Pass the time in as an argument instead.
 func OpTimeUnixMilli(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(hostabi.CommandTypeClockWallNanosecondsRead)/int64(time.Millisecond))
+	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead)/int64(time.Millisecond))
 }
 
 // OpTimeUnixNano reads the host clock for the clock library, discouraged as it
 // breaks self-containment. Pass the time in as an argument instead.
 func OpTimeUnixNano(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(hostabi.CommandTypeClockWallNanosecondsRead))
+	outputs[0].I64Set(prgrm, prgrm.ProgramHostNumberRead(cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead))
 }
 
 // OpTimeSleep waits on the host clock for the clock library, discouraged as it

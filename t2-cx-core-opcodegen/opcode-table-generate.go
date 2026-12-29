@@ -40,7 +40,7 @@ var goFunctionPackages = map[goPackageName]opcodetable.OpcodeGroup{
 	"metaopcodes":      opcodetable.OpcodeGroupMeta,
 	"cxiropcodes":      opcodetable.OpcodeGroupCxir,
 	"compileropcodes":  opcodetable.OpcodeGroupCompiler,
-	"hostabiopcodes":   opcodetable.OpcodeGroupHostAbi,
+	"cxabiopcodes":     opcodetable.OpcodeGroupHostAbi,
 }
 
 func main() {

@@ -1,0 +1,7 @@
+package cxabi
+
+func testSumProduct(command CxAbiCommandStructBytes) {
+	a, b := command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructTestSumProductFirstNumberOffset), command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructTestSumProductSecondNumberOffset)
+	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructTestSumProductSumOffset, a+b)
+	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructTestSumProductProductOffset, a*b)
+}

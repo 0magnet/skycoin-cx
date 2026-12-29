@@ -1,0 +1,44 @@
+package cxabi
+
+import "encoding/binary"
+
+// The header of a command struct. Flags are always 0.
+const (
+	CxAbiCommandStructHeaderLengthOffset    = 0
+	CxAbiCommandStructHeaderTypeCodeOffset  = 4
+	CxAbiCommandStructHeaderFlagsOffset     = 6
+	CxAbiCommandStructHeaderErrorCodeOffset = 8
+	CxAbiCommandStructHeaderSizeBytes       = 16
+	CxAbiCommandStructFieldSizeBytes        = 8
+	cxAbiCommandStructAlignmentMinusOne     = 7
+)
+
+// CxAbiCommandStructBytes is one command struct where it lies in the ring. The host reads the
+// inputs and writes the outputs there, so nothing is copied.
+type CxAbiCommandStructBytes []byte
+
+// CxAbiCommandStructTypeCodeReadFof returns the type in the header.
+func (command CxAbiCommandStructBytes) CxAbiCommandStructTypeCodeReadFof() CxAbiCommandStructTypeCode {
+	return CxAbiCommandStructTypeCode(binary.LittleEndian.Uint16(command[CxAbiCommandStructHeaderTypeCodeOffset:]))
+}
+
+// CxAbiCommandStructErrorCodeReadFof returns the error in the header, 0 for success.
+func (command CxAbiCommandStructBytes) CxAbiCommandStructErrorCodeReadFof() CxAbiCommandStructErrorCode {
+	return CxAbiCommandStructErrorCode(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructHeaderErrorCodeOffset))
+}
+
+// CxAbiCommandStructErrorCodeWriteFon writes the error in the header.
+func (command CxAbiCommandStructBytes) CxAbiCommandStructErrorCodeWriteFon(commandError CxAbiCommandStructErrorCode) {
+	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructHeaderErrorCodeOffset, int64(commandError))
+}
+
+// CxAbiCommandStructFieldReadFof returns the i64 at offset, one of the offsets of
+// cx-abi-command-struct-offsets_gen.go.
+func (command CxAbiCommandStructBytes) CxAbiCommandStructFieldReadFof(offset int) int64 {
+	return int64(binary.LittleEndian.Uint64(command[offset:]))
+}
+
+// CxAbiCommandStructFieldWriteFon writes the i64 at offset.
+func (command CxAbiCommandStructBytes) CxAbiCommandStructFieldWriteFon(offset int, field int64) {
+	binary.LittleEndian.PutUint64(command[offset:], uint64(field))
+}

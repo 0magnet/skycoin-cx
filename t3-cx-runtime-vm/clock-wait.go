@@ -3,31 +3,31 @@ package vm
 import (
 	"time"
 
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
 // timeSleepRun runs the wait command for time.Sleep, with its i32 milliseconds
 // at A. A negative time is 0, as on the old loop.
-func (machine *Machine) timeSleepRun(state *hostabi.ProgramState, in *ir.Instr) Stop {
+func (machine *Machine) timeSleepRun(state *cxabi.CxAbiProgramRunState, in *ir.Instr) Stop {
 	milliseconds := rI32(machine.MachineMemory, in.InstrA+machine.MachineFramePointer&-uint32(in.InstrMode&ir.InstrModeFrameA))
-	command, _ := state.ProgramStateCommandTake(hostabi.CommandTypeClockMonotonicNanosecondsWait, 0)
-	command.CommandFieldSet(hostabi.ClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
-	if !state.ProgramStateCommandRun(command, machine.MachineMemory) {
-		return machine.slowStop(StopHostAbiEnded)
+	command, _ := state.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
+	if !state.CxAbiProgramRunStateCommandStructSendFon(command, machine.MachineMemory) {
+		return machine.slowStop(StopCxAbiHostAnswerFileDifference)
 	}
 	return machine.clockWaitStop(state)
 }
 
 // clockWaitRun runs the wait command, with its operands after it, and stops
 // with StopTimeWait while the host still waits. A replay goes on at once.
-func (machine *Machine) clockWaitRun(state *hostabi.ProgramState, in *ir.Instr, operands []ir.Instr) Stop {
+func (machine *Machine) clockWaitRun(state *cxabi.CxAbiProgramRunState, in *ir.Instr, operands []ir.Instr) Stop {
 	if in.InstrM != 0 {
 		return machine.timeSleepRun(state, in)
 	}
 	machine.machineResumePc += in.InstrN
-	if stop := machine.hostAbiOperandsRun(state, hostabi.CommandTypeClockMonotonicNanosecondsWait, operands); stop != stopSlow {
+	if stop := machine.hostAbiOperandsRun(state, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, operands); stop != stopSlow {
 		return stop
 	}
 	return machine.clockWaitStop(state)
@@ -35,8 +35,8 @@ func (machine *Machine) clockWaitRun(state *hostabi.ProgramState, in *ir.Instr, 
 
 // clockWaitStop returns StopTimeWait at the next instruction when the last
 // command started a wait.
-func (machine *Machine) clockWaitStop(state *hostabi.ProgramState) Stop {
-	if state.ProgramStateWaitNanosecondsRead() == 0 {
+func (machine *Machine) clockWaitStop(state *cxabi.CxAbiProgramRunState) Stop {
+	if state.CxAbiProgramRunStateClockWaitNanosecondsReadFof() == 0 {
 		return stopSlow
 	}
 	machine.machineTimeWaiting = true
@@ -48,7 +48,7 @@ func (machine *Machine) clockWaitStop(state *hostabi.ProgramState) Stop {
 func (machine *Machine) clockWaitFinish() bool {
 	machine.machineTimeWaiting = false
 	machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
-	machine.MachineHostAbi.ProgramStateWaitRun()
+	machine.MachineCxAbiProgramRunState.CxAbiProgramRunStateClockWaitBlockFon()
 	return !machine.MachineStopRequested.Load()
 }
 
@@ -58,5 +58,5 @@ func (machine *Machine) MachineTimeWaitNanosecondsRead() int64 {
 	if !machine.machineTimeWaiting {
 		return 0
 	}
-	return machine.MachineHostAbi.ProgramStateWaitNanosecondsRead()
+	return machine.MachineCxAbiProgramRunState.CxAbiProgramRunStateClockWaitNanosecondsReadFof()
 }

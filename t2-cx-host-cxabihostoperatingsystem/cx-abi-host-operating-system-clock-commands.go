@@ -1,0 +1,23 @@
+package cxabihostoperatingsystem
+
+import (
+	"time"
+
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
+)
+
+// clockMonotonicStart is the 0 of the monotonic clock of a new host.
+func clockMonotonicStart() time.Time {
+	return time.Now()
+}
+
+// clockMonotonicNanosecondsRead gives the time since the host started. It never
+// goes back when somebody sets the clock of the computer.
+func (host *CxAbiHostOperatingSystem) clockMonotonicNanosecondsRead(command cxabi.CxAbiCommandStructBytes) {
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsReadNanosecondsOffset, time.Since(host.cxAbiHostOperatingSystemClockStart).Nanoseconds())
+}
+
+// clockWallNanosecondsRead gives the time since 1970 UTC, as time.UnixNano.
+func clockWallNanosecondsRead(command cxabi.CxAbiCommandStructBytes) {
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockWallNanosecondsReadNanosecondsOffset, time.Now().UnixNano())
+}

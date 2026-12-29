@@ -31,7 +31,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t5-cx-library-cxshellopcodes ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-hostabilive ./t2-cx-host-sandboxmemory
+WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t5-cx-library-cxshellopcodes ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-cxabihostoperatingsystem ./t2-cx-host-cxabihostfilesinmemory
 
 # names-csv output file and extra repository paths to scan.
 NAMES_CSV ?= bin/names.csv
@@ -336,11 +336,11 @@ check-opcodes: ## Check that the opcode and library tables and switches are up t
 generate-gobindings: ## Regenerate the Go standard library bindings of t5-cx-library-gostd from its package-list.txt, see docs/GoStandardLibrary.md
 	go run ./t0-cx-tools-gobindings -root .
 
-generate-hostabi: ## Regenerate the struct offsets of t1-cx-core-hostabi and the tables of docs/CxHostAbi.md from CommandDefinitionTable
-	go run ./t2-cx-tools-hostabigen
+generate-hostabi: ## Regenerate the struct offsets of t1-cx-core-cxabi and the tables of docs/CxHostAbi.md from CxAbiCommandStructDefinitionCxHostAbiTable
+	go run ./t2-cx-tools-cxabicommandstructoffsets
 
-check-hostabi: ## Check that the struct offsets and tables of the host ABI are up to date with CommandDefinitionTable
-	go run ./t2-cx-tools-hostabigen -check
+check-hostabi: ## Check that the struct offsets and tables of the host ABI are up to date with CxAbiCommandStructDefinitionCxHostAbiTable
+	go run ./t2-cx-tools-cxabicommandstructoffsets -check
 
 generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.Table, see docs/GidVariants.md
 	go run ./t1-cx-tools-gidtaggen

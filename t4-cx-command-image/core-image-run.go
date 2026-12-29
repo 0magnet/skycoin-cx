@@ -9,7 +9,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
+	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
@@ -56,7 +56,7 @@ func coreImageRun() int32 {
 	machine := vm.MachineNew(&image, coreImageOutputSizeBytes)
 	machine.MachineTerminal.ArgsSet(args)
 	if coreImageClockRead(&image) {
-		machine.MachineClockHostAbi = hostabi.ProgramStateMake(coreImageClockHost{}, 0)
+		machine.MachineClockCxAbiProgramRunState = cxabi.CxAbiProgramRunStateMakeFof(cxAbiHostImageClock{}, 0)
 	}
 	return coreImageMachineRun(machine, output.WriterNew(os.Stdout, image.ImageOutputMode))
 }
