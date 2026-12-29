@@ -9,11 +9,11 @@ import (
 	"testing"
 )
 
-// pathRefusalCodeOf returns the code of the PathRefusal in err, or 0.
-func pathRefusalCodeOf(err error) PathRefusalCode {
-	var refusal *PathRefusal
+// pathRefusalCodeOf returns the code of the HostPathRefusal in err, or 0.
+func pathRefusalCodeOf(err error) HostPathRefusalCode {
+	var refusal *HostPathRefusal
 	if errors.As(err, &refusal) {
-		return refusal.PathRefusalCode
+		return refusal.HostPathRefusalCode
 	}
 	return 0
 }
@@ -25,39 +25,39 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 		constructorName string
 		construct       func(string) error
 	}{
-		{"PathNew", func(pathText string) error { _, err := PathNew(pathText); return err }},
+		{"HostPathMakeFof", func(pathText string) error { _, err := HostPathMakeFof(pathText); return err }},
 		{"DatabaseFileNew", func(pathText string) error { _, err := DatabaseFileNew(pathText); return err }},
 		{"ProfileFileNew", func(pathText string) error { _, err := ProfileFileNew(pathText); return err }},
-		{"BuiltProgramFileNew", func(pathText string) error { _, err := BuiltProgramFileNew(pathText); return err }},
+		{"CxBuildOutputFileMakeFof", func(pathText string) error { _, err := CxBuildOutputFileMakeFof(pathText); return err }},
 		{"SourceFileNew", func(pathText string) error { _, err := SourceFileNew(pathText); return err }},
-		{"NetReplayRecordFileNew", func(pathText string) error { _, err := NetReplayRecordFileNew(pathText); return err }},
-		{"CoreDirectoryNew", func(pathText string) error { _, err := CoreDirectoryNew(pathText); return err }},
+		{"NetCommandOutputFileMakeFof", func(pathText string) error { _, err := NetCommandOutputFileMakeFof(pathText); return err }},
+		{"CxRuntimeExecutableDirectoryMakeFof", func(pathText string) error { _, err := CxRuntimeExecutableDirectoryMakeFof(pathText); return err }},
 		{"HostTraceFileNew", func(pathText string) error { _, err := HostTraceFileNew(pathText); return err }},
-		{"PathFileNew", func(pathText string) error { _, err := PathFileNew(pathText); return err }},
+		{"HostPathFileMakeFof", func(pathText string) error { _, err := HostPathFileMakeFof(pathText); return err }},
 		{"ShellScriptFileNew", func(pathText string) error { _, err := ShellScriptFileNew(pathText); return err }},
 		{"OutputDirectoryNew", func(pathText string) error { _, err := OutputDirectoryNew(pathText); return err }},
 		{"SandboxRootNew", func(pathText string) error { _, err := SandboxRootNew(pathText); return err }},
-		{"PathElementNameNew", func(pathText string) error { _, err := PathElementNameNew(pathText); return err }},
+		{"HostPathElementNameMakeFof", func(pathText string) error { _, err := HostPathElementNameMakeFof(pathText); return err }},
 	}
 	cases := []struct {
 		caseName  string
 		pathText  string
-		wantCode  PathRefusalCode
+		wantCode  HostPathRefusalCode
 		emptyOkay bool
 	}{
-		{"empty", "", PathRefusalCodeEmpty, true},
-		{"NUL byte", "a\x00b", PathRefusalCodeNul, false},
-		{"of 256 bytes", strings.Repeat("a", 256), PathRefusalCodeTooLong, false},
+		{"empty", "", HostPathRefusalCodeEmpty, true},
+		{"NUL byte", "a\x00b", HostPathRefusalCodeNul, false},
+		{"of 256 bytes", strings.Repeat("a", 256), HostPathRefusalCodeTooLong, false},
 		{"of 255 bytes", strings.Repeat("a", 255), 0, false},
-		{"with an accent", "café", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"in CJK", "日本", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"with an emoji", "a\U0001f600", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"with a tab", "a\tb", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"with byte 0x01", "a\x01b", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"with byte 0x1f", "a\x1fb", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"with DEL", "a\x7fb", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"with byte 0x80", "a\x80b", PathRefusalCodeByteOutsidePrintableAscii, false},
-		{"of 255 accented bytes", strings.Repeat("é", 127) + "a", PathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with an accent", "café", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"in CJK", "日本", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with an emoji", "a\U0001f600", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with a tab", "a\tb", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with byte 0x01", "a\x01b", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with byte 0x1f", "a\x1fb", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with DEL", "a\x7fb", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"with byte 0x80", "a\x80b", HostPathRefusalCodeByteOutsidePrintableAscii, false},
+		{"of 255 accented bytes", strings.Repeat("é", 127) + "a", HostPathRefusalCodeByteOutsidePrintableAscii, false},
 		{"with a space and tildes", "my file~ (2) !#$%&'+,;=@[]^_`{}~", 0, false},
 	}
 	for _, constructor := range constructors {
@@ -66,21 +66,21 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 			switch {
 			case constructor.constructorName == "SandboxRootNew" && testCase.emptyOkay:
 				wantCode = 0
-			case constructor.constructorName == "PathElementNameNew" && testCase.emptyOkay:
-				wantCode = PathRefusalCodeElementUnsafe
+			case constructor.constructorName == "HostPathElementNameMakeFof" && testCase.emptyOkay:
+				wantCode = HostPathRefusalCodeElementUnsafe
 			}
 			if gotCode := pathRefusalCodeOf(constructor.construct(testCase.pathText)); gotCode != wantCode {
 				t.Errorf("%s with a path %s: refusal code %d, want %d", constructor.constructorName, testCase.caseName, gotCode, wantCode)
 			}
 		}
 	}
-	_, err := PathNew("ab/cé")
+	_, err := HostPathMakeFof("ab/cé")
 	if want := `path "ab/cé" holds byte 0xc3 at offset 4, a path below the project, working or system directory holds only printable ASCII, 0x20 to 0x7e`; err == nil || err.Error() != want {
-		t.Errorf("PathNew of a non-ASCII path: %v, want %s", err, want)
+		t.Errorf("HostPathMakeFof of a non-ASCII path: %v, want %s", err, want)
 	}
-	_, err = PathNew(strings.Repeat("a", 256))
+	_, err = HostPathMakeFof(strings.Repeat("a", 256))
 	if want := "path of 256 bytes is longer than 255"; err == nil || err.Error() != want {
-		t.Errorf("PathNew of 256 bytes: %v, want %s", err, want)
+		t.Errorf("HostPathMakeFof of 256 bytes: %v, want %s", err, want)
 	}
 }
 
@@ -88,21 +88,21 @@ func TestFunctionalHostPathConstructorsRefuse(t *testing.T) {
 // anything that is not one plain name, such as "..".
 func TestFunctionalHostPathFileAndElementRefuse(t *testing.T) {
 	fileConstructors := map[string]func(string) error{
-		"DatabaseFileNew":     func(pathText string) error { _, err := DatabaseFileNew(pathText); return err },
-		"ProfileFileNew":      func(pathText string) error { _, err := ProfileFileNew(pathText); return err },
-		"BuiltProgramFileNew": func(pathText string) error { _, err := BuiltProgramFileNew(pathText); return err },
-		"SourceFileNew":       func(pathText string) error { _, err := SourceFileNew(pathText); return err },
-		"NetReplayRecordFileNew": func(pathText string) error {
-			_, err := NetReplayRecordFileNew(pathText)
+		"DatabaseFileNew":          func(pathText string) error { _, err := DatabaseFileNew(pathText); return err },
+		"ProfileFileNew":           func(pathText string) error { _, err := ProfileFileNew(pathText); return err },
+		"CxBuildOutputFileMakeFof": func(pathText string) error { _, err := CxBuildOutputFileMakeFof(pathText); return err },
+		"SourceFileNew":            func(pathText string) error { _, err := SourceFileNew(pathText); return err },
+		"NetCommandOutputFileMakeFof": func(pathText string) error {
+			_, err := NetCommandOutputFileMakeFof(pathText)
 			return err
 		},
-		"HostTraceFileNew":   func(pathText string) error { _, err := HostTraceFileNew(pathText); return err },
-		"PathFileNew":        func(pathText string) error { _, err := PathFileNew(pathText); return err },
-		"ShellScriptFileNew": func(pathText string) error { _, err := ShellScriptFileNew(pathText); return err },
+		"HostTraceFileNew":    func(pathText string) error { _, err := HostTraceFileNew(pathText); return err },
+		"HostPathFileMakeFof": func(pathText string) error { _, err := HostPathFileMakeFof(pathText); return err },
+		"ShellScriptFileNew":  func(pathText string) error { _, err := ShellScriptFileNew(pathText); return err },
 	}
 	for constructorName, construct := range fileConstructors {
 		for _, pathText := range []string{"out/", "out/.", "out/..", ".", ".."} {
-			if err := construct(pathText); pathRefusalCodeOf(err) != PathRefusalCodeDirectory {
+			if err := construct(pathText); pathRefusalCodeOf(err) != HostPathRefusalCodeDirectory {
 				t.Errorf("%s(%q): %v, want a directory refusal", constructorName, pathText, err)
 			}
 		}
@@ -111,16 +111,16 @@ func TestFunctionalHostPathFileAndElementRefuse(t *testing.T) {
 		}
 	}
 	for _, elementText := range []string{"", "..", ".", "a/b", `a\b`, "/a", "../up"} {
-		_, err := PathElementNameNew(elementText)
-		if pathRefusalCodeOf(err) != PathRefusalCodeElementUnsafe || !strings.Contains(err.Error(), "unsafe name") {
-			t.Errorf("PathElementNameNew(%q): %v, want an unsafe name refusal", elementText, err)
+		_, err := HostPathElementNameMakeFof(elementText)
+		if pathRefusalCodeOf(err) != HostPathRefusalCodeElementUnsafe || !strings.Contains(err.Error(), "unsafe name") {
+			t.Errorf("HostPathElementNameMakeFof(%q): %v, want an unsafe name refusal", elementText, err)
 		}
 	}
 	outputDirectory, err := OutputDirectoryNew("saved")
 	if err != nil {
 		t.Fatal(err)
 	}
-	element, err := PathElementNameNew("main.cx")
+	element, err := HostPathElementNameMakeFof("main.cx")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -129,19 +129,19 @@ func TestFunctionalHostPathFileAndElementRefuse(t *testing.T) {
 		t.Fatal(err)
 	}
 	filePath, err := sourceDirectory.ChildFileJoin(element)
-	if err != nil || filePath.Text() != filepath.Join("saved", "src", "main.cx") {
-		t.Errorf("ChildFileJoin: %q %v, want %q", filePath.Text(), err, filepath.Join("saved", "src", "main.cx"))
+	if err != nil || filePath.HostPathTextReadFof() != filepath.Join("saved", "src", "main.cx") {
+		t.Errorf("ChildFileJoin: %q %v, want %q", filePath.HostPathTextReadFof(), err, filepath.Join("saved", "src", "main.cx"))
 	}
-	coreDirectory, err := CoreDirectoryNew("bin")
+	coreDirectory, err := CxRuntimeExecutableDirectoryMakeFof("bin")
 	if err != nil {
 		t.Fatal(err)
 	}
-	corePath, err := coreDirectory.CoreFileJoin("cxcore-cipher")
-	if err != nil || corePath.Text() != filepath.Join("bin", "cxcore-cipher") {
-		t.Errorf("CoreFileJoin: %q %v, want %q", corePath.Text(), err, filepath.Join("bin", "cxcore-cipher"))
+	corePath, err := coreDirectory.CxRuntimeExecutableFilePathJoinFof("cxcore-cipher")
+	if err != nil || corePath.HostPathTextReadFof() != filepath.Join("bin", "cxcore-cipher") {
+		t.Errorf("CxRuntimeExecutableFilePathJoinFof: %q %v, want %q", corePath.HostPathTextReadFof(), err, filepath.Join("bin", "cxcore-cipher"))
 	}
-	if _, err := coreDirectory.CoreFileJoin(strings.Repeat("c", 252)); pathRefusalCodeOf(err) != PathRefusalCodeTooLong {
-		t.Errorf("CoreFileJoin over 255 bytes: %v, want a length refusal", err)
+	if _, err := coreDirectory.CxRuntimeExecutableFilePathJoinFof(strings.Repeat("c", 252)); pathRefusalCodeOf(err) != HostPathRefusalCodeTooLong {
+		t.Errorf("CxRuntimeExecutableFilePathJoinFof over 255 bytes: %v, want a length refusal", err)
 	}
 }
 
@@ -186,8 +186,8 @@ func TestFunctionalHostPathWorkspaceRootResolve(t *testing.T) {
 			continue
 		}
 		sourceDirectory, err := workspaceRoot.SourceDirectoryJoin()
-		if err != nil || sourceDirectory.Text() != testCase.wantSource {
-			t.Errorf("%s: source directory %q %v, want %q", testCase.caseName, sourceDirectory.Text(), err, testCase.wantSource)
+		if err != nil || sourceDirectory.HostPathTextReadFof() != testCase.wantSource {
+			t.Errorf("%s: source directory %q %v, want %q", testCase.caseName, sourceDirectory.HostPathTextReadFof(), err, testCase.wantSource)
 		}
 	}
 }
@@ -195,12 +195,12 @@ func TestFunctionalHostPathWorkspaceRootResolve(t *testing.T) {
 // The zero SandboxRoot and an empty --sandbox are the working directory.
 func TestFunctionalHostPathSandboxRootWorkingDirectory(t *testing.T) {
 	sandboxRoot, err := SandboxRootNew("")
-	if err != nil || sandboxRoot.Text() != "." || (SandboxRoot{}).Text() != "." {
-		t.Errorf("SandboxRootNew(\"\"): %q %v, want \".\"", sandboxRoot.Text(), err)
+	if err != nil || sandboxRoot.HostPathTextReadFof() != "." || (SandboxRoot{}).HostPathTextReadFof() != "." {
+		t.Errorf("SandboxRootNew(\"\"): %q %v, want \".\"", sandboxRoot.HostPathTextReadFof(), err)
 	}
 	sandboxRoot, err = SandboxRootNew("box")
-	if err != nil || sandboxRoot.Text() != "box" {
-		t.Errorf("SandboxRootNew(\"box\"): %q %v", sandboxRoot.Text(), err)
+	if err != nil || sandboxRoot.HostPathTextReadFof() != "box" {
+		t.Errorf("SandboxRootNew(\"box\"): %q %v", sandboxRoot.HostPathTextReadFof(), err)
 	}
 }
 
@@ -213,7 +213,7 @@ func baseTableTestReset(t *testing.T, workingDirectoryText string) *strings.Buil
 	savedRows, savedGidOfRow, savedWarnedText := baseTable.rows, baseTable.gidOfRow, baseTable.warnedText
 	savedWarningWriter, savedWorkingDirectoryRead := baseTable.warningWriter, baseTable.workingDirectoryRead
 	warnings := &strings.Builder{}
-	baseTable.rows, baseTable.gidOfRow, baseTable.warnedText = []baseRow{{}}, map[baseRow]BaseGid{}, map[string]bool{}
+	baseTable.rows, baseTable.gidOfRow, baseTable.warnedText = []baseRow{{}}, map[baseRow]HostPathBaseDirectoryGid{}, map[string]bool{}
 	baseTable.warningWriter = warnings
 	baseTable.workingDirectoryRead = func() (string, error) { return workingDirectoryText, nil }
 	baseTable.lock.Unlock()
@@ -241,7 +241,7 @@ func TestFunctionalHostPathBaseSplit(t *testing.T) {
 	if _, err := WorkspaceRootResolve("", workspace, nil); err != nil {
 		t.Fatalf("a workspace below a non-ASCII home: %v", err)
 	}
-	coreDirectory, err := CoreDirectoryNew(cache)
+	coreDirectory, err := CxRuntimeExecutableDirectoryMakeFof(cache)
 	if err != nil {
 		t.Fatalf("a non-ASCII cores cache: %v", err)
 	}
@@ -249,91 +249,91 @@ func TestFunctionalHostPathBaseSplit(t *testing.T) {
 	cases := []struct {
 		caseName string
 		pathText string
-		wantCode PathRefusalCode
+		wantCode HostPathRefusalCode
 		wantBase string
 	}{
 		{"relative", filepath.Join("sub", "main.cx"), 0, ""},
-		{"relative with a non-ASCII directory", filepath.Join("dé", "main.cx"), PathRefusalCodeByteOutsidePrintableAscii, ""},
+		{"relative with a non-ASCII directory", filepath.Join("dé", "main.cx"), HostPathRefusalCodeByteOutsidePrintableAscii, ""},
 		{"below the working folder", filepath.Join(working, "sub", "main.cx"), 0, working},
-		{"non-ASCII below the working folder", filepath.Join(working, "süb", "main.cx"), PathRefusalCodeByteOutsidePrintableAscii, ""},
+		{"non-ASCII below the working folder", filepath.Join(working, "süb", "main.cx"), HostPathRefusalCodeByteOutsidePrintableAscii, ""},
 		{"the working folder itself", working, 0, working},
 		{"a sibling that shares a prefix", working + "er" + string(filepath.Separator) + "main.cx", 0, working + "er"},
 		{"below the workspace", filepath.Join(workspace, "src", "library", "a.cx"), 0, workspace},
-		{"non-ASCII below the workspace", filepath.Join(workspace, "src", "lïb", "a.cx"), PathRefusalCodeByteOutsidePrintableAscii, ""},
+		{"non-ASCII below the workspace", filepath.Join(workspace, "src", "lïb", "a.cx"), HostPathRefusalCodeByteOutsidePrintableAscii, ""},
 		{"a system file", filepath.Join(system, "cx-llvm-1"), 0, system},
 		{"a second system file", filepath.Join(system, "cx-llvm-2"), 0, system},
-		{"a non-ASCII system file name", filepath.Join(system, "fïle"), PathRefusalCodeByteOutsidePrintableAscii, ""},
+		{"a non-ASCII system file name", filepath.Join(system, "fïle"), HostPathRefusalCodeByteOutsidePrintableAscii, ""},
 		{"255 bytes below the workspace", filepath.Join(workspace, strings.Repeat("a", 255)), 0, workspace},
-		{"256 bytes below the workspace", filepath.Join(workspace, strings.Repeat("a", 256)), PathRefusalCodeTooLong, ""},
+		{"256 bytes below the workspace", filepath.Join(workspace, strings.Repeat("a", 256)), HostPathRefusalCodeTooLong, ""},
 		{"a system file of 255 bytes", filepath.Join(system, strings.Repeat("s", 255)), 0, system},
-		{"a system file of 256 bytes", filepath.Join(system, strings.Repeat("s", 256)), PathRefusalCodeTooLong, ""},
-		{"a NUL in the system part", filepath.Join(system+"\x00", "a"), PathRefusalCodeNul, ""},
+		{"a system file of 256 bytes", filepath.Join(system, strings.Repeat("s", 256)), HostPathRefusalCodeTooLong, ""},
+		{"a NUL in the system part", filepath.Join(system+"\x00", "a"), HostPathRefusalCodeNul, ""},
 	}
 	for _, testCase := range cases {
-		path, err := PathNew(testCase.pathText)
+		path, err := HostPathMakeFof(testCase.pathText)
 		if gotCode := pathRefusalCodeOf(err); gotCode != testCase.wantCode {
-			t.Errorf("%s: PathNew(%q): %v, want code %d", testCase.caseName, testCase.pathText, err, testCase.wantCode)
+			t.Errorf("%s: HostPathMakeFof(%q): %v, want code %d", testCase.caseName, testCase.pathText, err, testCase.wantCode)
 			continue
 		}
 		if err != nil {
 			continue
 		}
-		if path.Text() != testCase.pathText || baseTextOf(path.parts.baseGid) != testCase.wantBase {
-			t.Errorf("%s: PathNew(%q) is %q below %q, want below %q", testCase.caseName, testCase.pathText, path.Text(), baseTextOf(path.parts.baseGid), testCase.wantBase)
+		if path.HostPathTextReadFof() != testCase.pathText || baseTextOf(path.parts.baseGid) != testCase.wantBase {
+			t.Errorf("%s: HostPathMakeFof(%q) is %q below %q, want below %q", testCase.caseName, testCase.pathText, path.HostPathTextReadFof(), baseTextOf(path.parts.baseGid), testCase.wantBase)
 		}
 	}
 
-	if _, err := PathNew(filepath.Join(working, "süb", "main.cx")); err == nil || !strings.Contains(err.Error(), "at offset "+strconv.Itoa(len(working)+2)) {
+	if _, err := HostPathMakeFof(filepath.Join(working, "süb", "main.cx")); err == nil || !strings.Contains(err.Error(), "at offset "+strconv.Itoa(len(working)+2)) {
 		t.Errorf("non-ASCII below the working folder: %v, want the offset of the byte in the whole path", err)
 	}
-	if _, err := PathNew(filepath.Join(workspace, strings.Repeat("a", 256))); err == nil || !strings.Contains(err.Error(), "is 256 bytes below "+strconv.Quote(workspace)) {
+	if _, err := HostPathMakeFof(filepath.Join(workspace, strings.Repeat("a", 256))); err == nil || !strings.Contains(err.Error(), "is 256 bytes below "+strconv.Quote(workspace)) {
 		t.Errorf("256 bytes below the workspace: %v, want the length below the workspace", err)
 	}
-	corePath, err := coreDirectory.CoreFileJoin("cxcore-cipher")
-	if err != nil || corePath.Text() != filepath.Join(cache, "cxcore-cipher") || baseTextOf(corePath.parts.baseGid) != cache {
-		t.Errorf("CoreFileJoin in the cache: %q %v, want %q below the cache", corePath.Text(), err, filepath.Join(cache, "cxcore-cipher"))
+	corePath, err := coreDirectory.CxRuntimeExecutableFilePathJoinFof("cxcore-cipher")
+	if err != nil || corePath.HostPathTextReadFof() != filepath.Join(cache, "cxcore-cipher") || baseTextOf(corePath.parts.baseGid) != cache {
+		t.Errorf("CxRuntimeExecutableFilePathJoinFof in the cache: %q %v, want %q below the cache", corePath.HostPathTextReadFof(), err, filepath.Join(cache, "cxcore-cipher"))
 	}
-	if _, err := coreDirectory.CoreFileJoin("cöre"); pathRefusalCodeOf(err) != PathRefusalCodeByteOutsidePrintableAscii {
-		t.Errorf("CoreFileJoin of a non-ASCII core: %v, want a refusal", err)
+	if _, err := coreDirectory.CxRuntimeExecutableFilePathJoinFof("cöre"); pathRefusalCodeOf(err) != HostPathRefusalCodeByteOutsidePrintableAscii {
+		t.Errorf("CxRuntimeExecutableFilePathJoinFof of a non-ASCII core: %v, want a refusal", err)
 	}
 
 	// The directory a source argument names is the project folder, so a
 	// non-ASCII directory below it is refused.
-	if sourceFile, err := SourceFileInDirectoryNew(project, filepath.Join(project, "sub", "a.cx")); err != nil || sourceFile.Text() != filepath.Join(project, "sub", "a.cx") {
-		t.Errorf("a file below a source directory: %q %v", sourceFile.Text(), err)
+	if sourceFile, err := SourceFileInDirectoryNew(project, filepath.Join(project, "sub", "a.cx")); err != nil || sourceFile.HostPathTextReadFof() != filepath.Join(project, "sub", "a.cx") {
+		t.Errorf("a file below a source directory: %q %v", sourceFile.HostPathTextReadFof(), err)
 	}
-	if _, err := SourceFileInDirectoryNew(project, filepath.Join(project, "süb", "a.cx")); pathRefusalCodeOf(err) != PathRefusalCodeByteOutsidePrintableAscii {
+	if _, err := SourceFileInDirectoryNew(project, filepath.Join(project, "süb", "a.cx")); pathRefusalCodeOf(err) != HostPathRefusalCodeByteOutsidePrintableAscii {
 		t.Errorf("a non-ASCII directory below a source directory: %v, want a refusal", err)
 	}
 	if _, err := SourceFileInDirectoryNew("", filepath.Join(project+"2", "süb", "a.cx")); err != nil {
 		t.Errorf("a file argument outside every project: %v, want its directory taken as a system path", err)
 	}
 	sandboxRoot, err := SandboxRootNew(filepath.Join(system, "box"))
-	if err != nil || sandboxRoot.Text() != filepath.Join(system, "box") {
-		t.Errorf("a sandbox below a non-ASCII system directory: %q %v", sandboxRoot.Text(), err)
+	if err != nil || sandboxRoot.HostPathTextReadFof() != filepath.Join(system, "box") {
+		t.Errorf("a sandbox below a non-ASCII system directory: %q %v", sandboxRoot.HostPathTextReadFof(), err)
 	}
-	if _, err := PathNew(filepath.Join(system, "box", "dé", "a")); pathRefusalCodeOf(err) != PathRefusalCodeByteOutsidePrintableAscii {
+	if _, err := HostPathMakeFof(filepath.Join(system, "box", "dé", "a")); pathRefusalCodeOf(err) != HostPathRefusalCodeByteOutsidePrintableAscii {
 		t.Errorf("non-ASCII below the sandbox root: %v, want a refusal", err)
 	}
 
 	// A core name with a directory stays below the cache, so its non-ASCII
 	// directory is refused, while a path in the cache that no core directory
 	// joins is a system path of its own.
-	if _, err := coreDirectory.CoreFileJoin(filepath.Join("süb", "core")); pathRefusalCodeOf(err) != PathRefusalCodeByteOutsidePrintableAscii {
-		t.Errorf("CoreFileJoin of a non-ASCII directory: %v, want a refusal", err)
+	if _, err := coreDirectory.CxRuntimeExecutableFilePathJoinFof(filepath.Join("süb", "core")); pathRefusalCodeOf(err) != HostPathRefusalCodeByteOutsidePrintableAscii {
+		t.Errorf("CxRuntimeExecutableFilePathJoinFof of a non-ASCII directory: %v, want a refusal", err)
 	}
-	if path, err := PathNew(filepath.Join(cache, "süb", "core")); err != nil || baseTextOf(path.parts.baseGid) != filepath.Join(cache, "süb") {
+	if path, err := HostPathMakeFof(filepath.Join(cache, "süb", "core")); err != nil || baseTextOf(path.parts.baseGid) != filepath.Join(cache, "süb") {
 		t.Errorf("a file below the cache by its whole path: %v, want its directory as the base", err)
 	}
 	outputDirectory, err := OutputDirectoryNew(filepath.Join(system, "out"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if path, err := PathNew(filepath.Join(system, "out", "süb", "a")); err != nil || baseTextOf(path.parts.baseGid) != filepath.Join(system, "out", "süb") {
+	if path, err := HostPathMakeFof(filepath.Join(system, "out", "süb", "a")); err != nil || baseTextOf(path.parts.baseGid) != filepath.Join(system, "out", "süb") {
 		t.Errorf("a file below an output directory by its whole path: %v, want its directory as the base", err)
 	}
-	if path, err := outputDirectory.SourceDirectoryJoin(); err != nil || path.Text() != filepath.Join(system, "out", "src") {
-		t.Errorf("SourceDirectoryJoin below a system directory: %q %v", path.Text(), err)
+	if path, err := outputDirectory.SourceDirectoryJoin(); err != nil || path.HostPathTextReadFof() != filepath.Join(system, "out", "src") {
+		t.Errorf("SourceDirectoryJoin below a system directory: %q %v", path.HostPathTextReadFof(), err)
 	}
 	// Each base is one row, however many paths are split against it.
 	if rowCount := len(baseTable.rows); rowCount != 12 {
@@ -361,7 +361,7 @@ func TestFunctionalHostPathBaseSplitWorkingDirectory(t *testing.T) {
 	baseTable.lock.Lock()
 	baseTable.workingDirectoryRead = func() (string, error) { return working, nil }
 	baseTable.lock.Unlock()
-	if path, err := PathNew(filepath.Join(working, "a.cx")); err != nil || baseTextOf(path.parts.baseGid) != working {
+	if path, err := HostPathMakeFof(filepath.Join(working, "a.cx")); err != nil || baseTextOf(path.parts.baseGid) != working {
 		t.Errorf("a file below a working directory inside the workspace: %v, want the working directory as the base", err)
 	}
 }
@@ -373,13 +373,13 @@ func TestFunctionalHostPathBaseSplitRootFile(t *testing.T) {
 	volumeRoot := filepath.VolumeName(t.TempDir()) + string(filepath.Separator)
 	baseTableTestReset(t, "")
 	pathText := volumeRoot + strings.Repeat("r", 255)
-	if path, err := PathNew(pathText); err != nil || path.Text() != pathText || baseTextOf(path.parts.baseGid) != volumeRoot {
+	if path, err := HostPathMakeFof(pathText); err != nil || path.HostPathTextReadFof() != pathText || baseTextOf(path.parts.baseGid) != volumeRoot {
 		t.Errorf("a file of 255 bytes in %q: %v, want it accepted below the root", volumeRoot, err)
 	}
 	baseTable.lock.Lock()
 	baseTable.workingDirectoryRead = func() (string, error) { return volumeRoot, nil }
 	baseTable.lock.Unlock()
-	if _, err := PathNew(volumeRoot + filepath.Join("s\u00fcb", "a")); pathRefusalCodeOf(err) != PathRefusalCodeByteOutsidePrintableAscii {
+	if _, err := HostPathMakeFof(volumeRoot + filepath.Join("s\u00fcb", "a")); pathRefusalCodeOf(err) != HostPathRefusalCodeByteOutsidePrintableAscii {
 		t.Errorf("non-ASCII below a root working directory: %v, want a refusal", err)
 	}
 }

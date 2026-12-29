@@ -11,25 +11,25 @@ import (
 // FileSystemOs is the OS backing, a directory of the host file system that
 // every program path resolves in.
 type FileSystemOs struct {
-	fileSystemOsRoot *Root
+	fileSystemOsRoot *SandboxRootDirectory
 }
 
 // FileSystemOsOpen opens the host directory sandboxRoot as the OS backing.
 func FileSystemOsOpen(sandboxRoot hostpath.SandboxRoot) (*FileSystemOs, *sandbox.FileError) {
-	root, err := rootDirectoryOpen(sandboxRoot.Text())
+	root, err := rootDirectoryOpen(sandboxRoot.HostPathTextReadFof())
 	if err != nil {
-		return nil, sandbox.FileErrorWrap(sandbox.FileOperationSandboxRootOpen, sandboxRoot.Text(), err)
+		return nil, sandbox.FileErrorWrap(sandbox.FileOperationSandboxRootOpen, sandboxRoot.HostPathTextReadFof(), err)
 	}
 	return &FileSystemOs{fileSystemOsRoot: root}, nil
 }
 
 // FileSystemName is the host directory, which only the file log prints.
-func (fileSystem *FileSystemOs) FileSystemName() sandbox.FileSystemLogName {
-	return sandbox.FileSystemLogName(fileSystem.fileSystemOsRoot.Name())
+func (fileSystem *FileSystemOs) FileSystemName() sandbox.FileAccessLogFileSystemName {
+	return sandbox.FileAccessLogFileSystemName(fileSystem.fileSystemOsRoot.Name())
 }
 
 // FileSystemFileOpen opens programPath in the root directory.
-func (fileSystem *FileSystemOs) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.File, error) {
+func (fileSystem *FileSystemOs) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
 	file, err := rootFileOpen(fileSystem.fileSystemOsRoot, programPath, flag, 0o666)
 	if err != nil {
 		return nil, err
@@ -55,14 +55,14 @@ func (fileSystem *FileSystemOs) FileSystemDirectoryTreeRemove(programPath sandbo
 
 // FileSystemDirectoryEntriesRead returns the entries of the directory
 // programPath.
-func (fileSystem *FileSystemOs) FileSystemDirectoryEntriesRead(programPath sandbox.FileSystemPathText) ([]sandbox.FileSystemEntry, error) {
+func (fileSystem *FileSystemOs) FileSystemDirectoryEntriesRead(programPath sandbox.FileSystemPathText) ([]sandbox.FileSystemDirectoryEntry, error) {
 	entries, err := rootDirectoryEntriesRead(fileSystem.fileSystemOsRoot, programPath)
 	if err != nil {
 		return nil, err
 	}
-	fileSystemEntries := make([]sandbox.FileSystemEntry, len(entries))
+	fileSystemEntries := make([]sandbox.FileSystemDirectoryEntry, len(entries))
 	for i, entry := range entries {
-		fileSystemEntries[i] = sandbox.FileSystemEntry{FileSystemEntryName: sandbox.FileSystemPathText(entry.Name()), FileSystemEntryDirectory: entry.IsDir()}
+		fileSystemEntries[i] = sandbox.FileSystemDirectoryEntry{FileSystemDirectoryEntryName: sandbox.FileSystemPathText(entry.Name()), FileSystemDirectoryEntryDirectory: entry.IsDir()}
 	}
 	return fileSystemEntries, nil
 }

@@ -1,6 +1,6 @@
 // Package hostpath holds the paths of the host file system that cx and the
 // tools read and write, each in a type whose constructor validates it, see
-// #414 and docs/HostPaths.md. Program paths are sandbox.Path in
+// #414 and docs/HostPaths.md. Program paths are sandbox.CxProgramFilePath in
 // t1-cx-core-sandbox.
 package hostpath
 
@@ -9,10 +9,10 @@ import (
 	"strings"
 )
 
-// PathLengthMaximum is the longest relative part of a host path accepted, in
+// HostPathLengthMaximum is the longest relative part of a host path accepted, in
 // bytes. Synth set "Path lengths max of 255 characters" on 2026-12-08, #414,
 // and the part below the project or system directory on 2026-12-09.
-const PathLengthMaximum = 255
+const HostPathLengthMaximum = 255
 
 // A relative part holds only printable ASCII, the bytes from space to tilde,
 // as Synth set "Unicode banned in path names" on 2026-12-08, #414.
@@ -25,22 +25,22 @@ const (
 // the working directory and all of it is checked. An absolute one below a
 // project base is split there. Any other absolute one is a system path, whose
 // directory becomes a system base and whose last element is checked.
-func pathFileSplit(pathText string) (pathBaseRelative, *PathRefusal) {
+func pathFileSplit(pathText string) (pathBaseRelative, *HostPathRefusal) {
 	return pathSplit(pathText, 0)
 }
 
 // pathDirectorySplit is pathFileSplit for a directory, which becomes a base
 // of directoryKind itself when it is outside every project base.
-func pathDirectorySplit(pathText string, directoryKind BaseKind) (pathBaseRelative, *PathRefusal) {
+func pathDirectorySplit(pathText string, directoryKind HostPathBaseDirectoryTypeCode) (pathBaseRelative, *HostPathRefusal) {
 	return pathSplit(pathText, directoryKind)
 }
 
-func pathSplit(pathText string, directoryKind BaseKind) (pathBaseRelative, *PathRefusal) {
+func pathSplit(pathText string, directoryKind HostPathBaseDirectoryTypeCode) (pathBaseRelative, *HostPathRefusal) {
 	switch {
 	case pathText == "":
-		return pathBaseRelative{}, &PathRefusal{PathRefusalCode: PathRefusalCodeEmpty}
+		return pathBaseRelative{}, &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeEmpty}
 	case strings.IndexByte(pathText, 0) >= 0:
-		return pathBaseRelative{}, &PathRefusal{PathRefusalCode: PathRefusalCodeNul, pathText: pathText}
+		return pathBaseRelative{}, &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeNul, pathText: pathText}
 	}
 	baseWorkingDirectoryRegister()
 	if !filepath.IsAbs(pathText) {
@@ -57,7 +57,7 @@ func pathSplit(pathText string, directoryKind BaseKind) (pathBaseRelative, *Path
 	if refusal := pathRelativeCheck(pathText, baseByteCount); refusal != nil {
 		return pathBaseRelative{}, refusal
 	}
-	return pathBaseRelative{baseGid: baseRegister(pathText[:baseByteCount], BaseKindSystem), relativeText: pathText[baseByteCount:]}, nil
+	return pathBaseRelative{baseGid: baseRegister(pathText[:baseByteCount], HostPathBaseDirectoryTypeCodeSystem), relativeText: pathText[baseByteCount:]}, nil
 }
 
 // pathSystemDirectoryLength returns the length of the directory of the
@@ -72,28 +72,28 @@ func pathSystemDirectoryLength(pathText string) int {
 
 // pathRelativeCheck checks the part of pathText after its base of baseByteCount
 // bytes. The separator that follows the base is not counted.
-func pathRelativeCheck(pathText string, baseByteCount int) *PathRefusal {
+func pathRelativeCheck(pathText string, baseByteCount int) *HostPathRefusal {
 	relativeText := pathText[baseByteCount:]
 	if baseByteCount > 0 && relativeText != "" && strings.ContainsRune(pathSeparators, rune(relativeText[0])) {
 		relativeText = relativeText[1:]
 	}
-	if len(relativeText) > PathLengthMaximum {
-		return &PathRefusal{PathRefusalCode: PathRefusalCodeTooLong, pathText: pathText, baseText: pathText[:baseByteCount], relativeByteCount: len(relativeText)}
+	if len(relativeText) > HostPathLengthMaximum {
+		return &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeTooLong, pathText: pathText, baseText: pathText[:baseByteCount], relativeByteCount: len(relativeText)}
 	}
 	if index := pathByteOutsidePrintableAsciiIndexFind(pathText[baseByteCount:]); index >= 0 {
-		return &PathRefusal{PathRefusalCode: PathRefusalCodeByteOutsidePrintableAscii, pathText: pathText, byteOffset: baseByteCount + index}
+		return &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeByteOutsidePrintableAscii, pathText: pathText, byteOffset: baseByteCount + index}
 	}
 	return nil
 }
 
 // pathTextCheck checks pathText as a relative part of its own, for a name
 // that is joined below a base.
-func pathTextCheck(pathText string) *PathRefusal {
+func pathTextCheck(pathText string) *HostPathRefusal {
 	switch {
 	case pathText == "":
-		return &PathRefusal{PathRefusalCode: PathRefusalCodeEmpty}
+		return &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeEmpty}
 	case strings.IndexByte(pathText, 0) >= 0:
-		return &PathRefusal{PathRefusalCode: PathRefusalCodeNul, pathText: pathText}
+		return &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeNul, pathText: pathText}
 	}
 	return pathRelativeCheck(pathText, 0)
 }
@@ -111,14 +111,14 @@ func pathByteOutsidePrintableAsciiIndexFind(pathText string) int {
 
 // filePathSplit is pathFileSplit for a path that names a file, which does
 // not end in a separator or in a . or .. element.
-func filePathSplit(pathText string) (pathBaseRelative, *PathRefusal) {
+func filePathSplit(pathText string) (pathBaseRelative, *HostPathRefusal) {
 	parts, refusal := pathFileSplit(pathText)
 	if refusal != nil {
 		return pathBaseRelative{}, refusal
 	}
 	lastElement := pathText[strings.LastIndexAny(pathText, pathSeparators)+1:]
 	if lastElement == "" || lastElement == "." || lastElement == ".." {
-		return pathBaseRelative{}, &PathRefusal{PathRefusalCode: PathRefusalCodeDirectory, pathText: pathText}
+		return pathBaseRelative{}, &HostPathRefusal{HostPathRefusalCode: HostPathRefusalCodeDirectory, pathText: pathText}
 	}
 	return parts, nil
 }

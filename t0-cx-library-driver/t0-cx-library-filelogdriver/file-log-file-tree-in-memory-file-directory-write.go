@@ -9,19 +9,19 @@ import (
 )
 
 // FileCreate creates a file that does not exist, in a directory that does.
-func (driver *FileLogDriver) FileCreate(filePath FileLogPathText, createdFile FileLogFileSnapshot) error {
+func (driver *FileLogFileTreeInMemory) FileCreate(filePath FileLogPathText, createdFile FileLogFileSnapshot) error {
 	if err := driver.newEntryCheck(filePath); err != nil {
 		return err
 	}
 	if err := createdFile.PermissionCode.RangeCheck(); err != nil {
 		return err
 	}
-	driver.fileTree.Entries[filePath] = FileLogFileTreeEntry{PermissionCode: createdFile.PermissionCode, Bytes: bytes.Clone(createdFile.Bytes)}
+	driver.fileTree.Entries[filePath] = FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: createdFile.PermissionCode, FileLogFileTreeNodeBytes: bytes.Clone(createdFile.Bytes)}
 	return nil
 }
 
 // FileMove moves a file to targetPath, replacing a file there.
-func (driver *FileLogDriver) FileMove(sourcePath, targetPath FileLogPathText) error {
+func (driver *FileLogFileTreeInMemory) FileMove(sourcePath, targetPath FileLogPathText) error {
 	if err := targetPath.AbsoluteCleanCheck(); err != nil {
 		return err
 	}
@@ -33,10 +33,10 @@ func (driver *FileLogDriver) FileMove(sourcePath, targetPath FileLogPathText) er
 		return err
 	}
 	target, found := driver.fileTree.Entries[targetPath]
-	if found && target.Directory {
+	if found && target.FileLogFileTreeNodeDirectory {
 		return fmt.Errorf("%w: %s is a directory", FileLogOperationConflictError, targetPath)
 	}
-	if parent, parentFound := driver.fileTree.Entries[FileLogPathText(path.Dir(string(targetPath)))]; !found && (!parentFound || !parent.Directory) {
+	if parent, parentFound := driver.fileTree.Entries[FileLogPathText(path.Dir(string(targetPath)))]; !found && (!parentFound || !parent.FileLogFileTreeNodeDirectory) {
 		return fmt.Errorf("%w: the directory of %s does not exist", FileLogOperationConflictError, targetPath)
 	}
 	driver.fileTree.Entries[targetPath] = source
@@ -45,30 +45,30 @@ func (driver *FileLogDriver) FileMove(sourcePath, targetPath FileLogPathText) er
 }
 
 // FileBytesWrite replaces the content of a file.
-func (driver *FileLogDriver) FileBytesWrite(filePath FileLogPathText, content []byte) error {
+func (driver *FileLogFileTreeInMemory) FileBytesWrite(filePath FileLogPathText, content []byte) error {
 	entry, err := driver.fileEntryRead(filePath)
 	if err != nil {
 		return err
 	}
-	entry.Bytes = bytes.Clone(content)
+	entry.FileLogFileTreeNodeBytes = bytes.Clone(content)
 	driver.fileTree.Entries[filePath] = entry
 	return nil
 }
 
 // FileBytesAppend adds appended at the end of a file.
-func (driver *FileLogDriver) FileBytesAppend(filePath FileLogPathText, appended []byte) error {
+func (driver *FileLogFileTreeInMemory) FileBytesAppend(filePath FileLogPathText, appended []byte) error {
 	entry, err := driver.fileEntryRead(filePath)
 	if err != nil {
 		return err
 	}
-	entry.Bytes = append(entry.Bytes, appended...)
+	entry.FileLogFileTreeNodeBytes = append(entry.FileLogFileTreeNodeBytes, appended...)
 	driver.fileTree.Entries[filePath] = entry
 	return nil
 }
 
 // FileBytesInsert puts inserted into a file before the byte at offsetIndex,
 // or at the end when offsetIndex is the file length.
-func (driver *FileLogDriver) FileBytesInsert(filePath FileLogPathText, offsetIndex int, inserted []byte) error {
+func (driver *FileLogFileTreeInMemory) FileBytesInsert(filePath FileLogPathText, offsetIndex int, inserted []byte) error {
 	entry, err := driver.fileEntryRead(filePath)
 	if err != nil {
 		return err
@@ -76,30 +76,30 @@ func (driver *FileLogDriver) FileBytesInsert(filePath FileLogPathText, offsetInd
 	if offsetIndex < 0 {
 		return fmt.Errorf("%w: negative offset %d", FileLogOperationInvalidError, offsetIndex)
 	}
-	if offsetIndex > len(entry.Bytes) {
+	if offsetIndex > len(entry.FileLogFileTreeNodeBytes) {
 		return fmt.Errorf("%w: offset %d is past the end of %s", FileLogOperationConflictError, offsetIndex, filePath)
 	}
-	entry.Bytes = slices.Concat(entry.Bytes[:offsetIndex], inserted, entry.Bytes[offsetIndex:])
+	entry.FileLogFileTreeNodeBytes = slices.Concat(entry.FileLogFileTreeNodeBytes[:offsetIndex], inserted, entry.FileLogFileTreeNodeBytes[offsetIndex:])
 	driver.fileTree.Entries[filePath] = entry
 	return nil
 }
 
 // FileBytesRemove removes removedByteCount bytes of a file from offsetIndex.
-func (driver *FileLogDriver) FileBytesRemove(filePath FileLogPathText, offsetIndex, removedByteCount int) error {
+func (driver *FileLogFileTreeInMemory) FileBytesRemove(filePath FileLogPathText, offsetIndex, removedByteCount int) error {
 	entry, err := driver.fileEntryRead(filePath)
 	if err != nil {
 		return err
 	}
-	if err := fileLogByteRangeCheck(filePath, len(entry.Bytes), offsetIndex, removedByteCount); err != nil {
+	if err := fileLogByteRangeCheck(filePath, len(entry.FileLogFileTreeNodeBytes), offsetIndex, removedByteCount); err != nil {
 		return err
 	}
-	entry.Bytes = slices.Concat(entry.Bytes[:offsetIndex], entry.Bytes[offsetIndex+removedByteCount:])
+	entry.FileLogFileTreeNodeBytes = slices.Concat(entry.FileLogFileTreeNodeBytes[:offsetIndex], entry.FileLogFileTreeNodeBytes[offsetIndex+removedByteCount:])
 	driver.fileTree.Entries[filePath] = entry
 	return nil
 }
 
 // FileRemove removes a file.
-func (driver *FileLogDriver) FileRemove(filePath FileLogPathText) error {
+func (driver *FileLogFileTreeInMemory) FileRemove(filePath FileLogPathText) error {
 	if _, err := driver.fileEntryRead(filePath); err != nil {
 		return err
 	}
@@ -109,20 +109,20 @@ func (driver *FileLogDriver) FileRemove(filePath FileLogPathText) error {
 
 // DirectoryCreate creates a directory that does not exist, with the entries
 // of createdDirectory below it.
-func (driver *FileLogDriver) DirectoryCreate(directoryPath FileLogPathText, createdDirectory FileLogDirectorySnapshot) error {
+func (driver *FileLogFileTreeInMemory) DirectoryCreate(directoryPath FileLogPathText, createdDirectory FileLogDirectorySnapshot) error {
 	if err := driver.newEntryCheck(directoryPath); err != nil {
 		return err
 	}
 	if err := createdDirectory.EntriesCheck(); err != nil {
 		return err
 	}
-	driver.fileTree.Entries[directoryPath] = FileLogFileTreeEntry{Directory: true, PermissionCode: createdDirectory.PermissionCode}
+	driver.fileTree.Entries[directoryPath] = FileLogFileTreeNode{FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: createdDirectory.PermissionCode}
 	prefix := fileLogDirectoryPrefix(directoryPath)
 	for _, entry := range createdDirectory.Entries {
-		driver.fileTree.Entries[FileLogPathText(prefix)+entry.RelativePathText] = FileLogFileTreeEntry{
-			Directory:      entry.Directory,
-			PermissionCode: entry.PermissionCode,
-			Bytes:          bytes.Clone(entry.Bytes),
+		driver.fileTree.Entries[FileLogPathText(prefix)+entry.RelativePathText] = FileLogFileTreeNode{
+			FileLogFileTreeNodeDirectory:      entry.Directory,
+			FileLogFileTreeNodePermissionCode: entry.PermissionCode,
+			FileLogFileTreeNodeBytes:          bytes.Clone(entry.Bytes),
 		}
 	}
 	return nil
@@ -130,14 +130,14 @@ func (driver *FileLogDriver) DirectoryCreate(directoryPath FileLogPathText, crea
 
 // DirectoryRemove removes a directory other than the root, and everything
 // below it.
-func (driver *FileLogDriver) DirectoryRemove(directoryPath FileLogPathText) error {
+func (driver *FileLogFileTreeInMemory) DirectoryRemove(directoryPath FileLogPathText) error {
 	if err := directoryPath.AbsoluteCleanCheck(); err != nil {
 		return err
 	}
 	if directoryPath == FileLogPathRootText {
 		return fmt.Errorf("%w: the root cannot be removed", FileLogOperationInvalidError)
 	}
-	if entry, found := driver.fileTree.Entries[directoryPath]; !found || !entry.Directory {
+	if entry, found := driver.fileTree.Entries[directoryPath]; !found || !entry.FileLogFileTreeNodeDirectory {
 		return fmt.Errorf("%w: %s is not a directory", FileLogOperationConflictError, directoryPath)
 	}
 	prefix := fileLogDirectoryPrefix(directoryPath)
@@ -149,8 +149,8 @@ func (driver *FileLogDriver) DirectoryRemove(directoryPath FileLogPathText) erro
 	return nil
 }
 
-// EntryPermissionCodeSet sets the permission of a file or a directory.
-func (driver *FileLogDriver) EntryPermissionCodeSet(entryPath FileLogPathText, permissionCode FileLogPermissionCode) error {
+// FileLogFileTreeInMemoryPermissionCodeSetFon sets the permission of a file or a directory.
+func (driver *FileLogFileTreeInMemory) FileLogFileTreeInMemoryPermissionCodeSetFon(entryPath FileLogPathText, permissionCode FileLogPermissionCode) error {
 	if err := entryPath.AbsoluteCleanCheck(); err != nil {
 		return err
 	}
@@ -161,21 +161,21 @@ func (driver *FileLogDriver) EntryPermissionCodeSet(entryPath FileLogPathText, p
 	if !found {
 		return fmt.Errorf("%w: %s does not exist", FileLogOperationConflictError, entryPath)
 	}
-	entry.PermissionCode = permissionCode
+	entry.FileLogFileTreeNodePermissionCode = permissionCode
 	driver.fileTree.Entries[entryPath] = entry
 	return nil
 }
 
 // newEntryCheck fails unless entryPath is a clean absolute path that does
 // not exist, in a directory that does.
-func (driver *FileLogDriver) newEntryCheck(entryPath FileLogPathText) error {
+func (driver *FileLogFileTreeInMemory) newEntryCheck(entryPath FileLogPathText) error {
 	if err := entryPath.AbsoluteCleanCheck(); err != nil {
 		return err
 	}
 	if _, found := driver.fileTree.Entries[entryPath]; found {
 		return fmt.Errorf("%w: %s exists", FileLogOperationConflictError, entryPath)
 	}
-	if parent, found := driver.fileTree.Entries[FileLogPathText(path.Dir(string(entryPath)))]; !found || !parent.Directory {
+	if parent, found := driver.fileTree.Entries[FileLogPathText(path.Dir(string(entryPath)))]; !found || !parent.FileLogFileTreeNodeDirectory {
 		return fmt.Errorf("%w: the directory of %s does not exist", FileLogOperationConflictError, entryPath)
 	}
 	return nil
@@ -183,13 +183,13 @@ func (driver *FileLogDriver) newEntryCheck(entryPath FileLogPathText) error {
 
 // fileEntryRead returns the file at filePath, which must be a clean
 // absolute path. The entry shares its bytes with the tree.
-func (driver *FileLogDriver) fileEntryRead(filePath FileLogPathText) (FileLogFileTreeEntry, error) {
+func (driver *FileLogFileTreeInMemory) fileEntryRead(filePath FileLogPathText) (FileLogFileTreeNode, error) {
 	if err := filePath.AbsoluteCleanCheck(); err != nil {
-		return FileLogFileTreeEntry{}, err
+		return FileLogFileTreeNode{}, err
 	}
 	entry, found := driver.fileTree.Entries[filePath]
-	if !found || entry.Directory {
-		return FileLogFileTreeEntry{}, fmt.Errorf("%w: %s is not a file", FileLogOperationConflictError, filePath)
+	if !found || entry.FileLogFileTreeNodeDirectory {
+		return FileLogFileTreeNode{}, fmt.Errorf("%w: %s is not a file", FileLogOperationConflictError, filePath)
 	}
 	return entry, nil
 }

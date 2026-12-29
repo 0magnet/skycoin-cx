@@ -15,7 +15,7 @@ import (
 // operations from the empty tree.
 func fileLogTestRandomTreeCreate(t *testing.T, random *rand.Rand, operationCount int) filelogdriver.FileLogFileTree {
 	t.Helper()
-	driver, err := filelogdriver.FileLogDriverCreate(filelogdriver.FileLogFileTreeEmptyCreate())
+	driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(filelogdriver.FileLogFileTreeEmptyCreate())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +31,7 @@ func fileLogTestRandomTreeCreate(t *testing.T, random *rand.Rand, operationCount
 // fileTree and returns the hash of the tree they end at.
 func fileLogTestReOperationsReplay(t *testing.T, fileTree filelogdriver.FileLogFileTree, operations []filelogre.FileLogReOperation) [sha256.Size]byte {
 	t.Helper()
-	driver, err := filelogdriver.FileLogDriverCreate(fileTree)
+	driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(fileTree)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestFunctionalFileLogUnOperationPairSequenceReConvert(t *testing.T) {
 		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) {
 			random := rand.New(rand.NewPCG(seed, 2))
 			startTree := fileLogTestRandomTreeCreate(t, random, 60)
-			driver, err := filelogdriver.FileLogDriverCreate(startTree)
+			driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(startTree)
 			if err != nil {
 				t.Fatal(err)
 			}

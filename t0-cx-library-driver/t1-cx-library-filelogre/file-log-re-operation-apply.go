@@ -9,37 +9,37 @@ import (
 
 // FileLogReOperationApply changes the driver by one operation, or changes
 // nothing and returns the error.
-func FileLogReOperationApply(driver *filelogdriver.FileLogDriver, operation FileLogReOperation) error {
-	switch operation.Kind {
-	case FileLogReOperationKindFileCreate:
+func FileLogReOperationApply(driver *filelogdriver.FileLogFileTreeInMemory, operation FileLogReOperation) error {
+	switch operation.TypeCode {
+	case FileLogReOperationTypeCodeFileCreate:
 		return driver.FileCreate(operation.FileCreate.PathText, operation.FileCreate.CreatedFile)
-	case FileLogReOperationKindFileMove:
+	case FileLogReOperationTypeCodeFileMove:
 		return driver.FileMove(operation.FileMove.SourcePathText, operation.FileMove.TargetPathText)
-	case FileLogReOperationKindFileTextDeltaApply:
+	case FileLogReOperationTypeCodeFileTextDeltaApply:
 		return fileLogTextDeltaFileApply(driver, operation.FileTextDeltaApply)
-	case FileLogReOperationKindFileBytesAppend:
+	case FileLogReOperationTypeCodeFileBytesAppend:
 		return driver.FileBytesAppend(operation.FileBytesAppend.PathText, operation.FileBytesAppend.Bytes)
-	case FileLogReOperationKindFileBytesInsert:
+	case FileLogReOperationTypeCodeFileBytesInsert:
 		insert := operation.FileBytesInsert
 		return driver.FileBytesInsert(insert.PathText, insert.OffsetIndex, insert.Bytes)
-	case FileLogReOperationKindFileBytesRemove:
+	case FileLogReOperationTypeCodeFileBytesRemove:
 		remove := operation.FileBytesRemove
 		return driver.FileBytesRemove(remove.PathText, remove.OffsetIndex, remove.RemovedByteCount)
-	case FileLogReOperationKindFileRemove:
+	case FileLogReOperationTypeCodeFileRemove:
 		return driver.FileRemove(operation.FileRemove.PathText)
-	case FileLogReOperationKindDirectoryCreate:
+	case FileLogReOperationTypeCodeDirectoryCreate:
 		return driver.DirectoryCreate(operation.DirectoryCreate.PathText, operation.DirectoryCreate.CreatedDirectory)
-	case FileLogReOperationKindDirectoryRemove:
+	case FileLogReOperationTypeCodeDirectoryRemove:
 		return driver.DirectoryRemove(operation.DirectoryRemove.PathText)
-	case FileLogReOperationKindFileModeSet:
-		return driver.EntryPermissionCodeSet(operation.FileModeSet.PathText, operation.FileModeSet.PermissionCode)
+	case FileLogReOperationTypeCodeFileModeSet:
+		return driver.FileLogFileTreeInMemoryPermissionCodeSetFon(operation.FileModeSet.PathText, operation.FileModeSet.PermissionCode)
 	}
-	return fmt.Errorf("%w: unknown operation kind %d", filelogdriver.FileLogOperationInvalidError, int(operation.Kind))
+	return fmt.Errorf("%w: unknown operation kind %d", filelogdriver.FileLogOperationInvalidError, int(operation.TypeCode))
 }
 
 // fileLogTextDeltaFileApply reads the file, applies the hunks to its lines
 // and writes it back.
-func fileLogTextDeltaFileApply(driver *filelogdriver.FileLogDriver, delta FileLogReOperationFileTextDeltaApply) error {
+func fileLogTextDeltaFileApply(driver *filelogdriver.FileLogFileTreeInMemory, delta FileLogReOperationFileTextDeltaApply) error {
 	file, err := driver.FileSnapshotRead(delta.PathText)
 	if err != nil {
 		return err

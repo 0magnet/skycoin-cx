@@ -5,7 +5,7 @@ package filelogun
 // FileLogUnOperation is one undoable file system operation. Kind names
 // the one field that holds it, and the other fields are zero.
 type FileLogUnOperation struct {
-	Kind               FileLogUnOperationKind               `json:"kind"`
+	TypeCode           FileLogUnOperationTypeCode           `json:"kind"`
 	FileCreate         FileLogUnOperationFileCreate         `json:"file_create,omitzero"`
 	FileMove           FileLogUnOperationFileMove           `json:"file_move,omitzero"`
 	FileTextDeltaApply FileLogUnOperationFileTextDeltaApply `json:"file_text_delta_apply,omitzero"`

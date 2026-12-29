@@ -14,12 +14,12 @@ import (
 // fileProgramRun does what one program does on fileSystem: it writes a file
 // under a file index of its own table, reads it back and lists the root, its
 // file log going to log.
-func fileProgramRun(fileSystem FileSystem, table *filetable.FileTable, log *FileLog, content string) error {
-	programPath, fileError := PathCleanLogged(nil, []byte(content+"/./data"), log)
+func fileProgramRun(fileSystem FileSystem, table *filetable.FileTable, log *FileAccessLog, content string) error {
+	programPath, fileError := CxProgramFilePathInBufferWithFileAccessLogMakeFon(nil, []byte(content+"/./data"), log)
 	if fileError != nil {
 		return fmt.Errorf("path: %s", fileError.FileErrorTextOf(nil))
 	}
-	directory, _ := PathCleanLogged(nil, []byte(content), log)
+	directory, _ := CxProgramFilePathInBufferWithFileAccessLogMakeFon(nil, []byte(content), log)
 	if fileError := DirectoryCreate(fileSystem, directory); fileError != nil {
 		return fmt.Errorf("directory: %s", fileError.FileErrorText)
 	}
@@ -40,7 +40,7 @@ func fileProgramRun(fileSystem FileSystem, table *filetable.FileTable, log *File
 		if err != nil || string(read) != content {
 			return fmt.Errorf("read %q, %v, want %q", read, err, content)
 		}
-		root, _ := PathClean(nil, []byte("."))
+		root, _ := CxProgramFilePathInBufferMakeFon(nil, []byte("."))
 		if _, fileError := DirectoryList(nil, fileSystem, root); fileError != nil {
 			return fmt.Errorf("list: %s", fileError.FileErrorText)
 		}
@@ -61,7 +61,7 @@ func TestFunctionalFileSystemProgramsAtOnce(t *testing.T) {
 	for program, name := range names {
 		programs.Go(func() {
 			var table filetable.FileTable
-			if err := fileProgramRun(fileSystem, &table, &FileLog{FileLogWriter: &logs[program]}, name); err != nil {
+			if err := fileProgramRun(fileSystem, &table, &FileAccessLog{FileAccessLogWriter: &logs[program]}, name); err != nil {
 				t.Errorf("program %s: %v", name, err)
 			}
 		})
@@ -79,9 +79,9 @@ func TestFunctionalFileSystemProgramsAtOnce(t *testing.T) {
 // program, and a later file starts at index 0 again.
 func TestFunctionalFileTableClose(t *testing.T) {
 	fileSystem := FileSystemMemoryMake()
-	programPath, _ := PathClean(nil, []byte("data"))
+	programPath, _ := CxProgramFilePathInBufferMakeFon(nil, []byte("data"))
 	var ending, running filetable.FileTable
-	var files [3]filetable.File
+	var files [3]filetable.HostOpenFile
 	for index := range files {
 		file, fileError := FileCreate(fileSystem, programPath)
 		if fileError != nil {

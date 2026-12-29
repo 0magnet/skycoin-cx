@@ -5,7 +5,7 @@ package filelogre
 // FileLogReOperation is one redo only file system operation. Kind names
 // the one field that holds it, and the other fields are zero.
 type FileLogReOperation struct {
-	Kind               FileLogReOperationKind               `json:"kind"`
+	TypeCode           FileLogReOperationTypeCode           `json:"kind"`
 	FileCreate         FileLogReOperationFileCreate         `json:"file_create,omitzero"`
 	FileMove           FileLogReOperationFileMove           `json:"file_move,omitzero"`
 	FileTextDeltaApply FileLogReOperationFileTextDeltaApply `json:"file_text_delta_apply,omitzero"`
