@@ -117,8 +117,8 @@ func decodeImg(prgrm *ast.CXProgram, file filetable.File, cpuCopy bool) (pixelBy
 const (
 	HDRFormatNone = iota
 	HDRFormatRLERGBE32
-	MINLEN = 8
-	MAXLEN = 0x7fff
+	RgbeRunLengthRowWidthInPixelsMinimum = 8
+	RgbeRunLengthRowWidthInPixelsMaximum = 0x7fff
 	// The bytes of an RGBE pixel, red, green, blue and the shared exponent.
 	rgbeChannelRed      = 0
 	rgbeChannelGreen    = 1
@@ -127,7 +127,7 @@ const (
 )
 
 func unpack(file filetable.File, width valuetypes.Pointer, line []byte) bool {
-	if width < MINLEN || width > MAXLEN {
+	if width < RgbeRunLengthRowWidthInPixelsMinimum || width > RgbeRunLengthRowWidthInPixelsMaximum {
 		return unpack_(file, width, line)
 	}
 

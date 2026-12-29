@@ -160,7 +160,7 @@ func OpGlfwSetScrollCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 func OpGlfwSetStartCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxfxWindowGet(prgrm, inputs[0].I32Get(prgrm))
 	cxfxAppCallbackSet(prgrm, AppStart, inputs)
-	EventPush(prgrm, Event{eventType: AppStart})
+	EventPush(prgrm, WindowEvent{windowEventType: AppStart})
 }
 
 func OpGlfwSetStopCallback(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

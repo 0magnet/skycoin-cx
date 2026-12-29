@@ -243,7 +243,7 @@ func (e *emitter) addressAt(addr llvmValueText, offset uint32, sizeBytes uint32,
 	e.line("%s = add i64 %s, %d", sum, a64, offset)
 	bad := e.localNew()
 	e.line("%s = icmp ugt i64 %s, %d", bad, sum, int64(r.regionEnd-r.regionStart)-int64(sizeBytes))
-	e.check(bad, StopAddressInvalid, pc)
+	e.check(bad, CxIrLlvmModuleRunStopCodeAddressInvalid, pc)
 	p := e.localNew()
 	e.line("%s = getelementptr inbounds i8, ptr %s, i64 %s", p, r.regionName, sum)
 	return p

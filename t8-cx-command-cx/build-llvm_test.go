@@ -215,8 +215,8 @@ func llvmTestVm(t *testing.T, image *ir.Image) []byte {
 }
 
 // llvmTestNative compiles image with clang and returns what it prints.
-func llvmTestNative(t *testing.T, cc string, image *ir.Image, options llvm.Options) []byte {
-	module, _, err := llvm.Emit(image, options)
+func llvmTestNative(t *testing.T, cc string, image *ir.Image, options llvm.CxIrLlvmModuleOptions) []byte {
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(image, options)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -254,7 +254,7 @@ func TestIntegrationLlvmScalarOpcodes(t *testing.T) {
 			image := llvmTestImage(variant.readOnly)
 			want := llvmTestVm(t, image)
 			options := buildLlvmOptions()
-			options.FallbackOnly = variant.fallbackOnly
+			options.CxIrLlvmModuleOptionsFallbackOnly = variant.fallbackOnly
 			got := llvmTestNative(t, cc, image, options)
 			if !bytes.Equal(got, want) {
 				line, gotLine, wantLine := executionRecordFirstDifference(got, want)
@@ -291,8 +291,8 @@ func main() {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	options := buildLlvmOptions()
-	options.Debug = true
-	module, _, err := llvm.Emit(&image, options)
+	options.CxIrLlvmModuleOptionsDebugMetadata = true
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, options)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -329,7 +329,7 @@ func main() {
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	module, _, err := llvm.Emit(&image, buildLlvmOptions())
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, buildLlvmOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -443,7 +443,7 @@ func main() {
 			`icmp ugt i64 %t\d+, 64`,
 		}},
 	} {
-		module, _, err := llvm.Emit(c.image, buildLlvmOptions())
+		module, _, err := llvm.CxIrLlvmModuleEmitFof(c.image, buildLlvmOptions())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -505,7 +505,7 @@ func main() {
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	module, _, err := llvm.Emit(&image, buildLlvmOptions())
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, buildLlvmOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -576,7 +576,7 @@ func main() {
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	plain, _, err := llvm.Emit(&image, buildLlvmOptions())
+	plain, _, err := llvm.CxIrLlvmModuleEmitFof(&image, buildLlvmOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -585,8 +585,8 @@ func main() {
 		t.Errorf("the default module checks the stack or keeps a call off the tail")
 	}
 	guardOptions := buildLlvmOptions()
-	guardOptions.StackGuard = true
-	module, _, err := llvm.Emit(&image, guardOptions)
+	guardOptions.CxIrLlvmModuleOptionsStackOverflowCheck = true
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, guardOptions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -689,10 +689,10 @@ func main() {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	guardOptions := buildLlvmOptions()
-	guardOptions.StackGuard = true
-	for _, options := range []llvm.Options{buildLlvmOptions(), guardOptions} {
+	guardOptions.CxIrLlvmModuleOptionsStackOverflowCheck = true
+	for _, options := range []llvm.CxIrLlvmModuleOptions{buildLlvmOptions(), guardOptions} {
 		if got := llvmTestNative(t, cc, &recursive, options); !bytes.Equal(got, want) {
-			t.Errorf("guard %v: native recursion prints %q, the vm loop %q", options.StackGuard, got, want)
+			t.Errorf("guard %v: native recursion prints %q, the vm loop %q", options.CxIrLlvmModuleOptionsStackOverflowCheck, got, want)
 		}
 	}
 	machine := vm.MachineNew(&recursive, 1<<20)

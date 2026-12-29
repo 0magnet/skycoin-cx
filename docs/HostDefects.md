@@ -282,7 +282,7 @@ The text of a removed place says what was wrong before.
 | HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
 | HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
 | HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
-| HOST-130 | `t5-cx-library-graphics/graphics-event.go` | reads the clock of the host for an event | equal runs, replay | open |
+| HOST-130 | `t5-cx-library-graphics/window-event.go` | reads the clock of the host for an event | equal runs, replay | open |
 | HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
 | HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | removed |
 | HOST-145 | `t2-cx-library-hostabilive/clock-commands.go` | the live host reads the clocks of the real computer | equal runs, replay | removed |
@@ -367,7 +367,7 @@ The text of a removed place says what was wrong before.
 | HOST-125 | `t5-cx-library-graphics/cxfx-opcode-dispatch_gen.go` | calls OpenGL from the switch over the opcodes | equal runs, replay | open |
 | HOST-128 | `t5-cx-library-graphics/font-gltext.go` | draws text with a library that calls OpenGL | none | open |
 | HOST-129 | `t5-cx-library-graphics/gl-desktop-binding.go` | names the constants and functions of OpenGL | none | open |
-| HOST-131 | `t5-cx-library-graphics/graphics-state.go` | pins memory of CX for the graphics processor | none | open |
+| HOST-131 | `t5-cx-library-graphics/cxfx-host-state.go` | pins memory of CX for the graphics processor | none | open |
 | HOST-132 | `t5-cx-library-graphics/openal-opcodes.go` | calls the OpenAL library | none | open |
 | HOST-133 | `t5-cx-library-graphics/opengl-opcodes.go` | calls OpenGL with addresses of memory of CX | equal runs, replay | open |
 
