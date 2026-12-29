@@ -91,7 +91,7 @@ func cxAbiBytesCommandTake(prgrm *ast.CXProgram, commandType cxabi.CxAbiCommandS
 }
 
 // OpClockMonotonicReadNanoseconds and OpClockWallReadNanoseconds belong to the
-// library clock, as time.UnixNano does.
+// library clock, as time.UnixTimeInNanosecondsReadFof does.
 func OpClockMonotonicReadNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, inputs, outputs)
 }
@@ -105,7 +105,7 @@ func OpRandomNumberGenerateI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, inputs, outputs)
 }
 
-// OpClockMonotonicWaitNanoseconds belongs to the library clock, as time.Sleep.
+// OpClockMonotonicWaitNanoseconds belongs to the library clock, as time.ClockMonotonicMillisecondsWaitFon.
 func OpClockMonotonicWaitNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, inputs, outputs)
 	prgrm.ProgramTimeWaitRun()

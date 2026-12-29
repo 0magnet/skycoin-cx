@@ -822,7 +822,7 @@ one loop, and vm fails on a program that does not lower.
   pointer), one `OpcodeCallArg` per input, `OpcodeCall`, then one
   `OpcodeCallResult` per output the caller receives, the same copies
   `stepCallRun` and `stepReturnRun` make.
-* A call through `LibraryCall`, `osproc.Run` of the osproc library, does not
+* A call through `LibraryCall`, `osproc.CommandWithJoinedOutputExecuteFon` of the osproc library, does not
   lower, `ReasonLibraryFunctionOutsideSubset`. The image has no library call
   opcode (D119).
 * The library opcodes that run on vm, `cipher.Blake3HashStateCreateFon`,
@@ -1064,7 +1064,7 @@ executor tells the str operations apart by image opcode, never by a name.
 The calls the micro agents make to the host run on vm outside the fast loop.
 Each is its own image opcode, and the fast loop does not change.
 
-* `time.UnixNano` and `time.UnixMilli` are `OpcodeTimeUnixNano` and
+* `time.UnixTimeInNanosecondsReadFof` and `time.UnixTimeInMillisecondsReadFof` are `OpcodeTimeUnixNano` and
   `OpcodeTimeUnixMilli`, which read the host clock as the old loop does.
   `os.CxIrRunExitFon` is `OpcodeOsExit`, which stops with `StopProgramExit`. The host
   writes the output and ends the run with its code, also from `*init`.
@@ -1076,7 +1076,7 @@ Each is its own image opcode, and the fast loop does not change.
   `OpcodeFileReadAllText` writes its str to the heap. A failed read leaves
   the str output as it was, because the lowering copies the value of the
   variable into the block before the call.
-* `osproc.Run`, called through `LibraryCall`, is `OpcodeOsprocRun`.
+* `osproc.CommandWithJoinedOutputExecuteFon`, called through `LibraryCall`, is `OpcodeOsprocRun`.
   `MachineProgramRun` runs it, which the host sets from
   `CXProgram.ProgramOsprocRun`, the function the old loop runs. It has no
   language opcode of its own, so an image file or a cxir run refuses it.

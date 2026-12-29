@@ -32,7 +32,7 @@ func cxRunStateOpcodeCodeOfRow(opcode int, builtinName opcodetable.CXBuiltinName
 		return CxRunStateCodeScreenFrameWait, false
 	case "cxir.CxIrImageExecuteFon":
 		return CxRunStateCodeImageEndWait, false
-	case "osproc.RunOutputSplit", "osproc.RunWait":
+	case "osproc.CommandWithSeparateOutputsExecuteFon", "osproc.CommandEndWaitFon":
 		return CxRunStateCodeHostAnswerWait, false
 	case "read", "os.StandardInputLineReadFon":
 		return CxRunStateCodeInputWait, false

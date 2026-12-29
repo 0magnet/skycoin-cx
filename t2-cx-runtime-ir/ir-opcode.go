@@ -93,7 +93,7 @@ const (
 	// "Host calls". cx build --target=llvm refuses them.
 	//
 	// OpcodeTimeUnixNano and OpcodeTimeUnixMilli write at C the i64 time of the
-	// host clock, as time.UnixNano and time.UnixMilli.
+	// host clock, as time.UnixTimeInNanosecondsReadFof and time.UnixTimeInMillisecondsReadFof.
 	OpcodeTimeUnixNano
 	OpcodeTimeUnixMilli
 	// OpcodeOsExit ends the run with the i32 exit code at A, as os.CxIrRunExitFon, once
@@ -209,7 +209,7 @@ const (
 	OpcodeFileWriteStr
 	OpcodeFileWriteUI8Slice
 	OpcodeFileRemove
-	// OpcodeOsprocRun is osproc.Run, which MachineProgramRun of the host runs.
+	// OpcodeOsprocRun is osproc.CommandWithJoinedOutputExecuteFon, which MachineProgramRun of the host runs.
 	// Its output str goes to the heap. It has no language opcode of its own,
 	// so an image file or a cxir run refuses it.
 	OpcodeOsprocRun

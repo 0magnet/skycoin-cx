@@ -4,7 +4,7 @@ package fileopcodes
 
 import opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 
-// The run errors osproc.Run and the osproc.Run* opcodes return, the values of
+// The run errors osproc.CommandWithJoinedOutputExecuteFon and the osproc.CommandWithJoinedOutputExecuteFon* opcodes return, the values of
 // the osproc.RUN_* constants.
 const (
 	OsprocRunSuccess = iota

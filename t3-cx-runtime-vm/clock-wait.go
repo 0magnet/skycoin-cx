@@ -8,7 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// timeSleepRun runs the wait command for time.Sleep, with its i32 milliseconds
+// timeSleepRun runs the wait command for time.ClockMonotonicMillisecondsWaitFon, with its i32 milliseconds
 // at A. A negative time is 0, as on the old loop.
 func (machine *Machine) timeSleepRun(reference *cxabi.CxAbiProgramRunHostReference, in *ir.Instr) Stop {
 	milliseconds := rI32(machine.MachineMemory, in.InstrA+machine.MachineFramePointer&-uint32(in.InstrMode&ir.InstrModeFrameA))

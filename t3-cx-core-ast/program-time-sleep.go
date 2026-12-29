@@ -7,7 +7,7 @@ import (
 )
 
 // ProgramTimeSleep waits with the command clock-monotonic_wait-nanoseconds, for
-// the old opcode time.Sleep. It raises a runtime error when the run has no host.
+// the old opcode time.ClockMonotonicMillisecondsWaitFon. It raises a runtime error when the run has no host.
 func (prgrm *CXProgram) ProgramTimeSleep(milliseconds int32) {
 	reference := prgrm.ProgramCxAbiProgramRunHostReference
 	if reference == nil {
@@ -16,7 +16,7 @@ func (prgrm *CXProgram) ProgramTimeSleep(milliseconds int32) {
 	}
 	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, 0)
 	if taken {
-		// time.Sleep takes a negative time as 0.
+		// time.ClockMonotonicMillisecondsWaitFon takes a negative time as 0.
 		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicWaitNanosecondsInputClockMonotonicNanosecondsToWaitOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
 	}
 	if !taken || !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, prgrm.Memory) {

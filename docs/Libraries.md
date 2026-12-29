@@ -120,7 +120,7 @@ their names are reserved. The full table is in skycoin-cx#698 and in
 | today | proposed |
 |---|---|
 | `sys/os` | `sys/fs`, `sys/term`, and `os.CxIrRunExitFon` in `sys/proc` |
-| `sys/osproc` | `sys/proc`, and `EnvironmentVariableRead` in `sys/env` |
+| `sys/osproc` | `sys/proc`, and `EnvironmentVariableReadFof` in `sys/env` |
 | `sys/cxshell` | `sys/shell` |
 | `sys/net`, `sys/time` | unchanged |
 | `sys/gl`, `sys/gltext`, `sys/glfw`, `sys/al` | `sys/gpu`, `sys/gputext`, `sys/window`, `sys/audio`, optional |

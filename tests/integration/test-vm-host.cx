@@ -1,5 +1,5 @@
 // The host calls of the agents on vm: os.Args, the clock, os.FileCreateFon,
-// os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, osproc.Run and os.CxIrRunExitFon.
+// os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, osproc.CommandWithJoinedOutputExecuteFon and os.CxIrRunExitFon.
 
 package main
 
@@ -10,9 +10,9 @@ import "sys/time"
 
 func main() { global os.Args
 	i32.print(len(os.Args))
-	var start i64 = time.UnixNano()
+	var start i64 = time.UnixTimeInNanosecondsReadFof()
 	test(start > 0L, true, "the clock reads a time")
-	test(time.UnixMilli() >= start / 1000000L, true, "milliseconds follow nanoseconds")
+	test(time.UnixTimeInMillisecondsReadFof() >= start / 1000000L, true, "milliseconds follow nanoseconds")
 
 	var handle i32 = os.FileCreateFon("test-vm-host.tmp")
 	test(handle >= 0, true, "create a file")
@@ -38,10 +38,10 @@ func main() { global os.Args
 	var runError i32
 	var exitCode i32
 	var output str
-	runError, exitCode, output = osproc.Run("", 1024, 2000, "")
+	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("", 1024, 2000, "")
 	test(runError, 1, "an empty command")
 	test(string.ByteCountReadFof(output), 0, "an empty command has no output")
-	runError, exitCode, output = osproc.Run("'unterminated", 1024, 2000, "")
+	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("'unterminated", 1024, 2000, "")
 	test(runError, 3, "an unterminated quote does not start")
 
 	string.PrintLine("before exit")

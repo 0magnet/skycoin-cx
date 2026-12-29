@@ -127,10 +127,10 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
 ## Clock and random
 
 - `clock-monotonic_read-nanoseconds` never goes back. Use it to measure.
-- `clock-wall_read-nanoseconds` gives the same as `time.UnixNano`. It jumps when somebody
+- `clock-wall_read-nanoseconds` gives the same as `time.UnixTimeInNanosecondsReadFof`. It jumps when somebody
   sets the clock of the computer.
 - `clock-monotonic_wait-nanoseconds` does not wait for 0, and a negative number gives the
-  error 2. A stop of the run ends the wait. A replay does not wait. `time.Sleep` uses this
+  error 2. A stop of the run ends the wait. A replay does not wait. `time.ClockMonotonicMillisecondsWaitFon` uses this
   command and takes a negative time as 0.
 - `random-number_generate-i64` gives 64 random bits. A run with a seed gives the same
   numbers each time, from the same source as `i64.rand`.
@@ -189,7 +189,7 @@ runs each on an Intel i7-2600, at a load of 0.9 before the run.
 | empty loop | 376 | 27 |
 | fill the fields of a struct in CX, add and multiply | 1720 | 85 |
 | `command-struct-test_calculate-i64-sum-and-product`, the same work as a command | 577 | 78 |
-| `time.UnixNano`, the wall clock command | 516 | 106 |
+| `time.UnixTimeInNanosecondsReadFof`, the wall clock command | 516 | 106 |
 | `i64.rand`, the random command | 513 | 83 |
 | `string_create` and `string_remove-reference` | 790 | 237 |
 | `byte-buffer_create` and `byte-buffer_remove-reference` | 669 | 159 |
@@ -242,7 +242,7 @@ belong to the library `clock` and `random-number_generate-i64` to `random`.
 | host in memory | yes | both loops, `t2-cx-host-cxabihostfilesinmemory`, from Go only |
 | `cx build` | yes | the files are those of the working directory |
 | `cx build --target=llvm` | no, refused | the C runtime has no ring and no host |
-| `cx build --target=image` | no, refused | `cx-core-image` executes only `time.UnixNano` and `time.UnixMilli` |
+| `cx build --target=image` | no, refused | `cx-core-image` executes only `time.UnixTimeInNanosecondsReadFof` and `time.UnixTimeInMillisecondsReadFof` |
 | js/wasm | yes | both loops under Node, with the files in memory |
 
 A refused program ends `cx build` with an error that names the host ABI or its

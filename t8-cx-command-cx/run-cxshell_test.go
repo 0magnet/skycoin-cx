@@ -10,7 +10,7 @@ import (
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
-// cxshellTestProgram calls cxshell.Run from CX and prints what it returns.
+// cxshellTestProgram calls cxshell.ShellScriptExecuteFon from CX and prints what it returns.
 const cxshellTestProgram = `package main
 import "sys/cxshell"
 import "sys/string"
@@ -18,7 +18,7 @@ func main() {
 	var code i32
 	var out str
 	var errText str
-	code, out, errText = cxshell.Run("mkdir -p a/b; printf 'x\ny\nx\n' > a/b/f; sort a/b/f | uniq -c; find . -type f; curl host")
+	code, out, errText = cxshell.ShellScriptExecuteFon("mkdir -p a/b; printf 'x\ny\nx\n' > a/b/f; sort a/b/f | uniq -c; find . -type f; curl host")
 	string.PrintLine(out)
 	string.PrintLine(errText)
 	i32.print(code)
@@ -39,7 +39,7 @@ func cxshellTestRun(t *testing.T, args ...string) (int, string) {
 }
 
 // TestIntegrationCxshellBackingsDeterministic runs cx shell and a CX program that
-// calls cxshell.Run on the OS backing and the ram disk, decision D172.
+// calls cxshell.ShellScriptExecuteFon on the OS backing and the ram disk, decision D172.
 func TestIntegrationCxshellBackingsDeterministic(t *testing.T) {
 	program := filepath.Join(t.TempDir(), "cxshell.cx")
 	if err := os.WriteFile(program, []byte(cxshellTestProgram), 0o644); err != nil {

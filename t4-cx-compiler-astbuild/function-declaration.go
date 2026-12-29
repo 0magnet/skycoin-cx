@@ -2510,6 +2510,12 @@ func MethodCallResolve(prgrm *ast.CXProgram, expr *ast.CXExpression, symbolTable
 			// p.f(x) for a field f of a function type (skycoin-cx#895).
 			return functionValueCalleeSet(prgrm, expression, prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(field.Meta)), method.NameGid)
 		}
+		file, line, _ := ast.CXArgumentDebugPosition(prgrm, method.ArgDetails)
+		methodName := prgrm.CXProgramNameText(strctPkg.NameGid) + "." + prgrm.CXProgramNameText(strct.NameGid) + "." + prgrm.CXProgramNameText(method.NameGid)
+		if renamedOpcodeRecord(prgrm, file, line, opcodetable.CXBuiltinName(methodName)) {
+			methodCallInvalidate(prgrm, expression)
+			return false
+		}
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeMethodMissing, method.ArgDetails, ast.CompileErrorOperands{int64(strct.NameGid), int64(method.NameGid)})
 		methodCallInvalidate(prgrm, expression)
 		return false

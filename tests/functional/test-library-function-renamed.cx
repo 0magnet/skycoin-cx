@@ -1,0 +1,10 @@
+package main
+
+import "sys/osproc"
+import "sys/regexp"
+
+func main() {
+	var r regexp.Regexp
+	osproc.Run("", 0, 0, ".")
+	printf("%s\n", r.Find("abc"))
+}

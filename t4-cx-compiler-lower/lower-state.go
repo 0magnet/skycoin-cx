@@ -285,7 +285,7 @@ func (s *state) builtIn(code []ir.Instr, line int, cxAtomicOp *ast.CXAtomicOpera
 		code, reason := s.sliceAppend(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
 	case opcodetable.OpLibraryCall:
-		// osproc.Run, the one function still called through LibraryCall, runs
+		// osproc.CommandWithJoinedOutputExecuteFon, the one function still called through LibraryCall, runs
 		// on the host through MachineProgramRun.
 		if operator.LibraryCode != opcodetable.LibraryCodeOsproc || operator.LibraryFunctionCode != s.stateOsprocRunCode || !s.stateProgram.ProgramLibrariesEnabled[opcodetable.LibraryCodeOsproc] {
 			return code, noFixup, false, ReasonLibraryFunctionOutsideSubset, 0

@@ -17,7 +17,7 @@ import (
 func LibraryOsprocDispatch(prgrm *ast.CXProgram, function int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch function {
 	case 1:
-		OpOsprocRun(prgrm, inputs, outputs)
+		OpOsprocCommandWithJoinedOutputExecuteFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}

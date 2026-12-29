@@ -51,7 +51,7 @@ func main() {
 	var runError i32
 	var exitCode i32
 	var output str
-	runError, exitCode, output = osproc.Run("held", 0, 0, "")
+	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("held", 0, 0, "")
 	var count i32
 	for true {
 		count = net.SocketEventBatchUpdateFon(1000)

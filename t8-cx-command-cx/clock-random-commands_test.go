@@ -17,13 +17,13 @@ const clockRandomOldOpcodeSource = `package main
 import "sys/time"
 
 func main() {
-	printf("%d %d\n", time.UnixNano(), time.UnixMilli())
+	printf("%d %d\n", time.UnixTimeInNanosecondsReadFof(), time.UnixTimeInMillisecondsReadFof())
 	printf("%d %d %d %d\n", i8.rand(1B, 100B), i32.rand(-1000, 1000), i64.rand(0L, 1000000L), ui64.rand())
 	f64.print(f64.rand())
 }
 `
 
-// time.UnixNano, time.UnixMilli and the rand opcodes take what the host
+// time.UnixTimeInNanosecondsReadFof, time.UnixTimeInMillisecondsReadFof and the rand opcodes take what the host
 // outputs, so a replay prints the same times and numbers on either loop.
 func TestIntegrationClockRandomOpcodesReplayEqual(t *testing.T) {
 	path := hostAbiProgramWrite(t, clockRandomOldOpcodeSource)

@@ -653,6 +653,27 @@ package opcodetable
 // 2612290006  renamed       992 cipher.MlKem768Encapsulate cipher.MlKem768SharedKeyEncapsulateFon
 // 2612290006  renamed       993 cipher.MlKem768EncapsulateDerandomized cipher.MlKem768SharedKeyFromRandomBytesEncapsulateFof
 // 2612290006  renamed       994 cipher.MlKem768Decapsulate cipher.MlKem768SharedKeyDecapsulateFof
+// 2612290007  renamed       135 time.Sleep time.ClockMonotonicMillisecondsWaitFon
+// 2612290007  renamed       136 time.UnixMilli time.UnixTimeInMillisecondsReadFof
+// 2612290007  renamed       137 time.UnixNano time.UnixTimeInNanosecondsReadFof
+// 2612290007  renamed       203 regexp.Compile regexp.RegularExpressionWithErrorTextCompileFon
+// 2612290007  renamed       204 regexp.MustCompile regexp.RegularExpressionWithRunFaultCompileFon
+// 2612290007  renamed       205 regexp.Regexp.Find regexp.Regexp.FirstMatchTextFindFof
+// 2612290007  renamed       760 gltext.LoadTrueType gltext.FontTrueTypeFileWithFixedPipelineLoadFon
+// 2612290007  renamed       761 gltext.LoadTrueTypeCore gltext.FontTrueTypeFileWithCoreProfileLoadFon
+// 2612290007  renamed       762 gltext.Printf gltext.FontTextDrawFon
+// 2612290007  renamed       763 gltext.Metrics gltext.FontTextSizeInPixelsReadFof
+// 2612290007  renamed       764 gltext.Texture gltext.FontTextureNumberReadFof
+// 2612290007  renamed       765 gltext.NextGlyph gltext.FontGlyphAtTextByteIndexReadFof
+// 2612290007  renamed       766 gltext.GlyphBounds gltext.FontGlyphLargestSizeInPixelsReadFof
+// 2612290007  renamed       767 gltext.GlyphMetrics gltext.FontGlyphSizeInPixelsReadFof
+// 2612290007  renamed       768 gltext.GlyphInfo gltext.FontGlyphTextureRectangleReadFof
+// 2612290007  renamed       978 osproc.RunOutputSplit osproc.CommandWithSeparateOutputsExecuteFon
+// 2612290007  renamed       979 osproc.RunStart osproc.CommandStartFon
+// 2612290007  renamed       980 osproc.RunPoll osproc.CommandRunningCheckFof
+// 2612290007  renamed       981 osproc.RunKill osproc.CommandKillFon
+// 2612290007  renamed       982 osproc.RunWait osproc.CommandEndWaitFon
+// 2612290007  renamed       983 osproc.EnvironmentVariableRead osproc.EnvironmentVariableReadFof
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

@@ -24,7 +24,7 @@ import "sys/time"
 func main() {
 	var now i64
 	for i := 0; i < 10; i++ {
-		now = time.UnixNano()
+		now = time.UnixTimeInNanosecondsReadFof()
 	}
 	var text str
 	for i := 0; i < 20000; i++ {
@@ -33,7 +33,7 @@ func main() {
 	var runError i32
 	var exitCode i32
 	var output str
-	runError, exitCode, output = osproc.Run("held", 0, 0, "")
+	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("held", 0, 0, "")
 	printf("%s\n", text)
 }
 `)

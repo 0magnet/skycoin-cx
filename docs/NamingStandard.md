@@ -91,7 +91,7 @@ Synth set these rules on 2026-12-29 (2138 to 2165). They hold for every command 
 - R26, a count says what happens with the bytes: to_read and to_write before the command, read and written after it. "requested" and "completed" are not used.
 - R27, an open file is an os_file_descriptor, the word of Linux. "handle" is not used.
 
-`make check-names` reads every table of commands and checks R21 to R27 in it. It also checks that a function of a CX library ends with its verb and then Fof or Fon. Functions from before that check are in naming-rule-exceptions.txt, which only shrinks. The packages gl, glfw and al keep the names of OpenGL, GLFW and OpenAL.
+`make check-names` reads every table of commands and checks R21 to R27 in it. It also checks that a function of a CX library, an opcode or a library call such as osproc.CommandWithJoinedOutputExecuteFon, ends with its verb and then Fof or Fon. Functions from before that check are in naming-rule-exceptions.txt, which only shrinks. The packages gl, glfw and al keep the names of OpenGL, GLFW and OpenAL.
 
 ## The Docker files
 

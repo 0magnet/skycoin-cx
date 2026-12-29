@@ -64,7 +64,7 @@ refuses a handle whose kind byte differs from its record.
 The object layout, for a resource a system library frees. The generation
 starts at 1 and goes up on each release, and after `0xFFFFFF` it starts
 again at 1 instead of retiring the slot. In use for the images of
-sys/cxir, the ASTs of sys/compiler and the processes of `osproc.RunStart`. The running image is index 0,
+sys/cxir, the ASTs of sys/compiler and the processes of `osproc.CommandStartFon`. The running image is index 0,
 generation 1, and a writable image is its store slot plus 1.
 
 Files, sockets and cxfx windows are not Gids today. They are `i32` handles
@@ -110,7 +110,7 @@ type, interned and library resource handles.
 | `0x10` | `SourceFile` | interned | t3-cx-core-ast | `SourceFileGid` |
 | `0x11` | `ReflectTypeName` | interned | t2-cx-core-reflecttable | type name, `reflect.CxTypeNameGidReadFof` |
 | `0x12` | `CxirName` | interned | t2-cx-runtime-ir | name of the sys/cxir image store |
-| `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.RunStart` |
+| `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.CommandStartFon` |
 | `0x21` | `HostAbiString` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.string_create` |
 | `0x22` | `HostAbiBuffer` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.byte-buffer_create` |
 | `0x23` | `HostAbiOsFileDescriptor` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.os-file_open-with-read-access` |

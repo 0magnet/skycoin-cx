@@ -79,8 +79,8 @@ linters:
       - linters:
           - gosec
         text: "G(301|304|306|703):"
-      # cx build --target=llvm runs clang, cx cores runs go, and the CX osproc.Run function runs the
-      # command its program gives, as do osproc.RunOutputSplit and osproc.RunStart. Tests run the cx binaries they build, and
+      # cx build --target=llvm runs clang, cx cores runs go, and the CX osproc.CommandWithJoinedOutputExecuteFon function runs the
+      # command its program gives, as do osproc.CommandWithSeparateOutputsExecuteFon and osproc.CommandStartFon. Tests run the cx binaries they build, and
       # the image-core form the runner CX_EXECUTION_RECORDS_IMAGE_CORE names.
       - linters:
           - gosec

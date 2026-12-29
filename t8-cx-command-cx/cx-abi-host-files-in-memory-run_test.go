@@ -75,8 +75,8 @@ func main() {
 		printf("%d %d %d\n", monotonic, wall, number)
 		error = cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)
 	}
-	time.Sleep(1000)
-	printf("%d %d\n", time.UnixNano(), i64.rand(0L, 1000000L))
+	time.ClockMonotonicMillisecondsWaitFon(1000)
+	printf("%d %d\n", time.UnixTimeInNanosecondsReadFof(), i64.rand(0L, 1000000L))
 	path, error1 := cx_host_abi.string_create("a.txt")
 	file, error2 := cx_host_abi.os_file_create(path)
 	buffer, address, error3 := cx_host_abi.byte_buffer_create(8L)

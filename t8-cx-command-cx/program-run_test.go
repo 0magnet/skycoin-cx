@@ -12,7 +12,7 @@ import (
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 )
 
-// programRunTestSource prints, asks osproc.Run a command that no process
+// programRunTestSource prints, asks osproc.CommandWithJoinedOutputExecuteFon a command that no process
 // answers, prints the answer and exits with 7 before its last print.
 const programRunTestSource = `package main
 
@@ -21,7 +21,7 @@ import "sys/osproc"
 
 func main() {
 	printf("before\n")
-	runError, code, output := osproc.Run("agent-client ask 'two words'", 0, 0, ".")
+	runError, code, output := osproc.CommandWithJoinedOutputExecuteFon("agent-client ask 'two words'", 0, 0, ".")
 	printf("%d %d %s", runError, code, output)
 	os.CxIrRunExitFon(7)
 	printf("after\n")
@@ -29,7 +29,7 @@ func main() {
 `
 
 // ProgramRun writes the output of the program to its writers and not to
-// os.Stdout, answers osproc.Run with the Go runner without starting a
+// os.Stdout, answers osproc.CommandWithJoinedOutputExecuteFon with the Go runner without starting a
 // process, traces the answer as cx traces a process, and returns the code
 // of os.CxIrRunExitFon without ending the test process, on both loops.
 func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {

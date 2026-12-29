@@ -1135,8 +1135,8 @@ cx --enable=file,net program.cx
 |---|---|
 | `file` | the file functions of `sys/os` (`os.FileWithReadAccessOpenFon`, `os.FileCreateFon`, `os.FileWithReadWriteAccessOpenFon`, `os.FileDescriptorCloseFon`, `os.FileDescriptorOffsetSetFon`, `os.FileDescriptorSyncFon`, `os.FileRemoveFon`, `os.Read*`, `os.Write*`, `os.FileTextReadFof`, `os.WorkingDirectoryPathReadFof`, `os.FileAccessLogEnabledSetFon`), the file commands of `sys/cx_host_abi`, `StartCPUProfile` and `StopCPUProfile` |
 | `net` | every function of `sys/net`, see [The net library](#the-net-library) |
-| `osproc` | every function of `sys/osproc`, `osproc.Run`, `osproc.RunOutputSplit`, `osproc.RunStart`, `osproc.RunPoll`, `osproc.RunKill`, `osproc.RunWait` and `osproc.EnvironmentVariableRead`, see [The osproc library](#the-osproc-library) |
-| `cxshell` | `cxshell.Run`, see [The cxshell library](#the-cxshell-library) |
+| `osproc` | every function of `sys/osproc`, `osproc.CommandWithJoinedOutputExecuteFon`, `osproc.CommandWithSeparateOutputsExecuteFon`, `osproc.CommandStartFon`, `osproc.CommandRunningCheckFof`, `osproc.CommandKillFon`, `osproc.CommandEndWaitFon` and `osproc.EnvironmentVariableReadFof`, see [The osproc library](#the-osproc-library) |
+| `cxshell` | `cxshell.ShellScriptExecuteFon`, see [The cxshell library](#the-cxshell-library) |
 | `cipher` | every function of `sys/cipher`, see [The cipher library](#the-cipher-library) |
 | `terminal` | `os.CommandLineArgumentCountReadFof`, `os.CommandLineArgumentBytesReadFon`, `os.StandardInputLineReadFon` and the screen functions `os.TerminalWindowSizeReadFof` to `os.TerminalPressedKeyCodeReadFon`, see [The terminal library](#the-terminal-library). Enabled by default |
 | `reflect` | every function of `sys/reflect`, see [The reflect library](#the-reflect-library) |
@@ -1147,7 +1147,7 @@ cx --enable=file,net program.cx
 | `cx-host-abi` | the test, string and byte buffer commands of `sys/cx_host_abi`, see [docs/CxHostAbi.md](docs/CxHostAbi.md) |
 | `cx-host-abi-llm-context` | `llm_context_create` and `llm_context_remove` of `sys/cx_host_abi_llm_context`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
 | `cx-host-abi-llm-asynchronous` | every function of `sys/cx_host_abi_llm_asynchronous`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
-| `clock` | `time.Sleep`, `time.UnixMilli` and `time.UnixNano` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
+| `clock` | `time.ClockMonotonicMillisecondsWaitFon`, `time.UnixTimeInMillisecondsReadFof` and `time.UnixTimeInNanosecondsReadFof` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
 | `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_number_generate_i64` of `sys/cx_host_abi`. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
 
@@ -1214,7 +1214,7 @@ a program that reads its arguments or input, and
 
 Every function of `cipher` is its own opcode, 796 to 804, and every
 function of `net`, 805 to 819, every function of `file`, 820 to 875 and 975 to 977,
-and every function of `terminal`, 876 to 878, every function of `reflect`, 880 to 904, every function of `serialize`, 905 to 907, every function of `meta`, 908 to 922, every function of `cxir`, 923 to 957, and every function of `compiler`, 958 to 974, and every function of `osproc` but `osproc.Run`, 978 to 983 (decision D119). The compiler turns every call of `osproc.Run`, the
+and every function of `terminal`, 876 to 878, every function of `reflect`, 880 to 904, every function of `serialize`, 905 to 907, every function of `meta`, 908 to 922, every function of `cxir`, 923 to 957, and every function of `compiler`, 958 to 974, and every function of `osproc` but `osproc.CommandWithJoinedOutputExecuteFon`, 978 to 983 (decision D119). The compiler turns every call of `osproc.CommandWithJoinedOutputExecuteFon`, the
 library call of `osproc`, into the opcode `LibraryCall` (795), which carries the library
 number and the function number. The numbers are in `constants.LibraryTable` and
 `constants.LibraryFunctionLifecycleTable` and follow the rules of opcode
@@ -1226,7 +1226,7 @@ The system library `osproc`, `sys/osproc`, runs other programs and reads
 the environment of cx. No program may assume that a shell exists, and
 reading the environment makes a run depend on its host, so the library is
 off unless `--enable=osproc` or one of its operations, such as
-`--enable=osproc.EnvironmentVariableRead`, enables it (decision D170). It
+`--enable=osproc.EnvironmentVariableReadFof`, enables it (decision D170). It
 was the `process` library, number 3, with its functions in `sys/os`, until
 language version 2611290003. The number stays 3, the opcodes keep 978 to
 983, and an old name such as `os.RunStart` is a compile error that names
@@ -1234,19 +1234,19 @@ the new one.
 
 | function | does |
 |---|---|
-| `osproc.Run(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, output str)` | runs `command` in `dir` to its end and returns its standard output and standard error together |
-| `osproc.RunOutputSplit(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr str)` | as `osproc.Run`, with the standard output and the standard error apart |
-| `osproc.RunStart(command str, maxSize i32, dir str) (runError i32, handle i64)` | starts `command` in `dir` and returns at once with its handle |
-| `osproc.RunPoll(handle i64) (running bool, runError i32)` | whether the process still runs |
-| `osproc.RunKill(handle i64) (runError i32)` | kills the process, which is no failure when it has ended, and `osproc.RUN_WAIT_FAILED` when the system refuses the kill |
-| `osproc.RunWait(handle i64, timeoutMs i32) (runError i32, exitCode i32, stdout str, stderr str)` | waits for the process and frees its handle |
-| `osproc.EnvironmentVariableRead(name str) (value str, found bool)` | the value of an environment variable of cx, and `false` when it is not set |
+| `osproc.CommandWithJoinedOutputExecuteFon(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, output str)` | runs `command` in `dir` to its end and returns its standard output and standard error together |
+| `osproc.CommandWithSeparateOutputsExecuteFon(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr str)` | as `osproc.CommandWithJoinedOutputExecuteFon`, with the standard output and the standard error apart |
+| `osproc.CommandStartFon(command str, maxSize i32, dir str) (runError i32, handle i64)` | starts `command` in `dir` and returns at once with its handle |
+| `osproc.CommandRunningCheckFof(handle i64) (running bool, runError i32)` | whether the process still runs |
+| `osproc.CommandKillFon(handle i64) (runError i32)` | kills the process, which is no failure when it has ended, and `osproc.RUN_WAIT_FAILED` when the system refuses the kill |
+| `osproc.CommandEndWaitFon(handle i64, timeoutMs i32) (runError i32, exitCode i32, stdout str, stderr str)` | waits for the process and frees its handle |
+| `osproc.EnvironmentVariableReadFof(name str) (value str, found bool)` | the value of an environment variable of cx, and `false` when it is not set |
 
 A command is split into words at spaces, tabs and line ends, and single or
 double quotes group a word. It runs directly, not through a shell. `maxSize`
 keeps the first `maxSize` bytes of each output and `timeoutMs` kills the
 command after that many milliseconds, and 0 means no limit for both.
-`osproc.RunStart` keeps the first `maxSize` bytes of each stream as they
+`osproc.CommandStartFon` keeps the first `maxSize` bytes of each stream as they
 arrive and drops the rest, so a command that writes a lot never blocks.
 
 `runError` is `osproc.RUN_SUCCESS` (0) when the command ran, whatever its
@@ -1259,19 +1259,19 @@ started processes have not been waited for. A killed process ends with an
 exit code other than 0.
 
 A handle is an `i64` library resource handle with the tag `CommandRun`,
-see [docs/GidVariants.md](docs/GidVariants.md). `osproc.RunWait` frees it,
+see [docs/GidVariants.md](docs/GidVariants.md). `osproc.CommandEndWaitFon` frees it,
 also after a timeout, and a freed handle is `osproc.RUN_HANDLE_INVALID` from
 then on, even when its slot holds a new process. A process still running
 when the program ends keeps running.
 
-`osproc.RunOutputSplit` to `osproc.EnvironmentVariableRead` are opcodes 978
-to 983 (decision D119). `osproc.Run` is still the one function of `osproc`
+`osproc.CommandWithSeparateOutputsExecuteFon` to `osproc.EnvironmentVariableReadFof` are opcodes 978
+to 983 (decision D119). `osproc.CommandWithJoinedOutputExecuteFon` is still the one function of `osproc`
 called through `LibraryCall`, which runs only while the whole library is
-enabled, so `--disable=osproc.RunKill` after `--enable=osproc` is an error.
+enabled, so `--disable=osproc.CommandKillFon` after `--enable=osproc` is an error.
 They run on the old loop and in a `cx build` core that links `osproc`. They
 take or return a `str`, so vm and a native executable do not run them.
-Under js/wasm and wasip1 `osproc.RunOutputSplit` and `osproc.RunStart`
-return `osproc.RUN_UNSUPPORTED`, and `osproc.EnvironmentVariableRead` reads
+Under js/wasm and wasip1 `osproc.CommandWithSeparateOutputsExecuteFon` and `osproc.CommandStartFon`
+return `osproc.RUN_UNSUPPORTED`, and `osproc.EnvironmentVariableReadFof` reads
 what the host gave the Go runtime, every variable under Node and none in a
 browser.
 
@@ -1286,14 +1286,14 @@ func main() {
 	var exitCode i32
 	var stdout str
 	var stderr str
-	runError, handle = osproc.RunStart("go version", 4096, ".")
+	runError, handle = osproc.CommandStartFon("go version", 4096, ".")
 	if runError == osproc.RUN_SUCCESS {
-		runError, exitCode, stdout, stderr = osproc.RunWait(handle, 5000)
+		runError, exitCode, stdout, stderr = osproc.CommandEndWaitFon(handle, 5000)
 		printf("%d %s", exitCode, stdout)
 	}
 	var home str
 	var found bool
-	home, found = osproc.EnvironmentVariableRead("HOME")
+	home, found = osproc.EnvironmentVariableReadFof("HOME")
 	bool.print(found)
 }
 ```
@@ -1313,7 +1313,7 @@ environment of cx or the clock.
 
 | function | does |
 |---|---|
-| `cxshell.Run(script str) (exitCode i32, stdout str, stderr str)` | runs `script` from `/` with no environment and the clock at 0 |
+| `cxshell.ShellScriptExecuteFon(script str) (exitCode i32, stdout str, stderr str)` | runs `script` from `/` with no environment and the clock at 0 |
 
 `cx shell --builtins` lists the applets: `awk` (goawk), `jq` (gojq), a
 POSIX `sed` with the GNU extensions, `ls`, `cat`, `cp`, `mv`, `rm`, `mkdir`,
@@ -3059,13 +3059,13 @@ func main () {
 	var end i64
 	var nums [100][100]i32
 
-	start = time.UnixMilli()
+	start = time.UnixTimeInMillisecondsReadFof()
 
 	for c := 0; c < 10000; c++ {
 		foo(nums)
 	}
 
-	end = time.UnixMilli()
+	end = time.UnixTimeInMillisecondsReadFof()
 
 	printf("elapsed time: \t%d milliseconds\n", end - start)
 }
@@ -3089,13 +3089,13 @@ func main () {
 	var end i64
 	var nums [100][100]i32
 
-	start = time.UnixMilli()
+	start = time.UnixTimeInMillisecondsReadFof()
 
 	for c := 0; c < 10000; c++ {
 		foo(&nums)
 	}
 
-	end = time.UnixMilli()
+	end = time.UnixTimeInMillisecondsReadFof()
 
 	printf("elapsed time: \t%d milliseconds\n", end - start)
 }
@@ -4828,9 +4828,9 @@ programs. They are used to measure and stop time. Using them without
 the import is a compile error. They are the `clock` library, off unless
 `--enable=clock` names it, and discouraged (see System libraries).
 
-### `time.Sleep`
-### `time.UnixMilli`
-### `time.UnixNano`
+### `time.ClockMonotonicMillisecondsWaitFon`
+### `time.UnixTimeInMillisecondsReadFof`
+### `time.UnixTimeInNanosecondsReadFof`
 
 #### Example
 
@@ -4842,15 +4842,15 @@ func main () {
 	var start i64
 	var end i64
 
-	start = time.UnixMilli()
-	time.Sleep(1000)
-	end = time.UnixMilli()
+	start = time.UnixTimeInMillisecondsReadFof()
+	time.ClockMonotonicMillisecondsWaitFon(1000)
+	end = time.UnixTimeInMillisecondsReadFof()
 
 	printf("elapsed time in milliseconds: \t%d\n", end - start)
 
-	start = time.UnixNano()
-	time.Sleep(1000)
-	end = time.UnixNano()
+	start = time.UnixTimeInNanosecondsReadFof()
+	time.ClockMonotonicMillisecondsWaitFon(1000)
+	end = time.UnixTimeInNanosecondsReadFof()
 
 	printf("elapsed time in nanoseconds: \t%d\n", end - start)
 }
@@ -5143,19 +5143,19 @@ gltext's website (https://github.com/go-gl/gltext).
 
 
 The `gltext` functions can be used to display character strings on
-windows. Different fonts can be used by loading font files using `gltext.LoadTrueType`.
+windows. Different fonts can be used by loading font files using `gltext.FontTrueTypeFileWithFixedPipelineLoadFon`.
 
-A font is an `i32` handle that `gltext.LoadTrueType` returns, -1 when the
+A font is an `i32` handle that `gltext.FontTrueTypeFileWithFixedPipelineLoadFon` returns, -1 when the
 file does not load.
 
-In the browser build the same functions rasterize the font with golang/freetype into a texture laid out as gltext lays it out, so the metrics match, and `gltext.Printf` draws through the WebGL fixed pipeline of `sys/gl`. It leaves the projection, blending and texture state as it found them.
+In the browser build the same functions rasterize the font with golang/freetype into a texture laid out as gltext lays it out, so the metrics match, and `gltext.FontTextDrawFon` draws through the WebGL fixed pipeline of `sys/gl`. It leaves the projection, blending and texture state as it found them.
 
-### `gltext.GlyphBounds (i32) (i32, i32)`
-### `gltext.LoadTrueType (i32, i32, i32, i32, i32) (i32)`
-### `gltext.Metrics (i32, str) (i32, i32)`
-### `gltext.NextGlyph (i32, str, i32) (i32, i32, i32, i32, i32, i32, i32)`
-### `gltext.Printf`
-### `gltext.Texture`
+### `gltext.FontGlyphLargestSizeInPixelsReadFof (i32) (i32, i32)`
+### `gltext.FontTrueTypeFileWithFixedPipelineLoadFon (i32, i32, i32, i32, i32) (i32)`
+### `gltext.FontTextSizeInPixelsReadFof (i32, str) (i32, i32)`
+### `gltext.FontGlyphAtTextByteIndexReadFof (i32, str, i32) (i32, i32, i32, i32, i32, i32, i32)`
+### `gltext.FontTextDrawFon`
+### `gltext.FontTextureNumberReadFof`
 # [Building an executable](#table-of-contents)
 
 `cx build` compiles a program into one executable file that runs without
@@ -6122,3 +6122,39 @@ and results stay the same. An old name is a compile error that says the new one,
 | 994 | `cipher.MlKem768Decapsulate` | `cipher.MlKem768SharedKeyDecapsulateFof` |
 | 1043 | `net.WriteWaitSet` | `net.TcpSocketSendWaitEnabledSetFon` |
 | 1044 | `net.ReadPauseSet` | `net.TcpSocketReceivePauseEnabledSetFon` |
+
+## Version 2612290007, 2026-12-29
+
+The 23 functions of `sys/osproc`, `sys/time`, `sys/regexp`, `sys/gltext` and `sys/cxshell` have a
+new name. Each ends with its verb and then `Fof`, when it changes no data, or `Fon`, when it
+does. A function of `sys/osproc` says command, and a time says its unit. The type
+`regexp.Regexp` keeps its name, and its method `Find` is `FirstMatchTextFindFof`. The numbers,
+parameters and results stay the same. An old name is a compile error that says the new one, a
+former method and a former library function such as `osproc.Run` too. The constants such as
+`osproc.RUN_SUCCESS` and `gltext.LeftToRight` keep their names.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 135 | `time.Sleep` | `time.ClockMonotonicMillisecondsWaitFon` |
+| 136 | `time.UnixMilli` | `time.UnixTimeInMillisecondsReadFof` |
+| 137 | `time.UnixNano` | `time.UnixTimeInNanosecondsReadFof` |
+| 203 | `regexp.Compile` | `regexp.RegularExpressionWithErrorTextCompileFon` |
+| 204 | `regexp.MustCompile` | `regexp.RegularExpressionWithRunFaultCompileFon` |
+| 205 | `regexp.Regexp.Find` | `regexp.Regexp.FirstMatchTextFindFof` |
+| 760 | `gltext.LoadTrueType` | `gltext.FontTrueTypeFileWithFixedPipelineLoadFon` |
+| 761 | `gltext.LoadTrueTypeCore` | `gltext.FontTrueTypeFileWithCoreProfileLoadFon` |
+| 762 | `gltext.Printf` | `gltext.FontTextDrawFon` |
+| 763 | `gltext.Metrics` | `gltext.FontTextSizeInPixelsReadFof` |
+| 764 | `gltext.Texture` | `gltext.FontTextureNumberReadFof` |
+| 765 | `gltext.NextGlyph` | `gltext.FontGlyphAtTextByteIndexReadFof` |
+| 766 | `gltext.GlyphBounds` | `gltext.FontGlyphLargestSizeInPixelsReadFof` |
+| 767 | `gltext.GlyphMetrics` | `gltext.FontGlyphSizeInPixelsReadFof` |
+| 768 | `gltext.GlyphInfo` | `gltext.FontGlyphTextureRectangleReadFof` |
+| 978 | `osproc.RunOutputSplit` | `osproc.CommandWithSeparateOutputsExecuteFon` |
+| 979 | `osproc.RunStart` | `osproc.CommandStartFon` |
+| 980 | `osproc.RunPoll` | `osproc.CommandRunningCheckFof` |
+| 981 | `osproc.RunKill` | `osproc.CommandKillFon` |
+| 982 | `osproc.RunWait` | `osproc.CommandEndWaitFon` |
+| 983 | `osproc.EnvironmentVariableRead` | `osproc.EnvironmentVariableReadFof` |
+| `LibraryCall` | `osproc.Run` | `osproc.CommandWithJoinedOutputExecuteFon` |
+| `LibraryCall` | `cxshell.Run` | `cxshell.ShellScriptExecuteFon` |
