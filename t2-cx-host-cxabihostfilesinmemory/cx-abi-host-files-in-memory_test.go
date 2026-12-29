@@ -132,8 +132,8 @@ func TestFunctionalFilesInMemoryStates(t *testing.T) {
 		t.Errorf("a new state starts at %d", time)
 	}
 	states.CxAbiHostStateMngTeardownFon()
-	if states.CxAbiHostStateLen() != 0 {
-		t.Errorf("%d states live after the teardown", states.CxAbiHostStateLen())
+	if states.CxAbiHostStateCountReadFof() != 0 {
+		t.Errorf("%d states live after the teardown", states.CxAbiHostStateCountReadFof())
 	}
 	if _, commandError := sandboxMemoryTestRun(t, hosts[1], nil, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, ""); commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
 		t.Errorf("a state after the teardown gives error %d", commandError)

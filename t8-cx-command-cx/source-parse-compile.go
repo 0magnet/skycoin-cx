@@ -61,8 +61,8 @@ func parseProgramCode(options cxCmdFlags, fileNames []ast.CXSourceFilePathText, 
 	defer func() { printer.CompileErrorsPrint(astbuild.AST) }()
 
 	if astbuild.AST == nil {
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0056 S0057.
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+		// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0056 S0057.
 		astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(astbuild.AST)
 	}

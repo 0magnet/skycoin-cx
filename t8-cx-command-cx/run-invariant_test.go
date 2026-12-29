@@ -40,7 +40,7 @@ var runInvariantTestLibraryRegister = sync.OnceValue(func() error {
 		LibraryFunctions: []extension.Function{
 			{FunctionName: "toyassert.ObjectRead", FunctionInputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, _ []ast.CXValue) {
 				if inputs[0].I32Get(prgrm) == 1 {
-					prgrm.CxIrState.CXFunctionMng.CXFunctionGet(ast.CXFunctionGidNil)
+					prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(ast.CXFunctionGidNil)
 				}
 			}},
 		},

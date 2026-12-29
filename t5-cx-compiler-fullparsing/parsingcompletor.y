@@ -473,8 +473,8 @@ parameter_declaration:
 			$2.NameGid = $1.NameGid
 			$2.Package = $1.Package
 			// The errors of a parameter point at its name, see #486.
-			nameDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet($1.ArgDetails)
-			typeDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet($2.ArgDetails)
+			nameDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($1.ArgDetails)
+			typeDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($2.ArgDetails)
 			typeDetails.FileName, typeDetails.FileLine, typeDetails.FileColumn = nameDetails.FileName, nameDetails.FileLine, nameDetails.FileColumn
 			astbuild.AST.CXArgBuilderRelease($1)
 
@@ -494,7 +494,7 @@ direct_declarator:
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.UNDEFINED)
 			arg.NameGid = astbuild.AST.CXProgramNameIntern(ast.CXNameText($1))
-			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails).FileColumn = $<column>1
+			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn = $<column>1
 			arg.Package = astbuild.AST.CurrentPackage
 			$$ = arg
                 }
@@ -547,10 +547,10 @@ element_specifiers:
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.FUNC)
                        
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
 			arg.Inputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($2)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
@@ -613,10 +613,10 @@ array_element:
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
 			arg.TypeSet(valuetypes.FUNC)
                        
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
 			arg.Inputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($2)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
@@ -1687,10 +1687,10 @@ jump_statement: GOTO IDENTIFIER
 				astbuild.CompileErrorStatementFailureAdd(astbuild.AST, err)
 			}
 
-                        // OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+                        // OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
                         // Now a constructor call, site S1502.
                         exprCXLine := astbuild.CXLineExpressionCurrentMake(astbuild.AST)
-                        // OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+                        // OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
                         // Now a constructor call, site S1503.
                         expr := ast.AtomicOperatorExpressionMake(astbuild.AST,ast.NativeFunctionOf(astbuild.AST, opcodetable.OpGoto))
                         expressionIdx :=expr.Index

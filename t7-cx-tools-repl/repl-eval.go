@@ -30,8 +30,8 @@ var TargetFunctionName ast.CXNameText
 // --debug-go-stack setting of the one before.
 func programReset(debugGoStack bool) {
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0001 S0002.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0001 S0002.
 	compileHost, compileTarget := astbuild.AST.CxIrState.CxIrStateCompileHost, astbuild.AST.CxIrState.CxIrStateCompileTarget
 	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
@@ -135,8 +135,8 @@ func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, p
 	}
 
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0007 S0008.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0007 S0008.
 	astbuild.AST.ProgramFilesClose()
 	ast.ProgramMemoryRelease(astbuild.AST)
 	programReset(debugGoStack)
@@ -166,8 +166,8 @@ func programEvaluateTimed(sources []string, sourceNames []ast.CXSourceFilePathTe
 		return finishedEvaluation.outputText, finishedEvaluation.succeeded
 	case <-timer.C:
 		// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0009 S0010.
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+		// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0009 S0010.
 		programReset(debugGoStack)
 		return "Timed out.", false
 	}

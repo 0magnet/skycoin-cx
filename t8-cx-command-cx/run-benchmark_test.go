@@ -156,8 +156,8 @@ func compileRunProgram(tb testing.TB, p runBenchProgram) {
 // compileRunSources compiles the files of one program into a fresh
 // actions.AST, ready to run.
 func compileRunSources(tb testing.TB, names []string, sources []string) {
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1780 S1781.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1780 S1781.
 	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(astbuild.AST)
 	fileNames := make([]ast.CXSourceFilePathText, len(names))

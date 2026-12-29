@@ -239,7 +239,7 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	CxFullSourcePassExecuteFon(bytes.NewBufferString(globalDeferredSource(prgrm, pkg, deferred, text, functionName, valueName)))
 	astbuild.ScopeGlobalsInitializer = false
 
-	spec := globalValueSpec(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx), valueName)
+	spec := globalValueSpec(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), valueName)
 	// An error of the declaration made for the value leaves the spec unusable.
 	failed := len(errorList.CompileErrorListRecords) > records
 	reported := globalDeferredErrorsKeep(prgrm, deferred, records, functionName, valueName)

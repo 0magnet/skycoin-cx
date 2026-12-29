@@ -18,7 +18,7 @@ func RunFunctionCall(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][
 		return errors.New(string(cxprogram.CXProgramOperationRefusalLine(code)))
 	}
 	RunPrepare(cxprogram)
-	fn := cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(gid)
+	fn := cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(gid)
 	fnInputs := fn.InputsGet(cxprogram)
 	if len(inputs) != len(fnInputs) {
 		return errors.New("the call gives a different number of arguments than the function takes")

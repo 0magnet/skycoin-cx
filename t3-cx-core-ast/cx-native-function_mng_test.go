@@ -12,27 +12,27 @@ import (
 
 func CXNativeFunctionMngTestCheck(t *testing.T, manager *CXNativeFunctionMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXNativeFunctionLen() != wantLen || manager.CXNativeFunctionCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXNativeFunctionLen(), manager.CXNativeFunctionCap(), wantLen, wantCap)
+	if manager.CXNativeFunctionCountReadFof() != wantLen || manager.CXNativeFunctionSlotCountReadFof() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXNativeFunctionCountReadFof(), manager.CXNativeFunctionSlotCountReadFof(), wantLen, wantCap)
 	}
 }
 
 func TestUnreachableAssertCXNativeFunctionMngRetirement(t *testing.T) {
 	var manager CXNativeFunctionMng
-	manager.CXNativeFunctionMngInit(&assert.RunInvariantState{}, 2, false)
-	manager.CXNativeFunctionAlloc()
+	manager.CXNativeFunctionMngInitializeFon(&assert.RunInvariantState{}, 2, false)
+	manager.CXNativeFunctionAllocateFon()
 	manager.CXNativeFunctionMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXNativeFunctionRelease(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXNativeFunctionReleaseFon(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXNativeFunctionMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXNativeFunctionMngRetired != 1 || len(manager.CXNativeFunctionMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXNativeFunctionMngRetired, len(manager.CXNativeFunctionMngFree))
 	}
-	next := manager.CXNativeFunctionAlloc()
+	next := manager.CXNativeFunctionAllocateFon()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXNativeFunctionRelease(next)
-	manager.CXNativeFunctionMngTeardown()
+	manager.CXNativeFunctionReleaseFon(next)
+	manager.CXNativeFunctionMngArraysReleaseFon()
 	CXNativeFunctionMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
@@ -42,55 +42,55 @@ var CXNativeFunctionMngTestAsserts = map[string]struct {
 	run  func(manager *CXNativeFunctionMng)
 	want string
 }{
-	"get nil":      {func(manager *CXNativeFunctionMng) { manager.CXNativeFunctionGet(CXNativeFunctionGidNil) }, "is nil or negative"},
-	"get negative": {func(manager *CXNativeFunctionMng) { manager.CXNativeFunctionGet(-1) }, "is nil or negative"},
+	"get nil":      {func(manager *CXNativeFunctionMng) { manager.CXNativeFunctionReadFof(CXNativeFunctionGidNil) }, "is nil or negative"},
+	"get negative": {func(manager *CXNativeFunctionMng) { manager.CXNativeFunctionReadFof(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXNativeFunctionMng) {
-		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionGet(CXNativeFunctionGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
+		manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReadFof(CXNativeFunctionGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXNativeFunctionMng) {
-		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionGet(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, 1, 1)))
+		manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReadFof(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXNativeFunctionMng) {
-		gid := manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionRelease(gid)
-		manager.CXNativeFunctionGet(gid)
+		gid := manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReleaseFon(gid)
+		manager.CXNativeFunctionReadFof(gid)
 	}, "which is not live"},
 	"get stale": {func(manager *CXNativeFunctionMng) {
-		gid := manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionRelease(gid)
-		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionGet(gid)
+		gid := manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReleaseFon(gid)
+		manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReadFof(gid)
 	}, "stale Gid"},
 	"release double": {func(manager *CXNativeFunctionMng) {
-		gid := manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionRelease(gid)
-		manager.CXNativeFunctionRelease(gid)
+		gid := manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReleaseFon(gid)
+		manager.CXNativeFunctionReleaseFon(gid)
 	}, "a double release"},
 	"release stale": {func(manager *CXNativeFunctionMng) {
-		gid := manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionRelease(gid)
-		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionRelease(gid)
+		gid := manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReleaseFon(gid)
+		manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionReleaseFon(gid)
 	}, "stale Gid"},
 	"alloc full": {func(manager *CXNativeFunctionMng) {
-		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionAlloc()
+		manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionAllocateFon()
 	}, "on a full manager"},
 	"alloc retired full": {func(manager *CXNativeFunctionMng) {
-		manager.CXNativeFunctionAlloc()
+		manager.CXNativeFunctionAllocateFon()
 		manager.CXNativeFunctionMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXNativeFunctionRelease(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXNativeFunctionAlloc()
+		manager.CXNativeFunctionReleaseFon(CXNativeFunctionGid(objmodel.GidCompose(nil, CXNativeFunctionGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXNativeFunctionAllocateFon()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXNativeFunctionMng) {
-		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionMngInit(manager.CXNativeFunctionMngRunInvariant, 1, false)
+		manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionMngInitializeFon(manager.CXNativeFunctionMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXNativeFunctionMng) {
-		manager.CXNativeFunctionAlloc()
-		manager.CXNativeFunctionMngTeardown()
+		manager.CXNativeFunctionAllocateFon()
+		manager.CXNativeFunctionMngArraysReleaseFon()
 	}, "invariant violated"},
 }
 
@@ -100,7 +100,7 @@ func TestUnreachableAssertCXNativeFunctionMngAsserts(t *testing.T) {
 			run := &assert.RunInvariantState{}
 			objmodelTestRunInvariant(t, run, testCase.want, func() {
 				var manager CXNativeFunctionMng
-				manager.CXNativeFunctionMngInit(run, 1, false)
+				manager.CXNativeFunctionMngInitializeFon(run, 1, false)
 				testCase.run(&manager)
 			})
 		})

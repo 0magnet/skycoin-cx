@@ -46,7 +46,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName ast.CXNameText, structFields
 	}
 	strct.FileName, strct.FileLine, strct.FileColumn = file, line, column
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureRelease(gid), phase 4 #331.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReleaseFon(gid), phase 4 #331.
 	// Now a dropped object, site S1208.
 	strct.Fields = nil
 	var structSizeBytes valuetypes.Pointer
@@ -124,7 +124,7 @@ func PackageRedeclarationCheck(prgrm *ast.CXProgram, pkg *ast.CXPackage) {
 	}
 	for _, fnIdx := range pkg.Functions {
 		if !methods[fnIdx] {
-			fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+			fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 			declarations = append(declarations, packageDeclaration{fn.NameGid, fn.FileName, fn.FileLine, fn.FileColumn})
 		}
 	}

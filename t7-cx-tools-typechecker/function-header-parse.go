@@ -25,13 +25,13 @@ func FuncHeadersParse(files []*packageloader.File, funcs []declarationextractor.
 		// If package not in AST
 		if err != nil || pkg == nil {
 
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now a constructor call, site S1505.
 			newPkg := ast.PackageMake(pkgNameGid)
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1506.
 			pkgIdx := astbuild.AST.PackageAdd(newPkg)
-			// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 			// Now an arena getter, site S1507.
 			newPkg, err := astbuild.AST.PackageFromArrayGet(pkgIdx)
 
@@ -130,7 +130,7 @@ func FuncParametersParse(prgrm *ast.CXProgram, paramBytes []byte, pkg *ast.CXPac
 }
 
 func PreFunctionDeclaration(fnIdx ast.CXFunctionGid, inputs []*ast.CXArgument, outputs []*ast.CXArgument) {
-	fn := astbuild.AST.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	// adding inputs, outputs
 	for _, inp := range inputs {
 		fn.InputAdd(astbuild.AST, inp)

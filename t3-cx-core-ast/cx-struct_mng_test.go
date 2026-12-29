@@ -12,27 +12,27 @@ import (
 
 func CXStructMngTestCheck(t *testing.T, manager *CXStructMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXStructLen() != wantLen || manager.CXStructCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXStructLen(), manager.CXStructCap(), wantLen, wantCap)
+	if manager.CXStructCountReadFof() != wantLen || manager.CXStructSlotCountReadFof() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXStructCountReadFof(), manager.CXStructSlotCountReadFof(), wantLen, wantCap)
 	}
 }
 
 func TestUnreachableAssertCXStructMngRetirement(t *testing.T) {
 	var manager CXStructMng
-	manager.CXStructMngInit(&assert.RunInvariantState{}, 2, false)
-	manager.CXStructAlloc()
+	manager.CXStructMngInitializeFon(&assert.RunInvariantState{}, 2, false)
+	manager.CXStructAllocateFon()
 	manager.CXStructMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXStructRelease(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXStructReleaseFon(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXStructMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXStructMngRetired != 1 || len(manager.CXStructMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXStructMngRetired, len(manager.CXStructMngFree))
 	}
-	next := manager.CXStructAlloc()
+	next := manager.CXStructAllocateFon()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXStructRelease(next)
-	manager.CXStructMngTeardown()
+	manager.CXStructReleaseFon(next)
+	manager.CXStructMngArraysReleaseFon()
 	CXStructMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
@@ -42,55 +42,55 @@ var CXStructMngTestAsserts = map[string]struct {
 	run  func(manager *CXStructMng)
 	want string
 }{
-	"get nil":      {func(manager *CXStructMng) { manager.CXStructGet(CXStructGidNil) }, "is nil or negative"},
-	"get negative": {func(manager *CXStructMng) { manager.CXStructGet(-1) }, "is nil or negative"},
+	"get nil":      {func(manager *CXStructMng) { manager.CXStructReadFof(CXStructGidNil) }, "is nil or negative"},
+	"get negative": {func(manager *CXStructMng) { manager.CXStructReadFof(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXStructMng) {
-		manager.CXStructAlloc()
-		manager.CXStructGet(CXStructGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
+		manager.CXStructAllocateFon()
+		manager.CXStructReadFof(CXStructGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXStructMng) {
-		manager.CXStructAlloc()
-		manager.CXStructGet(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, 1, 1)))
+		manager.CXStructAllocateFon()
+		manager.CXStructReadFof(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXStructMng) {
-		gid := manager.CXStructAlloc()
-		manager.CXStructRelease(gid)
-		manager.CXStructGet(gid)
+		gid := manager.CXStructAllocateFon()
+		manager.CXStructReleaseFon(gid)
+		manager.CXStructReadFof(gid)
 	}, "which is not live"},
 	"get stale": {func(manager *CXStructMng) {
-		gid := manager.CXStructAlloc()
-		manager.CXStructRelease(gid)
-		manager.CXStructAlloc()
-		manager.CXStructGet(gid)
+		gid := manager.CXStructAllocateFon()
+		manager.CXStructReleaseFon(gid)
+		manager.CXStructAllocateFon()
+		manager.CXStructReadFof(gid)
 	}, "stale Gid"},
 	"release double": {func(manager *CXStructMng) {
-		gid := manager.CXStructAlloc()
-		manager.CXStructRelease(gid)
-		manager.CXStructRelease(gid)
+		gid := manager.CXStructAllocateFon()
+		manager.CXStructReleaseFon(gid)
+		manager.CXStructReleaseFon(gid)
 	}, "a double release"},
 	"release stale": {func(manager *CXStructMng) {
-		gid := manager.CXStructAlloc()
-		manager.CXStructRelease(gid)
-		manager.CXStructAlloc()
-		manager.CXStructRelease(gid)
+		gid := manager.CXStructAllocateFon()
+		manager.CXStructReleaseFon(gid)
+		manager.CXStructAllocateFon()
+		manager.CXStructReleaseFon(gid)
 	}, "stale Gid"},
 	"alloc full": {func(manager *CXStructMng) {
-		manager.CXStructAlloc()
-		manager.CXStructAlloc()
+		manager.CXStructAllocateFon()
+		manager.CXStructAllocateFon()
 	}, "on a full manager"},
 	"alloc retired full": {func(manager *CXStructMng) {
-		manager.CXStructAlloc()
+		manager.CXStructAllocateFon()
 		manager.CXStructMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXStructRelease(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXStructAlloc()
+		manager.CXStructReleaseFon(CXStructGid(objmodel.GidCompose(nil, CXStructGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXStructAllocateFon()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXStructMng) {
-		manager.CXStructAlloc()
-		manager.CXStructMngInit(manager.CXStructMngRunInvariant, 1, false)
+		manager.CXStructAllocateFon()
+		manager.CXStructMngInitializeFon(manager.CXStructMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXStructMng) {
-		manager.CXStructAlloc()
-		manager.CXStructMngTeardown()
+		manager.CXStructAllocateFon()
+		manager.CXStructMngArraysReleaseFon()
 	}, "invariant violated"},
 }
 
@@ -100,7 +100,7 @@ func TestUnreachableAssertCXStructMngAsserts(t *testing.T) {
 			run := &assert.RunInvariantState{}
 			objmodelTestRunInvariant(t, run, testCase.want, func() {
 				var manager CXStructMng
-				manager.CXStructMngInit(run, 1, false)
+				manager.CXStructMngInitializeFon(run, 1, false)
 				testCase.run(&manager)
 			})
 		})

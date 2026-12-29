@@ -16,12 +16,12 @@ import (
 func osprocStateTestProcess(t *testing.T, prgrm *ast.CXProgram) (osprocstate.CommandRunGid, chan struct{}) {
 	t.Helper()
 	commandRuns := commandRunMngOf(prgrm)
-	gid := commandRuns.CommandRunAlloc()
+	gid := commandRuns.CommandRunAllocateFon()
 	cmd, done := exec.Command("sleep", "600"), make(chan struct{})
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	*commandRuns.CommandRunGet(gid) = osprocstate.CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: new(error)}
+	*commandRuns.CommandRunReadFof(gid) = osprocstate.CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: new(error)}
 	go func() {
 		cmd.Wait() //nolint:errcheck // it was killed
 		close(done)
@@ -34,7 +34,7 @@ func osprocStateTestProcess(t *testing.T, prgrm *ast.CXProgram) (osprocstate.Com
 func TestIntegrationOsprocProcessesPerRun(t *testing.T) {
 	first, second := &ast.CXProgram{}, &ast.CXProgram{}
 	gid, firstDone := osprocStateTestProcess(t, first)
-	if commandRunMngOf(second).CommandRunGet(gid) != nil {
+	if commandRunMngOf(second).CommandRunReadFof(gid) != nil {
 		t.Error("the second run finds the process of the first")
 	}
 	_, secondDone := osprocStateTestProcess(t, second)

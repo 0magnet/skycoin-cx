@@ -26,8 +26,8 @@ type CXTypeSignatureArrayMng struct {
 	CXTypeSignatureArrayMngRunInvariant     *assert.RunInvariantState // the run a failed check ends
 }
 
-// CXTypeSignatureArrayMngInit sets the Cap and whether the manager may grow.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngInit(run *assert.RunInvariantState, capacity int, growable bool) {
+// CXTypeSignatureArrayMngInitializeFon sets the Cap and whether the manager may grow.
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngInitializeFon(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.CXTypeSignatureArrayMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(run, CXTypeSignatureArrayGidTypeTag, manager.CXTypeSignatureArrayMngLen, capacity)
 	}
@@ -40,37 +40,37 @@ func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngInit(run *assert.
 	}
 }
 
-// CXTypeSignatureArrayAlloc returns the Gid of a new zero CXTypeSignatureArray. It never moves an
+// CXTypeSignatureArrayAllocateFon returns the Gid of a new zero CXTypeSignatureArray. It never moves an
 // object, so a Get pointer stays valid until the next grow boundary. A full
 // growable manager adds an overflow page, a full fixed one asserts.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayAlloc() CXTypeSignatureArrayGid {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayAllocateFon() CXTypeSignatureArrayGid {
 	var index uint32
 	if free := len(manager.CXTypeSignatureArrayMngFree); free > 0 {
 		index = manager.CXTypeSignatureArrayMngFree[free-1]
 		manager.CXTypeSignatureArrayMngFree = manager.CXTypeSignatureArrayMngFree[:free-1]
 	} else {
 		if int(manager.CXTypeSignatureArrayMngNext) == len(manager.CXTypeSignatureArrayMngGenerations) {
-			manager.CXTypeSignatureArrayMngOverflowAdd()
+			manager.CXTypeSignatureArrayMngOverflowPageAddFon()
 		}
 		index = manager.CXTypeSignatureArrayMngNext
 		manager.CXTypeSignatureArrayMngNext++
 		manager.CXTypeSignatureArrayMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	*manager.CXTypeSignatureArrayMngSlot(index) = CXTypeSignatureArray{}
+	*manager.CXTypeSignatureArrayMngSlotReadFof(index) = CXTypeSignatureArray{}
 	manager.CXTypeSignatureArrayMngLive[index] = true
 	manager.CXTypeSignatureArrayMngLen++
 	if manager.CXTypeSignatureArrayMngLen != int(manager.CXTypeSignatureArrayMngNext)-len(manager.CXTypeSignatureArrayMngFree)-int(manager.CXTypeSignatureArrayMngRetired) {
-		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayAlloc: Len %d is not the live slot count", manager.CXTypeSignatureArrayMngLen)))
+		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayAllocateFon: Len %d is not the live slot count", manager.CXTypeSignatureArrayMngLen)))
 	}
 	return CXTypeSignatureArrayGid(objmodel.GidCompose(manager.CXTypeSignatureArrayMngRunInvariant, CXTypeSignatureArrayGidTypeTag, manager.CXTypeSignatureArrayMngGenerations[index], index))
 }
 
-// CXTypeSignatureArrayMngOverflowAdd adds an overflow page to a full manager. A fixed
+// CXTypeSignatureArrayMngOverflowPageAddFon adds an overflow page to a full manager. A fixed
 // manager or one at objmodel.GidCapMax asserts.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngOverflowAdd() {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngOverflowPageAddFon() {
 	capacity := len(manager.CXTypeSignatureArrayMngGenerations)
 	if !manager.CXTypeSignatureArrayMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayAlloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayAllocateFon on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXTypeSignatureArrayMngOverflow) == 0 {
 		manager.CXTypeSignatureArrayMngOverflowPageSize = max(len(manager.CXTypeSignatureArrayMngObjects)/4, 16)
@@ -82,36 +82,36 @@ func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngOverflowAdd() {
 	manager.CXTypeSignatureArrayMngLive = append(manager.CXTypeSignatureArrayMngLive, make([]bool, slots)...)
 }
 
-// CXTypeSignatureArrayMngSlot returns the object in slot index, below the Cap, without
+// CXTypeSignatureArrayMngSlotReadFof returns the object in slot index, below the Cap, without
 // checking that it is live.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngSlot(index uint32) *CXTypeSignatureArray {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngSlotReadFof(index uint32) *CXTypeSignatureArray {
 	if objects := manager.CXTypeSignatureArrayMngObjects; uint64(index) < uint64(len(objects)) {
 		return &objects[index]
 	}
-	return manager.CXTypeSignatureArrayMngOverflowSlot(index)
+	return manager.CXTypeSignatureArrayMngOverflowPageSlotReadFof(index)
 }
 
-// CXTypeSignatureArrayMngOverflowSlot returns the object in slot index of an overflow page.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngOverflowSlot(index uint32) *CXTypeSignatureArray {
+// CXTypeSignatureArrayMngOverflowPageSlotReadFof returns the object in slot index of an overflow page.
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngOverflowPageSlotReadFof(index uint32) *CXTypeSignatureArray {
 	offset := int(index) - len(manager.CXTypeSignatureArrayMngObjects)
 	pageSize := manager.CXTypeSignatureArrayMngOverflowPageSize
 	return &manager.CXTypeSignatureArrayMngOverflow[offset/pageSize][offset%pageSize]
 }
 
-// CXTypeSignatureArrayRelease zeroes the object and frees its slot. The slot's
+// CXTypeSignatureArrayReleaseFon zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayRelease(gid CXTypeSignatureArrayGid) {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayReleaseFon(gid CXTypeSignatureArrayGid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXTypeSignatureArrayGidTypeTag || uint64(index) >= uint64(len(manager.CXTypeSignatureArrayMngLive)) ||
 		!manager.CXTypeSignatureArrayMngLive[index] || manager.CXTypeSignatureArrayMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(manager.CXTypeSignatureArrayMngRunInvariant, int64(gid), CXTypeSignatureArrayGidTypeTag, len(manager.CXTypeSignatureArrayMngLive))
 		if !manager.CXTypeSignatureArrayMngLive[index] {
-			assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayRelease of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayReleaseFon of slot %d, which is not live, a double release", index)))
 		}
-		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXTypeSignatureArrayMngGenerations[index])))
+		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayReleaseFon of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXTypeSignatureArrayMngGenerations[index])))
 	}
-	*manager.CXTypeSignatureArrayMngSlot(index) = CXTypeSignatureArray{}
+	*manager.CXTypeSignatureArrayMngSlotReadFof(index) = CXTypeSignatureArray{}
 	manager.CXTypeSignatureArrayMngLive[index] = false
 	manager.CXTypeSignatureArrayMngGenerations[index]++
 	if manager.CXTypeSignatureArrayMngGenerations[index] == objmodel.GidGenerationLast {
@@ -121,37 +121,37 @@ func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayRelease(gid CXTypeSi
 	}
 	manager.CXTypeSignatureArrayMngLen--
 	if manager.CXTypeSignatureArrayMngLen < 0 || manager.CXTypeSignatureArrayMngLen != int(manager.CXTypeSignatureArrayMngNext)-len(manager.CXTypeSignatureArrayMngFree)-int(manager.CXTypeSignatureArrayMngRetired) {
-		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayRelease: Len %d is not the live slot count", manager.CXTypeSignatureArrayMngLen)))
+		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayReleaseFon: Len %d is not the live slot count", manager.CXTypeSignatureArrayMngLen)))
 	}
 }
 
-// CXTypeSignatureArrayGet returns a borrowed pointer to the object. It is stale after the
+// CXTypeSignatureArrayReadFof returns a borrowed pointer to the object. It is stale after the
 // next grow boundary or a Release of gid.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayGet(gid CXTypeSignatureArrayGid) *CXTypeSignatureArray {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayReadFof(gid CXTypeSignatureArrayGid) *CXTypeSignatureArray {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXTypeSignatureArrayGidTypeTag || uint64(index) >= uint64(len(manager.CXTypeSignatureArrayMngLive)) ||
 		!manager.CXTypeSignatureArrayMngLive[index] || manager.CXTypeSignatureArrayMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidGetFailureReport(manager.CXTypeSignatureArrayMngRunInvariant, int64(gid), CXTypeSignatureArrayGidTypeTag, len(manager.CXTypeSignatureArrayMngLive), manager.CXTypeSignatureArrayMngLive, manager.CXTypeSignatureArrayMngGenerations)
 	}
-	return manager.CXTypeSignatureArrayMngSlot(index)
+	return manager.CXTypeSignatureArrayMngSlotReadFof(index)
 }
 
-// CXTypeSignatureArrayLen is the number of live objects.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayLen() int {
+// CXTypeSignatureArrayCountReadFof is the number of live objects.
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayCountReadFof() int {
 	return manager.CXTypeSignatureArrayMngLen
 }
 
-// CXTypeSignatureArrayCap is the number of slots, retired ones and overflow pages
+// CXTypeSignatureArraySlotCountReadFof is the number of slots, retired ones and overflow pages
 // included.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayCap() int {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArraySlotCountReadFof() int {
 	return len(manager.CXTypeSignatureArrayMngGenerations)
 }
 
-// CXTypeSignatureArrayMngGrowBoundary merges the overflow pages into one array that
+// CXTypeSignatureArrayMngOverflowPagesMergeFon merges the overflow pages into one array that
 // holds every slot used so far plus a quarter more, and returns the old and
 // new len of the array. It moves the array, so it runs only where no Get
 // pointer is held.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngGrowBoundary() (int, int) {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngOverflowPagesMergeFon() (int, int) {
 	stored := len(manager.CXTypeSignatureArrayMngObjects)
 	if len(manager.CXTypeSignatureArrayMngOverflow) == 0 {
 		return stored, stored
@@ -175,11 +175,11 @@ func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngGrowBoundary() (i
 	return stored, int(grown)
 }
 
-// CXTypeSignatureArrayMngTeardown asserts that Len is 0 and drops the arrays, which leaves
+// CXTypeSignatureArrayMngArraysReleaseFon asserts that Len is 0 and drops the arrays, which leaves
 // Cap at 0.
-func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngTeardown() {
+func (manager *CXTypeSignatureArrayMng) CXTypeSignatureArrayMngArraysReleaseFon() {
 	if manager.CXTypeSignatureArrayMngLen != 0 {
-		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayMngTeardown with %d live objects, a leak", manager.CXTypeSignatureArrayMngLen)))
+		assert.RunInvariantTrue(manager.CXTypeSignatureArrayMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXTypeSignatureArrayMngArraysReleaseFon with %d live objects, a leak", manager.CXTypeSignatureArrayMngLen)))
 	}
 	*manager = CXTypeSignatureArrayMng{}
 }

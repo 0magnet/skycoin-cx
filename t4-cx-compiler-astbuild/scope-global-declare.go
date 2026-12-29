@@ -22,7 +22,7 @@ var ScopeGlobalsInitializer bool
 // ScopeGlobalsBegin starts the global statements of the function fnIdx,
 // whose header the parser just read.
 func ScopeGlobalsBegin(fnIdx ast.CXFunctionGid) {
-	fn := AST.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := AST.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	scopeGlobals = scopeGlobalsState{function: fnIdx, active: !ScopeGlobalsInitializer, maskingWarning: importScopedDirectiveMasking(fn.FileName, fn.FileLine), errorCountBegin: AST.CXProgramCompileErrorCount()}
 	importScopedBegin()
 }
@@ -119,7 +119,7 @@ func scopeGlobalsUse(prgrm *ast.CXProgram, symPkg *ast.CXPackage, ident stringpo
 	if pkg, err := prgrm.CurrentPackageGet(); err == nil && pkg.NameGid != symPkg.NameGid {
 		text = prgrm.CXProgramNameText(symPkg.NameGid) + "." + text
 	}
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(scopeGlobals.function)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(scopeGlobals.function)
 	textGid := ast.CompileErrorOperandIntern(prgrm, text)
 	prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeGlobalUndeclared, details, ast.CompileErrorOperands{int64(fn.NameGid), textGid, textGid})
 }
@@ -129,7 +129,7 @@ func scopeGlobalsUse(prgrm *ast.CXProgram, symPkg *ast.CXPackage, ident stringpo
 // as an expression that failed may hold the use.
 func scopeGlobalsEnd(prgrm *ast.CXProgram) {
 	if scopeGlobals.checking {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(scopeGlobals.function)
+		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(scopeGlobals.function)
 		bodyFailed := prgrm.CXProgramCompileErrorCount() != scopeGlobals.errorCountBegin
 		for _, declaration := range scopeGlobals.declarations {
 			if !declaration.used && !bodyFailed {
@@ -162,7 +162,7 @@ func scopeShadowCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, pkg *ast.C
 		return
 	}
 	if fnIdx, found := pkg.Functions[variableName]; found {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeShadowFunction, typeSig.ArgDetails, operands(fn.FileName, fn.FileLine, fn.FileColumn))
 		return
 	}

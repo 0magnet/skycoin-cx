@@ -92,7 +92,7 @@ func PrimaryExpressionsWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byt
 
 	arg := PrimaryWrite(prgrm, typeCode, byts, sliceTyped)
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1055.
 	expr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	prgrm.CXAtomicOps[expr.Index].Package = ast.CXPackageIndex(pkg.Index)
@@ -126,10 +126,10 @@ func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.Stri
 	arg.TypeSet(valuetypes.IDENTIFIER)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1080.
 	expr := ast.AtomicOperatorExpressionMake(prgrm, nil)
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1081.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -147,7 +147,7 @@ func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.Stri
 
 // ArgsAllBasicTypes checks if all the input arguments in an expressions are of basic type.
 func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1084.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -156,7 +156,7 @@ func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 	}
 
 	for _, inputIdx := range expression.InputsGet(prgrm) {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1085.
 		input := prgrm.CXTypeSignatureFromArrayGet(inputIdx)
 
@@ -164,7 +164,7 @@ func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 
 		var inp *ast.CXArgument
 		if input.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1087.
 			inp = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(input.Meta))
 

@@ -41,7 +41,7 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 		call := &cxprogram.CallStack[cxprogram.CallStackTop]
 		if call.Function != fnGid {
 			fnGid = call.Function
-			fn = cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(fnGid)
+			fn = cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(fnGid)
 		}
 
 		// A line marker changes no state the loop or the GC tick reads, so a
@@ -80,7 +80,7 @@ func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 	}
 
 	// *init function
-	// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+	// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 	// Now a constructor call, site S1249.
 	mainCall := CallMake(cxprogram, cxprogram.CXProgramFunctionGid(fn))
 	cxprogram.CallStack[0] = mainCall
@@ -88,7 +88,7 @@ func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 
 	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() {
 		call := &cxprogram.CallStack[cxprogram.CallStackTop]
-		err = call.Call(cxprogram, cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(call.Function), &cxprogram.ProgramInputValues, &cxprogram.ProgramOutputValues)
+		err = call.Call(cxprogram, cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function), &cxprogram.ProgramInputValues, &cxprogram.ProgramOutputValues)
 		if err != nil {
 			return err
 		}
@@ -193,7 +193,7 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 		}
 
 		// main function
-		// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+		// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 		// Now a constructor call, site S1250.
 		mainCall := CallMake(cxprogram, cxprogram.CXProgramFunctionGid(fn))
 		mainCall.FramePointer = cxprogram.Stack.Pointer
@@ -246,10 +246,10 @@ func timeWaitFinish(cxprogram *ast.CXProgram) {
 	cxprogram.CxRunState.CxRunStateCodeSet(previous)
 }
 
-// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 // Now a constructor, site S1251.
 func CallMake(prgrm *ast.CXProgram, op ast.CXFunctionGid) ast.CXCall {
-	// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+	// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 	// Now a value literal, site S1252.
 	return ast.CXCall{
 		Function:        op,

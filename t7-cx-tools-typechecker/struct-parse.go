@@ -22,13 +22,13 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 		// If package is not found
 		if err != nil {
 
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now a constructor call, site S1522.
 			newPkg := ast.PackageMake(pkgNameGid)
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1523.
 			pkgIdx := astbuild.AST.PackageAdd(newPkg)
-			// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 			// Now an arena getter, site S1524.
 			newPkg, err = astbuild.AST.PackageFromArrayGet(pkgIdx)
 
@@ -43,7 +43,7 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 		// Select Package to Add to AST
 		astbuild.AST.SelectPackage(pkgNameGid)
 
-		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+		// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 		// Now a constructor call, site S1525.
 		structCX := ast.StructMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(strct.StructName)))
 		structCX.Package = ast.CXPackageIndex(pkg.Index)

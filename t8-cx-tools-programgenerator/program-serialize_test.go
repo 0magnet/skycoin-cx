@@ -52,7 +52,7 @@ func TestFunctionalSerialize(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Now a constructor call, as the other round trip tests make it.
 			deserializedCXProgram, err := ast.Deserialize(serializedBytes, codec)
 			if err != nil {
@@ -79,12 +79,12 @@ func TestFunctionalSerialize(t *testing.T) {
 }
 
 func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXProgram {
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0013.
 	cxProgram := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(cxProgram)
 
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 	// Now an arena insert, site S0014.
 	err := astapi.EmptyPackageAdd(cxProgram, "main")
 	if err != nil {

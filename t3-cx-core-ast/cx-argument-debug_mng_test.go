@@ -12,27 +12,27 @@ import (
 
 func CXArgumentDebugMngTestCheck(t *testing.T, manager *CXArgumentDebugMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXArgumentDebugLen() != wantLen || manager.CXArgumentDebugCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXArgumentDebugLen(), manager.CXArgumentDebugCap(), wantLen, wantCap)
+	if manager.CXArgumentDebugCountReadFof() != wantLen || manager.CXArgumentDebugSlotCountReadFof() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXArgumentDebugCountReadFof(), manager.CXArgumentDebugSlotCountReadFof(), wantLen, wantCap)
 	}
 }
 
 func TestUnreachableAssertCXArgumentDebugMngRetirement(t *testing.T) {
 	var manager CXArgumentDebugMng
-	manager.CXArgumentDebugMngInit(&assert.RunInvariantState{}, 2, false)
-	manager.CXArgumentDebugAlloc()
+	manager.CXArgumentDebugMngInitializeFon(&assert.RunInvariantState{}, 2, false)
+	manager.CXArgumentDebugAllocateFon()
 	manager.CXArgumentDebugMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXArgumentDebugRelease(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXArgumentDebugReleaseFon(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXArgumentDebugMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXArgumentDebugMngRetired != 1 || len(manager.CXArgumentDebugMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXArgumentDebugMngRetired, len(manager.CXArgumentDebugMngFree))
 	}
-	next := manager.CXArgumentDebugAlloc()
+	next := manager.CXArgumentDebugAllocateFon()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXArgumentDebugRelease(next)
-	manager.CXArgumentDebugMngTeardown()
+	manager.CXArgumentDebugReleaseFon(next)
+	manager.CXArgumentDebugMngArraysReleaseFon()
 	CXArgumentDebugMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
@@ -42,55 +42,55 @@ var CXArgumentDebugMngTestAsserts = map[string]struct {
 	run  func(manager *CXArgumentDebugMng)
 	want string
 }{
-	"get nil":      {func(manager *CXArgumentDebugMng) { manager.CXArgumentDebugGet(CXArgumentDebugGidNil) }, "is nil or negative"},
-	"get negative": {func(manager *CXArgumentDebugMng) { manager.CXArgumentDebugGet(-1) }, "is nil or negative"},
+	"get nil":      {func(manager *CXArgumentDebugMng) { manager.CXArgumentDebugReadFof(CXArgumentDebugGidNil) }, "is nil or negative"},
+	"get negative": {func(manager *CXArgumentDebugMng) { manager.CXArgumentDebugReadFof(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXArgumentDebugMng) {
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugGet(CXArgumentDebugGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
+		manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReadFof(CXArgumentDebugGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXArgumentDebugMng) {
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugGet(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, 1, 1)))
+		manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReadFof(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXArgumentDebugMng) {
-		gid := manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugRelease(gid)
-		manager.CXArgumentDebugGet(gid)
+		gid := manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReleaseFon(gid)
+		manager.CXArgumentDebugReadFof(gid)
 	}, "which is not live"},
 	"get stale": {func(manager *CXArgumentDebugMng) {
-		gid := manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugRelease(gid)
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugGet(gid)
+		gid := manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReleaseFon(gid)
+		manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReadFof(gid)
 	}, "stale Gid"},
 	"release double": {func(manager *CXArgumentDebugMng) {
-		gid := manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugRelease(gid)
-		manager.CXArgumentDebugRelease(gid)
+		gid := manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReleaseFon(gid)
+		manager.CXArgumentDebugReleaseFon(gid)
 	}, "a double release"},
 	"release stale": {func(manager *CXArgumentDebugMng) {
-		gid := manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugRelease(gid)
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugRelease(gid)
+		gid := manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReleaseFon(gid)
+		manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugReleaseFon(gid)
 	}, "stale Gid"},
 	"alloc full": {func(manager *CXArgumentDebugMng) {
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugAlloc()
+		manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugAllocateFon()
 	}, "on a full manager"},
 	"alloc retired full": {func(manager *CXArgumentDebugMng) {
-		manager.CXArgumentDebugAlloc()
+		manager.CXArgumentDebugAllocateFon()
 		manager.CXArgumentDebugMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXArgumentDebugRelease(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXArgumentDebugAlloc()
+		manager.CXArgumentDebugReleaseFon(CXArgumentDebugGid(objmodel.GidCompose(nil, CXArgumentDebugGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXArgumentDebugAllocateFon()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXArgumentDebugMng) {
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugMngInit(manager.CXArgumentDebugMngRunInvariant, 1, false)
+		manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugMngInitializeFon(manager.CXArgumentDebugMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXArgumentDebugMng) {
-		manager.CXArgumentDebugAlloc()
-		manager.CXArgumentDebugMngTeardown()
+		manager.CXArgumentDebugAllocateFon()
+		manager.CXArgumentDebugMngArraysReleaseFon()
 	}, "invariant violated"},
 }
 
@@ -100,7 +100,7 @@ func TestUnreachableAssertCXArgumentDebugMngAsserts(t *testing.T) {
 			run := &assert.RunInvariantState{}
 			objmodelTestRunInvariant(t, run, testCase.want, func() {
 				var manager CXArgumentDebugMng
-				manager.CXArgumentDebugMngInit(run, 1, false)
+				manager.CXArgumentDebugMngInitializeFon(run, 1, false)
 				testCase.run(&manager)
 			})
 		})

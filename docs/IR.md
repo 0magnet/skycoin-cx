@@ -122,10 +122,10 @@ Gid are in [GidVariants.md](GidVariants.md).
 | Arena | Element | Index type | Getter |
 | --- | --- | --- | --- |
 | `CXPackages` | `CXPackage` | `CXPackageIndex` | `PackageFromArrayGet` |
-| `CxIrState.CXFunctionMng`, was `CXFunctions` | `CXFunction` | `CXFunctionGid` | `CXFunctionMng.CXFunctionGet`, `CxIrStateFunctionGetOrNil` (nil for `CXFunctionGidNil`) |
+| `CxIrState.CXFunctionMng`, was `CXFunctions` | `CXFunction` | `CXFunctionGid` | `CXFunctionMng.CXFunctionReadFof`, `CxIrStateFunctionGetOrNil` (nil for `CXFunctionGidNil`) |
 | `CXStructs` | `CXStruct` | `CXStructIndex` | direct index |
 | `CXAtomicOps` | `CXAtomicOperator` | `int` | `CXAtomicOpGet` |
-| `CxIrState.CXLineMng`, was `CXLines` | `CXLine` | `int`, the slot index | `CXLineGet` |
+| `CxIrState.CXLineMng`, was `CXLines` | `CXLine` | `int`, the slot index | `CXLineReadFof` |
 | `CXArgs` | `CXArgument` | `CXArgumentIndex` | `CXArgGet`, `CXArgFromArrayGet` |
 | `CXTypeSignatures` | `CXTypeSignature` | `CXTypeSignatureIndex` | `CXTypeSignatureFromArrayGet` |
 | `CxIrState.CXTypeSignatureArrayMng`, was `TypeSignatureForArrays` | `CXTypeSignatureArray` | `int`, the slot index | `CXTypeSignatureArrayFromArrayGet` |

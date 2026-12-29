@@ -20,13 +20,13 @@ func TestFunctionalRegexpFindLoopProgramSize(t *testing.T) {
 	if problems := compileTimeIfCompile(t, ast.CompileTarget{}, source); problems != nil {
 		t.Fatalf("compile errors: %q", problems)
 	}
-	before := astbuild.AST.CxIrState.CXArgumentMng.CXArgumentLen()
+	before := astbuild.AST.CxIrState.CXArgumentMng.CXArgumentCountReadFof()
 	printed := captureStdout(t, func() {
 		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 	})
-	if after := astbuild.AST.CxIrState.CXArgumentMng.CXArgumentLen(); printed != "bbb \n" || after != before {
+	if after := astbuild.AST.CxIrState.CXArgumentMng.CXArgumentCountReadFof(); printed != "bbb \n" || after != before {
 		t.Errorf("printed %q, arguments %d before and %d after, want bbb and no change", printed, before, after)
 	}
 }

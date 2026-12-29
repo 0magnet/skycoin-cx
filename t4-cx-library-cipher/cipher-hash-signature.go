@@ -39,7 +39,7 @@ func hashTableOf(prgrm *ast.CXProgram) *HashTable {
 // cipherHashTaken returns the hash of a taken handle, or nil after it
 // raised the runtime error of a handle that names no taken state.
 func cipherHashTaken(prgrm *ast.CXProgram, hashStateIndex int32) hash.Hash {
-	gid := prgrm.CxRunState.HashStateMng.HashStateGidOfIndex(hashStateIndex)
+	gid := prgrm.CxRunState.HashStateMng.HashStateGidOfIndexFindFof(hashStateIndex)
 	if gid == cipherstate.HashStateGidNil {
 		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateInvalid{})
 		return nil

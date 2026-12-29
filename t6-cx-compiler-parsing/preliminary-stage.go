@@ -89,13 +89,13 @@ func CxPreliminaryPassExecuteFon(srcStrs []string, srcNames []ast.CXSourceFilePa
 				if match := rePkgName.FindStringSubmatch(string(line)); match != nil {
 					if pkg, err := partialparsing.Program.PackageGet(partialparsing.Program.CXProgramNameIntern(ast.CXNameText(match[len(match)-1]))); err != nil {
 						// then it hasn't been added
-						// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 						// Now a constructor call, site S1620.
 						newPkg := ast.PackageMake(partialparsing.Program.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])))
-						// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 						// Now an arena insert, site S1621.
 						pkgIdx := partialparsing.Program.PackageAdd(newPkg)
-						// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+						// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 						// Now an arena getter, site S1622.
 						newPkg, err = partialparsing.Program.PackageFromArrayGet(pkgIdx)
 						if err != nil {
@@ -125,7 +125,7 @@ func CxPreliminaryPassExecuteFon(srcStrs []string, srcNames []ast.CXSourceFilePa
 					// prePkg is nil before a package clause the pattern does not match, which the parser reports.
 					if _, err := partialparsing.Program.StructGet(partialparsing.Program.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])), prePkg.NameGid); err != nil {
 						// then it hasn't been added
-						// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+						// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 						// Now a constructor call, site S1623.
 						strct := ast.StructMake(partialparsing.Program.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])))
 						prePkg.StructAdd(partialparsing.Program, strct)
@@ -218,13 +218,13 @@ func CxPreliminaryPassExecuteFon(srcStrs []string, srcNames []ast.CXSourceFilePa
 				if match := rePkgName.FindStringSubmatch(string(line)); match != nil {
 					if pkg, err := partialparsing.Program.PackageGet(partialparsing.Program.CXProgramNameIntern(ast.CXNameText(match[len(match)-1]))); err != nil {
 						// then it hasn't been added
-						// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 						// Now a constructor call, site S1624.
 						prePkg = ast.PackageMake(partialparsing.Program.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])))
-						// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 						// Now an arena insert, site S1625.
 						pkgIdx := partialparsing.Program.PackageAdd(prePkg)
-						// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+						// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 						// Now an arena getter, site S1626.
 						prePkg, err = partialparsing.Program.PackageFromArrayGet(pkgIdx)
 						if err != nil {
@@ -342,7 +342,7 @@ func SysInitFunctionAdd(prgrm *ast.CXProgram) error {
 
 	_, initFn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameSysInit, astbuild.CurrentFile, astbuild.LineNo)
 	fnIdx := mainPkg.FunctionAdd(prgrm, initFn)
-	globalsMethodResultsDeclare(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx))
+	globalsMethodResultsDeclare(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx))
 
 	globalsInitializersOrder(prgrm)
 	//Init Expressions

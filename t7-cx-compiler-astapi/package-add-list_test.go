@@ -13,7 +13,7 @@ func TestFunctionalASTAPIPackages(t *testing.T) {
 	// The native packages are registered before main.
 	var nativePkgs int
 	t.Run("make program", func(t *testing.T) {
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 		// Now a constructor call, site S1613.
 		cxprogram = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(cxprogram)
@@ -21,7 +21,7 @@ func TestFunctionalASTAPIPackages(t *testing.T) {
 	})
 
 	t.Run("add empty package", func(t *testing.T) {
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now an arena insert, site S1614.
 		err := astapi.EmptyPackageAdd(cxprogram, "main")
 		if err != nil {

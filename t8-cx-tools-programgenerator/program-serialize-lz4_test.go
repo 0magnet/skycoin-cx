@@ -96,7 +96,7 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0016.
 	got, err := ast.Deserialize(b, c)
 	if err != nil {
@@ -110,7 +110,7 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0017.
 	if _, err := ast.Deserialize(short[:8], nil); err == nil {
 		t.Fatal("want an error for truncated input")
@@ -137,7 +137,7 @@ func TestFunctionalSerializeCodecMisuse(t *testing.T) {
 		if _, err := ast.CXProgramSerialize(prgrm, false, tc.c); !errors.Is(err, tc.want) {
 			t.Errorf("%s: SerializeCXProgram: got %v, want %v", name, err, tc.want)
 		}
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 		// Now a constructor call, site S0018.
 		if _, err := ast.Deserialize([]byte{0}, tc.c); !errors.Is(err, tc.want) {
 			t.Errorf("%s: Deserialize: got %v, want %v", name, err, tc.want)
@@ -153,7 +153,7 @@ func TestFunctionalDeserializeRejectsOtherVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0019.
 	got, err := ast.Deserialize(b, nil)
 	if err != nil {
@@ -167,7 +167,7 @@ func TestFunctionalDeserializeRejectsOtherVersion(t *testing.T) {
 	if b, err = ast.CXProgramSerialize(prgrm, false, nil); err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0020.
 	if _, err := ast.Deserialize(b, nil); err == nil {
 		t.Fatal("want an error for a program from another version")

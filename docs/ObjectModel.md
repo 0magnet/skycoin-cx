@@ -249,14 +249,14 @@ type CXArgumentMng struct {
 	CXArgumentMngGrowable    bool         // Alloc may add pages, the grow boundary may grow it
 }
 
-func (manager *CXArgumentMng) CXArgumentMngInit(capacity int, growable bool)
-func (manager *CXArgumentMng) CXArgumentAlloc() CXArgumentGid
-func (manager *CXArgumentMng) CXArgumentRelease(gid CXArgumentGid)
-func (manager *CXArgumentMng) CXArgumentGet(gid CXArgumentGid) *CXArgument
-func (manager *CXArgumentMng) CXArgumentLen() int
-func (manager *CXArgumentMng) CXArgumentCap() int
-func (manager *CXArgumentMng) CXArgumentMngGrowBoundary() (int, int)
-func (manager *CXArgumentMng) CXArgumentMngTeardown()
+func (manager *CXArgumentMng) CXArgumentMngInitializeFon(capacity int, growable bool)
+func (manager *CXArgumentMng) CXArgumentAllocateFon() CXArgumentGid
+func (manager *CXArgumentMng) CXArgumentReleaseFon(gid CXArgumentGid)
+func (manager *CXArgumentMng) CXArgumentReadFof(gid CXArgumentGid) *CXArgument
+func (manager *CXArgumentMng) CXArgumentCountReadFof() int
+func (manager *CXArgumentMng) CXArgumentSlotCountReadFof() int
+func (manager *CXArgumentMng) CXArgumentMngOverflowPagesMergeFon() (int, int)
+func (manager *CXArgumentMng) CXArgumentMngArraysReleaseFon()
 ```
 
 * `Init` sets the Cap and whether the grow boundary may grow it. A manager is used
@@ -468,8 +468,8 @@ replaces `prgrm *CXProgram` as the parameter and the program becomes the
 one object in `state.CXProgramMng`. A builder that had no program in scope
 takes one, so `ArgumentMake`, `FieldMake` and `GlobalMake` take `prgrm`
 first. They allocate in `CXArgumentMng` and return the Gid and the pointer
-from the one Get after the Alloc, like `CXArgumentAlloc`,
-`CXTypeSignatureAlloc` and `CXTypeSignatureOfCXArgAlloc`. A builder that
+from the one Get after the Alloc, like `CXArgumentAllocateFon`,
+`CXTypeSignatureAllocateFon` and `CXTypeSignatureOfCXArgAlloc`. A builder that
 ends up named by nothing is released. `Param` and `StructParameterMake` use
 the heap builder `nativeArgument`, because the natives they make are shared
 by every program until the `CXNativeFunction` allocation phase.
@@ -620,9 +620,9 @@ Names follow the verbose, prefixed style of
 
 * Types are `<Obj>`, `<Obj>Mng` and `<Obj>Gid`.
 * Manager fields are `<Obj>Mng<Field>`, so they sort together.
-* Manager methods are `<Obj><Verb>`, `CXArgumentAlloc`, `CXArgumentRelease`,
-  `CXArgumentGet`, `CXArgumentLen`, `CXArgumentCap`, and manager lifecycle
-  methods are `<Obj>Mng<Verb>`, `CXArgumentMngInit`, `CXArgumentMngTeardown`.
+* Manager methods are `<Obj><Verb>` with Fof or Fon, `CXArgumentAllocateFon`, `CXArgumentReleaseFon`,
+  `CXArgumentReadFof`, `CXArgumentCountReadFof`, `CXArgumentSlotCountReadFof`, and manager lifecycle
+  methods are `<Obj>Mng<Verb>`, `CXArgumentMngInitializeFon`, `CXArgumentMngArraysReleaseFon`.
 * Gid constants are `<Obj>GidTypeTag` and `<Obj>GidNil`.
 * `CxIrState` methods are `CxIrState<Verb>`.
 * Fon and Fof functions start with the object they work on. A method keeps
@@ -709,7 +709,7 @@ object and phase are in
 
 In phase 4 a field that names an object by an `int` index keeps the index,
 which is the Gid's index bits, `int(objmodel.GidIndex(int64(gid)))`. The
-old getter, such as `CXLineGet`, builds the Gid back from the slot's
+old getter, such as `CXLineReadFof`, builds the Gid back from the slot's
 generation and calls Get, so its callers wait for phase 5. A site that
 fills an object may take the Get pointer right after its Alloc and keep it
 across other Allocs in the same call.
@@ -780,7 +780,7 @@ comment in that PR. The line numbers are not checked.
 | `make-slice` | `make([]<Obj>...)`, `make([]*<Obj>...)` or a slice literal of objects |
 | `release-call` | a `Remove*` call |
 | `drop` | an object dropped for Go's garbage collector, a list field truncated or spliced, a `delete` from a name map, or a program replaced |
-| `get-call` | an arena getter, `Get*FromArray`, `CXArgGet`, `CXAtomicOpGet`, `CXLineGet` |
+| `get-call` | an arena getter, `Get*FromArray`, `CXArgGet`, `CXAtomicOpGet`, `CXLineReadFof` |
 | `get-addr-arena` | `&prgrm.<arena>[i]` |
 | `ptr-field` | a struct field that holds a pointer to an object |
 | `ptr-global` | a package variable that holds a pointer to an object |

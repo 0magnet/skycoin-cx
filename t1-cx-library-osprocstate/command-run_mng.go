@@ -16,9 +16,9 @@ type CommandRunMng struct {
 	CommandRunMngLen         int                      // live objects
 }
 
-// CommandRunAlloc returns the Gid of a new zero CommandRun in the lowest free
+// CommandRunAllocateFon returns the Gid of a new zero CommandRun in the lowest free
 // slot, or CommandRunGidNil when there is none.
-func (manager *CommandRunMng) CommandRunAlloc() CommandRunGid {
+func (manager *CommandRunMng) CommandRunAllocateFon() CommandRunGid {
 	for index := range manager.CommandRunMngObjects {
 		if manager.CommandRunMngLive[index] || manager.CommandRunMngGenerations[index] == gidtag.GidGenerationLast {
 			continue
@@ -34,9 +34,9 @@ func (manager *CommandRunMng) CommandRunAlloc() CommandRunGid {
 	return CommandRunGidNil
 }
 
-// CommandRunGet returns a borrowed pointer to the object, or nil when gid names
-// no live object, which CommandRunGidFault explains. Do not keep it over a call.
-func (manager *CommandRunMng) CommandRunGet(gid CommandRunGid) *CommandRun {
+// CommandRunReadFof returns a borrowed pointer to the object, or nil when gid names
+// no live object, which CommandRunGidFaultReadFof explains. Do not keep it over a call.
+func (manager *CommandRunMng) CommandRunReadFof(gid CommandRunGid) *CommandRun {
 	index := gidtag.GidSlotIndex(int64(gid))
 	if gidtag.GidTag(int64(gid)) != CommandRunGidTypeTag || index >= CommandRunMngCap ||
 		!manager.CommandRunMngLive[index] || manager.CommandRunMngGenerations[index] != gidtag.GidSlotGeneration(int64(gid)) {
@@ -45,10 +45,10 @@ func (manager *CommandRunMng) CommandRunGet(gid CommandRunGid) *CommandRun {
 	return &manager.CommandRunMngObjects[index]
 }
 
-// CommandRunRelease frees the object, and raises the generation of its slot so
+// CommandRunReleaseFon frees the object, and raises the generation of its slot so
 // gid names nothing. It reports false when gid names no live object.
-func (manager *CommandRunMng) CommandRunRelease(gid CommandRunGid) bool {
-	object := manager.CommandRunGet(gid)
+func (manager *CommandRunMng) CommandRunReleaseFon(gid CommandRunGid) bool {
+	object := manager.CommandRunReadFof(gid)
 	if object == nil {
 		return false
 	}
@@ -60,21 +60,21 @@ func (manager *CommandRunMng) CommandRunRelease(gid CommandRunGid) bool {
 	return true
 }
 
-// CommandRunGidFault says why gid names no live object.
-func (manager *CommandRunMng) CommandRunGidFault(gid CommandRunGid) gidtag.GidFault {
+// CommandRunGidFaultReadFof says why gid names no live object.
+func (manager *CommandRunMng) CommandRunGidFaultReadFof(gid CommandRunGid) gidtag.GidFault {
 	return gidtag.GidFaultOf(int64(gid), CommandRunGidTypeTag, manager.CommandRunMngLive[:], manager.CommandRunMngGenerations[:])
 }
 
-// CommandRunGidOfIndex returns the Gid of the live object in slot index, for an
+// CommandRunGidOfIndexFindFof returns the Gid of the live object in slot index, for an
 // opcode whose handle is the bare slot number, or CommandRunGidNil.
-func (manager *CommandRunMng) CommandRunGidOfIndex(index int32) CommandRunGid {
+func (manager *CommandRunMng) CommandRunGidOfIndexFindFof(index int32) CommandRunGid {
 	if uint32(index) >= CommandRunMngCap || !manager.CommandRunMngLive[index] {
 		return CommandRunGidNil
 	}
 	return CommandRunGid(gidtag.GidOfSlot(CommandRunGidTypeTag, manager.CommandRunMngGenerations[index], uint32(index)))
 }
 
-// CommandRunLen is the number of live objects.
-func (manager *CommandRunMng) CommandRunLen() int {
+// CommandRunCountReadFof is the number of live objects.
+func (manager *CommandRunMng) CommandRunCountReadFof() int {
 	return manager.CommandRunMngLen
 }

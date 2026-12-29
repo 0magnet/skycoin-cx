@@ -10,7 +10,7 @@ import "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 // HashStateNew takes a free state and returns its index, the handle of a CX
 // program, or false when every state is taken.
 func (hashStates *HashStateMng) HashStateNew() (int32, bool) {
-	gid := hashStates.HashStateAlloc()
+	gid := hashStates.HashStateAllocateFon()
 	if gid == HashStateGidNil {
 		return -1, false
 	}
@@ -20,5 +20,5 @@ func (hashStates *HashStateMng) HashStateNew() (int32, bool) {
 // HashStateIndexRelease frees the state hashStateIndex names, and reports
 // false when it names no taken state.
 func (hashStates *HashStateMng) HashStateIndexRelease(hashStateIndex int32) bool {
-	return hashStates.HashStateRelease(hashStates.HashStateGidOfIndex(hashStateIndex))
+	return hashStates.HashStateReleaseFon(hashStates.HashStateGidOfIndexFindFof(hashStateIndex))
 }

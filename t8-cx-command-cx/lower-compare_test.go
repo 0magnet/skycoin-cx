@@ -363,7 +363,7 @@ func lowerCompareChild(t *testing.T, program string) {
 		result := lowerCompareResult{Stage: lowerCompareStageOutside}
 		for _, failure := range failures {
 			entry := lowerCompareFailure{
-				Function: string(astbuild.AST.CXProgramNameText(astbuild.AST.CxIrState.CXFunctionMng.CXFunctionGet(astbuild.AST.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid)),
+				Function: string(astbuild.AST.CXProgramNameText(astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(astbuild.AST.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid)),
 				Reason:   string(lower.ReasonNames[failure.FailureReason]),
 			}
 			if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
