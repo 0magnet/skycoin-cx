@@ -21,7 +21,7 @@ func (host *LlmHost) CommandHostWaitEnd() {
 		host.llmHostInnerWait.CommandHostWaitEnd()
 	}
 	if host.llmHostDecodeExecutor != nil {
-		host.llmHostDecodeExecutor.DecodeExecutorWaitEnd()
+		host.llmHostDecodeExecutor.LlmDecodeExecutorWaitEnd()
 	}
 }
 
@@ -34,6 +34,6 @@ func (host *LlmHost) CommandHostDecodeWaiting(decodeGid int64) bool {
 // CommandHostDecodeWaitRun returns when there is an answer or after CommandHostWaitEnd.
 func (host *LlmHost) CommandHostDecodeWaitRun(decodeGid int64) {
 	if host.decodeRowOf(decodeGid) != nil {
-		host.llmHostDecodeExecutor.DecodeExecutorAnswerWait(decodeGid)
+		host.llmHostDecodeExecutor.LlmDecodeExecutorAnswerWait(decodeGid)
 	}
 }

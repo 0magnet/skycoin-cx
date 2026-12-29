@@ -70,8 +70,8 @@ var StopDescriptions = [StopCount]StopDescriptionText{
 	// The text of ast.RuntimeFunctionValueNil, which the old loop prints.
 	StopFunctionValueNil:     "runtime error: call of a nil function value",
 	StopHostAbiEnded:         StopDescriptionText(hostabi.CommandHostEnded{}.Error()),
-	StopDecodeContextTooLong: StopDescriptionText(hostabi.DecodeRunEnded(hostabi.CommandErrorDecodeContextTooLong).Error()),
-	StopDecodeRequestInvalid: StopDescriptionText(hostabi.DecodeRunEnded(hostabi.CommandErrorDecodeRequestInvalid).Error()),
+	StopDecodeContextTooLong: StopDescriptionText(hostabi.LlmDecodeRunEnded(hostabi.CommandErrorDecodeContextTooLong).Error()),
+	StopDecodeRequestInvalid: StopDescriptionText(hostabi.LlmDecodeRunEnded(hostabi.CommandErrorDecodeRequestInvalid).Error()),
 }
 
 // Resumable reports whether the caller may Resume after stop.

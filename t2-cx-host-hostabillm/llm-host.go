@@ -1,5 +1,5 @@
 // Package hostabillm answers the commands of the host ABIs of the LLM,
-// docs/CxHostAbiLlm.md. A hostabi.DecodeExecutor of the embedder runs the decodes.
+// docs/CxHostAbiLlm.md. A hostabi.LlmDecodeExecutor of the embedder runs the decodes.
 package hostabillm
 
 import hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
@@ -9,7 +9,7 @@ import hostabi "github.com/skycoin/skycoin-cx/t1-cx-core-hostabi"
 type LlmHost struct {
 	llmHostInner          hostabi.CommandHost
 	llmHostInnerWait      hostabi.CommandWaitHost
-	llmHostDecodeExecutor hostabi.DecodeExecutor
+	llmHostDecodeExecutor hostabi.LlmDecodeExecutor
 	llmHostContexts       [hostabi.ContextCountMaximum]contextRow
 	llmHostDecodes        [hostabi.DecodeQueueCountMaximum]decodeRow
 	// llmHostTokens divides token_memory. Its gids stay inside of this host.
@@ -18,7 +18,7 @@ type LlmHost struct {
 
 // LlmHostMake returns a host around inner. Without a decodeExecutor every
 // decode-queue_context-add gives CommandErrorUnsupported.
-func LlmHostMake(inner hostabi.CommandHost, decodeExecutor hostabi.DecodeExecutor) *LlmHost {
+func LlmHostMake(inner hostabi.CommandHost, decodeExecutor hostabi.LlmDecodeExecutor) *LlmHost {
 	innerWait, _ := inner.(hostabi.CommandWaitHost)
 	return &LlmHost{llmHostInner: inner, llmHostInnerWait: innerWait, llmHostDecodeExecutor: decodeExecutor}
 }

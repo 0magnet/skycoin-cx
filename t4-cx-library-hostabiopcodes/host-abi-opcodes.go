@@ -131,7 +131,7 @@ func OpLlmAsynchronousDecodeTokensRead(prgrm *ast.CXProgram, inputs []ast.CXValu
 	}
 	HostAbiCommandRun(prgrm, hostabi.CommandTypeLlmAsynchronousDecodeTokensRead, inputs, outputs)
 	if commandError := hostabi.CommandError(outputs[2].I64Get(prgrm)); commandError.CommandErrorRunEnds() && !prgrm.RuntimeFaultRaised() {
-		ast.RuntimeFaultRaise(prgrm, hostabi.DecodeRunEnded(commandError))
+		ast.RuntimeFaultRaise(prgrm, hostabi.LlmDecodeRunEnded(commandError))
 	}
 }
 
