@@ -14,12 +14,15 @@ import (
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
-// programRunLoopSource prints once and then counts forever without a host
-// call, so only the stop of its run can end it.
+// programRunLoopSource prints once, writes that output, and then counts forever
+// without a host call, so only the stop of its run can end it.
 const programRunLoopSource = `package main
+
+import "sys/os"
 
 func main() {
 	printf("started\n")
+	os.OutputFlush()
 	var count i64
 	for true {
 		count = count + 1L
@@ -46,18 +49,18 @@ func TestFunctionalProgramRunStopContext(t *testing.T) {
 			dir := t.TempDir()
 			program := programRunTestProgramWrite(t, dir, "loop.cx", programRunLoopSource)
 			ctx, cancel := context.WithCancel(context.Background())
-			timer := time.AfterFunc(200*time.Millisecond, cancel)
-			defer timer.Stop()
-			var stdout, stderr bytes.Buffer
+			defer cancel()
+			stdout := programRunStopWriter{programRunStopWriterStop: cancel}
+			var stderr bytes.Buffer
 			code := ProgramRun([]string{"--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{
 				ProgramRunOptionsStdoutWriter: &stdout,
 				ProgramRunOptionsStderrWriter: &stderr,
 				ProgramRunOptionsStopContext:  ctx,
 			})
 			if code != valuetypes.CXRuntimeStopped {
-				t.Fatalf("ProgramRun returned %d, want %d, stdout %q, stderr %q", code, valuetypes.CXRuntimeStopped, stdout.String(), stderr.String())
+				t.Fatalf("ProgramRun returned %d, want %d, stdout %q, stderr %q", code, valuetypes.CXRuntimeStopped, stdout.programRunStopWriterOutput.String(), stderr.String())
 			}
-			if got := stdout.String(); got != "started\n" {
+			if got := stdout.programRunStopWriterOutput.String(); got != "started\n" {
 				t.Errorf("stdout %q, want %q", got, "started\n")
 			}
 			if stderr.Len() != 0 {
