@@ -14,15 +14,15 @@ func SandboxRootNew(rootText string) (SandboxRoot, error) {
 	if rootText == "" {
 		return SandboxRoot{}, nil
 	}
-	parts, refusal := pathDirectorySplit(rootText, BaseKindProject)
+	parts, refusal := pathDirectorySplit(rootText, HostPathBaseDirectoryTypeCodeProject)
 	if refusal != nil {
 		return SandboxRoot{}, refusal
 	}
 	return SandboxRoot{parts: parts}, nil
 }
 
-// Text returns the directory as given, or "." for the working directory.
-func (sandboxRoot SandboxRoot) Text() string {
+// HostPathTextReadFof returns the directory as given, or "." for the working directory.
+func (sandboxRoot SandboxRoot) HostPathTextReadFof() string {
 	if sandboxRoot.parts == (pathBaseRelative{}) {
 		return "."
 	}

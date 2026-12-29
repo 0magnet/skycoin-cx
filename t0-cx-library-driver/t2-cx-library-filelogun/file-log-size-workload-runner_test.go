@@ -14,22 +14,22 @@ import (
 type fileLogSizeWorkloadRunner struct {
 	t          testing.TB
 	random     *rand.Rand
-	driver     *filelogdriver.FileLogDriver
+	driver     *filelogdriver.FileLogFileTreeInMemory
 	reSequence filelogre.FileLogReOperationSequence
 }
 
 func (runner *fileLogSizeWorkloadRunner) operationApply(operation filelogre.FileLogReOperation) {
 	if err := runner.reSequence.OperationApplyAppend(runner.driver, operation); err != nil {
-		runner.t.Fatalf("workload operation %s: %v", operation.Kind, err)
+		runner.t.Fatalf("workload operation %s: %v", operation.TypeCode, err)
 	}
 }
 
 func (runner *fileLogSizeWorkloadRunner) directoryCreate(directoryPath filelogdriver.FileLogPathText) {
-	runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindDirectoryCreate, DirectoryCreate: filelogre.FileLogReOperationDirectoryCreate{PathText: directoryPath, CreatedDirectory: filelogdriver.FileLogDirectorySnapshot{PermissionCode: 0o755}}})
+	runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryCreate, DirectoryCreate: filelogre.FileLogReOperationDirectoryCreate{PathText: directoryPath, CreatedDirectory: filelogdriver.FileLogDirectorySnapshot{PermissionCode: 0o755}}})
 }
 
 func (runner *fileLogSizeWorkloadRunner) fileCreate(filePath filelogdriver.FileLogPathText, content []byte) {
-	runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileCreate, FileCreate: filelogre.FileLogReOperationFileCreate{PathText: filePath, CreatedFile: filelogdriver.FileLogFileSnapshot{Bytes: content, PermissionCode: 0o644}}})
+	runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileCreate, FileCreate: filelogre.FileLogReOperationFileCreate{PathText: filePath, CreatedFile: filelogdriver.FileLogFileSnapshot{Bytes: content, PermissionCode: 0o644}}})
 }
 
 // sourceText is a Go-like source file of lineCount lines.
@@ -79,7 +79,7 @@ func (runner *fileLogSizeWorkloadRunner) sourceEdit(filePath filelogdriver.FileL
 	default:
 		edited = append(edited, lines[lineIndex+1:]...)
 	}
-	runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileTextDeltaApply, FileTextDeltaApply: filelogre.FileLogReOperationFileTextDeltaApply{
+	runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileTextDeltaApply, FileTextDeltaApply: filelogre.FileLogReOperationFileTextDeltaApply{
 		PathText: filePath,
 		Hunks:    filelogre.FileLogTextDeltaHunksCompute(file.Bytes, []byte(fileLogTestLinesJoin(edited))),
 	}})

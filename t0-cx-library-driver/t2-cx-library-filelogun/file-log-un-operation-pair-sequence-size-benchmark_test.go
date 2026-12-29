@@ -37,7 +37,7 @@ func BenchmarkFileLogUnOperationPairSequenceBuildSize(b *testing.B) {
 				b.Fatal(err)
 			}
 			for b.Loop() {
-				driver, err := filelogdriver.FileLogDriverCreate(filelogdriver.FileLogFileTreeEmptyCreate())
+				driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(filelogdriver.FileLogFileTreeEmptyCreate())
 				if err != nil {
 					b.Fatal(err)
 				}

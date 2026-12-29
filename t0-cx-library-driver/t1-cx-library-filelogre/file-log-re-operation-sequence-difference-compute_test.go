@@ -15,16 +15,16 @@ func fileLogTestDifferenceApply(t *testing.T, fromTree, toTree filelogdriver.Fil
 	if err != nil {
 		t.Fatal(err)
 	}
-	driver, err := filelogdriver.FileLogDriverCreate(fromTree)
+	driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(fromTree)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for operationIndex, operation := range sequence.Operations {
 		if err := FileLogReOperationApply(driver, operation); err != nil {
-			t.Fatalf("operation %d %v: %v", operationIndex, operation.Kind, err)
+			t.Fatalf("operation %d %v: %v", operationIndex, operation.TypeCode, err)
 		}
 	}
-	toDriver, err := filelogdriver.FileLogDriverCreate(toTree)
+	toDriver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(toTree)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,18 +36,18 @@ func fileLogTestDifferenceApply(t *testing.T, fromTree, toTree filelogdriver.Fil
 
 func TestFunctionalFileLogReOperationSequenceDifferenceCompute(t *testing.T) {
 	sourceTree := fileLogTestDriver(t).FileTreeCopy()
-	changedTree := sourceTree.Copy()
-	changedTree.Entries["/"] = filelogdriver.FileLogFileTreeEntry{Directory: true, PermissionCode: 0o700}
-	changedTree.Entries["/src/main.go"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o644, Bytes: []byte("package main\n\nfunc main() {\n\tprintln(2)\n}\n")}
-	changedTree.Entries["/log.bin"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o600, Bytes: []byte{0, 1, 2, 30, 40, 41, 7, 8, 9}}
-	changedTree.Entries["/empty.txt"] = filelogdriver.FileLogFileTreeEntry{Directory: true, PermissionCode: 0o755}
-	changedTree.Entries["/empty.txt/inner.txt"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o644, Bytes: []byte("now a directory\n")}
+	changedTree := sourceTree.FileLogFileTreeCopyMakeFof()
+	changedTree.Entries["/"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o700}
+	changedTree.Entries["/src/main.go"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte("package main\n\nfunc main() {\n\tprintln(2)\n}\n")}
+	changedTree.Entries["/log.bin"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o600, FileLogFileTreeNodeBytes: []byte{0, 1, 2, 30, 40, 41, 7, 8, 9}}
+	changedTree.Entries["/empty.txt"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o755}
+	changedTree.Entries["/empty.txt/inner.txt"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte("now a directory\n")}
 	delete(changedTree.Entries, "/src/lib")
 	delete(changedTree.Entries, "/src/lib/a.txt")
-	changedTree.Entries["/src/lib"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o644, Bytes: []byte("now a file")}
-	changedTree.Entries["/new"] = filelogdriver.FileLogFileTreeEntry{Directory: true, PermissionCode: 0o750}
-	changedTree.Entries["/new/deep"] = filelogdriver.FileLogFileTreeEntry{Directory: true, PermissionCode: 0o755}
-	changedTree.Entries["/new/deep/file"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o640, Bytes: []byte{0, 0, 1}}
+	changedTree.Entries["/src/lib"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte("now a file")}
+	changedTree.Entries["/new"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o750}
+	changedTree.Entries["/new/deep"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o755}
+	changedTree.Entries["/new/deep/file"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o640, FileLogFileTreeNodeBytes: []byte{0, 0, 1}}
 	cases := []struct {
 		testName string
 		fromTree filelogdriver.FileLogFileTree
@@ -73,21 +73,21 @@ func TestFunctionalFileLogReOperationSequenceDifferenceCompute(t *testing.T) {
 // remove and insert of the bytes between the common prefix and suffix.
 func TestFunctionalFileLogReOperationSequenceDifferenceComputeFileBytes(t *testing.T) {
 	fromTree := filelogdriver.FileLogFileTreeEmptyCreate()
-	fromTree.Entries["/a.txt"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o644, Bytes: []byte("one\ntwo\nthree\n")}
-	fromTree.Entries["/b.bin"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o644, Bytes: []byte{1, 2, 3, 4, 0, 5}}
-	toTree := fromTree.Copy()
-	toTree.Entries["/a.txt"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o644, Bytes: []byte("one\n2\nthree\n")}
-	toTree.Entries["/b.bin"] = filelogdriver.FileLogFileTreeEntry{PermissionCode: 0o644, Bytes: []byte{1, 2, 9, 9, 9, 0, 5}}
+	fromTree.Entries["/a.txt"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte("one\ntwo\nthree\n")}
+	fromTree.Entries["/b.bin"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte{1, 2, 3, 4, 0, 5}}
+	toTree := fromTree.FileLogFileTreeCopyMakeFof()
+	toTree.Entries["/a.txt"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte("one\n2\nthree\n")}
+	toTree.Entries["/b.bin"] = filelogdriver.FileLogFileTreeNode{FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte{1, 2, 9, 9, 9, 0, 5}}
 	operations := fileLogTestDifferenceApply(t, fromTree, toTree)
-	if len(operations) != 3 || operations[0].Kind != FileLogReOperationKindFileTextDeltaApply ||
-		operations[1].Kind != FileLogReOperationKindFileBytesRemove || operations[1].FileBytesRemove.OffsetIndex != 2 || operations[1].FileBytesRemove.RemovedByteCount != 2 ||
-		operations[2].Kind != FileLogReOperationKindFileBytesInsert || string(operations[2].FileBytesInsert.Bytes) != string([]byte{9, 9, 9}) {
+	if len(operations) != 3 || operations[0].TypeCode != FileLogReOperationTypeCodeFileTextDeltaApply ||
+		operations[1].TypeCode != FileLogReOperationTypeCodeFileBytesRemove || operations[1].FileBytesRemove.OffsetIndex != 2 || operations[1].FileBytesRemove.RemovedByteCount != 2 ||
+		operations[2].TypeCode != FileLogReOperationTypeCodeFileBytesInsert || string(operations[2].FileBytesInsert.Bytes) != string([]byte{9, 9, 9}) {
 		t.Fatalf("operations %+v", operations)
 	}
 }
 
 func TestFunctionalFileLogReOperationSequenceDifferenceComputeInvalid(t *testing.T) {
-	noRoot := filelogdriver.FileLogFileTree{Entries: map[filelogdriver.FileLogPathText]filelogdriver.FileLogFileTreeEntry{"/a": {PermissionCode: 0o644}}}
+	noRoot := filelogdriver.FileLogFileTree{Entries: map[filelogdriver.FileLogPathText]filelogdriver.FileLogFileTreeNode{"/a": {FileLogFileTreeNodePermissionCode: 0o644}}}
 	empty := filelogdriver.FileLogFileTreeEmptyCreate()
 	if _, err := FileLogReOperationSequenceDifferenceCompute(noRoot, empty); !errors.Is(err, filelogdriver.FileLogOperationInvalidError) {
 		t.Fatalf("from tree without a root: %v", err)

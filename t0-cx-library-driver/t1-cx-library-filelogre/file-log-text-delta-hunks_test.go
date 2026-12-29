@@ -44,8 +44,8 @@ func TestFunctionalFileLogTextDeltaHunksRoundTrip(t *testing.T) {
 func TestFunctionalFileLogTextDeltaConflict(t *testing.T) {
 	driver := fileLogTestDriver(t)
 	hunks := FileLogTextDeltaHunksCompute([]byte("alpha\nbeta\n"), []byte("alpha\nBETA\n"))
-	operation := FileLogReOperation{Kind: FileLogReOperationKindFileTextDeltaApply, FileTextDeltaApply: FileLogReOperationFileTextDeltaApply{PathText: "/src/lib/a.txt", Hunks: hunks}}
-	edited := FileLogReOperation{Kind: FileLogReOperationKindFileBytesInsert, FileBytesInsert: FileLogReOperationFileBytesInsert{PathText: "/src/lib/a.txt", OffsetIndex: 6, Bytes: []byte("changed ")}}
+	operation := FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileTextDeltaApply, FileTextDeltaApply: FileLogReOperationFileTextDeltaApply{PathText: "/src/lib/a.txt", Hunks: hunks}}
+	edited := FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileBytesInsert, FileBytesInsert: FileLogReOperationFileBytesInsert{PathText: "/src/lib/a.txt", OffsetIndex: 6, Bytes: []byte("changed ")}}
 	if err := FileLogReOperationApply(driver, edited); err != nil {
 		t.Fatal(err)
 	}

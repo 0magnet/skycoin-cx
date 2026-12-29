@@ -8,16 +8,16 @@ import (
 )
 
 // String returns the kind's JSON name, or its number when it has none.
-func (kind FileLogReOperationKind) String() string {
-	if text, found := fileLogReOperationKindTexts[kind]; found {
+func (kind FileLogReOperationTypeCode) String() string {
+	if text, found := fileLogReOperationTypeCodeTexts[kind]; found {
 		return text
 	}
-	return "FileLogReOperationKind(" + strconv.Itoa(int(kind)) + ")"
+	return "FileLogReOperationTypeCode(" + strconv.Itoa(int(kind)) + ")"
 }
 
 // MarshalText writes the kind's JSON name.
-func (kind FileLogReOperationKind) MarshalText() ([]byte, error) {
-	text, found := fileLogReOperationKindTexts[kind]
+func (kind FileLogReOperationTypeCode) MarshalText() ([]byte, error) {
+	text, found := fileLogReOperationTypeCodeTexts[kind]
 	if !found {
 		return nil, fmt.Errorf("%w: unknown operation kind %d", filelogdriver.FileLogOperationInvalidError, int(kind))
 	}
@@ -25,8 +25,8 @@ func (kind FileLogReOperationKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText reads a kind from its JSON name.
-func (kind *FileLogReOperationKind) UnmarshalText(text []byte) error {
-	for candidate, candidateText := range fileLogReOperationKindTexts {
+func (kind *FileLogReOperationTypeCode) UnmarshalText(text []byte) error {
+	for candidate, candidateText := range fileLogReOperationTypeCodeTexts {
 		if candidateText == string(text) {
 			*kind = candidate
 			return nil

@@ -13,29 +13,29 @@ import (
 // FileLogFileTreeEmptyCreate returns a file tree holding only the root, with
 // FileLogPermissionCodeRootDefault, which a replay starts from.
 func FileLogFileTreeEmptyCreate() FileLogFileTree {
-	return FileLogFileTree{Entries: map[FileLogPathText]FileLogFileTreeEntry{
-		FileLogPathRootText: {Directory: true, PermissionCode: FileLogPermissionCodeRootDefault},
+	return FileLogFileTree{Entries: map[FileLogPathText]FileLogFileTreeNode{
+		FileLogPathRootText: {FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: FileLogPermissionCodeRootDefault},
 	}}
 }
 
-// FileLogDriverCreate returns a driver holding a copy of fileTree.
-func FileLogDriverCreate(fileTree FileLogFileTree) (*FileLogDriver, error) {
+// FileLogFileTreeInMemoryMakeFof returns a driver holding a copy of fileTree.
+func FileLogFileTreeInMemoryMakeFof(fileTree FileLogFileTree) (*FileLogFileTreeInMemory, error) {
 	if err := fileTree.EntriesCheck(); err != nil {
 		return nil, err
 	}
-	return &FileLogDriver{fileTree: fileTree.Copy()}, nil
+	return &FileLogFileTreeInMemory{fileTree: fileTree.FileLogFileTreeCopyMakeFof()}, nil
 }
 
 // FileTreeCopy returns a copy of the file tree the driver holds.
-func (driver *FileLogDriver) FileTreeCopy() FileLogFileTree {
-	return driver.fileTree.Copy()
+func (driver *FileLogFileTreeInMemory) FileTreeCopy() FileLogFileTree {
+	return driver.fileTree.FileLogFileTreeCopyMakeFof()
 }
 
-// Copy returns a copy of the tree that shares no byte slice with it.
-func (fileTree FileLogFileTree) Copy() FileLogFileTree {
-	copied := FileLogFileTree{Entries: make(map[FileLogPathText]FileLogFileTreeEntry, len(fileTree.Entries))}
+// FileLogFileTreeCopyMakeFof returns a copy of the tree that shares no byte slice with it.
+func (fileTree FileLogFileTree) FileLogFileTreeCopyMakeFof() FileLogFileTree {
+	copied := FileLogFileTree{Entries: make(map[FileLogPathText]FileLogFileTreeNode, len(fileTree.Entries))}
 	for entryPath, entry := range fileTree.Entries {
-		entry.Bytes = bytes.Clone(entry.Bytes)
+		entry.FileLogFileTreeNodeBytes = bytes.Clone(entry.FileLogFileTreeNodeBytes)
 		copied.Entries[entryPath] = entry
 	}
 	return copied
@@ -44,23 +44,23 @@ func (fileTree FileLogFileTree) Copy() FileLogFileTree {
 // EntriesCheck fails unless the root is a directory and every other path is
 // absolute and clean, below a directory, with its permission in range.
 func (fileTree FileLogFileTree) EntriesCheck() error {
-	if root, found := fileTree.Entries[FileLogPathRootText]; !found || !root.Directory {
+	if root, found := fileTree.Entries[FileLogPathRootText]; !found || !root.FileLogFileTreeNodeDirectory {
 		return fmt.Errorf("%w: the file tree has no root directory", FileLogOperationInvalidError)
 	}
 	for entryPath, entry := range fileTree.Entries {
 		if err := entryPath.AbsoluteCleanCheck(); err != nil {
 			return err
 		}
-		if err := entry.PermissionCode.RangeCheck(); err != nil {
+		if err := entry.FileLogFileTreeNodePermissionCode.RangeCheck(); err != nil {
 			return err
 		}
-		if entry.Directory && len(entry.Bytes) > 0 {
+		if entry.FileLogFileTreeNodeDirectory && len(entry.FileLogFileTreeNodeBytes) > 0 {
 			return fmt.Errorf("%w: directory %s has bytes", FileLogOperationInvalidError, entryPath)
 		}
 		if entryPath == FileLogPathRootText {
 			continue
 		}
-		if parent, found := fileTree.Entries[FileLogPathText(path.Dir(string(entryPath)))]; !found || !parent.Directory {
+		if parent, found := fileTree.Entries[FileLogPathText(path.Dir(string(entryPath)))]; !found || !parent.FileLogFileTreeNodeDirectory {
 			return fmt.Errorf("%w: %s has no directory above it", FileLogOperationInvalidError, entryPath)
 		}
 	}
@@ -68,34 +68,34 @@ func (fileTree FileLogFileTree) EntriesCheck() error {
 }
 
 // FileSnapshotRead returns a copy of the file at filePath.
-func (driver *FileLogDriver) FileSnapshotRead(filePath FileLogPathText) (FileLogFileSnapshot, error) {
+func (driver *FileLogFileTreeInMemory) FileSnapshotRead(filePath FileLogPathText) (FileLogFileSnapshot, error) {
 	entry, err := driver.fileEntryRead(filePath)
 	if err != nil {
 		return FileLogFileSnapshot{}, err
 	}
-	return FileLogFileSnapshot{Bytes: bytes.Clone(entry.Bytes), PermissionCode: entry.PermissionCode}, nil
+	return FileLogFileSnapshot{Bytes: bytes.Clone(entry.FileLogFileTreeNodeBytes), PermissionCode: entry.FileLogFileTreeNodePermissionCode}, nil
 }
 
 // FileByteCountRead returns the length of the file at filePath.
-func (driver *FileLogDriver) FileByteCountRead(filePath FileLogPathText) (int, error) {
+func (driver *FileLogFileTreeInMemory) FileByteCountRead(filePath FileLogPathText) (int, error) {
 	entry, err := driver.fileEntryRead(filePath)
-	return len(entry.Bytes), err
+	return len(entry.FileLogFileTreeNodeBytes), err
 }
 
 // FileBytesRead returns a copy of byteCount bytes of a file from offsetIndex.
-func (driver *FileLogDriver) FileBytesRead(filePath FileLogPathText, offsetIndex, byteCount int) ([]byte, error) {
+func (driver *FileLogFileTreeInMemory) FileBytesRead(filePath FileLogPathText, offsetIndex, byteCount int) ([]byte, error) {
 	entry, err := driver.fileEntryRead(filePath)
 	if err != nil {
 		return nil, err
 	}
-	if err := fileLogByteRangeCheck(filePath, len(entry.Bytes), offsetIndex, byteCount); err != nil {
+	if err := fileLogByteRangeCheck(filePath, len(entry.FileLogFileTreeNodeBytes), offsetIndex, byteCount); err != nil {
 		return nil, err
 	}
-	return bytes.Clone(entry.Bytes[offsetIndex : offsetIndex+byteCount]), nil
+	return bytes.Clone(entry.FileLogFileTreeNodeBytes[offsetIndex : offsetIndex+byteCount]), nil
 }
 
-// EntryPermissionCodeRead returns the permission of a file or a directory.
-func (driver *FileLogDriver) EntryPermissionCodeRead(entryPath FileLogPathText) (FileLogPermissionCode, error) {
+// FileLogFileTreeInMemoryPermissionCodeReadFof returns the permission of a file or a directory.
+func (driver *FileLogFileTreeInMemory) FileLogFileTreeInMemoryPermissionCodeReadFof(entryPath FileLogPathText) (FileLogPermissionCode, error) {
 	if err := entryPath.AbsoluteCleanCheck(); err != nil {
 		return 0, err
 	}
@@ -103,28 +103,28 @@ func (driver *FileLogDriver) EntryPermissionCodeRead(entryPath FileLogPathText) 
 	if !found {
 		return 0, fmt.Errorf("%w: %s does not exist", FileLogOperationConflictError, entryPath)
 	}
-	return entry.PermissionCode, nil
+	return entry.FileLogFileTreeNodePermissionCode, nil
 }
 
 // DirectorySnapshotRead returns a copy of the directory at directoryPath
 // and everything below it.
-func (driver *FileLogDriver) DirectorySnapshotRead(directoryPath FileLogPathText) (FileLogDirectorySnapshot, error) {
+func (driver *FileLogFileTreeInMemory) DirectorySnapshotRead(directoryPath FileLogPathText) (FileLogDirectorySnapshot, error) {
 	if err := directoryPath.AbsoluteCleanCheck(); err != nil {
 		return FileLogDirectorySnapshot{}, err
 	}
 	entry, found := driver.fileTree.Entries[directoryPath]
-	if !found || !entry.Directory {
+	if !found || !entry.FileLogFileTreeNodeDirectory {
 		return FileLogDirectorySnapshot{}, fmt.Errorf("%w: %s is not a directory", FileLogOperationConflictError, directoryPath)
 	}
-	snapshot := FileLogDirectorySnapshot{PermissionCode: entry.PermissionCode}
+	snapshot := FileLogDirectorySnapshot{PermissionCode: entry.FileLogFileTreeNodePermissionCode}
 	prefix := fileLogDirectoryPrefix(directoryPath)
 	for entryPath, below := range driver.fileTree.Entries {
 		if entryPath != directoryPath && strings.HasPrefix(string(entryPath), prefix) {
 			snapshot.Entries = append(snapshot.Entries, FileLogDirectoryEntry{
 				RelativePathText: entryPath[len(prefix):],
-				Directory:        below.Directory,
-				PermissionCode:   below.PermissionCode,
-				Bytes:            bytes.Clone(below.Bytes),
+				Directory:        below.FileLogFileTreeNodeDirectory,
+				PermissionCode:   below.FileLogFileTreeNodePermissionCode,
+				Bytes:            bytes.Clone(below.FileLogFileTreeNodeBytes),
 			})
 		}
 	}
@@ -136,7 +136,7 @@ func (driver *FileLogDriver) DirectorySnapshotRead(directoryPath FileLogPathText
 
 // FileTreeHashBytes is the SHA-256 of every path, kind, permission and content,
 // equal for two drivers exactly when they hold the same file tree.
-func (driver *FileLogDriver) FileTreeHashBytes() [sha256.Size]byte {
+func (driver *FileLogFileTreeInMemory) FileTreeHashBytes() [sha256.Size]byte {
 	paths := make([]FileLogPathText, 0, len(driver.fileTree.Entries))
 	for entryPath := range driver.fileTree.Entries {
 		paths = append(paths, entryPath)
@@ -148,15 +148,15 @@ func (driver *FileLogDriver) FileTreeHashBytes() [sha256.Size]byte {
 		var header []byte
 		header = binary.AppendUvarint(header, uint64(len(entryPath)))
 		header = append(header, entryPath...)
-		if entry.Directory {
+		if entry.FileLogFileTreeNodeDirectory {
 			header = append(header, 'd')
 		} else {
 			header = append(header, 'f')
 		}
-		header = binary.AppendUvarint(header, uint64(entry.PermissionCode))
-		header = binary.AppendUvarint(header, uint64(len(entry.Bytes)))
+		header = binary.AppendUvarint(header, uint64(entry.FileLogFileTreeNodePermissionCode))
+		header = binary.AppendUvarint(header, uint64(len(entry.FileLogFileTreeNodeBytes)))
 		hash.Write(header)
-		hash.Write(entry.Bytes)
+		hash.Write(entry.FileLogFileTreeNodeBytes)
 	}
 	return [sha256.Size]byte(hash.Sum(nil))
 }

@@ -28,42 +28,42 @@ func FileLogReOperationSequenceDifferenceCompute(fromTree, toTree filelogdriver.
 		}
 		fromEntry := fromTree.Entries[fromPath]
 		toEntry, found := toTree.Entries[fromPath]
-		if found && toEntry.Directory == fromEntry.Directory {
+		if found && toEntry.FileLogFileTreeNodeDirectory == fromEntry.FileLogFileTreeNodeDirectory {
 			continue
 		}
 		if slices.ContainsFunc(removedDirectoryPrefixes, func(prefix string) bool { return strings.HasPrefix(string(fromPath), prefix) }) {
 			continue
 		}
-		if fromEntry.Directory {
+		if fromEntry.FileLogFileTreeNodeDirectory {
 			removedDirectoryPrefixes = append(removedDirectoryPrefixes, string(fromPath)+"/")
-			sequence.Operations = append(sequence.Operations, FileLogReOperation{Kind: FileLogReOperationKindDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: fromPath}})
+			sequence.Operations = append(sequence.Operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: fromPath}})
 		} else {
-			sequence.Operations = append(sequence.Operations, FileLogReOperation{Kind: FileLogReOperationKindFileRemove, FileRemove: FileLogReOperationFileRemove{PathText: fromPath}})
+			sequence.Operations = append(sequence.Operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileRemove, FileRemove: FileLogReOperationFileRemove{PathText: fromPath}})
 		}
 	}
 	for _, toPath := range fileLogFileTreePathsSortedRead(toTree) {
 		toEntry := toTree.Entries[toPath]
 		fromEntry, found := fromTree.Entries[toPath]
-		if !found || fromEntry.Directory != toEntry.Directory {
-			if toEntry.Directory {
-				sequence.Operations = append(sequence.Operations, FileLogReOperation{Kind: FileLogReOperationKindDirectoryCreate, DirectoryCreate: FileLogReOperationDirectoryCreate{PathText: toPath, CreatedDirectory: filelogdriver.FileLogDirectorySnapshot{PermissionCode: toEntry.PermissionCode}}})
+		if !found || fromEntry.FileLogFileTreeNodeDirectory != toEntry.FileLogFileTreeNodeDirectory {
+			if toEntry.FileLogFileTreeNodeDirectory {
+				sequence.Operations = append(sequence.Operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeDirectoryCreate, DirectoryCreate: FileLogReOperationDirectoryCreate{PathText: toPath, CreatedDirectory: filelogdriver.FileLogDirectorySnapshot{PermissionCode: toEntry.FileLogFileTreeNodePermissionCode}}})
 			} else {
-				sequence.Operations = append(sequence.Operations, FileLogReOperation{Kind: FileLogReOperationKindFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: toPath, CreatedFile: filelogdriver.FileLogFileSnapshot{Bytes: bytes.Clone(toEntry.Bytes), PermissionCode: toEntry.PermissionCode}}})
+				sequence.Operations = append(sequence.Operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: toPath, CreatedFile: filelogdriver.FileLogFileSnapshot{Bytes: bytes.Clone(toEntry.FileLogFileTreeNodeBytes), PermissionCode: toEntry.FileLogFileTreeNodePermissionCode}}})
 			}
 			continue
 		}
-		if fromEntry.PermissionCode != toEntry.PermissionCode {
-			sequence.Operations = append(sequence.Operations, FileLogReOperation{Kind: FileLogReOperationKindFileModeSet, FileModeSet: FileLogReOperationFileModeSet{PathText: toPath, PermissionCode: toEntry.PermissionCode}})
+		if fromEntry.FileLogFileTreeNodePermissionCode != toEntry.FileLogFileTreeNodePermissionCode {
+			sequence.Operations = append(sequence.Operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileModeSet, FileModeSet: FileLogReOperationFileModeSet{PathText: toPath, PermissionCode: toEntry.FileLogFileTreeNodePermissionCode}})
 		}
-		if toEntry.Directory || bytes.Equal(fromEntry.Bytes, toEntry.Bytes) {
+		if toEntry.FileLogFileTreeNodeDirectory || bytes.Equal(fromEntry.FileLogFileTreeNodeBytes, toEntry.FileLogFileTreeNodeBytes) {
 			continue
 		}
-		textual := utf8.Valid(fromEntry.Bytes) && utf8.Valid(toEntry.Bytes) && bytes.IndexByte(fromEntry.Bytes, 0) < 0 && bytes.IndexByte(toEntry.Bytes, 0) < 0
+		textual := utf8.Valid(fromEntry.FileLogFileTreeNodeBytes) && utf8.Valid(toEntry.FileLogFileTreeNodeBytes) && bytes.IndexByte(fromEntry.FileLogFileTreeNodeBytes, 0) < 0 && bytes.IndexByte(toEntry.FileLogFileTreeNodeBytes, 0) < 0
 		if textual {
-			sequence.Operations = append(sequence.Operations, FileLogReOperation{Kind: FileLogReOperationKindFileTextDeltaApply, FileTextDeltaApply: FileLogReOperationFileTextDeltaApply{PathText: toPath, Hunks: FileLogTextDeltaHunksCompute(fromEntry.Bytes, toEntry.Bytes)}})
+			sequence.Operations = append(sequence.Operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileTextDeltaApply, FileTextDeltaApply: FileLogReOperationFileTextDeltaApply{PathText: toPath, Hunks: FileLogTextDeltaHunksCompute(fromEntry.FileLogFileTreeNodeBytes, toEntry.FileLogFileTreeNodeBytes)}})
 			continue
 		}
-		sequence.Operations = append(sequence.Operations, fileLogReOperationsBytesDifferenceCompute(toPath, fromEntry.Bytes, toEntry.Bytes)...)
+		sequence.Operations = append(sequence.Operations, fileLogReOperationsBytesDifferenceCompute(toPath, fromEntry.FileLogFileTreeNodeBytes, toEntry.FileLogFileTreeNodeBytes)...)
 	}
 	return sequence, nil
 }
@@ -92,10 +92,10 @@ func fileLogReOperationsBytesDifferenceCompute(filePath filelogdriver.FileLogPat
 	}
 	var operations []FileLogReOperation
 	if removedByteCount := len(fromBytes) - prefixCount - suffixCount; removedByteCount > 0 {
-		operations = append(operations, FileLogReOperation{Kind: FileLogReOperationKindFileBytesRemove, FileBytesRemove: FileLogReOperationFileBytesRemove{PathText: filePath, OffsetIndex: prefixCount, RemovedByteCount: removedByteCount}})
+		operations = append(operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: FileLogReOperationFileBytesRemove{PathText: filePath, OffsetIndex: prefixCount, RemovedByteCount: removedByteCount}})
 	}
 	if insertedBytes := toBytes[prefixCount : len(toBytes)-suffixCount]; len(insertedBytes) > 0 {
-		operations = append(operations, FileLogReOperation{Kind: FileLogReOperationKindFileBytesInsert, FileBytesInsert: FileLogReOperationFileBytesInsert{PathText: filePath, OffsetIndex: prefixCount, Bytes: bytes.Clone(insertedBytes)}})
+		operations = append(operations, FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileBytesInsert, FileBytesInsert: FileLogReOperationFileBytesInsert{PathText: filePath, OffsetIndex: prefixCount, Bytes: bytes.Clone(insertedBytes)}})
 	}
 	return operations
 }

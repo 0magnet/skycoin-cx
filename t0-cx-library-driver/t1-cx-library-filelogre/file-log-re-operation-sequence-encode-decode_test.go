@@ -13,10 +13,10 @@ func TestFunctionalFileLogReOperationSequenceEncodeDecodeRoundTrip(t *testing.T)
 	driver := fileLogTestDriver(t)
 	var reSequence FileLogReOperationSequence
 	operations := []FileLogReOperation{
-		{Kind: FileLogReOperationKindFileBytesRemove, FileBytesRemove: FileLogReOperationFileBytesRemove{PathText: "/log.bin", OffsetIndex: 1, RemovedByteCount: 3}},
-		{Kind: FileLogReOperationKindFileMove, FileMove: FileLogReOperationFileMove{SourcePathText: "/src/main.go", TargetPathText: "/src/lib/a.txt"}},
-		{Kind: FileLogReOperationKindFileModeSet, FileModeSet: FileLogReOperationFileModeSet{PathText: "/empty.txt", PermissionCode: 0o644}},
-		{Kind: FileLogReOperationKindDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: "/src"}},
+		{TypeCode: FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: FileLogReOperationFileBytesRemove{PathText: "/log.bin", OffsetIndex: 1, RemovedByteCount: 3}},
+		{TypeCode: FileLogReOperationTypeCodeFileMove, FileMove: FileLogReOperationFileMove{SourcePathText: "/src/main.go", TargetPathText: "/src/lib/a.txt"}},
+		{TypeCode: FileLogReOperationTypeCodeFileModeSet, FileModeSet: FileLogReOperationFileModeSet{PathText: "/empty.txt", PermissionCode: 0o644}},
+		{TypeCode: FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: "/src"}},
 	}
 	for _, operation := range operations {
 		if err := reSequence.OperationApplyAppend(driver, operation); err != nil {

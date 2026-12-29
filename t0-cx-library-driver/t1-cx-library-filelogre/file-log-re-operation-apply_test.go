@@ -8,16 +8,16 @@ import (
 )
 
 // fileLogTestDriver returns a small source tree used by the tests.
-func fileLogTestDriver(t testing.TB) *filelogdriver.FileLogDriver {
+func fileLogTestDriver(t testing.TB) *filelogdriver.FileLogFileTreeInMemory {
 	t.Helper()
-	driver, err := filelogdriver.FileLogDriverCreate(filelogdriver.FileLogFileTree{Entries: map[filelogdriver.FileLogPathText]filelogdriver.FileLogFileTreeEntry{
-		"/":              {Directory: true, PermissionCode: 0o755},
-		"/empty.txt":     {PermissionCode: 0o600},
-		"/log.bin":       {PermissionCode: 0o644, Bytes: []byte{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}},
-		"/src":           {Directory: true, PermissionCode: 0o755},
-		"/src/lib":       {Directory: true, PermissionCode: 0o700},
-		"/src/lib/a.txt": {PermissionCode: 0o644, Bytes: []byte("alpha\nbeta\n")},
-		"/src/main.go":   {PermissionCode: 0o644, Bytes: []byte("package main\n\nfunc main() {\n\tprintln(1)\n}\n")},
+	driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(filelogdriver.FileLogFileTree{Entries: map[filelogdriver.FileLogPathText]filelogdriver.FileLogFileTreeNode{
+		"/":              {FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o755},
+		"/empty.txt":     {FileLogFileTreeNodePermissionCode: 0o600},
+		"/log.bin":       {FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}},
+		"/src":           {FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o755},
+		"/src/lib":       {FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o700},
+		"/src/lib/a.txt": {FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte("alpha\nbeta\n")},
+		"/src/main.go":   {FileLogFileTreeNodePermissionCode: 0o644, FileLogFileTreeNodeBytes: []byte("package main\n\nfunc main() {\n\tprintln(1)\n}\n")},
 	}})
 	if err != nil {
 		t.Fatal(err)
@@ -30,12 +30,12 @@ func TestFunctionalFileLogReOperationApplyConflictChangesNothing(t *testing.T) {
 		testName  string
 		operation FileLogReOperation
 	}{
-		{"FileCreateExists", FileLogReOperation{Kind: FileLogReOperationKindFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "/src/main.go"}}},
-		{"FileCreateNoDirectory", FileLogReOperation{Kind: FileLogReOperationKindFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "/nowhere/a.txt"}}},
-		{"FileMoveOntoDirectory", FileLogReOperation{Kind: FileLogReOperationKindFileMove, FileMove: FileLogReOperationFileMove{SourcePathText: "/src/main.go", TargetPathText: "/src/lib"}}},
-		{"FileBytesRemovePastEnd", FileLogReOperation{Kind: FileLogReOperationKindFileBytesRemove, FileBytesRemove: FileLogReOperationFileBytesRemove{PathText: "/log.bin", OffsetIndex: 8, RemovedByteCount: 5}}},
-		{"FileRemoveMissing", FileLogReOperation{Kind: FileLogReOperationKindFileRemove, FileRemove: FileLogReOperationFileRemove{PathText: "/missing.txt"}}},
-		{"DirectoryRemoveFile", FileLogReOperation{Kind: FileLogReOperationKindDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: "/log.bin"}}},
+		{"FileCreateExists", FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "/src/main.go"}}},
+		{"FileCreateNoDirectory", FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "/nowhere/a.txt"}}},
+		{"FileMoveOntoDirectory", FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileMove, FileMove: FileLogReOperationFileMove{SourcePathText: "/src/main.go", TargetPathText: "/src/lib"}}},
+		{"FileBytesRemovePastEnd", FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: FileLogReOperationFileBytesRemove{PathText: "/log.bin", OffsetIndex: 8, RemovedByteCount: 5}}},
+		{"FileRemoveMissing", FileLogReOperation{TypeCode: FileLogReOperationTypeCodeFileRemove, FileRemove: FileLogReOperationFileRemove{PathText: "/missing.txt"}}},
+		{"DirectoryRemoveFile", FileLogReOperation{TypeCode: FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: "/log.bin"}}},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.testName, func(t *testing.T) {
@@ -54,12 +54,12 @@ func TestFunctionalFileLogReOperationApplyConflictChangesNothing(t *testing.T) {
 func TestFunctionalFileLogReOperationApplyInvalid(t *testing.T) {
 	cases := []FileLogReOperation{
 		{},
-		{Kind: FileLogReOperationKindFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "relative.txt"}},
-		{Kind: FileLogReOperationKindFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "/src/../x"}},
-		{Kind: FileLogReOperationKindFileModeSet, FileModeSet: FileLogReOperationFileModeSet{PathText: "/log.bin", PermissionCode: 0o10000}},
-		{Kind: FileLogReOperationKindDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: "/"}},
-		{Kind: FileLogReOperationKindDirectoryCreate, DirectoryCreate: FileLogReOperationDirectoryCreate{PathText: "/d", CreatedDirectory: filelogdriver.FileLogDirectorySnapshot{Entries: []filelogdriver.FileLogDirectoryEntry{{RelativePathText: "a/b"}}}}},
-		{Kind: FileLogReOperationKindFileBytesInsert, FileBytesInsert: FileLogReOperationFileBytesInsert{PathText: "/log.bin", OffsetIndex: -1}},
+		{TypeCode: FileLogReOperationTypeCodeFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "relative.txt"}},
+		{TypeCode: FileLogReOperationTypeCodeFileCreate, FileCreate: FileLogReOperationFileCreate{PathText: "/src/../x"}},
+		{TypeCode: FileLogReOperationTypeCodeFileModeSet, FileModeSet: FileLogReOperationFileModeSet{PathText: "/log.bin", PermissionCode: 0o10000}},
+		{TypeCode: FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: FileLogReOperationDirectoryRemove{PathText: "/"}},
+		{TypeCode: FileLogReOperationTypeCodeDirectoryCreate, DirectoryCreate: FileLogReOperationDirectoryCreate{PathText: "/d", CreatedDirectory: filelogdriver.FileLogDirectorySnapshot{Entries: []filelogdriver.FileLogDirectoryEntry{{RelativePathText: "a/b"}}}}},
+		{TypeCode: FileLogReOperationTypeCodeFileBytesInsert, FileBytesInsert: FileLogReOperationFileBytesInsert{PathText: "/log.bin", OffsetIndex: -1}},
 	}
 	for caseIndex, operation := range cases {
 		driver := fileLogTestDriver(t)

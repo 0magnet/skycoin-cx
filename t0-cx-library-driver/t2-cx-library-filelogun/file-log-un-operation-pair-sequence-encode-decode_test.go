@@ -15,10 +15,10 @@ func TestFunctionalFileLogUnOperationPairSequenceEncodeDecodeRoundTrip(t *testin
 	start := driver.FileTreeCopy()
 	var reSequence filelogre.FileLogReOperationSequence
 	operations := []filelogre.FileLogReOperation{
-		{Kind: filelogre.FileLogReOperationKindFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: "/log.bin", OffsetIndex: 1, RemovedByteCount: 3}},
-		{Kind: filelogre.FileLogReOperationKindFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: "/src/main.go", TargetPathText: "/src/lib/a.txt"}},
-		{Kind: filelogre.FileLogReOperationKindFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: "/empty.txt", PermissionCode: 0o644}},
-		{Kind: filelogre.FileLogReOperationKindDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: "/src"}},
+		{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: "/log.bin", OffsetIndex: 1, RemovedByteCount: 3}},
+		{TypeCode: filelogre.FileLogReOperationTypeCodeFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: "/src/main.go", TargetPathText: "/src/lib/a.txt"}},
+		{TypeCode: filelogre.FileLogReOperationTypeCodeFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: "/empty.txt", PermissionCode: 0o644}},
+		{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: "/src"}},
 	}
 	for _, operation := range operations {
 		if err := reSequence.OperationApplyAppend(driver, operation); err != nil {
@@ -45,7 +45,7 @@ func TestFunctionalFileLogUnOperationPairSequenceEncodeDecodeRoundTrip(t *testin
 		t.Fatalf("redo-only round trip changed the sequence:\n%s\n%s", encoded, again)
 	}
 
-	startDriver, err := filelogdriver.FileLogDriverCreate(start)
+	startDriver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(start)
 	if err != nil {
 		t.Fatal(err)
 	}

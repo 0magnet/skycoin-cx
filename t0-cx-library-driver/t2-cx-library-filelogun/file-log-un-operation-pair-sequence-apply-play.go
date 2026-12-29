@@ -9,7 +9,7 @@ import (
 
 // OperationApplyAppend applies a Re operation to the driver and appends its
 // pair after the applied ones, dropping the pairs that were played backward.
-func (sequence *FileLogUnOperationPairSequence) OperationApplyAppend(driver *filelogdriver.FileLogDriver, operation filelogre.FileLogReOperation) error {
+func (sequence *FileLogUnOperationPairSequence) OperationApplyAppend(driver *filelogdriver.FileLogFileTreeInMemory, operation filelogre.FileLogReOperation) error {
 	pair, err := FileLogUnOperationPairCapture(driver, operation)
 	if err != nil {
 		return err
@@ -24,7 +24,7 @@ func (sequence *FileLogUnOperationPairSequence) OperationApplyAppend(driver *fil
 
 // OperationForwardPlay applies the Redo of the next pair, or returns a
 // conflict and changes nothing when the driver is not in its prior state.
-func (sequence *FileLogUnOperationPairSequence) OperationForwardPlay(driver *filelogdriver.FileLogDriver) error {
+func (sequence *FileLogUnOperationPairSequence) OperationForwardPlay(driver *filelogdriver.FileLogFileTreeInMemory) error {
 	if sequence.AppliedPairCount >= len(sequence.Pairs) {
 		return fmt.Errorf("%w: every pair is applied", filelogdriver.FileLogOperationInvalidError)
 	}
@@ -45,7 +45,7 @@ func (sequence *FileLogUnOperationPairSequence) OperationForwardPlay(driver *fil
 
 // OperationBackwardPlay applies the Undo of the newest applied pair, or
 // returns a conflict and changes nothing when the driver is not as it left.
-func (sequence *FileLogUnOperationPairSequence) OperationBackwardPlay(driver *filelogdriver.FileLogDriver) error {
+func (sequence *FileLogUnOperationPairSequence) OperationBackwardPlay(driver *filelogdriver.FileLogFileTreeInMemory) error {
 	if sequence.AppliedPairCount <= 0 {
 		return fmt.Errorf("%w: no pair is applied", filelogdriver.FileLogOperationInvalidError)
 	}
@@ -58,7 +58,7 @@ func (sequence *FileLogUnOperationPairSequence) OperationBackwardPlay(driver *fi
 
 // FileLogUnOperationPairSequenceBuild replays a Re sequence on a driver at its
 // starting tree and returns the applied Un pairs. The driver ends at the last tree.
-func FileLogUnOperationPairSequenceBuild(reSequence filelogre.FileLogReOperationSequence, driver *filelogdriver.FileLogDriver) (FileLogUnOperationPairSequence, error) {
+func FileLogUnOperationPairSequenceBuild(reSequence filelogre.FileLogReOperationSequence, driver *filelogdriver.FileLogFileTreeInMemory) (FileLogUnOperationPairSequence, error) {
 	pairSequence := FileLogUnOperationPairSequence{Pairs: make([]FileLogUnOperationPair, 0, len(reSequence.Operations))}
 	for operationIndex, operation := range reSequence.Operations {
 		if err := pairSequence.OperationApplyAppend(driver, operation); err != nil {

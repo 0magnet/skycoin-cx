@@ -15,7 +15,7 @@ func ShellScriptFileNew(pathText string) (ShellScriptFile, error) {
 	return ShellScriptFile{parts: parts}, nil
 }
 
-// Text returns the path as given.
-func (scriptFile ShellScriptFile) Text() string {
+// HostPathTextReadFof returns the path as given.
+func (scriptFile ShellScriptFile) HostPathTextReadFof() string {
 	return scriptFile.parts.text()
 }

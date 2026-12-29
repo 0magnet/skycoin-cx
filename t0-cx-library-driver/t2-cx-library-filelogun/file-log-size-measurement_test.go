@@ -33,7 +33,7 @@ func fileLogGzipCount(t testing.TB, encoded []byte) int {
 
 func fileLogSizeMeasure(t testing.TB, workload fileLogSizeWorkload) fileLogSizeMeasurement {
 	empty := filelogdriver.FileLogFileTreeEmptyCreate()
-	driver, err := filelogdriver.FileLogDriverCreate(empty)
+	driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(empty)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func fileLogSizeMeasure(t testing.TB, workload fileLogSizeWorkload) fileLogSizeM
 	if err != nil {
 		t.Fatal(err)
 	}
-	buildDriver, err := filelogdriver.FileLogDriverCreate(empty)
+	buildDriver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(empty)
 	if err != nil {
 		t.Fatal(err)
 	}

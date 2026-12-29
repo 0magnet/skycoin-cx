@@ -27,7 +27,7 @@
 # The cxgl functions keep the name of the OpenGL function they wrap,
 # glBufferData and so on, as every cxgl wrapper does.
 
-t0-cx-library-driver/t2-cx-host-sandboxfiles/root-directory_tinygo.go|method|Root|Name
+t0-cx-library-driver/t2-cx-host-sandboxfiles/sandbox-root-directory_tinygo.go|method|SandboxRootDirectory|Name
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataStartGet

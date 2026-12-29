@@ -12,6 +12,7 @@
 - The exported Go names of the gidtag, gc and reflecttable packages say what they are, such as `gc.CollectionScratchMemory` for `gc.State` and `reflecttable.ReflectTableBuilder` for `reflecttable.Builder`.
 - The exported Go names of the hostcommand, hosttrace, fileprovider and cxabi packages say what they are, such as `hostcommand.HostCommandExecutor` for `hostcommand.Provider`, `hosttrace.HostTraceOsCommand` for `hosttrace.TraceProgramRun` and `cxabi.CxAbiCxIrRunState` for `cxabi.CxAbiProgramRunState`.
 - The exported Go names of the llvm and graphics packages say what they are, such as `llvm.CxIrLlvmModuleEmitFof` for `llvm.Emit`, `llvm.CxIrLlvmModuleRunStopCode` for `llvm.Stop` and `graphics.WindowEvent` for `graphics.Event`.
+- The exported Go names of the module `t0-cx-library-driver` say what they are, such as `hostpath.HostPath` for `hostpath.Path`, `sandbox.CxProgramFilePath` for `sandbox.Path` and `filelogdriver.FileLogFileTreeInMemory` for `filelogdriver.FileLogDriver`.
 
 #### Language
 

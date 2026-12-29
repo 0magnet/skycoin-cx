@@ -45,7 +45,7 @@ func FileSystemMemoryMake() *FileSystemMemory {
 }
 
 // FileSystemName names the ram disk.
-func (fileSystem *FileSystemMemory) FileSystemName() FileSystemLogName {
+func (fileSystem *FileSystemMemory) FileSystemName() FileAccessLogFileSystemName {
 	return "memory"
 }
 
@@ -66,7 +66,7 @@ func (fileSystem *FileSystemMemory) fileSystemMemoryParentCheck(operation fileSy
 // os.OpenFile does.
 // VIOLATION HOST-012: F, takes the open flags of the host, whose numbers differ by system.
 // cx-host-abi.file_open-write replaces it.
-func (fileSystem *FileSystemMemory) FileSystemFileOpen(programPath FileSystemPathText, flag int) (filetable.File, error) {
+func (fileSystem *FileSystemMemory) FileSystemFileOpen(programPath FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
 	fileSystem.fileSystemMemoryLock.Lock()
 	defer fileSystem.fileSystemMemoryLock.Unlock()
 	node, found := fileSystem.fileSystemMemoryNodes[programPath]
@@ -167,7 +167,7 @@ func (fileSystem *FileSystemMemory) FileSystemDirectoryTreeRemove(programPath Fi
 }
 
 // FileSystemDirectoryEntriesRead returns the entries of the directory programPath.
-func (fileSystem *FileSystemMemory) FileSystemDirectoryEntriesRead(programPath FileSystemPathText) ([]FileSystemEntry, error) {
+func (fileSystem *FileSystemMemory) FileSystemDirectoryEntriesRead(programPath FileSystemPathText) ([]FileSystemDirectoryEntry, error) {
 	fileSystem.fileSystemMemoryLock.Lock()
 	defer fileSystem.fileSystemMemoryLock.Unlock()
 	node, found := fileSystem.fileSystemMemoryNodes[programPath]
@@ -177,10 +177,10 @@ func (fileSystem *FileSystemMemory) FileSystemDirectoryEntriesRead(programPath F
 	case !node.fileSystemMemoryNodeDirectory:
 		return nil, &fs.PathError{Op: string(fileSystemCallDirectoryRead), Path: string(programPath), Err: errFileSystemMemoryNotDirectory}
 	}
-	var entries []FileSystemEntry
+	var entries []FileSystemDirectoryEntry
 	for key, child := range fileSystem.fileSystemMemoryNodes {
 		if key != "." && key.fileSystemPathParent() == programPath {
-			entries = append(entries, FileSystemEntry{FileSystemEntryName: key.fileSystemPathBase(), FileSystemEntryDirectory: child.fileSystemMemoryNodeDirectory})
+			entries = append(entries, FileSystemDirectoryEntry{FileSystemDirectoryEntryName: key.fileSystemPathBase(), FileSystemDirectoryEntryDirectory: child.fileSystemMemoryNodeDirectory})
 		}
 	}
 	return entries, nil
@@ -203,10 +203,10 @@ func (programPath FileSystemPathText) fileSystemPathBase() FileSystemPathText {
 	return FileSystemPathText(path.Base(string(programPath)))
 }
 
-// FileSystemMemoryEntryWrite makes programPath a directory, or a file that
+// FileSystemMemoryDirectoryEntryWriteFon makes programPath a directory, or a file that
 // holds content, for a caller that puts files into a ram disk. It counts for the
 // limits and is never refused.
-func (fileSystem *FileSystemMemory) FileSystemMemoryEntryWrite(programPath FileSystemPathText, directory bool, content []byte) {
+func (fileSystem *FileSystemMemory) FileSystemMemoryDirectoryEntryWriteFon(programPath FileSystemPathText, directory bool, content []byte) {
 	fileSystem.fileSystemMemoryLock.Lock()
 	defer fileSystem.fileSystemMemoryLock.Unlock()
 	if _, found := fileSystem.fileSystemMemoryNodes[programPath]; found {
