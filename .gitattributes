@@ -19,6 +19,7 @@ t5-cx-library-fileopcodes/testdata/* -text
 
 # check-hostabi compares the tables of this page byte for byte.
 docs/CxHostAbi.md text eol=lf
+docs/CxHostAbiLlm.md text eol=lf
 
 # check-hostdefects compares the tables of this page byte for byte.
 docs/HostDefects.md text eol=lf
