@@ -27,7 +27,7 @@ type Own struct {
 }
 func main() {
 	var own Own
-	var ownType i64 = reflect.CxTypeOfValueGet(own)
+	var ownType i64 = reflect.CxValueTypeReadFof(own)
 	var source [32768]ui8
 	var size i32
 	var line [256]ui8
@@ -42,11 +42,11 @@ func main() {
 		size++
 		length = os.StandardInputLineReadFon(line)
 	}
-	var file i32 = compiler.CxCompilerSourceFileAppend(cxir.CxStringPoolTextAppend([6]ui8{97UB, 115UB, 116UB, 46UB, 99UB, 120UB}, 6), source, size)
-	var ast i64 = compiler.CxCompilerSourceParse()
-	var checked i32 = compiler.CxCompilerProgramTypeCheck(ast)
-	var first i64 = compiler.CxAstPackageStructGet(ast, 0, 0)
-	printf("structs %d, handle %v, points back %v\n", compiler.CxAstPackageStructCountGet(ast, 0), first != 0L, reflect.CxPointerElementTypeGet(reflect.CxStructFieldTypeGet(first, 0)) == first && first != 0L)
+	var file i32 = compiler.CxCompilerSourceFileAppendFon(cxir.CxStringPoolTextAppendFon([6]ui8{97UB, 115UB, 116UB, 46UB, 99UB, 120UB}, 6), source, size)
+	var ast i64 = compiler.CxCompilerSourceFilesParseFon()
+	var checked i32 = compiler.CxCompilerAstErrorCountReadFof(ast)
+	var first i64 = compiler.CxAstPackageStructTypeReadFon(ast, 0, 0)
+	printf("structs %d, handle %v, points back %v\n", compiler.CxAstPackageStructCountReadFof(ast, 0), first != 0L, reflect.CxPointerTargetTypeReadFof(reflect.CxStructFieldTypeReadFof(first, 0)) == first && first != 0L)
 }
 `
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {

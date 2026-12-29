@@ -30,7 +30,7 @@ func cxRunStateOpcodeCodeOfRow(opcode int, builtinName opcodetable.CXBuiltinName
 	switch builtinName {
 	case "glfw.SwapBuffers":
 		return CxRunStateCodeScreenFrameWait, false
-	case "cxir.CxProgramImageRun":
+	case "cxir.CxIrImageExecuteFon":
 		return CxRunStateCodeImageEndWait, false
 	case "osproc.RunOutputSplit", "osproc.RunWait":
 		return CxRunStateCodeHostAnswerWait, false

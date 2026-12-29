@@ -29,19 +29,19 @@ func main() {
 		size++
 		length = os.StandardInputLineReadFon(line)
 	}
-	var file i32 = compiler.CxCompilerSourceFileAppend(cxir.CxStringPoolTextAppend(name, nameLength), source, size)
-	var image i64 = compiler.CxCompilerProgramCompile()
-	var errors i32 = compiler.CxCompilerErrorCountGet()
+	var file i32 = compiler.CxCompilerSourceFileAppendFon(cxir.CxStringPoolTextAppendFon(name, nameLength), source, size)
+	var image i64 = compiler.CxCompilerSourceFilesCompileFon()
+	var errors i32 = compiler.CxCompilerErrorCountReadFof()
 	printf("file %d, image %v, errors %d\n", file, image > 0L, errors)
 	if image < 0L {
 		return
 	}
 	var encoded [65536]ui8
-	var encodedSize i32 = cxir.CxProgramImageFileEncode(image, encoded)
+	var encodedSize i32 = cxir.CxIrImageToFileBytesEncodeFon(image, encoded)
 	var hash ui32 = 2166136261U
 	for i = 0; i < encodedSize; i++ {
 		hash = (hash ^ ui8.ui32(encoded[i])) * 16777619U
 	}
 	printf("image %d bytes, hash %d\n", encodedSize, hash)
-	printf("run %d\n", cxir.CxProgramImageRun(image))
+	printf("run %d\n", cxir.CxIrImageExecuteFon(image))
 }

@@ -31,7 +31,7 @@ func (s *state) reflectTablePlace() {
 }
 
 // reflectCall gives a reflect, serialize or meta opcode the address of the
-// type table, and reflect.CxTypeOfValueGet the type number of its input,
+// type table, and reflect.CxValueTypeReadFof the type number of its input,
 // which the compiler knows. Any other library opcode is returned as it is.
 func (s *state) reflectCall(call ir.Instr, inputs []ast.CXTypeSignatureIndex) (ir.Instr, ReasonCode) {
 	if !ir.OpcodeTypeTableUses(call.InstrOpcode) {

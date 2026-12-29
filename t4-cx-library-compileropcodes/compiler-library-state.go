@@ -41,7 +41,7 @@ var Library LibraryState
 // The texts of the errors the library adds itself.
 var (
 	errorTextUnlinked   = []byte("error: this build of cx does not link the Go compiler, run the program with cx")
-	errorTextNoSource   = []byte("error: no source files, append one with compiler.CxCompilerSourceFileAppend")
+	errorTextNoSource   = []byte("error: no source files, append one with compiler.CxCompilerSourceFileAppendFon")
 	errorTextStoreFull  = []byte("error: the image does not fit the image store")
 	errorTextAstsFull   = []byte("error: every AST of the compiler library is in use, release one")
 	errorTextAstInvalid = []byte("error: no such AST")

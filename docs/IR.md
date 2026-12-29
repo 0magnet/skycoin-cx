@@ -956,7 +956,7 @@ as `execute.RunCompiled` does.
   `StopOpcodeInvalid`. The store is made for an image that enables
   `compiler` as for `cxir`, and `vm.ImageRunner` refuses an image that
   enables `compiler`, so its machine never needs a runner.
-  `cxir.CxProgramImageRelease` frees a slot of the store, whose next image
+  `cxir.CxIrImageReleaseFon` frees a slot of the store, whose next image
   Gid takes the next generation.
 * The memory of a machine ends with `ir.ImageCheckTailSizeBytes` zero bytes
   after the scratch, which no instruction of a lowered program reaches.
@@ -1187,7 +1187,7 @@ field or the program runs on vm.
 vm trusts its image: an operand, a jump or a call outside the image would
 make Go panic. `ir.ImageCheck` is the loader check of an image that did
 not come from the compiler, which `cx-core-image` runs on every file and
-`cxir.CxProgramImageRun` on every image (decision D153). It allocates
+`cxir.CxIrImageExecuteFon` on every image (decision D153). It allocates
 nothing and refuses an image when
 
 * the data segment starts inside the stack, or the memory passes 4 GiB,

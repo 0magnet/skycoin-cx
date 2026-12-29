@@ -46,19 +46,19 @@ func main() {
 			record.pairs = none
 			kept = append(kept, record.label)
 		}
-		var t i64 = reflect.CxTypeOfValueGet(record)
-		total = total + reflect.CxStructFieldCountGet(t) + reflect.CxStructFieldValueRead(record, t, 0, field)
+		var t i64 = reflect.CxValueTypeReadFof(record)
+		total = total + reflect.CxStructFieldCountReadFof(t) + reflect.CxStructFieldBytesReadFon(record, t, 0, field)
 		field[1] = 0UB
-		total = total + reflect.CxStructFieldValueWrite(record, t, 0, field) + record.count
-		total = total + serialize.CxSerializeValueEncode(record, t, buffer)
+		total = total + reflect.CxStructFieldBytesWriteFon(record, t, 0, field) + record.count
+		total = total + serialize.CxValueToBytesEncodeFon(record, t, buffer)
 		record.count = 0
 		record.label = ""
-		total = total + serialize.CxSerializeValueDecode(buffer, record, t) + record.count
+		total = total + serialize.CxValueFromBytesDecodeFon(buffer, record, t) + record.count
 		var last i32 = len(kept) - 1
 		kept[last] = string.Concatenation(record.label, "!")
 	}
 	var name [16]ui8
-	var length i32 = reflect.CxStringPoolTextRead(reflect.CxTypeNameGet(reflect.CxTypeOfValueGet(record)), name)
+	var length i32 = reflect.CxStringPoolTextReadFon(reflect.CxTypeNameGidReadFof(reflect.CxValueTypeReadFof(record)), name)
 	printf("%d %d %s %s %d %d %v\n", total, len(kept), kept[0], kept[24], length, name[0], record.pairs)
 }
 `
@@ -79,14 +79,14 @@ func main() {
 	var seed Seed
 	var types []i64
 	var words []str
-	var element i64 = reflect.CxStructFieldTypeGet(reflect.CxTypeOfValueGet(seed), 1)
+	var element i64 = reflect.CxStructFieldTypeReadFof(reflect.CxValueTypeReadFof(seed), 1)
 	for i := 1; i < 20; i++ {
-		types = append(types, meta.CxArrayTypeCreate(element, i))
-		types = append(types, meta.CxSliceTypeCreate(element))
-		words = append(words, sprintf("%d:%d", i, reflect.CxTypeSizeInBytesGet(types[len(types) - 2])))
+		types = append(types, meta.CxArrayTypeCreateFon(element, i))
+		types = append(types, meta.CxSliceTypeCreateFon(element))
+		words = append(words, sprintf("%d:%d", i, reflect.CxTypeSizeInBytesReadFof(types[len(types) - 2])))
 	}
 	for i := 0; i < len(words); i++ {
-		printf("%s %d\n", words[i], reflect.CxTypeKindGet(types[2 * i + 1]))
+		printf("%s %d\n", words[i], reflect.CxTypeKindReadFof(types[2 * i + 1]))
 	}
 }
 `
@@ -130,7 +130,7 @@ var state State
 func StateSave() {
 	global state
 	state.save.area = state.area
-	var count i32 = serialize.CxSerializeValueEncode(state.save, reflect.CxTypeOfValueGet(state.save), state.saveBytes)
+	var count i32 = serialize.CxValueToBytesEncodeFon(state.save, reflect.CxValueTypeReadFof(state.save), state.saveBytes)
 	var bytes []ui8
 	for k := 0; k < count; k++ {
 		bytes = append(bytes, state.saveBytes[k])
@@ -149,8 +149,8 @@ func StateLoad() {
 		printf("no save\n")
 		return
 	}
-	var t i64 = reflect.CxTypeOfValueGet(state.save)
-	var size i32 = serialize.CxSerializeEncodedSizeInBytesGet(t)
+	var t i64 = reflect.CxValueTypeReadFof(state.save)
+	var size i32 = serialize.CxTypeEncodedSizeInBytesComputeFof(t)
 	var bytes []ui8
 	var read bool
 	bytes, read = os.FileDescriptorUi8SliceReadFon(file, bytes, i32.ui64(size))
@@ -161,7 +161,7 @@ func StateLoad() {
 	for k := 0; k < size; k++ {
 		state.saveBytes[k] = bytes[k]
 	}
-	state.loaded = serialize.CxSerializeValueDecode(state.saveBytes, state.save, t) == size
+	state.loaded = serialize.CxValueFromBytesDecodeFon(state.saveBytes, state.save, t) == size
 	state.area = state.save.area
 }
 
@@ -266,7 +266,7 @@ func main() {
 	for i := 0; i < 50; i++ {
 		words = append(words, i32.str(i))
 	}
-	var t i64 = reflect.CxTypeOfValueGet(named)
+	var t i64 = reflect.CxValueTypeReadFof(named)
 	var buffer [8]ui8
 	var found i32
 	var sum i32
@@ -274,7 +274,7 @@ func main() {
 		buffer[0] = i32.ui8(address % 256)
 		buffer[1] = i32.ui8((address / 256) % 256)
 		buffer[2] = i32.ui8(address / 65536)
-		if serialize.CxSerializeValueDecode(buffer, named, t) == 8 {
+		if serialize.CxValueFromBytesDecodeFon(buffer, named, t) == 8 {
 			found++
 			sum = (sum * 31 + address) % 1000003
 		}
@@ -304,11 +304,11 @@ func main() {
 	for i := 0; i < len(text); i++ {
 		source[i] = text[i]
 	}
-	var file i32 = compiler.CxCompilerSourceFileAppend(cxir.CxStringPoolTextAppend([4]ui8{97UB, 46UB, 99UB, 120UB}, 4), source, len(text))
-	var parsed i64 = compiler.CxCompilerSourceParse()
-	var first i64 = compiler.CxAstPackageStructGet(parsed, 0, 0)
-	printf("%d %d %d %v\n", file, compiler.CxCompilerProgramTypeCheck(parsed), reflect.CxStructFieldCountGet(first), reflect.CxPointerElementTypeGet(reflect.CxStructFieldTypeGet(first, 0)) == first)
-	printf("%d\n", reflect.CxStructFieldCountGet(reflect.CxTypeOfValueGet(own)))
+	var file i32 = compiler.CxCompilerSourceFileAppendFon(cxir.CxStringPoolTextAppendFon([4]ui8{97UB, 46UB, 99UB, 120UB}, 4), source, len(text))
+	var parsed i64 = compiler.CxCompilerSourceFilesParseFon()
+	var first i64 = compiler.CxAstPackageStructTypeReadFon(parsed, 0, 0)
+	printf("%d %d %d %v\n", file, compiler.CxCompilerAstErrorCountReadFof(parsed), reflect.CxStructFieldCountReadFof(first), reflect.CxPointerTargetTypeReadFof(reflect.CxStructFieldTypeReadFof(first, 0)) == first)
+	printf("%d\n", reflect.CxStructFieldCountReadFof(reflect.CxValueTypeReadFof(own)))
 }
 `
 
@@ -330,9 +330,9 @@ var made []i64
 func onRune(letter i32) (mapped i32) {
 	global made
 	var seed Seed
-	var t i64 = reflect.CxTypeOfValueGet(seed)
-	made = append(made, meta.CxArrayTypeCreate(reflect.CxStructFieldTypeGet(t, 1), len(made) + 2))
-	mapped = letter + reflect.CxStructFieldCountGet(t)
+	var t i64 = reflect.CxValueTypeReadFof(seed)
+	made = append(made, meta.CxArrayTypeCreateFon(reflect.CxStructFieldTypeReadFof(t, 1), len(made) + 2))
+	mapped = letter + reflect.CxStructFieldCountReadFof(t)
 }
 
 func main() {
@@ -342,7 +342,7 @@ func main() {
 		words = append(words, gostrings.Map(onRune, "abc"))
 	}
 	for i := 0; i < len(made); i++ {
-		printf("%d ", reflect.CxTypeSizeInBytesGet(made[i]))
+		printf("%d ", reflect.CxTypeSizeInBytesReadFof(made[i]))
 	}
 	printf("%v\n", words)
 }

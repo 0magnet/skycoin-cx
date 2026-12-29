@@ -40,7 +40,7 @@ type Machine struct {
 	MachineImageStore  *ir.ImageStore
 	MachineImageRunner *ImageRunner
 	// MachineCompiler runs the opcodes of sys/compiler, nil where the Go
-	// compiler is not linked and for an image CxProgramImageRun runs.
+	// compiler is not linked and for an image CxIrImageExecuteFon runs.
 	MachineCompiler CompilerOpcodeRunner
 	// MachineHostProvider runs the file commands of the slow path, set by
 	// the host as CXProgram.ProgramHostProvider is, docs/Sandbox.md.

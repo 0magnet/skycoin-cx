@@ -36,21 +36,21 @@ func main() {
 	numbers = append(numbers, 258)
 	numbers = append(numbers, -1)
 	var t i64
-	t = reflect.CxTypeOfValueGet(numbers)
-	printf("[]i32 encoded size %d\n", serialize.CxSerializeEncodedSizeInBytesGet(t))
-	count = serialize.CxSerializeValueEncode(numbers, t, buffer)
+	t = reflect.CxValueTypeReadFof(numbers)
+	printf("[]i32 encoded size %d\n", serialize.CxTypeEncodedSizeInBytesComputeFof(t))
+	count = serialize.CxValueToBytesEncodeFon(numbers, t, buffer)
 	bytesShow("[]i32", buffer, count)
 
 	var room []i32
 	room = resize(room, 4)
-	count = serialize.CxSerializeValueDecode(buffer, room, t)
+	count = serialize.CxValueFromBytesDecodeFon(buffer, room, t)
 	printf("[]i32 read %d, len %d: %d %d %d\n", count, len(room), room[0], room[1], room[2])
 
 	var none []i32
-	printf("[]i32 into a nil slice read %d, len %d\n", serialize.CxSerializeValueDecode(buffer, none, t), len(none))
+	printf("[]i32 into a nil slice read %d, len %d\n", serialize.CxValueFromBytesDecodeFon(buffer, none, t), len(none))
 
 	var empty []i32
-	count = serialize.CxSerializeValueEncode(empty, t, buffer)
+	count = serialize.CxValueToBytesEncodeFon(empty, t, buffer)
 	bytesShow("nil []i32", buffer, count)
 
 	var bag Bag
@@ -62,15 +62,15 @@ func main() {
 	pair.key = 2UB
 	pair.value = -2H
 	bag.pairs = append(bag.pairs, pair)
-	t = reflect.CxTypeOfValueGet(bag)
-	printf("Bag encoded size %d\n", serialize.CxSerializeEncodedSizeInBytesGet(t))
-	count = serialize.CxSerializeValueEncode(bag, t, buffer)
+	t = reflect.CxValueTypeReadFof(bag)
+	printf("Bag encoded size %d\n", serialize.CxTypeEncodedSizeInBytesComputeFof(t))
+	count = serialize.CxValueToBytesEncodeFon(bag, t, buffer)
 	bytesShow("Bag", buffer, count)
 
 	var bagBack Bag
 	var pairs []Pair
 	pairs = resize(pairs, 2)
 	bagBack.pairs = pairs
-	count = serialize.CxSerializeValueDecode(buffer, bagBack, t)
+	count = serialize.CxValueFromBytesDecodeFon(buffer, bagBack, t)
 	printf("Bag read %d: id %d, %d pairs, %d %d, %d %d\n", count, bagBack.id, len(bagBack.pairs), ui8.i32(bagBack.pairs[0].key), bagBack.pairs[0].value, ui8.i32(bagBack.pairs[1].key), bagBack.pairs[1].value)
 }

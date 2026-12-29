@@ -4,19 +4,16 @@
 # the rules and the plan, skycoin-cx#569. Each name below stays because it
 # spells a name that leaves the process (rule R10 of docs/NamingStandard.md).
 #
-# Opcode constants and Op functions spell the CX function they number, as
-# every row of OpcodeLifecycleTable does: cxir.CxProgramImageDataStartGet,
-# Read and Write (rows 929 to 931, decision D153),
-# and compiler.CxCompilerErrorMessageRead (row 964). CX programs call them by
-# these names, as
-# t8-cx-command-cx/run-cxir_test.go does. The ir constants are
-# ir.OpcodeNameTable without the Opcode prefix, the text that
-# cxir.CxOpcodeNameGet returns to a program and cxir.CxOpcodeByNameGet looks
-# up.
+# The opcode constants and the IR opcode names spell the CX functions as they
+# were named before language version 2612290004, such as
+# cxir.CxProgramImageDataRead and compiler.CxCompilerErrorMessageRead. The IR
+# names are ir.OpcodeNameTable without the Opcode prefix, the text that
+# cxir.CxIrOpcodeNameGidReadFof gives to a program and
+# cxir.CxIrOpcodeByNameFindFof looks up.
 #
 # The data segment is the memory segment that mem(data) selects in CX
 # (ast.AffordanceMemoryNames), beside the stack and the heap, and the word
-# the cxir functions above spell. The ir, vm, lowering, llvm and ast names
+# the IR opcode names above spell. The ir, vm, lowering, llvm and ast names
 # keep that word, so one concept has one word in CX and Go (rule R3).
 #
 # Root under TinyGo keeps the method set of os.Root, as
@@ -51,10 +48,6 @@ t3-cx-runtime-vm/vm-machine.go|field|Machine|machineDataEnd
 t4-cx-compiler-lower/reason-code.go|enum_value||ReasonOperandOutsideData
 t4-cx-compiler-lower/lower-state.go|field|state|stateDataEnd
 t4-cx-compiler-lower/lower-state.go|field|state|stateDataStart
-t4-cx-library-compileropcodes/compiler-opcodes.go|function||OpCxCompilerErrorMessageRead
-t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataRead
-t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataStartGet
-t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataWrite
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferData
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferSubData
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglGetProgramInfoLog
@@ -174,58 +167,6 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cipher.Sha256OfBytes
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cipher.SignatureRecoverPubKey
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cipher.SignatureSign
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cipher.SignatureVerify
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageFunctionCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageFunctionGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageGlobalCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageGlobalNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageStructCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxAstPackageStructGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerAstRelease
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerErrorCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerErrorMessageRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerErrorSourceLineGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerProgramCompile
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerProgramLower
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerProgramTypeCheck
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerSourceFileAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||compiler.CxCompilerSourceParse
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxOpcodeByNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxOpcodeLibraryRequiredGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxOpcodeNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionFrameSizeInBytesGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionInputCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionInputSlotRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionInstructionAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionInstructionCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionInstructionRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionInstructionWrite
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionLocalCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionLocalRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionOutputCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramFunctionOutputSlotRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageCreate
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageCurrentGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageDataRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageDataStartGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageDataWrite
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageEntryInitFunctionGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageEntryMainFunctionGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageEntryMainFunctionSet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageFileDecode
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageFileEncode
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageFunctionCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageRelease
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageRun
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramImageStackSizeInBytesGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxProgramLocalNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxSourceFileNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxSourceLineAtProgramCounterRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxStringPoolTextAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||cxir.CxStringPoolTextRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.abs
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.acos
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.add
@@ -469,21 +410,6 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui32
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui64
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui8
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.uneq
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxArrayTypeCreate
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxFunctionDefinitionBegin
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxFunctionDefinitionFinish
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxFunctionDefinitionInputAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxFunctionDefinitionOutputAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxPackageDefinitionBegin
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxPackageDefinitionFinish
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxPackageDefinitionNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxPointerTypeCreate
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxSliceTypeCreate
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxStringPoolTextAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxStructDefinitionBegin
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxStructDefinitionFieldAppend
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxStructDefinitionFinish
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||meta.CxStructDefinitionMethodAppend
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.Clock
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.Close
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.Read
@@ -509,37 +435,9 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunStart
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||osproc.RunWait
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.eq
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.uneq
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxArrayElementTypeGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxArrayLengthGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxFunctionInputCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxFunctionInputTypeGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxFunctionNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxFunctionOutputCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxFunctionOutputTypeGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxPointerElementTypeGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxSliceElementTypeGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStringPoolTextRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructFieldCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructFieldNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructFieldOffsetInBytesGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructFieldOrdinalByNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructFieldTypeGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructFieldValueRead
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructFieldValueWrite
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructMethodCountGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructMethodFunctionGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxStructMethodNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxTypeAlignmentInBytesGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxTypeKindGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxTypeNameGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxTypeOfValueGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||reflect.CxTypeSizeInBytesGet
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||regexp.Compile
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||regexp.MustCompile
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||regexp.Regexp.Find
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||serialize.CxSerializeEncodedSizeInBytesGet
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||serialize.CxSerializeValueDecode
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||serialize.CxSerializeValueEncode
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||string.ByteIndexOfFirstSubstring
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||string.ByteIndexOfLastSubstring
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||string.ByteLength

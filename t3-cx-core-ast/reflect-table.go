@@ -7,7 +7,7 @@ import (
 
 // ReflectTable is the type table of the reflect library for one program
 // (decision D150). ReflectTableTypes gives the type number of the value
-// each reflect.CxTypeOfValueGet call passes, by the signature of its input.
+// each reflect.CxValueTypeReadFof call passes, by the signature of its input.
 type ReflectTable struct {
 	ReflectTableBytes []byte
 	ReflectTableTypes map[CXTypeSignatureIndex]int32
@@ -21,7 +21,7 @@ func ReflectTableUsed(prgrm *CXProgram) bool {
 }
 
 // ReflectTableBuild builds the type table of prgrm from the values its
-// reflect.CxTypeOfValueGet calls pass and every type they reach, in function
+// reflect.CxValueTypeReadFof calls pass and every type they reach, in function
 // and expression order, so every form builds the same bytes. It runs before
 // the run, never in the run loop.
 // A program that calls the meta library gets room for the records meta adds,

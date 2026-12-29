@@ -35,14 +35,14 @@ func main() {
 	var total i32
 	var i i32
 	for i = 0; i < 100; i++ {
-		t = reflect.CxTypeOfValueGet(pair)
-		total = total + reflect.CxTypeKindGet(t) + reflect.CxStructFieldCountGet(t) + reflect.CxStructFieldOffsetInBytesGet(t, 1)
-		total = total + reflect.CxArrayLengthGet(reflect.CxStructFieldTypeGet(t, 1))
-		total = total + reflect.CxFunctionInputCountGet(reflect.CxStructMethodFunctionGet(t, 0))
-		total = total + reflect.CxStructFieldOrdinalByNameGet(t, reflect.CxStructFieldNameGet(t, 1))
-		total = total + reflect.CxStructFieldValueRead(pair, t, 0, buffer)
-		total = total + reflect.CxStructFieldValueWrite(pair, t, 0, buffer)
-		total = total + reflect.CxStringPoolTextRead(reflect.CxTypeNameGet(t), buffer)
+		t = reflect.CxValueTypeReadFof(pair)
+		total = total + reflect.CxTypeKindReadFof(t) + reflect.CxStructFieldCountReadFof(t) + reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(t, 1)
+		total = total + reflect.CxArrayElementCountReadFof(reflect.CxStructFieldTypeReadFof(t, 1))
+		total = total + reflect.CxFunctionInputCountReadFof(reflect.CxStructMethodFunctionReadFof(t, 0))
+		total = total + reflect.CxStructFieldOrdinalByNameFindFof(t, reflect.CxStructFieldNameGidReadFof(t, 1))
+		total = total + reflect.CxStructFieldBytesReadFon(pair, t, 0, buffer)
+		total = total + reflect.CxStructFieldBytesWriteFon(pair, t, 0, buffer)
+		total = total + reflect.CxStringPoolTextReadFon(reflect.CxTypeNameGidReadFof(t), buffer)
 	}
 	printf("%d\n", total)
 }

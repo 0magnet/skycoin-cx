@@ -11,35 +11,35 @@ import (
 func MetaOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 908:
-		OpCxStructDefinitionBegin(prgrm, inputs, outputs)
+		OpCxStructDefinitionStartFon(prgrm, inputs, outputs)
 	case 909:
-		OpCxStructDefinitionFieldAppend(prgrm, inputs, outputs)
+		OpCxStructDefinitionFieldAppendFon(prgrm, inputs, outputs)
 	case 910:
-		OpCxStructDefinitionMethodAppend(prgrm, inputs, outputs)
+		OpCxStructDefinitionMethodAppendFon(prgrm, inputs, outputs)
 	case 911:
-		OpCxStructDefinitionFinish(prgrm, inputs, outputs)
+		OpCxStructDefinitionFinishFon(prgrm, inputs, outputs)
 	case 912:
-		OpCxArrayTypeCreate(prgrm, inputs, outputs)
+		OpCxArrayTypeCreateFon(prgrm, inputs, outputs)
 	case 913:
-		OpCxSliceTypeCreate(prgrm, inputs, outputs)
+		OpCxSliceTypeCreateFon(prgrm, inputs, outputs)
 	case 914:
-		OpCxPointerTypeCreate(prgrm, inputs, outputs)
+		OpCxPointerTypeCreateFon(prgrm, inputs, outputs)
 	case 915:
-		OpCxFunctionDefinitionBegin(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionStartFon(prgrm, inputs, outputs)
 	case 916:
-		OpCxFunctionDefinitionInputAppend(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionInputAppendFon(prgrm, inputs, outputs)
 	case 917:
-		OpCxFunctionDefinitionOutputAppend(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionOutputAppendFon(prgrm, inputs, outputs)
 	case 918:
-		OpCxFunctionDefinitionFinish(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionFinishFon(prgrm, inputs, outputs)
 	case 919:
-		OpCxPackageDefinitionBegin(prgrm, inputs, outputs)
+		OpCxPackageDefinitionStartFon(prgrm, inputs, outputs)
 	case 920:
-		OpCxPackageDefinitionFinish(prgrm, inputs, outputs)
+		OpCxPackageDefinitionFinishFon(prgrm, inputs, outputs)
 	case 921:
-		OpCxPackageDefinitionNameGet(prgrm, inputs, outputs)
+		OpCxPackageDefinitionNameGidReadFof(prgrm, inputs, outputs)
 	case 922:
-		OpCxStringPoolTextAppend(prgrm, inputs, outputs)
+		OpCxStringPoolTextAppendFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}
