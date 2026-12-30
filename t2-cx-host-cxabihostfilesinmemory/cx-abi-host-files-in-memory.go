@@ -20,8 +20,8 @@ type CxAbiHostFilesInMemory struct {
 // false when states is full. An option of 0 or below takes its default, but for the
 // start of the wall clock. The caller removes the state after the run.
 func CxAbiHostFilesInMemoryCreateFon(states *cxabi.CxAbiHostStateMng, options CxAbiHostFilesInMemoryOptions) (*CxAbiHostFilesInMemory, bool) {
-	gid := states.CxAbiHostStateCreateFon()
-	state := states.CxAbiHostStateFindFof(gid)
+	gid := states.CxAbiHostStateCreate()
+	state := states.CxAbiHostStateFind(gid)
 	if state == nil {
 		return nil, false
 	}
@@ -52,7 +52,7 @@ func CxAbiHostFilesInMemoryCreateFon(states *cxabi.CxAbiHostStateMng, options Cx
 // CxAbiHostCommandExecuteFon executes command in place and never ends the program. After
 // the state is removed every command gives CxAbiCommandStructErrorCodeCommandUnsupported.
 func (host *CxAbiHostFilesInMemory) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
-	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
+	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFind(host.CxAbiHostFilesInMemoryStateGid)
 	if state == nil {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeCommandUnsupported)
 		return true
@@ -64,7 +64,7 @@ func (host *CxAbiHostFilesInMemory) CxAbiHostCommandExecuteFon(command cxabi.CxA
 // CxAbiHostCxIrRunStateStartFon keeps the state of the new run in the state of the
 // environment.
 func (host *CxAbiHostFilesInMemory) CxAbiHostCxIrRunStateStartFon() *cxabi.CxAbiCxIrRunState {
-	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
+	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFind(host.CxAbiHostFilesInMemoryStateGid)
 	if state == nil {
 		return nil
 	}

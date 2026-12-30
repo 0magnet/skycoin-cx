@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"slices"
 
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	cxabihostfilesinmemory "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostfilesinmemory"
@@ -14,7 +13,7 @@ import (
 // cxAbiHostServerStateCommandExecute executes one command in place and sends its output. The
 // output of cx-ir-run_wait-for-exit-code goes out at the end of the run.
 func (server *CxAbiHostServerState) cxAbiHostServerStateCommandExecute(event cxAbiHostConnectionCommand) {
-	connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFindFof(event.cxAbiHostConnectionCommandConnectionGid)
+	connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFind(event.cxAbiHostConnectionCommandConnectionGid)
 	if connection == nil {
 		return
 	}
@@ -38,7 +37,7 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateCommandExecute(event cxA
 			commandError = cxabi.CxAbiCommandStructErrorCodeHostStateGidInvalid
 			break
 		}
-		run := &server.cxAbiHostServerStateCxIrRuns[gidtag.GidSlotIndex(int64(gid))]
+		run := &server.cxAbiHostServerStateCxIrRuns[cxabi.CxAbiHostStateGidReadIndex(gid)]
 		switch definition.CxAbiCommandStructDefinitionTypeCode {
 		case CxAbiHostServerCommandStructTypeCodeHostStateRemove:
 			server.cxAbiHostServerStateHostStateRemove(connection, gid)
@@ -78,7 +77,7 @@ func (server *CxAbiHostServerState) hostStateCreate(connection *CxAbiHostConnect
 	}
 	gid := host.CxAbiHostFilesInMemoryStateGid
 	connection.CxAbiHostConnectionHostStateGids = append(connection.CxAbiHostConnectionHostStateGids, gid)
-	server.cxAbiHostServerStateCxIrRuns[gidtag.GidSlotIndex(int64(gid))] = cxAbiHostServerCxIrRun{cxAbiHostServerCxIrRunHost: host, cxAbiHostServerCxIrRunFileSystem: fileSystem}
+	server.cxAbiHostServerStateCxIrRuns[cxabi.CxAbiHostStateGidReadIndex(gid)] = cxAbiHostServerCxIrRun{cxAbiHostServerCxIrRunHost: host, cxAbiHostServerCxIrRunFileSystem: fileSystem}
 	command.CxAbiCommandStructFieldWriteFon(CxAbiHostServerHostStateCreateOutputHostStateGidOffset, int64(gid))
 	return cxabi.CxAbiCommandStructErrorCodeNone
 }
@@ -87,7 +86,7 @@ func (server *CxAbiHostServerState) hostStateCreate(connection *CxAbiHostConnect
 // its run. The slot is free when the run has ended.
 func (server *CxAbiHostServerState) cxAbiHostServerStateHostStateRemove(connection *CxAbiHostConnection, gid cxabi.CxAbiHostStateGid) {
 	connection.CxAbiHostConnectionHostStateGids = slices.DeleteFunc(connection.CxAbiHostConnectionHostStateGids, func(allowed cxabi.CxAbiHostStateGid) bool { return allowed == gid })
-	run := &server.cxAbiHostServerStateCxIrRuns[gidtag.GidSlotIndex(int64(gid))]
+	run := &server.cxAbiHostServerStateCxIrRuns[cxabi.CxAbiHostStateGidReadIndex(gid)]
 	if run.cxAbiHostServerCxIrRunRunningCheckFof() {
 		run.cxAbiHostServerCxIrRunHostStateRemoved = true
 		run.cxAbiHostServerCxIrRunStop()
@@ -97,8 +96,8 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateHostStateRemove(connecti
 }
 
 func (server *CxAbiHostServerState) cxAbiHostServerStateHostStateRelease(gid cxabi.CxAbiHostStateGid) {
-	server.cxAbiHostServerStateCxIrRuns[gidtag.GidSlotIndex(int64(gid))] = cxAbiHostServerCxIrRun{}
-	server.cxAbiHostServerStateHostStates.CxAbiHostStateRemoveFon(gid)
+	server.cxAbiHostServerStateCxIrRuns[cxabi.CxAbiHostStateGidReadIndex(gid)] = cxAbiHostServerCxIrRun{}
+	server.cxAbiHostServerStateHostStates.CxAbiHostStateRemove(gid)
 }
 
 // cxIrRunStart starts a run of the CX source in command on its own goroutine.
@@ -110,7 +109,7 @@ func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gi
 	if run.cxAbiHostServerCxIrRunRunningCheckFof() {
 		return cxabi.CxAbiCommandStructErrorCodeCxIrRunNotEnded
 	}
-	if state := server.cxAbiHostServerStateHostStates.CxAbiHostStateFindFof(gid); state != nil {
+	if state := server.cxAbiHostServerStateHostStates.CxAbiHostStateFind(gid); state != nil {
 		state.CxAbiHostStateCxIrRunRemoveFon()
 	}
 	stop, runStop := context.WithCancel(context.Background())
@@ -137,12 +136,12 @@ func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gi
 // agent that waits for it.
 func (server *CxAbiHostServerState) cxAbiHostServerStateCxIrRunEnd(end cxAbiHostServerCxIrRunEnd) {
 	server.cxAbiHostServerStateRunningCount--
-	run := &server.cxAbiHostServerStateCxIrRuns[gidtag.GidSlotIndex(int64(end.cxAbiHostServerCxIrRunEndHostStateGid))]
+	run := &server.cxAbiHostServerStateCxIrRuns[cxabi.CxAbiHostStateGidReadIndex(end.cxAbiHostServerCxIrRunEndHostStateGid)]
 	run.cxAbiHostServerCxIrRunEnded, run.cxAbiHostServerCxIrRunExitCode = true, end.cxAbiHostServerCxIrRunEndExitCode
 	if command := run.cxAbiHostServerCxIrRunExitCodeRead; command != nil {
 		run.cxAbiHostServerCxIrRunExitCodeRead = nil
 		command.CxAbiCommandStructErrorCodeWriteFon(cxIrRunExitCodeRead(run, command))
-		if connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFindFof(run.cxAbiHostServerCxIrRunExitCodeReadConnection); connection != nil {
+		if connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFind(run.cxAbiHostServerCxIrRunExitCodeReadConnection); connection != nil {
 			connection.cxAbiHostConnectionOutputs <- command
 		}
 	}

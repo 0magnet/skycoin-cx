@@ -36,7 +36,7 @@ func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []b
 // the commands of the LLM.
 func TestFunctionalSandboxMemoryHostGids(t *testing.T) {
 	memory := make([]byte, 8+cxabi.CxAbiBufferMemorySizeBytes)
-	states := cxabi.CxAbiHostStateMngMakeFof(2)
+	states := cxabi.CxAbiHostStateMngMake(2)
 	owner, other := filesInMemoryTestHost(t, states, CxAbiHostFilesInMemoryOptions{}), filesInMemoryTestHost(t, states, CxAbiHostFilesInMemoryOptions{})
 	path, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeStringCreate, "a", 1)
 	file, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeOsFileCreate, "", path)
@@ -67,7 +67,7 @@ func TestFunctionalSandboxMemoryHostGids(t *testing.T) {
 // The numbers are the same on every platform, and the clocks stop at the
 // largest time and do not go back.
 func TestFunctionalSandboxMemoryHostClockRandom(t *testing.T) {
-	host := filesInMemoryTestHost(t, cxabi.CxAbiHostStateMngMakeFof(1), CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 5})
+	host := filesInMemoryTestHost(t, cxabi.CxAbiHostStateMngMake(1), CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 5})
 	for index, step := range []struct {
 		commandType cxabi.CxAbiCommandStructTypeCode
 		inputs      []int64
@@ -101,7 +101,7 @@ func filesInMemoryTestHost(t *testing.T, states *cxabi.CxAbiHostStateMng, option
 // Two states of one manager give the same outputs for equal seeds, also when their
 // commands alternate. A removed state executes nothing, and its slot starts empty.
 func TestFunctionalFilesInMemoryStates(t *testing.T) {
-	states := cxabi.CxAbiHostStateMngMakeFof(2)
+	states := cxabi.CxAbiHostStateMngMake(2)
 	options := CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsRandomSeed: [32]byte{7}}
 	hosts := []*CxAbiHostFilesInMemory{filesInMemoryTestHost(t, states, options), filesInMemoryTestHost(t, states, options)}
 	if _, created := CxAbiHostFilesInMemoryCreateFon(states, options); created {
@@ -115,13 +115,13 @@ func TestFunctionalFilesInMemoryStates(t *testing.T) {
 		}
 	}
 	for _, host := range hosts {
-		state := states.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
+		state := states.CxAbiHostStateFind(host.CxAbiHostFilesInMemoryStateGid)
 		if reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(host); state.CxAbiHostStateCxIrRunState != reference.CxAbiCxIrRunHostReferenceState {
 			t.Error("the state does not hold its program run")
 		}
 	}
 	removed := hosts[0]
-	if !states.CxAbiHostStateRemoveFon(removed.CxAbiHostFilesInMemoryStateGid) || states.CxAbiHostStateRemoveFon(removed.CxAbiHostFilesInMemoryStateGid) {
+	if !states.CxAbiHostStateRemove(removed.CxAbiHostFilesInMemoryStateGid) || states.CxAbiHostStateRemove(removed.CxAbiHostFilesInMemoryStateGid) {
 		t.Error("a state is not removed exactly once")
 	}
 	next := filesInMemoryTestHost(t, states, options)
@@ -131,9 +131,9 @@ func TestFunctionalFilesInMemoryStates(t *testing.T) {
 	if time, _ := sandboxMemoryTestRun(t, next, nil, cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, ""); time != 0 {
 		t.Errorf("a new state starts at %d", time)
 	}
-	states.CxAbiHostStateMngTeardownFon()
-	if states.CxAbiHostStateCountReadFof() != 0 {
-		t.Errorf("%d states live after the teardown", states.CxAbiHostStateCountReadFof())
+	states.CxAbiHostStateRemoveAll()
+	if states.CxAbiHostStateReadCount() != 0 {
+		t.Errorf("%d states live after the teardown", states.CxAbiHostStateReadCount())
 	}
 	if _, commandError := sandboxMemoryTestRun(t, hosts[1], nil, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, ""); commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
 		t.Errorf("a state after the teardown gives error %d", commandError)

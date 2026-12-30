@@ -22,7 +22,7 @@ func sandboxMemoryTestRun(t *testing.T, options cxabihostfilesinmemory.CxAbiHost
 	if options.CxAbiHostFilesInMemoryOptionsFileSystem == nil {
 		options.CxAbiHostFilesInMemoryOptionsFileSystem = sandbox.FileSystemMemoryMake()
 	}
-	host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMakeFof(1), options)
+	host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), options)
 	if !created {
 		t.Fatal("no free state")
 	}
@@ -206,7 +206,7 @@ func TestIntegrationSandboxMemorySeparate(t *testing.T) {
 	const want = "errors 0 1001 0 0 0, number -6013934507156142119\nerrors 0, sys/os has the file true\n"
 	var fileSystems [2]*sandbox.FileSystemMemory
 	ended := make(chan executionRecordRun, len(fileSystems))
-	states := cxabi.CxAbiHostStateMngMakeFof(len(fileSystems))
+	states := cxabi.CxAbiHostStateMngMake(len(fileSystems))
 	for index := range fileSystems {
 		fileSystems[index] = sandbox.FileSystemMemoryMake()
 		source := strings.NewReplacer("NUMBER", strconv.Itoa(index+1), "OTHER", strconv.Itoa(2-index)).Replace(sandboxMemorySeparateSource)

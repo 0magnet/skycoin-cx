@@ -236,7 +236,7 @@ func BenchmarkServerRunCommands(b *testing.B) {
 	})
 	b.Run("alone", func(b *testing.B) {
 		for b.Loop() {
-			host, _ := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMakeFof(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{})
+			host, _ := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{})
 			var stdout bytes.Buffer
 			if code := SourceFilesExecuteFon([]string{"--enable=" + cxAbiHostServerLibraries}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsSourceText: serverCommandBenchmarkSource, SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsCxAbiHost: host}); code != valuetypes.CXSuccess {
 				b.Fatalf("exit %d %s", code, stdout.String())
