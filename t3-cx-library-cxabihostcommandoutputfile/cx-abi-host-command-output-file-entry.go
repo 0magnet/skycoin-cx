@@ -14,7 +14,7 @@ const commandOutputFileHeader = "cx-host-abi record 1\n"
 
 // An entry is the command type as u16, the checksum of the inputs and of the
 // output bytes as u32, the error and the outputs as i64, all little endian. The
-// bytes that a command read into a byte buffer or the tokens of a decode follow. The last entry
+// bytes that a command read from outside or the tokens of a decode follow. The last entry
 // is cxAbiHostCommandOutputFileEntryEnd and the count of commands as i64.
 const (
 	cxAbiHostCommandOutputFileEntryEnd             = 0
@@ -37,9 +37,16 @@ func (addresses *bufferAddresses) bufferAddressLearn(command cxabi.CxAbiCommandS
 	}
 }
 
-// bufferBytes returns byteCount bytes of the byte buffer that command names, nil when
-// they lie outside.
-func (addresses *bufferAddresses) bufferBytes(command cxabi.CxAbiCommandStructBytes, byteCount int64, bufferMemory []byte) []byte {
+// hostBytes returns byteCount bytes of the byte buffer that command names, or of the struct of
+// a command that reads into it, nil when they lie outside.
+func (addresses *bufferAddresses) hostBytes(command cxabi.CxAbiCommandStructBytes, byteCount int64, bufferMemory []byte) []byte {
+	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct {
+		content := command[cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset:]
+		if byteCount < 0 || byteCount > int64(len(content)) {
+			return nil
+		}
+		return content[:byteCount]
+	}
 	gidOffset := bufferGidOffset(command.CxAbiCommandStructTypeCodeReadFof())
 	index := uint32(command.CxAbiCommandStructFieldReadFof(gidOffset))
 	position := command.CxAbiCommandStructFieldReadFof(gidOffset + cxabi.CxAbiCommandStructFieldSizeBytes)
@@ -60,11 +67,11 @@ func (addresses *bufferAddresses) inputChecksum(command cxabi.CxAbiCommandStruct
 	commandType := command.CxAbiCommandStructTypeCodeReadFof()
 	fieldsEnd := commandInputsEnd(commandType)
 	checksum := crc32.Update(uint32(commandType), cxAbiHostCommandOutputFileChecksumTable, command[cxabi.CxAbiCommandStructHeaderSizeBytes:fieldsEnd])
-	switch commandType {
-	case cxabi.CxAbiCommandStructTypeCodeStringCreate, cxabi.CxAbiCommandStructTypeCodeByteBufferWriteBytesFromCommandStruct:
+	switch {
+	case commandType.CxAbiCommandStructTypeCodeInputBytesCheckFof():
 		checksum = crc32.Update(checksum, cxAbiHostCommandOutputFileChecksumTable, command[cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]:])
-	case cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromByteBuffer:
-		checksum = crc32.Update(checksum, cxAbiHostCommandOutputFileChecksumTable, addresses.bufferBytes(command, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructOsFileDescriptorWriteBytesFromByteBufferInputOsFileByteCountToWriteOffset), bufferMemory))
+	case commandType == cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromByteBuffer:
+		checksum = crc32.Update(checksum, cxAbiHostCommandOutputFileChecksumTable, addresses.hostBytes(command, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructOsFileDescriptorWriteBytesFromByteBufferInputOsFileByteCountToWriteOffset), bufferMemory))
 	}
 	return checksum
 }

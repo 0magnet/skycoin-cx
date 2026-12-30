@@ -41,7 +41,7 @@ func (state *CxAbiHostState) fileClose(command CxAbiCommandStructBytes) {
 	command.CxAbiCommandStructErrorCodeWriteFon(state.CxAbiHostStateFileSystem.CxAbiHostFileSystemFileCloseFon(resource))
 }
 
-// fileBytesRead reads into the buffer in place.
+// fileBytesRead reads into the byte buffer or the struct in place.
 func (state *CxAbiHostState) fileBytesRead(command CxAbiCommandStructBytes, bufferMemory []byte) {
 	resource, access, content, commandError := state.fileBytes(command, bufferMemory)
 	if commandError == CxAbiCommandStructErrorCodeNone && access != CxAbiOsFileDescriptorAccessCodeRead && access != CxAbiOsFileDescriptorAccessCodeReadWrite {
@@ -50,12 +50,12 @@ func (state *CxAbiHostState) fileBytesRead(command CxAbiCommandStructBytes, buff
 	if commandError == CxAbiCommandStructErrorCodeNone {
 		var byteCountRead int64
 		byteCountRead, commandError = state.CxAbiHostStateFileSystem.CxAbiHostFileSystemFileBytesReadFon(resource, command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputOsFileReadFirstByteOffsetFromFileStartOffset), content)
-		command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferOutputOsFileByteCountReadOffset, byteCountRead)
+		command.CxAbiCommandStructFieldWriteFon(fileByteCountOutputOffset(command), byteCountRead)
 	}
 	command.CxAbiCommandStructErrorCodeWriteFon(commandError)
 }
 
-// fileBytesWrite writes the bytes of the buffer in place. A file opened to append
+// fileBytesWrite writes the bytes of the byte buffer or the struct in place. A file opened to append
 // takes them at its end, with a position of 0.
 func (state *CxAbiHostState) fileBytesWrite(command CxAbiCommandStructBytes, bufferMemory []byte) {
 	resource, access, content, commandError := state.fileBytes(command, bufferMemory)
@@ -71,18 +71,18 @@ func (state *CxAbiHostState) fileBytesWrite(command CxAbiCommandStructBytes, buf
 	default:
 		byteCountWritten, commandError = state.CxAbiHostStateFileSystem.CxAbiHostFileSystemFileBytesWriteFon(resource, position, content)
 	}
-	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructOsFileDescriptorWriteBytesFromByteBufferOutputOsFileByteCountWrittenOffset, byteCountWritten)
+	command.CxAbiCommandStructFieldWriteFon(fileByteCountOutputOffset(command), byteCountWritten)
 	command.CxAbiCommandStructErrorCodeWriteFon(commandError)
 }
 
-// fileBytes checks the inputs of the two commands that copy between a file and a byte
-// buffer, which have the same layout, and returns the part of the buffer they name.
+// fileBytes checks the inputs of a command that reads or writes a file, whose descriptor and
+// offset are the first two fields, and returns the bytes it names.
 func (state *CxAbiHostState) fileBytes(command CxAbiCommandStructBytes, bufferMemory []byte) (int64, CxAbiOsFileDescriptorAccessCode, []byte, CxAbiCommandStructErrorCode) {
 	resource, access, open := state.cxAbiHostStateOsFileDescriptors.CxAbiOsFileDescriptorMngDescriptorFindFof(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputOsFileDescriptorOffset))
 	if !open {
 		return 0, 0, nil, CxAbiCommandStructErrorCodeOsFileDescriptorInvalid
 	}
-	content, commandError := state.cxAbiHostStateBuffers.CxAbiBufferMngBufferBytesFindFof(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputByteBufferGidOffset), command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputByteBufferFirstByteOffsetFromByteBufferStartOffset), command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputOsFileByteCountToReadOffset), bufferMemory)
+	content, commandError := state.fileCommandBytes(command, bufferMemory)
 	if commandError != CxAbiCommandStructErrorCodeNone {
 		return 0, 0, nil, commandError
 	}
@@ -90,6 +90,28 @@ func (state *CxAbiHostState) fileBytes(command CxAbiCommandStructBytes, bufferMe
 		return 0, 0, nil, CxAbiCommandStructErrorCodeInputOutOfRange
 	}
 	return resource, access, content, CxAbiCommandStructErrorCodeNone
+}
+
+// fileCommandBytes returns the part of the byte buffer that command names, or the bytes in
+// its struct.
+func (state *CxAbiHostState) fileCommandBytes(command CxAbiCommandStructBytes, bufferMemory []byte) ([]byte, CxAbiCommandStructErrorCode) {
+	if !command.CxAbiCommandStructTypeCodeReadFof().CxAbiCommandStructTypeCodeVariableSizeCheckFof() {
+		return state.cxAbiHostStateBuffers.CxAbiBufferMngBufferBytesFindFof(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputByteBufferGidOffset), command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputByteBufferFirstByteOffsetFromByteBufferStartOffset), command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputOsFileByteCountToReadOffset), bufferMemory)
+	}
+	content, inside := commandBytes(command, CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset, command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructInputOsFileByteCountToReadOffset))
+	if !inside {
+		return nil, CxAbiCommandStructErrorCodeInputOutOfRange
+	}
+	return content, CxAbiCommandStructErrorCodeNone
+}
+
+// fileByteCountOutputOffset returns the offset of the only output of a command that reads or
+// writes a file.
+func fileByteCountOutputOffset(command CxAbiCommandStructBytes) int {
+	if command.CxAbiCommandStructTypeCodeReadFof().CxAbiCommandStructTypeCodeVariableSizeCheckFof() {
+		return CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileByteCountReadOffset
+	}
+	return CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferOutputOsFileByteCountReadOffset
 }
 
 func (state *CxAbiHostState) fileSizeRead(command CxAbiCommandStructBytes) {

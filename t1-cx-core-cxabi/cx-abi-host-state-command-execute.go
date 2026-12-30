@@ -30,9 +30,9 @@ func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiComman
 		state.fileOpen(command, CxAbiOsFileDescriptorAccessCodeWrite, true)
 	case CxAbiCommandStructTypeCodeOsFileDescriptorClose:
 		state.fileClose(command)
-	case CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer:
+	case CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer, CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct:
 		state.fileBytesRead(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromByteBuffer:
+	case CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromByteBuffer, CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromCommandStruct:
 		state.fileBytesWrite(command, bufferMemory)
 	case CxAbiCommandStructTypeCodeOsFileDescriptorReadFileByteCount:
 		state.fileSizeRead(command)

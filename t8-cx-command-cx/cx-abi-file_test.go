@@ -26,7 +26,7 @@ func hostAbiFileRun(t *testing.T, sandbox string, path string, arguments ...stri
 
 // Both loops and both file systems give the same output as before.
 func TestIntegrationHostAbiFileDeterministic(t *testing.T) {
-	for _, name := range []string{"host-abi-file", "host-abi-file-directory"} {
+	for _, name := range []string{"host-abi-file", "host-abi-file-directory", "host-abi-file-bytes"} {
 		path, err := filepath.Abs(testsProgramPathText("test-" + name + ".cx"))
 		if err != nil {
 			t.Fatal(err)
@@ -164,5 +164,37 @@ func TestIntegrationHostAbiFileLogOrder(t *testing.T) {
 	}
 	if outputs["old"] != outputs["vm"] {
 		t.Errorf("old gave\n%s\nand vm\n%s", outputs["old"], outputs["vm"])
+	}
+}
+
+// The commands with the bytes in their struct take a slice as they take an array. A function
+// with such a call runs on the old loop.
+func TestIntegrationHostAbiFileBytesOfSlice(t *testing.T) {
+	dir := t.TempDir()
+	program := filepath.Join(dir, "p.cx")
+	source := `package main
+
+import "sys/cx_host_abi"
+
+func main() {
+	path, stored := cx_host_abi.string_create("made.txt")
+	var written []ui8 = []ui8{65UB, 66UB, 67UB}
+	var bytesRead []ui8 = []ui8{0UB, 0UB, 0UB, 9UB}
+	var count i64
+	var error i64
+	file, created := cx_host_abi.os_file_create(path)
+	count, error = cx_host_abi.os_file_descriptor_write_bytes_from_command_struct(file, 0L, 3L, written)
+	printf("write %d %d\n", count, error)
+	error = cx_host_abi.os_file_descriptor_close(file)
+	file, error = cx_host_abi.os_file_open_with_read_access(path)
+	count, error = cx_host_abi.os_file_descriptor_read_bytes_to_command_struct(file, 1L, 4L, bytesRead)
+	printf("read %d %d: %d %d %d %d\n", count, error, bytesRead[0], bytesRead[1], bytesRead[2], bytesRead[3])
+}
+`
+	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, code := hostAbiFileRun(t, dir, program, "--enable=file,cx-host-abi"); code != valuetypes.CXSuccess || out != "write 3 0\nread 2 0: 66 67 0 9\n" {
+		t.Errorf("exit %d\n%s", code, out)
 	}
 }

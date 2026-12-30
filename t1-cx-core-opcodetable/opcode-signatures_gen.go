@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1077
+const OpcodeSignatureTableSize = 1079
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2386,6 +2386,18 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeUndefined, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeUndefined, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3300,6 +3312,8 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1074: {OpcodeGroupFile, true, 2364, 1, 2},
 	1075: {OpcodeGroupFile, true, 2367, 1, 1},
 	1076: {OpcodeGroupFile, true, 2369, 3, 3},
+	1077: {OpcodeGroupFile, true, 2375, 4, 2},
+	1078: {OpcodeGroupFile, true, 2381, 4, 2},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4417,6 +4431,8 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1074: 985,
 	1075: 986,
 	1076: 987,
+	1077: 988,
+	1078: 989,
 }
 
 // BuiltinFunctionNameTable is every name a program calls a built-in by, the opcodes of
@@ -4519,9 +4535,11 @@ var BuiltinFunctionNameTable = [...]BuiltinFunctionNameTableRow{
 	{"cx_host_abi.os_file_create", 1056},
 	{"cx_host_abi.os_file_descriptor_close", 1057},
 	{"cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer", 1058},
+	{"cx_host_abi.os_file_descriptor_read_bytes_to_command_struct", 1078},
 	{"cx_host_abi.os_file_descriptor_read_file_byte_count", 1060},
 	{"cx_host_abi.os_file_descriptor_sync_written_bytes_to_disk", 1073},
 	{"cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer", 1059},
+	{"cx_host_abi.os_file_descriptor_write_bytes_from_command_struct", 1077},
 	{"cx_host_abi.os_file_open_with_append_access", 1055},
 	{"cx_host_abi.os_file_open_with_read_access", 1053},
 	{"cx_host_abi.os_file_open_with_read_write_access", 1074},

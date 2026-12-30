@@ -1,0 +1,24 @@
+create error 0
+write 9, error 0
+write inside the file 1, error 0
+write of no bytes 0, error 0
+write of more than the array 0, error 2
+write of a count below 0 0, error 2
+write before the start 0, error 2
+read of a file opened to write 0, error 12
+close error 0
+write of a closed file 0, error 10
+append 2, error 0
+append at an offset 0, error 2
+close error 0
+read into an array 4, error 0: 66 67 97 69
+read past the end 4, error 0
+72 73 65 66 4 5 
+read at the end 0, error 0
+read of more than the array 0, error 2
+72 73 65 66 4 5 
+write of a file opened to read 0, error 12
+close error 0
+the largest write 16336, error 0
+write larger than the ring 0, error 1
+bytes in the file 16336, error 0

@@ -12,6 +12,16 @@ func (commandType CxAbiCommandStructTypeCode) CxAbiCommandStructTypeCodeVariable
 	return commandType&cxAbiCommandStructTypeCodeVariable != 0
 }
 
+// CxAbiCommandStructTypeCodeInputBytesCheckFof reports whether the program writes the bytes
+// after the fields.
+func (commandType CxAbiCommandStructTypeCode) CxAbiCommandStructTypeCodeInputBytesCheckFof() bool {
+	switch commandType {
+	case CxAbiCommandStructTypeCodeStringCreate, CxAbiCommandStructTypeCodeByteBufferWriteBytesFromCommandStruct, CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromCommandStruct:
+		return true
+	}
+	return false
+}
+
 // CxAbiCommandStructTypeCodeTableIndexReadFof returns the number without the variable size bit.
 func (commandType CxAbiCommandStructTypeCode) CxAbiCommandStructTypeCodeTableIndexReadFof() int {
 	return int(commandType &^ cxAbiCommandStructTypeCodeVariable)

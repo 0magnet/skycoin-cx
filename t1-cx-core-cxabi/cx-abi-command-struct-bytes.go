@@ -42,3 +42,22 @@ func (command CxAbiCommandStructBytes) CxAbiCommandStructFieldReadFof(offset int
 func (command CxAbiCommandStructBytes) CxAbiCommandStructFieldWriteFon(offset int, field int64) {
 	binary.LittleEndian.PutUint64(command[offset:], uint64(field))
 }
+
+// CxAbiCommandStructOutputBytesReadFof returns the bytes that the host wrote after the fields,
+// none for a command whose bytes are an input.
+func (command CxAbiCommandStructBytes) CxAbiCommandStructOutputBytesReadFof() []byte {
+	var count int64
+	switch command.CxAbiCommandStructTypeCodeReadFof() {
+	case CxAbiCommandStructTypeCodeByteBufferReadBytesToCommandStruct:
+		if command.CxAbiCommandStructErrorCodeReadFof() == CxAbiCommandStructErrorCodeNone {
+			count = command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructByteBufferReadBytesToCommandStructInputByteBufferByteCountToReadOffset)
+		}
+		content, _ := commandBytes(command, CxAbiCommandStructByteBufferReadBytesToCommandStructOutputByteBufferBytesReadOffset, count)
+		return content
+	case CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct:
+		count = command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileByteCountReadOffset)
+		content, _ := commandBytes(command, CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset, count)
+		return content
+	}
+	return nil
+}

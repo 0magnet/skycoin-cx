@@ -70,3 +70,15 @@ func OpHostAbiOsDirectoryTreeRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 func OpHostAbiOsWorkingDirectoryReadPathToByteBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer, inputs, outputs)
 }
+
+// OpHostAbiOsFileDescriptorWriteBytesFromCommandStruct takes (descriptor i64, start i64, count
+// i64, bytes) and returns (written i64, error i64), with the bytes in a ui8 array or slice.
+func OpHostAbiOsFileDescriptorWriteBytesFromCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructWithBytesSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromCommandStruct, inputs, outputs)
+}
+
+// OpHostAbiOsFileDescriptorReadBytesToCommandStruct takes (descriptor i64, start i64, count i64,
+// bytes) and returns (read i64, error i64). The other bytes of the program stay as they were.
+func OpHostAbiOsFileDescriptorReadBytesToCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructWithBytesSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct, inputs, outputs)
+}
