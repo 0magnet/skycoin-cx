@@ -65,12 +65,12 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileCloseFon(r
 
 // CxAbiHostFileSystemFileBytesReadFon reads from position on into target in place.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileBytesReadFon(resource int64, position int64, target []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	file, commandError := store.fileAt(resource, position, io.SeekStart)
-	if commandError != cxabi.CxAbiCommandStructErrorCodeNone {
-		return 0, commandError
+	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
+	if file == nil {
+		return 0, cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)
 	}
-	byteCount, err := io.ReadFull(file, target)
-	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+	byteCount, err := file.ReadAt(target, position)
+	if errors.Is(err, io.EOF) {
 		err = nil
 	}
 	return int64(byteCount), errorCommandError(sandbox.FileOperationRead, err)
@@ -78,18 +78,22 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileBytesReadF
 
 // CxAbiHostFileSystemFileBytesWriteFon writes content from position on.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileBytesWriteFon(resource int64, position int64, content []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	return store.bytesWrite(resource, position, io.SeekStart, content)
+	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
+	if file == nil {
+		return 0, cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)
+	}
+	byteCount, err := file.WriteAt(content, position)
+	return int64(byteCount), errorCommandError(sandbox.FileOperationWrite, err)
 }
 
 // CxAbiHostFileSystemFileBytesAppendFon writes content at the end of the file.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileBytesAppendFon(resource int64, content []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	return store.bytesWrite(resource, 0, io.SeekEnd, content)
-}
-
-func (store *cxAbiHostFilesInMemoryFileSystem) bytesWrite(resource int64, position int64, whence int, content []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	file, commandError := store.fileAt(resource, position, whence)
-	if commandError != cxabi.CxAbiCommandStructErrorCodeNone {
-		return 0, commandError
+	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
+	if file == nil {
+		return 0, cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)
+	}
+	if _, err := file.Seek(0, io.SeekEnd); err != nil {
+		return 0, errorCommandError(sandbox.FileOperationWrite, err)
 	}
 	byteCount, err := file.Write(content)
 	return int64(byteCount), errorCommandError(sandbox.FileOperationWrite, err)
@@ -112,16 +116,6 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileRemoveFon(
 		fileError = sandbox.FileRemove(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	}
 	return fileErrorCommandError(fileError)
-}
-
-// fileAt returns the open file of resource, moved to position from whence.
-func (store *cxAbiHostFilesInMemoryFileSystem) fileAt(resource int64, position int64, whence int) (filetable.HostOpenFile, cxabi.CxAbiCommandStructErrorCode) {
-	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
-	if file == nil {
-		return nil, cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)
-	}
-	_, err := file.Seek(position, whence)
-	return file, errorCommandError(sandbox.FileOperationRead, err)
 }
 
 // CxAbiHostFileSystemFileWrittenBytesSyncFon only checks the file, as memory has no disk.

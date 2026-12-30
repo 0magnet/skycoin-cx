@@ -17,6 +17,8 @@ var HostCommandTypeTable = [...]HostCommandTypeTableRow{
 	{HostCommandTypeCodeDirectoryTreeRemove, "DirectoryTreeRemove", HostCommandGroupFile, HostCommandClassHostState},
 	{HostCommandTypeCodeDirectoryEntriesRead, "DirectoryEntriesRead", HostCommandGroupFile, HostCommandClassHostState},
 	{HostCommandTypeCodeWorkingDirectoryRead, "WorkingDirectoryRead", HostCommandGroupFile, HostCommandClassHostState},
+	{HostCommandTypeCodeFileReadAtOffset, "FileReadAtOffset", HostCommandGroupFile, HostCommandClassHostState},
+	{HostCommandTypeCodeFileWriteAtOffset, "FileWriteAtOffset", HostCommandGroupFile, HostCommandClassHostState},
 
 	{HostCommandTypeCodeNetSocketEventBatchUpdate, "NetUpdate", HostCommandGroupNet, HostCommandClassExternal},
 	{HostCommandTypeCodeNetTCPListen, "NetTCPListen", HostCommandGroupNet, HostCommandClassExternal},

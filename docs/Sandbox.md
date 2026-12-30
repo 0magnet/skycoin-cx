@@ -246,7 +246,7 @@ are named `Program*`, because the naming check refuses the word process.
 
 | group | kinds |
 |---|---|
-| file | `FileOpen`, `FileClose`, `FileRead`, `FileWrite`, `FileSeek`, `FileSync`, `FileRemove`, `DirectoryTreeCreate`, `DirectoryTreeRemove`, `DirectoryEntriesRead`, `WorkingDirectoryRead` |
+| file | `FileOpen`, `FileClose`, `FileRead`, `FileWrite`, `FileSeek`, `FileSync`, `FileRemove`, `DirectoryTreeCreate`, `DirectoryTreeRemove`, `DirectoryEntriesRead`, `WorkingDirectoryRead`, `FileReadAtOffset`, `FileWriteAtOffset` |
 | net | `NetUpdate` (result: the batch), `NetTCPListen`, `NetTCPDial`, `NetUDPListen`, `NetUDPDial`, `NetWrite`, `NetUDPWriteTo`, `NetClose`, `NetTimeoutSet`, `NetUDPPeerResolve` |
 | program | `ProgramStart`, `ProgramStatus`, `ProgramKill`, `ProgramWait`, `ProgramOutputRead` |
 | shell | `ShellRun` |
@@ -297,6 +297,8 @@ provider checks the path again, so it never trusts the bytes it gets.
 | `FileClose` | resource | code |
 | `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `HostCommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.FileTextReadFof` | bytes, integer 0 the count read |
 | `FileWrite` | resource, the bytes | integer 0 the count written |
+| `FileReadAtOffset` | resource, integer 0 the count, integer 1 the offset, into `HostCommandTarget`; the position of the file stays | bytes, integer 0 the count read |
+| `FileWriteAtOffset` | resource, integer 0 the offset, the bytes; the position of the file stays | integer 0 the count written |
 | `FileSeek` | resource, integer 0 the offset, integer 1 the `io.Seek*` whence | integer 0 the new offset |
 | `FileSync` | resource | code |
 | `FileRemove`, `DirectoryTreeCreate`, `DirectoryTreeRemove` | path | code |

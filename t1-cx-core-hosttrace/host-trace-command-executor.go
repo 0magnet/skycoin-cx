@@ -60,14 +60,14 @@ func (provider *HostTraceCommandExecutor) HostCommandExecutorCommandExecuteFon(c
 				traceFileBefore:      before,
 			}
 		}
-	case hostcommand.HostCommandTypeCodeFileRead, hostcommand.HostCommandTypeCodeFileWrite, hostcommand.HostCommandTypeCodeFileSeek, hostcommand.HostCommandTypeCodeFileSync:
+	case hostcommand.HostCommandTypeCodeFileRead, hostcommand.HostCommandTypeCodeFileReadAtOffset, hostcommand.HostCommandTypeCodeFileWrite, hostcommand.HostCommandTypeCodeFileWriteAtOffset, hostcommand.HostCommandTypeCodeFileSeek, hostcommand.HostCommandTypeCodeFileSync:
 		if len(command.HostCommandBytes) > 0 && command.HostCommandTypeCode == hostcommand.HostCommandTypeCodeFileRead {
 			entry.HostTraceHostCommandPath = command.HostCommandBytes
 			break
 		}
 		if file := provider.hostTraceCommandExecutorFiles[command.HostCommandResource]; file != nil {
 			entry.HostTraceHostCommandPath = file.traceFilePath
-			if command.HostCommandTypeCode == hostcommand.HostCommandTypeCodeFileWrite {
+			if command.HostCommandTypeCode == hostcommand.HostCommandTypeCodeFileWrite || command.HostCommandTypeCode == hostcommand.HostCommandTypeCodeFileWriteAtOffset {
 				file.traceFileWritten = true
 			}
 		}

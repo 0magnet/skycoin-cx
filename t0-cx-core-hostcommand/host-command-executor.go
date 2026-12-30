@@ -58,6 +58,18 @@ func HostCommandFileWriteMakeFof(resource int64, content []byte) HostCommand {
 	return HostCommand{HostCommandTypeCode: HostCommandTypeCodeFileWrite, HostCommandResource: resource, HostCommandBytes: content}
 }
 
+// HostCommandFileReadAtOffsetMakeFof reads from offset of the file handle resource
+// into target, whose length is the count. Fewer bytes fail, with the bytes read kept.
+func HostCommandFileReadAtOffsetMakeFof(resource int64, offset int64, target []byte) HostCommand {
+	return HostCommand{HostCommandTypeCode: HostCommandTypeCodeFileReadAtOffset, HostCommandResource: resource, HostCommandIntegers: [HostCommandIntegerCount]int64{int64(len(target)), offset}, HostCommandTarget: target}
+}
+
+// HostCommandFileWriteAtOffsetMakeFof writes content at offset of the file handle resource. The
+// result integer 0 is the count written.
+func HostCommandFileWriteAtOffsetMakeFof(resource int64, offset int64, content []byte) HostCommand {
+	return HostCommand{HostCommandTypeCode: HostCommandTypeCodeFileWriteAtOffset, HostCommandResource: resource, HostCommandIntegers: [HostCommandIntegerCount]int64{offset}, HostCommandBytes: content}
+}
+
 // HostCommandFileSeekMakeFof moves the file handle resource to offset from whence, the
 // io.Seek* number. The result integer 0 is the new offset.
 func HostCommandFileSeekMakeFof(resource int64, offset int64, whence int64) HostCommand {

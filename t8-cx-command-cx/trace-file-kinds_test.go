@@ -14,6 +14,7 @@ const traceFileKindsSource = `package main
 
 import "sys/os"
 import "sys/string"
+import "sys/cx_host_abi"
 
 func main() {
 	var file i32 = os.FileCreateFon("out.txt")
@@ -22,6 +23,12 @@ func main() {
 	done = os.FileDescriptorSyncFon(file)
 	done = os.FileDescriptorCloseFon(file)
 	text, found := os.FileTextReadFof("out.txt")
+	path, pathError := cx_host_abi.string_create("out.txt")
+	descriptor, openError := cx_host_abi.os_file_open_with_read_write_access(path)
+	var bytes [4]ui8
+	countWritten, writeError := cx_host_abi.os_file_descriptor_write_bytes_from_command_struct(descriptor, 0L, 4L, bytes)
+	countRead, readError := cx_host_abi.os_file_descriptor_read_bytes_to_command_struct(descriptor, 0L, 4L, bytes)
+	closeError := cx_host_abi.os_file_descriptor_close(descriptor)
 	done = os.FileRemoveFon("out.txt")
 	done = os.DirectoryTreeCreateFon("tree/leaf")
 	names, listed := os.DirectoryEntryNamesReadFof("tree")
@@ -40,7 +47,7 @@ func TestIntegrationTraceNamesEveryFileKind(t *testing.T) {
 		t.Fatal(err)
 	}
 	tracePath := filepath.Join(directory, "trace.txt")
-	command := exec.Command(os.Args[0], "--enable=file", "--sandbox", directory, "--trace", tracePath, program)
+	command := exec.Command(os.Args[0], "--enable=file,cx-host-abi", "--sandbox", directory, "--trace", tracePath, program)
 	command.Dir = directory
 	command.Env = append(os.Environ(), "CX_TEST_RUN_MAIN=1")
 	if output, err := command.CombinedOutput(); err != nil {
@@ -56,7 +63,7 @@ func TestIntegrationTraceNamesEveryFileKind(t *testing.T) {
 			kinds = append(kinds, fields[4])
 		}
 	}
-	want := "FileOpen FileWrite FileSeek FileSync FileClose FileRead FileRemove DirectoryTreeCreate DirectoryEntriesRead DirectoryTreeRemove WorkingDirectoryRead"
+	want := "FileOpen FileWrite FileSeek FileSync FileClose FileRead FileOpen FileClose FileOpen FileWriteAtOffset FileReadAtOffset FileClose FileRemove DirectoryTreeCreate DirectoryEntriesRead DirectoryTreeRemove WorkingDirectoryRead"
 	if got := strings.Join(kinds, " "); got != want {
 		t.Errorf("trace kinds\n%s\nwant\n%s\ntrace:\n%s", got, want, content)
 	}

@@ -6172,3 +6172,8 @@ Opcodes 1071 to 1076 are commands of the host ABI for directories and files,
 Opcodes 1077 and 1078 are `os_file_descriptor_write_bytes_from_command_struct` and
 `os_file_descriptor_read_bytes_to_command_struct` of `sys/cx_host_abi`. They copy bytes between
 a file and a `ui8` array or slice without a byte buffer, and belong to the library `file`.
+
+Since 2026-12-29 the commands that read or write a file at an offset leave the position of the
+file as it is. Before, they moved it. A program sees this only when it gives a `sys/os` function
+the number of a file that a command opened, which [docs/CxHostAbi.md](docs/CxHostAbi.md) says not
+to do.

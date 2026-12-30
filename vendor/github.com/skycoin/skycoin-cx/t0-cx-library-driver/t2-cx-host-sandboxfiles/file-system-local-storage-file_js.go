@@ -23,6 +23,18 @@ func (file *fileSystemLocalStorageFile) Write(buffer []byte) (int, error) {
 	return count, err
 }
 
+func (file *fileSystemLocalStorageFile) ReadAt(buffer []byte, offset int64) (int, error) {
+	return file.fileSystemLocalStorageFileMemory.ReadAt(buffer, offset)
+}
+
+func (file *fileSystemLocalStorageFile) WriteAt(buffer []byte, offset int64) (int, error) {
+	count, err := file.fileSystemLocalStorageFileMemory.WriteAt(buffer, offset)
+	if count > 0 {
+		file.fileSystemLocalStorageFileOwner.fileSystemLocalStorageSave()
+	}
+	return count, err
+}
+
 func (file *fileSystemLocalStorageFile) Seek(offset int64, whence int) (int64, error) {
 	return file.fileSystemLocalStorageFileMemory.Seek(offset, whence)
 }
