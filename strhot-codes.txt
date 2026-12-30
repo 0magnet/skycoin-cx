@@ -591,3 +591,4 @@ STRHOT-574 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberSt
 STRHOT-575 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF32 strconv.ParseFloat takes a string, a view of the program bytes held for the call
 STRHOT-576 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF64 strconv.ParseFloat takes a string, a view of the program bytes held for the call
 STRHOT-577 B boundary t3-cx-runtime-vm/machine-string-format.go *CxIrVirtualMachine.strParse strconv.ParseFloat takes a string, a view of the program bytes held for the call
+STRHOT-578 B boundary t5-cx-library-gostd/strconv-atoi-in-i32-range.go strconvAtoiInI32RangeFof strconv.ParseInt takes a string, the copy of the str input
