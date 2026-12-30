@@ -58,7 +58,7 @@ and links no LLVM.
   segment, and an integer division by zero. An index check is
   one compare and one branch: a mask when the length is a power of two, an
   unsigned compare with the length otherwise, with a comment in the IR
-  naming the check (optimizations 0006 and 0007). The run prints the line vm
+  naming the check (docs/llvm-compiler-optimization-specifications 0006 and 0007). The run prints the line vm
   prints and exits with its exit code.
 
 ## Recursion and the stack

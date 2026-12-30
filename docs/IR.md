@@ -932,7 +932,7 @@ as `execute.RunCompiled` does.
   caller which writer to use (decision D142).
 * An index is checked against the length of its array dimension, `Aux` of
   `OpcodeAddressIndex`, with one unsigned compare, so a negative index fails
-  the same compare (optimization 0007). `CxIrRunStopCodeIndexNegative` is a negative
+  the same compare (docs/llvm-compiler-optimization-specifications/0007). `CxIrRunStopCodeIndexNegative` is a negative
   index, `CX_RUNTIME_INVALID_CAST` as in `types.I32ToPtrCast`, and
   `CxIrRunStopCodeIndexOutOfRange` an index at or past the length,
   `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` as for a slice. `CxIrRunStopCodeAddressInvalid` is a computed address or str

@@ -112,7 +112,7 @@ func (machine *CxIrVirtualMachine) loop() CxIrRunStopCode {
 				return machine.stopAt(stopSlow, pc, fp, sp)
 			}
 		case ir.OpcodeAddressIndexStatic:
-			// One unsigned compare checks both ends (optimization 0007).
+			// One unsigned compare checks both ends (docs/llvm-compiler-optimization-specifications/0007).
 			index := rI32(mem, b)
 			if uint32(index) >= in.CxIrInstructionAux {
 				return machine.stopAt(indexStop(index), pc, fp, sp)

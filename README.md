@@ -396,9 +396,12 @@ imports only packages of lower tiers. `t8-cx-command-cx` is the cx command,
 `t9-cx-command-main` its main package, and `cx.go` at the root a copy of that
 main, so `go install github.com/skycoin/skycoin-cx@main` works.
 `t7-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
-runner. `tests/` holds the CX test programs, `lib/` CX libraries and
-`t0-cx-tools-benchmarks/` the benchmarks. `CLEANUP.md` lists every file of the former
-CX repositories with a keep, merge or delete recommendation.
+runner. `tests/` holds the CX test programs and `t0-cx-tools-benchmarks/` the
+benchmarks. `scripts-check/` holds the scripts that check the source and
+`scripts-test/` the scripts that run cx and compare results.
+[docs/OldRepositoriesCleanup.md](docs/OldRepositoriesCleanup.md) lists every file
+of the former CX repositories with a keep, merge or delete recommendation.
+
 
 The names are `t<N>-cx-<system>-<subject>`, and the systems form three
 layers. A package imports only its own layer and the layers below, and the
