@@ -393,8 +393,8 @@ that [docs/ObjectModel.md](docs/ObjectModel.md) and
 Every Go package, binaries included, sits one level below the root as
 `t<N>-<name>`, where N is its tier in the import graph. A tier N package
 imports only packages of lower tiers. `t8-cx-command-cx` is the cx command,
-`t9-cx-command-main` its main package, and `cx.go` at the root a copy of that
-main, so `go install github.com/skycoin/skycoin-cx@main` works.
+and `cx.go` at the root its main package, so
+`go install github.com/skycoin/skycoin-cx@main` works.
 `t7-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
 runner. `tests/` holds the CX test programs and `t0-cx-tools-benchmarks/` the
 benchmarks. `scripts-check/` holds the scripts that check the source and

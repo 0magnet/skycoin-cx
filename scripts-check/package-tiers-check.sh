@@ -70,8 +70,5 @@ awk '
 ' "$U" || rc=1
 deep=$( (find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -path ./$D -prune -o -path ./$C -prune -o -name '*.go' -print | awk -F/ 'NF > 3'; find ./$D ./$C -name '*.go' | awk -F/ 'NF > 4') )
 [ -n "$deep" ] && { echo "go files deeper than <dir>/<file>.go:"; echo "$deep"; rc=1; }
-# The root cx.go is a copy of t9-cx-command-main/cx-command-run.go apart from its first line.
-tail -n +2 t9-cx-command-main/cx-command-run.go >"$E"
-tail -n +2 cx.go | cmp -s - "$E" || { echo "cx.go is not a copy of t9-cx-command-main/cx-command-run.go"; rc=1; }
 rm -f "$E" "$U"
 exit $rc
