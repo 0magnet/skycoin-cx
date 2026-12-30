@@ -28,47 +28,46 @@ func deserializeReferencesCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 		check.structCheck(&prgrm.CXStructs[i], i)
 	}
 	functionMng := &prgrm.CxIrState.CXFunctionMng
-	for slot := uint32(0); slot < functionMng.CXFunctionMngNext; slot++ {
-		if functionMng.CXFunctionMngLive[slot] {
-			check.functionCheck(functionMng.CXFunctionMngSlotReadFof(slot), slot)
+	for slot, function := range functionMng.CXFunctionMngObjects {
+		if function != nil {
+			check.functionCheck(function, uint32(slot))
 		}
 	}
 	for i := range prgrm.CXAtomicOps {
 		check.atomicOperatorCheck(&prgrm.CXAtomicOps[i])
 	}
 	lineMng := &prgrm.CxIrState.CXLineMng
-	for slot := uint32(0); slot < lineMng.CXLineMngNext; slot++ {
-		if lineMng.CXLineMngLive[slot] {
-			check.stringGid(lineMng.CXLineMngSlotReadFof(slot).LineSourceTextGid)
+	for _, line := range lineMng.CXLineMngObjects {
+		if line != nil {
+			check.stringGid(line.LineSourceTextGid)
 		}
 	}
 	for i := range prgrm.SysInitExpressions {
 		check.expressionCheck(&prgrm.SysInitExpressions[i])
 	}
 	typeSignatureMng := &prgrm.CxIrState.CXTypeSignatureMng
-	for slot := uint32(0); slot < typeSignatureMng.CXTypeSignatureMngNext; slot++ {
-		if typeSignatureMng.CXTypeSignatureMngLive[slot] {
-			check.typeSignatureCheck(typeSignatureMng.CXTypeSignatureMngSlotReadFof(slot), slot)
+	for slot, typeSignature := range typeSignatureMng.CXTypeSignatureMngObjects {
+		if typeSignature != nil {
+			check.typeSignatureCheck(typeSignature, uint32(slot))
 		}
 	}
 	argumentMng := &prgrm.CxIrState.CXArgumentMng
-	for slot := uint32(0); slot < argumentMng.CXArgumentMngNext; slot++ {
-		if argumentMng.CXArgumentMngLive[slot] {
-			check.argumentCheck(argumentMng.CXArgumentMngSlotReadFof(slot), slot)
+	for slot, argument := range argumentMng.CXArgumentMngObjects {
+		if argument != nil {
+			check.argumentCheck(argument, uint32(slot))
 		}
 	}
 	arrayMng := &prgrm.CxIrState.CXTypeSignatureArrayMng
-	for slot := uint32(0); slot < arrayMng.CXTypeSignatureArrayMngNext; slot++ {
-		if arrayMng.CXTypeSignatureArrayMngLive[slot] {
-			array := arrayMng.CXTypeSignatureArrayMngSlotReadFof(slot)
+	for _, array := range arrayMng.CXTypeSignatureArrayMngObjects {
+		if array != nil {
 			check.valueType(valuetypes.CxTypeCode(array.Meta))
 			check.typeSignatureIndexes(array.Indexes)
 		}
 	}
 	structMng := &prgrm.CxIrState.CXTypeSignatureStructMng
-	for slot := uint32(0); slot < structMng.CXTypeSignatureStructMngNext; slot++ {
-		if structMng.CXTypeSignatureStructMngLive[slot] {
-			check.argumentIndexes(structMng.CXTypeSignatureStructMngSlotReadFof(slot).Fields)
+	for _, structType := range structMng.CXTypeSignatureStructMngObjects {
+		if structType != nil {
+			check.argumentIndexes(structType.Fields)
 		}
 	}
 }
@@ -135,14 +134,14 @@ func (check *serializeReferenceCheck) structIndex(index int64) {
 
 func (check *serializeReferenceCheck) functionGid(gid CXFunctionGid) {
 	if !serializeFunctionGidValid(check.program, gid) {
-		check.fail(serializeNameReferenceFunction, int64(gid), int(check.program.CxIrState.CXFunctionMng.CXFunctionMngNext))
+		check.fail(serializeNameReferenceFunction, int64(gid), len(check.program.CxIrState.CXFunctionMng.CXFunctionMngObjects))
 	}
 }
 
 func (check *serializeReferenceCheck) typeSignatureIndex(index CXTypeSignatureIndex) {
 	typeSignatureMng := &check.program.CxIrState.CXTypeSignatureMng
-	if index < 0 || uint64(index) >= uint64(typeSignatureMng.CXTypeSignatureMngNext) || !typeSignatureMng.CXTypeSignatureMngLive[index] {
-		check.fail(serializeNameReferenceTypeSignature, int64(index), int(typeSignatureMng.CXTypeSignatureMngNext))
+	if !serializeSlotLive(int(index), typeSignatureMng.CXTypeSignatureMngObjects) {
+		check.fail(serializeNameReferenceTypeSignature, int64(index), len(typeSignatureMng.CXTypeSignatureMngObjects))
 	}
 }
 
@@ -154,8 +153,8 @@ func (check *serializeReferenceCheck) typeSignatureIndexes(indexes []CXTypeSigna
 
 func (check *serializeReferenceCheck) argumentIndex(index CXArgumentIndex) {
 	argumentMng := &check.program.CxIrState.CXArgumentMng
-	if index < 0 || uint64(index) >= uint64(argumentMng.CXArgumentMngNext) || !argumentMng.CXArgumentMngLive[index] {
-		check.fail(serializeNameReferenceArgument, int64(index), int(argumentMng.CXArgumentMngNext))
+	if !serializeSlotLive(int(index), argumentMng.CXArgumentMngObjects) {
+		check.fail(serializeNameReferenceArgument, int64(index), len(argumentMng.CXArgumentMngObjects))
 	}
 }
 
@@ -247,8 +246,8 @@ func (check *serializeReferenceCheck) parameterPackagesCheck(parameters *CXStruc
 	}
 	typeSignatureMng := &check.program.CxIrState.CXTypeSignatureMng
 	for _, index := range parameters.Fields {
-		if serializeSlotLive(int(index), typeSignatureMng.CXTypeSignatureMngNext, typeSignatureMng.CXTypeSignatureMngLive) {
-			check.packageIndex(int64(typeSignatureMng.CXTypeSignatureMngSlotReadFof(uint32(index)).Package))
+		if serializeSlotLive(int(index), typeSignatureMng.CXTypeSignatureMngObjects) {
+			check.packageIndex(int64(typeSignatureMng.CXTypeSignatureMngObjects[index].Package))
 		}
 	}
 }
@@ -279,13 +278,13 @@ func (check *serializeReferenceCheck) typeSignatureCheck(typeSignature *CXTypeSi
 		check.argumentIndex(CXArgumentIndex(typeSignature.Meta))
 	case TypeArrayAtomic, TypePointerArrayAtomic, TypeSliceAtomic, TypePointerSliceAtomic:
 		arrayMng := &check.program.CxIrState.CXTypeSignatureArrayMng
-		if !serializeSlotLive(typeSignature.Meta, arrayMng.CXTypeSignatureArrayMngNext, arrayMng.CXTypeSignatureArrayMngLive) {
-			check.fail(serializeNameReferenceTypeSignatureArray, int64(typeSignature.Meta), int(arrayMng.CXTypeSignatureArrayMngNext))
+		if !serializeSlotLive(typeSignature.Meta, arrayMng.CXTypeSignatureArrayMngObjects) {
+			check.fail(serializeNameReferenceTypeSignatureArray, int64(typeSignature.Meta), len(arrayMng.CXTypeSignatureArrayMngObjects))
 		}
 	case TypeStruct, TypePointerStruct:
 		structMng := &check.program.CxIrState.CXTypeSignatureStructMng
-		if !serializeSlotLive(typeSignature.Meta, structMng.CXTypeSignatureStructMngNext, structMng.CXTypeSignatureStructMngLive) {
-			check.fail(serializeNameReferenceTypeSignatureStruct, int64(typeSignature.Meta), int(structMng.CXTypeSignatureStructMngNext))
+		if !serializeSlotLive(typeSignature.Meta, structMng.CXTypeSignatureStructMngObjects) {
+			check.fail(serializeNameReferenceTypeSignatureStruct, int64(typeSignature.Meta), len(structMng.CXTypeSignatureStructMngObjects))
 		}
 	case TypeAtomic, TypePointerAtomic:
 		check.valueType(valuetypes.CxTypeCode(typeSignature.Meta))
@@ -311,7 +310,7 @@ func (check *serializeReferenceCheck) argumentFieldsCheck(argument *CXArgument) 
 	check.valueType(argument.PointerTargetType)
 }
 
-// serializeSlotLive is true when slot is below next and live.
-func serializeSlotLive(slot int, next uint32, live []bool) bool {
-	return slot >= 0 && uint64(slot) < uint64(next) && live[slot]
+// serializeSlotLive is true when slot of a manager with objects holds one.
+func serializeSlotLive[Element any](slot int, objects []*Element) bool {
+	return uint64(slot) < uint64(len(objects)) && objects[slot] != nil
 }

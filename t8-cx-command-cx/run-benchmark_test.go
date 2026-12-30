@@ -156,8 +156,8 @@ func compileRunProgram(tb testing.TB, compileState *astbuild.CxCompileState, p r
 // compileRunSources compiles the files of one program into a fresh
 // program, ready to run.
 func compileRunSources(tb testing.TB, compileState *astbuild.CxCompileState, names []string, sources []string) {
-	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1780 S1781.
+	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramRemove(gid), phase 4 #371. Site S1780 S1781.
 	compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(compileState.CxCompileStateAst)
 	fileNames := make([]ast.CXSourceFilePathText, len(names))
@@ -167,7 +167,6 @@ func compileRunSources(tb testing.TB, compileState *astbuild.CxCompileState, nam
 	if err := compileSourceStrings(compileState, fileNames, sources); err != nil {
 		tb.Fatalf("%s: %v", names, err)
 	}
-	compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 	compileState.CxCompileStateAst.CxIrState.StringPool.StringPoolFreeze()
 }
 

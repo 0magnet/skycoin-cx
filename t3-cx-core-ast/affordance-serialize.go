@@ -6,7 +6,6 @@ import (
 	"slices"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
@@ -80,7 +79,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 		functions := affordanceFunctionsSorted(pkg.Functions)
 		encoder.serializeEncoderLength(len(functions), false)
 		for _, index := range functions {
-			if serializeFunction(prgrm, &encoder, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(index)) != nil {
+			if serializeFunction(prgrm, &encoder, prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(index)) != nil {
 				return nil, false
 			}
 		}
@@ -114,7 +113,7 @@ func affordanceBytes(prgrm *CXProgram, first valuetypes.CxMemoryAddress, last va
 // affordanceVariableBytes copies the bytes of a global, or of a variable in
 // the innermost call of its function.
 func affordanceVariableBytes(prgrm *CXProgram, affordance AffordanceValue) ([]byte, bool) {
-	if affordance.AffordanceValueVariable < 0 || uint32(affordance.AffordanceValueVariable) >= prgrm.CxIrState.CXTypeSignatureMng.CXTypeSignatureMngNext {
+	if affordance.AffordanceValueVariable < 0 || int(affordance.AffordanceValueVariable) >= len(prgrm.CxIrState.CXTypeSignatureMng.CXTypeSignatureMngObjects) {
 		return nil, false
 	}
 	variable := prgrm.CXTypeSignatureFromArrayGet(affordance.AffordanceValueVariable)
@@ -173,7 +172,7 @@ func affordanceFunctionsSorted(names map[stringpool.StringGid]CXFunctionGid) []C
 		functions = append(functions, gid)
 	}
 	slices.SortFunc(functions, func(a, b CXFunctionGid) int {
-		return cmp.Compare(objmodel.GidIndex(int64(a)), objmodel.GidIndex(int64(b)))
+		return cmp.Compare(CXFunctionGidReadIndex(a), CXFunctionGidReadIndex(b))
 	})
 	return functions
 }

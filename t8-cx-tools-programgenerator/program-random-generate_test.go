@@ -23,7 +23,7 @@ func TestFunctionalProgramGenerator(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
-			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+			// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 			// Now a constructor call, site S0049.
 			programgenerator.SampleCxAstMakeFof(t, tc.withLiteral)
 		})

@@ -16,7 +16,7 @@ func scopeGlobalNameText(prgrm *ast.CXProgram, globalName ScopeGlobalName) ast.C
 // ScopeGlobalsBegin starts the global statements of the function fnIdx,
 // whose header the parser just read.
 func ScopeGlobalsBegin(compileState *CxCompileState, fnIdx ast.CXFunctionGid) {
-	fn := compileState.CxCompileStateAst.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+	fn := compileState.CxCompileStateAst.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx)
 	compileState.cxCompileStateScopeGlobals = scopeGlobalsState{function: fnIdx, active: !compileState.CxCompileStateScopeGlobalsInitializer, maskingWarning: importScopedDirectiveMasking(compileState, fn.FileName, fn.FileLine), errorCountBegin: compileState.CxCompileStateAst.CXProgramCompileErrorCount()}
 	importScopedBegin(compileState)
 }
@@ -115,7 +115,7 @@ func scopeGlobalsUse(compileState *CxCompileState, symPkg *ast.CXPackage, ident 
 	if pkg, err := prgrm.CurrentPackageGet(); err == nil && pkg.NameGid != symPkg.NameGid {
 		text = prgrm.CXProgramNameText(symPkg.NameGid) + "." + text
 	}
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(compileState.cxCompileStateScopeGlobals.function)
+	fn := prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(compileState.cxCompileStateScopeGlobals.function)
 	textGid := ast.CompileErrorOperandIntern(prgrm, text)
 	prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeGlobalUndeclared, details, ast.CompileErrorOperands{int64(fn.NameGid), textGid, textGid})
 }
@@ -126,7 +126,7 @@ func scopeGlobalsUse(compileState *CxCompileState, symPkg *ast.CXPackage, ident 
 func scopeGlobalsEnd(compileState *CxCompileState) {
 	prgrm := compileState.CxCompileStateAst
 	if compileState.cxCompileStateScopeGlobals.checking {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(compileState.cxCompileStateScopeGlobals.function)
+		fn := prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(compileState.cxCompileStateScopeGlobals.function)
 		bodyFailed := prgrm.CXProgramCompileErrorCount() != compileState.cxCompileStateScopeGlobals.errorCountBegin
 		for _, declaration := range compileState.cxCompileStateScopeGlobals.declarations {
 			if !declaration.used && !bodyFailed {
@@ -160,7 +160,7 @@ func scopeShadowCheck(compileState *CxCompileState, symbolTable *SymbolTable, pk
 		return
 	}
 	if fnIdx, found := pkg.Functions[variableName]; found {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+		fn := prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx)
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeShadowFunction, typeSig.ArgDetails, operands(fn.FileName, fn.FileLine, fn.FileColumn))
 		return
 	}

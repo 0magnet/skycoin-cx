@@ -137,7 +137,7 @@ func affordanceLiteralValue(prgrm *ast.CXProgram, literal *ast.AffordanceLiteral
 		if !ok {
 			return fail(ast.AffordanceClauseFunction, "function '"+argumentName(ast.AffordanceClauseFunction)+"' is not in package '"+ast.CompileErrorDescriptionText(prgrm.CXProgramNameText(pkg.NameGid))+"'")
 		}
-		fn = prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(index)
+		fn = prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(index)
 		affordance.AffordanceValueKind = ast.AffordanceKindFunction
 		affordance.AffordanceValueTarget = int32(ast.CXFunctionGidSlot(index))
 	}

@@ -41,7 +41,7 @@ func ParameterDeclarationParse(compileState *astbuild.CxCompileState, parameterD
 	}
 
 	// Merge both CXArgs
-	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(parameterDeclaration.ArgDetails)
+	details := prgrm.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd(parameterDeclaration.ArgDetails)
 	details.FileName, details.FileLine = fileName, lineno
 	parameterDeclaration.NameGid = declarator.NameGid
 	parameterDeclaration.Package = declarator.Package

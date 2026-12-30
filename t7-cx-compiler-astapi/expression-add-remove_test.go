@@ -14,14 +14,14 @@ func TestFunctionalASTAPIExpressions(t *testing.T) {
 	var cxprogram *ast.CXProgram
 
 	t.Run("make program", func(t *testing.T) {
-		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+		// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 		// Now a constructor call, site S1598.
 		cxprogram = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(cxprogram)
 	})
 
 	t.Run("add empty package", func(t *testing.T) {
-		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 		// Now an arena insert, site S1599.
 		err := astapi.EmptyPackageAdd(cxprogram, "main")
 		if err != nil {
@@ -76,7 +76,7 @@ func TestFunctionalASTAPIExpressions(t *testing.T) {
 	})
 
 	t.Run("remove expression from a function", func(t *testing.T) {
-		// OBJMODEL: state.CXExpressionMng.CXExpressionReleaseFon(gid), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
 		// Now a release, site S1601.
 		err := astapi.FunctionExpressionRemove(cxprogram, "TestFunction", 2)
 		if err != nil {

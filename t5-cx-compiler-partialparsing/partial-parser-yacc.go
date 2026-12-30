@@ -38,7 +38,7 @@ func PreFunctionDeclaration(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, input
 	if fnIdx == ast.CXFunctionGidNil {
 		return
 	}
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+	fn := prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx)
 	// adding inputs, outputs
 	for _, inp := range inputs {
 		fn.InputAdd(prgrm, inp)
@@ -1471,7 +1471,7 @@ yydefault:
 				_, fn := ast.FunctionMake(compileStateOf(yylex).CxCompileStateAst, compileStateOf(yylex).CxCompileStateAst.CXProgramMethodNameIntern(receiverName, methodName), compileStateOf(yylex).CxCompileStatePreliminaryFile, yyDollar[5].line)
 				fn.FileColumn = yyDollar[5].column
 				fnIdx := pkg.MethodAdd(compileStateOf(yylex).CxCompileStateAst, fn, receiverName, methodName)
-				newFn := compileStateOf(yylex).CxCompileStateAst.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+				newFn := compileStateOf(yylex).CxCompileStateAst.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx)
 				newFn.InputAdd(compileStateOf(yylex).CxCompileStateAst, receiver[0])
 
 				pkg.CurrentFunction = fnIdx
@@ -1554,7 +1554,7 @@ yydefault:
 		yyDollar = yyS[yypt-2 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:446
 		{
-			details := compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(yyDollar[2].argument.ArgDetails)
+			details := compileStateOf(yylex).CxCompileStateAst.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd(yyDollar[2].argument.ArgDetails)
 			// The parameter is at its name.
 			details.FileName, details.FileLine, details.FileColumn = compileStateOf(yylex).CxCompileStatePreliminaryFile, yyDollar[1].line, yyDollar[1].column
 			yyDollar[2].argument.NameGid = yyDollar[1].argument.NameGid
@@ -1620,10 +1620,10 @@ yydefault:
 		{
 			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd(yyDollar[2].arguments)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
 			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
@@ -1706,10 +1706,10 @@ yydefault:
 		{
 			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd(yyDollar[2].arguments)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
 			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)

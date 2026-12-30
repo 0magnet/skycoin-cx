@@ -48,7 +48,6 @@ func CxPreliminaryPassExecuteFon(compileState *astbuild.CxCompileState, srcStrs 
 	compileHost.StageBegin("1. packages/structs")
 	// 1. Identify all the packages and structs
 	for srcI, sourceText := range srcStrs {
-		compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 		srcName := srcNames[srcI]
 		compileHost.StageBegin(ast.CompileStageText(srcName))
 
@@ -88,13 +87,13 @@ func CxPreliminaryPassExecuteFon(compileState *astbuild.CxCompileState, srcStrs 
 				if match := rePkgName.FindStringSubmatch(string(line)); match != nil {
 					if pkg, err := compileState.CxCompileStateAst.PackageGet(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(match[len(match)-1]))); err != nil {
 						// then it hasn't been added
-						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 						// Now a constructor call, site S1620.
 						newPkg := ast.PackageMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])))
-						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 						// Now an arena insert, site S1621.
 						pkgIdx := compileState.CxCompileStateAst.PackageAdd(newPkg)
-						// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+						// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 						// Now an arena getter, site S1622.
 						newPkg, err = compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 						if err != nil {
@@ -124,7 +123,7 @@ func CxPreliminaryPassExecuteFon(compileState *astbuild.CxCompileState, srcStrs 
 					// prePkg is nil before a package clause the pattern does not match, which the parser reports.
 					if _, err := compileState.CxCompileStateAst.StructGet(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])), prePkg.NameGid); err != nil {
 						// then it hasn't been added
-						// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+						// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 						// Now a constructor call, site S1623.
 						strct := ast.StructMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])))
 						prePkg.StructAdd(compileState.CxCompileStateAst, strct)
@@ -141,7 +140,6 @@ func CxPreliminaryPassExecuteFon(compileState *astbuild.CxCompileState, srcStrs 
 	//    We also identify packages again, so we know to what
 	//    package we're going to add the variable declaration to.
 	for i, source := range srcStrs {
-		compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 		compileHost.StageBegin(ast.CompileStageText(srcNames[i]))
 		// inBlock needs to be 0 to guarantee that we're in the global scope
 		var inBlock int
@@ -217,13 +215,13 @@ func CxPreliminaryPassExecuteFon(compileState *astbuild.CxCompileState, srcStrs 
 				if match := rePkgName.FindStringSubmatch(string(line)); match != nil {
 					if pkg, err := compileState.CxCompileStateAst.PackageGet(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(match[len(match)-1]))); err != nil {
 						// then it hasn't been added
-						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 						// Now a constructor call, site S1624.
 						prePkg = ast.PackageMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(match[len(match)-1])))
-						// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+						// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 						// Now an arena insert, site S1625.
 						pkgIdx := compileState.CxCompileStateAst.PackageAdd(prePkg)
-						// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+						// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 						// Now an arena getter, site S1626.
 						prePkg, err = compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 						if err != nil {
@@ -312,7 +310,6 @@ func CxPreliminaryPassExecuteFon(compileState *astbuild.CxCompileState, srcStrs 
 	compileHost.StageBegin("3. cxpartialparsing")
 
 	for i, source := range srcStrs {
-		compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 		compileHost.StageBegin(ast.CompileStageText(srcNames[i]))
 		source = source + "\n"
 		// Each file selects its package with its package clause.
@@ -334,7 +331,6 @@ func CxPreliminaryPassExecuteFon(compileState *astbuild.CxCompileState, srcStrs 
 
 func SysInitFunctionAdd(compileState *astbuild.CxCompileState) error {
 	prgrm := compileState.CxCompileStateAst
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	mainPkg, err := prgrm.PackageGet(prgrm.CxIrState.CxIrStateNameMain)
 	if err != nil {
 		return err
@@ -342,7 +338,7 @@ func SysInitFunctionAdd(compileState *astbuild.CxCompileState) error {
 
 	_, initFn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameSysInit, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	fnIdx := mainPkg.FunctionAdd(prgrm, initFn)
-	globalsMethodResultsDeclare(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx))
+	globalsMethodResultsDeclare(prgrm, prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx))
 
 	globalsInitializersOrder(compileState)
 	//Init Expressions

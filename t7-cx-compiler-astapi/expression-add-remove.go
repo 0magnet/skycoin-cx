@@ -30,10 +30,10 @@ import (
 //
 // Note the new expression add() added in TestFunction.
 func FunctionBuiltinExpressionAddFon(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType int) error {
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a constructor call, site S1591.
 	expCXLine := ast.CXLineExpressionMake(cxprogram, ast.SourceFileGidNil, -1, stringpool.StringGidNil)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a constructor call, site S1592.
 	exp := ast.AtomicOperatorExpressionMake(cxprogram, ast.NativeFunctionOf(cxprogram, expressionType))
 
@@ -84,7 +84,7 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName ast.CXNameT
 		return err
 	}
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionReleaseFon(gid), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
 	// Now a release, site S1594.
 	fn.ExpressionRemove(expressionIndex)
 	return nil
@@ -120,10 +120,10 @@ func FunctionExpressionRemove(cxprogram *ast.CXProgram, functionName ast.CXNameT
 //
 // Note the new expression sub() is added at index 1.
 func FunctionBuiltinExpressionAtIndexAddFon(cxprogram *ast.CXProgram, functionName ast.CXNameText, expressionType, expressionIndex int) error {
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a constructor call, site S1595.
 	expCXLine := ast.CXLineExpressionMake(cxprogram, ast.SourceFileGidNil, -1, stringpool.StringGidNil)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a constructor call, site S1596.
 	exp := ast.AtomicOperatorExpressionMake(cxprogram, ast.NativeFunctionOf(cxprogram, expressionType))
 

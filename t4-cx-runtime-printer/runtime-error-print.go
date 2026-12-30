@@ -23,7 +23,7 @@ func ErrorHeader(fileName ast.CXSourceFilePathText, lineSourceIndex int) ErrorHe
 func RuntimeErrorPrint(prgrm *ast.CXProgram) int {
 	record := &prgrm.ProgramRun.CxIrRunRuntimeError
 	call := prgrm.ProgramRun.CxIrRunCallStack[record.RuntimeErrorRecordCall]
-	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).Expressions, record.RuntimeErrorRecordLine)
+	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function).Expressions, record.RuntimeErrorRecordLine)
 	fileName := prgrm.CXProgramSourceFileText(cxLine.FileName)
 
 	if record.RuntimeErrorRecordAssertLine {

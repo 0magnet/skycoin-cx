@@ -9,7 +9,6 @@ import (
 	"unsafe"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes" // thin: only StrBytesRead, STR, CXRuntimeError; no depth gain
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
@@ -29,7 +28,7 @@ func compiledMngIndex(expression stringpool.StringGid) int {
 	if expression == stringpool.StringGidNil {
 		return 0
 	}
-	return int(objmodel.GidIndex(int64(expression))) + 1
+	return int(stringpool.StringGidReadIndex(expression)) + 1
 }
 
 // expOffset returns the offset of the `exp` field of the CX `regexp.Regexp`

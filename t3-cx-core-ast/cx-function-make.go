@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
 
@@ -26,7 +25,7 @@ func FunctionMake(prgrm *CXProgram, functionName stringpool.StringGid, fileName 
 	fn.NameGid = functionName
 	fn.FileName = fileName
 	fn.FileLine = fileLine
-	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 	// Now a heap literal, site S0135.
 	fn.Inputs = &CXStruct{
 		NameGid: prgrm.CXProgramNameIntern(prgrm.CXProgramNameText(functionName) + "_Input"),
@@ -69,7 +68,7 @@ func (fn *CXFunction) ExpressionByLineGet(prgrm *CXProgram, line int) (*CXExpres
 func (fn *CXFunction) InputAdd(prgrm *CXProgram, param *CXArgument) {
 	fnInputs := fn.InputsGet(prgrm)
 	for _, inputIdx := range fnInputs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0136.
 		input := prgrm.CXTypeSignatureFromArrayGet(inputIdx)
 		if input.NameGid == param.NameGid {
@@ -82,7 +81,7 @@ func (fn *CXFunction) InputAdd(prgrm *CXProgram, param *CXArgument) {
 	newFieldIdx := CXTypeSignatureOfCXArgBuilderAlloc(prgrm, param)
 
 	if fn.Inputs == nil {
-		// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+		// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 		// Now a heap literal, site S0137.
 		fn.Inputs = &CXStruct{}
 	}
@@ -121,7 +120,7 @@ func (fn *CXFunction) InputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
 func (fn *CXFunction) OutputAdd(prgrm *CXProgram, param *CXArgument) {
 	fnOutputs := fn.OutputsGet(prgrm)
 	for _, outputIdx := range fnOutputs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0139.
 		output := prgrm.CXTypeSignatureFromArrayGet(outputIdx)
 		if output.NameGid == param.NameGid {
@@ -142,7 +141,7 @@ func (fn *CXFunction) OutputAdd(prgrm *CXProgram, param *CXArgument) {
 	}
 
 	if fn.Outputs == nil {
-		// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+		// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 		// Now a heap literal, site S0140.
 		fn.Outputs = &CXStruct{}
 	}
@@ -180,7 +179,7 @@ func (fn *CXFunction) OutputsGet(prgrm *CXProgram) []CXTypeSignatureIndex {
 // ExpressionAdd ...
 func (fn *CXFunction) ExpressionAdd(prgrm *CXProgram, expr *CXExpression) {
 	if expr.Type == CXOperationTypeAtomicOperator {
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 		// Now an arena getter, site S0142.
 		cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
@@ -196,7 +195,7 @@ func (fn *CXFunction) ExpressionAdd(prgrm *CXProgram, expr *CXExpression) {
 }
 
 func (fn *CXFunction) ExpressionByLineNumberAdd(prgrm *CXProgram, expr *CXExpression, line int) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S0143.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -209,10 +208,10 @@ func (fn *CXFunction) ExpressionByLineNumberAdd(prgrm *CXProgram, expr *CXExpres
 	if lenExprs == line {
 		fn.Expressions = append(fn.Expressions, *expr)
 	} else {
-		// OBJMODEL: state.CXExpressionMng.CXExpressionReleaseFon(gid), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
 		// Now a dropped object, site S0144.
 		fn.Expressions = append(fn.Expressions[:line+1], fn.Expressions[line:]...)
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now an object copy, site S0145.
 		fn.Expressions[line] = *expr
 	}
@@ -225,11 +224,11 @@ func (fn *CXFunction) ExpressionRemove(line int) {
 	if len(fn.Expressions) > 0 {
 		lenExprs := len(fn.Expressions)
 		if line >= lenExprs-1 || line < 0 {
-			// OBJMODEL: state.CXExpressionMng.CXExpressionReleaseFon(gid), phase 4 #346.
+			// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
 			// Now a dropped object, site S0146.
 			fn.Expressions = fn.Expressions[:len(fn.Expressions)-1]
 		} else {
-			// OBJMODEL: state.CXExpressionMng.CXExpressionReleaseFon(gid), phase 4 #346.
+			// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
 			// Now a dropped object, site S0147.
 			fn.Expressions = append(fn.Expressions[:line], fn.Expressions[line+1:]...)
 		}
@@ -265,7 +264,7 @@ func (fn *CXFunction) LocalVariableFromArrayRemove(localName stringpool.StringGi
 //                             `CXFunction` Selectors
 
 // AtomicOperatorExpressionMake ...
-// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 // Now a constructor, site S0148.
 func AtomicOperatorExpressionMake(prgrm *CXProgram, op *CXNativeFunction) *CXExpression {
 	var opIdx CXFunctionGid
@@ -273,14 +272,14 @@ func AtomicOperatorExpressionMake(prgrm *CXProgram, op *CXNativeFunction) *CXExp
 		opIdx = prgrm.NativeFunctionInArrayAdd(op)
 	}
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 	// Now a heap literal, site S0150 S0151.
 	index := prgrm.CXAtomicOpAdd(&CXAtomicOperator{
 		Callee: opIdx,
 		// Function: -1,
 	})
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a heap literal, site S0152.
 	return &CXExpression{
 		Index: index,
@@ -289,18 +288,18 @@ func AtomicOperatorExpressionMake(prgrm *CXProgram, op *CXNativeFunction) *CXExp
 }
 
 // CXLineExpressionMake ...
-// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 // Now a constructor, site S0153.
 func CXLineExpressionMake(prgrm *CXProgram, fileName SourceFileGid, lineNo int, lineSourceTextGid stringpool.StringGid) *CXExpression {
-	lineGid := prgrm.CxIrState.CXLineMng.CXLineAllocateFon()
-	line := prgrm.CxIrState.CXLineMng.CXLineReadFof(lineGid)
+	lineGid := prgrm.CxIrState.CXLineMng.CXLineCreate()
+	line := prgrm.CxIrState.CxIrStateCXLineFindOrRunEnd(lineGid)
 	line.FileName = fileName
 	line.LineSourceIndex = lineNo
 	line.LineColumn = prgrm.CXProgramCompileErrorColumn(fileName, lineNo)
 	line.LineSourceTextGid = lineSourceTextGid
-	index := int(objmodel.GidIndex(int64(lineGid)))
+	index := int(CXLineGidReadIndex(lineGid))
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a heap literal, site S0156.
 	return &CXExpression{
 		Index: index,

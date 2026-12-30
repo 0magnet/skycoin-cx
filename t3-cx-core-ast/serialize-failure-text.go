@@ -9,9 +9,9 @@ var serializeFailureFormats = [...]string{
 	serializeFailureLength:                "length %d with %d bytes left",
 	serializeFailureSectionLeftOver:       "%s section has %d bytes left over",
 	serializeFailureTrailing:              "%d bytes after the last section",
-	serializeFailureMngCounts:             "%s has Cap %d, Next %d, Len %d, %d free and %d retired slots",
-	serializeFailureMngFreeSlot:           "%s free slot %d is not below Next %d",
-	serializeFailureMngLive:               "%s has %d live slots, Len %d",
+	serializeFailureMngCounts:             "%s has %d slots and %d free ones",
+	serializeFailureMngFreeSlot:           "%s free slot %d is repeated or not below %d",
+	serializeFailureMngLive:               "%s slot %d is both live and free, or neither",
 	serializeFailureCallStack:             "call stack of %d entries with %d in use",
 	serializeFailureCallFunction:          "call %d names function %#x, which is not live",
 	serializeFailureStringRepeat:          "string slot %d repeats an earlier string or is empty",
@@ -31,7 +31,7 @@ var serializeFailureFormats = [...]string{
 	serializeFailureReference:             "%s %d is not in the program, which has %d",
 	serializeFailureStringPoolFull:        "string slot %d does not fit the string pool",
 	serializeFailureSlotIndex:             "%s in slot %d says it is in slot %d",
-	serializeFailureMngGeneration:         "%s slot %d is live with generation %d",
+	serializeFailureMngGeneration:         "%s slot %d has generation %d",
 	serializeFailureHeapReference:         "the reference at %d leads outside the heap objects or the memory of %d bytes",
 }
 

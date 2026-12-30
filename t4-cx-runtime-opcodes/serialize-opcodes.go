@@ -45,7 +45,7 @@ func OpSerialize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 // VIOLATION VMALLOC-023: runs the serializer, compiler code, #407.
 func OpDeserialize(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	byts := inputs[0].SliceUI8Get(prgrm)
-	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 	// Now a constructor call, site S1309.
 	if _, err := ast.Deserialize(byts, nil); err != nil {
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeInvalidArgument)

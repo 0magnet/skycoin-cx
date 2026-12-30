@@ -45,7 +45,7 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 		if call.Function == CXFunctionGidNil {
 			continue
 		}
-		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: call.FramePointer, CollectionRootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function))})
+		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: call.FramePointer, CollectionRootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function))})
 	}
 	roots.CollectionRootTableFrames = frames
 	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHeapCollect)

@@ -81,7 +81,7 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.CxIrFunctionLow
 			description += " " + ExecutorVmRefusalText(row.BuiltinName)
 		}
 	}
-	return description + " in " + ExecutorVmRefusalText(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(prgrm.CXProgramFunctionSlotGid(failure.CxIrFunctionLowerFailureFunction)).NameGid))
+	return description + " in " + ExecutorVmRefusalText(prgrm.CXProgramNameText(prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(prgrm.CXProgramFunctionSlotGid(failure.CxIrFunctionLowerFailureFunction)).NameGid))
 }
 
 // ExecutorVmRun runs image on vm as execute.RunCompiled and runProgram run

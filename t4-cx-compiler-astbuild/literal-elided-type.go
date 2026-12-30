@@ -120,20 +120,20 @@ func LiteralSliceNest(compileState *CxCompileState, exprs []ast.CXExpression) []
 		if expr.Type == ast.CXOperationTypeLine {
 			continue
 		}
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 		// Now an arena getter, site S1486.
 		expression, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
 			CompileErrorStatementFailureAdd(compileState, err)
 			return nil
 		}
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now arena getters, sites S1487 S1488.
 		expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		lastExpressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(lastExpression.InputsGet(prgrm)[0])
 		switch expressionOutputTypeSig.Type {
 		case ast.TypeCXArgumentDeprecate:
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1489.
 			expressionOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta))
 			if expressionOutputArg.NameGid == lastExpressionInputTypeSig.NameGid {
@@ -142,7 +142,7 @@ func LiteralSliceNest(compileState *CxCompileState, exprs []ast.CXExpression) []
 			}
 		case ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
 			if expressionOutputTypeSig.NameGid == lastExpressionInputTypeSig.NameGid {
-				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
+				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayFind(gid), phase 5 #317.
 				// Now an arena getter, sites S1490 S1491.
 				sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(expressionOutputTypeSig.Meta)
 				sliceDetails.Lengths = append(sliceDetails.Lengths, 0)

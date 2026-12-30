@@ -10,13 +10,13 @@ import (
 func OpIdentity(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var out1 *ast.CXArgument
 	if outputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1302.
 		out1 = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outputs[0].TypeSignature.Meta))
 
 		var elt *ast.CXArgument
 		if len(out1.Fields) > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1303.
 			elt = prgrm.CXArgFromArrayGet(out1.Fields[len(out1.Fields)-1])
 		} else {
@@ -75,9 +75,9 @@ func OpIdentity(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 
 func OpGoto(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	call := prgrm.CurrentCallGet()
-	expr := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).Expressions[call.ExpressionIndex]
+	expr := prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function).Expressions[call.ExpressionIndex]
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S1304.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -92,7 +92,7 @@ func OpJmp(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	call := prgrm.CurrentCallGet()
 	expr := inputs[0].Expression
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S1305.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -111,7 +111,7 @@ func OpAbsJmp(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 	call := prgrm.CurrentCallGet()
 	expr := inputs[0].Expression
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S1306.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -128,9 +128,9 @@ func OpAbsJmp(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue)
 
 func OpBreak(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	call := prgrm.CurrentCallGet()
-	expr := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).Expressions[call.ExpressionIndex]
+	expr := prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function).Expressions[call.ExpressionIndex]
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S1307.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -143,9 +143,9 @@ func OpBreak(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) 
 
 func OpContinue(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	call := prgrm.CurrentCallGet()
-	expr := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).Expressions[call.ExpressionIndex]
+	expr := prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function).Expressions[call.ExpressionIndex]
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S1308.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {

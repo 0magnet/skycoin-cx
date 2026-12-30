@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
@@ -20,7 +19,7 @@ func (cxprogram *CXProgram) PackageAdd(mod *CXPackage) CXPackageIndex {
 		return idx
 	}
 
-	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 	// Now an arena insert, site S0188.
 	index := cxprogram.PackageInArrayAdd(mod)
 
@@ -33,7 +32,7 @@ func (cxprogram *CXProgram) PackageAdd(mod *CXPackage) CXPackageIndex {
 func (cxprogram *CXProgram) PackageInArrayAdd(pkg *CXPackage) CXPackageIndex {
 	// The index of pkg after it will be added in the array
 	pkg.Index = len(cxprogram.CXPackages)
-	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 	// Now an arena append, site S0189.
 	cxprogram.CXPackages = append(cxprogram.CXPackages, *pkg)
 
@@ -45,7 +44,7 @@ func (cxprogram *CXProgram) PackageFromArrayGet(index CXPackageIndex) (*CXPackag
 		return nil, CXProgramLookupError{CXProgramLookupErrorCodePackageIndex, int(index)}
 	}
 
-	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 	// Now a pointer into an arena, site S0190.
 	return &cxprogram.CXPackages[index], nil
 }
@@ -86,37 +85,33 @@ func (cxprogram *CXProgram) PackageFromArrayGet(index CXPackageIndex) (*CXPackag
 // through.
 func (cxprogram *CXProgram) CXProgramFunctionAlloc() (CXFunctionGid, *CXFunction) {
 	functionMng := &cxprogram.CxIrState.CXFunctionMng
-	gid := functionMng.CXFunctionAllocateFon()
-	fn := functionMng.CXFunctionReadFof(gid)
-	fn.Index = int(objmodel.GidIndex(int64(gid)))
+	gid := functionMng.CXFunctionCreate()
+	fn := functionMng.CXFunctionFind(gid)
+	fn.Index = int(CXFunctionGidReadIndex(gid))
 	return gid, fn
 }
 
 // CXProgramFunctionRelease releases the function gid names.
 func (cxprogram *CXProgram) CXProgramFunctionRelease(gid CXFunctionGid) {
-	cxprogram.CxIrState.CXFunctionMng.CXFunctionReleaseFon(gid)
+	cxprogram.CxIrState.CxIrStateCXFunctionRemoveOrRunEnd(gid)
 }
 
 // CXProgramFunctionSlotCount is the number of slots of the program's
 // CXFunctionMng ever used. A function's slot is below it.
 func (cxprogram *CXProgram) CXProgramFunctionSlotCount() int {
-	return int(cxprogram.CxIrState.CXFunctionMng.CXFunctionMngNext)
+	return len(cxprogram.CxIrState.CXFunctionMng.CXFunctionMngObjects)
 }
 
 // CXProgramFunctionSlotLive returns the function in slot index, or nil for a
 // released slot, for a walk over every function.
 func (cxprogram *CXProgram) CXProgramFunctionSlotLive(index int) *CXFunction {
-	functionMng := &cxprogram.CxIrState.CXFunctionMng
-	if !functionMng.CXFunctionMngLive[index] {
-		return nil
-	}
-	return functionMng.CXFunctionMngSlotReadFof(uint32(index))
+	return cxprogram.CxIrState.CXFunctionMng.CXFunctionMngObjects[index]
 }
 
 // CXProgramFunctionSlotGid returns the Gid of the live function in slot
 // index, the slot the lowered image and the vm number functions by.
 func (cxprogram *CXProgram) CXProgramFunctionSlotGid(index uint32) CXFunctionGid {
-	return CXFunctionGid(objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXFunctionGidTypeTag, cxprogram.CxIrState.CXFunctionMng.CXFunctionMngGenerations[index], index))
+	return cxprogram.CxIrState.CXFunctionMng.CXFunctionMngGids[index]
 }
 
 // CXProgramFunctionGid returns the Gid of fn, a live function of the program.
@@ -130,21 +125,21 @@ func (state *CxIrState) CxIrStateFunctionGetOrNil(gid CXFunctionGid) *CXFunction
 	if gid == CXFunctionGidNil {
 		return nil
 	}
-	return state.CXFunctionMng.CXFunctionReadFof(gid)
+	return state.CxIrStateCXFunctionFindOrRunEnd(gid)
 }
 
 // CXFunctionGidSlot returns the slot of the function gid names, its number in
 // the lowered image.
 func CXFunctionGidSlot(gid CXFunctionGid) uint32 {
-	return objmodel.GidIndex(int64(gid))
+	return CXFunctionGidReadIndex(gid)
 }
 
 // nativeArgCopy returns a copy of a native argument for one program.
 // Native function arguments are shared by every program, so their Index must stay unset.
-// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 // Now a constructor, site S0192.
 func nativeArgCopy(arg *CXArgument) *CXArgument {
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 	// Now an object copy, site S0193.
 	cp := *arg
 	cp.Index = -1
@@ -168,10 +163,10 @@ func (cxprogram *CXProgram) NativeFunctionInArrayAdd(fn *CXNativeFunction) CXFun
 	fnNative.Opcode = fn.Opcode
 	fnNative.LibraryCode = fn.LibraryCode
 	fnNative.LibraryFunctionCode = fn.LibraryFunctionCode
-	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 	// Now a heap literal, site S0195.
 	fnNative.Inputs = &CXStruct{}
-	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 	// Now a heap literal, site S0196.
 	fnNative.Outputs = &CXStruct{}
 	fnNative.LocalVariables = []stringpool.StringGid{}
@@ -180,11 +175,11 @@ func (cxprogram *CXProgram) NativeFunctionInArrayAdd(fn *CXNativeFunction) CXFun
 	for _, argIn := range fn.Inputs {
 		fnNative.LocalVariableNameAdd(argIn.NameGid)
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 		// Now a constructor call, site S0197.
 		newField := CXTypeSignatureRepresentationOfCXArgGet(cxprogram, nativeArgCopy(argIn))
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAllocateFon(), phase 4 #331.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureCreate(), phase 4 #331.
 		// Now an arena insert, site S0198.
 		newFieldIdx := cxprogram.CXTypeSignatureInArrayAdd(newField)
 		fnNative.Inputs.Fields = append(fnNative.Inputs.Fields, newFieldIdx)
@@ -194,10 +189,10 @@ func (cxprogram *CXProgram) NativeFunctionInArrayAdd(fn *CXNativeFunction) CXFun
 	for _, argOut := range fn.Outputs {
 		fnNative.LocalVariableNameAdd(argOut.NameGid)
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 		// Now a constructor call, site S0199.
 		newField := CXTypeSignatureRepresentationOfCXArgGet(cxprogram, nativeArgCopy(argOut))
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAllocateFon(), phase 4 #331.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureCreate(), phase 4 #331.
 		// Now an arena insert, site S0200.
 		newFieldIdx := cxprogram.CXTypeSignatureInArrayAdd(newField)
 		fnNative.Outputs.Fields = append(fnNative.Outputs.Fields, newFieldIdx)
@@ -213,7 +208,7 @@ func (cxprogram *CXProgram) StructInArrayAdd(strct *CXStruct) CXStructIndex {
 	// The index of fn after it will be added in the array
 	strct.Index = len(cxprogram.CXStructs)
 
-	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 	// Now an arena append, site S0203.
 	cxprogram.CXStructs = append(cxprogram.CXStructs, *strct)
 
@@ -229,7 +224,7 @@ func (cxprogram *CXProgram) StructFromArrayGet(index CXStructIndex) *CXStruct {
 		cxprogram.RunInvariantErrorReport(CXProgramLookupError{CXProgramLookupErrorCodeStructIndex, int(index)})
 	}
 
-	// OBJMODEL: state.CXStructMng.CXStructReadFof(gid), phase 5 #337.
+	// OBJMODEL: state.CXStructMng.CXStructFind(gid), phase 5 #337.
 	// Now a pointer into an arena, site S0204.
 	return &cxprogram.CXStructs[index]
 }
@@ -241,12 +236,11 @@ func (cxprogram *CXProgram) StructFromArrayGet(index CXStructIndex) *CXStruct {
 // expression keeps the slot index, not the Gid, until phase 5 of CXLine.
 func (cxprogram *CXProgram) CXLineReadFof(index int) (*CXLine, error) {
 	lineMng := &cxprogram.CxIrState.CXLineMng
-	if index < 0 || index >= int(lineMng.CXLineMngNext) {
+	if index < 0 || index >= len(lineMng.CXLineMngGids) {
 		return nil, CXProgramLookupError{CXProgramLookupErrorCodeLineIndex, index}
 	}
 
-	gid := objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXLineGidTypeTag, lineMng.CXLineMngGenerations[index], uint32(index))
-	return lineMng.CXLineReadFof(CXLineGid(gid)), nil
+	return cxprogram.CxIrState.CxIrStateCXLineFindOrRunEnd(lineMng.CXLineMngGids[index]), nil
 }
 
 // CXArgGet returns the argument in slot index of the program's
@@ -254,17 +248,14 @@ func (cxprogram *CXProgram) CXLineReadFof(index int) (*CXLine, error) {
 // phase 5 of CXArgument.
 func (cxprogram *CXProgram) CXArgGet(index CXArgumentIndex) *CXArgument {
 	argumentMng := &cxprogram.CxIrState.CXArgumentMng
-	if index < 0 || int(index) >= int(argumentMng.CXArgumentMngNext) {
+	if uint64(index) >= uint64(len(argumentMng.CXArgumentMngObjects)) {
 		cxprogram.RunInvariantErrorReport(CXProgramLookupError{CXProgramLookupErrorCodeArgumentIndex, int(index)})
 	}
 
-	// A Gid made from the slot's own generation can only fail on liveness,
-	// as in CXTypeSignatureFromArrayGet (#417).
-	if live := argumentMng.CXArgumentMngLive; uint64(index) < uint64(len(live)) && live[index] {
-		return argumentMng.CXArgumentMngSlotReadFof(uint32(index))
+	if arg := argumentMng.CXArgumentMngObjects[index]; arg != nil {
+		return arg
 	}
-	gid := objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXArgumentGidTypeTag, argumentMng.CXArgumentMngGenerations[index], uint32(index))
-	return argumentMng.CXArgumentReadFof(CXArgumentGid(gid))
+	return cxprogram.CxIrState.CxIrStateCXArgumentFindOrRunEnd(argumentMng.CXArgumentMngGids[index])
 }
 
 func (cxprogram *CXProgram) CXAtomicOpGet(index int) (*CXAtomicOperator, error) {
@@ -272,13 +263,13 @@ func (cxprogram *CXProgram) CXAtomicOpGet(index int) (*CXAtomicOperator, error) 
 		return nil, CXProgramLookupError{CXProgramLookupErrorCodeAtomicOperatorIndex, index}
 	}
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now a pointer into an arena, site S0207.
 	return &cxprogram.CXAtomicOps[index], nil
 }
 
 func (cxprogram *CXProgram) CXAtomicOpAdd(CXAtomicOp *CXAtomicOperator) int {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 	// Now an arena append, site S0209.
 	cxprogram.CXAtomicOps = append(cxprogram.CXAtomicOps, *CXAtomicOp)
 
@@ -293,11 +284,11 @@ func (cxprogram *CXProgram) CXAtomicOpAdd(CXAtomicOp *CXAtomicOperator) int {
 // CXTypeSignatureMng and copies typeSignature into it. typeSignature.Index is
 // set to the slot index, which it returns.
 func (cxprogram *CXProgram) CXTypeSignatureInArrayAdd(typeSignature *CXTypeSignature) CXTypeSignatureIndex {
-	gid := cxprogram.CxIrState.CXTypeSignatureMng.CXTypeSignatureAllocateFon()
-	typeSignature.Index = CXTypeSignatureIndex(objmodel.GidIndex(int64(gid)))
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAllocateFon(), phase 4 #331.
+	gid := cxprogram.CxIrState.CXTypeSignatureMng.CXTypeSignatureCreate()
+	typeSignature.Index = CXTypeSignatureIndex(CXTypeSignatureGidReadIndex(gid))
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureCreate(), phase 4 #331.
 	// Now an object copy, site S1775.
-	*cxprogram.CxIrState.CXTypeSignatureMng.CXTypeSignatureReadFof(gid) = *typeSignature
+	*cxprogram.CxIrState.CXTypeSignatureMng.CXTypeSignatureFind(gid) = *typeSignature
 
 	return typeSignature.Index
 }
@@ -307,9 +298,9 @@ func (cxprogram *CXProgram) CXTypeSignatureInArrayAdd(typeSignature *CXTypeSigna
 // pointer to fill it through.
 func (cxprogram *CXProgram) CXTypeSignatureAllocateFon() (CXTypeSignatureGid, *CXTypeSignature) {
 	typeSignatureMng := &cxprogram.CxIrState.CXTypeSignatureMng
-	gid := typeSignatureMng.CXTypeSignatureAllocateFon()
-	typeSignature := typeSignatureMng.CXTypeSignatureReadFof(gid)
-	typeSignature.Index = CXTypeSignatureIndex(objmodel.GidIndex(int64(gid)))
+	gid := typeSignatureMng.CXTypeSignatureCreate()
+	typeSignature := typeSignatureMng.CXTypeSignatureFind(gid)
+	typeSignature.Index = CXTypeSignatureIndex(CXTypeSignatureGidReadIndex(gid))
 	return gid, typeSignature
 }
 
@@ -317,10 +308,10 @@ func (cxprogram *CXProgram) CXTypeSignatureAllocateFon() (CXTypeSignatureGid, *C
 // lives in the manager, and returns it like CXTypeSignatureAllocateFon.
 func (cxprogram *CXProgram) CXTypeSignatureCopyAlloc(src *CXTypeSignature) (CXTypeSignatureGid, *CXTypeSignature) {
 	typeSignatureMng := &cxprogram.CxIrState.CXTypeSignatureMng
-	gid := typeSignatureMng.CXTypeSignatureAllocateFon()
-	typeSignature := typeSignatureMng.CXTypeSignatureReadFof(gid)
+	gid := typeSignatureMng.CXTypeSignatureCreate()
+	typeSignature := typeSignatureMng.CXTypeSignatureFind(gid)
 	*typeSignature = *src
-	typeSignature.Index = CXTypeSignatureIndex(objmodel.GidIndex(int64(gid)))
+	typeSignature.Index = CXTypeSignatureIndex(CXTypeSignatureGidReadIndex(gid))
 	return gid, typeSignature
 }
 
@@ -333,17 +324,14 @@ func (cxprogram *CXProgram) CXTypeSignatureFromArrayGet(index CXTypeSignatureInd
 	}
 
 	typeSignatureMng := &cxprogram.CxIrState.CXTypeSignatureMng
-	if index < 0 || int(index) >= int(typeSignatureMng.CXTypeSignatureMngNext) {
+	if uint64(index) >= uint64(len(typeSignatureMng.CXTypeSignatureMngObjects)) {
 		cxprogram.RunInvariantErrorReport(CXProgramLookupError{CXProgramLookupErrorCodeTypeSignatureIndex, int(index)})
 	}
 
-	// A Gid made from the slot's own generation can only fail on liveness,
-	// so only that is checked before the slot is read (#417).
-	if live := typeSignatureMng.CXTypeSignatureMngLive; uint64(index) < uint64(len(live)) && live[index] {
-		return typeSignatureMng.CXTypeSignatureMngSlotReadFof(uint32(index))
+	if typeSignature := typeSignatureMng.CXTypeSignatureMngObjects[index]; typeSignature != nil {
+		return typeSignature
 	}
-	gid := objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXTypeSignatureGidTypeTag, typeSignatureMng.CXTypeSignatureMngGenerations[index], uint32(index))
-	return typeSignatureMng.CXTypeSignatureReadFof(CXTypeSignatureGid(gid))
+	return cxprogram.CxIrState.CxIrStateCXTypeSignatureFindOrRunEnd(typeSignatureMng.CXTypeSignatureMngGids[index])
 }
 
 // ----------------------------------------------------------------
@@ -360,12 +348,11 @@ func (cxprogram *CXProgram) CXTypeSignatureArrayFromArrayGet(index int) *CXTypeS
 	}
 
 	typeSignatureArrayMng := &cxprogram.CxIrState.CXTypeSignatureArrayMng
-	if index < 0 || index >= int(typeSignatureArrayMng.CXTypeSignatureArrayMngNext) {
+	if index < 0 || index >= len(typeSignatureArrayMng.CXTypeSignatureArrayMngGids) {
 		cxprogram.RunInvariantErrorReport(CXProgramLookupError{CXProgramLookupErrorCodeTypeSignatureArrayIndex, index})
 	}
 
-	gid := objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXTypeSignatureArrayGidTypeTag, typeSignatureArrayMng.CXTypeSignatureArrayMngGenerations[index], uint32(index))
-	return typeSignatureArrayMng.CXTypeSignatureArrayReadFof(CXTypeSignatureArrayGid(gid))
+	return cxprogram.CxIrState.CxIrStateCXTypeSignatureArrayFindOrRunEnd(typeSignatureArrayMng.CXTypeSignatureArrayMngGids[index])
 }
 
 // ----------------------------------------------------------------
@@ -382,12 +369,11 @@ func (cxprogram *CXProgram) CXTypeSignatureStructFromArrayGet(index int) *CXType
 	}
 
 	typeSignatureStructMng := &cxprogram.CxIrState.CXTypeSignatureStructMng
-	if index < 0 || index >= int(typeSignatureStructMng.CXTypeSignatureStructMngNext) {
+	if index < 0 || index >= len(typeSignatureStructMng.CXTypeSignatureStructMngGids) {
 		cxprogram.RunInvariantErrorReport(CXProgramLookupError{CXProgramLookupErrorCodeTypeSignatureStructIndex, index})
 	}
 
-	gid := objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXTypeSignatureStructGidTypeTag, typeSignatureStructMng.CXTypeSignatureStructMngGenerations[index], uint32(index))
-	return typeSignatureStructMng.CXTypeSignatureStructReadFof(CXTypeSignatureStructGid(gid))
+	return cxprogram.CxIrState.CxIrStateCXTypeSignatureStructFindOrRunEnd(typeSignatureStructMng.CXTypeSignatureStructMngGids[index])
 }
 
 // ----------------------------------------------------------------
@@ -399,9 +385,9 @@ func (cxprogram *CXProgram) CXTypeSignatureStructFromArrayGet(index int) *CXType
 // through.
 func (cxprogram *CXProgram) CXArgumentAllocateFon() (CXArgumentGid, *CXArgument) {
 	argumentMng := &cxprogram.CxIrState.CXArgumentMng
-	gid := argumentMng.CXArgumentAllocateFon()
-	arg := argumentMng.CXArgumentReadFof(gid)
-	arg.Index = int(objmodel.GidIndex(int64(gid)))
+	gid := argumentMng.CXArgumentCreate()
+	arg := argumentMng.CXArgumentFind(gid)
+	arg.Index = int(CXArgumentGidReadIndex(gid))
 	return gid, arg
 }
 
@@ -414,11 +400,11 @@ func (cxprogram *CXProgram) CXArgInArrayAdd(cxArg *CXArgument) CXArgumentIndex {
 		return CXArgumentIndex(cxArg.Index)
 	}
 
-	gid := cxprogram.CxIrState.CXArgumentMng.CXArgumentAllocateFon()
-	cxArg.Index = int(objmodel.GidIndex(int64(gid)))
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+	gid := cxprogram.CxIrState.CXArgumentMng.CXArgumentCreate()
+	cxArg.Index = int(CXArgumentGidReadIndex(gid))
+	// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 	// Now an object copy, site S1632.
-	*cxprogram.CxIrState.CXArgumentMng.CXArgumentReadFof(gid) = *cxArg
+	*cxprogram.CxIrState.CXArgumentMng.CXArgumentFind(gid) = *cxArg
 
 	return CXArgumentIndex(cxArg.Index)
 }
@@ -426,21 +412,19 @@ func (cxprogram *CXProgram) CXArgInArrayAdd(cxArg *CXArgument) CXArgumentIndex {
 // CXArgRelease releases the argument in slot index of the program's
 // CXArgumentMng, the counterpart of CXArgGet.
 func (cxprogram *CXProgram) CXArgRelease(index CXArgumentIndex) {
-	argumentMng := &cxprogram.CxIrState.CXArgumentMng
-	gid := objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXArgumentGidTypeTag, argumentMng.CXArgumentMngGenerations[index], uint32(index))
-	argumentMng.CXArgumentReleaseFon(CXArgumentGid(gid))
+	cxprogram.CxIrState.CxIrStateCXArgumentRemoveOrRunEnd(cxprogram.CxIrState.CXArgumentMng.CXArgumentMngGids[index])
 }
 
 // CXArgWithDebugRelease releases the argument in slot index and its debug
 // record, for an argument that is dropped before anything borrowed the
 // record.
 func (cxprogram *CXProgram) CXArgWithDebugRelease(index CXArgumentIndex) {
-	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 	// Now an arena getter, site S1782.
 	argDetails := cxprogram.CXArgGet(index).ArgDetails
 	cxprogram.CXArgRelease(index)
 	if argDetails != CXArgumentDebugGidNil {
-		cxprogram.CxIrState.CXArgumentDebugMng.CXArgumentDebugReleaseFon(argDetails)
+		cxprogram.CxIrState.CxIrStateCXArgumentDebugRemoveOrRunEnd(argDetails)
 	}
 }
 
@@ -459,7 +443,7 @@ func (cxprogram *CXProgram) CXArgUnlessNamedRelease(cxArg *CXArgument, typeSigId
 	if !cxprogram.cxArgumentManaged(cxArg) {
 		return
 	}
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 	// Now an arena getter, site S1783.
 	typeSig := cxprogram.CXTypeSignatureFromArrayGet(typeSigIdx)
 	if typeSig.Type != TypeCXArgumentDeprecate || typeSig.Meta != cxArg.Index {
@@ -471,9 +455,7 @@ func (cxprogram *CXProgram) CXArgUnlessNamedRelease(cxArg *CXArgument, typeSigId
 // program's CXTypeSignatureMng, the counterpart of
 // CXTypeSignatureFromArrayGet.
 func (cxprogram *CXProgram) CXTypeSignatureReleaseFon(index CXTypeSignatureIndex) {
-	typeSignatureMng := &cxprogram.CxIrState.CXTypeSignatureMng
-	gid := objmodel.GidCompose(&cxprogram.CxIrState.CxIrStateRunInvariant, CXTypeSignatureGidTypeTag, typeSignatureMng.CXTypeSignatureMngGenerations[index], uint32(index))
-	typeSignatureMng.CXTypeSignatureReleaseFon(CXTypeSignatureGid(gid))
+	cxprogram.CxIrState.CxIrStateCXTypeSignatureRemoveOrRunEnd(cxprogram.CxIrState.CXTypeSignatureMng.CXTypeSignatureMngGids[index])
 }
 
 // cxArgumentManaged reports whether cxArg is the object in its own slot of the
@@ -482,8 +464,8 @@ func (cxprogram *CXProgram) cxArgumentManaged(cxArg *CXArgument) bool {
 	if cxArg == nil {
 		return false
 	}
-	arguments := &cxprogram.CxIrState.CXArgumentMng
-	return cxArg.Index >= 0 && cxArg.Index < arguments.CXArgumentSlotCountReadFof() && arguments.CXArgumentMngSlotReadFof(uint32(cxArg.Index)) == cxArg
+	objects := cxprogram.CxIrState.CXArgumentMng.CXArgumentMngObjects
+	return cxArg.Index >= 0 && cxArg.Index < len(objects) && objects[cxArg.Index] == cxArg
 }
 
 // cxArgumentSlot returns the slot that a type signature names cxArg by. A
@@ -494,7 +476,7 @@ func (cxprogram *CXProgram) cxArgumentSlot(cxArg *CXArgument, copyHeap bool) CXA
 		return CXArgumentIndex(cxArg.Index)
 	}
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 	// Now an arena insert, site S0332.
 	return cxprogram.CXArgInArrayAdd(cxArg)
 }
@@ -504,7 +486,7 @@ func (cxprogram *CXProgram) CXArgFromArrayGet(index CXArgumentIndex) *CXArgument
 		return nil
 	}
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 	// Now an arena getter, site S1633.
 	return cxprogram.CXArgGet(index)
 }
@@ -512,7 +494,7 @@ func (cxprogram *CXProgram) CXArgFromArrayGet(index CXArgumentIndex) *CXArgument
 func (cxprogram *CXProgram) IndexArgsToPointerArgsConvert(idxs []CXArgumentIndex) []*CXArgument {
 	var cxArgs []*CXArgument
 	for _, idx := range idxs {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S0218.
 		arg := cxprogram.CXArgFromArrayGet(idx)
 		cxArgs = append(cxArgs, arg)
@@ -523,7 +505,7 @@ func (cxprogram *CXProgram) IndexArgsToPointerArgsConvert(idxs []CXArgumentIndex
 func (cxprogram *CXProgram) PointerArgsToCXArgsArrayAdd(cxArgs []*CXArgument) []CXArgumentIndex {
 	var cxArgsIdxs []CXArgumentIndex
 	for _, cxArg := range cxArgs {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 		// Now an arena insert, site S0219.
 		cxArgIdx := cxprogram.CXArgInArrayAdd(cxArg)
 		cxArgsIdxs = append(cxArgsIdxs, cxArgIdx)
@@ -535,12 +517,12 @@ func (cxprogram *CXProgram) PointerArgsToCXArgsArrayAdd(cxArgs []*CXArgument) []
 func (cxprogram *CXProgram) IndexTypeSignaturesToPointerArgsConvert(idxs []CXTypeSignatureIndex) []*CXArgument {
 	var cxArgs []*CXArgument
 	for _, typeSignatureIdx := range idxs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0220.
 		typeSignature := cxprogram.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 		if typeSignature.Type == TypeCXArgumentDeprecate {
 			idx := typeSignature.Meta
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S0221.
 			arg := cxprogram.CXArgFromArrayGet(CXArgumentIndex(idx))
 			cxArgs = append(cxArgs, arg)
@@ -553,7 +535,7 @@ func (cxprogram *CXProgram) IndexTypeSignaturesToPointerArgsConvert(idxs []CXTyp
 func (cxprogram *CXProgram) PointerArgsToTypeSignaturesArrayAdd(cxArgs []*CXArgument) []CXTypeSignatureIndex {
 	var cxTypeSignaturesIdxs []CXTypeSignatureIndex
 	for _, cxArg := range cxArgs {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 		// Now an arena insert, site S0222.
 		cxArgIdx := cxprogram.CXArgInArrayAdd(cxArg)
 
@@ -575,33 +557,33 @@ func (cxprogram *CXProgram) PointerArgsToTypeSignaturesArrayAdd(cxArgs []*CXArgu
 func (cxprogram *CXProgram) OperationGet(expr *CXExpression) (*CXAtomicOperator, *CXLine, error) {
 	switch expr.Type {
 	case CXOperationTypeAtomicOperator:
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 		// Now an arena getter, site S0225.
 		cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 			// Now a heap literal, site S0226.
 			return &CXAtomicOperator{}, nil, err
 		}
 
 		return cxAtomicOp, nil, nil
 	case CXOperationTypeLine:
-		// OBJMODEL: state.CXLineMng.CXLineReadFof(gid), phase 5 #312.
+		// OBJMODEL: state.CXLineMng.CXLineFind(gid), phase 5 #312.
 		// Now an arena getter, site S0231.
 		cxLine, err := cxprogram.CXLineReadFof(expr.Index)
 		if err != nil {
-			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 			// Now a heap literal, site S0232.
 			return &CXAtomicOperator{}, nil, err
 		}
 
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 		// Now a heap literal, site S0235.
 		return &CXAtomicOperator{}, cxLine, nil
 		// case CXOperationTypeArgument:
 	}
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 	// Now a heap literal, site S0237.
 	return &CXAtomicOperator{}, nil, CXProgramLookupError{CXProgramLookupErrorCodeOperationTypeMissing, 0}
 }
@@ -616,7 +598,7 @@ func (cxprogram *CXProgram) PreviousCXLineGet(exprs []CXExpression, currIndex in
 		if exprs[i].Type == CXOperationTypeLine {
 			_, cxLine, err := cxprogram.OperationGet(&exprs[i])
 			if err != nil {
-				// OBJMODEL: state.CXLineMng.CXLineAllocateFon(), phase 4 #311.
+				// OBJMODEL: state.CXLineMng.CXLineCreate(), phase 4 #311.
 				// Now a heap literal, site S0240.
 				return &CXLine{}, err
 			}
@@ -624,7 +606,7 @@ func (cxprogram *CXProgram) PreviousCXLineGet(exprs []CXExpression, currIndex in
 			return cxLine, nil
 		}
 	}
-	// OBJMODEL: state.CXLineMng.CXLineAllocateFon(), phase 4 #311.
+	// OBJMODEL: state.CXLineMng.CXLineCreate(), phase 4 #311.
 	// Now a heap literal, site S0241.
 	return &CXLine{}, CXProgramLookupError{CXProgramLookupErrorCodeLineMissing, 0}
 }
@@ -632,11 +614,11 @@ func (cxprogram *CXProgram) PreviousCXLineGet(exprs []CXExpression, currIndex in
 func (cxprogram *CXProgram) CXAtomicOpFromExpressionsGet(exprs []CXExpression, currIndex int) (*CXAtomicOperator, error) {
 	for i := currIndex; i < len(exprs); i++ {
 		if exprs[i].Type == CXOperationTypeAtomicOperator {
-			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 			// Now an arena getter, site S0242.
 			cxAtomicOp, err := cxprogram.CXAtomicOpGet(exprs[i].Index)
 			if err != nil {
-				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 				// Now a heap literal, site S0243.
 				return &CXAtomicOperator{}, err
 			}
@@ -644,7 +626,7 @@ func (cxprogram *CXProgram) CXAtomicOpFromExpressionsGet(exprs []CXExpression, c
 			return cxAtomicOp, nil
 		}
 	}
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 	// Now a heap literal, site S0244.
 	return &CXAtomicOperator{}, fmt.Errorf("CXAtomicOperator not found.")
 }
@@ -652,11 +634,11 @@ func (cxprogram *CXProgram) CXAtomicOpFromExpressionsGet(exprs []CXExpression, c
 func (cxprogram *CXProgram) PreviousCXAtomicOpFromExpressionsGet(exprs []CXExpression, currIndex int) (*CXAtomicOperator, error) {
 	for i := currIndex; i >= 0; i-- {
 		if exprs[i].Type == CXOperationTypeAtomicOperator {
-			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 			// Now an arena getter, site S0245.
 			cxAtomicOp, err := cxprogram.CXAtomicOpGet(exprs[i].Index)
 			if err != nil {
-				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 				// Now a heap literal, site S0246.
 				return &CXAtomicOperator{}, err
 			}
@@ -664,7 +646,7 @@ func (cxprogram *CXProgram) PreviousCXAtomicOpFromExpressionsGet(exprs []CXExpre
 			return cxAtomicOp, nil
 		}
 	}
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 	// Now a heap literal, site S0247.
 	return &CXAtomicOperator{}, fmt.Errorf("CXAtomicOperator not found.")
 }
@@ -677,7 +659,7 @@ func (cxprogram *CXProgram) SelectPackage(packageName stringpool.StringGid) (*CX
 
 	cxprogram.CurrentPackage = cxprogram.Packages[packageName]
 
-	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 	// Now an arena getter, site S0248.
 	return cxprogram.PackageFromArrayGet(cxprogram.Packages[packageName])
 }
@@ -688,7 +670,7 @@ func (cxprogram *CXProgram) CurrentPackageGet() (*CXPackage, error) {
 		return nil, errors.New("current package is nil")
 	}
 
-	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 	// Now an arena getter, site S0249.
 	return cxprogram.PackageFromArrayGet(cxprogram.CurrentPackage)
 }
@@ -699,7 +681,7 @@ func (cxprogram *CXProgram) CurrentFunctionGet() (*CXFunction, error) {
 		return nil, errors.New("current package is nil")
 	}
 
-	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 	// Now an arena getter, site S0250.
 	currentPackage, err := cxprogram.PackageFromArrayGet(cxprogram.CurrentPackage)
 	if err != nil {
@@ -710,7 +692,7 @@ func (cxprogram *CXProgram) CurrentFunctionGet() (*CXFunction, error) {
 		return nil, errors.New("current function is nil")
 	}
 
-	return cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(currentPackage.CurrentFunction), nil
+	return cxprogram.CxIrState.CxIrStateCXFunctionFindOrRunEnd(currentPackage.CurrentFunction), nil
 
 }
 
@@ -720,7 +702,7 @@ func (cxprogram *CXProgram) PackageGet(pkgName stringpool.StringGid) (*CXPackage
 		return nil, fmt.Errorf("package '%s' not found", cxprogram.CXProgramNameText(pkgName))
 	}
 
-	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 	// Now an arena getter, site S0253.
 	return cxprogram.PackageFromArrayGet(cxprogram.Packages[pkgName])
 }
@@ -804,17 +786,19 @@ func (prgrm *CXProgram) ProgramStandardInputReaderOf() io.Reader {
 // CXProgramFunctionLiveSlots returns which slots of the program's
 // CXFunctionMng hold a live function, for CXProgramFunctionReleaseNew.
 func (cxprogram *CXProgram) CXProgramFunctionLiveSlots() []bool {
-	functionMng := &cxprogram.CxIrState.CXFunctionMng
-	return append([]bool(nil), functionMng.CXFunctionMngLive[:functionMng.CXFunctionMngNext]...)
+	live := make([]bool, cxprogram.CXProgramFunctionSlotCount())
+	for index := range live {
+		live[index] = cxprogram.CXProgramFunctionSlotLive(index) != nil
+	}
+	return live
 }
 
 // CXProgramFunctionReleaseNew releases every function allocated since
 // liveBefore was taken, the highest slot first, so the next Allocs take the
 // slots back in ascending order.
 func (cxprogram *CXProgram) CXProgramFunctionReleaseNew(liveBefore []bool) {
-	functionMng := &cxprogram.CxIrState.CXFunctionMng
-	for index := int(functionMng.CXFunctionMngNext) - 1; index >= 0; index-- {
-		if functionMng.CXFunctionMngLive[index] && (index >= len(liveBefore) || !liveBefore[index]) {
+	for index := cxprogram.CXProgramFunctionSlotCount() - 1; index >= 0; index-- {
+		if cxprogram.CXProgramFunctionSlotLive(index) != nil && (index >= len(liveBefore) || !liveBefore[index]) {
 			cxprogram.CXProgramFunctionRelease(cxprogram.CXProgramFunctionSlotGid(uint32(index)))
 		}
 	}

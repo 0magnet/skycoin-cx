@@ -123,7 +123,7 @@ Gid are in [GidVariants.md](GidVariants.md).
 | Arena | Element | Index type | Getter |
 | --- | --- | --- | --- |
 | `CXPackages` | `CXPackage` | `CXPackageIndex` | `PackageFromArrayGet` |
-| `CxIrState.CXFunctionMng`, was `CXFunctions` | `CXFunction` | `CXFunctionGid` | `CXFunctionMng.CXFunctionReadFof`, `CxIrStateFunctionGetOrNil` (nil for `CXFunctionGidNil`) |
+| `CxIrState.CXFunctionMng`, was `CXFunctions` | `CXFunction` | `CXFunctionGid` | `CxIrStateCXFunctionFindOrRunEnd`, `CxIrStateFunctionGetOrNil` (nil for `CXFunctionGidNil`) |
 | `CXStructs` | `CXStruct` | `CXStructIndex` | direct index |
 | `CXAtomicOps` | `CXAtomicOperator` | `int` | `CXAtomicOpGet` |
 | `CxIrState.CXLineMng`, was `CXLines` | `CXLine` | `int`, the slot index | `CXLineReadFof` |
@@ -597,7 +597,7 @@ The bytes start with a fixed 24 byte header, little endian.
 | Bytes | Field | Value |
 | --- | --- | --- |
 | 0 to 7 | magic | `CXPROGRM` |
-| 8 to 11 | format | `serializeFormatVersion`, now 8 |
+| 8 to 11 | format | `serializeFormatVersion`, now 10 |
 | 12 to 15 | pointer size | `types.POINTER_SIZE`, 4, or 8 with the `ptr64` tag |
 | 16 to 23 | language version | `CXProgram.Version` |
 
@@ -621,8 +621,8 @@ serializations of the same program are byte for byte equal
 | memory | the memory size, whether the bytes are included, and the offset and bytes from the first to the last nonzero byte |
 
 Every index and Gid is written as it is in memory. The string pool is
-interned again in slot order and a manager keeps its Cap, generations, live
-flags, free list, `Next`, `Retired`, `Len` and growable flag, so each Gid
+interned again in slot order and a manager keeps its places, their generations
+and its list of free places, so each Gid
 names the same object after `Deserialize`. Offsets keep
 `constants.ESCAPE_OFFSET_FLAG`. A `*CXStruct` that names a struct of
 `CXStructs`, such as `CXArgument.StructType`, `CXTypeSignatureStruct.StructType`

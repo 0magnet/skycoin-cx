@@ -111,7 +111,7 @@ func (state *escapeState) escapeMethod(receiverIdx ast.CXTypeSignatureIndex) *as
 	if err != nil {
 		return nil
 	}
-	return prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+	return prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx)
 }
 
 // escapeCallArgument handles sources passed as input i of fn. Only a function

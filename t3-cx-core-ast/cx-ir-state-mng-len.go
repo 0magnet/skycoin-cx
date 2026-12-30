@@ -1,12 +1,9 @@
 package ast
 
-import (
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
-)
+import "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 
-// CxIrStateMngLen is the type tag of one manager's objects and its LiveCount,
-// for the teardown test. objmodel.GidTypeTagNameTable names the tag.
+// CxIrStateMngLen is the object type of one manager and the count of its objects.
 type CxIrStateMngLen struct {
-	TypeTag   objmodel.TypeTag
-	LiveCount int
+	ObjectTypeName valuetypes.CXTypeName
+	LiveCount      int
 }

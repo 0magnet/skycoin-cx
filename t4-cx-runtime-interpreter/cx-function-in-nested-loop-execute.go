@@ -14,7 +14,7 @@ import (
 // pointer of the call, whose results stay in the frame until the next call.
 // A call that does not fit raises a stack overflow and runs nothing.
 func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][]byte) valuetypes.CxMemoryAddress {
-	fn := cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(gid)
+	fn := cxprogram.CxIrState.CxIrStateCXFunctionFindOrRunEnd(gid)
 	if !ast.CallPushCheck(cxprogram, fn) {
 		return 0
 	}
@@ -35,7 +35,7 @@ func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFuncti
 
 	newCallOperatorInputs := fn.InputsGet(cxprogram)
 	for i, inp := range inputs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S1247.
 		newCallOperatorInputTypeSig := cxprogram.CXTypeSignatureFromArrayGet(newCallOperatorInputs[i])
 		valuetypes.SliceByteWrite(cxprogram.Memory, ast.FinalOffsetGet(cxprogram, newFP, nil, newCallOperatorInputTypeSig), inp)

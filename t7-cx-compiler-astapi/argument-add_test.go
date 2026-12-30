@@ -16,14 +16,14 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	var cxprogram *ast.CXProgram
 
 	t.Run("make program", func(t *testing.T) {
-		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+		// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 		// Now a constructor call, site S1585.
 		cxprogram = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(cxprogram)
 	})
 
 	t.Run("add empty package", func(t *testing.T) {
-		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 		// Now an arena insert, site S1586.
 		err := astapi.EmptyPackageAdd(cxprogram, "main")
 		if err != nil {
@@ -126,14 +126,14 @@ func TestFunctionalASTAPIArguments(t *testing.T) {
 	t.Run("add global", func(t *testing.T) {
 		_, arg := ast.GlobalMake(cxprogram, cxprogram.CXProgramNameIntern("testGlobal"), valuetypes.CxTypeCodeI16, ast.SourceFileGidNil, -1)
 
-		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 		// Now an arena getter, site S1589.
 		cxpackage, err := cxprogram.PackageFromArrayGet(cxprogram.Packages[cxprogram.CxIrState.CxIrStateNameMain])
 		if err != nil {
 			panic(err)
 		}
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 		// Now an arena insert, site S1590.
 		argIdx := cxprogram.CXArgInArrayAdd(arg)
 		cxpackage.GlobalAdd(cxprogram, argIdx)
