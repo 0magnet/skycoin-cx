@@ -29,8 +29,8 @@ check reports a Go name outside tests when it
 4. has an underscore at package level, where Java type name style has none;
 5. is exported and starts with its own package name, as `gc.GCState` does;
 6. is an exported function or method that starts with a verb, as
-   `GetCXAtomicOp` does. The subject leads and the verb ends the name,
-   `CXAtomicOpGet`. Methods that a standard interface calls keep their name,
+   `GetCXAtomicOp` does. The object leads and the verb comes after it,
+   `CXAtomicOpGet` (rule R5). Methods that a standard interface calls keep their name,
    `String`, `Error`, `Unwrap`, `Is`, `As`, `Read`, `Write`, `Close`, `Seek`,
    `Format`, `Len`, `Less`, `Swap`, `Lex`, `Reset` and the `Marshal` and
    `Unmarshal` methods. A constructor is `<Type>New`, not `New<Type>`;

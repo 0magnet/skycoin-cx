@@ -22,11 +22,11 @@ func main() {
 	account.balance = 1000L
 	account.flags[1] = 3UB
 	account.rate = 1.5
-	t = reflect.CxValueTypeReadFof(account)
+	t = reflect.CxValueReadType(account)
 
-	copied = reflect.CxStructFieldBytesReadFon(account, t, 0, buffer)
+	copied = reflect.CxStructReadFieldBytes(account, t, 0, buffer)
 	printf("id copied %d bytes %d %d %d %d\n", copied, ui8.i32(buffer[0]), ui8.i32(buffer[1]), ui8.i32(buffer[2]), ui8.i32(buffer[3]))
-	copied = reflect.CxStructFieldBytesReadFon(account, t, 2, buffer)
+	copied = reflect.CxStructReadFieldBytes(account, t, 2, buffer)
 	printf("flags copied %d bytes %d %d\n", copied, ui8.i32(buffer[0]), ui8.i32(buffer[1]))
 
 	// balance is an i64 at offset 4. Write 0x0102 through a little endian
@@ -39,19 +39,19 @@ func main() {
 	buffer[5] = 0UB
 	buffer[6] = 0UB
 	buffer[7] = 0UB
-	copied = reflect.CxStructFieldBytesWriteFon(account, t, 1, buffer)
+	copied = reflect.CxStructWriteFieldBytes(account, t, 1, buffer)
 	printf("balance wrote %d bytes, balance %d\n", copied, account.balance)
 
 	buffer[0] = 42UB
 	buffer[1] = 0UB
-	copied = reflect.CxStructFieldBytesWriteFon(account, t, 0, buffer)
+	copied = reflect.CxStructWriteFieldBytes(account, t, 0, buffer)
 	printf("id wrote %d bytes, id %d, balance %d, rate %f\n", copied, account.id, account.balance, account.rate)
 
 	// A field that does not fit the buffer and an ordinal past the last
 	// field are refused with -1 and change nothing.
 	var small [2]ui8
-	printf("short buffer %d\n", reflect.CxStructFieldBytesReadFon(account, t, 1, small))
-	printf("short buffer write %d, balance %d\n", reflect.CxStructFieldBytesWriteFon(account, t, 1, small), account.balance)
-	printf("no field %d\n", reflect.CxStructFieldBytesReadFon(account, t, 4, buffer))
-	printf("not a struct %d\n", reflect.CxStructFieldBytesReadFon(account, reflect.CxValueTypeReadFof(copied), 0, buffer))
+	printf("short buffer %d\n", reflect.CxStructReadFieldBytes(account, t, 1, small))
+	printf("short buffer write %d, balance %d\n", reflect.CxStructWriteFieldBytes(account, t, 1, small), account.balance)
+	printf("no field %d\n", reflect.CxStructReadFieldBytes(account, t, 4, buffer))
+	printf("not a struct %d\n", reflect.CxStructReadFieldBytes(account, reflect.CxValueReadType(copied), 0, buffer))
 }

@@ -14,7 +14,7 @@ func PackageRegister(prgrm *ast.CXProgram) {
 	LibraryOsprocRegister(prgrm)
 }
 
-// LibraryOsprocRegister links osproc.CommandWithJoinedOutputExecuteFon, the one library call of the osproc
+// LibraryOsprocRegister links osproc.CommandExecuteWithJoinedOutput, the one library call of the osproc
 // library. Its other functions are the opcodes of
 // opcodetable.OpcodeGroupOsproc, which OsprocOpcodeDispatch runs.
 func LibraryOsprocRegister(prgrm *ast.CXProgram) {

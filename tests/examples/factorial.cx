@@ -33,11 +33,11 @@ func main () () {
 	var start i64
 	var end i64
 
-// time.UnixTimeInNanosecondsReadFof() return the time of the moment
-	start = time.UnixTimeInNanosecondsReadFof()
+// time.ClockWallReadNanosecondsSince1970() return the time of the moment
+	start = time.ClockWallReadNanosecondsSince1970()
 // recall the factorial function and print returned value. 
 	i64.print(factorial(20L))
-	end = time.UnixTimeInNanosecondsReadFof()
+	end = time.ClockWallReadNanosecondsSince1970()
 
 // we can see the escaped time during the calculation of factorial by saving time before and after calculation.  Then subtract them both.  
 	string.PrintLine("Elapsed time in calculation:")

@@ -7,6 +7,6 @@ import "sys/os"
 
 func main() {
 	i32.print(1)
-	test(os.FileDescriptorCloseFon(-1), false, "os.FileDescriptorCloseFon of a handle that is not open")
+	test(os.FileDescriptorClose(-1), false, "os.FileDescriptorClose of a handle that is not open")
 	i32.print(2)
 }

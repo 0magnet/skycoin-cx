@@ -42,8 +42,8 @@ func (set *OpcodeSet) OpcodeSetLibraryAny(library int) bool {
 
 // LibraryOperationName returns the name --enable takes for the library
 // opcode code, the library name and the CX function name after its
-// package, cipher.Blake3HashStateCreateFon for cipher.Blake3HashStateCreateFon and file.FileCreateFon for
-// os.FileCreateFon. The random and graphics libraries span several packages, so
+// package, cipher.Blake3HashStateCreate for cipher.Blake3HashStateCreate and file.FileCreate for
+// os.FileCreate. The random and graphics libraries span several packages, so
 // theirs keep the package, random.i32.rand and graphics.gl.Clear. It
 // returns "" for an opcode of no library.
 func LibraryOperationName(code int) LibraryOperationEnableName {

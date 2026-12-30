@@ -4,6 +4,6 @@ error: test-str-substr-out-of-range-b.cx:7, CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE,
 Expressions
  	test-str-substr-out-of-range-b.cx:6 : identity() : hello
 	test-str-substr-out-of-range-b.cx:7 : i32.neg() : -2
-	test-str-substr-out-of-range-b.cx:7 : string.SubstringByByteRangeMakeFof() : hello
-	test-str-substr-out-of-range-b.cx:7 : string.SubstringByByteRangeMakeFof() : 
+	test-str-substr-out-of-range-b.cx:7 : string.CopySubstringByByteRange() : hello
+	test-str-substr-out-of-range-b.cx:7 : string.CopySubstringByByteRange() : 
 

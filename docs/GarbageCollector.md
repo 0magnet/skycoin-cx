@@ -373,7 +373,7 @@ This part gives the cost of the change as measured on the base commit
   `memory` slice the caller passed before the allocation, so after a heap
   growth they wrote past the end of memory. `-heap-initial 0 test-regexp.cx`
   failed with `index out of range` and now runs. They are gone, with the
-  `types.Allocator` hook they called. `regexp.RegularExpressionWithErrorTextCompileFon` and the two cxfx
+  `types.Allocator` hook they called. `regexp.RegularExpressionCompileOrReturnErrorText` and the two cxfx
   callers allocate through t3-cx-core-ast with the current `prgrm.Memory`.
 - `Callback` no longer lets a collection run inside the native opcode that
   called it.

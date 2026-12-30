@@ -136,7 +136,7 @@ cache and links the object with each program.
 
 * A program outside the vm subset, with the message vm gives:
   `cx build: cannot run on vm: opcode outside subset append in main`.
-* A program that calls `osproc.CommandWithJoinedOutputExecuteFon` of the osproc library, which is still
+* A program that calls `osproc.CommandExecuteWithJoinedOutput` of the osproc library, which is still
   called through `LibraryCall` (795). It never lowers, as it takes and
   returns a `str`, so vm refuses it first. The osproc opcodes 978 to 983
   take or return a `str` too and never lower either.
@@ -144,7 +144,7 @@ cache and links the object with each program.
 ## System libraries
 
 A function of a system library that is its own opcode and runs on vm, such
-as `cipher.Blake3HashStateCreateFon` (decision D119), has a native form: a C function
+as `cipher.Blake3HashStateCreate` (decision D119), has a native form: a C function
 of `runtime.c.txt` that takes the block at sp, its inputs then its outputs,
 as the vm form does, `cx_rt_cipher_hash_state_new` and so on. It is
 compiled into the executable with the rest of the runtime, so nothing is
@@ -157,7 +157,7 @@ entry passes to `cx_rt_start`, and standard input with `getchar`. Linked
 by TinyGo they call back into the Go side for `os.Args` and `os.Stdin`.
 
 The reflect functions take two more arguments, the address of the type
-table in `cx_mem` and the type number of `CxValueTypeReadFof`, and read the
+table in `cx_mem` and the type number of `CxValueReadType`, and read the
 table as `t2-cx-core-reflecttable` does. They need nothing from the Go
 side, so a TinyGo build links the same C.
 
@@ -255,5 +255,5 @@ The default was faster in each of the five builds of all three. Without the
 guard `ackermann` has no side effect, so LLVM moves the call with constant
 arguments out of the loop of 350 rounds and runs it once, as it would in C.
 The guard, a possible stop, prevents that. The third row passes
-`5 + os.CommandLineArgumentCountReadFof() * round`, which is 5 at run time but unknown to LLVM, so
+`5 + os.CommandLineReadArgumentCount() * round`, which is 5 at run time but unknown to LLVM, so
 all 350 calls run and only the cost per call differs.

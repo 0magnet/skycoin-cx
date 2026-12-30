@@ -15,11 +15,12 @@ the verb goes.
 |---|---|---|
 | Go package folder | `t<N>-cx-<layer>-<subject>`, the tier first | `t0-cx-tools-names` |
 | Go file | lower case words joined by hyphens, named after the one type it declares, so the files of a system sort together. Methods and `<Type>...` functions sit beside the type (`make check-go-file-one-type`) | `ir-opcode.go` |
+| Go file with functions of one object | `<object>_fon.go` for functions that write to it, `<object>_fof.go` for functions that only read it (R29) | `cx-abi-host-state_fon.go` |
 | CX project folder | `t<N>-<project>-cx`, the tier first | `t0-cxtui-cx` |
 | CX file | `N` and five digits, the system times 100 plus the object, then `-<project>-<system>-<object>.cx`. Systems are numbered in import order, one type per file | `N00202-tui-terminal-input-line-read.cx` |
 | Struct or class, Go type | noun phrase, subject first, no verb (R4, R5) | `AgentChatReplyQueue` |
 | One-field text type | noun phrase ending in a representation word (R6) | `AgentChatUserRequestText` |
-| Function or method | subject first, verb last (R4, R5) | `ProgramCompile`, `RouteGroupClose` |
+| Function or method | object, verb, information (R5) | `FileDescriptorWriteI64`, `SocketClose` |
 | Constructor | `<Type>New` | `CXProgramNew` |
 | Field | what it holds and its representation (R6, R7) | `TimeoutMilliseconds`, `AgentName` |
 | Variable or parameter | the same as a field. A receiver or loop index keeps its short name | `sandboxName`, not `name` |

@@ -10,7 +10,9 @@ Every name describes itself. Names are hierarchical and lexicographically
 prefixed, and they use Java type name style (UpperCamelCase).
 
 - The most general part comes first, and each later part narrows it:
-  `Struct`, `StructDefine`, `StructDefineFieldAdd`.
+  `Struct`, `StructDefinition`, `StructDefinitionAppendField`.
+- A function name is object, verb, information, as `FileDescriptorWriteI64`.
+  `Fof` and `Fon` are ends of file names and not of function names.
 - Related names share a prefix, so they sort next to each other:
   `RegisterClear`, `RegisterFocusLeft`, `RegisterTypeSet`.
 - A name that does not say what it is is invalid. That includes single

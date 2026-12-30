@@ -79,7 +79,8 @@ var LibraryTable = [...]LibraryDefinition{
 // 2611230001, and cipher.KeyPairGenerate was cipher.GenerateKeyPair before
 // 2611240003, see the deprecated rows of OpcodeLifecycleTable. The blocking
 // tcp functions 1 to 4 gave way to the batched net functions in 2611240004.
-// The number 1 of osproc was os.Run before 2611290003 and osproc.Run before 2612290007. Read only.
+// The number 1 of osproc was os.Run before 2611290003 and osproc.Run before 2612290007,
+// and osproc.CommandWithJoinedOutputExecuteFon before 2612300001. Read only.
 var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	// library, number, name, version added, version deprecated, version reassignable
 	{LibraryCodeFile, 1, "os.GetWorkingDirectory", 2611230001, 2611250005, 2711250001},
@@ -167,7 +168,7 @@ var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	{LibraryCodeNet, 17, "net.UDPReadFrom", 2611240004, 2611250004, 2711250001},
 	{LibraryCodeNet, 18, "net.UDPWriteTo", 2611240004, 2611250004, 2711250001},
 	{LibraryCodeNet, 19, "net.UDPPeerResolve", 2611240004, 2611250004, 2711250001},
-	{LibraryCodeOsproc, 1, "osproc.CommandWithJoinedOutputExecuteFon", 2611230001, 0, 0},
+	{LibraryCodeOsproc, 1, "osproc.CommandExecuteWithJoinedOutput", 2611230001, 0, 0},
 	{LibraryCodeCipher, 1, "cipher.HashOfBytes", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 2, "cipher.HashStateNew", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 3, "cipher.HashStateWrite", 2611240003, 2611250003, 2711250001},
@@ -177,7 +178,7 @@ var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	{LibraryCodeCipher, 7, "cipher.SignatureRecoverPubKey", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 8, "cipher.SignatureSign", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 9, "cipher.KeyPairGenerate", 2611240003, 2611250003, 2711250001},
-	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecuteFon", 2612010002, 0, 0},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecute", 2612010002, 0, 0},
 }
 
 // libraryFunctionLifecycleNames holds the Name of each row of

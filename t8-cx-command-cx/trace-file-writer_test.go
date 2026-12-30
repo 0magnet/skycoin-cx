@@ -41,12 +41,12 @@ import "sys/osproc"
 import "sys/string"
 
 func main() {
-	var h i32 = os.FileCreateFon("out.txt")
-	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.StringToBytesConvertFof("new\n"))
-	var closed bool = os.FileDescriptorCloseFon(h)
-	text, found := os.FileTextReadFof("out.txt")
+	var h i32 = os.FileCreate("out.txt")
+	var written bool = os.FileDescriptorWriteUi8Slice(h, string.ConvertStringToBytes("new\n"))
+	var closed bool = os.FileDescriptorClose(h)
+	text, found := os.FileReadAllText("out.txt")
 	printf("%s", text)
-	runError, code, output := osproc.CommandWithJoinedOutputExecuteFon("sh -c 'echo hi; exit 3'", 0, 0, ".")
+	runError, code, output := osproc.CommandExecuteWithJoinedOutput("sh -c 'echo hi; exit 3'", 0, 0, ".")
 	printf("%s", output)
 }
 `

@@ -59,7 +59,7 @@ func main() {
 		if nodes[i].v != i {
 			bad++
 		}
-		if !string.BytesEqualToCheckFof(names[i], sprintf("n%d", i)) {
+		if !string.CheckBytesEqual(names[i], sprintf("n%d", i)) {
 			bad++
 		}
 	}

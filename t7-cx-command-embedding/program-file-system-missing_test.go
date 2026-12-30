@@ -16,15 +16,15 @@ func TestFunctionalProgramFileSystemMissing(t *testing.T) {
 	source := `package main
 import "sys/os"
 func main() {
-	printf("create %d\n", os.FileCreateFon("a.txt"))
-	printf("open %d\n", os.FileWithReadAccessOpenFon("a.txt"))
-	printf("open read write %d\n", os.FileWithReadWriteAccessOpenFon("a.txt"))
-	printf("remove %v\n", os.FileRemoveFon("a.txt"))
-	printf("directory create %v\n", os.DirectoryTreeCreateFon("d"))
-	printf("directory remove %v\n", os.DirectoryTreeRemoveFon("d"))
-	names, listed := os.DirectoryEntryNamesReadFof(".")
+	printf("create %d\n", os.FileCreate("a.txt"))
+	printf("open %d\n", os.FileOpenWithReadAccess("a.txt"))
+	printf("open read write %d\n", os.FileOpenWithReadWriteAccess("a.txt"))
+	printf("remove %v\n", os.FileRemove("a.txt"))
+	printf("directory create %v\n", os.DirectoryCreateWithParents("d"))
+	printf("directory remove %v\n", os.DirectoryRemoveWithContents("d"))
+	names, listed := os.DirectoryReadEntryNames(".")
 	printf("directory list [%s] %v\n", names, listed)
-	printf("directory [%s]\n", os.WorkingDirectoryPathReadFof())
+	printf("directory [%s]\n", os.WorkingDirectoryReadPath())
 }
 `
 	if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, LibrariesConstantTableMakeFof(), []ast.CXSourceFilePathText{"file-system-missing.cx"}, []string{source}); err != nil {

@@ -1,6 +1,6 @@
-// os.FileWithReadWriteAccessOpenFon creates a file or opens an existing one without
-// truncating it, for reads and writes at any offset. os.FileDescriptorSyncFon commits the
-// writes and os.FileRemoveFon removes the file inside the sandbox (skycoin-cx D19).
+// os.FileOpenWithReadWriteAccess creates a file or opens an existing one without
+// truncating it, for reads and writes at any offset. os.FileDescriptorSyncWrittenBytesToDisk commits the
+// writes and os.FileRemove removes the file inside the sandbox (skycoin-cx D19).
 
 package main
 
@@ -10,32 +10,32 @@ func main() {
 	var f i32
 	var ok bool
 	var value ui32
-	f = os.FileWithReadWriteAccessOpenFon("test-os-read-write.tmp")
+	f = os.FileOpenWithReadWriteAccess("test-os-read-write.tmp")
 	test(f >= 0, true, "a missing file is created")
-	ok = os.FileDescriptorUi32WriteFon(f, 10U)
-	ok = os.FileDescriptorUi32WriteFon(f, 20U)
-	ok = os.FileDescriptorUi32WriteFon(f, 30U)
-	test(os.FileDescriptorSyncFon(f), true, "sync an open file")
-	test(os.FileDescriptorOffsetSetFon(f, 0L, 0), 0L, "seek to the start")
-	value, ok = os.FileDescriptorUi32ReadFon(f)
+	ok = os.FileDescriptorWriteUi32(f, 10U)
+	ok = os.FileDescriptorWriteUi32(f, 20U)
+	ok = os.FileDescriptorWriteUi32(f, 30U)
+	test(os.FileDescriptorSyncWrittenBytesToDisk(f), true, "sync an open file")
+	test(os.FileDescriptorSetOffset(f, 0L, 0), 0L, "seek to the start")
+	value, ok = os.FileDescriptorReadUi32(f)
 	printf("first %d\n", value)
-	test(os.FileDescriptorCloseFon(f), true, "close")
-	test(os.FileDescriptorSyncFon(f), false, "sync a closed handle")
-	test(os.FileDescriptorSyncFon(-1), false, "sync a handle that was never open")
+	test(os.FileDescriptorClose(f), true, "close")
+	test(os.FileDescriptorSyncWrittenBytesToDisk(f), false, "sync a closed handle")
+	test(os.FileDescriptorSyncWrittenBytesToDisk(-1), false, "sync a handle that was never open")
 
-	f = os.FileWithReadWriteAccessOpenFon("test-os-read-write.tmp")
-	test(os.FileDescriptorOffsetSetFon(f, 0L, 2), 12L, "the content is kept, not truncated")
-	test(os.FileDescriptorOffsetSetFon(f, 4L, 0), 4L, "seek to the second value")
-	ok = os.FileDescriptorUi32WriteFon(f, 21U)
-	test(os.FileDescriptorOffsetSetFon(f, 4L, 0), 4L, "seek back")
-	value, ok = os.FileDescriptorUi32ReadFon(f)
+	f = os.FileOpenWithReadWriteAccess("test-os-read-write.tmp")
+	test(os.FileDescriptorSetOffset(f, 0L, 2), 12L, "the content is kept, not truncated")
+	test(os.FileDescriptorSetOffset(f, 4L, 0), 4L, "seek to the second value")
+	ok = os.FileDescriptorWriteUi32(f, 21U)
+	test(os.FileDescriptorSetOffset(f, 4L, 0), 4L, "seek back")
+	value, ok = os.FileDescriptorReadUi32(f)
 	printf("second %d\n", value)
-	value, ok = os.FileDescriptorUi32ReadFon(f)
+	value, ok = os.FileDescriptorReadUi32(f)
 	printf("third %d\n", value)
-	test(os.FileDescriptorSyncFon(f), true, "sync after an overwrite")
-	test(os.FileDescriptorCloseFon(f), true, "close again")
+	test(os.FileDescriptorSyncWrittenBytesToDisk(f), true, "sync after an overwrite")
+	test(os.FileDescriptorClose(f), true, "close again")
 
-	test(os.FileRemoveFon("test-os-read-write.tmp"), true, "remove the file")
-	test(os.FileWithReadAccessOpenFon("test-os-read-write.tmp"), -1, "a removed file does not open")
-	test(os.FileRemoveFon("test-os-read-write.tmp"), false, "remove a missing file")
+	test(os.FileRemove("test-os-read-write.tmp"), true, "remove the file")
+	test(os.FileOpenWithReadAccess("test-os-read-write.tmp"), -1, "a removed file does not open")
+	test(os.FileRemove("test-os-read-write.tmp"), false, "remove a missing file")
 }

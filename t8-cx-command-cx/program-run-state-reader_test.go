@@ -44,17 +44,17 @@ import "sys/net"
 
 func main() {
 	printf("held\n")
-	os.StandardOutputBufferFlushFon()
+	os.StandardOutputFlushBuffer()
 	var line [16]ui8
 	var lineSizeBytes i32
-	lineSizeBytes = os.StandardInputLineReadFon(line)
+	lineSizeBytes = os.StandardInputReadLine(line)
 	var runError i32
 	var exitCode i32
 	var output str
-	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("held", 0, 0, "")
+	runError, exitCode, output = osproc.CommandExecuteWithJoinedOutput("held", 0, 0, "")
 	var count i32
 	for true {
-		count = net.SocketEventBatchUpdateFon(1000)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(1000)
 	}
 }
 `)
@@ -113,7 +113,7 @@ func TestFunctionalProgramRunStateReaderEnds(t *testing.T) {
 	}{
 		{"return", `printf("done\n")`, runstate.CxRunStateCodeEndedReturn},
 		{"test failed", `test(1, 2, "")`, runstate.CxRunStateCodeEndedReturn},
-		{"exit", `os.CxIrRunExitFon(3)`, runstate.CxRunStateCodeEndedExit},
+		{"exit", `os.ProgramExitWithCode(3)`, runstate.CxRunStateCodeEndedExit},
 		{"fault", "var zero i32\n\tprintf(\"%d\\n\", 1 / zero)", runstate.CxRunStateCodeEndedFault},
 	} {
 		for _, executor := range []string{"old", "vm"} {

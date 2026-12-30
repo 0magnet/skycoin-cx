@@ -149,7 +149,7 @@ func TestIntegrationHostAbiFileNeedsLibraryFile(t *testing.T) {
 func TestIntegrationHostAbiFileLogOrder(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "p.cx")
-	source := "package main\n\nimport \"sys/cx_host_abi\"\nimport \"sys/os\"\n\nfunc main() {\n\tos.FileAccessLogEnabledSetFon(true)\n\tprintf(\"before\\n\")\n\tpath, stored := cx_host_abi.string_create(\"../refused.txt\")\n\tfile, error := cx_host_abi.os_file_open_with_read_access(path)\n\tprintf(\"after %d\\n\", error)\n}\n"
+	source := "package main\n\nimport \"sys/cx_host_abi\"\nimport \"sys/os\"\n\nfunc main() {\n\tos.FileAccessLogSetEnabled(true)\n\tprintf(\"before\\n\")\n\tpath, stored := cx_host_abi.string_create(\"../refused.txt\")\n\tfile, error := cx_host_abi.os_file_open_with_read_access(path)\n\tprintf(\"after %d\\n\", error)\n}\n"
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}

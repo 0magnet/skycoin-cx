@@ -1,4 +1,4 @@
-// cipher.Blake3HashStateCreateFon and cipher.Blake3HashStateReleaseFon take and return only an
+// cipher.Blake3HashStateCreate and cipher.Blake3HashStateRelease take and return only an
 // i32, so they run on vm. Run with --enable=cipher, see skycoin-cx#510.
 
 package main
@@ -6,11 +6,11 @@ package main
 import "sys/cipher"
 
 func main() {
-	var first i32 = cipher.Blake3HashStateCreateFon()
-	var second i32 = cipher.Blake3HashStateCreateFon()
-	cipher.Blake3HashStateReleaseFon(first)
-	var third i32 = cipher.Blake3HashStateCreateFon()
-	cipher.Blake3HashStateReleaseFon(second)
-	cipher.Blake3HashStateReleaseFon(third)
+	var first i32 = cipher.Blake3HashStateCreate()
+	var second i32 = cipher.Blake3HashStateCreate()
+	cipher.Blake3HashStateRelease(first)
+	var third i32 = cipher.Blake3HashStateCreate()
+	cipher.Blake3HashStateRelease(second)
+	cipher.Blake3HashStateRelease(third)
 	printf("%d %d %d\n", first, second, third)
 }

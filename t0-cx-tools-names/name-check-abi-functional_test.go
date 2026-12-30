@@ -43,6 +43,15 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{7, "json.TokenDataReadFon", 0, 0, 0},
 	{8, "json.FileDescriptorReadFon", 0, 0, 0},
 	{9, "cx-host-abi.string_create", 0, 0, 0},
+	{10, "os.FileDescriptorReadI64", 0, 0, 0},
+	{11, "net.SocketClose", 0, 0, 0},
+	{12, "net.CloseSocket", 0, 0, 0},
+	{13, "string.Concatenate", 0, 0, 0},
+	{14, "string.BytesConcatenateFof", 0, 0, 0},
+	{15, "regexp.Regexp.FindFirstMatchText", 0, 0, 0},
+	{16, "i32.add", 0, 0, 0},
+	{17, "json.TokenDataRead", 0, 0, 0},
+	{18, "os.FileDescriptorText", 0, 0, 0},
 }
 `
 
@@ -51,7 +60,7 @@ const fixtureLibraryFunctionTable = `package opcodetable
 var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	{LibraryCodeFile, 1, "os.Open", 7, 8, 9},
 	{LibraryCodeOsproc, 1, "osproc.Run", 7, 0, 0},
-	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecuteFon", 7, 0, 0},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecute", 7, 0, 0},
 }
 `
 
@@ -99,10 +108,15 @@ t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_buffer_address
 t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_os_file_byte_count_completed  (completed, R26 takes read or written)
 t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_string_bytes  (bytes before the last field, R22)
 t1-cx-core-cxabi/table.go|abi_field_output|file_bytes-read|output_wait_nanoseconds  (nanoseconds does not say of what, R24)
-t1-cx-core-opcodetable/library-table.go|opcode||osproc.Run  (no Fof or Fon at the end, Q7)
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||json.TokenDataReadFon  (vague word data)
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.FileDescriptorTextFof  (text is not a verb, Q7 has the verb before Fof or Fon)
-t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadFon  (read does not say of what, Q1)
+t1-cx-core-opcodetable/library-table.go|opcode||osproc.Run  (no verb, C7 has object, verb, information)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||json.FileDescriptorReadFon  (Fof and Fon are ends of file names, C7)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||json.TokenDataRead  (vague word data)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||json.TokenDataReadFon  (Fof and Fon are ends of file names, C7)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||net.CloseSocket  (close does not say of what, Q1)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.FileDescriptorText  (no verb, C7 has object, verb, information)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.FileDescriptorTextFof  (Fof and Fon are ends of file names, C7)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||os.ReadFon  (Fof and Fon are ends of file names, C7)
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||string.BytesConcatenateFof  (Fof and Fon are ends of file names, C7)
 t3-cx-host-server/table.go|abi_command||agent-key_comparison  (comparison is not a verb, R21 has the verb after the object)
 t3-cx-host-server/table.go|abi_field_input|agent-key_comparison|input_token_count  (count does not say of what, R24)
 1 allowlisted names

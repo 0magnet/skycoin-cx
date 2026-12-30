@@ -49,7 +49,7 @@ func churn(n i32) {
 }
 func main() { global gt
 	for i = 0; i < 1; i++ {
-		if !string.BytesEqualToCheckFof(w[i%2][i/2], string.StringsConcatenateFof/("w", i32.str(i))) {
+		if !string.CheckBytesEqual(w[i%2][i/2], string.Concatenate/("w", i32.str(i))) {
 		}
 	}
 }

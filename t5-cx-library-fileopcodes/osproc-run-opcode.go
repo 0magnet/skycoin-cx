@@ -19,7 +19,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// OpOsprocCommandWithJoinedOutputExecuteFon is osproc.CommandWithJoinedOutputExecuteFon(command str, maxSize i32, timeoutMs i32, dir str)
+// OpOsprocCommandWithJoinedOutputExecuteFon is osproc.CommandExecuteWithJoinedOutput(command str, maxSize i32, timeoutMs i32, dir str)
 // (runError i32, exitCode i32, output str): runs command in dir and returns
 // its standard output and standard error together.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
@@ -30,7 +30,7 @@ func OpOsprocCommandWithJoinedOutputExecuteFon(prgrm *ast.CXProgram, inputs []as
 	outputs[2].StrBytesSet(prgrm, output)
 }
 
-// OsCommandExecuteFon runs osproc.CommandWithJoinedOutputExecuteFon for prgrm on both loops: by its
+// OsCommandExecuteFon runs osproc.CommandExecuteWithJoinedOutput for prgrm on both loops: by its
 // CxIrRunOsprocCommandRun when the host set one, its output cut to
 // outputSizeMaxBytes, otherwise by starting a process as OsprocRunBytes does.
 // The trace records either the same way.
@@ -38,14 +38,14 @@ func OsCommandExecuteFon(prgrm *ast.CXProgram, command []byte, outputSizeMaxByte
 	return osprocRunTraced(prgrm, prgrm.ProgramRun.CxIrRunOsprocCommandRun, command, outputSizeMaxBytes, timeoutMilliseconds, directory)
 }
 
-// OsprocRunBytes runs osproc.CommandWithJoinedOutputExecuteFon on the bytes of its inputs by starting a
+// OsprocRunBytes runs osproc.CommandExecuteWithJoinedOutput on the bytes of its inputs by starting a
 // process. The output is valid until the next run.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OsprocRunBytes(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte) {
 	return osprocRunTraced(nil, nil, command, outputSizeMaxBytes, timeoutMilliseconds, directory)
 }
 
-// osprocRunTraced runs osproc.CommandWithJoinedOutputExecuteFon for prgrm with run, or starts a process
+// osprocRunTraced runs osproc.CommandExecuteWithJoinedOutput for prgrm with run, or starts a process
 // when run is nil, and writes it to the trace sink of prgrm when there is
 // one. prgrm is nil for OsprocRunBytes, which has no trace.
 // The output is cut to outputSizeMaxBytes bytes when outputSizeMaxBytes is above 0.
@@ -145,7 +145,7 @@ func osprocRunBytes(pool *stringpool.StringPool, words []stringpool.StringGid, c
 	return runError, exitCode, out.commandRunOutputBytesRead(), words
 }
 
-// osprocCommandSplit splits a osproc.CommandWithJoinedOutputExecuteFon command into words at spaces, tabs and
+// osprocCommandSplit splits a osproc.CommandExecuteWithJoinedOutput command into words at spaces, tabs and
 // line ends, interns each in pool and appends its Gid to words. Single or
 // double quotes group a word. Backslashes are literal, so Windows paths need
 // no escaping. No shell runs, so there are no variables, globs or pipes. It

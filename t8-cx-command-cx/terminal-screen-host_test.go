@@ -38,16 +38,16 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalWindowSizeReadFof()
-	printf("%d %d %v\n", columns, rows, os.TerminalRawInputModeSetFon(true))
-	var key i32 = os.TerminalPressedKeyCodeReadFon()
+	columns, rows = os.TerminalReadWindowSize()
+	printf("%d %d %v\n", columns, rows, os.TerminalSetRawInputMode(true))
+	var key i32 = os.TerminalReadPressedKeyCode()
 	for key != 113 {
 		if key >= 0 {
 			printf("key %d\n", key)
 		}
-		key = os.TerminalPressedKeyCodeReadFon()
+		key = os.TerminalReadPressedKeyCode()
 	}
-	printf("%d %v\n", os.TerminalPressedKeyCodeReadFon(), os.TerminalRawInputModeSetFon(false))
+	printf("%d %v\n", os.TerminalReadPressedKeyCode(), os.TerminalSetRawInputMode(false))
 }
 `})
 	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true

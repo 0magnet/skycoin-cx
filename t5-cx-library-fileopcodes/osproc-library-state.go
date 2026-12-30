@@ -15,7 +15,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// commandRunMngOf returns the manager of the processes osproc.CommandStartFon
+// commandRunMngOf returns the manager of the processes osproc.CommandStart
 // started in the run of prgrm, made at first use.
 func commandRunMngOf(prgrm *ast.CXProgram) *osprocstate.CommandRunMng {
 	state := &prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeOsproc]

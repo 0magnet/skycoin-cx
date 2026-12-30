@@ -2,7 +2,7 @@
 // moves to a host package.
 
 // Package filelog opens, creates and stats files, and prints each call and
-// its failure while logging is enabled, by cx --log-file or os.FileAccessLogEnabledSetFon.
+// its failure while logging is enabled, by cx --log-file or os.FileAccessLogSetEnabled.
 package filelog
 
 import (

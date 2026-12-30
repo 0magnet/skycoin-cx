@@ -701,7 +701,7 @@ prints a message and exits with `CX_COMPILATION_ERROR`. A trailer that does
 not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 
 `core.CxLanguagePackagesRegisterFon` registers the opcodes of the core, the built-in ones,
-`LibraryCall` and those of `sys/regexp`, `sys/time` and `os.CxIrRunExitFon`
+`LibraryCall` and those of `sys/regexp`, `sys/time` and `os.ProgramExitWithCode`
 (`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
 `cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t7-cx-command-core` adds its register
@@ -748,7 +748,7 @@ This document does not list the opcodes. The list is
   at their offsets, which the simple GL and GLFW calls do (#432).
   Nothing registers an opcode at startup and a deprecated row has no case.
 * `ast.NativeParameters` makes the parameters of a signature. A typed
-  `[]T`, as the result of `string.StringToBytesConvertFof`, has `Lengths` `{0}` like
+  `[]T`, as the result of `string.ConvertStringToBytes`, has `Lengths` `{0}` like
   a declared slice, so a nested call result is a `TYPE_SLICE_ATOMIC`. A
   `[]und` has none, and the temporary result of `append`, `resize`,
   `insert` or `remove` in an expression such as `len(append(s, v))` takes
@@ -827,12 +827,12 @@ one loop, and vm fails on a program that does not lower.
   pointer), one `OpcodeCallArg` per input, `OpcodeCall`, then one
   `OpcodeCallResult` per output the caller receives, the same copies
   `stepCallRun` and `stepReturnRun` make.
-* A call through `LibraryCall`, `osproc.CommandWithJoinedOutputExecuteFon` of the osproc library, does not
+* A call through `LibraryCall`, `osproc.CommandExecuteWithJoinedOutput` of the osproc library, does not
   lower, `ReasonLibraryFunctionOutsideSubset`. The image has no library call
   opcode (D119).
-* The library opcodes that run on vm, `cipher.Blake3HashStateCreateFon`,
-  `cipher.Blake3HashStateReleaseFon`, every function of `sys/net`, `os.FileDescriptorCloseFon`,
-  `os.FileDescriptorOffsetSetFon`, `os.FileDescriptorSyncFon`, the three of `terminal` (D142), the 25 of
+* The library opcodes that run on vm, `cipher.Blake3HashStateCreate`,
+  `cipher.Blake3HashStateRelease`, every function of `sys/net`, `os.FileDescriptorClose`,
+  `os.FileDescriptorSetOffset`, `os.FileDescriptorSyncWrittenBytesToDisk`, the three of `terminal` (D142), the 25 of
   `reflect` and the three of `serialize` (D150), the 15 of `meta`
   (D151), the 35 of `cxir` (D153) and the 17 of `compiler` (D152), each
   lower to their own image opcode,
@@ -961,7 +961,7 @@ as `execute.RunCompiled` does.
   `CxIrRunStopCodeOpcodeInvalid`. The store is made for an image that enables
   `compiler` as for `cxir`, and `vm.CxIrImageExecutor` refuses an image that
   enables `compiler`, so its machine never needs a runner.
-  `cxir.CxIrImageReleaseFon` frees a slot of the store, whose next image
+  `cxir.CxIrImageRelease` frees a slot of the store, whose next image
   Gid takes the next generation.
 * The memory of a machine ends with `ir.CxIrImageCheckTailSizeBytes` zero bytes
   after the scratch, which no instruction of a lowered program reaches.
@@ -1027,20 +1027,20 @@ segment for a literal and on the heap otherwise, as in the old loop. The
 executor tells the str operations apart by image opcode, never by a name.
 
 * `OpcodeStrEqual`, `OpcodeStrEqualByPointer` and `OpcodeStrOrdering` are
-  `string.BytesEqualToCheckFof`, `string.HeapPointerEqualToCheckFof` and
-  `string.BytesOrderCompareFof`. `OpcodeTestStrEqual` is `test` of two strs,
+  `string.CheckBytesEqual`, `string.CheckHeapPointersEqual` and
+  `string.CompareBytesOrder`. `OpcodeTestStrEqual` is `test` of two strs,
   which `assert` compares by their bytes when the first input is a str.
   `OpcodeTestEqual` keeps comparing every other value by its memory.
-* `OpcodeStrConcatenation` is `string.StringsConcatenateFof`. It allocates the new
+* `OpcodeStrConcatenation` is `string.Concatenate`. It allocates the new
   str as `StrConcatSet` does, so `OpcodeHeapCollect` follows it.
-* `string.ByteCountReadFof` is `OpcodeStrLength`, `string.SubstringFirstByteIndexFindFof`
-  is `OpcodeStrIndex`, and `string.DecimalStringToI32ConvertFof`, `string.DecimalStringToI64ConvertFof`
-  and `string.NumberStringToF64ConvertFof` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
+* `string.ReadByteCount` is `OpcodeStrLength`, `string.FindFirstSubstringByteIndex`
+  is `OpcodeStrIndex`, and `string.ParseDecimalI32`, `string.ParseDecimalI64`
+  and `string.ParseFloatF64` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
   and `OpcodeStrParseF64`. Text that does not parse is `CxIrRunStopCodeStrParseInvalid`,
   the code and message of the old loop.
-* `string.StringToBytesConvertFof` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
+* `string.ConvertStringToBytes` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
   is its length, or a nil slice for an empty str, as `OpStrBytesOfString`.
-* `string.SubstringByByteRangeMakeFof` writes its range to the format buffer with
+* `string.CopySubstringByByteRange` writes its range to the format buffer with
   `OpcodeFormatSubstr`, after the range check of `OpStrSubstr`, and
   `i32.str` and `i64.str` write the decimal text with `OpcodeFormatValue`.
   `OpcodeStrOfFormat` then makes the str, as for `sprintf`.
@@ -1069,19 +1069,19 @@ executor tells the str operations apart by image opcode, never by a name.
 The calls the micro agents make to the host run on vm outside the fast loop.
 Each is its own image opcode, and the fast loop does not change.
 
-* `time.UnixTimeInNanosecondsReadFof` and `time.UnixTimeInMillisecondsReadFof` are `OpcodeTimeUnixNano` and
+* `time.ClockWallReadNanosecondsSince1970` and `time.ClockWallReadMillisecondsSince1970` are `OpcodeTimeUnixNano` and
   `OpcodeTimeUnixMilli`, which read the host clock as the old loop does.
-  `os.CxIrRunExitFon` is `OpcodeOsExit`, which stops with `CxIrRunStopCodeExit`. The host
+  `os.ProgramExitWithCode` is `OpcodeOsExit`, which stops with `CxIrRunStopCodeExit`. The host
   writes the output and ends the run with its code, also from `*init`.
   These three are the host opcodes, `ir.OpcodeHost`, and
   `cx build --target=llvm` refuses them.
-* `os.FileCreateFon`, `os.FileTextReadFof`, `os.FileDescriptorStringWithByteCountWriteFon`, `os.FileDescriptorUi8SliceWriteFon` and
-  `os.FileRemoveFon` are library opcodes on the block at sp. They clean the path
+* `os.FileCreate`, `os.FileReadAllText`, `os.FileDescriptorWriteByteCountAndString`, `os.FileDescriptorWriteUi8Slice` and
+  `os.FileRemove` are library opcodes on the block at sp. They clean the path
   as the old loop does and run a host command on `MachineHostProvider`.
   `OpcodeFileReadAllText` writes its str to the heap. A failed read leaves
   the str output as it was, because the lowering copies the value of the
   variable into the block before the call.
-* `osproc.CommandWithJoinedOutputExecuteFon`, called through `LibraryCall`, is `OpcodeOsprocRun`.
+* `osproc.CommandExecuteWithJoinedOutput`, called through `LibraryCall`, is `OpcodeOsprocRun`.
   `MachineProgramRun` runs it, which the host sets from
   `CxIrRun.CxIrRunOsprocRun`, the function the old loop runs. It has no
   language opcode of its own, so an image file or a cxir run refuses it.
@@ -1091,7 +1091,7 @@ Each is its own image opcode, and the fast loop does not change.
 
 ### Old loop operators
 
-A program that calls `sys/gl`, `sys/glfw`, `sys/js`, `os.FileWithReadAccessOpenFon` or a similar operator
+A program that calls `sys/gl`, `sys/glfw`, `sys/js`, `os.FileOpenWithReadAccess` or a similar operator
 with no vm form used to run whole on the old loop. Now a run in the process
 that compiled the program lowers such a call to `OpcodeOldLoopOperatorRun`,
 and the rest of the program runs on vm.
@@ -1123,7 +1123,7 @@ and the rest of the program runs on vm.
   meta libraries of the old loop for the run, and the images of sys/cxir.
 * A runtime error or a panic in the handler stops vm with
   `CxIrRunStopCodeOldLoopOperatorFault`, and the error the old loop recorded prints at
-  the line of vm with its code. `os.CxIrRunExitFon` and a stop request in a callback
+  the line of vm with its code. `os.ProgramExitWithCode` and a stop request in a callback
   stop vm as they do on vm.
 * Output vm buffered is written before the call, so what the operator or a
   callback writes comes after it.
@@ -1192,7 +1192,7 @@ field or the program runs on vm.
 vm trusts its image: an operand, a jump or a call outside the image would
 make Go panic. `ir.CxIrImageCheckFon` is the loader check of an image that did
 not come from the compiler, which `cx-core-image` runs on every file and
-`cxir.CxIrImageExecuteFon` on every image (decision D153). It allocates
+`cxir.CxIrImageExecute` on every image (decision D153). It allocates
 nothing and refuses an image when
 
 * the data segment starts inside the stack, or the memory passes 4 GiB,

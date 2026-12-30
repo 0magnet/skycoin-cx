@@ -4,10 +4,10 @@ import "sys/regexp"
 
 func main() {
 	var r regexp.Regexp
-	r = regexp.RegularExpressionWithRunFaultCompileFon("b+")
+	r = regexp.RegularExpressionCompileOrExitProgram("b+")
 	var s str
 	for i := 0; i < 1000; i++ {
-		s = r.FirstMatchTextFindFof("abbbc")
+		s = r.FindFirstMatchText("abbbc")
 	}
 	test(s, "bbb", "")
 }

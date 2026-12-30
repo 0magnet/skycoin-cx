@@ -30,7 +30,7 @@ func main () {
 		test(xBody, 5, "")
 	} else {
 		printf("scopes are not working properly for if statements")
-		os.CxIrRunExitFon(cx.PANIC)
+		os.ProgramExitWithCode(cx.PANIC)
 	}
 
 	var y i32 = 3131

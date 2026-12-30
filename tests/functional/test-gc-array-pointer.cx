@@ -32,7 +32,7 @@ func wantI(got i32, want i32) { global bad
 }
 
 func wantS(got str, want str) { global bad
-	if !string.BytesEqualToCheckFof(got, want) {
+	if !string.CheckBytesEqual(got, want) {
 		bad = bad + 1
 		string.PrintLine(got)
 	}
@@ -55,7 +55,7 @@ func mkArr(base i32) (r *[3]*Box) {
 func mkItems(base i32) (r *[2]Item) {
 	var a [2]Item
 	for i := 0; i < 2; i++ {
-		a[i].name = string.StringsConcatenateFof("n", i32.str(base + i))
+		a[i].name = string.Concatenate("n", i32.str(base + i))
 		a[i].box = mkBox(base + i)
 	}
 	r = &a
@@ -79,9 +79,9 @@ func check(p *[3]*Box, items *[2]Item) { global gArr, gPair
 	wantI(gPair.a[0].v, 30)
 	wantI(gPair.a[1].v, 31)
 	for i := 0; i < 2; i++ {
-		wantS((*gPair.b)[i].name, string.StringsConcatenateFof("n", i32.str(40 + i)))
+		wantS((*gPair.b)[i].name, string.Concatenate("n", i32.str(40 + i)))
 		wantI((*gPair.b)[i].box.v, 40 + i)
-		wantS((*items)[i].name, string.StringsConcatenateFof("n", i32.str(50 + i)))
+		wantS((*items)[i].name, string.Concatenate("n", i32.str(50 + i)))
 		wantI((*items)[i].box.v, 50 + i)
 	}
 }

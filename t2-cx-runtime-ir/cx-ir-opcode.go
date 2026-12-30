@@ -68,23 +68,23 @@ const (
 	// OpcodeStrLength writes the byte length of the str at A as an i32 at C.
 	OpcodeStrLength
 	// OpcodeStrEqual writes at C whether the strs at A and B hold the same
-	// bytes, as string.BytesEqualToCheckFof.
+	// bytes, as string.CheckBytesEqual.
 	OpcodeStrEqual
 	// OpcodeStrEqualByPointer writes at C whether the strs at A and B are the
-	// same object, as string.HeapPointerEqualToCheckFof.
+	// same object, as string.CheckHeapPointersEqual.
 	OpcodeStrEqualByPointer
 	// OpcodeStrOrdering writes at C the i32 bytes.Compare gives for the strs at
-	// A and B, as string.BytesOrderCompareFof.
+	// A and B, as string.CompareBytesOrder.
 	OpcodeStrOrdering
 	// OpcodeTestStrEqual is OpcodeTestEqual for the bytes of the strs at A
 	// and B, as test compares two strs.
 	OpcodeTestStrEqual
 	// OpcodeStrIndex writes at C the i32 byte index of the first str at B in
-	// the str at A, or -1, as string.SubstringFirstByteIndexFindFof.
+	// the str at A, or -1, as string.FindFirstSubstringByteIndex.
 	OpcodeStrIndex
 	// OpcodeStrParseI32, OpcodeStrParseI64 and OpcodeStrParseF64 write at C
-	// the number the str at A holds, as string.DecimalStringToI32ConvertFof,
-	// string.DecimalStringToI64ConvertFof and string.NumberStringToF64ConvertFof. Text that is not one
+	// the number the str at A holds, as string.ParseDecimalI32,
+	// string.ParseDecimalI64 and string.ParseFloatF64. Text that is not one
 	// is CxIrRunStopCodeStrParseInvalid.
 	OpcodeStrParseI32
 	OpcodeStrParseI64
@@ -93,10 +93,10 @@ const (
 	// "Host calls". cx build --target=llvm refuses them.
 	//
 	// OpcodeTimeUnixNano and OpcodeTimeUnixMilli write at C the i64 time of the
-	// host clock, as time.UnixTimeInNanosecondsReadFof and time.UnixTimeInMillisecondsReadFof.
+	// host clock, as time.ClockWallReadNanosecondsSince1970 and time.ClockWallReadMillisecondsSince1970.
 	OpcodeTimeUnixNano
 	OpcodeTimeUnixMilli
-	// OpcodeOsExit ends the run with the i32 exit code at A, as os.CxIrRunExitFon, once
+	// OpcodeOsExit ends the run with the i32 exit code at A, as os.ProgramExitWithCode, once
 	// the output before it is written. It is CxIrRunStopCodeExit.
 	OpcodeOsExit
 
@@ -129,10 +129,10 @@ const (
 	// limit, as the tick of the old loop does after the same expression.
 	OpcodeHeapCollect
 	// OpcodeStrConcatenation writes at C a new str of the bytes of the str
-	// at A and then those of the str at B, as string.StringsConcatenateFof.
+	// at A and then those of the str at B, as string.Concatenate.
 	OpcodeStrConcatenation
 	// OpcodeSliceOfStr writes at C a new []ui8 of the bytes of the str at A,
-	// or a nil slice for an empty str, as string.StringToBytesConvertFof.
+	// or a nil slice for an empty str, as string.ConvertStringToBytes.
 	OpcodeSliceOfStr
 	// OpcodeFormatText, OpcodeFormatValue and OpcodeFormatStr are
 	// OpcodePrintText, OpcodePrintValue and OpcodePrintStr in PrintStrModeRaw
@@ -143,7 +143,7 @@ const (
 	OpcodeFormatValue
 	OpcodeFormatStr
 	// OpcodeFormatSubstr writes bytes i32 B to i32 C of the str at A to the
-	// format buffer, as string.SubstringByByteRangeMakeFof reads them. A range outside
+	// format buffer, as string.CopySubstringByByteRange reads them. A range outside
 	// the str is CxIrRunStopCodeIndexOutOfRange.
 	OpcodeFormatSubstr
 	OpcodeStrOfFormat
@@ -201,15 +201,15 @@ const (
 	OpcodeFileSeek
 	OpcodeFileSync
 	// OpcodeFileCreate, OpcodeFileReadAllText, OpcodeFileWriteStr,
-	// OpcodeFileWriteUI8Slice and OpcodeFileRemove are os.FileCreateFon, os.FileTextReadFof,
-	// os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon and os.FileRemoveFon, host commands on MachineHostProvider after the path
+	// OpcodeFileWriteUI8Slice and OpcodeFileRemove are os.FileCreate, os.FileReadAllText,
+	// os.FileDescriptorWriteByteCountAndString, os.FileDescriptorWriteUi8Slice and os.FileRemove, host commands on MachineHostProvider after the path
 	// check of the old loop. OpcodeFileReadAllText writes its str to the heap.
 	OpcodeFileCreate
 	OpcodeFileReadAllText
 	OpcodeFileWriteStr
 	OpcodeFileWriteUI8Slice
 	OpcodeFileRemove
-	// OpcodeOsprocRun is osproc.CommandWithJoinedOutputExecuteFon, which MachineProgramRun of the host runs.
+	// OpcodeOsprocRun is osproc.CommandExecuteWithJoinedOutput, which MachineProgramRun of the host runs.
 	// Its output str goes to the heap. It has no language opcode of its own,
 	// so an image file or a cxir run refuses it.
 	OpcodeOsprocRun

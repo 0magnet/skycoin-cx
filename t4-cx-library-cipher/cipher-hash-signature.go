@@ -97,13 +97,13 @@ func SignatureVerify(hashView []byte, signatureView []byte, pubKeyView []byte) b
 	return cipher.VerifyPubKeySignedHash(pubKey, signature, digest) == nil
 }
 
-// OpCipherBlake3DigestOfBytesComputeFof is cipher.Blake3DigestOfBytesComputeFof, the digest of a []ui8.
+// OpCipherBlake3DigestOfBytesComputeFof is cipher.Blake3ComputeDigestOfBytes, the digest of a []ui8.
 func OpCipherBlake3DigestOfBytesComputeFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	digest := digest.CxHashOfBytes(cipherBytesView(prgrm, &inputs[0]))
 	cipherBytesOutput(prgrm, &outputs[0], digest[:])
 }
 
-// OpCipherBlake3HashStateCreateFon is cipher.Blake3HashStateCreateFon, a new incremental hash.
+// OpCipherBlake3HashStateCreateFon is cipher.Blake3HashStateCreate, a new incremental hash.
 func OpCipherBlake3HashStateCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	hashStateIndex, free := prgrm.ProgramRun.CxIrRunState.HashStateMng.HashStateNew()
 	if !free {
@@ -113,7 +113,7 @@ func OpCipherBlake3HashStateCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue
 	outputs[0].I32Set(prgrm, hashStateIndex)
 }
 
-// OpCipherBlake3HashStateBytesAppendFon is cipher.Blake3HashStateBytesAppendFon, which adds a []ui8 to a
+// OpCipherBlake3HashStateBytesAppendFon is cipher.Blake3HashStateAppendBytes, which adds a []ui8 to a
 // state.
 func OpCipherBlake3HashStateBytesAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if state := cipherHashTaken(prgrm, inputs[0].I32Get(prgrm)); state != nil {
@@ -121,7 +121,7 @@ func OpCipherBlake3HashStateBytesAppendFon(prgrm *ast.CXProgram, inputs []ast.CX
 	}
 }
 
-// OpCipherBlake3HashStateDigestComputeFof is cipher.Blake3HashStateDigestComputeFof, the digest of what was written
+// OpCipherBlake3HashStateDigestComputeFof is cipher.Blake3HashStateComputeDigest, the digest of what was written
 // to a state. The state stays as it is and takes more writes.
 func OpCipherBlake3HashStateDigestComputeFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	state := cipherHashTaken(prgrm, inputs[0].I32Get(prgrm))
@@ -132,21 +132,21 @@ func OpCipherBlake3HashStateDigestComputeFof(prgrm *ast.CXProgram, inputs []ast.
 	cipherBytesOutput(prgrm, &outputs[0], digest)
 }
 
-// OpCipherBlake3HashStateReleaseFon is cipher.Blake3HashStateReleaseFon, which frees a state.
+// OpCipherBlake3HashStateReleaseFon is cipher.Blake3HashStateRelease, which frees a state.
 func OpCipherBlake3HashStateReleaseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if !prgrm.ProgramRun.CxIrRunState.HashStateMng.HashStateIndexRelease(inputs[0].I32Get(prgrm)) {
 		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateInvalid{})
 	}
 }
 
-// OpCipherSecp256k1SignatureVerifyFof is cipher.Secp256k1SignatureVerifyFof(hash, signature, pubKey).
+// OpCipherSecp256k1SignatureVerifyFof is cipher.Secp256k1SignatureVerify(hash, signature, pubKey).
 // VIOLATION VMALLOC-024: secp256k1-go2 of Skycoin computes with math/big, #510.
 func OpCipherSecp256k1SignatureVerifyFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	valid := SignatureVerify(cipherBytesView(prgrm, &inputs[0]), cipherBytesView(prgrm, &inputs[1]), cipherBytesView(prgrm, &inputs[2]))
 	outputs[0].BoolSet(prgrm, valid)
 }
 
-// OpCipherSecp256k1PublicKeyFromSignatureRecoverFof is cipher.Secp256k1PublicKeyFromSignatureRecoverFof(hash,
+// OpCipherSecp256k1PublicKeyFromSignatureRecoverFof is cipher.Secp256k1PublicKeyRecoverFromSignature(hash,
 // signature), the public key that made signature, and false when there is
 // none.
 // VIOLATION VMALLOC-024: secp256k1-go2 of Skycoin computes with math/big, #510.
@@ -164,7 +164,7 @@ func OpCipherSecp256k1PublicKeyFromSignatureRecoverFof(prgrm *ast.CXProgram, inp
 	outputs[1].BoolSet(prgrm, recovered)
 }
 
-// OpCipherSecp256k1SignatureCreateFon is cipher.Secp256k1SignatureCreateFon(hash, secKey), the signature
+// OpCipherSecp256k1SignatureCreateFon is cipher.Secp256k1SignatureCreate(hash, secKey), the signature
 // of hash, and false for a secret key that is not valid or a hash of zeros.
 // VIOLATION VMALLOC-024: secp256k1-go2 of Skycoin computes with math/big, #510.
 func OpCipherSecp256k1SignatureCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -181,7 +181,7 @@ func OpCipherSecp256k1SignatureCreateFon(prgrm *ast.CXProgram, inputs []ast.CXVa
 	outputs[1].BoolSet(prgrm, signed)
 }
 
-// OpCipherSecp256k1KeyPairGenerateFon is cipher.Secp256k1KeyPairGenerateFon, a new random public and
+// OpCipherSecp256k1KeyPairGenerateFon is cipher.Secp256k1KeyPairGenerate, a new random public and
 // secret key.
 // VIOLATION VMALLOC-024: secp256k1-go2 of Skycoin computes with math/big, #510.
 func OpCipherSecp256k1KeyPairGenerateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

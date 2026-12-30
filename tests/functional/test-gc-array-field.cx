@@ -32,7 +32,7 @@ func wantI(got i32, want i32) { global bad
 }
 
 func wantS(got str, want str) { global bad
-	if !string.BytesEqualToCheckFof(got, want) {
+	if !string.CheckBytesEqual(got, want) {
 		bad = bad + 1
 		string.PrintLine(got)
 	}
@@ -50,8 +50,8 @@ func mkHolder(base i32) (r *Holder) {
 	for i := 0; i < 3; i++ {
 		h.boxes[i] = mkBox(base + i)
 	}
-	h.names[0] = string.StringsConcatenateFof("a", i32.str(base))
-	h.names[1] = string.StringsConcatenateFof("b", i32.str(base))
+	h.names[0] = string.Concatenate("a", i32.str(base))
+	h.names[1] = string.Concatenate("b", i32.str(base))
 	for i := 0; i < 2; i++ {
 		for j := 0; j < 5; j++ {
 			h.lists[i].xs = append(h.lists[i].xs, base * 10 + i + j)
@@ -75,8 +75,8 @@ func check(h *Holder, base i32) {
 	for i := 0; i < 3; i++ {
 		wantI(h.boxes[i].v, base + i)
 	}
-	wantS(h.names[0], string.StringsConcatenateFof("a", i32.str(base)))
-	wantS(h.names[1], string.StringsConcatenateFof("b", i32.str(base)))
+	wantS(h.names[0], string.Concatenate("a", i32.str(base)))
+	wantS(h.names[1], string.Concatenate("b", i32.str(base)))
 	for i := 0; i < 2; i++ {
 		wantI(len(h.lists[i].xs), 5)
 		for j := 0; j < 5; j++ {

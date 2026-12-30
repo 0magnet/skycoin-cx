@@ -75,8 +75,8 @@ func main() {
 		printf("%d %d %d\n", monotonic, wall, number)
 		error = cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)
 	}
-	time.ClockMonotonicMillisecondsWaitFon(1000)
-	printf("%d %d\n", time.UnixTimeInNanosecondsReadFof(), i64.rand(0L, 1000000L))
+	time.ClockMonotonicWaitMilliseconds(1000)
+	printf("%d %d\n", time.ClockWallReadNanosecondsSince1970(), i64.rand(0L, 1000000L))
 	path, error1 := cx_host_abi.string_create("a.txt")
 	file, error2 := cx_host_abi.os_file_create(path)
 	buffer, address, error3 := cx_host_abi.byte_buffer_create(8L)
@@ -129,7 +129,7 @@ func main() {
 	var path i64
 	var files [4]i64
 	for i := 0; i < 4; i++ {
-		path, error = cx_host_abi.string_create(string.StringsConcatenateFof("file", i32.str(i)))
+		path, error = cx_host_abi.string_create(string.Concatenate("file", i32.str(i)))
 		files[i], error = cx_host_abi.os_file_create(path)
 		printf("create %d: error %d, no file %v\n", i, error, files[i] == 0L)
 	}
@@ -196,7 +196,7 @@ func main() {
 		errors = errors + error + cx_host_abi.os_file_descriptor_close(file)
 		test(cx_host_abi.byte_buffer_memory[address], NUMBERUB, "the byte of another program")
 	}
-	printf("errors %d, sys/os has the file %v\n", errors, os.FileWithReadAccessOpenFon("same") >= 0)
+	printf("errors %d, sys/os has the file %v\n", errors, os.FileOpenWithReadAccess("same") >= 0)
 }
 `
 

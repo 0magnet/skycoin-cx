@@ -9,7 +9,7 @@ import "sys/net"
 var block [16384]ui8
 
 func main() { global block
-	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 0)
+	var listener i32 = net.TcpSocketListen("127.0.0.1", 0)
 	var slow i32
 	var fast i32
 	var slowServer i32
@@ -29,28 +29,28 @@ func main() { global block
 	var resumed bool
 	var done bool
 	for done == false && updates < 100000 {
-		count = net.SocketEventBatchUpdateFon(5)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(5)
 		updates++
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerListening {
 				port = detail
-				slow = net.TcpSocketConnectFon("127.0.0.1", port)
-				test(net.TcpSocketReceivePauseEnabledSetFon(slow, true), true, "pause the slow client")
-				test(net.TcpSocketReceivePauseEnabledSetFon(listener, true), false, "a listener has no reads")
-				test(net.TcpSocketSendWaitEnabledSetFon(listener, false), false, "a listener has no writes")
+				slow = net.TcpSocketConnect("127.0.0.1", port)
+				test(net.TcpSocketSetReceivePaused(slow, true), true, "pause the slow client")
+				test(net.TcpSocketSetReceivePaused(listener, true), false, "a listener has no reads")
+				test(net.TcpSocketSetWaitForSlowReceiver(listener, false), false, "a listener has no writes")
 			}
 			if trigger == net.TriggerAccepted && slowServer == 0 {
 				slowServer = detail
-				test(net.TcpSocketSendWaitEnabledSetFon(slowServer, false), true, "do not wait for the slow client")
-				fast = net.TcpSocketConnectFon("127.0.0.1", port)
+				test(net.TcpSocketSetWaitForSlowReceiver(slowServer, false), true, "do not wait for the slow client")
+				fast = net.TcpSocketConnect("127.0.0.1", port)
 			} else if trigger == net.TriggerAccepted {
 				fastServer = detail
 			}
 			if trigger == net.TriggerData && handle == fast {
-				printf("fast client got %d bytes while the slow one stalls\n", net.SocketEventBytesReadFon(handle, message, block, 0))
+				printf("fast client got %d bytes while the slow one stalls\n", net.SocketEventReadBytes(handle, message, block, 0))
 				resumed = true
-				test(net.TcpSocketReceivePauseEnabledSetFon(slow, false), true, "resume the slow client")
+				test(net.TcpSocketSetReceivePaused(slow, false), true, "resume the slow client")
 			}
 			if trigger == net.TriggerSent && resumed && received < total {
 				resumed = false
@@ -61,15 +61,15 @@ func main() { global block
 			}
 		}
 		if fastServer != 0 && refused < 20 {
-			queued = net.SocketSendQueueBytesAppendFon(slowServer, block, 16384)
+			queued = net.SocketSendQueueAppendBytes(slowServer, block, 16384)
 			total = total + queued
 			refused++
 			if queued > 0 {
 				refused = 0
 			}
 			if refused == 20 {
-				test(net.TcpSocketSendWaitEnabledSetFon(slowServer, true), false, "no change after a write")
-				queued = net.SocketSendQueueBytesAppendFon(fastServer, block, 5)
+				test(net.TcpSocketSetWaitForSlowReceiver(slowServer, true), false, "no change after a write")
+				queued = net.SocketSendQueueAppendBytes(fastServer, block, 5)
 			}
 		}
 		if refused == 20 && received == total {
@@ -78,5 +78,5 @@ func main() { global block
 	}
 	test(done, true, "the slow client got every byte")
 	printf("all bytes arrived\n")
-	test(net.SocketCloseFon(slowServer), true, "close the slow connection")
+	test(net.SocketClose(slowServer), true, "close the slow connection")
 }

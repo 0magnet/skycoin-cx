@@ -14,7 +14,7 @@ const operationRefusedSource = `package main
 import "sys/os"
 
 func main() {
-	test(os.FileDescriptorCloseFon(-1), false, "os.FileDescriptorCloseFon of a handle that is not open")
+	test(os.FileDescriptorClose(-1), false, "os.FileDescriptorClose of a handle that is not open")
 }
 `
 
@@ -24,7 +24,7 @@ func TestFunctionalOperationRefusedOutsideExecutorRun(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	prgrm := serializeCompile(t, compileState, "refused.cx", operationRefusedSource)
 	if prgrm.CXProgramOperationRefused() == 0 {
-		t.Fatal("os.FileDescriptorCloseFon is not refused without --enable=file")
+		t.Fatal("os.FileDescriptorClose is not refused without --enable=file")
 	}
 	image, failures := lower.CxAstToCxIrImageConvertFof(prgrm)
 	if len(failures) != 1 || failures[0].CxIrFunctionLowerFailureReason != lower.ReasonOperationRefused || len(image.CxIrImageFunctions) != 0 {

@@ -24,8 +24,8 @@ changes, the names that use the word are checked again.
 | Field | one i64 of a command struct after the header, or its bytes of variable size | |
 | File | a named sequence of bytes that a host keeps | a Go source file |
 | File System | the files of one host, found by path | the kind of format on a disk |
-| Fof | the last word of a function that changes no data | |
-| Fon | the last word of a function that changes data | |
+| Fof | function of one object, the end of the name of a source file whose functions only read that object | the end of a function name |
+| Fon | function on one object, the end of the name of a source file whose functions write to that object | the end of a function name |
 | Gid | the i64 that names one string, buffer, file or context, see [GidVariants.md](GidVariants.md) | an address |
 | Host | the Go value that executes the commands of one run | the computer |
 | Input | the fields of a command struct that CX code writes | the lines that a user types |

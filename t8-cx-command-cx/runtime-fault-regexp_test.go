@@ -32,7 +32,7 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	initProgram(compileState)
 	discardStdout(t)
-	compileRunSources(t, compileState, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.RegularExpressionWithRunFaultCompileFon(sprintf(\"pool%dfull\", i)) } }\n"})
+	compileRunSources(t, compileState, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.RegularExpressionCompileOrExitProgram(sprintf(\"pool%dfull\", i)) } }\n"})
 	runtimeFaultRegexpPoolLimit(compileState.CxCompileStateAst, 4)
 	prgrm := compileState.CxCompileStateAst
 	if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
@@ -53,7 +53,7 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 func TestFunctionalRuntimeFaultRegexpPoolFullExistingExpression(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	initProgram(compileState)
-	compileRunSources(t, compileState, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.RegularExpressionWithRunFaultCompileFon(sprintf(\"existing%dheld\", i)) }; r = regexp.RegularExpressionWithRunFaultCompileFon(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.RegularExpressionWithRunFaultCompileFon(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
+	compileRunSources(t, compileState, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.RegularExpressionCompileOrExitProgram(sprintf(\"existing%dheld\", i)) }; r = regexp.RegularExpressionCompileOrExitProgram(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.RegularExpressionCompileOrExitProgram(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
 	runtimeFaultRegexpPoolLimit(compileState.CxCompileStateAst, 4)
 	prgrm := compileState.CxCompileStateAst
 	var runError error

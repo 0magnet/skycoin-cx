@@ -15,59 +15,59 @@ func nameMake(codes [8]i32, length i32) (name i64) {
 	for i = 0; i < length; i++ {
 		buffer[i] = i32.ui8(codes[i])
 	}
-	name = meta.CxStringPoolTextAppendFon(buffer, length)
+	name = meta.CxStringPoolAppendText(buffer, length)
 }
 
 func main() {
 	var number i32
 	var buffer [8]ui8
-	var i32Type i64 = reflect.CxValueTypeReadFof(number)
+	var i32Type i64 = reflect.CxValueReadType(number)
 	var a i64 = nameMake([8]i32{97, 0, 0, 0, 0, 0, 0, 0}, 1)
 	var b i64 = nameMake([8]i32{98, 0, 0, 0, 0, 0, 0, 0}, 1)
 
-	printf("empty name %d, length past the buffer %d, negative length %d\n", meta.CxStringPoolTextAppendFon(buffer, 0),
-		meta.CxStringPoolTextAppendFon(buffer, 9), meta.CxStringPoolTextAppendFon(buffer, -1))
-	printf("struct with no name %d, with a type handle as name %d\n", meta.CxStructDefinitionStartFon(0L), meta.CxStructDefinitionStartFon(i32Type))
+	printf("empty name %d, length past the buffer %d, negative length %d\n", meta.CxStringPoolAppendText(buffer, 0),
+		meta.CxStringPoolAppendText(buffer, 9), meta.CxStringPoolAppendText(buffer, -1))
+	printf("struct with no name %d, with a type handle as name %d\n", meta.CxStructDefinitionStart(0L), meta.CxStructDefinitionStart(i32Type))
 
-	var first i64 = meta.CxStructDefinitionStartFon(a)
-	printf("second open struct %d\n", meta.CxStructDefinitionStartFon(b))
-	printf("field %d, same name again %d\n", meta.CxStructDefinitionFieldAppendFon(first, a, i32Type), meta.CxStructDefinitionFieldAppendFon(first, a, i32Type))
-	printf("field of the open struct itself %d\n", meta.CxStructDefinitionFieldAppendFon(first, b, first))
-	printf("field of no type %d, no name %d, bad struct %d\n", meta.CxStructDefinitionFieldAppendFon(first, b, 0L),
-		meta.CxStructDefinitionFieldAppendFon(first, 0L, i32Type), meta.CxStructDefinitionFieldAppendFon(i32Type, b, i32Type))
-	printf("reflect sees no open struct, fields %d size %d\n", reflect.CxStructFieldCountReadFof(first), reflect.CxTypeSizeInBytesReadFof(first))
-	printf("finish %d, again %d\n", meta.CxStructDefinitionFinishFon(first), meta.CxStructDefinitionFinishFon(first))
-	printf("field after finish %d, fields %d\n", meta.CxStructDefinitionFieldAppendFon(first, b, i32Type), reflect.CxStructFieldCountReadFof(first))
-	printf("method after finish %d\n", meta.CxStructDefinitionMethodAppendFon(first, b, 0L))
+	var first i64 = meta.CxStructDefinitionStart(a)
+	printf("second open struct %d\n", meta.CxStructDefinitionStart(b))
+	printf("field %d, same name again %d\n", meta.CxStructDefinitionAppendField(first, a, i32Type), meta.CxStructDefinitionAppendField(first, a, i32Type))
+	printf("field of the open struct itself %d\n", meta.CxStructDefinitionAppendField(first, b, first))
+	printf("field of no type %d, no name %d, bad struct %d\n", meta.CxStructDefinitionAppendField(first, b, 0L),
+		meta.CxStructDefinitionAppendField(first, 0L, i32Type), meta.CxStructDefinitionAppendField(i32Type, b, i32Type))
+	printf("reflect sees no open struct, fields %d size %d\n", reflect.CxStructReadFieldCount(first), reflect.CxTypeReadSizeInBytes(first))
+	printf("finish %d, again %d\n", meta.CxStructDefinitionFinish(first), meta.CxStructDefinitionFinish(first))
+	printf("field after finish %d, fields %d\n", meta.CxStructDefinitionAppendField(first, b, i32Type), reflect.CxStructReadFieldCount(first))
+	printf("method after finish %d\n", meta.CxStructDefinitionAppendMethod(first, b, 0L))
 
-	var function i64 = meta.CxFunctionDefinitionStartFon(a)
-	printf("second open function %d\n", meta.CxFunctionDefinitionStartFon(b))
-	var second i64 = meta.CxStructDefinitionStartFon(b)
-	printf("method of an open function %d\n", meta.CxStructDefinitionMethodAppendFon(second, a, function))
-	printf("output %d, input after an output %d\n", meta.CxFunctionDefinitionOutputAppendFon(function, 0L, i32Type), meta.CxFunctionDefinitionInputAppendFon(function, a, i32Type))
-	printf("output of no type %d, output named by a type %d\n", meta.CxFunctionDefinitionOutputAppendFon(function, 0L, 0L), meta.CxFunctionDefinitionOutputAppendFon(function, i32Type, i32Type))
-	printf("function finish %d, again %d\n", meta.CxFunctionDefinitionFinishFon(function), meta.CxFunctionDefinitionFinishFon(function))
-	printf("method %d, method of no function %d\n", meta.CxStructDefinitionMethodAppendFon(second, a, function), meta.CxStructDefinitionMethodAppendFon(second, b, i32Type))
-	printf("finish %d\n", meta.CxStructDefinitionFinishFon(second))
+	var function i64 = meta.CxFunctionDefinitionStart(a)
+	printf("second open function %d\n", meta.CxFunctionDefinitionStart(b))
+	var second i64 = meta.CxStructDefinitionStart(b)
+	printf("method of an open function %d\n", meta.CxStructDefinitionAppendMethod(second, a, function))
+	printf("output %d, input after an output %d\n", meta.CxFunctionDefinitionAppendOutput(function, 0L, i32Type), meta.CxFunctionDefinitionAppendInput(function, a, i32Type))
+	printf("output of no type %d, output named by a type %d\n", meta.CxFunctionDefinitionAppendOutput(function, 0L, 0L), meta.CxFunctionDefinitionAppendOutput(function, i32Type, i32Type))
+	printf("function finish %d, again %d\n", meta.CxFunctionDefinitionFinish(function), meta.CxFunctionDefinitionFinish(function))
+	printf("method %d, method of no function %d\n", meta.CxStructDefinitionAppendMethod(second, a, function), meta.CxStructDefinitionAppendMethod(second, b, i32Type))
+	printf("finish %d\n", meta.CxStructDefinitionFinish(second))
 
-	var pkg i64 = meta.CxPackageDefinitionStartFon(a)
-	printf("second open package %d, package of no name %d\n", meta.CxPackageDefinitionStartFon(b), meta.CxPackageDefinitionStartFon(0L))
-	printf("package finish %d, again %d, finish a type %d\n", meta.CxPackageDefinitionFinishFon(pkg), meta.CxPackageDefinitionFinishFon(pkg), meta.CxPackageDefinitionFinishFon(i32Type))
-	printf("name of no package %d\n", meta.CxPackageDefinitionNameGidReadFof(i32Type))
+	var pkg i64 = meta.CxPackageDefinitionStart(a)
+	printf("second open package %d, package of no name %d\n", meta.CxPackageDefinitionStart(b), meta.CxPackageDefinitionStart(0L))
+	printf("package finish %d, again %d, finish a type %d\n", meta.CxPackageDefinitionFinish(pkg), meta.CxPackageDefinitionFinish(pkg), meta.CxPackageDefinitionFinish(i32Type))
+	printf("name of no package %d\n", meta.CxPackageDefinitionReadNameGid(i32Type))
 
-	printf("array of no type %d, negative length %d, too large %d\n", meta.CxArrayTypeCreateFon(0L, 2), meta.CxArrayTypeCreateFon(i32Type, -1),
-		meta.CxArrayTypeCreateFon(meta.CxArrayTypeCreateFon(i32Type, 65536), 65536))
-	printf("slice of no type %d, pointer of no type %d\n", meta.CxSliceTypeCreateFon(5L), meta.CxPointerTypeCreateFon(-1L))
+	printf("array of no type %d, negative length %d, too large %d\n", meta.CxArrayTypeCreate(0L, 2), meta.CxArrayTypeCreate(i32Type, -1),
+		meta.CxArrayTypeCreate(meta.CxArrayTypeCreate(i32Type, 65536), 65536))
+	printf("slice of no type %d, pointer of no type %d\n", meta.CxSliceTypeCreate(5L), meta.CxPointerTypeCreate(-1L))
 
 	// Every array length is a new type, until the room is used.
 	var created i32
 	var length i32
 	for length = 1; length < 1000; length++ {
-		if meta.CxArrayTypeCreateFon(i32Type, length) == 0L {
+		if meta.CxArrayTypeCreate(i32Type, length) == 0L {
 			break
 		}
 		created++
 	}
-	printf("full after %d new types, struct %d, slice %d, an existing type %v\n", created, meta.CxStructDefinitionStartFon(nameMake([8]i32{99, 0, 0, 0, 0, 0, 0, 0}, 1)),
-		meta.CxSliceTypeCreateFon(i32Type), meta.CxArrayTypeCreateFon(i32Type, 1) != 0L)
+	printf("full after %d new types, struct %d, slice %d, an existing type %v\n", created, meta.CxStructDefinitionStart(nameMake([8]i32{99, 0, 0, 0, 0, 0, 0, 0}, 1)),
+		meta.CxSliceTypeCreate(i32Type), meta.CxArrayTypeCreate(i32Type, 1) != 0L)
 }

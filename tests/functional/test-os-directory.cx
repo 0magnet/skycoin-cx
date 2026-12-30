@@ -1,4 +1,4 @@
-// os.DirectoryTreeCreateFon, os.DirectoryEntryNamesReadFof and os.DirectoryTreeRemoveFon inside the
+// os.DirectoryCreateWithParents, os.DirectoryReadEntryNames and os.DirectoryRemoveWithContents inside the
 // sandbox, run in a sandbox directory of its own.
 
 package main
@@ -6,45 +6,45 @@ package main
 import "sys/os"
 
 func fileWrite(path str) (written bool) {
-	var file i32 = os.FileCreateFon(path)
-	written = file >= 0 && os.FileDescriptorUi8WriteFon(file, 7UB) && os.FileDescriptorCloseFon(file)
+	var file i32 = os.FileCreate(path)
+	written = file >= 0 && os.FileDescriptorWriteUi8(file, 7UB) && os.FileDescriptorClose(file)
 }
 
 func main() {
 	var names str
 	var listed bool
-	test(os.DirectoryTreeCreateFon("tree/a/b"), true, "create a directory and its parents")
-	test(os.DirectoryTreeCreateFon("tree/a/b"), true, "an existing directory is created")
+	test(os.DirectoryCreateWithParents("tree/a/b"), true, "create a directory and its parents")
+	test(os.DirectoryCreateWithParents("tree/a/b"), true, "an existing directory is created")
 	test(fileWrite("tree/a/file.txt"), true, "a file in the new directory")
 	test(fileWrite("tree/top.txt"), true, "a file at the top")
 
-	names, listed = os.DirectoryEntryNamesReadFof("tree/a")
+	names, listed = os.DirectoryReadEntryNames("tree/a")
 	test(listed, true, "list a directory")
 	printf("tree/a:\n%s", names)
-	names, listed = os.DirectoryEntryNamesReadFof("tree")
+	names, listed = os.DirectoryReadEntryNames("tree")
 	printf("tree:\n%s", names)
-	names, listed = os.DirectoryEntryNamesReadFof("tree/a/b")
+	names, listed = os.DirectoryReadEntryNames("tree/a/b")
 	test(listed, true, "list an empty directory")
 	test(len(names), 0, "an empty directory has no names")
 
-	names, listed = os.DirectoryEntryNamesReadFof("missing")
+	names, listed = os.DirectoryReadEntryNames("missing")
 	test(listed, false, "a missing directory is not listed")
-	names, listed = os.DirectoryEntryNamesReadFof("tree/top.txt")
+	names, listed = os.DirectoryReadEntryNames("tree/top.txt")
 	test(listed, false, "a file is not listed")
-	names, listed = os.DirectoryEntryNamesReadFof("../outside")
+	names, listed = os.DirectoryReadEntryNames("../outside")
 	test(listed, false, "a path that leaves the sandbox is not listed")
 
-	test(os.DirectoryTreeCreateFon("tree/top.txt"), false, "a file is no directory")
-	test(os.DirectoryTreeCreateFon("../outside"), false, "a directory outside the sandbox is not created")
-	test(os.DirectoryTreeRemoveFon("."), false, "the sandbox root is not removed")
-	test(os.DirectoryTreeRemoveFon("../outside"), false, "a path that leaves the sandbox is not removed")
+	test(os.DirectoryCreateWithParents("tree/top.txt"), false, "a file is no directory")
+	test(os.DirectoryCreateWithParents("../outside"), false, "a directory outside the sandbox is not created")
+	test(os.DirectoryRemoveWithContents("."), false, "the sandbox root is not removed")
+	test(os.DirectoryRemoveWithContents("../outside"), false, "a path that leaves the sandbox is not removed")
 
-	test(os.DirectoryTreeRemoveFon("tree/a"), true, "remove a directory with files and directories")
-	test(os.FileWithReadAccessOpenFon("tree/a/file.txt"), -1, "the files below are gone")
-	names, listed = os.DirectoryEntryNamesReadFof("tree")
+	test(os.DirectoryRemoveWithContents("tree/a"), true, "remove a directory with files and directories")
+	test(os.FileOpenWithReadAccess("tree/a/file.txt"), -1, "the files below are gone")
+	names, listed = os.DirectoryReadEntryNames("tree")
 	printf("tree after remove:\n%s", names)
-	test(os.DirectoryTreeRemoveFon("tree"), true, "remove the rest")
-	test(os.DirectoryTreeRemoveFon("tree"), true, "a missing path is removed")
-	names, listed = os.DirectoryEntryNamesReadFof(".")
+	test(os.DirectoryRemoveWithContents("tree"), true, "remove the rest")
+	test(os.DirectoryRemoveWithContents("tree"), true, "a missing path is removed")
+	names, listed = os.DirectoryReadEntryNames(".")
 	test(listed, true, "list the sandbox root")
 }

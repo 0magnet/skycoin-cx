@@ -64,7 +64,7 @@ refuses a handle whose kind byte differs from its record.
 The object layout, for a resource a system library frees. The generation
 starts at 1 and goes up on each release, and after `0xFFFFFF` it starts
 again at 1 instead of retiring the slot. In use for the images of
-sys/cxir, the ASTs of sys/compiler and the processes of `osproc.CommandStartFon`. The running image is index 0,
+sys/cxir, the ASTs of sys/compiler and the processes of `osproc.CommandStart`. The running image is index 0,
 generation 1, and a writable image is its store slot plus 1.
 
 Files, sockets and cxfx windows are not Gids today. They are `i32` handles
@@ -108,9 +108,9 @@ type, interned and library resource handles.
 | `0x0E` | `CXCall` | object | t3-cx-core-ast | `CXCallGid` |
 | `0x0F` | `String` | interned | t2-cx-core-stringpool | `stringpool.StringGid`, and the member names of sys/reflect |
 | `0x10` | `SourceFile` | interned | t3-cx-core-ast | `SourceFileGid` |
-| `0x11` | `ReflectTypeName` | interned | t2-cx-core-reflecttable | type name, `reflect.CxTypeNameGidReadFof` |
+| `0x11` | `ReflectTypeName` | interned | t2-cx-core-reflecttable | type name, `reflect.CxTypeReadNameGid` |
 | `0x12` | `CxirName` | interned | t2-cx-runtime-ir | name of the sys/cxir image store |
-| `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.CommandStartFon` |
+| `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.CommandStart` |
 | `0x21` | `HostAbiString` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.string_create` |
 | `0x22` | `HostAbiBuffer` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.byte-buffer_create` |
 | `0x23` | `HostAbiOsFileDescriptor` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.os-file_open-with-read-access` |
@@ -118,11 +118,11 @@ type, interned and library resource handles.
 | `0x26` | `LlmDecode` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context` |
 | `0x27` | `CxAbiHostState` | object | t1-cx-core-cxabi | server, one environment of `CxAbiHostStateMng` |
 | `0x28` | `CxAbiHostConnection` | object | t3-cx-host-cxabihostserver | server, one agent that is connected |
-| `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxValueTypeReadFof` |
-| `0x41` | `ReflectFunction` | interned | t2-cx-core-reflecttable | function, `reflect.CxStructMethodFunctionReadFof`, `meta.CxFunctionDefinitionStartFon` |
-| `0x42` | `MetaPackage` | interned | t2-cx-core-reflecttable | package, `meta.CxPackageDefinitionStartFon` |
-| `0x43` | `CxirImage` | library resource | t2-cx-runtime-ir | image, `cxir.CxIrImageRunningReadFof`, `cxir.CxIrImageCreateFon` |
-| `0x44` | `CompilerAst` | library resource | t4-cx-library-compileropcodes | AST, `compiler.CxCompilerSourceFilesParseFon` |
+| `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxValueReadType` |
+| `0x41` | `ReflectFunction` | interned | t2-cx-core-reflecttable | function, `reflect.CxStructReadMethodFunction`, `meta.CxFunctionDefinitionStart` |
+| `0x42` | `MetaPackage` | interned | t2-cx-core-reflecttable | package, `meta.CxPackageDefinitionStart` |
+| `0x43` | `CxirImage` | library resource | t2-cx-runtime-ir | image, `cxir.CxIrRunReadImageGid`, `cxir.CxIrImageCreate` |
+| `0x44` | `CompilerAst` | library resource | t4-cx-library-compileropcodes | AST, `compiler.CxCompilerParseSourceFiles` |
 
 The member names of sys/reflect, fields, methods, functions and packages,
 carry the `String` tag but index the member name pool of the reflect

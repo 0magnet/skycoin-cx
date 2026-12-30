@@ -11,7 +11,7 @@ type HostTraceOsCommand struct {
 	HostTraceOsCommandErrorCode int32
 	HostTraceOsCommandExitCode  int32
 	// HostTraceOsCommandOutputBytes is the standard output, or both outputs for
-	// osproc.CommandWithJoinedOutputExecuteFon, which joins them.
+	// osproc.CommandExecuteWithJoinedOutput, which joins them.
 	HostTraceOsCommandOutputBytes        []byte
 	HostTraceOsCommandStandardErrorBytes []byte
 }

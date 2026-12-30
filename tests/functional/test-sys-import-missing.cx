@@ -1,6 +1,6 @@
 package main
 
 func main() {
-	var dir str = os.WorkingDirectoryPathReadFof()
+	var dir str = os.WorkingDirectoryReadPath()
 	i32.print(len(dir))
 }

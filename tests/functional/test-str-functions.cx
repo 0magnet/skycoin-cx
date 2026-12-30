@@ -10,18 +10,18 @@ func main() {
 	var z str
 	x = "apple"
 	y = x
-	z = string.StringsConcatenateFof("app", "le")
+	z = string.Concatenate("app", "le")
 
-	test(string.BytesEqualToCheckFof(x, z), true, "equal_by_value same bytes")
-	test(string.BytesEqualToCheckFof(x, "banana"), false, "equal_by_value different bytes")
-	test(string.BytesEqualToCheckFof("", ""), true, "equal_by_value empty")
+	test(string.CheckBytesEqual(x, z), true, "equal_by_value same bytes")
+	test(string.CheckBytesEqual(x, "banana"), false, "equal_by_value different bytes")
+	test(string.CheckBytesEqual("", ""), true, "equal_by_value empty")
 
-	test(string.HeapPointerEqualToCheckFof(x, y), true, "equal_by_pointer after assignment")
-	test(string.HeapPointerEqualToCheckFof(x, z), false, "equal_by_pointer distinct objects")
+	test(string.CheckHeapPointersEqual(x, y), true, "equal_by_pointer after assignment")
+	test(string.CheckHeapPointersEqual(x, z), false, "equal_by_pointer distinct objects")
 
-	test(string.BytesOrderCompareFof("a", "b"), -1, "compare_by_value a b")
-	test(string.BytesOrderCompareFof("b", "a"), 1, "compare_by_value b a")
-	test(string.BytesOrderCompareFof(x, z), 0, "compare_by_value equal")
-	test(string.BytesOrderCompareFof("ab", "a"), 1, "compare_by_value prefix")
-	test(string.BytesOrderCompareFof("", "a"), -1, "compare_by_value empty")
+	test(string.CompareBytesOrder("a", "b"), -1, "compare_by_value a b")
+	test(string.CompareBytesOrder("b", "a"), 1, "compare_by_value b a")
+	test(string.CompareBytesOrder(x, z), 0, "compare_by_value equal")
+	test(string.CompareBytesOrder("ab", "a"), 1, "compare_by_value prefix")
+	test(string.CompareBytesOrder("", "a"), -1, "compare_by_value empty")
 }

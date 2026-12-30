@@ -15,6 +15,8 @@ var LibraryFunctionRenameTable = [...]LibraryFunctionRename{
 	{LibraryCodeOsproc, 1, "os.Run", "osproc.Run", 2611290003},
 	{LibraryCodeOsproc, 1, "osproc.Run", "osproc.CommandWithJoinedOutputExecuteFon", 2612290007},
 	{LibraryCodeCxshell, 1, "cxshell.Run", "cxshell.ShellScriptExecuteFon", 2612290007},
+	{LibraryCodeOsproc, 1, "osproc.CommandWithJoinedOutputExecuteFon", "osproc.CommandExecuteWithJoinedOutput", 2612300001},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecuteFon", "cxshell.ShellScriptExecute", 2612300001},
 }
 
 // LibraryFunctionRenamedFindFof returns the last rename of the library function with a former name.

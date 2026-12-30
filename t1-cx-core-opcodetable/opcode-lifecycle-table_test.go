@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -166,10 +167,12 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 	}
 	for _, row := range OpcodeLifecycleTable {
 		// A deprecated row keeps the name of its time, as os.Open of 140, whose live number 822 was renamed later.
-		if former[row.BuiltinName] && row.VersionDeprecated == 0 {
-			t.Errorf("row %+v: a live opcode has a former name", row)
-		}
 		renames := opcodeRenamesOf(row)
+		// A later rename may give a name back to its own opcode, as string.ParseDecimalI8 to 562.
+		givenBack := slices.ContainsFunc(renames, func(rename OpcodeRename) bool { return rename.BuiltinNameOld == row.BuiltinName })
+		if former[row.BuiltinName] && row.VersionDeprecated == 0 && !givenBack {
+			t.Errorf("row %+v: a live opcode has a former name of another", row)
+		}
 		for i, rename := range renames {
 			next := row.BuiltinName
 			if i+1 < len(renames) {
@@ -185,14 +188,26 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 			t.Errorf("rename %+v: no row of number %d takes it", rename, rename.Code)
 		}
 	}
-	if rename, found := OpcodeRenamed("str.concat"); !found || rename.BuiltinNameNew != "string.StringsConcatenateFof" {
+	if rename, found := OpcodeRenamed("str.concat"); !found || rename.BuiltinNameNew != "string.Concatenate" {
 		t.Errorf("OpcodeRenamed(str.concat) = %+v, %v", rename, found)
+	}
+	// Every former name leads to a name of today, in one step.
+	for _, rename := range OpcodeRenameTable {
+		row, live := OpcodeLifecycleLiveByCode(rename.Code)
+		formerName, nameToday := OpcodeNameInCxSourceMakeFof(rename.BuiltinNameOld), OpcodeNameInCxSourceMakeFof(row.BuiltinName)
+		last, found := OpcodeRenamed(formerName)
+		if !live || found != (formerName != nameToday) || (found && (last.BuiltinNameNew != nameToday || last.Code != row.Code)) {
+			t.Errorf("OpcodeRenamed(%s) = %+v, %v, want %s", formerName, last, found, nameToday)
+		}
+	}
+	if rename, found := OpcodeRenamed("str.i8"); !found || rename.BuiltinNameNew != "string.ParseDecimalI8" {
+		t.Errorf("OpcodeRenamed(str.i8) = %+v, %v", rename, found)
 	}
 	// This one was renamed twice, and a program writes it without a hyphen.
 	if rename, found := OpcodeRenamed("cx_host_abi.file_open_read"); !found || rename.BuiltinNameNew != "cx_host_abi.os_file_open_with_read_access" {
 		t.Errorf("OpcodeRenamed(cx_host_abi.file_open_read) = %+v, %v", rename, found)
 	}
-	if row, found := OpcodeLifecycleLiveByCode(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.BytesEqualToCheckFof" {
+	if row, found := OpcodeLifecycleLiveByCode(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.CheckBytesEqual" {
 		t.Errorf("OpcodeNameAt of 586 is wrong")
 	}
 }

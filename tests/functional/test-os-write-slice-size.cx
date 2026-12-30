@@ -8,33 +8,33 @@ import "sys/os"
 func main() {
 	var f i32
 	var ok bool
-	f = os.FileCreateFon("test-os-write-slice-size.tmp")
+	f = os.FileCreate("test-os-write-slice-size.tmp")
 	var b []ui8
 	b = []ui8{1UB, 2UB, 3UB}
-	ok = os.FileDescriptorUi8SliceWriteFon(f, b)
+	ok = os.FileDescriptorWriteUi8Slice(f, b)
 	var h []i16
 	h = []i16{-4H, 5H}
-	ok = os.FileDescriptorI16SliceWriteFon(f, h)
+	ok = os.FileDescriptorWriteI16Slice(f, h)
 	var w []ui64
 	w = []ui64{6UL, 7UL}
-	ok = os.FileDescriptorUi64SliceWriteFon(f, w)
+	ok = os.FileDescriptorWriteUi64Slice(f, w)
 	var g []f32
 	g = []f32{0.5, 1.5}
-	ok = os.FileDescriptorF32SliceWriteFon(f, g)
+	ok = os.FileDescriptorWriteF32Slice(f, g)
 	var size i64
-	size = os.FileDescriptorOffsetSetFon(f, 0L, 2)
+	size = os.FileDescriptorSetOffset(f, 0L, 2)
 	printf("size %d\n", size)
-	ok = os.FileDescriptorCloseFon(f)
+	ok = os.FileDescriptorClose(f)
 
-	f = os.FileWithReadAccessOpenFon("test-os-write-slice-size.tmp")
+	f = os.FileOpenWithReadAccess("test-os-write-slice-size.tmp")
 	var rb []ui8
-	rb, ok = os.FileDescriptorUi8SliceReadFon(f, rb, 3UL)
+	rb, ok = os.FileDescriptorReadUi8Slice(f, rb, 3UL)
 	var rh []i16
-	rh, ok = os.FileDescriptorI16SliceReadFon(f, rh, 2UL)
+	rh, ok = os.FileDescriptorReadI16Slice(f, rh, 2UL)
 	var rw []ui64
-	rw, ok = os.FileDescriptorUi64SliceReadFon(f, rw, 2UL)
+	rw, ok = os.FileDescriptorReadUi64Slice(f, rw, 2UL)
 	var rg []f32
-	rg, ok = os.FileDescriptorF32SliceReadFon(f, rg, 2UL)
+	rg, ok = os.FileDescriptorReadF32Slice(f, rg, 2UL)
 	printf("%d %d %d %d %d %d %d %v %v\n", rb[0], rb[1], rb[2], rh[0], rh[1], rw[0], rw[1], rg[0], rg[1])
-	ok = os.FileDescriptorCloseFon(f)
+	ok = os.FileDescriptorClose(f)
 }

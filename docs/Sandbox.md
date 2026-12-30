@@ -29,7 +29,7 @@ become `CXProgram.ProgramLibrariesEnabled` and the opcode bit set
 `CXProgram.ProgramOperationsEnabled` (`opcodetable.OpcodeSet`). A program
 that uses an operation that is not enabled is refused at load with
 `CX_RUNTIME_LIBRARY_DISABLED`, and the run loop never checks (decision D119).
-`osproc.CommandWithJoinedOutputExecuteFon`, the one remaining `LibraryCall`, is checked at run time.
+`osproc.CommandExecuteWithJoinedOutput`, the one remaining `LibraryCall`, is checked at run time.
 
 | library | number | default | opcodes | build tag that links it into a `cx build` core |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ that uses an operation that is not enabled is refused at load with
 | `terminal` | 5 | on | 876 to 878, 1007 to 1013 | every core |
 | `reflect`, `serialize`, `meta`, `cxir` | 6 to 9 | off | 880 to 957 | every core |
 | `compiler` | 10 | off | 958 to 974 | none |
-| `cxshell` | 11 | off | `cxshell.ShellScriptExecuteFon` | none, `cx build` refuses it |
+| `cxshell` | 11 | off | `cxshell.ShellScriptExecute` | none, `cx build` refuses it |
 | `clock` | 12 | off | `sys/time`, 135 to 137 | every core |
 | `random` | 13 | off | `i8.rand` to `f64.rand`, 343 to 558 | every core |
 | `graphics` | 14 | off | the `cxfx` opcodes of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al` | none, needs the `cxfx` build of cx |
@@ -89,8 +89,8 @@ directory holds when it starts.
 ### Networking (#508, D48 to D53, D82, D86)
 
 `t1-cx-core-networkbatch` reads every socket in the background. The
-program only sees a fixed batch made by `net.SocketEventBatchUpdateFon`, and nothing it sees
-changes between two updates. `net.SocketEventBatchTimeInMillisecondsReadFof` is the monotonic clock read once
+program only sees a fixed batch made by `net.SocketsSendQueuedBytesAndCollectEvents`, and nothing it sees
+changes between two updates. `net.SocketEventBatchReadTimeInMilliseconds` is the monotonic clock read once
 per update (D51). `--net-record` writes every batch to a text sections replay
 record, and `--net-replay` runs from it and opens no socket (D53). A replay
 discards what the program sends (D82). Built programs and LLVM executables
@@ -101,9 +101,9 @@ update is one command whose result is the batch.
 
 ### Processes (`sys/osproc`, D170, D171)
 
-`osproc.CommandWithJoinedOutputExecuteFon`,
-`CommandWithSeparateOutputsExecuteFon`, `CommandStartFon`, `CommandRunningCheckFof`, `CommandKillFon`, `CommandEndWaitFon`
-and `EnvironmentVariableReadFof` start real host processes without a shell. A
+`osproc.CommandExecuteWithJoinedOutput`,
+`CommandExecuteWithSeparateOutputs`, `CommandStart`, `CommandCheckRunning`, `CommandKill`, `CommandWaitUntilFinished`
+and `EnvironmentVariableRead` start real host processes without a shell. A
 handle is a `CommandRun` library resource handle, at most 16 live. There is
 an output size cap and a timeout. Under js/wasm and wasip1 a start returns
 `RUN_UNSUPPORTED`. Nothing is recorded and nothing is confined. A host
@@ -118,13 +118,13 @@ through the run's `sandbox.FileSystem`. `date` reads a clock given in
 host environment and user database are never read, so `ls -l` shows the
 owner and group `cx`. `&`, jobs, `kill`, `$RANDOM`, `$$` and process
 substitution are refused. A command budget and a 16 MiB output limit
-stop runaway scripts. CX calls it as `cxshell.ShellScriptExecuteFon(script)`, and `cx shell`
+stop runaway scripts. CX calls it as `cxshell.ShellScriptExecute(script)`, and `cx shell`
 runs a script from the command line.
 
 ### Terminal (D142, #679)
 
-`os.CommandLineArgumentCountReadFof`, `os.CommandLineArgumentBytesReadFon`, `os.StandardInputLineReadFon` and the screen functions
-1007 to 1013 (`os.TerminalWindowSizeReadFof` to `os.TerminalPressedKeyCodeReadFon`) are the
+`os.CommandLineReadArgumentCount`, `os.CommandLineReadArgumentBytes`, `os.StandardInputReadLine` and the screen functions
+1007 to 1013 (`os.TerminalReadWindowSize` to `os.TerminalReadPressedKeyCode`) are the
 `terminal` library. Prints reach the terminal in the output mode bound at
 load, `batch`, `instant` or `thread`. A host that embeds CX gives its own
 screen to `SourceFilesExecuteOptionsScreen` of `cx.SourceFilesExecuteFon`. Arguments and stdin are the input of an
@@ -139,16 +139,16 @@ and the order of events depends on the window system.
 
 ### Time, randomness and the environment
 
-`time.UnixTimeInMillisecondsReadFof`, `time.UnixTimeInNanosecondsReadFof` and `time.ClockMonotonicMillisecondsWaitFon` are the `clock` library. The
+`time.ClockWallReadMillisecondsSince1970`, `time.ClockWallReadNanosecondsSince1970` and `time.ClockMonotonicWaitMilliseconds` are the `clock` library. The
 first two ask the host with the command `clock-wall_read-nanoseconds` of the
-host ABI and `time.ClockMonotonicMillisecondsWaitFon` with `clock-monotonic_wait-nanoseconds`, so a record
+host ABI and `time.ClockMonotonicWaitMilliseconds` with `clock-monotonic_wait-nanoseconds`, so a record
 holds them and a replay does not wait. The rand opcodes are the `random` library and ask with
 `random-number_generate-i64`. A host that needs the same numbers on every run gives
 `CXProgram.ProgramHostAbiHost` a host with a seeded source and sets
 `CxIrRunRandomSeeded`, and the program may then draw without
 `--enable=random`. `CxIrRun.CxIrRunStepCount`
 and `CxIrRunStepLimit` count old-loop steps, and only chains set a limit.
-`osproc.EnvironmentVariableReadFof` is the one way to read the host
+`osproc.EnvironmentVariableRead` is the one way to read the host
 environment. `t2-cx-core-environment/globals.go` still reads `CXPATH` at
 init, and it is being removed.
 
@@ -295,7 +295,7 @@ provider checks the path again, so it never trusts the bytes it gets.
 |---|---|---|
 | `FileOpen` | path, integer 0 the mode: 1 read, 2 create or empty, 3 read and write keeping the content | resource, the file handle |
 | `FileClose` | resource | code |
-| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `HostCommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.FileTextReadFof` | bytes, integer 0 the count read |
+| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `HostCommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.FileReadAllText` | bytes, integer 0 the count read |
 | `FileWrite` | resource, the bytes | integer 0 the count written |
 | `FileReadAtOffset` | resource, integer 0 the count, integer 1 the offset, into `HostCommandTarget`; the position of the file stays | bytes, integer 0 the count read |
 | `FileWriteAtOffset` | resource, integer 0 the offset, the bytes; the position of the file stays | integer 0 the count written |
@@ -306,8 +306,8 @@ provider checks the path again, so it never trusts the bytes it gets.
 | `WorkingDirectoryRead` | nothing | bytes, empty on the ram disk |
 
 The modes are fixed numbers because the `os.O_*` flags differ between
-hosts. A typed read or write such as `os.FileDescriptorI32ReadFon` is one `FileRead` or
-`FileWrite` of its little endian bytes, and `os.FileDescriptorStringWithByteCountReadFon` and `os.FileDescriptorStringWithByteCountWriteFon`
+hosts. A typed read or write such as `os.FileDescriptorReadI32` is one `FileRead` or
+`FileWrite` of its little endian bytes, and `os.FileDescriptorReadByteCountAndString` and `os.FileDescriptorWriteByteCountAndString`
 are two, the length and then the bytes, as the two `binary` calls were.
 `fileprovider.HostCommandFileExecutor` runs every kind on any backing. Its name
 is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm
@@ -433,7 +433,7 @@ rather than replay it. `hosttrace.HostTraceCommandExecutorMakeFof(inner, sink)` 
 provider of the run and hands every command, its result and its time to a
 `HostTraceSink`. For a file the run creates or writes it reads the content
 before the open and after the close, so a viewer can show the change. The
-osproc library hands each `osproc.CommandWithJoinedOutputExecuteFon` and `osproc.CommandWithSeparateOutputsExecuteFon` to the
+osproc library hands each `osproc.CommandExecuteWithJoinedOutput` and `osproc.CommandExecuteWithSeparateOutputs` to the
 same sink through `CxIrRun.CxIrRunOsprocTraceSink`, so each program
 of the process traces to its own sink.
 
@@ -598,7 +598,7 @@ chooses another.
    host processes through `osproc`, always recorded. Recommended (a),
    because the interleaving is then deterministic without a record.
 6. `HostCommandClockDecision`. `sys/time` reads the wall clock and is
-   ungated. (a) `time.UnixTimeInMillisecondsReadFof`, `time.UnixTimeInNanosecondsReadFof` and `time.ClockMonotonicMillisecondsWaitFon` become the
+   ungated. (a) `time.ClockWallReadMillisecondsSince1970`, `time.ClockWallReadNanosecondsSince1970` and `time.ClockMonotonicWaitMilliseconds` become the
    `ClockNow` and `ClockSleep` commands, virtual in `test`, recorded in
    `desktop`. (b) `sys/time` stays as it is and a new gated clock library is
    added. (c) `sys/time` becomes a system library behind `--enable`.
@@ -653,7 +653,7 @@ vm at 0 allocations after every task.
   chain tests pass with the `chain` profile in place of `modeLibrariesClear`,
   and a policy naming an unlinked group is refused with the tag named.
 - T55e Clock and random through commands (questions 6 and 7). Accepted when
-  a program printing `time.UnixTimeInMillisecondsReadFof` and `i32.rand` gives the same output
+  a program printing `time.ClockWallReadMillisecondsSince1970` and `i32.rand` gives the same output
   twice under `test` and under replay of a `desktop` run.
 - T55f Net on commands: `NetUpdate` as a command, the committed
   `.netreplay` files converted, the old flags renamed (question 3). Accepted

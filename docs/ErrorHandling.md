@@ -363,7 +363,7 @@ the same way. It prints `CX_RUNTIME_LIBRARY_DISABLED` with the message
 `library <name> is not enabled, enable it with --enable=<name>` and exits with
 `CX_RUNTIME_LIBRARY_DISABLED` (12). A program that uses an operation of the
 file, net or cipher library that the run does not enable is refused before
-it runs, with no source position (D119). For `osproc.CommandWithJoinedOutputExecuteFon` the sandbox check of
+it runs, with no source position (D119). For `osproc.CommandExecuteWithJoinedOutput` the sandbox check of
 the old loop raises an `ast.RuntimeLibraryDisabled`. See the System libraries section of
 [LanguageGuide.md](../LanguageGuide.md#system-libraries).
 
@@ -400,8 +400,8 @@ with `RuntimeErrorRecordBackstop` set so that a chain node keeps running.
 `TestFunctionalRuntimeFaultRaised` checks that no fault class reaches it.
 
 Class A failures in a CX program are returned to it. A CX library call that
-touches a file, a path or the network, such as `os.FileWithReadAccessOpenFon`, `os.FileDescriptorStringWithByteCountReadFon`,
-`os.FileCreateFon` or the `tcp` package calls, returns an error value as one of its
+touches a file, a path or the network, such as `os.FileOpenWithReadAccess`, `os.FileDescriptorReadByteCountAndString`,
+`os.FileCreate` or the `tcp` package calls, returns an error value as one of its
 results, and the CX program checks it. Today the `os` calls return a success
 `bool` or an invalid handle and the `tcp` calls an error string. The phases
 of #196 give each of them a coded error value.

@@ -39,7 +39,7 @@ type state struct {
 	stateReadOnly             []ir.CxIrAddressRange
 	// stateReflectTable is the address of the type table of the reflect
 	// library, see reflectTablePlace, and stateReflectTypes the type number
-	// of each reflect.CxValueTypeReadFof input (decision D150).
+	// of each reflect.CxValueReadType input (decision D150).
 	stateReflectTable uint32
 	stateReflectTypes map[ast.CXTypeSignatureIndex]int32
 	// stateHeapSizeBytes is the heap the scratch starts after, 0 until a function
@@ -285,7 +285,7 @@ func (s *state) builtIn(code []ir.CxIrInstruction, line int, cxAtomicOp *ast.CXA
 		code, reason := s.sliceAppend(code, inputs, outputs)
 		return code, noFixup, false, reason, 0
 	case opcodetable.OpLibraryCall:
-		// osproc.CommandWithJoinedOutputExecuteFon, the one function still called through LibraryCall, runs
+		// osproc.CommandExecuteWithJoinedOutput, the one function still called through LibraryCall, runs
 		// on the host through MachineProgramRun.
 		if operator.LibraryCode != opcodetable.LibraryCodeOsproc || operator.LibraryFunctionCode != s.stateOsprocRunCode || !s.stateProgram.ProgramLibrariesEnabled[opcodetable.LibraryCodeOsproc] {
 			return code, noFixup, false, ReasonLibraryFunctionOutsideSubset, 0

@@ -5,10 +5,10 @@ import "sys/os"
 func main() {
 	var f i32
 	var ok bool
-	f = os.FileWithReadAccessOpenFon("test-os-read-slice-grow.cx")
+	f = os.FileOpenWithReadAccess("test-os-read-slice-grow.cx")
 	var buf []i32
 	buf = []i32{1}
-	buf, ok = os.FileDescriptorI32SliceReadFon(f, buf, 10UL)
+	buf, ok = os.FileDescriptorReadI32Slice(f, buf, 10UL)
 	var before [10]i32
 	for i := 0; i < 10; i++ {
 		before[i] = buf[i]
@@ -24,7 +24,7 @@ func main() {
 	printf("read %v len %d same %v\n", ok, len(buf), same)
 
 	var big []i32
-	big, ok = os.FileDescriptorI32SliceReadFon(f, big, 4294967297UL)
+	big, ok = os.FileDescriptorReadI32Slice(f, big, 4294967297UL)
 	printf("huge %v len %d\n", ok, len(big))
-	ok = os.FileDescriptorCloseFon(f)
+	ok = os.FileDescriptorClose(f)
 }

@@ -52,8 +52,8 @@ func NameWords(identifierName NameDeclaredIdentifier) []NameWordText {
 }
 
 // NameFinding returns why a Go name breaks the Naming rules, or "" when it
-// does not. The R6 representation check comes last, so a name keeps the
-// finding it had before that rule was checked.
+// does not. The R6 representation check and then the check of Fof and Fon come
+// last, so a name keeps the finding it had before those rules were checked.
 func NameFinding(row NameRow) NameFindingText {
 	words := NameWords(row.NameRowDeclaredName)
 	if len(words) > 1 && (words[0] == "is" || words[0] == "has") {
@@ -75,7 +75,13 @@ func NameFinding(row NameRow) NameFindingText {
 	if NameCheckGenericNames[row.NameRowDeclaredName] {
 		return NameFindingText("generic name " + string(row.NameRowDeclaredName))
 	}
-	return NameCheckRepresentationFinding(row, words)
+	if finding := NameCheckRepresentationFinding(row, words); finding != "" {
+		return finding
+	}
+	if (row.NameRowDeclarationType == "function" || row.NameRowDeclarationType == "method") && NameCheckFileNameEndPresent(words) {
+		return NameCheckFileNameEndFinding
+	}
+	return ""
 }
 
 // NameCheckPackageLevelFinding returns why a package level name breaks the
@@ -123,7 +129,7 @@ func NameCheckFindings(rows []NameRow) map[NameCheckKeyText]NameFindingText {
 		case strings.HasPrefix(string(row.NameRowDeclarationType), "abi_"):
 			stringFinding = NameCheckAbiFindingReadFof(row)
 		case row.NameRowDeclarationType == "opcode":
-			stringFinding = NameCheckOpcodeFindingReadFof(row)
+			stringFinding = NameCheckOpcodeReadFinding(row)
 		case row.NameRowDeclarationType == "docker_file":
 			stringFinding = NameCheckDockerFileFindingReadFof(row)
 		}

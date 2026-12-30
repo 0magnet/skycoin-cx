@@ -50,7 +50,7 @@ func OpByteBufferReadBytesToCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXV
 }
 
 // OpClockMonotonicReadNanoseconds and OpClockWallReadNanoseconds belong to the
-// library clock, as time.UnixTimeInNanosecondsReadFof does.
+// library clock, as time.ClockWallReadNanosecondsSince1970 does.
 func OpClockMonotonicReadNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, inputs, outputs)
 }
@@ -64,7 +64,7 @@ func OpRandomNumberGenerateI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, inputs, outputs)
 }
 
-// OpClockMonotonicWaitNanoseconds belongs to the library clock, as time.ClockMonotonicMillisecondsWaitFon.
+// OpClockMonotonicWaitNanoseconds belongs to the library clock, as time.ClockMonotonicWaitMilliseconds.
 func OpClockMonotonicWaitNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, inputs, outputs)
 	prgrm.ProgramTimeWaitRun()
@@ -99,7 +99,7 @@ func OpLlmDecodeQueueRemoveLlmDecode(prgrm *ast.CXProgram, inputs []ast.CXValue,
 }
 
 // OpStandardInputReadBytesToByteBuffer and OpStandardInputReadBytesToCommandStruct belong to
-// the library terminal, as os.StandardInputLineReadFon does.
+// the library terminal, as os.StandardInputReadLine does.
 func OpStandardInputReadBytesToByteBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToByteBuffer, inputs, outputs)
 }

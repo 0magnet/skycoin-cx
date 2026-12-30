@@ -1020,7 +1020,7 @@ package main
 import "sys/string"
 
 func main () {
-    string.PrintLine(string.StringsConcatenateFof("Hello, ", "World!"))
+    string.PrintLine(string.Concatenate("Hello, ", "World!"))
 }
 ```
 
@@ -1124,7 +1124,7 @@ func main() {
 
 A system library is a group of built-in functions that reach the
 operating system. A program calls them as any other built-in function,
-`os.FileWithReadAccessOpenFon("data.txt")` after `import "sys/os"`, but a call only runs when
+`os.FileOpenWithReadAccess("data.txt")` after `import "sys/os"`, but a call only runs when
 the library is enabled for the run. A library is enabled with `--enable`.
 
 ```
@@ -1133,12 +1133,12 @@ cx --enable=file,net program.cx
 
 | library | functions |
 |---|---|
-| `file` | the file functions of `sys/os` (`os.FileWithReadAccessOpenFon`, `os.FileCreateFon`, `os.FileWithReadWriteAccessOpenFon`, `os.FileDescriptorCloseFon`, `os.FileDescriptorOffsetSetFon`, `os.FileDescriptorSyncFon`, `os.FileRemoveFon`, `os.Read*`, `os.Write*`, `os.FileTextReadFof`, `os.WorkingDirectoryPathReadFof`, `os.FileAccessLogEnabledSetFon`), the file commands of `sys/cx_host_abi`, `StartCPUProfile` and `StopCPUProfile` |
+| `file` | the file functions of `sys/os` (`os.FileOpenWithReadAccess`, `os.FileCreate`, `os.FileOpenWithReadWriteAccess`, `os.FileDescriptorClose`, `os.FileDescriptorSetOffset`, `os.FileDescriptorSyncWrittenBytesToDisk`, `os.FileRemove`, `os.Read*`, `os.Write*`, `os.FileReadAllText`, `os.WorkingDirectoryReadPath`, `os.FileAccessLogSetEnabled`), the file commands of `sys/cx_host_abi`, `StartCPUProfile` and `StopCPUProfile` |
 | `net` | every function of `sys/net`, see [The net library](#the-net-library) |
-| `osproc` | every function of `sys/osproc`, `osproc.CommandWithJoinedOutputExecuteFon`, `osproc.CommandWithSeparateOutputsExecuteFon`, `osproc.CommandStartFon`, `osproc.CommandRunningCheckFof`, `osproc.CommandKillFon`, `osproc.CommandEndWaitFon` and `osproc.EnvironmentVariableReadFof`, see [The osproc library](#the-osproc-library) |
-| `cxshell` | `cxshell.ShellScriptExecuteFon`, see [The cxshell library](#the-cxshell-library) |
+| `osproc` | every function of `sys/osproc`, `osproc.CommandExecuteWithJoinedOutput`, `osproc.CommandExecuteWithSeparateOutputs`, `osproc.CommandStart`, `osproc.CommandCheckRunning`, `osproc.CommandKill`, `osproc.CommandWaitUntilFinished` and `osproc.EnvironmentVariableRead`, see [The osproc library](#the-osproc-library) |
+| `cxshell` | `cxshell.ShellScriptExecute`, see [The cxshell library](#the-cxshell-library) |
 | `cipher` | every function of `sys/cipher`, see [The cipher library](#the-cipher-library) |
-| `terminal` | `os.CommandLineArgumentCountReadFof`, `os.CommandLineArgumentBytesReadFon`, `os.StandardInputLineReadFon` and the screen functions `os.TerminalWindowSizeReadFof` to `os.TerminalPressedKeyCodeReadFon`, see [The terminal library](#the-terminal-library). Enabled by default |
+| `terminal` | `os.CommandLineReadArgumentCount`, `os.CommandLineReadArgumentBytes`, `os.StandardInputReadLine` and the screen functions `os.TerminalReadWindowSize` to `os.TerminalReadPressedKeyCode`, see [The terminal library](#the-terminal-library). Enabled by default |
 | `reflect` | every function of `sys/reflect`, see [The reflect library](#the-reflect-library) |
 | `serialize` | every function of `sys/serialize`, see [The serialize library](#the-serialize-library) |
 | `meta` | every function of `sys/meta`, see [The meta library](#the-meta-library) |
@@ -1147,11 +1147,11 @@ cx --enable=file,net program.cx
 | `cx-host-abi` | the test, string and byte buffer commands of `sys/cx_host_abi`, see [docs/CxHostAbi.md](docs/CxHostAbi.md) |
 | `cx-host-abi-llm-context` | `llm_context_create` and `llm_context_remove` of `sys/cx_host_abi_llm_context`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
 | `cx-host-abi-llm-asynchronous` | every function of `sys/cx_host_abi_llm_asynchronous`, see [docs/CxHostAbiLlm.md](docs/CxHostAbiLlm.md) |
-| `clock` | `time.ClockMonotonicMillisecondsWaitFon`, `time.UnixTimeInMillisecondsReadFof` and `time.UnixTimeInNanosecondsReadFof` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
+| `clock` | `time.ClockMonotonicWaitMilliseconds`, `time.ClockWallReadMillisecondsSince1970` and `time.ClockWallReadNanosecondsSince1970` of `sys/time`, the clock commands of `sys/cx_host_abi`. Discouraged, see below |
 | `random` | `i8.rand` to `f64.rand`, named `random.i32.rand` for one operation, and `random_number_generate_i64` of `sys/cx_host_abi`. Discouraged, see below |
 | `graphics` | every function of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al`, in the `cxfx` build. Discouraged, see below |
 
-`os.CxIrRunExitFon`, `sys/regexp` and `sys/string` are not system libraries. They
+`os.ProgramExitWithCode`, `sys/regexp` and `sys/string` are not system libraries. They
 end the program or compute, and always run.
 
 Two more kinds of package are not in the table. `sys/go<package>`, such as
@@ -1184,14 +1184,14 @@ error: CX_RUNTIME_LIBRARY_DISABLED, library cipher is not enabled, enable it wit
 
 An entry of `--enable` is a library, which enables every operation of
 the library, or one operation, the library name and the function name
-after its package, such as `cipher.Blake3HashStateCreateFon`. A list mixes both,
-`--enable=file,cipher.Blake3HashStateCreateFon,cipher.Blake3HashStateReleaseFon`, and an entry
+after its package, such as `cipher.Blake3HashStateCreate`. A list mixes both,
+`--enable=file,cipher.Blake3HashStateCreate,cipher.Blake3HashStateRelease`, and an entry
 that names neither is an error. A program that uses an operation of
 `cipher` that is not enabled, while other operations of the library are,
 is refused before it runs and the message names the operation.
 
 ```
-error: CX_RUNTIME_LIBRARY_DISABLED, operation cipher.Blake3HashStateReleaseFon is not enabled, enable it with --enable=cipher.Blake3HashStateReleaseFon
+error: CX_RUNTIME_LIBRARY_DISABLED, operation cipher.Blake3HashStateRelease is not enabled, enable it with --enable=cipher.Blake3HashStateRelease
 ```
 
 The enabled operations are a fixed size bit set over the opcode table,
@@ -1209,12 +1209,12 @@ decision D17.
 `terminal` is enabled unless `--disable` names it. `--disable` takes the
 entries of `--enable` and applies after it, so `--disable=terminal` refuses
 a program that reads its arguments or input, and
-`--disable=terminal.StandardInputLineReadFon` refuses only one that reads its input
+`--disable=terminal.StandardInputReadLine` refuses only one that reads its input
 (decision D142).
 
 Every function of `cipher` is its own opcode, 796 to 804, and every
 function of `net`, 805 to 819, every function of `file`, 820 to 875 and 975 to 977,
-and every function of `terminal`, 876 to 878, every function of `reflect`, 880 to 904, every function of `serialize`, 905 to 907, every function of `meta`, 908 to 922, every function of `cxir`, 923 to 957, and every function of `compiler`, 958 to 974, and every function of `osproc` but `osproc.CommandWithJoinedOutputExecuteFon`, 978 to 983 (decision D119). The compiler turns every call of `osproc.CommandWithJoinedOutputExecuteFon`, the
+and every function of `terminal`, 876 to 878, every function of `reflect`, 880 to 904, every function of `serialize`, 905 to 907, every function of `meta`, 908 to 922, every function of `cxir`, 923 to 957, and every function of `compiler`, 958 to 974, and every function of `osproc` but `osproc.CommandExecuteWithJoinedOutput`, 978 to 983 (decision D119). The compiler turns every call of `osproc.CommandExecuteWithJoinedOutput`, the
 library call of `osproc`, into the opcode `LibraryCall` (795), which carries the library
 number and the function number. The numbers are in `constants.LibraryTable` and
 `constants.LibraryFunctionLifecycleTable` and follow the rules of opcode
@@ -1226,7 +1226,7 @@ The system library `osproc`, `sys/osproc`, runs other programs and reads
 the environment of cx. No program may assume that a shell exists, and
 reading the environment makes a run depend on its host, so the library is
 off unless `--enable=osproc` or one of its operations, such as
-`--enable=osproc.EnvironmentVariableReadFof`, enables it (decision D170). It
+`--enable=osproc.EnvironmentVariableRead`, enables it (decision D170). It
 was the `process` library, number 3, with its functions in `sys/os`, until
 language version 2611290003. The number stays 3, the opcodes keep 978 to
 983, and an old name such as `os.RunStart` is a compile error that names
@@ -1234,19 +1234,19 @@ the new one.
 
 | function | does |
 |---|---|
-| `osproc.CommandWithJoinedOutputExecuteFon(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, output str)` | runs `command` in `dir` to its end and returns its standard output and standard error together |
-| `osproc.CommandWithSeparateOutputsExecuteFon(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr str)` | as `osproc.CommandWithJoinedOutputExecuteFon`, with the standard output and the standard error apart |
-| `osproc.CommandStartFon(command str, maxSize i32, dir str) (runError i32, handle i64)` | starts `command` in `dir` and returns at once with its handle |
-| `osproc.CommandRunningCheckFof(handle i64) (running bool, runError i32)` | whether the process still runs |
-| `osproc.CommandKillFon(handle i64) (runError i32)` | kills the process, which is no failure when it has ended, and `osproc.RUN_WAIT_FAILED` when the system refuses the kill |
-| `osproc.CommandEndWaitFon(handle i64, timeoutMs i32) (runError i32, exitCode i32, stdout str, stderr str)` | waits for the process and frees its handle |
-| `osproc.EnvironmentVariableReadFof(name str) (value str, found bool)` | the value of an environment variable of cx, and `false` when it is not set |
+| `osproc.CommandExecuteWithJoinedOutput(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, output str)` | runs `command` in `dir` to its end and returns its standard output and standard error together |
+| `osproc.CommandExecuteWithSeparateOutputs(command str, maxSize i32, timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr str)` | as `osproc.CommandExecuteWithJoinedOutput`, with the standard output and the standard error apart |
+| `osproc.CommandStart(command str, maxSize i32, dir str) (runError i32, handle i64)` | starts `command` in `dir` and returns at once with its handle |
+| `osproc.CommandCheckRunning(handle i64) (running bool, runError i32)` | whether the process still runs |
+| `osproc.CommandKill(handle i64) (runError i32)` | kills the process, which is no failure when it has ended, and `osproc.RUN_WAIT_FAILED` when the system refuses the kill |
+| `osproc.CommandWaitUntilFinished(handle i64, timeoutMs i32) (runError i32, exitCode i32, stdout str, stderr str)` | waits for the process and frees its handle |
+| `osproc.EnvironmentVariableRead(name str) (value str, found bool)` | the value of an environment variable of cx, and `false` when it is not set |
 
 A command is split into words at spaces, tabs and line ends, and single or
 double quotes group a word. It runs directly, not through a shell. `maxSize`
 keeps the first `maxSize` bytes of each output and `timeoutMs` kills the
 command after that many milliseconds, and 0 means no limit for both.
-`osproc.CommandStartFon` keeps the first `maxSize` bytes of each stream as they
+`osproc.CommandStart` keeps the first `maxSize` bytes of each stream as they
 arrive and drops the rest, so a command that writes a lot never blocks.
 
 `runError` is `osproc.RUN_SUCCESS` (0) when the command ran, whatever its
@@ -1259,19 +1259,19 @@ started processes have not been waited for. A killed process ends with an
 exit code other than 0.
 
 A handle is an `i64` library resource handle with the tag `CommandRun`,
-see [docs/GidVariants.md](docs/GidVariants.md). `osproc.CommandEndWaitFon` frees it,
+see [docs/GidVariants.md](docs/GidVariants.md). `osproc.CommandWaitUntilFinished` frees it,
 also after a timeout, and a freed handle is `osproc.RUN_HANDLE_INVALID` from
 then on, even when its slot holds a new process. A process still running
 when the program ends keeps running.
 
-`osproc.CommandWithSeparateOutputsExecuteFon` to `osproc.EnvironmentVariableReadFof` are opcodes 978
-to 983 (decision D119). `osproc.CommandWithJoinedOutputExecuteFon` is still the one function of `osproc`
+`osproc.CommandExecuteWithSeparateOutputs` to `osproc.EnvironmentVariableRead` are opcodes 978
+to 983 (decision D119). `osproc.CommandExecuteWithJoinedOutput` is still the one function of `osproc`
 called through `LibraryCall`, which runs only while the whole library is
-enabled, so `--disable=osproc.CommandKillFon` after `--enable=osproc` is an error.
+enabled, so `--disable=osproc.CommandKill` after `--enable=osproc` is an error.
 They run on the old loop and in a `cx build` core that links `osproc`. They
 take or return a `str`, so vm and a native executable do not run them.
-Under js/wasm and wasip1 `osproc.CommandWithSeparateOutputsExecuteFon` and `osproc.CommandStartFon`
-return `osproc.RUN_UNSUPPORTED`, and `osproc.EnvironmentVariableReadFof` reads
+Under js/wasm and wasip1 `osproc.CommandExecuteWithSeparateOutputs` and `osproc.CommandStart`
+return `osproc.RUN_UNSUPPORTED`, and `osproc.EnvironmentVariableRead` reads
 what the host gave the Go runtime, every variable under Node and none in a
 browser.
 
@@ -1286,14 +1286,14 @@ func main() {
 	var exitCode i32
 	var stdout str
 	var stderr str
-	runError, handle = osproc.CommandStartFon("go version", 4096, ".")
+	runError, handle = osproc.CommandStart("go version", 4096, ".")
 	if runError == osproc.RUN_SUCCESS {
-		runError, exitCode, stdout, stderr = osproc.CommandEndWaitFon(handle, 5000)
+		runError, exitCode, stdout, stderr = osproc.CommandWaitUntilFinished(handle, 5000)
 		printf("%d %s", exitCode, stdout)
 	}
 	var home str
 	var found bool
-	home, found = osproc.EnvironmentVariableReadFof("HOME")
+	home, found = osproc.EnvironmentVariableRead("HOME")
 	bool.print(found)
 }
 ```
@@ -1313,7 +1313,7 @@ environment of cx or the clock.
 
 | function | does |
 |---|---|
-| `cxshell.ShellScriptExecuteFon(script str) (exitCode i32, stdout str, stderr str)` | runs `script` from `/` with no environment and the clock at 0 |
+| `cxshell.ShellScriptExecute(script str) (exitCode i32, stdout str, stderr str)` | runs `script` from `/` with no environment and the clock at 0 |
 
 `cx shell --builtins` lists the applets: `awk` (goawk), `jq` (gojq), a
 POSIX `sed` with the GNU extensions, `ls`, `cat`, `cp`, `mv`, `rm`, `mkdir`,
@@ -1353,14 +1353,14 @@ executable. A buffer is a `ui8` array, which the function fills in place.
 
 | function | returns |
 |---|---|
-| `os.CommandLineArgumentCountReadFof()` | the number of program arguments, an `i32` |
-| `os.CommandLineArgumentBytesReadFon(index i32, buffer [N]ui8)` | the bytes of argument `index` copied into `buffer`, or -1 when there is no such argument |
-| `os.StandardInputLineReadFon(buffer [N]ui8)` | the bytes of the next line of standard input copied into `buffer`, without its new line or carriage return, or -1 at the end of the input |
+| `os.CommandLineReadArgumentCount()` | the number of program arguments, an `i32` |
+| `os.CommandLineReadArgumentBytes(index i32, buffer [N]ui8)` | the bytes of argument `index` copied into `buffer`, or -1 when there is no such argument |
+| `os.StandardInputReadLine(buffer [N]ui8)` | the bytes of the next line of standard input copied into `buffer`, without its new line or carriage return, or -1 at the end of the input |
 
 The part of an argument or a line longer than the buffer is dropped.
 `cx program.cx ++5` passes the argument `++5`, and every form drops a
 leading `++`, so `cx program.cx ++5`, `./program ++5` and `./program 5`
-all read `5`. `os.StandardInputLineReadFon` writes the buffered output before it
+all read `5`. `os.StandardInputReadLine` writes the buffered output before it
 reads, so a prompt shows first.
 
 ```cx
@@ -1370,7 +1370,7 @@ import "sys/os"
 
 func main() {
 	var buffer [16]ui8
-	var length i32 = os.CommandLineArgumentBytesReadFon(0, buffer)
+	var length i32 = os.CommandLineReadArgumentBytes(0, buffer)
 	var size i32
 	var index i32
 	for index = 0; index < length; index++ {
@@ -1393,20 +1393,20 @@ its own terminal to `terminal.ScreenSet` of `t0-cx-core-terminal`.
 
 | function | does |
 |---|---|
-| `os.TerminalWindowSizeReadFof() (columns i32, rows i32)` | the size of the terminal, 0 and 0 when standard output is no terminal |
-| `os.TerminalScreenClearFon()` | clears the terminal and moves the cursor to the top left |
-| `os.TerminalCursorMoveFon(column i32, row i32)` | moves the cursor, counted from 0 at the top left |
-| `os.TerminalCursorVisibilitySetFon(visible bool)` | shows or hides the cursor |
-| `os.TerminalTextStyleSetFon(foreground i32, background i32, attributes i32)` | the colours, 0 to 255 or -1 for the default, and the attributes of the text printed after it: the sum of bold 1, dim 2, italic 4, underline 8, blink 16 and reverse 32 |
-| `os.TerminalRawInputModeSetFon(raw bool) (done bool)` | turns raw key input on or off, false when the terminal cannot |
-| `os.TerminalPressedKeyCodeReadFon() (key i32)` | the next key without waiting, or -1 when none came |
+| `os.TerminalReadWindowSize() (columns i32, rows i32)` | the size of the terminal, 0 and 0 when standard output is no terminal |
+| `os.TerminalClearScreen()` | clears the terminal and moves the cursor to the top left |
+| `os.TerminalMoveCursor(column i32, row i32)` | moves the cursor, counted from 0 at the top left |
+| `os.TerminalSetCursorVisible(visible bool)` | shows or hides the cursor |
+| `os.TerminalSetTextStyle(foreground i32, background i32, attributes i32)` | the colours, 0 to 255 or -1 for the default, and the attributes of the text printed after it: the sum of bold 1, dim 2, italic 4, underline 8, blink 16 and reverse 32 |
+| `os.TerminalSetRawInputMode(raw bool) (done bool)` | turns raw key input on or off, false when the terminal cannot |
+| `os.TerminalReadPressedKeyCode() (key i32)` | the next key without waiting, or -1 when none came |
 
 A key is its byte, such as 113 for `q`, 13 for enter and 27 for escape.
 The escape sequence of a special key is one key: up 256, down 257, right
 258, left 259, home 260, end 261, insert 262, delete 263, page up 264, page
 down 265 and F1 to F12 266 to 277. cx turns raw mode off when the program
-ends. Read the keys either with `os.TerminalPressedKeyCodeReadFon` in raw mode or with
-`os.StandardInputLineReadFon`, not both, as both read standard input. The control
+ends. Read the keys either with `os.TerminalReadPressedKeyCode` in raw mode or with
+`os.StandardInputReadLine`, not both, as both read standard input. The control
 sequences and the prints reach standard output in program order.
 
 ```cx
@@ -1417,12 +1417,12 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalWindowSizeReadFof()
-	os.TerminalScreenClearFon()
-	os.TerminalCursorMoveFon(columns / 2, rows / 2)
-	os.TerminalTextStyleSetFon(2, -1, 1)
+	columns, rows = os.TerminalReadWindowSize()
+	os.TerminalClearScreen()
+	os.TerminalMoveCursor(columns / 2, rows / 2)
+	os.TerminalSetTextStyle(2, -1, 1)
 	printf("hello")
-	os.TerminalTextStyleSetFon(-1, -1, 0)
+	os.TerminalSetTextStyle(-1, -1, 0)
 	printf("\n")
 }
 ```
@@ -1436,13 +1436,13 @@ the executable.
 
 | mode | a print |
 |---|---|
-| `batch`, the default | goes to the output buffer, which is written when it fills, at `os.StandardOutputBufferFlushFon()` and at the end of the run |
+| `batch`, the default | goes to the output buffer, which is written when it fills, at `os.StandardOutputFlushBuffer()` and at the end of the run |
 | `instant` | is written to the terminal before the program goes on |
 | `thread` | is copied to a ring that a second thread writes, so the program does not wait for the terminal |
 
-`os.StandardOutputBufferFlushFon()` of `sys/os` writes what the program printed and returns
+`os.StandardOutputFlushBuffer()` of `sys/os` writes what the program printed and returns
 once it is written, in every mode. A runtime error, a failed test and
-`os.StandardInputLineReadFon` write the output first as well, so no output is lost
+`os.StandardInputReadLine` write the output first as well, so no output is lost
 and a prompt shows before the read.
 
 ```cx
@@ -1454,7 +1454,7 @@ func main() {
 	var index i32
 	for index = 0; index < 3; index++ {
 		printf("step %d\n", index)
-		os.StandardOutputBufferFlushFon()
+		os.StandardOutputFlushBuffer()
 	}
 }
 ```
@@ -1476,26 +1476,26 @@ is the system library `cipher`, so a run enables it with
 
 | function | returns |
 |---|---|
-| `cipher.Blake3DigestOfBytesComputeFof(data []ui8)` | the 32 byte digest of `data` |
-| `cipher.Blake3HashStateCreateFon()` | an `i32` state for data that arrives in parts |
-| `cipher.Blake3HashStateBytesAppendFon(state i32, data []ui8)` | nothing, adds `data` to the state |
-| `cipher.Blake3HashStateDigestComputeFof(state i32)` | the digest of what was written, the state keeps it |
-| `cipher.Blake3HashStateReleaseFon(state i32)` | nothing, frees the state |
-| `cipher.Secp256k1SignatureVerifyFof(hash, signature, pubKey []ui8)` | `bool`, whether `pubKey` signed `hash` |
-| `cipher.Secp256k1PublicKeyFromSignatureRecoverFof(hash, signature []ui8)` | the public key that signed, and a `bool` |
-| `cipher.Secp256k1SignatureCreateFon(hash, secKey []ui8)` | the signature, and a `bool` |
-| `cipher.Secp256k1KeyPairGenerateFon()` | a new public key and secret key |
-| `cipher.Sha256DigestOfBytesComputeFof(data []ui8)` | the 32 byte SHA-256 digest of `data` |
-| `cipher.HmacSha256AuthenticationCodeComputeFof(key, message []ui8)` | the 32 byte HMAC-SHA256 of `message` |
-| `cipher.ChaCha20Poly1305PlaintextEncryptFof(key, nonce, associatedBytes, plaintext []ui8)` | the sealed text with its 16 byte tag, and a `bool` |
-| `cipher.ChaCha20Poly1305CiphertextDecryptFof(key, nonce, associatedBytes, ciphertext []ui8)` | the plaintext, and a `bool` that is false when the tag does not verify |
-| `cipher.Secp256k1PublicKeyFromSecretKeyDeriveFof(secKey []ui8)` | the public key of a secret key, and a `bool` |
-| `cipher.Secp256k1SharedSecretDeriveFof(pubKey, secKey []ui8)` | the 32 byte ECDH secret of Skycoin, and a `bool` |
-| `cipher.MlKem768KeyPairGenerateFon()` | a new ML-KEM-768 encapsulation key and the 64 byte seed of its decapsulation key |
-| `cipher.MlKem768EncapsulationKeyFromSeedDeriveFof(seed []ui8)` | the encapsulation key of a seed, and a `bool` |
-| `cipher.MlKem768SharedKeyEncapsulateFon(encapsulationKey []ui8)` | a shared key, its ciphertext, and a `bool` |
-| `cipher.MlKem768SharedKeyFromRandomBytesEncapsulateFof(encapsulationKey, random []ui8)` | the same from 32 given random bytes, for known answer tests |
-| `cipher.MlKem768SharedKeyDecapsulateFof(seed, ciphertext []ui8)` | the shared key, and a `bool` |
+| `cipher.Blake3ComputeDigestOfBytes(data []ui8)` | the 32 byte digest of `data` |
+| `cipher.Blake3HashStateCreate()` | an `i32` state for data that arrives in parts |
+| `cipher.Blake3HashStateAppendBytes(state i32, data []ui8)` | nothing, adds `data` to the state |
+| `cipher.Blake3HashStateComputeDigest(state i32)` | the digest of what was written, the state keeps it |
+| `cipher.Blake3HashStateRelease(state i32)` | nothing, frees the state |
+| `cipher.Secp256k1SignatureVerify(hash, signature, pubKey []ui8)` | `bool`, whether `pubKey` signed `hash` |
+| `cipher.Secp256k1PublicKeyRecoverFromSignature(hash, signature []ui8)` | the public key that signed, and a `bool` |
+| `cipher.Secp256k1SignatureCreate(hash, secKey []ui8)` | the signature, and a `bool` |
+| `cipher.Secp256k1KeyPairGenerate()` | a new public key and secret key |
+| `cipher.Sha256ComputeDigestOfBytes(data []ui8)` | the 32 byte SHA-256 digest of `data` |
+| `cipher.HmacSha256ComputeAuthenticationCode(key, message []ui8)` | the 32 byte HMAC-SHA256 of `message` |
+| `cipher.ChaCha20Poly1305EncryptPlaintext(key, nonce, associatedBytes, plaintext []ui8)` | the sealed text with its 16 byte tag, and a `bool` |
+| `cipher.ChaCha20Poly1305DecryptCiphertext(key, nonce, associatedBytes, ciphertext []ui8)` | the plaintext, and a `bool` that is false when the tag does not verify |
+| `cipher.Secp256k1PublicKeyDeriveFromSecretKey(secKey []ui8)` | the public key of a secret key, and a `bool` |
+| `cipher.Secp256k1SharedSecretDerive(pubKey, secKey []ui8)` | the 32 byte ECDH secret of Skycoin, and a `bool` |
+| `cipher.MlKem768KeyPairGenerate()` | a new ML-KEM-768 encapsulation key and the 64 byte seed of its decapsulation key |
+| `cipher.MlKem768EncapsulationKeyDeriveFromSeed(seed []ui8)` | the encapsulation key of a seed, and a `bool` |
+| `cipher.MlKem768SharedKeyEncapsulate(encapsulationKey []ui8)` | a shared key, its ciphertext, and a `bool` |
+| `cipher.MlKem768SharedKeyEncapsulateWithGivenRandomBytes(encapsulationKey, random []ui8)` | the same from 32 given random bytes, for known answer tests |
+| `cipher.MlKem768SharedKeyDecapsulate(seed, ciphertext []ui8)` | the shared key, and a `bool` |
 
 The hash is BLAKE3 with a 256 bit output (decision D23), see
 [docs/CipherLibrary.md](docs/CipherLibrary.md). Signatures are those of the `cipher` package of Skycoin (decision
@@ -1511,12 +1511,12 @@ import "sys/string"
 func main() {
 	var pubKey []ui8
 	var secKey []ui8
-	pubKey, secKey = cipher.Secp256k1KeyPairGenerateFon()
-	var digest []ui8 = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("Hello World!"))
+	pubKey, secKey = cipher.Secp256k1KeyPairGenerate()
+	var digest []ui8 = cipher.Blake3ComputeDigestOfBytes(string.ConvertStringToBytes("Hello World!"))
 	var signature []ui8
 	var signed bool
-	signature, signed = cipher.Secp256k1SignatureCreateFon(digest, secKey)
-	printf("%v %v\n", signed, cipher.Secp256k1SignatureVerifyFof(digest, signature, pubKey)) // true true
+	signature, signed = cipher.Secp256k1SignatureCreate(digest, secKey)
+	printf("%v %v\n", signed, cipher.Secp256k1SignatureVerify(digest, signature, pubKey)) // true true
 }
 ```
 
@@ -1532,7 +1532,7 @@ run enables it with `--enable=reflect`, and it runs on the old loop, on
 vm, in an image and in a native executable.
 
 The compiler builds one type table from the values the program passes to
-`reflect.CxValueTypeReadFof` and every type they reach, once before the run.
+`reflect.CxValueReadType` and every type they reach, once before the run.
 Every other function reads that table, so a call allocates nothing.
 
 A type is an `i64` handle: bits 0 to 31 the type number, 32 to 39 the
@@ -1547,31 +1547,31 @@ not of the kind it reads or an ordinal out of range.
 
 | function | returns |
 |---|---|
-| `reflect.CxValueTypeReadFof(value)` | the type of `value`, as the compiler sees it |
-| `reflect.CxTypeKindReadFof(type i64)` | `i32` kind, 1 scalar, 2 struct, 3 array, 4 slice, 5 pointer, 6 function |
-| `reflect.CxTypeNameGidReadFof(type i64)` | the name Gid, 0 for an array, slice or pointer type |
-| `reflect.CxTypeSizeInBytesReadFof(type i64)` | `i32` size of a value |
-| `reflect.CxTypeAlignmentInBytesReadFof(type i64)` | `i32` natural alignment. CX packs struct fields, so an offset need not be a multiple of it |
-| `reflect.CxStructFieldCountReadFof(structType i64)` | `i32` field count |
-| `reflect.CxStructFieldNameGidReadFof(structType i64, fieldOrdinal i32)` | the field name Gid |
-| `reflect.CxStructFieldTypeReadFof(structType i64, fieldOrdinal i32)` | the field type |
-| `reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(structType i64, fieldOrdinal i32)` | `i32` offset of the field |
-| `reflect.CxStructFieldOrdinalByNameFindFof(structType i64, fieldName i64)` | `i32` ordinal of the field named by the Gid, -1 if none |
-| `reflect.CxStructFieldBytesReadFon(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the field into the `ui8` array, -1 if it does not fit |
-| `reflect.CxStructFieldBytesWriteFon(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the `ui8` array into the field of the variable, -1 if the buffer is short |
-| `reflect.CxStructMethodCountReadFof(structType i64)` | `i32` method count |
-| `reflect.CxStructMethodNameGidReadFof(structType i64, methodOrdinal i32)` | the method name Gid, methods in name order |
-| `reflect.CxStructMethodFunctionReadFof(structType i64, methodOrdinal i32)` | the function handle of the method |
-| `reflect.CxArrayElementCountReadFof(arrayType i64)` | `i32` length |
-| `reflect.CxArrayElementTypeReadFof(arrayType i64)` | the element type |
-| `reflect.CxSliceElementTypeReadFof(sliceType i64)` | the element type |
-| `reflect.CxPointerTargetTypeReadFof(pointerType i64)` | the type pointed to |
-| `reflect.CxFunctionNameGidReadFof(function i64)` | the function name Gid, `Point.Area` for a method |
-| `reflect.CxFunctionInputCountReadFof(function i64)` | `i32` input count, the receiver of a method first |
-| `reflect.CxFunctionInputTypeReadFof(function i64, inputOrdinal i32)` | the input type |
-| `reflect.CxFunctionOutputCountReadFof(function i64)` | `i32` output count |
-| `reflect.CxFunctionOutputTypeReadFof(function i64, outputOrdinal i32)` | the output type |
-| `reflect.CxStringPoolTextReadFon(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array, -1 for no name |
+| `reflect.CxValueReadType(value)` | the type of `value`, as the compiler sees it |
+| `reflect.CxTypeReadKind(type i64)` | `i32` kind, 1 scalar, 2 struct, 3 array, 4 slice, 5 pointer, 6 function |
+| `reflect.CxTypeReadNameGid(type i64)` | the name Gid, 0 for an array, slice or pointer type |
+| `reflect.CxTypeReadSizeInBytes(type i64)` | `i32` size of a value |
+| `reflect.CxTypeReadAlignmentInBytes(type i64)` | `i32` natural alignment. CX packs struct fields, so an offset need not be a multiple of it |
+| `reflect.CxStructReadFieldCount(structType i64)` | `i32` field count |
+| `reflect.CxStructReadFieldNameGid(structType i64, fieldOrdinal i32)` | the field name Gid |
+| `reflect.CxStructReadFieldType(structType i64, fieldOrdinal i32)` | the field type |
+| `reflect.CxStructReadFieldOffsetInBytes(structType i64, fieldOrdinal i32)` | `i32` offset of the field |
+| `reflect.CxStructFindFieldOrdinalByNameGid(structType i64, fieldName i64)` | `i32` ordinal of the field named by the Gid, -1 if none |
+| `reflect.CxStructReadFieldBytes(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the field into the `ui8` array, -1 if it does not fit |
+| `reflect.CxStructWriteFieldBytes(structValue, structType i64, fieldOrdinal i32, buffer)` | `i32` bytes copied from the `ui8` array into the field of the variable, -1 if the buffer is short |
+| `reflect.CxStructReadMethodCount(structType i64)` | `i32` method count |
+| `reflect.CxStructReadMethodNameGid(structType i64, methodOrdinal i32)` | the method name Gid, methods in name order |
+| `reflect.CxStructReadMethodFunction(structType i64, methodOrdinal i32)` | the function handle of the method |
+| `reflect.CxArrayReadElementCount(arrayType i64)` | `i32` length |
+| `reflect.CxArrayReadElementType(arrayType i64)` | the element type |
+| `reflect.CxSliceReadElementType(sliceType i64)` | the element type |
+| `reflect.CxPointerReadTargetType(pointerType i64)` | the type pointed to |
+| `reflect.CxFunctionReadNameGid(function i64)` | the function name Gid, `Point.Area` for a method |
+| `reflect.CxFunctionReadInputCount(function i64)` | `i32` input count, the receiver of a method first |
+| `reflect.CxFunctionReadInputType(function i64, inputOrdinal i32)` | the input type |
+| `reflect.CxFunctionReadOutputCount(function i64)` | `i32` output count |
+| `reflect.CxFunctionReadOutputType(function i64, outputOrdinal i32)` | the output type |
+| `reflect.CxStringPoolReadText(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array, -1 for no name |
 
 `structValue` is a struct variable, which the write changes in place, and
 `buffer` a `ui8` array. A field is copied as its bytes, little endian.
@@ -1589,17 +1589,17 @@ type Point struct {
 func main() {
 	var p Point
 	var buffer [4]ui8
-	var t i64 = reflect.CxValueTypeReadFof(p)
+	var t i64 = reflect.CxValueReadType(p)
 	buffer[0] = 7UB
-	var copied i32 = reflect.CxStructFieldBytesWriteFon(p, t, 1, buffer)
-	printf("fields %d, y at %d, copied %d, y %d\n", reflect.CxStructFieldCountReadFof(t), reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(t, 1), copied, p.y)
+	var copied i32 = reflect.CxStructWriteFieldBytes(p, t, 1, buffer)
+	printf("fields %d, y at %d, copied %d, y %d\n", reflect.CxStructReadFieldCount(t), reflect.CxStructReadFieldOffsetInBytes(t, 1), copied, p.y)
 }
 ```
 
 ### [The serialize library](#table-of-contents)
 
 `sys/serialize` turns a value into bytes and back from its type, the type
-handle of `reflect.CxValueTypeReadFof` (decision D150). It is the system
+handle of `reflect.CxValueReadType` (decision D150). It is the system
 library `serialize`, off unless a run enables it with `--enable=serialize`.
 A program needs `reflect` as well for the handle, so it runs with
 `--enable=reflect,serialize`. It runs on the old loop, on vm, in an image
@@ -1607,9 +1607,9 @@ and in a native executable, and no call allocates.
 
 | function | returns |
 |---|---|
-| `serialize.CxTypeEncodedSizeInBytesComputeFof(type i64)` | `i32` encoded size of a value of the type, -1 for a type that does not encode or one with a slice |
-| `serialize.CxValueToBytesEncodeFon(value, type i64, buffer)` | `i32` bytes written into the `ui8` array, -1 if the buffer is short |
-| `serialize.CxValueFromBytesDecodeFon(buffer, value, type i64)` | `i32` bytes read from the `ui8` array into the variable, -1 if the buffer is short or bad |
+| `serialize.CxTypeComputeEncodedSizeInBytes(type i64)` | `i32` encoded size of a value of the type, -1 for a type that does not encode or one with a slice |
+| `serialize.CxValueEncodeToBytes(value, type i64, buffer)` | `i32` bytes written into the `ui8` array, -1 if the buffer is short |
+| `serialize.CxValueDecodeFromBytes(buffer, value, type i64)` | `i32` bytes read from the `ui8` array into the variable, -1 if the buffer is short or bad |
 
 The encoding is little endian and has no padding.
 
@@ -1642,10 +1642,10 @@ func main() {
 	var buffer [8]ui8
 	p.x = 258
 	p.y = 3H
-	var t i64 = reflect.CxValueTypeReadFof(p)
-	var written i32 = serialize.CxValueToBytesEncodeFon(p, t, buffer)
-	var read i32 = serialize.CxValueFromBytesDecodeFon(buffer, q, t)
-	printf("size %d, wrote %d, read %d, x %d, y %d\n", serialize.CxTypeEncodedSizeInBytesComputeFof(t), written, read, q.x, q.y)
+	var t i64 = reflect.CxValueReadType(p)
+	var written i32 = serialize.CxValueEncodeToBytes(p, t, buffer)
+	var read i32 = serialize.CxValueDecodeFromBytes(buffer, q, t)
+	printf("size %d, wrote %d, read %d, x %d, y %d\n", serialize.CxTypeComputeEncodedSizeInBytes(t), written, read, q.x, q.y)
 }
 ```
 
@@ -1662,26 +1662,26 @@ allocates.
 
 | function | returns |
 |---|---|
-| `meta.CxStringPoolTextAppendFon(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array, the name already in the table for the same text |
-| `meta.CxStructDefinitionStartFon(name i64)` | `i64` handle of a new open struct type |
-| `meta.CxStructDefinitionFieldAppendFon(struct i64, name i64, type i64)` | `i32` ordinal of the new field |
-| `meta.CxStructDefinitionMethodAppendFon(struct i64, name i64, function i64)` | `i32` ordinal of the new method |
-| `meta.CxStructDefinitionFinishFon(struct i64)` | `i32` 0, the struct now has its offsets and size |
-| `meta.CxArrayTypeCreateFon(element i64, length i32)` | `i64` array type |
-| `meta.CxSliceTypeCreateFon(element i64)` | `i64` slice type |
-| `meta.CxPointerTypeCreateFon(element i64)` | `i64` pointer type |
-| `meta.CxFunctionDefinitionStartFon(name i64)` | `i64` handle of a new open function signature |
-| `meta.CxFunctionDefinitionInputAppendFon(function i64, name i64, type i64)` | `i32` ordinal of the new input |
-| `meta.CxFunctionDefinitionOutputAppendFon(function i64, name i64, type i64)` | `i32` ordinal of the new output |
-| `meta.CxFunctionDefinitionFinishFon(function i64)` | `i32` 0 |
-| `meta.CxPackageDefinitionStartFon(name i64)` | `i64` handle of a new open package |
-| `meta.CxPackageDefinitionFinishFon(package i64)` | `i32` 0 |
-| `meta.CxPackageDefinitionNameGidReadFof(package i64)` | `i64` name of a finished package |
+| `meta.CxStringPoolAppendText(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array, the name already in the table for the same text |
+| `meta.CxStructDefinitionStart(name i64)` | `i64` handle of a new open struct type |
+| `meta.CxStructDefinitionAppendField(struct i64, name i64, type i64)` | `i32` ordinal of the new field |
+| `meta.CxStructDefinitionAppendMethod(struct i64, name i64, function i64)` | `i32` ordinal of the new method |
+| `meta.CxStructDefinitionFinish(struct i64)` | `i32` 0, the struct now has its offsets and size |
+| `meta.CxArrayTypeCreate(element i64, length i32)` | `i64` array type |
+| `meta.CxSliceTypeCreate(element i64)` | `i64` slice type |
+| `meta.CxPointerTypeCreate(element i64)` | `i64` pointer type |
+| `meta.CxFunctionDefinitionStart(name i64)` | `i64` handle of a new open function signature |
+| `meta.CxFunctionDefinitionAppendInput(function i64, name i64, type i64)` | `i32` ordinal of the new input |
+| `meta.CxFunctionDefinitionAppendOutput(function i64, name i64, type i64)` | `i32` ordinal of the new output |
+| `meta.CxFunctionDefinitionFinish(function i64)` | `i32` 0 |
+| `meta.CxPackageDefinitionStart(name i64)` | `i64` handle of a new open package |
+| `meta.CxPackageDefinitionFinish(package i64)` | `i32` 0 |
+| `meta.CxPackageDefinitionReadNameGid(package i64)` | `i64` name of a finished package |
 
 A refused call returns 0 for a handle and -1 for an ordinal or a status,
 and changes nothing.
 
-* A name comes from `meta.CxStringPoolTextAppendFon`, or from a reflect name
+* A name comes from `meta.CxStringPoolAppendText`, or from a reflect name
   getter. The same text always gives the same name, so a name the program
   makes matches a name the compiler made.
 * One struct, one function and one package can be open at a time. Reflect
@@ -1713,13 +1713,13 @@ func main() {
 	var text [2]ui8
 	text[0] = 120UB
 	text[1] = 121UB
-	var x i64 = meta.CxStringPoolTextAppendFon(text, 1)
-	var y i64 = meta.CxStringPoolTextAppendFon(text, 2)
-	var t i64 = meta.CxStructDefinitionStartFon(y)
-	var status i32 = meta.CxStructDefinitionFieldAppendFon(t, x, reflect.CxValueTypeReadFof(number))
-	status = meta.CxStructDefinitionFieldAppendFon(t, y, meta.CxArrayTypeCreateFon(reflect.CxValueTypeReadFof(number), 2))
-	status = meta.CxStructDefinitionFinishFon(t)
-	printf("fields %d, size %d, y at %d\n", reflect.CxStructFieldCountReadFof(t), reflect.CxTypeSizeInBytesReadFof(t), reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(t, 1))
+	var x i64 = meta.CxStringPoolAppendText(text, 1)
+	var y i64 = meta.CxStringPoolAppendText(text, 2)
+	var t i64 = meta.CxStructDefinitionStart(y)
+	var status i32 = meta.CxStructDefinitionAppendField(t, x, reflect.CxValueReadType(number))
+	status = meta.CxStructDefinitionAppendField(t, y, meta.CxArrayTypeCreate(reflect.CxValueReadType(number), 2))
+	status = meta.CxStructDefinitionFinish(t)
+	printf("fields %d, size %d, y at %d\n", reflect.CxStructReadFieldCount(t), reflect.CxTypeReadSizeInBytes(t), reflect.CxStructReadFieldOffsetInBytes(t, 1))
 }
 ```
 
@@ -1733,53 +1733,53 @@ built program, and no call allocates. A native executable holds machine
 code and no image, so `cx build --target=llvm` refuses a program that
 calls it.
 
-An image is an `i64` handle, tag `0x43` (see [docs/GidVariants.md](docs/GidVariants.md)). `cxir.CxIrImageRunningReadFof` gives the
+An image is an `i64` handle, tag `0x43` (see [docs/GidVariants.md](docs/GidVariants.md)). `cxir.CxIrRunReadImageGid` gives the
 image of the running program, which is read only: the loader checked it
 once, and a change would skip that check. On the old loop it is the image
 vm would run, and a program that does not lower has none.
-`cxir.CxIrImageCreateFon` and `cxir.CxIrImageFromFileBytesDecodeFon` give
+`cxir.CxIrImageCreate` and `cxir.CxIrImageDecodeFromFileBytes` give
 writable images. A function is an `i32` id and an instruction a `pc`.
 
 | function | returns |
 |---|---|
-| `cxir.CxIrImageRunningReadFof()` | `i64` the running image, 0 when there is none |
-| `cxir.CxIrImageCreateFon()` | `i64` a new empty image, 0 when the store is full |
-| `cxir.CxIrImageFunctionCountReadFof(image i64)` | `i32` functions |
-| `cxir.CxIrImageMainFunctionIndexReadFof(image i64)` | `i32` the main function, -1 for none |
-| `cxir.CxIrImageInitializationFunctionIndexReadFof(image i64)` | `i32` the `*init` function, -1 for none |
-| `cxir.CxIrImageMainFunctionIndexSetFon(image i64, function i32)` | `i32` 0 |
-| `cxir.CxIrImageStackSizeInBytesReadFof(image i64)` | `i32` stack size |
-| `cxir.CxIrImageInitialMemoryStartAddressReadFof(image i64)` | `i32` address of the data segment |
-| `cxir.CxIrImageInitialMemoryBytesReadFon(image i64, offset i32, buffer)` | `i32` bytes of the data segment copied from `offset` |
-| `cxir.CxIrImageInitialMemoryBytesWriteFon(image i64, offset i32, buffer)` | `i32` bytes written at `offset`, which grows the segment |
-| `cxir.CxIrImageToFileBytesEncodeFon(image i64, buffer)` | `i32` size of the `.cximage` file written into the `ui8` array |
-| `cxir.CxIrImageFromFileBytesDecodeFon(buffer, length i32)` | `i64` image of the first `length` bytes, -1 for a refused file |
-| `cxir.CxIrImageExecuteFon(image i64)` | `i32` exit code of the image, -1 when it is refused |
-| `cxir.CxIrFunctionNameGidReadFof(image i64, function i32)` | `i64` name |
-| `cxir.CxIrFunctionFrameSizeInBytesReadFof(image i64, function i32)` | `i32` frame size |
-| `cxir.CxIrFunctionInputCountReadFof(image i64, function i32)` | `i32` inputs |
-| `cxir.CxIrFunctionInputSlotReadFon(image i64, function i32, ordinal i32, slot)` | `i32` 0, `slot` is a `cxir.CxFrameSlot` |
-| `cxir.CxIrFunctionOutputCountReadFof(image i64, function i32)` | `i32` outputs |
-| `cxir.CxIrFunctionOutputSlotReadFon(image i64, function i32, ordinal i32, slot)` | `i32` 0 |
-| `cxir.CxIrFunctionLocalVariableCountReadFof(image i64, function i32)` | `i32` variables |
-| `cxir.CxIrFunctionLocalVariableReadFon(image i64, function i32, ordinal i32, local)` | `i32` 0, `local` is a `cxir.CxFrameLocal` |
-| `cxir.CxIrImageLocalVariableNameGidReadFof(image i64, localName i32)` | `i64` name of the `Name` or `TypeName` of a variable |
-| `cxir.CxIrFunctionAppendFon(image i64, name i64, frameSize i32)` | `i32` id of a new function with no code |
-| `cxir.CxIrFunctionInstructionCountReadFof(image i64, function i32)` | `i32` instructions |
-| `cxir.CxIrFunctionInstructionReadFon(image i64, function i32, pc i32, instruction)` | `i32` 0, `instruction` is a `cxir.CxInstruction` |
-| `cxir.CxIrFunctionInstructionWriteFon(image i64, function i32, pc i32, instruction)` | `i32` 0 |
-| `cxir.CxIrFunctionInstructionAppendFon(image i64, function i32, instruction)` | `i32` pc of the new instruction |
-| `cxir.CxIrOpcodeNameGidReadFof(opcode i32)` | `i64` name of an image opcode, as `I32Add` |
-| `cxir.CxIrOpcodeByNameFindFof(name i64)` | `i32` image opcode, -1 for none |
-| `cxir.CxIrOpcodeLibraryRequiredCheckFof(opcode i32)` | `bool` the opcode is a library function a run must enable |
-| `cxir.CxIrFunctionSourceLineAtProgramCounterReadFon(image i64, function i32, pc i32, line)` | `i32` 0, `line` is a `cxir.CxSourceLine` |
-| `cxir.CxIrImageSourceFileNameGidReadFof(image i64, sourceFile i32)` | `i64` name of a source file |
-| `cxir.CxStringPoolTextAppendFon(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array |
-| `cxir.CxStringPoolTextReadFon(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array |
-| `cxir.CxIrImageReleaseFon(image i64)` | `i32` 0 when the image is freed for the next create, decode or compile, -1 for the running image, one that runs or no image |
+| `cxir.CxIrRunReadImageGid()` | `i64` the running image, 0 when there is none |
+| `cxir.CxIrImageCreate()` | `i64` a new empty image, 0 when the store is full |
+| `cxir.CxIrImageReadFunctionCount(image i64)` | `i32` functions |
+| `cxir.CxIrImageReadMainFunctionIndex(image i64)` | `i32` the main function, -1 for none |
+| `cxir.CxIrImageReadInitializationFunctionIndex(image i64)` | `i32` the `*init` function, -1 for none |
+| `cxir.CxIrImageSetMainFunctionIndex(image i64, function i32)` | `i32` 0 |
+| `cxir.CxIrImageReadStackSizeInBytes(image i64)` | `i32` stack size |
+| `cxir.CxIrImageReadInitialMemoryStartAddress(image i64)` | `i32` address of the data segment |
+| `cxir.CxIrImageReadInitialMemoryBytes(image i64, offset i32, buffer)` | `i32` bytes of the data segment copied from `offset` |
+| `cxir.CxIrImageWriteInitialMemoryBytes(image i64, offset i32, buffer)` | `i32` bytes written at `offset`, which grows the segment |
+| `cxir.CxIrImageEncodeToFileBytes(image i64, buffer)` | `i32` size of the `.cximage` file written into the `ui8` array |
+| `cxir.CxIrImageDecodeFromFileBytes(buffer, length i32)` | `i64` image of the first `length` bytes, -1 for a refused file |
+| `cxir.CxIrImageExecute(image i64)` | `i32` exit code of the image, -1 when it is refused |
+| `cxir.CxIrFunctionReadNameGid(image i64, function i32)` | `i64` name |
+| `cxir.CxIrFunctionReadFrameSizeInBytes(image i64, function i32)` | `i32` frame size |
+| `cxir.CxIrFunctionReadInputCount(image i64, function i32)` | `i32` inputs |
+| `cxir.CxIrFunctionReadInputSlot(image i64, function i32, ordinal i32, slot)` | `i32` 0, `slot` is a `cxir.CxFrameSlot` |
+| `cxir.CxIrFunctionReadOutputCount(image i64, function i32)` | `i32` outputs |
+| `cxir.CxIrFunctionReadOutputSlot(image i64, function i32, ordinal i32, slot)` | `i32` 0 |
+| `cxir.CxIrFunctionReadLocalVariableCount(image i64, function i32)` | `i32` variables |
+| `cxir.CxIrFunctionReadLocalVariable(image i64, function i32, ordinal i32, local)` | `i32` 0, `local` is a `cxir.CxFrameLocal` |
+| `cxir.CxIrImageReadLocalVariableNameGid(image i64, localName i32)` | `i64` name of the `Name` or `TypeName` of a variable |
+| `cxir.CxIrImageAppendFunction(image i64, name i64, frameSize i32)` | `i32` id of a new function with no code |
+| `cxir.CxIrFunctionReadInstructionCount(image i64, function i32)` | `i32` instructions |
+| `cxir.CxIrFunctionReadInstruction(image i64, function i32, pc i32, instruction)` | `i32` 0, `instruction` is a `cxir.CxInstruction` |
+| `cxir.CxIrFunctionWriteInstruction(image i64, function i32, pc i32, instruction)` | `i32` 0 |
+| `cxir.CxIrFunctionAppendInstruction(image i64, function i32, instruction)` | `i32` pc of the new instruction |
+| `cxir.CxIrOpcodeReadNameGid(opcode i32)` | `i64` name of an image opcode, as `I32Add` |
+| `cxir.CxIrOpcodeFindByNameGid(name i64)` | `i32` image opcode, -1 for none |
+| `cxir.CxIrOpcodeCheckNeedsLibraryEnabled(opcode i32)` | `bool` the opcode is a library function a run must enable |
+| `cxir.CxIrFunctionReadSourceLineAtProgramCounter(image i64, function i32, pc i32, line)` | `i32` 0, `line` is a `cxir.CxSourceLine` |
+| `cxir.CxIrImageReadSourceFileNameGid(image i64, sourceFile i32)` | `i64` name of a source file |
+| `cxir.CxStringPoolAppendText(buffer, length i32)` | `i64` name of the first `length` bytes of the `ui8` array |
+| `cxir.CxStringPoolReadText(name i64, buffer)` | `i32` bytes of the name copied into the `ui8` array |
+| `cxir.CxIrImageRelease(image i64)` | `i32` 0 when the image is freed for the next create, decode or compile, -1 for the running image, one that runs or no image |
 
 A refused call changes nothing. It returns 0 for a handle or a name, but -1
-from `cxir.CxIrImageFromFileBytesDecodeFon`, and -1 for anything else. The four
+from `cxir.CxIrImageDecodeFromFileBytes`, and -1 for anything else. The four
 structs have the fields and sizes of the image records of [IR.md](docs/IR.md), packed:
 
 | struct | fields |
@@ -1792,24 +1792,24 @@ structs have the fields and sizes of the image records of [IR.md](docs/IR.md), p
 * Opcode numbers change from one cx version to the next, as the image
   file says, so a program looks an opcode up by its name.
 * Equal texts give equal names, so a name compares by its value.
-* An image from `cxir.CxIrImageCreateFon` has a stack of 64 KiB and its
+* An image from `cxir.CxIrImageCreate` has a stack of 64 KiB and its
   data segment after it. Writing an instruction with a library opcode
   enables that operation in the image.
-* `cxir.CxIrImageExecuteFon` runs the image in a fresh machine, `*init` and
+* `cxir.CxIrImageExecute` runs the image in a fresh machine, `*init` and
   then main, and its prints follow the prints of the program. It first
   checks the image as `cx-core-image` checks a `.cximage`: the layout, the
   entries and tables, every opcode, jump, call and operand, and the
   library operations against the ones the image enables, so a damaged
   image is refused and never runs. The image may use only the library
   operations the running program enables. An image runs on a machine
-  without `cxir.CxIrImageExecuteFon`, so it cannot run another. A failed
+  without `cxir.CxIrImageExecute`, so it cannot run another. A failed
   test counts, and an error ends the image with its exit code and prints
   nothing.
 * The running image, and an image while it runs, refuse every write.
 * A program that calls `cxir` gets room for 4 images of 256 functions,
   8192 instructions, 64 KiB of data and 16 KiB of text each, 4096 names
   and a 2 MiB machine for a run. A call that needs more is refused.
-  `cxir.CxIrImageReleaseFon` frees the room of an image, and its handle
+  `cxir.CxIrImageRelease` frees the room of an image, and its handle
   then names no image (D152).
 
 ```cx
@@ -1818,21 +1818,21 @@ package main
 import "sys/cxir"
 
 func main() {
-	var image i64 = cxir.CxIrImageCreateFon()
-	var name i64 = cxir.CxStringPoolTextAppendFon([4]ui8{109UB, 97UB, 105UB, 110UB}, 4)
-	var function i32 = cxir.CxIrFunctionAppendFon(image, name, 0)
-	var status i32 = cxir.CxIrImageMainFunctionIndexSetFon(image, function)
+	var image i64 = cxir.CxIrImageCreate()
+	var name i64 = cxir.CxStringPoolAppendText([4]ui8{109UB, 97UB, 105UB, 110UB}, 4)
+	var function i32 = cxir.CxIrImageAppendFunction(image, name, 0)
+	var status i32 = cxir.CxIrImageSetMainFunctionIndex(image, function)
 	var data [4]ui8
 	data[0] = 42UB
-	status = cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
+	status = cxir.CxIrImageWriteInitialMemoryBytes(image, 0, data)
 	var in cxir.CxInstruction
-	in.Opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(cxir.CxStringPoolTextAppendFon([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
-	in.A = i32.ui32(cxir.CxIrImageInitialMemoryStartAddressReadFof(image))
-	var pc i32 = cxir.CxIrFunctionInstructionAppendFon(image, function, in)
-	in.Opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(cxir.CxStringPoolTextAppendFon([6]ui8{82UB, 101UB, 116UB, 117UB, 114UB, 110UB}, 6)))
+	in.Opcode = i32.ui16(cxir.CxIrOpcodeFindByNameGid(cxir.CxStringPoolAppendText([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
+	in.A = i32.ui32(cxir.CxIrImageReadInitialMemoryStartAddress(image))
+	var pc i32 = cxir.CxIrFunctionAppendInstruction(image, function, in)
+	in.Opcode = i32.ui16(cxir.CxIrOpcodeFindByNameGid(cxir.CxStringPoolAppendText([6]ui8{82UB, 101UB, 116UB, 117UB, 114UB, 110UB}, 6)))
 	in.A = 0U
-	pc = cxir.CxIrFunctionInstructionAppendFon(image, function, in)
-	printf("exit code %d\n", cxir.CxIrImageExecuteFon(image))
+	pc = cxir.CxIrFunctionAppendInstruction(image, function, in)
+	printf("exit code %d\n", cxir.CxIrImageExecute(image))
 }
 ```
 
@@ -1852,44 +1852,44 @@ The library drives the Go compiler, which no cx build core, no
 program that calls it for every target. Run it with cx.
 
 A source file is the first `length` bytes of a `ui8` array and a name of
-`sys/cxir`, `cxir.CxStringPoolTextAppendFon`. A parse or compile takes every
+`sys/cxir`, `cxir.CxStringPoolAppendText`. A parse or compile takes every
 file appended since the last one and forgets them. An AST is an `i64`
 handle, tag `0x44` (see [docs/GidVariants.md](docs/GidVariants.md)), a package an `i32` ordinal.
 
 | function | returns |
 |---|---|
-| `compiler.CxCompilerSourceFileAppendFon(fileName i64, source, length i32)` | `i32` ordinal of the file, -1 for no name, a bad length or no room |
-| `compiler.CxCompilerSourceFilesParseFon()` | `i64` AST, -1 after a syntax error or when every AST is in use |
-| `compiler.CxCompilerAstErrorCountReadFof(ast i64)` | `i32` errors of the AST, 0 for none, -1 for no AST |
-| `compiler.CxCompilerAstToCxIrImageConvertFon(ast i64)` | `i64` image of an AST without errors, -1 when it has errors, does not lower or does not fit |
-| `compiler.CxCompilerSourceFilesCompileFon()` | `i64` image of the appended files, parsed, checked and lowered, -1 on any error |
-| `compiler.CxCompilerErrorCountReadFof()` | `i32` errors of the last parse, lower or compile |
-| `compiler.CxCompilerErrorTextReadFon(error i32, buffer)` | `i32` bytes of the message copied into the `ui8` array, -1 for no error |
-| `compiler.CxCompilerErrorSourceLineNumberReadFof(error i32)` | `i32` line of the error, 0 for none, -1 for no error |
-| `compiler.CxCompilerAstReleaseFon(ast i64)` | `i32` 0 when the AST is freed, -1 for no AST |
-| `compiler.CxAstPackageCountReadFof(ast i64)` | `i32` packages the source declares |
-| `compiler.CxAstPackageNameGidReadFof(ast i64, package i32)` | `i64` name of the package, a name of `sys/cxir` |
-| `compiler.CxAstPackageFunctionCountReadFof(ast i64, package i32)` | `i32` functions, without methods and `*init` |
-| `compiler.CxAstPackageFunctionReadFon(ast i64, package i32, function i32)` | `i64` reflect function handle |
-| `compiler.CxAstPackageStructCountReadFof(ast i64, package i32)` | `i32` structs |
-| `compiler.CxAstPackageStructTypeReadFon(ast i64, package i32, struct i32)` | `i64` reflect struct type handle |
-| `compiler.CxAstPackageGlobalVariableCountReadFof(ast i64, package i32)` | `i32` globals |
-| `compiler.CxAstPackageGlobalVariableNameGidReadFof(ast i64, package i32, global i32)` | `i64` name of the global, a name of `sys/cxir` |
+| `compiler.CxCompilerAppendSourceFile(fileName i64, source, length i32)` | `i32` ordinal of the file, -1 for no name, a bad length or no room |
+| `compiler.CxCompilerParseSourceFiles()` | `i64` AST, -1 after a syntax error or when every AST is in use |
+| `compiler.CxAstReadErrorCount(ast i64)` | `i32` errors of the AST, 0 for none, -1 for no AST |
+| `compiler.CxAstConvertToCxIrImage(ast i64)` | `i64` image of an AST without errors, -1 when it has errors, does not lower or does not fit |
+| `compiler.CxCompilerCompileSourceFiles()` | `i64` image of the appended files, parsed, checked and lowered, -1 on any error |
+| `compiler.CxCompilerReadErrorCount()` | `i32` errors of the last parse, lower or compile |
+| `compiler.CxCompilerReadErrorText(error i32, buffer)` | `i32` bytes of the message copied into the `ui8` array, -1 for no error |
+| `compiler.CxCompilerReadErrorSourceLineNumber(error i32)` | `i32` line of the error, 0 for none, -1 for no error |
+| `compiler.CxAstRelease(ast i64)` | `i32` 0 when the AST is freed, -1 for no AST |
+| `compiler.CxAstReadPackageCount(ast i64)` | `i32` packages the source declares |
+| `compiler.CxAstPackageReadNameGid(ast i64, package i32)` | `i64` name of the package, a name of `sys/cxir` |
+| `compiler.CxAstPackageReadFunctionCount(ast i64, package i32)` | `i32` functions, without methods and `*init` |
+| `compiler.CxAstPackageReadFunction(ast i64, package i32, function i32)` | `i64` reflect function handle |
+| `compiler.CxAstPackageReadStructCount(ast i64, package i32)` | `i32` structs |
+| `compiler.CxAstPackageReadStructType(ast i64, package i32, struct i32)` | `i64` reflect struct type handle |
+| `compiler.CxAstPackageReadGlobalVariableCount(ast i64, package i32)` | `i32` globals |
+| `compiler.CxAstPackageReadGlobalVariableNameGid(ast i64, package i32, global i32)` | `i64` name of the global, a name of `sys/cxir` |
 
 A refused call changes nothing and returns -1, or 0 for a handle or a name
 the AST reads give.
 
-* The image of `compiler.CxCompilerSourceFilesCompileFon` is the file
+* The image of `compiler.CxCompilerCompileSourceFiles` is the file
   `cx build --target=image` writes for the same file name and source, byte
   for byte. cx build keeps a file name as `filepath.Clean` gives it, with
   the separator of the system, and the library keeps the name it is given,
   so a program passes it the same. It is compiled with the library
   operations and output mode of
   the running program, and keeps those the program uses, as cx build does.
-  So `cxir.CxIrImageExecuteFon` runs it as a run of cx with the same
+  So `cxir.CxIrImageExecute` runs it as a run of cx with the same
   `--enable` runs the program. An image that calls `compiler` does not run.
 * The Go compiler checks types while it parses, so
-  `compiler.CxCompilerAstErrorCountReadFof` counts the errors the parse found.
+  `compiler.CxAstReadErrorCount` counts the errors the parse found.
   A program with type errors has an AST, a syntax error gives none.
 * An error message is the line cx prints for it, as
   `error: main.cx:5:15 cannot assign value of type 'i32' to identifier 'y' of type 'bool'`,
@@ -1916,10 +1916,10 @@ func main() {
 	var source [64]ui8 = [64]ui8{112UB, 97UB, 99UB, 107UB, 97UB, 103UB, 101UB, 32UB, 109UB, 97UB, 105UB, 110UB, 10UB,
 		102UB, 117UB, 110UB, 99UB, 32UB, 109UB, 97UB, 105UB, 110UB, 40UB, 41UB, 32UB, 123UB, 10UB,
 		9UB, 112UB, 114UB, 105UB, 110UB, 116UB, 102UB, 40UB, 34UB, 104UB, 105UB, 92UB, 110UB, 34UB, 41UB, 10UB, 125UB, 10UB}
-	var name i64 = cxir.CxStringPoolTextAppendFon([6]ui8{104UB, 105UB, 46UB, 99UB, 120UB}, 5)
-	var file i32 = compiler.CxCompilerSourceFileAppendFon(name, source, 45)
-	var image i64 = compiler.CxCompilerSourceFilesCompileFon()
-	printf("errors %d, exit code %d\n", compiler.CxCompilerErrorCountReadFof(), cxir.CxIrImageExecuteFon(image))
+	var name i64 = cxir.CxStringPoolAppendText([6]ui8{104UB, 105UB, 46UB, 99UB, 120UB}, 5)
+	var file i32 = compiler.CxCompilerAppendSourceFile(name, source, 45)
+	var image i64 = compiler.CxCompilerCompileSourceFiles()
+	printf("errors %d, exit code %d\n", compiler.CxCompilerReadErrorCount(), cxir.CxIrImageExecute(image))
 }
 ```
 
@@ -1927,30 +1927,30 @@ func main() {
 
 `sys/net` is the system library `net`, so a run enables it with
 `--enable=net`. A program never reads a socket and never waits on one.
-The runtime reads every socket in the background, and `net.SocketEventBatchUpdateFon` makes
+The runtime reads every socket in the background, and `net.SocketsSendQueuedBytesAndCollectEvents` makes
 everything that arrived since the last update one batch, which does not
 change until the next update. The program then takes the entries of the
-batch with `net.SocketEventNextReadFon`, each a socket, a trigger, a message id
-and a detail, and reads a payload with `net.SocketEventBytesReadFon` into a `ui8` array it
+batch with `net.SocketEventBatchReadNextEvent`, each a socket, a trigger, a message id
+and a detail, and reads a payload with `net.SocketEventReadBytes` into a `ui8` array it
 owns. Writes are queued and sent at the next update.
 
 | function | does |
 |---|---|
-| `net.SocketEventBatchUpdateFon(waitMilliseconds i32)` | makes the new batch and returns its entry count, waiting up to `waitMilliseconds` when nothing has arrived |
-| `net.SocketEventUnreadCountReadFof()` | the entries not taken yet |
-| `net.SocketEventNextReadFon()` | the next entry: `socket, trigger, messageId, detail` |
-| `net.SocketEventBatchTimeInMillisecondsReadFof()` | the `i64` milliseconds of the last update since the run started |
-| `net.SocketEventBytesReadFon(socket, messageId i32, buffer [N]ui8, offset i32)` | copies the payload into `buffer` and returns its length |
-| `net.SocketSendQueueBytesAppendFon(socket i32, buffer [N]ui8, length i32)` | queues `length` bytes and returns how many fit |
-| `net.SocketCloseFon(socket i32)` | closes the socket, `bool` |
-| `net.SocketTimeoutInMillisecondsSetFon(socket, milliseconds i32)` | a timeout entry after `milliseconds`, 0 stops it, `bool` |
-| `net.TcpSocketListenFon(host str, port i32)`, `net.TcpSocketConnectFon(host str, port i32)` | a TCP listener or connection socket |
-| `net.UdpSocketBindFon(host str, port i32)`, `net.UdpSocketConnectFon(host str, port i32)` | a UDP socket |
-| `net.UdpSocketEventDatagramReadFon(socket, messageId i32, buffer [N]ui8, offset i32)` | `net.SocketEventBytesReadFon`, and the peer of the datagram |
-| `net.UdpSocketSendQueueDatagramAppendFon(socket, peer i32, buffer [N]ui8, length i32)` | queues one datagram to the peer |
-| `net.UdpPeerTableAddressAddFon(host str, port i32)` | the peer of an address |
-| `net.TcpSocketSendWaitEnabledSetFon(socket i32, wait bool)` | with `false`, a TCP peer that stops reading holds up no other socket, and `net.SocketSendQueueBytesAppendFon` returns 0 until `net.TriggerSent`, `bool` |
-| `net.TcpSocketReceivePauseEnabledSetFon(socket i32, paused bool)` | stops or resumes the reads of a TCP connection, `bool` |
+| `net.SocketsSendQueuedBytesAndCollectEvents(waitMilliseconds i32)` | makes the new batch and returns its entry count, waiting up to `waitMilliseconds` when nothing has arrived |
+| `net.SocketEventBatchCountUnreadEvents()` | the entries not taken yet |
+| `net.SocketEventBatchReadNextEvent()` | the next entry: `socket, trigger, messageId, detail` |
+| `net.SocketEventBatchReadTimeInMilliseconds()` | the `i64` milliseconds of the last update since the run started |
+| `net.SocketEventReadBytes(socket, messageId i32, buffer [N]ui8, offset i32)` | copies the payload into `buffer` and returns its length |
+| `net.SocketSendQueueAppendBytes(socket i32, buffer [N]ui8, length i32)` | queues `length` bytes and returns how many fit |
+| `net.SocketClose(socket i32)` | closes the socket, `bool` |
+| `net.SocketSetTimeoutInMilliseconds(socket, milliseconds i32)` | a timeout entry after `milliseconds`, 0 stops it, `bool` |
+| `net.TcpSocketListen(host str, port i32)`, `net.TcpSocketConnect(host str, port i32)` | a TCP listener or connection socket |
+| `net.UdpSocketBind(host str, port i32)`, `net.UdpSocketConnect(host str, port i32)` | a UDP socket |
+| `net.UdpSocketEventReadDatagram(socket, messageId i32, buffer [N]ui8, offset i32)` | `net.SocketEventReadBytes`, and the peer of the datagram |
+| `net.UdpSocketSendQueueAppendDatagram(socket, peer i32, buffer [N]ui8, length i32)` | queues one datagram to the peer |
+| `net.UdpPeerTableAddAddress(host str, port i32)` | the peer of an address |
+| `net.TcpSocketSetWaitForSlowReceiver(socket i32, wait bool)` | with `false`, a TCP peer that stops reading holds up no other socket, and `net.SocketSendQueueAppendBytes` returns 0 until `net.TriggerSent`, `bool` |
+| `net.TcpSocketSetReceivePaused(socket i32, paused bool)` | stops or resumes the reads of a TCP connection, `bool` |
 
 The triggers are the constants `net.TriggerData` (detail: length),
 `net.TriggerAccepted` (detail: the new connection's socket),
@@ -1970,7 +1970,7 @@ import "sys/net"
 var buffer [1024]ui8
 
 func main() { global buffer
-	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 9000)
+	var listener i32 = net.TcpSocketListen("127.0.0.1", 9000)
 	var count i32
 	var socket i32
 	var trigger i32
@@ -1980,12 +1980,12 @@ func main() { global buffer
 	var queued i32
 	var i i32
 	for true {
-		count = net.SocketEventBatchUpdateFon(1000)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(1000)
 		for i = 0; i < count; i++ {
-			socket, trigger, message, detail = net.SocketEventNextReadFon()
+			socket, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(socket, message, buffer, 0)
-				queued = net.SocketSendQueueBytesAppendFon(socket, buffer, length) // echo
+				length = net.SocketEventReadBytes(socket, message, buffer, 0)
+				queued = net.SocketSendQueueAppendBytes(socket, buffer, length) // echo
 			}
 		}
 	}
@@ -2203,7 +2203,7 @@ package main
 import "sys/string"
 
 func main () {
-	for string.BytesEqualToCheckFof("hi", "hi") {
+	for string.CheckBytesEqual("hi", "hi") {
 		string.PrintLine("hi")
 	}
 }
@@ -2715,7 +2715,7 @@ import "sys/string"
 func main () {
 	var foo str
 
-	foo = string.StringsConcatenateFof("Hello, ", "World!")
+	foo = string.Concatenate("Hello, ", "World!")
 	foo = "Hi"
 }
 ```
@@ -2723,7 +2723,7 @@ func main () {
 When CX compiles the example above, three strings are first stored in
 the data memory segment (just like global variables, as these strings
 are constants, memory-wise): `"Hello, "`, `"World"` and `"Hi"`. When
-the program is executed, `string.StringsConcatenateFof` is called, which creates a new
+the program is executed, `string.Concatenate` is called, which creates a new
 string by concatenating `"Hello, "` and `"World!"`, and this new
 character string is allocated in the heap memory segment. Then `foo`
 is assigned only the address of this new character string. Then we
@@ -3059,13 +3059,13 @@ func main () {
 	var end i64
 	var nums [100][100]i32
 
-	start = time.UnixTimeInMillisecondsReadFof()
+	start = time.ClockWallReadMillisecondsSince1970()
 
 	for c := 0; c < 10000; c++ {
 		foo(nums)
 	}
 
-	end = time.UnixTimeInMillisecondsReadFof()
+	end = time.ClockWallReadMillisecondsSince1970()
 
 	printf("elapsed time: \t%d milliseconds\n", end - start)
 }
@@ -3089,13 +3089,13 @@ func main () {
 	var end i64
 	var nums [100][100]i32
 
-	start = time.UnixTimeInMillisecondsReadFof()
+	start = time.ClockWallReadMillisecondsSince1970()
 
 	for c := 0; c < 10000; c++ {
 		foo(&nums)
 	}
 
-	end = time.UnixTimeInMillisecondsReadFof()
+	end = time.ClockWallReadMillisecondsSince1970()
 
 	printf("elapsed time: \t%d milliseconds\n", end - start)
 }
@@ -3292,15 +3292,15 @@ func main () {
 	players = []str{"Richard", "Mario", "Edward"}
 
 	string.PrintLine("=======================")
-	string.PrintLine(string.StringsConcatenateFof("Name: \t", players[0]))
+	string.PrintLine(string.Concatenate("Name: \t", players[0]))
 	string.PrintLine("=======================")
 
 	string.PrintLine("=======================")
-	string.PrintLine(string.StringsConcatenateFof("Name: \t", players[1]))
+	string.PrintLine(string.Concatenate("Name: \t", players[1]))
 	string.PrintLine("=======================")
 
 	string.PrintLine("=======================")
-	string.PrintLine(string.StringsConcatenateFof("Name: \t", players[2]))
+	string.PrintLine(string.Concatenate("Name: \t", players[2]))
 	string.PrintLine("=======================")
 }
 ```
@@ -3317,7 +3317,7 @@ import "sys/string"
 
 func drawBox (player str) {
 	string.PrintLine("=======================")
-	string.PrintLine(string.StringsConcatenateFof("Name: \t", player))
+	string.PrintLine(string.Concatenate("Name: \t", player))
 	string.PrintLine("=======================")
 }
 
@@ -3598,7 +3598,7 @@ func (monster Monster) draw () {
 }
 
 func playerAttack (player Player, cmd str, monster *Monster) {
-	if bool.or(string.BytesEqualToCheckFof(cmd, "M"), string.BytesEqualToCheckFof(cmd, "m")) {
+	if bool.or(string.CheckBytesEqual(cmd, "M"), string.CheckBytesEqual(cmd, "m")) {
 		var dmg i32
 		dmg = i32.rand(1, 4)
 		(*monster).HP = (*monster).HP - dmg
@@ -3663,7 +3663,7 @@ func main () {
 		var cmd str
 		cmd = read()
 
-		if string.BytesEqualToCheckFof(cmd, "E") || string.BytesEqualToCheckFof(cmd, "e") {
+		if string.CheckBytesEqual(cmd, "E") || string.CheckBytesEqual(cmd, "e") {
 			return
 		}
 
@@ -3702,15 +3702,15 @@ beginning:
 	var cmd str
 	cmd = read()
 
-	if string.BytesEqualToCheckFof(cmd, "C") || string.BytesEqualToCheckFof(cmd, "c") {
+	if string.CheckBytesEqual(cmd, "C") || string.CheckBytesEqual(cmd, "c") {
 		goto cat
 	}
 
-	if string.BytesEqualToCheckFof(cmd, "D") || string.BytesEqualToCheckFof(cmd, "d") {
+	if string.CheckBytesEqual(cmd, "D") || string.CheckBytesEqual(cmd, "d") {
 		goto dog
 	}
 
-	if string.BytesEqualToCheckFof(cmd, "P") || string.BytesEqualToCheckFof(cmd, "p") {
+	if string.CheckBytesEqual(cmd, "P") || string.CheckBytesEqual(cmd, "p") {
 		goto pigeon
 	}
 
@@ -3753,7 +3753,7 @@ below, we list the compatible types for the corresponding functions.
 Note: the preceding functions only work with arguments of type
 *bool*, any integer type, *f32*, *f64* or a pointer. Two pointers
 are equal when they hold the same address. Strings are compared with
-`string.BytesEqualToCheckFof` or `string.HeapPointerEqualToCheckFof`, see
+`string.CheckBytesEqual` or `string.CheckHeapPointersEqual`, see
 [Language versions](#language-versions).
 
 #### Example
@@ -3770,7 +3770,7 @@ func main () {
 	bool.print(uneq(3L, 4L))
 	bool.print(3L != 4L) // alternative
 
-	bool.print(string.BytesEqualToCheckFof("hihi", "byebye"))
+	bool.print(string.CheckBytesEqual("hihi", "byebye"))
 }
 ```
 
@@ -3781,7 +3781,7 @@ func main () {
 
 Note: the preceding functions only work with arguments of an integer
 type, *f32* or *f64*. Booleans and pointers cannot be ordered.
-Strings are ordered with `string.BytesOrderCompareFof`, which returns -1, 0
+Strings are ordered with `string.CompareBytesOrder`, which returns -1, 0
 or 1, see [Language versions](#language-versions).
 
 #### Example
@@ -3795,7 +3795,7 @@ func main () {
 	bool.print(lt(3B, 4B))
 	bool.print(3B < 4B) // alternative
 
-	bool.print(string.BytesOrderCompareFof("hello", "hi!") > 0)
+	bool.print(string.CompareBytesOrder("hello", "hi!") > 0)
 
 	bool.print(lteq(5.3D, 5.3D))
 	bool.print(5.3D <= 5.3D) // alternative
@@ -4029,7 +4029,7 @@ func main () {
 	printf("What's the password, kid? ")
 	password = read()
 
-	for bool.not(string.BytesEqualToCheckFof(password, "123")) {
+	for bool.not(string.CheckBytesEqual(password, "123")) {
 		string.PrintLine("Wrong, but you'll get another chance.")
 		printf("What's the password, kid? ")
 		password = read()
@@ -4098,7 +4098,7 @@ func main () {
 	var b ui8
 	b = 30UB
 
-	string.PrintLine(string.StringsConcatenateFof("Hello, ", ui8.str(b)))
+	string.PrintLine(string.Concatenate("Hello, ", ui8.str(b)))
 	i32.print(5 + ui8.i32(b))
 	i64.print(10L + ui8.i64(b))
 	f32.print(33.3 + ui8.f32(b))
@@ -4123,7 +4123,7 @@ func main () {
 	var num i32
 	num = 43
 
-	string.PrintLine(string.StringsConcatenateFof("Hello, ", i32.str(num)))
+	string.PrintLine(string.Concatenate("Hello, ", i32.str(num)))
 	ui8.print(5UB + i32.ui8(num))
 	i64.print(10L + i32.i64(num))
 	f32.print(33.3 + i32.f32(num))
@@ -4148,7 +4148,7 @@ func main () {
 	var num i64
 	num = 43L
 
-	string.PrintLine(string.StringsConcatenateFof("Hello, ", i64.str(num)))
+	string.PrintLine(string.Concatenate("Hello, ", i64.str(num)))
 	ui8.print(5UB + i64.ui8(num))
 	i32.print(10 + i64.i32(num))
 	f32.print(33.3 + i64.f32(num))
@@ -4173,7 +4173,7 @@ func main () {
 	var num f32
 	num = 43.33
 
-	string.PrintLine(string.StringsConcatenateFof("Hello, ", f32.str(num)))
+	string.PrintLine(string.Concatenate("Hello, ", f32.str(num)))
 	ui8.print(5UB + f32.ui8(num))
 	i32.print(33 + f32.i32(num))
 	i64.print(10L + f32.i64(num))
@@ -4198,7 +4198,7 @@ func main () {
 	var num f64
 	num = 43.33D
 
-	string.PrintLine(string.StringsConcatenateFof("Hello, ", f64.str(num)))
+	string.PrintLine(string.Concatenate("Hello, ", f64.str(num)))
 	ui8.print(5UB + f64.ui8(num))
 	i32.print(33 + f64.i32(num))
 	i64.print(10L + f64.i64(num))
@@ -4229,11 +4229,11 @@ func main () {
 }
 ```
 
-### `string.DecimalStringToUi8ConvertFof`
-### `string.DecimalStringToI32ConvertFof`
-### `string.DecimalStringToI64ConvertFof`
-### `string.NumberStringToF32ConvertFof`
-### `string.NumberStringToF64ConvertFof`
+### `string.ParseDecimalUi8`
+### `string.ParseDecimalI32`
+### `string.ParseDecimalI64`
+### `string.ParseFloatF32`
+### `string.ParseFloatF64`
 
 #### Example
 
@@ -4246,11 +4246,11 @@ func main () {
 	var num str
 	num = "33"
 
-	ui8.print(5UB + string.DecimalStringToUi8ConvertFof(num))
-	i32.print(33 + string.DecimalStringToI32ConvertFof(num))
-	i64.print(10L + string.DecimalStringToI64ConvertFof(num))
-	f32.print(50.111 + string.NumberStringToF32ConvertFof(num))
-	f64.print(50.111D + string.NumberStringToF64ConvertFof(num))
+	ui8.print(5UB + string.ParseDecimalUi8(num))
+	i32.print(33 + string.ParseDecimalI32(num))
+	i64.print(10L + string.ParseDecimalI64(num))
+	f32.print(50.111 + string.ParseFloatF32(num))
+	f64.print(50.111D + string.ParseFloatF64(num))
 }
 ```
 
@@ -4318,21 +4318,21 @@ func main () {
 Built in, import with `import "sys/string"`. Using it without the import
 is a compile error. Positions and lengths count bytes, not characters.
 
-### `string.ByteCountReadFof (s str) (i32)`
-### `string.StringsConcatenateFof (a str, b str) (str)`
-### `string.SubstringByByteRangeMakeFof (s str, start i32, end i32) (str)`
-### `string.SubstringFirstByteIndexFindFof (s str, sub str) (i32)`
-### `string.SubstringLastByteIndexFindFof (s str, sub str) (i32)`
-### `string.SurroundingWhitespaceTrimFof (s str) (str)`
-### `string.DecimalStringToI8ConvertFof (s str) (i8)`, the same for `I16`, `I32`, `I64`, `Ui8`, `Ui16`, `Ui32` and `Ui64`
-### `string.NumberStringToF32ConvertFof`, `string.NumberStringToF64ConvertFof` `(s str)`
+### `string.ReadByteCount (s str) (i32)`
+### `string.Concatenate (a str, b str) (str)`
+### `string.CopySubstringByByteRange (s str, start i32, end i32) (str)`
+### `string.FindFirstSubstringByteIndex (s str, sub str) (i32)`
+### `string.FindLastSubstringByteIndex (s str, sub str) (i32)`
+### `string.TrimSurroundingWhitespace (s str) (str)`
+### `string.ParseDecimalI8 (s str) (i8)`, the same for `I16`, `I32`, `I64`, `Ui8`, `Ui16`, `Ui32` and `Ui64`
+### `string.ParseFloatF32`, `string.ParseFloatF64` `(s str)`
 ### `string.PrintLine (s str) ()`
-### `string.StringToBytesConvertFof (s str) ([]ui8)`
-### `string.BytesToStringConvertFof (b []ui8) (str)`
+### `string.ConvertStringToBytes (s str) ([]ui8)`
+### `string.ConvertBytesToString (b []ui8) (str)`
 
-`StringToBytesConvertFof` returns a new `[]ui8` of the bytes of `s` and
-`BytesToStringConvertFof` a new `str` of the bytes of `b`, as `[]byte(s)` and
-`string(b)` do in Go. `SubstringByByteRangeMakeFof` returns bytes `start` up to but not including
+`ConvertStringToBytes` returns a new `[]ui8` of the bytes of `s` and
+`ConvertBytesToString` a new `str` of the bytes of `b`, as `[]byte(s)` and
+`string(b)` do in Go. `CopySubstringByByteRange` returns bytes `start` up to but not including
 `end`. The index functions return -1 when `sub` is absent. The parse
 functions raise a runtime error when `s` does not parse.
 
@@ -4344,18 +4344,18 @@ package main
 import "sys/string"
 
 func main () {
-	string.PrintLine(string.StringsConcatenateFof("Hello, ", "World!"))
+	string.PrintLine(string.Concatenate("Hello, ", "World!"))
 }
 ```
 
-### `string.BytesEqualToCheckFof (str, str) (bool)`
-### `string.HeapPointerEqualToCheckFof (str, str) (bool)`
-### `string.BytesOrderCompareFof (str, str) (i32)`
+### `string.CheckBytesEqual (str, str) (bool)`
+### `string.CheckHeapPointersEqual (str, str) (bool)`
+### `string.CompareBytesOrder (str, str) (i32)`
 
-`string.BytesEqualToCheckFof` reports whether two strings hold the same bytes.
-`string.HeapPointerEqualToCheckFof` reports whether both values refer to the same
+`string.CheckBytesEqual` reports whether two strings hold the same bytes.
+`string.CheckHeapPointersEqual` reports whether both values refer to the same
 string object, which is true after an assignment such as `y = x` but
-false for two strings built separately. `string.BytesOrderCompareFof` returns
+false for two strings built separately. `string.CompareBytesOrder` returns
 -1, 0 or 1 by byte order. These are the only way to compare strings,
 see [Language versions](#language-versions).
 
@@ -4371,9 +4371,9 @@ func main () {
 	var y str
 	x = "apple"
 	y = x
-	bool.print(string.BytesEqualToCheckFof(x, string.StringsConcatenateFof("app", "le"))) // true
-	bool.print(string.HeapPointerEqualToCheckFof(x, y))                      // true
-	i32.print(string.BytesOrderCompareFof(x, "banana"))                // -1
+	bool.print(string.CheckBytesEqual(x, string.Concatenate("app", "le"))) // true
+	bool.print(string.CheckHeapPointersEqual(x, y))                      // true
+	i32.print(string.CompareBytesOrder(x, "banana"))                // -1
 }
 ```
 
@@ -4828,9 +4828,9 @@ programs. They are used to measure and stop time. Using them without
 the import is a compile error. They are the `clock` library, off unless
 `--enable=clock` names it, and discouraged (see System libraries).
 
-### `time.ClockMonotonicMillisecondsWaitFon`
-### `time.UnixTimeInMillisecondsReadFof`
-### `time.UnixTimeInNanosecondsReadFof`
+### `time.ClockMonotonicWaitMilliseconds`
+### `time.ClockWallReadMillisecondsSince1970`
+### `time.ClockWallReadNanosecondsSince1970`
 
 #### Example
 
@@ -4842,15 +4842,15 @@ func main () {
 	var start i64
 	var end i64
 
-	start = time.UnixTimeInMillisecondsReadFof()
-	time.ClockMonotonicMillisecondsWaitFon(1000)
-	end = time.UnixTimeInMillisecondsReadFof()
+	start = time.ClockWallReadMillisecondsSince1970()
+	time.ClockMonotonicWaitMilliseconds(1000)
+	end = time.ClockWallReadMillisecondsSince1970()
 
 	printf("elapsed time in milliseconds: \t%d\n", end - start)
 
-	start = time.UnixTimeInNanosecondsReadFof()
-	time.ClockMonotonicMillisecondsWaitFon(1000)
-	end = time.UnixTimeInNanosecondsReadFof()
+	start = time.ClockWallReadNanosecondsSince1970()
+	time.ClockMonotonicWaitMilliseconds(1000)
+	end = time.ClockWallReadNanosecondsSince1970()
 
 	printf("elapsed time in nanoseconds: \t%d\n", end - start)
 }
@@ -4863,7 +4863,7 @@ Built in, import with `import "sys/os"`.
 The `os` package provides functions that serve as an interface to CX's
 underlaying operating system.
 
-The file functions, `os.WorkingDirectoryPathReadFof`, `os.FileAccessLogEnabledSetFon` and the
+The file functions, `os.WorkingDirectoryReadPath`, `os.FileAccessLogSetEnabled` and the
 CPU profile belong to the system library `file`, so a program calls them
 with `cx --enable=file`. Running commands and reading the environment are
 the library `osproc`, see [The osproc library](#the-osproc-library) and
@@ -4876,8 +4876,8 @@ is a ram disk that starts empty and ends with the run, and under js/wasm
 `--file-system=localstorage` is a ram disk kept in the localStorage of the
 js host. The default is `os`, and `memory` under js/wasm. Every backing
 gives a program the same results, the bytes it reads, the success of every
-call and the order of `os.DirectoryEntryNamesReadFof`, and none gives a size, mode or
-time. The one difference is `os.WorkingDirectoryPathReadFof`, the host directory on
+call and the order of `os.DirectoryReadEntryNames`, and none gives a size, mode or
+time. The one difference is `os.WorkingDirectoryReadPath`, the host directory on
 `os` and the empty `str` on the others. A host that embeds cx sets its own
 backing, an implementation of `sandbox.FileSystem` in
 `t0-cx-library-driver/t1-cx-core-sandbox`, as `CxIrRun.CxIrRunFileSystem`, to wrap, limit
@@ -4888,25 +4888,25 @@ to the virtual root of the backing, for `os` the working directory unless
 `cx --sandbox <dir>` names another. A path must be relative, use `/` as the
 separator, hold only printable ASCII (bytes 0x20 to 0x7e), be at most 255
 bytes and not leave the sandbox through `..` or a symlink. A rejected path
-fails like a missing file, `os.FileWithReadAccessOpenFon` returns -1 (#433). The host directory
+fails like a missing file, `os.FileOpenWithReadAccess` returns -1 (#433). The host directory
 of the sandbox may lie below a folder whose name is not ASCII, see
 [docs/HostPaths.md](docs/HostPaths.md).
 
-### `os.WorkingDirectoryPathReadFof`
-### `os.FileWithReadAccessOpenFon`
-### `os.FileWithReadWriteAccessOpenFon`
-### `os.FileDescriptorCloseFon`
-### `os.FileDescriptorSyncFon`
-### `os.FileRemoveFon`
+### `os.WorkingDirectoryReadPath`
+### `os.FileOpenWithReadAccess`
+### `os.FileOpenWithReadWriteAccess`
+### `os.FileDescriptorClose`
+### `os.FileDescriptorSyncWrittenBytesToDisk`
+### `os.FileRemove`
 
-`os.FileWithReadAccessOpenFon` returns a file descriptor, or -1 when the file cannot be opened.
-`os.FileWithReadWriteAccessOpenFon` opens a file for reading and writing at any offset,
+`os.FileOpenWithReadAccess` returns a file descriptor, or -1 when the file cannot be opened.
+`os.FileOpenWithReadWriteAccess` opens a file for reading and writing at any offset,
 creates it when it does not exist and keeps its content when it does, and
-returns a file descriptor or -1. `os.FileCreateFon` truncates instead.
-`os.FileDescriptorCloseFon` returns `true` when it closed the file descriptor.
-`os.FileDescriptorSyncFon(file_descriptor)` commits what was written to stable storage and returns
+returns a file descriptor or -1. `os.FileCreate` truncates instead.
+`os.FileDescriptorClose` returns `true` when it closed the file descriptor.
+`os.FileDescriptorSyncWrittenBytesToDisk(file_descriptor)` commits what was written to stable storage and returns
 `true` when it worked.
-`os.FileRemoveFon(path)` removes a file or an empty directory inside the sandbox
+`os.FileRemove(path)` removes a file or an empty directory inside the sandbox
 and returns `true` when it did. A symlink is removed itself, not what it
 points to. Close a file before removing it, which Windows requires.
 
@@ -4918,27 +4918,27 @@ import "sys/os"
 
 func main () {
 	var fileDescriptor i32
-	fileDescriptor = os.FileWithReadAccessOpenFon("testing.cx")
+	fileDescriptor = os.FileOpenWithReadAccess("testing.cx")
 
 	var closed bool
-	closed = os.FileDescriptorCloseFon(fileDescriptor)
+	closed = os.FileDescriptorClose(fileDescriptor)
 	bool.print(closed)
 }
 ```
 
-### `os.DirectoryTreeCreateFon`
-### `os.DirectoryEntryNamesReadFof`
-### `os.DirectoryTreeRemoveFon`
+### `os.DirectoryCreateWithParents`
+### `os.DirectoryReadEntryNames`
+### `os.DirectoryRemoveWithContents`
 
-`os.DirectoryTreeCreateFon(path)` creates the directory at `path` and every
+`os.DirectoryCreateWithParents(path)` creates the directory at `path` and every
 missing directory above it, as `mkdir -p` does, and returns `true` when
 the directory exists afterwards, so an existing directory is `true` too.
-`os.DirectoryEntryNamesReadFof(path)` returns the names of the entries of the directory
+`os.DirectoryReadEntryNames(path)` returns the names of the entries of the directory
 at `path`, sorted by their bytes, each on its own line with a new line
 after it, and `true`. The name of a directory ends in `/`, and a symlink is
 listed by its own name without `/`. A path that is not a directory gives
 the empty str and `false`.
-`os.DirectoryTreeRemoveFon(path)` removes the file or directory at `path` and
+`os.DirectoryRemoveWithContents(path)` removes the file or directory at `path` and
 everything below it, as `rm -r` does, and returns `true` when nothing is
 left there, so a missing path is `true` too. It never removes the sandbox
 root, `.`, and a symlink below it is removed itself, never what it points
@@ -4959,10 +4959,10 @@ import "sys/os"
 func main () {
 	var names str
 	var listed bool
-	if os.DirectoryTreeCreateFon("build/logs") {
-		names, listed = os.DirectoryEntryNamesReadFof("build")
+	if os.DirectoryCreateWithParents("build/logs") {
+		names, listed = os.DirectoryReadEntryNames("build")
 		printf("%s", names)
-		bool.print(os.DirectoryTreeRemoveFon("build"))
+		bool.print(os.DirectoryRemoveWithContents("build"))
 	}
 }
 ```
@@ -5143,19 +5143,19 @@ gltext's website (https://github.com/go-gl/gltext).
 
 
 The `gltext` functions can be used to display character strings on
-windows. Different fonts can be used by loading font files using `gltext.FontTrueTypeFileWithFixedPipelineLoadFon`.
+windows. Different fonts can be used by loading font files using `gltext.FontLoadTrueTypeFileForFixedPipeline`.
 
-A font is an `i32` handle that `gltext.FontTrueTypeFileWithFixedPipelineLoadFon` returns, -1 when the
+A font is an `i32` handle that `gltext.FontLoadTrueTypeFileForFixedPipeline` returns, -1 when the
 file does not load.
 
-In the browser build the same functions rasterize the font with golang/freetype into a texture laid out as gltext lays it out, so the metrics match, and `gltext.FontTextDrawFon` draws through the WebGL fixed pipeline of `sys/gl`. It leaves the projection, blending and texture state as it found them.
+In the browser build the same functions rasterize the font with golang/freetype into a texture laid out as gltext lays it out, so the metrics match, and `gltext.FontDrawText` draws through the WebGL fixed pipeline of `sys/gl`. It leaves the projection, blending and texture state as it found them.
 
-### `gltext.FontGlyphLargestSizeInPixelsReadFof (i32) (i32, i32)`
-### `gltext.FontTrueTypeFileWithFixedPipelineLoadFon (i32, i32, i32, i32, i32) (i32)`
-### `gltext.FontTextSizeInPixelsReadFof (i32, str) (i32, i32)`
-### `gltext.FontGlyphAtTextByteIndexReadFof (i32, str, i32) (i32, i32, i32, i32, i32, i32, i32)`
-### `gltext.FontTextDrawFon`
-### `gltext.FontTextureNumberReadFof`
+### `gltext.FontReadLargestGlyphSizeInPixels (i32) (i32, i32)`
+### `gltext.FontLoadTrueTypeFileForFixedPipeline (i32, i32, i32, i32, i32) (i32)`
+### `gltext.FontComputeTextSizeInPixels (i32, str) (i32, i32)`
+### `gltext.FontReadGlyphAtTextByteIndex (i32, str, i32) (i32, i32, i32, i32, i32, i32, i32)`
+### `gltext.FontDrawText`
+### `gltext.FontReadTextureNumber`
 # [Building an executable](#table-of-contents)
 
 `cx build` compiles a program into one executable file that runs without
@@ -5214,7 +5214,7 @@ built program runs with the cap it was built with. The other run time flags
 of cx, such as `--executor`, are not recorded and take their defaults.
 
 The core includes the built-in functions, `sys/string`, `sys/regexp`,
-`sys/time`, `os.CxIrRunExitFon` of `sys/os` and the `LibraryCall` opcode. A
+`sys/time`, `os.ProgramExitWithCode` of `sys/os` and the `LibraryCall` opcode. A
 [system library](#system-libraries) is linked only when the program calls
 it and `--enable` enables it, so there is one core per set of libraries,
 `cx-core` for none, `cx-core-file`, `cx-core-file-net` and so on, and
@@ -5273,7 +5273,8 @@ A renamed opcode keeps its number and its row, which takes the new name.
 The old name and the version of the rename are kept in
 `OpcodeRenameTable` and in the `former_names` column of the CSV, the
 old name can no longer be called, and using it is a compile error that
-names the new one. An old name is never given to another opcode.
+names the new one. An old name is never given to another opcode, but a later
+rename may give it back to its own.
 
 ## Version 2611200001, 2026-11-20
 
@@ -5696,7 +5697,7 @@ The `terminal` library draws a text interface and reads its keys,
 ## Version 2612010002, 2026-12-01
 
 The system library `cxshell` (11), `sys/cxshell`, runs a shell script
-inside the executor with `cxshell.ShellScriptExecuteFon(script str) (exitCode i32, stdout
+inside the executor with `cxshell.ShellScriptExecute(script str) (exitCode i32, stdout
 str, stderr str)` (decision D172). It is off unless `--enable=cxshell`
 names it. See [The cxshell library](#the-cxshell-library).
 
@@ -6184,3 +6185,262 @@ Opcodes 1079 and 1080 are `standard_input_read_bytes_to_byte_buffer` and
 `standard_input_read_bytes_to_command_struct` of `sys/cx_host_abi`. They read bytes of the
 standard input, wait until there is at least one, and give 0 bytes at the end of the input. They
 belong to the library `terminal`. See [docs/CxHostAbi.md](docs/CxHostAbi.md).
+
+## Version 2612300001, 2026-12-30
+
+243 functions of the system libraries, `osproc.CommandWithJoinedOutputExecuteFon` and
+`cxshell.ShellScriptExecuteFon` have a new name. The order is object, verb, information, and no
+name ends with `Fof` or `Fon`. In `sys/string` and for the methods of `regexp.Regexp`, the package
+or the type is the object, so the name starts with its verb. The numbers, parameters and results
+stay the same, and so do the constants. An old name is a compile error that says the new one, also
+in `--enable` and `--disable`. A name from an older version leads straight to the name of this
+one, so `str.concat` gives `string.Concatenate`. 15 functions, such as `string.ParseDecimalI8`,
+get back a name that they had before.
+
+| Opcode | Old name | New name |
+|---|---|---|
+| 135 | `time.ClockMonotonicMillisecondsWaitFon` | `time.ClockMonotonicWaitMilliseconds` |
+| 136 | `time.UnixTimeInMillisecondsReadFof` | `time.ClockWallReadMillisecondsSince1970` |
+| 137 | `time.UnixTimeInNanosecondsReadFof` | `time.ClockWallReadNanosecondsSince1970` |
+| 190 | `os.CxIrRunExitFon` | `os.ProgramExitWithCode` |
+| 203 | `regexp.RegularExpressionWithErrorTextCompileFon` | `regexp.RegularExpressionCompileOrReturnErrorText` |
+| 204 | `regexp.RegularExpressionWithRunFaultCompileFon` | `regexp.RegularExpressionCompileOrExitProgram` |
+| 205 | `regexp.Regexp.FirstMatchTextFindFof` | `regexp.Regexp.FindFirstMatchText` |
+| 561 | `string.StringsConcatenateFof` | `string.Concatenate` |
+| 562 | `string.DecimalStringToI8ConvertFof` | `string.ParseDecimalI8` |
+| 563 | `string.DecimalStringToI16ConvertFof` | `string.ParseDecimalI16` |
+| 564 | `string.DecimalStringToI32ConvertFof` | `string.ParseDecimalI32` |
+| 565 | `string.DecimalStringToI64ConvertFof` | `string.ParseDecimalI64` |
+| 566 | `string.DecimalStringToUi8ConvertFof` | `string.ParseDecimalUi8` |
+| 567 | `string.DecimalStringToUi16ConvertFof` | `string.ParseDecimalUi16` |
+| 568 | `string.DecimalStringToUi32ConvertFof` | `string.ParseDecimalUi32` |
+| 569 | `string.DecimalStringToUi64ConvertFof` | `string.ParseDecimalUi64` |
+| 570 | `string.NumberStringToF32ConvertFof` | `string.ParseFloatF32` |
+| 571 | `string.NumberStringToF64ConvertFof` | `string.ParseFloatF64` |
+| 573 | `string.SubstringByByteRangeMakeFof` | `string.CopySubstringByByteRange` |
+| 574 | `string.SubstringFirstByteIndexFindFof` | `string.FindFirstSubstringByteIndex` |
+| 575 | `string.SubstringLastByteIndexFindFof` | `string.FindLastSubstringByteIndex` |
+| 576 | `string.SurroundingWhitespaceTrimFof` | `string.TrimSurroundingWhitespace` |
+| 586 | `string.BytesEqualToCheckFof` | `string.CheckBytesEqual` |
+| 587 | `string.HeapPointerEqualToCheckFof` | `string.CheckHeapPointersEqual` |
+| 588 | `string.BytesOrderCompareFof` | `string.CompareBytesOrder` |
+| 760 | `gltext.FontTrueTypeFileWithFixedPipelineLoadFon` | `gltext.FontLoadTrueTypeFileForFixedPipeline` |
+| 761 | `gltext.FontTrueTypeFileWithCoreProfileLoadFon` | `gltext.FontLoadTrueTypeFileForCoreProfile` |
+| 762 | `gltext.FontTextDrawFon` | `gltext.FontDrawText` |
+| 763 | `gltext.FontTextSizeInPixelsReadFof` | `gltext.FontComputeTextSizeInPixels` |
+| 764 | `gltext.FontTextureNumberReadFof` | `gltext.FontReadTextureNumber` |
+| 765 | `gltext.FontGlyphAtTextByteIndexReadFof` | `gltext.FontReadGlyphAtTextByteIndex` |
+| 766 | `gltext.FontGlyphLargestSizeInPixelsReadFof` | `gltext.FontReadLargestGlyphSizeInPixels` |
+| 767 | `gltext.FontGlyphSizeInPixelsReadFof` | `gltext.FontReadGlyphSizeInPixels` |
+| 768 | `gltext.FontGlyphTextureRectangleReadFof` | `gltext.FontReadGlyphTextureRectangle` |
+| 792 | `string.ByteCountReadFof` | `string.ReadByteCount` |
+| 793 | `string.StringToBytesConvertFof` | `string.ConvertStringToBytes` |
+| 794 | `string.BytesToStringConvertFof` | `string.ConvertBytesToString` |
+| 796 | `cipher.Blake3DigestOfBytesComputeFof` | `cipher.Blake3ComputeDigestOfBytes` |
+| 797 | `cipher.Blake3HashStateCreateFon` | `cipher.Blake3HashStateCreate` |
+| 798 | `cipher.Blake3HashStateBytesAppendFon` | `cipher.Blake3HashStateAppendBytes` |
+| 799 | `cipher.Blake3HashStateDigestComputeFof` | `cipher.Blake3HashStateComputeDigest` |
+| 800 | `cipher.Blake3HashStateReleaseFon` | `cipher.Blake3HashStateRelease` |
+| 801 | `cipher.Secp256k1SignatureVerifyFof` | `cipher.Secp256k1SignatureVerify` |
+| 802 | `cipher.Secp256k1PublicKeyFromSignatureRecoverFof` | `cipher.Secp256k1PublicKeyRecoverFromSignature` |
+| 803 | `cipher.Secp256k1SignatureCreateFon` | `cipher.Secp256k1SignatureCreate` |
+| 804 | `cipher.Secp256k1KeyPairGenerateFon` | `cipher.Secp256k1KeyPairGenerate` |
+| 805 | `net.SocketEventBatchUpdateFon` | `net.SocketsSendQueuedBytesAndCollectEvents` |
+| 806 | `net.SocketEventUnreadCountReadFof` | `net.SocketEventBatchCountUnreadEvents` |
+| 807 | `net.SocketEventNextReadFon` | `net.SocketEventBatchReadNextEvent` |
+| 808 | `net.SocketEventBatchTimeInMillisecondsReadFof` | `net.SocketEventBatchReadTimeInMilliseconds` |
+| 809 | `net.SocketEventBytesReadFon` | `net.SocketEventReadBytes` |
+| 810 | `net.SocketSendQueueBytesAppendFon` | `net.SocketSendQueueAppendBytes` |
+| 811 | `net.SocketCloseFon` | `net.SocketClose` |
+| 812 | `net.SocketTimeoutInMillisecondsSetFon` | `net.SocketSetTimeoutInMilliseconds` |
+| 813 | `net.TcpSocketListenFon` | `net.TcpSocketListen` |
+| 814 | `net.TcpSocketConnectFon` | `net.TcpSocketConnect` |
+| 815 | `net.UdpSocketBindFon` | `net.UdpSocketBind` |
+| 816 | `net.UdpSocketConnectFon` | `net.UdpSocketConnect` |
+| 817 | `net.UdpSocketEventDatagramReadFon` | `net.UdpSocketEventReadDatagram` |
+| 818 | `net.UdpSocketSendQueueDatagramAppendFon` | `net.UdpSocketSendQueueAppendDatagram` |
+| 819 | `net.UdpPeerTableAddressAddFon` | `net.UdpPeerTableAddAddress` |
+| 820 | `os.WorkingDirectoryPathReadFof` | `os.WorkingDirectoryReadPath` |
+| 821 | `os.FileAccessLogEnabledSetFon` | `os.FileAccessLogSetEnabled` |
+| 822 | `os.FileWithReadAccessOpenFon` | `os.FileOpenWithReadAccess` |
+| 823 | `os.FileCreateFon` | `os.FileCreate` |
+| 824 | `os.FileDescriptorCloseFon` | `os.FileDescriptorClose` |
+| 825 | `os.FileDescriptorOffsetSetFon` | `os.FileDescriptorSetOffset` |
+| 826 | `os.FileDescriptorStringWithByteCountReadFon` | `os.FileDescriptorReadByteCountAndString` |
+| 827 | `os.FileDescriptorF64ReadFon` | `os.FileDescriptorReadF64` |
+| 828 | `os.FileDescriptorF32ReadFon` | `os.FileDescriptorReadF32` |
+| 829 | `os.FileDescriptorUi64ReadFon` | `os.FileDescriptorReadUi64` |
+| 830 | `os.FileDescriptorUi32ReadFon` | `os.FileDescriptorReadUi32` |
+| 831 | `os.FileDescriptorUi16ReadFon` | `os.FileDescriptorReadUi16` |
+| 832 | `os.FileDescriptorUi8ReadFon` | `os.FileDescriptorReadUi8` |
+| 833 | `os.FileDescriptorI64ReadFon` | `os.FileDescriptorReadI64` |
+| 834 | `os.FileDescriptorI32ReadFon` | `os.FileDescriptorReadI32` |
+| 835 | `os.FileDescriptorI16ReadFon` | `os.FileDescriptorReadI16` |
+| 836 | `os.FileDescriptorI8ReadFon` | `os.FileDescriptorReadI8` |
+| 837 | `os.FileDescriptorBoolReadFon` | `os.FileDescriptorReadBool` |
+| 838 | `os.FileDescriptorF64SliceReadFon` | `os.FileDescriptorReadF64Slice` |
+| 839 | `os.FileDescriptorF32SliceReadFon` | `os.FileDescriptorReadF32Slice` |
+| 840 | `os.FileDescriptorUi64SliceReadFon` | `os.FileDescriptorReadUi64Slice` |
+| 841 | `os.FileDescriptorUi32SliceReadFon` | `os.FileDescriptorReadUi32Slice` |
+| 842 | `os.FileDescriptorUi16SliceReadFon` | `os.FileDescriptorReadUi16Slice` |
+| 843 | `os.FileDescriptorUi8SliceReadFon` | `os.FileDescriptorReadUi8Slice` |
+| 844 | `os.FileDescriptorI64SliceReadFon` | `os.FileDescriptorReadI64Slice` |
+| 845 | `os.FileDescriptorI32SliceReadFon` | `os.FileDescriptorReadI32Slice` |
+| 846 | `os.FileDescriptorI16SliceReadFon` | `os.FileDescriptorReadI16Slice` |
+| 847 | `os.FileDescriptorI8SliceReadFon` | `os.FileDescriptorReadI8Slice` |
+| 848 | `os.FileTextReadFof` | `os.FileReadAllText` |
+| 849 | `os.FileDescriptorStringWithByteCountWriteFon` | `os.FileDescriptorWriteByteCountAndString` |
+| 850 | `os.FileDescriptorF64WriteFon` | `os.FileDescriptorWriteF64` |
+| 851 | `os.FileDescriptorF32WriteFon` | `os.FileDescriptorWriteF32` |
+| 852 | `os.FileDescriptorUi64WriteFon` | `os.FileDescriptorWriteUi64` |
+| 853 | `os.FileDescriptorUi32WriteFon` | `os.FileDescriptorWriteUi32` |
+| 854 | `os.FileDescriptorUi16WriteFon` | `os.FileDescriptorWriteUi16` |
+| 855 | `os.FileDescriptorUi8WriteFon` | `os.FileDescriptorWriteUi8` |
+| 856 | `os.FileDescriptorI64WriteFon` | `os.FileDescriptorWriteI64` |
+| 857 | `os.FileDescriptorI32WriteFon` | `os.FileDescriptorWriteI32` |
+| 858 | `os.FileDescriptorI16WriteFon` | `os.FileDescriptorWriteI16` |
+| 859 | `os.FileDescriptorI8WriteFon` | `os.FileDescriptorWriteI8` |
+| 860 | `os.FileDescriptorBoolWriteFon` | `os.FileDescriptorWriteBool` |
+| 861 | `os.FileDescriptorF64SliceWriteFon` | `os.FileDescriptorWriteF64Slice` |
+| 862 | `os.FileDescriptorF32SliceWriteFon` | `os.FileDescriptorWriteF32Slice` |
+| 863 | `os.FileDescriptorUi64SliceWriteFon` | `os.FileDescriptorWriteUi64Slice` |
+| 864 | `os.FileDescriptorUi32SliceWriteFon` | `os.FileDescriptorWriteUi32Slice` |
+| 865 | `os.FileDescriptorUi16SliceWriteFon` | `os.FileDescriptorWriteUi16Slice` |
+| 866 | `os.FileDescriptorUi8SliceWriteFon` | `os.FileDescriptorWriteUi8Slice` |
+| 867 | `os.FileDescriptorI64SliceWriteFon` | `os.FileDescriptorWriteI64Slice` |
+| 868 | `os.FileDescriptorI32SliceWriteFon` | `os.FileDescriptorWriteI32Slice` |
+| 869 | `os.FileDescriptorI16SliceWriteFon` | `os.FileDescriptorWriteI16Slice` |
+| 870 | `os.FileDescriptorI8SliceWriteFon` | `os.FileDescriptorWriteI8Slice` |
+| 873 | `os.FileWithReadWriteAccessOpenFon` | `os.FileOpenWithReadWriteAccess` |
+| 874 | `os.FileDescriptorSyncFon` | `os.FileDescriptorSyncWrittenBytesToDisk` |
+| 875 | `os.FileRemoveFon` | `os.FileRemove` |
+| 876 | `os.CommandLineArgumentCountReadFof` | `os.CommandLineReadArgumentCount` |
+| 877 | `os.CommandLineArgumentBytesReadFon` | `os.CommandLineReadArgumentBytes` |
+| 878 | `os.StandardInputLineReadFon` | `os.StandardInputReadLine` |
+| 879 | `os.StandardOutputBufferFlushFon` | `os.StandardOutputFlushBuffer` |
+| 880 | `reflect.CxValueTypeReadFof` | `reflect.CxValueReadType` |
+| 881 | `reflect.CxTypeKindReadFof` | `reflect.CxTypeReadKind` |
+| 882 | `reflect.CxTypeNameGidReadFof` | `reflect.CxTypeReadNameGid` |
+| 883 | `reflect.CxTypeSizeInBytesReadFof` | `reflect.CxTypeReadSizeInBytes` |
+| 884 | `reflect.CxTypeAlignmentInBytesReadFof` | `reflect.CxTypeReadAlignmentInBytes` |
+| 885 | `reflect.CxStructFieldCountReadFof` | `reflect.CxStructReadFieldCount` |
+| 886 | `reflect.CxStructFieldNameGidReadFof` | `reflect.CxStructReadFieldNameGid` |
+| 887 | `reflect.CxStructFieldTypeReadFof` | `reflect.CxStructReadFieldType` |
+| 888 | `reflect.CxStructFieldOffsetInBytesFromStructStartReadFof` | `reflect.CxStructReadFieldOffsetInBytes` |
+| 889 | `reflect.CxStructFieldOrdinalByNameFindFof` | `reflect.CxStructFindFieldOrdinalByNameGid` |
+| 890 | `reflect.CxStructFieldBytesReadFon` | `reflect.CxStructReadFieldBytes` |
+| 891 | `reflect.CxStructFieldBytesWriteFon` | `reflect.CxStructWriteFieldBytes` |
+| 892 | `reflect.CxStructMethodCountReadFof` | `reflect.CxStructReadMethodCount` |
+| 893 | `reflect.CxStructMethodNameGidReadFof` | `reflect.CxStructReadMethodNameGid` |
+| 894 | `reflect.CxStructMethodFunctionReadFof` | `reflect.CxStructReadMethodFunction` |
+| 895 | `reflect.CxArrayElementCountReadFof` | `reflect.CxArrayReadElementCount` |
+| 896 | `reflect.CxArrayElementTypeReadFof` | `reflect.CxArrayReadElementType` |
+| 897 | `reflect.CxSliceElementTypeReadFof` | `reflect.CxSliceReadElementType` |
+| 898 | `reflect.CxPointerTargetTypeReadFof` | `reflect.CxPointerReadTargetType` |
+| 899 | `reflect.CxFunctionNameGidReadFof` | `reflect.CxFunctionReadNameGid` |
+| 900 | `reflect.CxFunctionInputCountReadFof` | `reflect.CxFunctionReadInputCount` |
+| 901 | `reflect.CxFunctionInputTypeReadFof` | `reflect.CxFunctionReadInputType` |
+| 902 | `reflect.CxFunctionOutputCountReadFof` | `reflect.CxFunctionReadOutputCount` |
+| 903 | `reflect.CxFunctionOutputTypeReadFof` | `reflect.CxFunctionReadOutputType` |
+| 904 | `reflect.CxStringPoolTextReadFon` | `reflect.CxStringPoolReadText` |
+| 905 | `serialize.CxTypeEncodedSizeInBytesComputeFof` | `serialize.CxTypeComputeEncodedSizeInBytes` |
+| 906 | `serialize.CxValueToBytesEncodeFon` | `serialize.CxValueEncodeToBytes` |
+| 907 | `serialize.CxValueFromBytesDecodeFon` | `serialize.CxValueDecodeFromBytes` |
+| 908 | `meta.CxStructDefinitionStartFon` | `meta.CxStructDefinitionStart` |
+| 909 | `meta.CxStructDefinitionFieldAppendFon` | `meta.CxStructDefinitionAppendField` |
+| 910 | `meta.CxStructDefinitionMethodAppendFon` | `meta.CxStructDefinitionAppendMethod` |
+| 911 | `meta.CxStructDefinitionFinishFon` | `meta.CxStructDefinitionFinish` |
+| 912 | `meta.CxArrayTypeCreateFon` | `meta.CxArrayTypeCreate` |
+| 913 | `meta.CxSliceTypeCreateFon` | `meta.CxSliceTypeCreate` |
+| 914 | `meta.CxPointerTypeCreateFon` | `meta.CxPointerTypeCreate` |
+| 915 | `meta.CxFunctionDefinitionStartFon` | `meta.CxFunctionDefinitionStart` |
+| 916 | `meta.CxFunctionDefinitionInputAppendFon` | `meta.CxFunctionDefinitionAppendInput` |
+| 917 | `meta.CxFunctionDefinitionOutputAppendFon` | `meta.CxFunctionDefinitionAppendOutput` |
+| 918 | `meta.CxFunctionDefinitionFinishFon` | `meta.CxFunctionDefinitionFinish` |
+| 919 | `meta.CxPackageDefinitionStartFon` | `meta.CxPackageDefinitionStart` |
+| 920 | `meta.CxPackageDefinitionFinishFon` | `meta.CxPackageDefinitionFinish` |
+| 921 | `meta.CxPackageDefinitionNameGidReadFof` | `meta.CxPackageDefinitionReadNameGid` |
+| 922 | `meta.CxStringPoolTextAppendFon` | `meta.CxStringPoolAppendText` |
+| 923 | `cxir.CxIrImageRunningReadFof` | `cxir.CxIrRunReadImageGid` |
+| 924 | `cxir.CxIrImageCreateFon` | `cxir.CxIrImageCreate` |
+| 925 | `cxir.CxIrImageFunctionCountReadFof` | `cxir.CxIrImageReadFunctionCount` |
+| 926 | `cxir.CxIrImageMainFunctionIndexReadFof` | `cxir.CxIrImageReadMainFunctionIndex` |
+| 927 | `cxir.CxIrImageInitializationFunctionIndexReadFof` | `cxir.CxIrImageReadInitializationFunctionIndex` |
+| 928 | `cxir.CxIrImageStackSizeInBytesReadFof` | `cxir.CxIrImageReadStackSizeInBytes` |
+| 929 | `cxir.CxIrImageInitialMemoryStartAddressReadFof` | `cxir.CxIrImageReadInitialMemoryStartAddress` |
+| 930 | `cxir.CxIrImageInitialMemoryBytesReadFon` | `cxir.CxIrImageReadInitialMemoryBytes` |
+| 931 | `cxir.CxIrImageInitialMemoryBytesWriteFon` | `cxir.CxIrImageWriteInitialMemoryBytes` |
+| 932 | `cxir.CxIrImageToFileBytesEncodeFon` | `cxir.CxIrImageEncodeToFileBytes` |
+| 933 | `cxir.CxIrImageFromFileBytesDecodeFon` | `cxir.CxIrImageDecodeFromFileBytes` |
+| 934 | `cxir.CxIrImageExecuteFon` | `cxir.CxIrImageExecute` |
+| 935 | `cxir.CxIrFunctionNameGidReadFof` | `cxir.CxIrFunctionReadNameGid` |
+| 936 | `cxir.CxIrFunctionFrameSizeInBytesReadFof` | `cxir.CxIrFunctionReadFrameSizeInBytes` |
+| 937 | `cxir.CxIrFunctionInputCountReadFof` | `cxir.CxIrFunctionReadInputCount` |
+| 938 | `cxir.CxIrFunctionInputSlotReadFon` | `cxir.CxIrFunctionReadInputSlot` |
+| 939 | `cxir.CxIrFunctionOutputCountReadFof` | `cxir.CxIrFunctionReadOutputCount` |
+| 940 | `cxir.CxIrFunctionOutputSlotReadFon` | `cxir.CxIrFunctionReadOutputSlot` |
+| 941 | `cxir.CxIrFunctionLocalVariableCountReadFof` | `cxir.CxIrFunctionReadLocalVariableCount` |
+| 942 | `cxir.CxIrFunctionLocalVariableReadFon` | `cxir.CxIrFunctionReadLocalVariable` |
+| 943 | `cxir.CxIrFunctionAppendFon` | `cxir.CxIrImageAppendFunction` |
+| 944 | `cxir.CxIrFunctionInstructionCountReadFof` | `cxir.CxIrFunctionReadInstructionCount` |
+| 945 | `cxir.CxIrFunctionInstructionReadFon` | `cxir.CxIrFunctionReadInstruction` |
+| 946 | `cxir.CxIrFunctionInstructionWriteFon` | `cxir.CxIrFunctionWriteInstruction` |
+| 947 | `cxir.CxIrFunctionInstructionAppendFon` | `cxir.CxIrFunctionAppendInstruction` |
+| 948 | `cxir.CxIrOpcodeNameGidReadFof` | `cxir.CxIrOpcodeReadNameGid` |
+| 949 | `cxir.CxIrOpcodeByNameFindFof` | `cxir.CxIrOpcodeFindByNameGid` |
+| 950 | `cxir.CxIrOpcodeLibraryRequiredCheckFof` | `cxir.CxIrOpcodeCheckNeedsLibraryEnabled` |
+| 951 | `cxir.CxIrFunctionSourceLineAtProgramCounterReadFon` | `cxir.CxIrFunctionReadSourceLineAtProgramCounter` |
+| 952 | `cxir.CxIrImageSourceFileNameGidReadFof` | `cxir.CxIrImageReadSourceFileNameGid` |
+| 953 | `cxir.CxIrImageMainFunctionIndexSetFon` | `cxir.CxIrImageSetMainFunctionIndex` |
+| 954 | `cxir.CxIrImageLocalVariableNameGidReadFof` | `cxir.CxIrImageReadLocalVariableNameGid` |
+| 955 | `cxir.CxStringPoolTextAppendFon` | `cxir.CxStringPoolAppendText` |
+| 956 | `cxir.CxStringPoolTextReadFon` | `cxir.CxStringPoolReadText` |
+| 957 | `cxir.CxIrImageReleaseFon` | `cxir.CxIrImageRelease` |
+| 958 | `compiler.CxCompilerSourceFileAppendFon` | `compiler.CxCompilerAppendSourceFile` |
+| 959 | `compiler.CxCompilerSourceFilesParseFon` | `compiler.CxCompilerParseSourceFiles` |
+| 960 | `compiler.CxCompilerAstErrorCountReadFof` | `compiler.CxAstReadErrorCount` |
+| 961 | `compiler.CxCompilerAstToCxIrImageConvertFon` | `compiler.CxAstConvertToCxIrImage` |
+| 962 | `compiler.CxCompilerSourceFilesCompileFon` | `compiler.CxCompilerCompileSourceFiles` |
+| 963 | `compiler.CxCompilerErrorCountReadFof` | `compiler.CxCompilerReadErrorCount` |
+| 964 | `compiler.CxCompilerErrorTextReadFon` | `compiler.CxCompilerReadErrorText` |
+| 965 | `compiler.CxCompilerErrorSourceLineNumberReadFof` | `compiler.CxCompilerReadErrorSourceLineNumber` |
+| 966 | `compiler.CxAstPackageCountReadFof` | `compiler.CxAstReadPackageCount` |
+| 967 | `compiler.CxAstPackageNameGidReadFof` | `compiler.CxAstPackageReadNameGid` |
+| 968 | `compiler.CxAstPackageFunctionCountReadFof` | `compiler.CxAstPackageReadFunctionCount` |
+| 969 | `compiler.CxAstPackageFunctionReadFon` | `compiler.CxAstPackageReadFunction` |
+| 970 | `compiler.CxAstPackageStructCountReadFof` | `compiler.CxAstPackageReadStructCount` |
+| 971 | `compiler.CxAstPackageStructTypeReadFon` | `compiler.CxAstPackageReadStructType` |
+| 972 | `compiler.CxAstPackageGlobalVariableCountReadFof` | `compiler.CxAstPackageReadGlobalVariableCount` |
+| 973 | `compiler.CxAstPackageGlobalVariableNameGidReadFof` | `compiler.CxAstPackageReadGlobalVariableNameGid` |
+| 974 | `compiler.CxCompilerAstReleaseFon` | `compiler.CxAstRelease` |
+| 975 | `os.DirectoryTreeCreateFon` | `os.DirectoryCreateWithParents` |
+| 976 | `os.DirectoryTreeRemoveFon` | `os.DirectoryRemoveWithContents` |
+| 977 | `os.DirectoryEntryNamesReadFof` | `os.DirectoryReadEntryNames` |
+| 978 | `osproc.CommandWithSeparateOutputsExecuteFon` | `osproc.CommandExecuteWithSeparateOutputs` |
+| 979 | `osproc.CommandStartFon` | `osproc.CommandStart` |
+| 980 | `osproc.CommandRunningCheckFof` | `osproc.CommandCheckRunning` |
+| 981 | `osproc.CommandKillFon` | `osproc.CommandKill` |
+| 982 | `osproc.CommandEndWaitFon` | `osproc.CommandWaitUntilFinished` |
+| 983 | `osproc.EnvironmentVariableReadFof` | `osproc.EnvironmentVariableRead` |
+| 984 | `cipher.Sha256DigestOfBytesComputeFof` | `cipher.Sha256ComputeDigestOfBytes` |
+| 985 | `cipher.HmacSha256AuthenticationCodeComputeFof` | `cipher.HmacSha256ComputeAuthenticationCode` |
+| 986 | `cipher.ChaCha20Poly1305PlaintextEncryptFof` | `cipher.ChaCha20Poly1305EncryptPlaintext` |
+| 987 | `cipher.ChaCha20Poly1305CiphertextDecryptFof` | `cipher.ChaCha20Poly1305DecryptCiphertext` |
+| 988 | `cipher.Secp256k1PublicKeyFromSecretKeyDeriveFof` | `cipher.Secp256k1PublicKeyDeriveFromSecretKey` |
+| 989 | `cipher.Secp256k1SharedSecretDeriveFof` | `cipher.Secp256k1SharedSecretDerive` |
+| 990 | `cipher.MlKem768KeyPairGenerateFon` | `cipher.MlKem768KeyPairGenerate` |
+| 991 | `cipher.MlKem768EncapsulationKeyFromSeedDeriveFof` | `cipher.MlKem768EncapsulationKeyDeriveFromSeed` |
+| 992 | `cipher.MlKem768SharedKeyEncapsulateFon` | `cipher.MlKem768SharedKeyEncapsulate` |
+| 993 | `cipher.MlKem768SharedKeyFromRandomBytesEncapsulateFof` | `cipher.MlKem768SharedKeyEncapsulateWithGivenRandomBytes` |
+| 994 | `cipher.MlKem768SharedKeyDecapsulateFof` | `cipher.MlKem768SharedKeyDecapsulate` |
+| 1007 | `os.TerminalWindowSizeReadFof` | `os.TerminalReadWindowSize` |
+| 1008 | `os.TerminalScreenClearFon` | `os.TerminalClearScreen` |
+| 1009 | `os.TerminalCursorMoveFon` | `os.TerminalMoveCursor` |
+| 1010 | `os.TerminalCursorVisibilitySetFon` | `os.TerminalSetCursorVisible` |
+| 1011 | `os.TerminalTextStyleSetFon` | `os.TerminalSetTextStyle` |
+| 1012 | `os.TerminalRawInputModeSetFon` | `os.TerminalSetRawInputMode` |
+| 1013 | `os.TerminalPressedKeyCodeReadFon` | `os.TerminalReadPressedKeyCode` |
+| 1043 | `net.TcpSocketSendWaitEnabledSetFon` | `net.TcpSocketSetWaitForSlowReceiver` |
+| 1044 | `net.TcpSocketReceivePauseEnabledSetFon` | `net.TcpSocketSetReceivePaused` |
+| `LibraryCall` | `osproc.CommandWithJoinedOutputExecuteFon` | `osproc.CommandExecuteWithJoinedOutput` |
+| `LibraryCall` | `cxshell.ShellScriptExecuteFon` | `cxshell.ShellScriptExecute` |

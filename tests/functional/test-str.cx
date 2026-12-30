@@ -32,10 +32,10 @@ func testSTRFunctions () () { global gStr
 	part1 = "Hello"
 	part2 = "Bye"
 
-	result = string.StringsConcatenateFof(part1, part2)
+	result = string.Concatenate(part1, part2)
 
-	test(string.StringsConcatenateFof(part1, part2), "HelloBye", "")
-	test(string.StringsConcatenateFof("One", "Two"), "OneTwo", "")
+	test(string.Concatenate(part1, part2), "HelloBye", "")
+	test(string.Concatenate("One", "Two"), "OneTwo", "")
 	test(result, "HelloBye", "")
 
 	var lStr str
@@ -45,22 +45,22 @@ func testSTRFunctions () () { global gStr
 	test(gStr, "Global", "global strings error")
 	test(lStr, "Local", "local strings error")
 
-	test(string.BytesOrderCompareFof("foo", "bar"), 1, "string.BytesOrderCompareFof() error")
-	test(string.BytesOrderCompareFof("bar", "foo"), -1, "string.BytesOrderCompareFof() error")
+	test(string.CompareBytesOrder("foo", "bar"), 1, "string.CompareBytesOrder() error")
+	test(string.CompareBytesOrder("bar", "foo"), -1, "string.CompareBytesOrder() error")
 
-	test(string.BytesEqualToCheckFof("foo", "foo"), true, "string.BytesEqualToCheckFof() error")
-	test(string.BytesEqualToCheckFof("foo", "bar"), false, "string.BytesEqualToCheckFof() error")
+	test(string.CheckBytesEqual("foo", "foo"), true, "string.CheckBytesEqual() error")
+	test(string.CheckBytesEqual("foo", "bar"), false, "string.CheckBytesEqual() error")
 
 	test(len("Foo bar"), 7, "len() error")
 
-	test(string.StringsConcatenateFof("Hello ", "World"), "Hello World", "string.StringsConcatenateFof() error")
+	test(string.Concatenate("Hello ", "World"), "Hello World", "string.Concatenate() error")
 
 	var concStr str
-	concStr = string.StringsConcatenateFof("Hello, ", "world!")
+	concStr = string.Concatenate("Hello, ", "world!")
 	test(concStr, "Hello, world!", "")
 
-	test(string.StringsConcatenateFof("meow ", "woof"), "meow woof", "")
-	test(string.StringsConcatenateFof(string.StringsConcatenateFof("meow ", "woof "), "tweet"), "meow woof tweet", "")
+	test(string.Concatenate("meow ", "woof"), "meow woof", "")
+	test(string.Concatenate(string.Concatenate("meow ", "woof "), "tweet"), "meow woof tweet", "")
 
 	// Just testing that the parser is able to recognize escaped double quotes.
 	test("\"hello\"", "\"hello\"", "")

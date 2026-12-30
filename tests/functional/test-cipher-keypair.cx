@@ -9,14 +9,14 @@ import "sys/string"
 func main() {
 	var pubKey []ui8
 	var secKey []ui8
-	pubKey, secKey = cipher.Secp256k1KeyPairGenerateFon()
-	var digest []ui8 = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("skycoin-cx#510"))
+	pubKey, secKey = cipher.Secp256k1KeyPairGenerate()
+	var digest []ui8 = cipher.Blake3ComputeDigestOfBytes(string.ConvertStringToBytes("skycoin-cx#510"))
 	var signature []ui8
 	var signed bool
-	signature, signed = cipher.Secp256k1SignatureCreateFon(digest, secKey)
+	signature, signed = cipher.Secp256k1SignatureCreate(digest, secKey)
 	var recovered []ui8
 	var recoveredOk bool
-	recovered, recoveredOk = cipher.Secp256k1PublicKeyFromSignatureRecoverFof(digest, signature)
-	printf("%d %d %v %d %v\n", len(pubKey), len(secKey), signed, len(signature), cipher.Secp256k1SignatureVerifyFof(digest, signature, pubKey))
-	printf("%v %v\n", recoveredOk, string.BytesEqualToCheckFof(string.BytesToStringConvertFof(recovered), string.BytesToStringConvertFof(pubKey)))
+	recovered, recoveredOk = cipher.Secp256k1PublicKeyRecoverFromSignature(digest, signature)
+	printf("%d %d %v %d %v\n", len(pubKey), len(secKey), signed, len(signature), cipher.Secp256k1SignatureVerify(digest, signature, pubKey))
+	printf("%v %v\n", recoveredOk, string.CheckBytesEqual(string.ConvertBytesToString(recovered), string.ConvertBytesToString(pubKey)))
 }

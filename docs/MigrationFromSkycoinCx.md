@@ -37,7 +37,7 @@ The new `cx` answers
 ```
 error: old.cx:6:12 function 'add' uses global 'counter' without declaring it, add global counter at the top of its body
 error: old.cx:11:2 str.print was renamed to string.PrintLine in language version 2611200002, import "sys/string"
-error: old.cx:11:12 str.concat was renamed to string.StringsConcatenateFof in language version 2612290005, import "sys/string"
+error: old.cx:11:12 str.concat was renamed to string.Concatenate in language version 2612300001, import "sys/string"
 error: old.cx:11:43 function 'main' uses global 'counter' without declaring it, add global counter at the top of its body
 ```
 
@@ -58,7 +58,7 @@ func add(n i32) {
 func main() {
 	global counter
 	add(2)
-	string.PrintLine(string.StringsConcatenateFof("counter ", i32.str(counter)))
+	string.PrintLine(string.Concatenate("counter ", i32.str(counter)))
 }
 ```
 

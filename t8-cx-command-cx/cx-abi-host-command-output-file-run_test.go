@@ -52,7 +52,7 @@ func hostAbiReplayEqualCheck(t *testing.T, name string) {
 }
 
 // The program copies the first byte of in.txt and the count its argument names,
-// and ends with os.CxIrRunExitFon.
+// and ends with os.ProgramExitWithCode.
 const hostAbiReplaySource = `package main
 
 import "sys/cx_host_abi"
@@ -65,7 +65,7 @@ func main() {
 	buffer, address, created := cx_host_abi.byte_buffer_create(8L)
 	count, error := cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer(file, 0L, buffer, 0L, BYTECOUNT)
 	printf("%d %d %d\n", count, error, cx_host_abi.byte_buffer_memory[address])
-	os.CxIrRunExitFon(3)
+	os.ProgramExitWithCode(3)
 }
 `
 

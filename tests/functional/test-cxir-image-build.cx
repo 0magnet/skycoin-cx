@@ -7,41 +7,41 @@ import "sys/cxir"
 // and both copies run in a fresh machine (decision D153).
 
 func nameOf(text [24]ui8, length i32) (name i64) {
-	name = cxir.CxStringPoolTextAppendFon(text, length)
+	name = cxir.CxStringPoolAppendText(text, length)
 }
 
 func opcodeOf(text [24]ui8, length i32) (opcode ui16) {
-	opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(nameOf(text, length)))
+	opcode = i32.ui16(cxir.CxIrOpcodeFindByNameGid(nameOf(text, length)))
 }
 
 // imageBuild returns an image whose main prints value, run on the i32 the
 // data segment starts with.
 func imageBuild(value ui8) (image i64) {
-	image = cxir.CxIrImageCreateFon()
-	var function i32 = cxir.CxIrFunctionAppendFon(image, nameOf([24]ui8{109UB, 97UB, 105UB, 110UB}, 4), 0)
-	var status i32 = cxir.CxIrImageMainFunctionIndexSetFon(image, function)
+	image = cxir.CxIrImageCreate()
+	var function i32 = cxir.CxIrImageAppendFunction(image, nameOf([24]ui8{109UB, 97UB, 105UB, 110UB}, 4), 0)
+	var status i32 = cxir.CxIrImageSetMainFunctionIndex(image, function)
 	var data [4]ui8
 	data[0] = value
-	status = cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
+	status = cxir.CxIrImageWriteInitialMemoryBytes(image, 0, data)
 	var in cxir.CxInstruction
 	in.Opcode = opcodeOf([24]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)
-	in.A = i32.ui32(cxir.CxIrImageInitialMemoryStartAddressReadFof(image))
-	var pc i32 = cxir.CxIrFunctionInstructionAppendFon(image, function, in)
+	in.A = i32.ui32(cxir.CxIrImageReadInitialMemoryStartAddress(image))
+	var pc i32 = cxir.CxIrFunctionAppendInstruction(image, function, in)
 	in.Opcode = opcodeOf([24]ui8{82UB, 101UB, 116UB, 117UB, 114UB, 110UB}, 6)
 	in.A = 0U
-	pc = cxir.CxIrFunctionInstructionAppendFon(image, function, in)
+	pc = cxir.CxIrFunctionAppendInstruction(image, function, in)
 }
 
 func main() {
 	var image i64 = imageBuild(42UB)
-	printf("functions %d, main %d, %d instructions, stack %d, data at %d\n", cxir.CxIrImageFunctionCountReadFof(image), cxir.CxIrImageMainFunctionIndexReadFof(image), cxir.CxIrFunctionInstructionCountReadFof(image, 0), cxir.CxIrImageStackSizeInBytesReadFof(image), cxir.CxIrImageInitialMemoryStartAddressReadFof(image))
-	printf("run %d\n", cxir.CxIrImageExecuteFon(image))
+	printf("functions %d, main %d, %d instructions, stack %d, data at %d\n", cxir.CxIrImageReadFunctionCount(image), cxir.CxIrImageReadMainFunctionIndex(image), cxir.CxIrFunctionReadInstructionCount(image, 0), cxir.CxIrImageReadStackSizeInBytes(image), cxir.CxIrImageReadInitialMemoryStartAddress(image))
+	printf("run %d\n", cxir.CxIrImageExecute(image))
 
 	var file [1024]ui8
 	var again [1024]ui8
-	var size i32 = cxir.CxIrImageToFileBytesEncodeFon(image, file)
-	var decoded i64 = cxir.CxIrImageFromFileBytesDecodeFon(file, size)
-	var equal bool = size == cxir.CxIrImageToFileBytesEncodeFon(decoded, again)
+	var size i32 = cxir.CxIrImageEncodeToFileBytes(image, file)
+	var decoded i64 = cxir.CxIrImageDecodeFromFileBytes(file, size)
+	var equal bool = size == cxir.CxIrImageEncodeToFileBytes(decoded, again)
 	var i i32
 	for i = 0; i < size; i++ {
 		if file[i] != again[i] {
@@ -49,30 +49,30 @@ func main() {
 		}
 	}
 	printf("encoded %d bytes, encoded again equal %v\n", size, equal)
-	printf("run decoded %d\n", cxir.CxIrImageExecuteFon(decoded))
+	printf("run decoded %d\n", cxir.CxIrImageExecute(decoded))
 	var short [16]ui8
-	printf("encode into 16 bytes %d, decode a cut file %d\n", cxir.CxIrImageToFileBytesEncodeFon(image, short), cxir.CxIrImageFromFileBytesDecodeFon(file, size-1))
+	printf("encode into 16 bytes %d, decode a cut file %d\n", cxir.CxIrImageEncodeToFileBytes(image, short), cxir.CxIrImageDecodeFromFileBytes(file, size-1))
 	file[9] = file[9] + 1UB
-	printf("decode a file of another version %d\n", cxir.CxIrImageFromFileBytesDecodeFon(file, size))
+	printf("decode a file of another version %d\n", cxir.CxIrImageDecodeFromFileBytes(file, size))
 
 	var in cxir.CxInstruction
 	var read [4]ui8
 	in.Opcode = opcodeOf([24]ui8{74UB, 117UB, 109UB, 112UB}, 4)
 	in.M = 9U
 	var broken i64 = imageBuild(7UB)
-	printf("write a jump past the end %d, run %d\n", cxir.CxIrFunctionInstructionWriteFon(broken, 0, 1, in), cxir.CxIrImageExecuteFon(broken))
+	printf("write a jump past the end %d, run %d\n", cxir.CxIrFunctionWriteInstruction(broken, 0, 1, in), cxir.CxIrImageExecute(broken))
 	in.M = 0U
 	in.Opcode = opcodeOf([24]ui8{82UB, 101UB, 116UB, 117UB, 114UB, 110UB}, 6)
-	var restored i32 = cxir.CxIrFunctionInstructionWriteFon(broken, 0, 1, in)
+	var restored i32 = cxir.CxIrFunctionWriteInstruction(broken, 0, 1, in)
 	in.Opcode = opcodeOf([24]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)
 	in.A = 4000000U
-	printf("write a print outside memory %d, run %d\n", cxir.CxIrFunctionInstructionWriteFon(broken, 0, 0, in), cxir.CxIrImageExecuteFon(broken))
+	printf("write a print outside memory %d, run %d\n", cxir.CxIrFunctionWriteInstruction(broken, 0, 0, in), cxir.CxIrImageExecute(broken))
 	in.Opcode = 0UH
-	printf("write an invalid opcode %d, append to no function %d\n", cxir.CxIrFunctionInstructionWriteFon(broken, 0, 0, in), cxir.CxIrFunctionInstructionAppendFon(broken, 5, in))
+	printf("write an invalid opcode %d, append to no function %d\n", cxir.CxIrFunctionWriteInstruction(broken, 0, 0, in), cxir.CxIrFunctionAppendInstruction(broken, 5, in))
 
-	var current i64 = cxir.CxIrImageRunningReadFof()
-	printf("write to the running image %d, append to it %d, run it %d\n", cxir.CxIrImageInitialMemoryBytesWriteFon(current, 0, read), cxir.CxIrFunctionAppendFon(current, nameOf([24]ui8{102UB}, 1), 0), cxir.CxIrImageExecuteFon(current))
-	printf("read the data of the copy %d, first byte %d\n", cxir.CxIrImageInitialMemoryBytesReadFon(decoded, 0, read), read[0])
-	var fourth i64 = cxir.CxIrImageCreateFon()
-	printf("store full after %d images, create %d, decode %d\n", restored + 4, cxir.CxIrImageCreateFon(), cxir.CxIrImageFromFileBytesDecodeFon(again, size))
+	var current i64 = cxir.CxIrRunReadImageGid()
+	printf("write to the running image %d, append to it %d, run it %d\n", cxir.CxIrImageWriteInitialMemoryBytes(current, 0, read), cxir.CxIrImageAppendFunction(current, nameOf([24]ui8{102UB}, 1), 0), cxir.CxIrImageExecute(current))
+	printf("read the data of the copy %d, first byte %d\n", cxir.CxIrImageReadInitialMemoryBytes(decoded, 0, read), read[0])
+	var fourth i64 = cxir.CxIrImageCreate()
+	printf("store full after %d images, create %d, decode %d\n", restored + 4, cxir.CxIrImageCreate(), cxir.CxIrImageDecodeFromFileBytes(again, size))
 }

@@ -10,7 +10,7 @@ import (
 )
 
 // A font is an i32 handle into State.CxfxFontTable, returned by
-// gltext.FontTrueTypeFileWithFixedPipelineLoadFon, see #432. A file that does not load returns -1.
+// gltext.FontLoadTrueTypeFileForFixedPipeline, see #432. A file that does not load returns -1.
 func loadTrueType(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, fixedPipeline bool) {
 	fontIndex := int32(-1)
 	if file := prgrm.ProgramFileGet(inputs[0].I32Get(prgrm)); file != nil {
