@@ -27,7 +27,7 @@ func (prgrm *CXProgram) ProgramFileLogOf() *sandbox.FileAccessLog {
 	return &prgrm.ProgramRun.CxIrRunFiles.HostCommandFileExecutorStateLog
 }
 
-// ProgramFileLogEnable turns the file log of prgrm on or off, by os.FileAccessLogEnabledSetFon
+// ProgramFileLogEnable turns the file log of prgrm on or off, by os.FileAccessLogSetEnabled
 // or cx --debug-file-access. It goes to the standard output of prgrm.
 func (prgrm *CXProgram) ProgramFileLogEnable(enable bool) {
 	prgrm.ProgramRun.CxIrRunFiles.HostCommandFileExecutorStateLog = sandbox.FileAccessLog{}

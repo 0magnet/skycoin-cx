@@ -12,7 +12,7 @@ import (
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 )
 
-// programRunTestSource prints, asks osproc.CommandWithJoinedOutputExecuteFon a command that no process
+// programRunTestSource prints, asks osproc.CommandExecuteWithJoinedOutput a command that no process
 // answers, prints the answer and exits with 7 before its last print.
 const programRunTestSource = `package main
 
@@ -21,17 +21,17 @@ import "sys/osproc"
 
 func main() {
 	printf("before\n")
-	runError, code, output := osproc.CommandWithJoinedOutputExecuteFon("agent-client ask 'two words'", 0, 0, ".")
+	runError, code, output := osproc.CommandExecuteWithJoinedOutput("agent-client ask 'two words'", 0, 0, ".")
 	printf("%d %d %s", runError, code, output)
-	os.CxIrRunExitFon(7)
+	os.ProgramExitWithCode(7)
 	printf("after\n")
 }
 `
 
 // SourceFilesExecuteFon writes the output of the program to its writers and not to
-// os.Stdout, answers osproc.CommandWithJoinedOutputExecuteFon with the Go runner without starting a
+// os.Stdout, answers osproc.CommandExecuteWithJoinedOutput with the Go runner without starting a
 // process, traces the answer as cx traces a process, and returns the code
-// of os.CxIrRunExitFon without ending the test process, on both loops.
+// of os.ProgramExitWithCode without ending the test process, on both loops.
 func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
@@ -132,7 +132,7 @@ func TestFunctionalProgramRunTwice(t *testing.T) {
 func TestFunctionalProgramRunHostFileSystem(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "write.cx")
-	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tf = os.FileWithReadWriteAccessOpenFon(\"host.tmp\")\n\tvar ok bool\n\tok = os.FileDescriptorUi32WriteFon(f, 7U)\n\tok = os.FileDescriptorCloseFon(f)\n\tprintf(\"%v\\n\", ok)\n}\n"
+	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tf = os.FileOpenWithReadWriteAccess(\"host.tmp\")\n\tvar ok bool\n\tok = os.FileDescriptorWriteUi32(f, 7U)\n\tok = os.FileDescriptorClose(f)\n\tprintf(\"%v\\n\", ok)\n}\n"
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}

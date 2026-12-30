@@ -52,7 +52,7 @@ its started processes. Some of it is kept in one variable for the whole cx
 process, and some of it is kept in the program although it belongs to the host.
 Two programs in one process then share it, and one changes what the other sees.
 
-**Example.** `HOST-121`. The processes that `osproc.CommandStartFon` starts were kept in
+**Example.** `HOST-121`. The processes that `osproc.CommandStart` starts were kept in
 one table of 16 rows. When one program filled it, another could start none.
 Each run now has a table of its own.
 
@@ -77,7 +77,7 @@ the source text from the caller and opens nothing.
 **What is wrong.** The time is different in every run. When a program reads it
 directly, the run cannot be repeated.
 
-**Example.** `HOST-109`, removed. `time.ClockMonotonicMillisecondsWaitFon` waited on the clock of the computer,
+**Example.** `HOST-109`, removed. `time.ClockMonotonicWaitMilliseconds` waited on the clock of the computer,
 and a replay waited as long as the first run did.
 
 **Repair.** The program asks with a clock command. The host answers with the
@@ -124,7 +124,7 @@ commands of the host ABI.
 whole cx process. When two programs run in one process, an error in one of them
 ends both.
 
-**Example.** `HOST-106`. `os.CxIrRunExitFon` of a CX program ended the process that ran it.
+**Example.** `HOST-106`. `os.ProgramExitWithCode` of a CX program ended the process that ran it.
 It now ends only the run.
 
 **Repair.** An error ends the run only. The caller gets the error and the exit
@@ -216,7 +216,7 @@ The text of a removed place says what was wrong before.
 | HOST-071 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunHostCommandExecutor` | the program holds the old command layer beside the ABI | replay, limits | open |
 | HOST-072 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
 | HOST-073 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStdoutWriter` | the program holds the output streams of the host | replay | open |
-| HOST-074 | `t3-cx-core-ast/cx-ir-run.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.CxIrRunExitFon ends the process, it must always end only the run | limits | removed |
+| HOST-074 | `t3-cx-core-ast/cx-ir-run.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.ProgramExitWithCode ends the process, it must always end only the run | limits | removed |
 | HOST-075 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
 | HOST-076 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocTraceSink` | the program holds the trace of the host | none | open |
 | HOST-077 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.cxIrRunFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
@@ -335,7 +335,7 @@ The text of a removed place says what was wrong before.
 | HOST-059 | `t1-cx-runtime-profiling/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
 | HOST-060 | `t1-cx-runtime-profiling/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
 | HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
-| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.CxIrRunExitFon ends the process, needs the exit code in the result of the run | limits | removed |
+| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.ProgramExitWithCode ends the process, needs the exit code in the result of the run | limits | removed |
 | HOST-116 | `t1-cx-library-osprocstate/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
 | HOST-119 | `t5-cx-library-fileopcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
 | HOST-122 | `t5-cx-library-fileopcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |

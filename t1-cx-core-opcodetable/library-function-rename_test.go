@@ -15,7 +15,7 @@ func TestFunctionalLibraryFunctionRenameTableConsistent(t *testing.T) {
 			t.Errorf("rename %+v: its last name %q is not the live function", rename, last.BuiltinNameNew)
 		}
 	}
-	if rename, found := LibraryFunctionRenamedFindFof("osproc.CommandStartFon"); found {
+	if rename, found := LibraryFunctionRenamedFindFof("osproc.CommandStart"); found {
 		t.Errorf("LibraryFunctionRenamedFindFof of a name of today = %+v", rename)
 	}
 }

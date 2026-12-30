@@ -6,32 +6,32 @@ func main() {
 	// `regexp.Regexp` stores information about the regular expressions you want to run.
 	var r regexp.Regexp
 	
-	// You can use `regexp.RegularExpressionWithRunFaultCompileFon` to ensure that the regular expression is valid.
+	// You can use `regexp.RegularExpressionCompileOrExitProgram` to ensure that the regular expression is valid.
 	// If it is not valid, program will panic and stop execution.
-	r = regexp.RegularExpressionWithRunFaultCompileFon("world")
+	r = regexp.RegularExpressionCompileOrExitProgram("world")
 
-	// If you wish to be testing if the regular expression fails or not, you can use `regexp.RegularExpressionWithErrorTextCompileFon`.
+	// If you wish to be testing if the regular expression fails or not, you can use `regexp.RegularExpressionCompileOrReturnErrorText`.
 	var err str
-	r, err = regexp.RegularExpressionWithErrorTextCompileFon("?")
+	r, err = regexp.RegularExpressionCompileOrReturnErrorText("?")
 	// and then do whatever you want with the error.
-	string.PrintLine(string.StringsConcatenateFof("Not a valid regexp, you got this error: ", err))
+	string.PrintLine(string.Concatenate("Not a valid regexp, you got this error: ", err))
 
 	// Let's reset our regexp to "world".
-	r = regexp.RegularExpressionWithRunFaultCompileFon("world")
+	r = regexp.RegularExpressionCompileOrExitProgram("world")
 	
 	var stringValue str
 	var found str
 
 	// Regexp should find "world" in `string`.
 	stringValue = "Hello, world!"
-	found = r.FirstMatchTextFindFof(stringValue)
+	found = r.FindFirstMatchText(stringValue)
 
 	// Should print "world", because `regexp` found the string in `string`.
 	string.PrintLine(found)
 
 	// Changing string. Regexp should not find anything.
 	stringValue = "¡Hola, mundo!"
-	found = r.FirstMatchTextFindFof(stringValue)
+	found = r.FindFirstMatchText(stringValue)
 
 	// Should print empty string.
 	string.PrintLine(found)

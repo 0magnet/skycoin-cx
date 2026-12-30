@@ -15,7 +15,7 @@ func TestNativeNameIndex(t *testing.T) {
 	index.NativeNameIndexAdd(3, "os")
 	index.NativeNameIndexAdd(4, "osx.Open")
 	index.NativeNameIndexAdd(5, "os.Point.Scale")
-	index.NativeNameIndexAdd(6, "os.CxIrRunExitFon")
+	index.NativeNameIndexAdd(6, "os.ProgramExitWithCode")
 	index.NativeNameIndexAdd(7, "os.ReadFile")
 	if entry, found := index.NativeNameIndexText("os.ReadFile"); !found || entry.NativeNameEntryCode != 7 {
 		t.Errorf("os.ReadFile = %+v, %v, want the later code 7", entry, found)
@@ -30,7 +30,7 @@ func TestNativeNameIndex(t *testing.T) {
 	for _, entry := range index.NativeNameIndexPackage("os") {
 		members = append(members, entry.NativeNameEntryText)
 	}
-	if want := []opcodetable.CXBuiltinName{"os.CxIrRunExitFon", "os.Point.Scale", "os.ReadFile"}; !slices.Equal(members, want) {
+	if want := []opcodetable.CXBuiltinName{"os.Point.Scale", "os.ProgramExitWithCode", "os.ReadFile"}; !slices.Equal(members, want) {
 		t.Errorf("package os = %q, want %q", members, want)
 	}
 	if got := index.NativeNameIndexCodeText(5); got != "os.Point.Scale" {

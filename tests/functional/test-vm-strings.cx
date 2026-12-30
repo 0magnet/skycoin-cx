@@ -18,12 +18,12 @@ type Node struct {
 func main() {
 	var text str
 	for i := 0; i < 200; i++ {
-		text = string.StringsConcatenateFof(text, "ab")
+		text = string.Concatenate(text, "ab")
 	}
 	test(len(text), 400, "concatenation grows the str")
-	test(string.BytesEqualToCheckFof(text, text), true, "equal to itself")
-	test(string.BytesOrderCompareFof("ab", text), -1, "a prefix orders first")
-	test(string.StringsConcatenateFof("ab", "cd"), "abcd", "test compares the bytes of strs")
+	test(string.CheckBytesEqual(text, text), true, "equal to itself")
+	test(string.CompareBytesOrder("ab", text), -1, "a prefix orders first")
+	test(string.Concatenate("ab", "cd"), "abcd", "test compares the bytes of strs")
 
 	var built str
 	for i := 0; i < 300; i++ {

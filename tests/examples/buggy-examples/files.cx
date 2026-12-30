@@ -2,5 +2,5 @@ package main
 
 func main () () {
 	// Creating file
-	os.FileCreateFon("testing.txt")
+	os.FileCreate("testing.txt")
 }

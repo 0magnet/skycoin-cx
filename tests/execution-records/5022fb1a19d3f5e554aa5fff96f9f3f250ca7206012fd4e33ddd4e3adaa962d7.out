@@ -1,0 +1,1 @@
+error: CX_RUNTIME_LIBRARY_DISABLED, operation serialize.CxTypeComputeEncodedSizeInBytes is not enabled, enable it with --enable=serialize.CxTypeComputeEncodedSizeInBytes

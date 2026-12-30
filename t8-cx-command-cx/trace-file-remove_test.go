@@ -20,11 +20,11 @@ func TestIntegrationTraceNewFileRemoveAndMissingRead(t *testing.T) {
 import "sys/os"
 import "sys/string"
 func main() {
-	var h i32 = os.FileCreateFon("fresh.txt")
-	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.StringToBytesConvertFof("a\tb\\c\r\n"))
-	var closed bool = os.FileDescriptorCloseFon(h)
-	var removed bool = os.FileRemoveFon("fresh.txt")
-	text, found := os.FileTextReadFof("missing.txt")
+	var h i32 = os.FileCreate("fresh.txt")
+	var written bool = os.FileDescriptorWriteUi8Slice(h, string.ConvertStringToBytes("a\tb\\c\r\n"))
+	var closed bool = os.FileDescriptorClose(h)
+	var removed bool = os.FileRemove("fresh.txt")
+	text, found := os.FileReadAllText("missing.txt")
 	printf("%v %v\n", removed, found)
 }
 `

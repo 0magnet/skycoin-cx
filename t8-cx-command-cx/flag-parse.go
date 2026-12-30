@@ -114,9 +114,9 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 	commandLine.StringVar(&options.sandbox, "sandbox", options.sandbox, "Directory a running program's file opcodes are confined to. Program paths must be relative and stay inside it. Defaults to the working directory.")
 	commandLine.StringVar(&options.fileSystem, "file-system", options.fileSystem, "Backing of the file opcodes: os, the host directory --sandbox names, or memory, a ram disk that starts empty. Defaults to os, and to memory under js/wasm. A program gives the same results on both.")
 	commandLine.StringVar(&options.executor, "executor", options.executor, "Loop that runs the program: auto runs it on the flat vm when every function lowers and on the old loop otherwise, old and vm force one loop. vm fails on a program that does not lower.")
-	commandLine.StringVar(&options.enable, "enable", options.enable, "System libraries and library operations the program may call, a comma separated list of the libraries file, net, osproc, cipher, terminal, clock (sys/time), random (the rand functions) and graphics (sys/gl, sys/glfw, sys/gltext, sys/al) and of single operations such as cipher.Blake3HashStateCreateFon. terminal is enabled by default. A program that uses an operation that is not enabled is refused before it runs, and a call into osproc that is not enabled is the runtime error CX_RUNTIME_LIBRARY_DISABLED. See System libraries in LanguageGuide.md.")
-	commandLine.StringVar(&options.disable, "disable", options.disable, "System libraries and library operations the program may not call, in the form of --enable, applied after it, such as terminal or terminal.StandardInputLineReadFon. See System libraries in LanguageGuide.md.")
-	commandLine.StringVar(&options.outputMode, "output-mode", "batch", "How the prints of a vm run, an image or a native executable reach the terminal: batch writes when the output buffer fills, at os.StandardOutputBufferFlushFon and at exit, instant writes every print, thread hands every print to a second thread that writes it. cx build stores it in the program. The old loop writes every print. See Output modes in LanguageGuide.md.")
+	commandLine.StringVar(&options.enable, "enable", options.enable, "System libraries and library operations the program may call, a comma separated list of the libraries file, net, osproc, cipher, terminal, clock (sys/time), random (the rand functions) and graphics (sys/gl, sys/glfw, sys/gltext, sys/al) and of single operations such as cipher.Blake3HashStateCreate. terminal is enabled by default. A program that uses an operation that is not enabled is refused before it runs, and a call into osproc that is not enabled is the runtime error CX_RUNTIME_LIBRARY_DISABLED. See System libraries in LanguageGuide.md.")
+	commandLine.StringVar(&options.disable, "disable", options.disable, "System libraries and library operations the program may not call, in the form of --enable, applied after it, such as terminal or terminal.StandardInputReadLine. See System libraries in LanguageGuide.md.")
+	commandLine.StringVar(&options.outputMode, "output-mode", "batch", "How the prints of a vm run, an image or a native executable reach the terminal: batch writes when the output buffer fills, at os.StandardOutputFlushBuffer and at exit, instant writes every print, thread hands every print to a second thread that writes it. cx build stores it in the program. The old loop writes every print. See Output modes in LanguageGuide.md.")
 	commandLine.StringVar(&options.netRecord, "net-record", options.netRecord, "Write every batch of the net library to this replay record, see docs/Networking.md")
 	commandLine.StringVar(&options.netReplay, "net-replay", options.netReplay, "Run the net library from this replay record and open no socket, see docs/Networking.md")
 	commandLine.StringVar(&options.hostAbiRecord, "host-abi-record", options.hostAbiRecord, "Write every host ABI command of the run and its answer to this file, see docs/CxHostAbi.md")
@@ -193,7 +193,7 @@ func command(arg, subcommandName string) bool {
 // librariesEnabledParse returns the system libraries and the library
 // operations the --enable list names, with the libraries enabled by default,
 // or the problem with it. An entry is a library name, which enables every
-// operation of the library, or one operation, cipher.Blake3HashStateCreateFon (decision
+// operation of the library, or one operation, cipher.Blake3HashStateCreate (decision
 // D119).
 func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool, operations opcodetable.OpcodeSet, problem string) {
 	for _, library := range opcodetable.LibraryTable {
@@ -215,7 +215,7 @@ func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool,
 		if problem := libraryOperationRenamedErrorMakeFof("--enable", libraryName); problem != "" {
 			return enabled, operations, problem
 		}
-		return enabled, operations, fmt.Sprintf("unknown library or operation %q in --enable, the libraries are %s, and an operation is a library and a function, as cipher.Blake3HashStateCreateFon", libraryName, strings.Join(libraryNames(), ", "))
+		return enabled, operations, fmt.Sprintf("unknown library or operation %q in --enable, the libraries are %s, and an operation is a library and a function, as cipher.Blake3HashStateCreate", libraryName, strings.Join(libraryNames(), ", "))
 	}
 	return enabled, operations, ""
 }
@@ -261,8 +261,8 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(libraryName)); found {
 			library := opcodetable.OpcodeLibraryOf(code)
 			if enabled[library] && opcodetable.LibraryFunctionCallDefined(library) {
-				// osproc.CommandWithJoinedOutputExecuteFon is a library call, which runs only while the whole library is enabled.
-				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as osproc.CommandWithJoinedOutputExecuteFon needs all of it, so name the operations it needs in --enable instead", libraryName, opcodetable.LibraryNameOf(library))
+				// osproc.CommandExecuteWithJoinedOutput is a library call, which runs only while the whole library is enabled.
+				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as osproc.CommandExecuteWithJoinedOutput needs all of it, so name the operations it needs in --enable instead", libraryName, opcodetable.LibraryNameOf(library))
 			}
 			if enabled[library] {
 				enabled[library] = false
@@ -274,7 +274,7 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 		if problem := libraryOperationRenamedErrorMakeFof("--disable", libraryName); problem != "" {
 			return problem
 		}
-		return fmt.Sprintf("unknown library or operation %q in --disable, the libraries are %s, and an operation is a library and a function, as terminal.StandardInputLineReadFon", libraryName, strings.Join(libraryNames(), ", "))
+		return fmt.Sprintf("unknown library or operation %q in --disable, the libraries are %s, and an operation is a library and a function, as terminal.StandardInputReadLine", libraryName, strings.Join(libraryNames(), ", "))
 	}
 	return ""
 }

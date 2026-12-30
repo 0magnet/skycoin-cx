@@ -3,7 +3,7 @@ package main
 import "sys/string"
 
 func show(s str) {
-	var b []ui8 = string.StringToBytesConvertFof(s)
+	var b []ui8 = string.ConvertStringToBytes(s)
 	printf("%d:", len(b))
 	for i := 0; i < len(b); i++ {
 		printf(" %d", b[i])

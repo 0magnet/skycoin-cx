@@ -9,11 +9,11 @@ import "sys/net"
 func main() {
 	var offset i64
 	var position i64
-	position = os.FileDescriptorOffsetSetFon(-1, offset, 0)
+	position = os.FileDescriptorSetOffset(-1, offset, 0)
 	var failed i64
 	failed = offset - i32.i64(1)
-	test(position, failed, "os.FileDescriptorOffsetSetFon of a handle that is not open")
-	test(os.FileDescriptorCloseFon(-1), false, "os.FileDescriptorCloseFon of a handle that is not open")
-	test(net.SocketCloseFon(-1), false, "net.SocketCloseFon of a handle that is not open")
+	test(position, failed, "os.FileDescriptorSetOffset of a handle that is not open")
+	test(os.FileDescriptorClose(-1), false, "os.FileDescriptorClose of a handle that is not open")
+	test(net.SocketClose(-1), false, "net.SocketClose of a handle that is not open")
 	i32.print(7)
 }

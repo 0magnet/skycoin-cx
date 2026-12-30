@@ -37,7 +37,7 @@ func main() {
 	test(len(t.s), 2, "slice of structs in a struct")
 	test(t.s[0].a, 5, "struct in a slice in a struct")
 	test(t.s[1].b, 6, "struct argument in a slice in a struct")
-	test(string.BytesEqualToCheckFof(t.n, "x"), true, "str field after nested values")
+	test(string.CheckBytesEqual(t.n, "x"), true, "str field after nested values")
 
 	var w W = W{t: T{f: U{a: 9}, s: []U{U{b: 4}}}, k: [2]U{U{a: 3}, U{b: 7}}, v: []i32{1, 2, 3}}
 	test(w.t.f.a, 9, "three levels")

@@ -279,9 +279,9 @@ func (manager *CXArgumentMng) CXArgumentMngArraysReleaseFon()
 * `MngTeardown` asserts that Len is 0 and drops the arrays, which leaves Cap
   at 0.
 
-An object is filled after Alloc through the pointer Get returns, by its own
-Fon functions or by the code that allocated it. There is no constructor that
-takes field values.
+An object is filled after Alloc through the pointer Get returns, by the
+functions of its Fon file or by the code that allocated it. There is no
+constructor that takes field values.
 
 ### Growth
 
@@ -384,14 +384,14 @@ reaches every type, and the check keeps the copies from drifting.
 only read one object, such as `PointerTyped` or a size computed from the
 object's own fields.
 
-* A Fon or Fof function takes the object as a pointer from Get, or a value,
+* A function in a Fon or Fof file takes the object as a pointer from Get, or a value,
   plus plain values. It may be a method on the Def.
 * It does not use any manager or `CxIrState`. It never calls Alloc, Release
   or Get, of its own type or any other. In Go terms it names no `*Mng` type
   and no `CxIrState`, which is what "cannot import the manager" means inside
   one package. `make check-objmodel` checks it on every `_fon.go` and
   `_fof.go`, and also that every `_def.go` holds one type and no function.
-* A Fof function does not write to the object or anything it reaches.
+* A function in a Fof file does not write to the object or anything it reaches.
 * Both files may be empty, or absent.
 
 A function that needs a second object, or a manager, takes
@@ -646,12 +646,13 @@ Names follow the verbose, prefixed style of
 
 * Types are `<Obj>`, `<Obj>Mng` and `<Obj>Gid`.
 * Manager fields are `<Obj>Mng<Field>`, so they sort together.
-* Manager methods are `<Obj><Verb>` with Fof or Fon, `CXArgumentAllocateFon`, `CXArgumentReleaseFon`,
+* Manager methods are `<Obj><Verb>`. They still end with Fof or Fon, which a
+  later change removes, `CXArgumentAllocateFon`, `CXArgumentReleaseFon`,
   `CXArgumentReadFof`, `CXArgumentCountReadFof`, `CXArgumentSlotCountReadFof`, and manager lifecycle
   methods are `<Obj>Mng<Verb>`, `CXArgumentMngInitializeFon`, `CXArgumentMngArraysReleaseFon`.
 * Gid constants are `<Obj>GidTypeTag` and `<Obj>GidNil`.
 * `CxIrState` methods are `CxIrState<Verb>`.
-* Fon and Fof functions start with the object they work on. A method keeps
+* The functions of a Fon or Fof file start with the object they work on. A method keeps
   its current name until the naming pass of #212 renames it.
 * `objmodel` constants and functions start with `Gid` or `TypeTag`.
 

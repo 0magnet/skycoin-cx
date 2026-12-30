@@ -31,28 +31,28 @@ func add(a i32, b i32) (c i32) {
 }
 
 func main() {
-	var image i64 = cxir.CxIrImageRunningReadFof()
-	var count i32 = cxir.CxIrImageFunctionCountReadFof(image)
+	var image i64 = cxir.CxIrRunReadImageGid()
+	var count i32 = cxir.CxIrImageReadFunctionCount(image)
 	var name [3]ui8
 	name[0] = 97UB
 	name[1] = 100UB
 	name[2] = 100UB
-	var target i64 = cxir.CxStringPoolTextAppendFon(name, 3)
+	var target i64 = cxir.CxStringPoolAppendText(name, 3)
 	var found i32 = -1
 	var i i32
 	for i = 0; i < count; i++ {
-		if cxir.CxIrFunctionNameGidReadFof(image, i) == target {
+		if cxir.CxIrFunctionReadNameGid(image, i) == target {
 			found = i
 		}
 	}
-	printf("functions %d main %d init %d add %d\n", count, cxir.CxIrImageMainFunctionIndexReadFof(image), cxir.CxIrImageInitializationFunctionIndexReadFof(image), found)
+	printf("functions %d main %d init %d add %d\n", count, cxir.CxIrImageReadMainFunctionIndex(image), cxir.CxIrImageReadInitializationFunctionIndex(image), found)
 	var in cxir.CxInstruction
 	var line cxir.CxSourceLine
 	var status i32
 	var pc i32
-	for pc = 0; pc < cxir.CxIrFunctionInstructionCountReadFof(image, found); pc++ {
-		status = cxir.CxIrFunctionInstructionReadFon(image, found, pc, in)
-		status = cxir.CxIrFunctionSourceLineAtProgramCounterReadFon(image, found, pc, line) + status
+	for pc = 0; pc < cxir.CxIrFunctionReadInstructionCount(image, found); pc++ {
+		status = cxir.CxIrFunctionReadInstruction(image, found, pc, in)
+		status = cxir.CxIrFunctionReadSourceLineAtProgramCounter(image, found, pc, line) + status
 		printf("%d %d %d %d %d %d %d %d %d %d line %d status %d\n", pc, in.Opcode, in.Mode, in.A, in.B, in.C, in.D, in.N, in.M, in.Aux, line.Number, status)
 	}
 	printf("sum %d\n", add(2, 3))
@@ -138,36 +138,36 @@ func main() {
 	var line cxir.CxSourceLine
 	var total i32
 	var i i32
-	var mainName i64 = cxir.CxStringPoolTextAppendFon(name, 4)
-	var current i64 = cxir.CxIrImageRunningReadFof()
-	var image i64 = cxir.CxIrImageCreateFon()
-	var function i32 = cxir.CxIrFunctionAppendFon(image, mainName, 0)
-	var spare i32 = cxir.CxIrFunctionAppendFon(image, mainName, 0)
-	total = cxir.CxIrImageMainFunctionIndexSetFon(image, function) + cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
-	in.Opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(cxir.CxStringPoolTextAppendFon([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
-	in.A = i32.ui32(cxir.CxIrImageInitialMemoryStartAddressReadFof(image))
-	total = total + cxir.CxIrFunctionInstructionAppendFon(image, function, in)
+	var mainName i64 = cxir.CxStringPoolAppendText(name, 4)
+	var current i64 = cxir.CxIrRunReadImageGid()
+	var image i64 = cxir.CxIrImageCreate()
+	var function i32 = cxir.CxIrImageAppendFunction(image, mainName, 0)
+	var spare i32 = cxir.CxIrImageAppendFunction(image, mainName, 0)
+	total = cxir.CxIrImageSetMainFunctionIndex(image, function) + cxir.CxIrImageWriteInitialMemoryBytes(image, 0, data)
+	in.Opcode = i32.ui16(cxir.CxIrOpcodeFindByNameGid(cxir.CxStringPoolAppendText([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
+	in.A = i32.ui32(cxir.CxIrImageReadInitialMemoryStartAddress(image))
+	total = total + cxir.CxIrFunctionAppendInstruction(image, function, in)
 	in.Opcode = 1UH
 	in.A = 0U
-	total = total + cxir.CxIrFunctionInstructionAppendFon(image, function, in)
+	total = total + cxir.CxIrFunctionAppendInstruction(image, function, in)
 	for i = 0; i < 100; i++ {
-		total = total + cxir.CxIrImageFunctionCountReadFof(current) + cxir.CxIrImageMainFunctionIndexReadFof(current) + cxir.CxIrImageInitializationFunctionIndexReadFof(current)
-		total = total + cxir.CxIrImageStackSizeInBytesReadFof(image) + cxir.CxIrImageInitialMemoryStartAddressReadFof(current) + cxir.CxIrImageInitialMemoryBytesReadFon(image, 0, data)
-		total = total + cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
-		total = total + cxir.CxIrFunctionFrameSizeInBytesReadFof(current, 0) + cxir.CxIrFunctionInputCountReadFof(current, 0) + cxir.CxIrFunctionOutputCountReadFof(current, 0) + cxir.CxIrFunctionLocalVariableCountReadFof(current, 0)
-		total = total + cxir.CxIrFunctionInputSlotReadFon(current, 0, 0, slot) + cxir.CxIrFunctionOutputSlotReadFon(current, 0, 0, slot) + cxir.CxIrFunctionLocalVariableReadFon(current, 0, 0, local)
-		total = total + cxir.CxIrFunctionInstructionCountReadFof(current, 0) + cxir.CxIrFunctionInstructionReadFon(image, function, 1, in)
-		total = total + cxir.CxIrFunctionInstructionWriteFon(image, function, 1, in) + cxir.CxIrFunctionInstructionAppendFon(image, spare, in)
-		total = total + cxir.CxIrFunctionAppendFon(image, mainName, 8) + cxir.CxIrFunctionSourceLineAtProgramCounterReadFon(current, 0, 0, line)
-		if cxir.CxIrFunctionNameGidReadFof(current, 0) == cxir.CxIrImageSourceFileNameGidReadFof(current, 0) || cxir.CxIrImageLocalVariableNameGidReadFof(current, 0) == 0L || cxir.CxIrOpcodeLibraryRequiredCheckFof(1) {
+		total = total + cxir.CxIrImageReadFunctionCount(current) + cxir.CxIrImageReadMainFunctionIndex(current) + cxir.CxIrImageReadInitializationFunctionIndex(current)
+		total = total + cxir.CxIrImageReadStackSizeInBytes(image) + cxir.CxIrImageReadInitialMemoryStartAddress(current) + cxir.CxIrImageReadInitialMemoryBytes(image, 0, data)
+		total = total + cxir.CxIrImageWriteInitialMemoryBytes(image, 0, data)
+		total = total + cxir.CxIrFunctionReadFrameSizeInBytes(current, 0) + cxir.CxIrFunctionReadInputCount(current, 0) + cxir.CxIrFunctionReadOutputCount(current, 0) + cxir.CxIrFunctionReadLocalVariableCount(current, 0)
+		total = total + cxir.CxIrFunctionReadInputSlot(current, 0, 0, slot) + cxir.CxIrFunctionReadOutputSlot(current, 0, 0, slot) + cxir.CxIrFunctionReadLocalVariable(current, 0, 0, local)
+		total = total + cxir.CxIrFunctionReadInstructionCount(current, 0) + cxir.CxIrFunctionReadInstruction(image, function, 1, in)
+		total = total + cxir.CxIrFunctionWriteInstruction(image, function, 1, in) + cxir.CxIrFunctionAppendInstruction(image, spare, in)
+		total = total + cxir.CxIrImageAppendFunction(image, mainName, 8) + cxir.CxIrFunctionReadSourceLineAtProgramCounter(current, 0, 0, line)
+		if cxir.CxIrFunctionReadNameGid(current, 0) == cxir.CxIrImageReadSourceFileNameGid(current, 0) || cxir.CxIrImageReadLocalVariableNameGid(current, 0) == 0L || cxir.CxIrOpcodeCheckNeedsLibraryEnabled(1) {
 			total = total + 1
 		}
-		total = total + cxir.CxStringPoolTextReadFon(mainName, name) + cxir.CxIrOpcodeByNameFindFof(mainName)
-		total = total + cxir.CxIrImageToFileBytesEncodeFon(image, file)
-		if cxir.CxIrImageFromFileBytesDecodeFon(file, 320) == 0L {
+		total = total + cxir.CxStringPoolReadText(mainName, name) + cxir.CxIrOpcodeFindByNameGid(mainName)
+		total = total + cxir.CxIrImageEncodeToFileBytes(image, file)
+		if cxir.CxIrImageDecodeFromFileBytes(file, 320) == 0L {
 			total = total + 1
 		}
-		total = total + cxir.CxIrImageExecuteFon(image)
+		total = total + cxir.CxIrImageExecute(image)
 	}
 	printf("%d\n", total)
 }

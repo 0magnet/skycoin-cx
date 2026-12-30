@@ -39,16 +39,16 @@ func main() { global buffer
 	var i i32
 	var update i32
 	for update = 0; update < 10; update++ {
-		count = net.SocketEventBatchUpdateFon(0)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(0)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
-				queued = net.SocketSendQueueBytesAppendFon(handle, buffer, 1)
+				length = net.SocketEventReadBytes(handle, message, buffer, 0)
+				queued = net.SocketSendQueueAppendBytes(handle, buffer, 1)
 			}
 		}
-		count = net.SocketEventUnreadCountReadFof()
-		clock = net.SocketEventBatchTimeInMillisecondsReadFof()
+		count = net.SocketEventBatchCountUnreadEvents()
+		clock = net.SocketEventBatchReadTimeInMilliseconds()
 	}
 }
 `

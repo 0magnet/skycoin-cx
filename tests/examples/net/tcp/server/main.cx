@@ -7,7 +7,7 @@ import "sys/net"
 var buffer [1024]ui8
 
 func main() { global buffer
-	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 9000)
+	var listener i32 = net.TcpSocketListen("127.0.0.1", 9000)
 	var count i32
 	var handle i32
 	var trigger i32
@@ -18,9 +18,9 @@ func main() { global buffer
 	var closed bool
 	var i i32
 	for true {
-		count = net.SocketEventBatchUpdateFon(1000)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(1000)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerListening {
 				printf("listening on port %d\n", detail)
 			}
@@ -29,11 +29,11 @@ func main() { global buffer
 				return
 			}
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
-				queued = net.SocketSendQueueBytesAppendFon(handle, buffer, length)
+				length = net.SocketEventReadBytes(handle, message, buffer, 0)
+				queued = net.SocketSendQueueAppendBytes(handle, buffer, length)
 			}
 			if trigger == net.TriggerClosed {
-				closed = net.SocketCloseFon(handle)
+				closed = net.SocketClose(handle)
 			}
 		}
 	}

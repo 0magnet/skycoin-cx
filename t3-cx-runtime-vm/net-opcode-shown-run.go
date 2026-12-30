@@ -7,7 +7,7 @@ import (
 )
 
 // netOpcodeShownRun is netOpcodeRun with the state of the run around it. A
-// net.SocketEventBatchUpdateFon with a time limit waits for the network, and the opcodes that
+// net.SocketsSendQueuedBytesAndCollectEvents with a time limit waits for the network, and the opcodes that
 // only read what it took are short commands.
 func (machine *CxIrVirtualMachine) netOpcodeShownRun(op ir.CxIrOpcode, offset uint32) bool {
 	code := runstate.CxRunStateCodeHostCommandExecute

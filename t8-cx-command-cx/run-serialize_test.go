@@ -40,12 +40,12 @@ func main() {
 	var total i32
 	var i i32
 	value.name = "outer"
-	t = reflect.CxValueTypeReadFof(value)
+	t = reflect.CxValueReadType(value)
 	for i = 0; i < 100; i++ {
 		value.id = i
-		total = total + serialize.CxTypeEncodedSizeInBytesComputeFof(t)
-		total = total + serialize.CxValueToBytesEncodeFon(value, t, buffer)
-		total = total + serialize.CxValueFromBytesDecodeFon(buffer, back, t)
+		total = total + serialize.CxTypeComputeEncodedSizeInBytes(t)
+		total = total + serialize.CxValueEncodeToBytes(value, t, buffer)
+		total = total + serialize.CxValueDecodeFromBytes(buffer, back, t)
 	}
 	printf("%d %d\n", total, back.id)
 }
@@ -68,10 +68,10 @@ func main() {
 	numbers = append(numbers, 1)
 	numbers = append(numbers, 2)
 	room = resize(room, 2)
-	t = reflect.CxValueTypeReadFof(numbers)
+	t = reflect.CxValueReadType(numbers)
 	for i = 0; i < 100; i++ {
-		total = total + serialize.CxValueToBytesEncodeFon(numbers, t, buffer)
-		total = total + serialize.CxValueFromBytesDecodeFon(buffer, room, t)
+		total = total + serialize.CxValueEncodeToBytes(numbers, t, buffer)
+		total = total + serialize.CxValueDecodeFromBytes(buffer, room, t)
 	}
 	printf("%d\n", total)
 }

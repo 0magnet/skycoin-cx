@@ -3,18 +3,18 @@ package main
 import "sys/string"
 
 func main() {
-	var b []ui8 = string.StringToBytesConvertFof("h\xffi")
+	var b []ui8 = string.ConvertStringToBytes("h\xffi")
 	printf("%d %d %d %d\n", len(b), b[0], b[1], b[2])
 	b[0] = 72UB
 	b = append(b, 33UB)
-	var s str = string.BytesToStringConvertFof(b)
-	printf("%d\n", string.ByteCountReadFof(s))
-	var e []ui8 = string.StringToBytesConvertFof("")
-	printf("%d [%s]\n", len(e), string.BytesToStringConvertFof(e))
+	var s str = string.ConvertBytesToString(b)
+	printf("%d\n", string.ReadByteCount(s))
+	var e []ui8 = string.ConvertStringToBytes("")
+	printf("%d [%s]\n", len(e), string.ConvertBytesToString(e))
 	var n []ui8
-	printf("[%s]\n", string.BytesToStringConvertFof(n))
+	printf("[%s]\n", string.ConvertBytesToString(n))
 	var k str = "abc"
-	var kb []ui8 = string.StringToBytesConvertFof(k)
+	var kb []ui8 = string.ConvertStringToBytes(k)
 	kb[0] = 120UB
-	printf("%s %s\n", k, string.BytesToStringConvertFof(kb))
+	printf("%s %s\n", k, string.ConvertBytesToString(kb))
 }

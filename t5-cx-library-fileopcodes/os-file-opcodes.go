@@ -105,14 +105,14 @@ func OpOsFileCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeCreate))
 }
 
-// OpOsFileWithReadWriteAccessOpenFon is os.FileWithReadWriteAccessOpenFon(path str) (fileDescriptor i32): the file at
+// OpOsFileWithReadWriteAccessOpenFon is os.FileOpenWithReadWriteAccess(path str) (fileDescriptor i32): the file at
 // path opened for reading and writing, created when it does not exist, or -1.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsFileWithReadWriteAccessOpenFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeReadWrite))
 }
 
-// OpOsFileRemoveFon is os.FileRemoveFon(path str) (removed bool): removes the file or empty
+// OpOsFileRemoveFon is os.FileRemove(path str) (removed bool): removes the file or empty
 // directory at path inside the sandbox.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsFileRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -120,7 +120,7 @@ func OpOsFileRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 	outputs[0].BoolSet(prgrm, removed)
 }
 
-// OpOsDirectoryTreeCreateFon is os.DirectoryTreeCreateFon(path str) (created bool): creates
+// OpOsDirectoryTreeCreateFon is os.DirectoryCreateWithParents(path str) (created bool): creates
 // the directory at path and the missing directories above it inside the
 // sandbox, true as well when it exists.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
@@ -129,7 +129,7 @@ func OpOsDirectoryTreeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 	outputs[0].BoolSet(prgrm, created)
 }
 
-// OpOsDirectoryTreeRemoveFon is os.DirectoryTreeRemoveFon(path str) (removed bool): removes
+// OpOsDirectoryTreeRemoveFon is os.DirectoryRemoveWithContents(path str) (removed bool): removes
 // the file or directory at path and everything below it inside the sandbox.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsDirectoryTreeRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -137,7 +137,7 @@ func OpOsDirectoryTreeRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 	outputs[0].BoolSet(prgrm, removed)
 }
 
-// OpOsDirectoryEntryNamesReadFof is os.DirectoryEntryNamesReadFof(path str) (names str, listed bool):
+// OpOsDirectoryEntryNamesReadFof is os.DirectoryReadEntryNames(path str) (names str, listed bool):
 // the entry names of the directory at path inside the sandbox, sorted, each
 // on its own line, with '/' after the name of a directory.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
@@ -156,7 +156,7 @@ func OpOsFileDescriptorCloseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outp
 	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).HostCommandResultCode == 0)
 }
 
-// OpOsFileDescriptorSyncFon is os.FileDescriptorSyncFon(fileDescriptor i32) (synced bool): commits what was written to
+// OpOsFileDescriptorSyncFon is os.FileDescriptorSyncWrittenBytesToDisk(fileDescriptor i32) (synced bool): commits what was written to
 // the file of fileDescriptor to stable storage.
 func OpOsFileDescriptorSyncFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSyncMakeFof(int64(inputs[0].I32Get(prgrm)))
@@ -613,7 +613,7 @@ func OpOsFileDescriptorI8SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 	osSliceWrite(prgrm, inputs, outputs, 1)
 }
 
-// OpOsWorkingDirectoryPathReadFof is os.WorkingDirectoryPathReadFof() (dir str): the working
+// OpOsWorkingDirectoryPathReadFof is os.WorkingDirectoryReadPath() (dir str): the working
 // directory the file system backing gives, ending in the path separator, or
 // the empty str when it has none, as the ram disk.
 // VIOLATION HOST-117: E, adds the path separator of the host, needs always a slash.

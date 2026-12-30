@@ -139,7 +139,7 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
 - `sys/os` has other numbers for its open files. Do not pass one of them to a command, and
   no OS file descriptor to `sys/os`.
 - A command takes its offset from its struct and does not use the position that
-  `os.FileDescriptorOffsetSetFon` sets. A read or write at an offset leaves this position as it
+  `os.FileDescriptorSetOffset` sets. A read or write at an offset leaves this position as it
   is. `os-file-descriptor_read-file-byte-count` and a write to a file opened with append access
   move it to the end. Only a program that guesses the number of `sys/os` for the file sees
   this.
@@ -169,9 +169,9 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
   as the program asks for. The first one moves at most 16352 bytes at once.
 - `output_standard_input_byte_count_read` 0 with the error 0 is the end of the input. A
   program that asks for 0 bytes gets 0 at once.
-- They read the same stream as `os.StandardInputLineReadFon` and `read()`, so a program can use
+- They read the same stream as `os.StandardInputReadLine` and `read()`, so a program can use
   both and loses no byte between them.
-- To read lines, use `os.StandardInputLineReadFon`. Finding the new lines of a block in CX takes
+- To read lines, use `os.StandardInputReadLine`. Finding the new lines of a block in CX takes
   about 19 times as many instructions on the vm.
 - What the program printed before is written before the command waits.
 - They belong to the library `terminal`, which is enabled by default.
@@ -179,10 +179,10 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
 ## Clock and random
 
 - `clock-monotonic_read-nanoseconds` never goes back. Use it to measure.
-- `clock-wall_read-nanoseconds` gives the same as `time.UnixTimeInNanosecondsReadFof`. It jumps when somebody
+- `clock-wall_read-nanoseconds` gives the same as `time.ClockWallReadNanosecondsSince1970`. It jumps when somebody
   sets the clock of the computer.
 - `clock-monotonic_wait-nanoseconds` does not wait for 0, and a negative number gives the
-  error 2. A stop of the run ends the wait. A replay does not wait. `time.ClockMonotonicMillisecondsWaitFon` uses this
+  error 2. A stop of the run ends the wait. A replay does not wait. `time.ClockMonotonicWaitMilliseconds` uses this
   command and takes a negative time as 0.
 - `random-number_generate-i64` gives 64 random bits. A run with a seed gives the same
   numbers each time, from the same source as `i64.rand`.
@@ -232,7 +232,7 @@ compile, or that `--executor=vm` refuses, leaves no file and does not change an 
 
 Only commands of the host ABI are in the file. A program that also calls `sys/os`,
 `sys/time` or the `rand` functions, or reads its input with `read()` or
-`os.StandardInputLineReadFon`, depends on those too. The net
+`os.StandardInputReadLine`, depends on those too. The net
 library has [its own record](Networking.md).
 
 ## Speed
@@ -246,19 +246,19 @@ runs each on an Intel i7-2600, at a load of 0.9 before the run.
 | empty loop | 376 | 27 |
 | fill the fields of a struct in CX, add and multiply | 1720 | 85 |
 | `command-struct-test_calculate-i64-sum-and-product`, the same work as a command | 577 | 78 |
-| `time.UnixTimeInNanosecondsReadFof`, the wall clock command | 516 | 106 |
+| `time.ClockWallReadNanosecondsSince1970`, the wall clock command | 516 | 106 |
 | `i64.rand`, the random command | 513 | 83 |
 | `string_create` and `string_remove-reference` | 790 | 237 |
 | `byte-buffer_create` and `byte-buffer_remove-reference` | 669 | 159 |
 | write 4096 bytes, `os-file-descriptor_write-bytes-from-byte-buffer` | 2852 | 1996 |
-| write 4096 bytes, `os.FileDescriptorOffsetSetFon` and `os.FileDescriptorUi8SliceWriteFon` | 2882 | 1872 |
+| write 4096 bytes, `os.FileDescriptorSetOffset` and `os.FileDescriptorWriteUi8Slice` | 2882 | 1872 |
 | read 4096 bytes, `os-file-descriptor_read-bytes-to-byte-buffer` | 2858 | 2037 |
-| read 4096 bytes, `os.FileDescriptorOffsetSetFon` and `os.FileDescriptorUi8SliceReadFon` | 23786 | 23233 |
+| read 4096 bytes, `os.FileDescriptorSetOffset` and `os.FileDescriptorReadUi8Slice` | 23786 | 23233 |
 
 On the vm a command costs about 50 ns, as much as writing the same fields in
 CX. On the old loop it costs about 200 ns, and the fields 1340. A read is about ten
-times as fast as `os.FileDescriptorUi8SliceReadFon`, and a write is a little slower on the vm
-than `os.FileDescriptorUi8SliceWriteFon`.
+times as fast as `os.FileDescriptorReadUi8Slice`, and a write is a little slower on the vm
+than `os.FileDescriptorWriteUi8Slice`.
 
 The vm copies the `i64` fields of a command straight between the variables of
 the program and the struct. A command with bytes, `string_create` and those whose
@@ -300,7 +300,7 @@ input to `terminal`.
 | host in memory | yes | both loops, `t2-cx-host-cxabihostfilesinmemory`, from Go only |
 | `cx build` | yes | the files are those of the working directory |
 | `cx build --target=llvm` | no, refused | the C runtime has no ring and no host |
-| `cx build --target=image` | no, refused | `cx-core-image` executes only `time.UnixTimeInNanosecondsReadFof` and `time.UnixTimeInMillisecondsReadFof` |
+| `cx build --target=image` | no, refused | `cx-core-image` executes only `time.ClockWallReadNanosecondsSince1970` and `time.ClockWallReadMillisecondsSince1970` |
 | js/wasm | yes | both loops under Node, with the files in memory |
 
 A refused program ends `cx build` with an error that names the host ABI or its

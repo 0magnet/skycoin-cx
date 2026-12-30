@@ -16,12 +16,12 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalWindowSizeReadFof()
+	columns, rows = os.TerminalReadWindowSize()
 	printf("size %d %d\n", columns, rows)
-	os.TerminalCursorMoveFon(4, 2)
-	printf("raw %v\n", os.TerminalRawInputModeSetFon(true))
-	printf("key %d\n", os.TerminalPressedKeyCodeReadFon())
-	printf("cooked %v\n", os.TerminalRawInputModeSetFon(false))
+	os.TerminalMoveCursor(4, 2)
+	printf("raw %v\n", os.TerminalSetRawInputMode(true))
+	printf("key %d\n", os.TerminalReadPressedKeyCode())
+	printf("cooked %v\n", os.TerminalSetRawInputMode(false))
 }
 `
 

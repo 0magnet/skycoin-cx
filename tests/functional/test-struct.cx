@@ -40,7 +40,7 @@ func main() {
 	// test(mytest.byt, mytest.anotherStruct.byt, "Struct in a Struct byte properties error")
 
 	test(mytest.string, "Foo bar", "error")
-	test(string.BytesEqualToCheckFof("Foo bar", mytest.string), true, "Struct str properties error")
+	test(string.CheckBytesEqual("Foo bar", mytest.string), true, "Struct str properties error")
 	// test((mytest.anotherStruct.string == mytest.string), true, "Struct in a Struct str properties error")
 }
 

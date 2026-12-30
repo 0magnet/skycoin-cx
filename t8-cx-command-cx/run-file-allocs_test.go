@@ -21,20 +21,20 @@ const runFileWriteReadLoopSource = `package main
 import "sys/os"
 
 func main() {
-	var file i32 = os.FileCreateFon("allocs.txt")
+	var file i32 = os.FileCreate("allocs.txt")
 	var i i32
 	var ok bool
 	var position i64
 	var value ui32
 	for i = 0; i < COUNT; i++ {
-		position = os.FileDescriptorOffsetSetFon(file, 0L, 0)
-		ok = os.FileDescriptorUi32WriteFon(file, 7U)
-		position = os.FileDescriptorOffsetSetFon(file, 0L, 0)
-		value, ok = os.FileDescriptorUi32ReadFon(file)
-		ok = os.FileDescriptorSyncFon(file)
-		ok = os.FileDescriptorCloseFon(-1)
+		position = os.FileDescriptorSetOffset(file, 0L, 0)
+		ok = os.FileDescriptorWriteUi32(file, 7U)
+		position = os.FileDescriptorSetOffset(file, 0L, 0)
+		value, ok = os.FileDescriptorReadUi32(file)
+		ok = os.FileDescriptorSyncWrittenBytesToDisk(file)
+		ok = os.FileDescriptorClose(-1)
 	}
-	ok = os.FileDescriptorCloseFon(file)
+	ok = os.FileDescriptorClose(file)
 }
 `
 

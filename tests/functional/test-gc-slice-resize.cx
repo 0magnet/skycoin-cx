@@ -12,10 +12,10 @@ func fill() {
 
 func grow() {
 	var strs []str
-	strs = append(strs, string.StringsConcatenateFof("2", "2"))
-	strs = append(strs, string.StringsConcatenateFof("3", "33"))
-	strs = append(strs, string.StringsConcatenateFof("44", "44"))
-	strs = append(strs, string.StringsConcatenateFof("5", "5555"))
+	strs = append(strs, string.Concatenate("2", "2"))
+	strs = append(strs, string.Concatenate("3", "33"))
+	strs = append(strs, string.Concatenate("44", "44"))
+	strs = append(strs, string.Concatenate("5", "5555"))
 	strs = append(strs, "666666")
 	test(strs[0], "22", "the str slice lost an element when append collected")
 	test(strs[4], "666666", "the str slice lost an element when append collected")

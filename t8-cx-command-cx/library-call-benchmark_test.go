@@ -25,10 +25,10 @@ func main() {
 	var closed bool
 	var state i32
 	for i = 0; i < 100000; i++ {
-		closed = os.FileDescriptorCloseFon(-1)
-		closed = net.SocketCloseFon(-1)
-		state = cipher.Blake3HashStateCreateFon()
-		cipher.Blake3HashStateReleaseFon(state)
+		closed = os.FileDescriptorClose(-1)
+		closed = net.SocketClose(-1)
+		state = cipher.Blake3HashStateCreate()
+		cipher.Blake3HashStateRelease(state)
 	}
 }
 `

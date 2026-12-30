@@ -96,7 +96,7 @@ func TestIntegrationHostAbiStandardInput(t *testing.T) {
 	}
 }
 
-// A command and os.StandardInputLineReadFon read one stream, and no byte is lost between them.
+// A command and os.StandardInputReadLine read one stream, and no byte is lost between them.
 func TestIntegrationHostAbiStandardInputWithLineRead(t *testing.T) {
 	program := hostAbiProgramWrite(t, `package main
 
@@ -106,10 +106,10 @@ import "sys/os"
 func main() {
 	var bytes [2]ui8
 	var line [16]ui8
-	printf("%d", os.StandardInputLineReadFon(line))
+	printf("%d", os.StandardInputReadLine(line))
 	count, error := cx_host_abi.standard_input_read_bytes_to_command_struct(2L, bytes)
 	printf(" %d %d %d %d", count, error, bytes[0], bytes[1])
-	printf(" %d", os.StandardInputLineReadFon(line))
+	printf(" %d", os.StandardInputReadLine(line))
 	printf(" %d\n", line[0])
 }
 `)

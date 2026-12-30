@@ -30,7 +30,7 @@ func netBufferLength(buffer []byte, bufferUsedBytes int32) []byte {
 	return buffer[:max(0, min(int(bufferUsedBytes), len(buffer)))]
 }
 
-// OpNetSocketEventBatchUpdateFon is net.SocketEventBatchUpdateFon. A replay that runs out of updates ends the
+// OpNetSocketEventBatchUpdateFon is net.SocketsSendQueuedBytesAndCollectEvents. A replay that runs out of updates ends the
 // program with a runtime error, since the program then differs from the
 // recorded one.
 func OpNetSocketEventBatchUpdateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

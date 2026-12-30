@@ -95,14 +95,14 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 	s.statePrintfCode = opcodeNumber("printf")
 	s.statePrintLineCode = opcodeNumber("string.PrintLine")
 	s.stateLengthCode = opcodeNumber("len")
-	s.stateTimeSleepCode = opcodeNumber("time.ClockMonotonicMillisecondsWaitFon")
+	s.stateTimeSleepCode = opcodeNumber("time.ClockMonotonicWaitMilliseconds")
 	s.stateSprintfCode = opcodeNumber("sprintf")
-	s.stateStrConcatenationCode = opcodeNumber("string.StringsConcatenateFof")
-	s.stateStrSubstringCode = opcodeNumber("string.SubstringByByteRangeMakeFof")
-	s.stateBytesOfStringCode = opcodeNumber("string.StringToBytesConvertFof")
+	s.stateStrConcatenationCode = opcodeNumber("string.Concatenate")
+	s.stateStrSubstringCode = opcodeNumber("string.CopySubstringByByteRange")
+	s.stateBytesOfStringCode = opcodeNumber("string.ConvertStringToBytes")
 	s.stateI32StrCode = opcodeNumber("i32.str")
 	s.stateI64StrCode = opcodeNumber("i64.str")
-	if row, found := opcodetable.LibraryFunctionLiveByName(opcodetable.LibraryCodeOsproc, "osproc.CommandWithJoinedOutputExecuteFon"); found {
+	if row, found := opcodetable.LibraryFunctionLiveByName(opcodetable.LibraryCodeOsproc, "osproc.CommandExecuteWithJoinedOutput"); found {
 		s.stateOsprocRunCode = row.FunctionCode
 	}
 

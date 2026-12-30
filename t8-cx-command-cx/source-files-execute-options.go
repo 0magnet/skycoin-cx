@@ -23,7 +23,7 @@ type SourceFilesExecuteOptions struct {
 	// SourceFilesExecuteOptionsScreen is the screen of the terminal library. Nil
 	// writes to standard output and has no keys, no size and no raw mode.
 	SourceFilesExecuteOptionsScreen terminal.CharacterScreen
-	// SourceFilesExecuteOptionsOsprocCommandRun answers osproc.CommandWithJoinedOutputExecuteFon in place of a
+	// SourceFilesExecuteOptionsOsprocCommandRun answers osproc.CommandExecuteWithJoinedOutput in place of a
 	// started process. Nil starts a process, as cx does.
 	SourceFilesExecuteOptionsOsprocCommandRun ast.OsprocCommandRunFunction
 	// SourceFilesExecuteOptionsStopContext stops the run when it is done, even a run

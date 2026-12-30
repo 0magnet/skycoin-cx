@@ -37,7 +37,7 @@ func nameShow(label str, name i64) {
 	var length i32
 	var i i32
 	var character i32
-	length = reflect.CxStringPoolTextReadFon(name, buffer)
+	length = reflect.CxStringPoolReadText(name, buffer)
 	printf("%s ", label)
 	if length < 0 {
 		printf("(none)\n")
@@ -61,7 +61,7 @@ func nameShow(label str, name i64) {
 }
 
 func typeShow(label str, t i64) {
-	printf("%s kind %d size %d alignment %d\n", label, reflect.CxTypeKindReadFof(t), reflect.CxTypeSizeInBytesReadFof(t), reflect.CxTypeAlignmentInBytesReadFof(t))
+	printf("%s kind %d size %d alignment %d\n", label, reflect.CxTypeReadKind(t), reflect.CxTypeReadSizeInBytes(t), reflect.CxTypeReadAlignmentInBytes(t))
 }
 
 func main() {
@@ -75,60 +75,60 @@ func main() {
 	var f i64
 	var i i32
 
-	t = reflect.CxValueTypeReadFof(count)
+	t = reflect.CxValueReadType(count)
 	typeShow("i32", t)
-	nameShow("name", reflect.CxTypeNameGidReadFof(t))
-	t = reflect.CxValueTypeReadFof(number)
+	nameShow("name", reflect.CxTypeReadNameGid(t))
+	t = reflect.CxValueReadType(number)
 	typeShow("f64", t)
-	nameShow("name", reflect.CxTypeNameGidReadFof(t))
+	nameShow("name", reflect.CxTypeReadNameGid(t))
 
-	t = reflect.CxValueTypeReadFof(row)
+	t = reflect.CxValueReadType(row)
 	typeShow("array", t)
-	printf("array length %d\n", reflect.CxArrayElementCountReadFof(t))
-	typeShow("array element", reflect.CxArrayElementTypeReadFof(t))
-	nameShow("array element name", reflect.CxTypeNameGidReadFof(reflect.CxArrayElementTypeReadFof(t)))
-	nameShow("array name", reflect.CxTypeNameGidReadFof(t))
+	printf("array length %d\n", reflect.CxArrayReadElementCount(t))
+	typeShow("array element", reflect.CxArrayReadElementType(t))
+	nameShow("array element name", reflect.CxTypeReadNameGid(reflect.CxArrayReadElementType(t)))
+	nameShow("array name", reflect.CxTypeReadNameGid(t))
 
-	t = reflect.CxValueTypeReadFof(values)
+	t = reflect.CxValueReadType(values)
 	typeShow("slice", t)
-	nameShow("slice element name", reflect.CxTypeNameGidReadFof(reflect.CxSliceElementTypeReadFof(t)))
+	nameShow("slice element name", reflect.CxTypeReadNameGid(reflect.CxSliceReadElementType(t)))
 
-	t = reflect.CxValueTypeReadFof(target)
+	t = reflect.CxValueReadType(target)
 	typeShow("pointer", t)
-	nameShow("pointer element name", reflect.CxTypeNameGidReadFof(reflect.CxPointerTargetTypeReadFof(t)))
+	nameShow("pointer element name", reflect.CxTypeReadNameGid(reflect.CxPointerReadTargetType(t)))
 
-	t = reflect.CxValueTypeReadFof(p)
+	t = reflect.CxValueReadType(p)
 	typeShow("struct", t)
-	nameShow("struct name", reflect.CxTypeNameGidReadFof(t))
-	count = reflect.CxStructFieldCountReadFof(t)
+	nameShow("struct name", reflect.CxTypeReadNameGid(t))
+	count = reflect.CxStructReadFieldCount(t)
 	printf("fields %d\n", count)
 	for i = 0; i < count; i++ {
-		nameShow("field", reflect.CxStructFieldNameGidReadFof(t, i))
-		printf("  offset %d ordinal by name %d\n", reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(t, i), reflect.CxStructFieldOrdinalByNameFindFof(t, reflect.CxStructFieldNameGidReadFof(t, i)))
-		typeShow("  type", reflect.CxStructFieldTypeReadFof(t, i))
+		nameShow("field", reflect.CxStructReadFieldNameGid(t, i))
+		printf("  offset %d ordinal by name %d\n", reflect.CxStructReadFieldOffsetInBytes(t, i), reflect.CxStructFindFieldOrdinalByNameGid(t, reflect.CxStructReadFieldNameGid(t, i)))
+		typeShow("  type", reflect.CxStructReadFieldType(t, i))
 	}
-	if reflect.CxPointerTargetTypeReadFof(reflect.CxStructFieldTypeReadFof(t, 4)) == t {
+	if reflect.CxPointerReadTargetType(reflect.CxStructReadFieldType(t, 4)) == t {
 		printf("next points to the struct\n")
 	}
-	printf("tags length %d\n", reflect.CxArrayElementCountReadFof(reflect.CxStructFieldTypeReadFof(t, 3)))
+	printf("tags length %d\n", reflect.CxArrayReadElementCount(reflect.CxStructReadFieldType(t, 3)))
 
-	count = reflect.CxStructMethodCountReadFof(t)
+	count = reflect.CxStructReadMethodCount(t)
 	printf("methods %d\n", count)
 	for i = 0; i < count; i++ {
-		nameShow("method", reflect.CxStructMethodNameGidReadFof(t, i))
-		f = reflect.CxStructMethodFunctionReadFof(t, i)
-		nameShow("  function", reflect.CxFunctionNameGidReadFof(f))
-		printf("  inputs %d outputs %d\n", reflect.CxFunctionInputCountReadFof(f), reflect.CxFunctionOutputCountReadFof(f))
-		nameShow("  first input", reflect.CxTypeNameGidReadFof(reflect.CxFunctionInputTypeReadFof(f, 0)))
-		nameShow("  last input", reflect.CxTypeNameGidReadFof(reflect.CxFunctionInputTypeReadFof(f, reflect.CxFunctionInputCountReadFof(f)-1)))
-		nameShow("  first output", reflect.CxTypeNameGidReadFof(reflect.CxFunctionOutputTypeReadFof(f, 0)))
+		nameShow("method", reflect.CxStructReadMethodNameGid(t, i))
+		f = reflect.CxStructReadMethodFunction(t, i)
+		nameShow("  function", reflect.CxFunctionReadNameGid(f))
+		printf("  inputs %d outputs %d\n", reflect.CxFunctionReadInputCount(f), reflect.CxFunctionReadOutputCount(f))
+		nameShow("  first input", reflect.CxTypeReadNameGid(reflect.CxFunctionReadInputType(f, 0)))
+		nameShow("  last input", reflect.CxTypeReadNameGid(reflect.CxFunctionReadInputType(f, reflect.CxFunctionReadInputCount(f)-1)))
+		nameShow("  first output", reflect.CxTypeReadNameGid(reflect.CxFunctionReadOutputType(f, 0)))
 	}
 
 	// A handle of the wrong kind or out of range gives -1 or 0.
-	t = reflect.CxValueTypeReadFof(count)
-	printf("wrong kind %d %d %d %d\n", reflect.CxStructFieldCountReadFof(t), reflect.CxArrayElementCountReadFof(t), reflect.CxFunctionInputCountReadFof(t), reflect.CxSliceElementTypeReadFof(t))
-	t = reflect.CxValueTypeReadFof(p)
-	printf("out of range %d %d %d\n", reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(t, 6), reflect.CxStructFieldTypeReadFof(t, -1), reflect.CxStructMethodFunctionReadFof(t, 2))
-	printf("no handle %d %d\n", reflect.CxTypeKindReadFof(0L), reflect.CxTypeSizeInBytesReadFof(12345L))
+	t = reflect.CxValueReadType(count)
+	printf("wrong kind %d %d %d %d\n", reflect.CxStructReadFieldCount(t), reflect.CxArrayReadElementCount(t), reflect.CxFunctionReadInputCount(t), reflect.CxSliceReadElementType(t))
+	t = reflect.CxValueReadType(p)
+	printf("out of range %d %d %d\n", reflect.CxStructReadFieldOffsetInBytes(t, 6), reflect.CxStructReadFieldType(t, -1), reflect.CxStructReadMethodFunction(t, 2))
+	printf("no handle %d %d\n", reflect.CxTypeReadKind(0L), reflect.CxTypeReadSizeInBytes(12345L))
 	nameShow("no name", 0L)
 }

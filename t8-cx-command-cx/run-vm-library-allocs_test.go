@@ -45,16 +45,16 @@ const runVmFileSyncSeekLoopSource = `package main
 import "sys/os"
 
 func main() {
-	var file i32 = os.FileCreateFon("allocs.txt")
+	var file i32 = os.FileCreate("allocs.txt")
 	var i i32
 	var synced bool
 	var position i64
 	for i = 0; i < COUNT; i++ {
-		synced = os.FileDescriptorSyncFon(file)
-		position = os.FileDescriptorOffsetSetFon(file, 0L, 0)
-		synced = os.FileDescriptorSyncFon(-1)
+		synced = os.FileDescriptorSyncWrittenBytesToDisk(file)
+		position = os.FileDescriptorSetOffset(file, 0L, 0)
+		synced = os.FileDescriptorSyncWrittenBytesToDisk(-1)
 	}
-	var closed bool = os.FileDescriptorCloseFon(file)
+	var closed bool = os.FileDescriptorClose(file)
 }
 `
 
@@ -67,13 +67,13 @@ func main() {
 	var length i32
 	var i i32
 	for i = 0; i < COUNT; i++ {
-		length = os.StandardInputLineReadFon(line)
+		length = os.StandardInputReadLine(line)
 	}
 }
 `
 
-// TestFunctionalRunVmLibraryLoopAllocs runs os.FileDescriptorSyncFon and os.FileDescriptorOffsetSetFon on an open
-// and an unknown handle, and os.StandardInputLineReadFon, once and a thousand times
+// TestFunctionalRunVmLibraryLoopAllocs runs os.FileDescriptorSyncWrittenBytesToDisk and os.FileDescriptorSetOffset on an open
+// and an unknown handle, and os.StandardInputReadLine, once and a thousand times
 // on vm. Both runs allocate the same, so the calls in the loop allocate
 // nothing (VMALLOC-018).
 func TestFunctionalRunVmLibraryLoopAllocs(t *testing.T) {

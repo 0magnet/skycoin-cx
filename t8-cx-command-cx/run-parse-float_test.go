@@ -18,28 +18,28 @@ func main() {
 	var b f64
 	var i i32
 	for i = 0; i < 100; i++ {
-		a = string.NumberStringToF32ConvertFof("333")
-		a = string.NumberStringToF32ConvertFof("1.5")
-		a = string.NumberStringToF32ConvertFof("-2.5e-3")
-		a = string.NumberStringToF32ConvertFof("3.4028235e38")
-		a = string.NumberStringToF32ConvertFof("0x1.8p-3")
-		a = string.NumberStringToF32ConvertFof("1_000.25")
-		a = string.NumberStringToF32ConvertFof("inf")
-		b = string.NumberStringToF64ConvertFof("0.1")
-		b = string.NumberStringToF64ConvertFof("1.7976931348623157e308")
-		b = string.NumberStringToF64ConvertFof("4.9406564584124654e-324")
-		b = string.NumberStringToF64ConvertFof("123456789012345678901234567890")
-		b = string.NumberStringToF64ConvertFof("2.2250738585072011e-308")
-		b = string.NumberStringToF64ConvertFof("NaN")
+		a = string.ParseFloatF32("333")
+		a = string.ParseFloatF32("1.5")
+		a = string.ParseFloatF32("-2.5e-3")
+		a = string.ParseFloatF32("3.4028235e38")
+		a = string.ParseFloatF32("0x1.8p-3")
+		a = string.ParseFloatF32("1_000.25")
+		a = string.ParseFloatF32("inf")
+		b = string.ParseFloatF64("0.1")
+		b = string.ParseFloatF64("1.7976931348623157e308")
+		b = string.ParseFloatF64("4.9406564584124654e-324")
+		b = string.ParseFloatF64("123456789012345678901234567890")
+		b = string.ParseFloatF64("2.2250738585072011e-308")
+		b = string.ParseFloatF64("NaN")
 	}
-	a = string.NumberStringToF32ConvertFof("0x1.8p-3")
-	b = string.NumberStringToF64ConvertFof("2.2250738585072011e-308")
+	a = string.ParseFloatF32("0x1.8p-3")
+	b = string.ParseFloatF64("2.2250738585072011e-308")
 	printf("%v %v\n", a, b)
 }
 `
 
-// TestFunctionalRunParseFloatAllocs fails when string.NumberStringToF32ConvertFof or
-// string.NumberStringToF64ConvertFof allocates on the old loop (#412, D92).
+// TestFunctionalRunParseFloatAllocs fails when string.ParseFloatF32 or
+// string.ParseFloatF64 allocates on the old loop (#412, D92).
 func TestFunctionalRunParseFloatAllocs(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))

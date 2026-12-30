@@ -8,7 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// timeSleep lowers time.ClockMonotonicMillisecondsWaitFon to the wait command with the type of its i32
+// timeSleep lowers time.ClockMonotonicWaitMilliseconds to the wait command with the type of its i32
 // milliseconds in InstrM. False leaves the call to the old loop.
 func (s *state) timeSleep(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, bool) {
 	if len(inputs) != 1 {

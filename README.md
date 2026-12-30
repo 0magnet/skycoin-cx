@@ -103,7 +103,7 @@ since skycoin/cx are these.
 
 - Built-in libraries live under `sys/` and need an explicit import, as
   `import "sys/string"` and `import "sys/os"`. Their functions have verbose
-  names such as `string.StringsConcatenateFof`.
+  names such as `string.Concatenate`.
 - Strings have no operators. `==`, `<`, `+` and the others on `str` are
   compile errors that name the function to use instead.
 - A function declares the globals it uses in a `global` statement at the
@@ -160,7 +160,7 @@ uses a library that is not enabled is refused with
 
 ```
 cx --enable=file,net program.cx
-cx --enable=cipher.Blake3HashStateCreateFon program.cx   # one operation of a library
+cx --enable=cipher.Blake3HashStateCreate program.cx   # one operation of a library
 ```
 
 File paths are relative and confined to the working directory, or to the

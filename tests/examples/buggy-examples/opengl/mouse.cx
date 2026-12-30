@@ -14,39 +14,39 @@ func mouseButton (window i32, key i32, action i32, mods i32) () {
 	if key == glfw.MouseButtonLeft {
 		if action == glfw.Press {
 			string.PrintLine("mouse button left pressed at:")
-			string.PrintLine(string.StringsConcatenateFof("x: ", f64.str(x)))
-			string.PrintLine(string.StringsConcatenateFof("y: ", f64.str(y)))
+			string.PrintLine(string.Concatenate("x: ", f64.str(x)))
+			string.PrintLine(string.Concatenate("y: ", f64.str(y)))
 		}
 		if action == glfw.Release {
 			string.PrintLine("mouse button left released at:")
-			string.PrintLine(string.StringsConcatenateFof("x: ", f64.str(x)))
-			string.PrintLine(string.StringsConcatenateFof("y: ", f64.str(y)))
+			string.PrintLine(string.Concatenate("x: ", f64.str(x)))
+			string.PrintLine(string.Concatenate("y: ", f64.str(y)))
 		}
 	}
 
 	if key == glfw.MouseButtonRight {
 		if action == glfw.Press {
 			string.PrintLine("mouse button right pressed at:")
-			string.PrintLine(string.StringsConcatenateFof("x: ", f64.str(x)))
-			string.PrintLine(string.StringsConcatenateFof("y: ", f64.str(y)))
+			string.PrintLine(string.Concatenate("x: ", f64.str(x)))
+			string.PrintLine(string.Concatenate("y: ", f64.str(y)))
 		}
 		if action == glfw.Release {
 			string.PrintLine("mouse button right released at:")
-			string.PrintLine(string.StringsConcatenateFof("x: ", f64.str(x)))
-			string.PrintLine(string.StringsConcatenateFof("y: ", f64.str(y)))
+			string.PrintLine(string.Concatenate("x: ", f64.str(x)))
+			string.PrintLine(string.Concatenate("y: ", f64.str(y)))
 		}
 	}
 
 	if key == glfw.MouseButtonMiddle {
 		if action == glfw.Press {
 			string.PrintLine("mouse button middle pressed at:")
-			string.PrintLine(string.StringsConcatenateFof("x: ", f64.str(x)))
-			string.PrintLine(string.StringsConcatenateFof("y: ", f64.str(y)))
+			string.PrintLine(string.Concatenate("x: ", f64.str(x)))
+			string.PrintLine(string.Concatenate("y: ", f64.str(y)))
 		}
 		if action == glfw.Release {
 			string.PrintLine("mouse button middle released at:")
-			string.PrintLine(string.StringsConcatenateFof("x: ", f64.str(x)))
-			string.PrintLine(string.StringsConcatenateFof("y: ", f64.str(y)))
+			string.PrintLine(string.Concatenate("x: ", f64.str(x)))
+			string.PrintLine(string.Concatenate("y: ", f64.str(y)))
 		}
 	}
 }
@@ -54,8 +54,8 @@ func mouseButton (window i32, key i32, action i32, mods i32) () {
 func mouseCursor (window i32, xpos f64, ypos f64) () {
 	x, y := glfw.GetCursorPos(gameWindow)
 	string.PrintLine("mouse cursor at:")
-	string.PrintLine(string.StringsConcatenateFof("x: ", f64.str(x)))
-	string.PrintLine(string.StringsConcatenateFof("y: ", f64.str(y)))
+	string.PrintLine(string.Concatenate("x: ", f64.str(x)))
+	string.PrintLine(string.Concatenate("y: ", f64.str(y)))
 }
 
 func main () () { global width, height

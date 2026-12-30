@@ -10,7 +10,7 @@ import (
 // NameCheckVerbs, which holds the verbs that may not lead a Go function.
 var NameCheckOperationVerbs = map[NameWordText]bool{
 	"accept": true, "bind": true, "compare": true, "compile": true, "concatenate": true, "connect": true,
-	"decapsulate": true, "decrypt": true, "derive": true, "draw": true, "encapsulate": true, "encrypt": true,
+	"count": true, "decapsulate": true, "decrypt": true, "derive": true, "draw": true, "encapsulate": true, "encrypt": true,
 	"exit": true, "finish": true, "flush": true, "identify": true, "kill": true,
 	"listen": true, "move": true, "receive": true, "recover": true, "rename": true, "seek": true,
 	"send": true, "sync": true, "trim": true, "wait": true,

@@ -129,7 +129,7 @@ var opcodeGroupLibrary = [OpcodeGroupCount]int{
 // opcodeLibraryAssignmentTable lists by hand the opcodes of the clock and random
 // libraries, whose groups hold other opcodes too (#822). It goes before the group.
 var opcodeLibraryAssignmentTable = [...]OpcodeLibraryAssignment{
-	{"time.ClockMonotonicMillisecondsWaitFon", LibraryCodeClock}, {"time.UnixTimeInMillisecondsReadFof", LibraryCodeClock}, {"time.UnixTimeInNanosecondsReadFof", LibraryCodeClock},
+	{"time.ClockMonotonicWaitMilliseconds", LibraryCodeClock}, {"time.ClockWallReadMillisecondsSince1970", LibraryCodeClock}, {"time.ClockWallReadNanosecondsSince1970", LibraryCodeClock},
 	{"i8.rand", LibraryCodeRandom}, {"i16.rand", LibraryCodeRandom}, {"i32.rand", LibraryCodeRandom}, {"i64.rand", LibraryCodeRandom},
 	{"ui8.rand", LibraryCodeRandom}, {"ui16.rand", LibraryCodeRandom}, {"ui32.rand", LibraryCodeRandom}, {"ui64.rand", LibraryCodeRandom},
 	{"f32.rand", LibraryCodeRandom}, {"f64.rand", LibraryCodeRandom},

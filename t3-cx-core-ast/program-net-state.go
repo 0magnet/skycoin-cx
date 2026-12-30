@@ -11,7 +11,7 @@ import (
 // ProgramNetState is the net runtime of one program run.
 type ProgramNetState = networkbatch.NetState
 
-// programNetStop ends the wait of a net.SocketEventBatchUpdateFon of prgrm.
+// programNetStop ends the wait of a net.SocketsSendQueuedBytesAndCollectEvents of prgrm.
 func programNetStop(prgrm *CXProgram) {
 	if prgrm.ProgramRun.CxIrRunNet != nil {
 		prgrm.ProgramRun.CxIrRunNet.NetStopRequest()

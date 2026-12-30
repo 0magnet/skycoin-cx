@@ -44,10 +44,10 @@ func fn2() {
 	var errMsg str
 	
 	var slc []str
-	slc = append(slc, string.StringsConcatenateFof("2", "2"))
-	slc = append(slc, string.StringsConcatenateFof("3", "33"))
-	slc = append(slc, string.StringsConcatenateFof("44", "44"))
-	slc = append(slc, string.StringsConcatenateFof("5", "5555"))
+	slc = append(slc, string.Concatenate("2", "2"))
+	slc = append(slc, string.Concatenate("3", "33"))
+	slc = append(slc, string.Concatenate("44", "44"))
+	slc = append(slc, string.Concatenate("5", "5555"))
 	slc = append(slc, "666666")
 
 	errMsg = "slice not preserved after calling GC"
@@ -199,8 +199,8 @@ func fn3() { global glblStr, glblStrSlc, glblI32Slc, glblStrctSlcI32, glblStrctS
 
 	errMsg = "slice of strings in struct was collected"
 	var strctSlcStr StrctSlcStr
-	strctSlcStr.txt = append(strctSlcStr.txt, string.StringsConcatenateFof("2", "2"))
-	strctSlcStr.txt = append(strctSlcStr.txt, string.StringsConcatenateFof("3", "33"))
+	strctSlcStr.txt = append(strctSlcStr.txt, string.Concatenate("2", "2"))
+	strctSlcStr.txt = append(strctSlcStr.txt, string.Concatenate("3", "33"))
 	strctSlcStr.txt = append(strctSlcStr.txt, "4444")
 	strctSlcStr.txt = append(strctSlcStr.txt, "55555")
 
@@ -243,9 +243,9 @@ func fn3() { global glblStr, glblStrSlc, glblI32Slc, glblStrctSlcI32, glblStrctS
 	
 	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, "OneOne")
 	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, "TwoTwo")
-	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.StringsConcatenateFof("Three", "Three"))
-	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.StringsConcatenateFof("Four", "Four"))
-	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.StringsConcatenateFof("Five", "Five"))
+	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.Concatenate("Three", "Three"))
+	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.Concatenate("Four", "Four"))
+	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.Concatenate("Five", "Five"))
 
 	// Checking if calling `fn1` and `fn2` destroy `glblStrSlc`.
 	for c := 0; c < 100; c++ {
@@ -476,8 +476,8 @@ func main() { global glblStr, glblStrSlc, glblI32Slc, glblStrctSlcI32, glblStrct
 
 	errMsg = "slice of strings in struct was collected"
 	var strctSlcStr StrctSlcStr
-	strctSlcStr.txt = append(strctSlcStr.txt, string.StringsConcatenateFof("2", "2"))
-	strctSlcStr.txt = append(strctSlcStr.txt, string.StringsConcatenateFof("3", "33"))
+	strctSlcStr.txt = append(strctSlcStr.txt, string.Concatenate("2", "2"))
+	strctSlcStr.txt = append(strctSlcStr.txt, string.Concatenate("3", "33"))
 	strctSlcStr.txt = append(strctSlcStr.txt, "4444")
 	strctSlcStr.txt = append(strctSlcStr.txt, "55555")
 
@@ -521,9 +521,9 @@ func main() { global glblStr, glblStrSlc, glblI32Slc, glblStrctSlcI32, glblStrct
 	errMsg = "slice of strings in global struct was collected"
 	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, "OneOne")
 	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, "TwoTwo")
-	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.StringsConcatenateFof("Three", "Three"))
-	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.StringsConcatenateFof("Four", "Four"))
-	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.StringsConcatenateFof("Five", "Five"))
+	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.Concatenate("Three", "Three"))
+	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.Concatenate("Four", "Four"))
+	glblStrctSlcStr.txt = append(glblStrctSlcStr.txt, string.Concatenate("Five", "Five"))
 
 	// Checking if calling `fn1` and `fn2` destroy `glblStrSlc`.
 	for c := 0; c < 100; c++ {

@@ -240,7 +240,7 @@ void cx_rt_output_hand_off(void) {
 }
 #endif
 
-// cx_rt_output_flush is os.StandardOutputBufferFlushFon, in every mode.
+// cx_rt_output_flush is os.StandardOutputFlushBuffer, in every mode.
 void cx_rt_output_flush(void) {
 	flush();
 	outputWait();
@@ -771,7 +771,7 @@ CX_CONVERT_FROM(f64, double)
 
 #ifndef CX_RT_NET_NONE
 // The net library, decision D119, as t1-cx-core-networkbatch runs it: sockets are read
-// when the program calls net.SocketEventBatchUpdateFon, everything that arrived becomes one
+// when the program calls net.SocketsSendQueuedBytesAndCollectEvents, everything that arrived becomes one
 // batch sorted by socket handle, and the writes of a batch are sent at the
 // next update. With CX_NET_REPLAY set the batches come from a replay record
 // and no socket is opened, so a native run prints what the recorded run
@@ -813,7 +813,7 @@ typedef struct {
 	int32_t socketVisibleBytes;
 	int32_t socketDropped;
 	int32_t socketSendLength;
-	// socketWriteNoWait is set by net.TcpSocketSendWaitEnabledSetFon. socketFlush is then being
+	// socketWriteNoWait is set by net.TcpSocketSetWaitForSlowReceiver. socketFlush is then being
 	// sent, the bytes from socketFlushSent on, and socketSending is 1 until
 	// the program sees netTriggerSent.
 	int32_t socketFlushLength, socketFlushSent;
@@ -1972,8 +1972,8 @@ CX_NET_FUNCTION(udp_peer_resolve) {
 
 // The file opcodes that run on vm, decision D119. Every function that opens
 // a file takes or returns a str and runs on the old loop only, so a program
-// that lowers holds no open file: os.FileDescriptorCloseFon and os.FileDescriptorSyncFon of any handle report
-// false and os.FileDescriptorOffsetSetFon -1, as t0-cx-library-driver/t0-cx-core-filetable does for a handle that is not open.
+// that lowers holds no open file: os.FileDescriptorClose and os.FileDescriptorSyncWrittenBytesToDisk of any handle report
+// false and os.FileDescriptorSetOffset -1, as t0-cx-library-driver/t0-cx-core-filetable does for a handle that is not open.
 void cx_rt_file_close(uint8_t *mem, uint64_t size, uint32_t ptrSize, uint8_t *block) {
 	(void)mem, (void)size, (void)ptrSize;
 	block[4] = 0;

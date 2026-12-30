@@ -8,7 +8,7 @@ import (
 
 // cxRunStateOpcodeCodes is what a run does in each built-in opcode on the old
 // loop, and cxRunStateOpcodesShort marks the short commands. An opcode that
-// waits only sometimes, as net.SocketEventBatchUpdateFon, sets the wait itself. Read only.
+// waits only sometimes, as net.SocketsSendQueuedBytesAndCollectEvents, sets the wait itself. Read only.
 var cxRunStateOpcodeCodes, cxRunStateOpcodesShort = cxRunStateOpcodeCodesMake()
 
 func cxRunStateOpcodeCodesMake() (codes [opcodetable.OpcodeSignatureTableSize]CxRunStateCode, short [opcodetable.OpcodeSignatureTableSize]bool) {
@@ -30,15 +30,15 @@ func cxRunStateOpcodeCodeOfRow(opcode int, builtinName opcodetable.CXBuiltinName
 	switch builtinName {
 	case "glfw.SwapBuffers":
 		return CxRunStateCodeScreenFrameWait, false
-	case "cxir.CxIrImageExecuteFon":
+	case "cxir.CxIrImageExecute":
 		return CxRunStateCodeImageEndWait, false
-	case "osproc.CommandWithSeparateOutputsExecuteFon", "osproc.CommandEndWaitFon":
+	case "osproc.CommandExecuteWithSeparateOutputs", "osproc.CommandWaitUntilFinished":
 		return CxRunStateCodeHostAnswerWait, false
-	case "read", "os.StandardInputLineReadFon", "cx-host-abi.standard-input_read-bytes-to-byte-buffer", "cx-host-abi.standard-input_read-bytes-to-command-struct":
+	case "read", "os.StandardInputReadLine", "cx-host-abi.standard-input_read-bytes-to-byte-buffer", "cx-host-abi.standard-input_read-bytes-to-command-struct":
 		return CxRunStateCodeInputWait, false
 	case "printf":
 		return CxRunStateCodeOutputWrittenWait, false
-	case "net.SocketEventUnreadCountReadFof", "net.SocketEventNextReadFon", "net.SocketEventBatchTimeInMillisecondsReadFof":
+	case "net.SocketEventBatchCountUnreadEvents", "net.SocketEventBatchReadNextEvent", "net.SocketEventBatchReadTimeInMilliseconds":
 		return CxRunStateCodeHostCommandExecute, true
 	}
 	if strings.HasSuffix(string(builtinName), ".print") {

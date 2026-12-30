@@ -6,7 +6,7 @@ func main() {
 	var r regexp.Regexp
 	var err str
 	// Invalid regexp.
-	r, err = regexp.RegularExpressionWithErrorTextCompileFon("?")
+	r, err = regexp.RegularExpressionCompileOrReturnErrorText("?")
 
 	// But CX catches the error, so the user can handle it
 	// instead of throwing a runtime error.

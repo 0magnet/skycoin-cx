@@ -274,7 +274,7 @@ func lowerComparePrograms(t *testing.T) []string {
 
 // lowerCompareClock finds a program that reads the clock, as the clock
 // pattern of executionRecordSourcePatterns does.
-var lowerCompareClock = regexp.MustCompile(`\btime\.(Unix|Now)`)
+var lowerCompareClock = regexp.MustCompile(`\btime\.(ClockWallRead|Now)`)
 
 // lowerCompareTop formats the n largest counts.
 func lowerCompareTop(counts map[string]int, n int) string {

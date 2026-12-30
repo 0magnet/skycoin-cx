@@ -24,13 +24,13 @@ import "sys/os"
 func main() {
 	var argument [16]ui8
 	var line [16]ui8
-	var length i32 = os.CommandLineArgumentBytesReadFon(0, argument)
-	var lineLength i32 = os.StandardInputLineReadFon(line)
+	var length i32 = os.CommandLineReadArgumentBytes(0, argument)
+	var lineLength i32 = os.StandardInputReadLine(line)
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalWindowSizeReadFof()
-	printf("size %d %d raw %v\n", columns, rows, os.TerminalRawInputModeSetFon(true))
-	for os.TerminalPressedKeyCodeReadFon() != 113 {
+	columns, rows = os.TerminalReadWindowSize()
+	printf("size %d %d raw %v\n", columns, rows, os.TerminalSetRawInputMode(true))
+	for os.TerminalReadPressedKeyCode() != 113 {
 		length = length + 0
 	}
 	printf("argument %d %d line %d %d\n", length, ui8.i32(argument[0]), lineLength, ui8.i32(line[0]))

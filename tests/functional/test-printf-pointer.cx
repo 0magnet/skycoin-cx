@@ -15,7 +15,7 @@ type Holder struct {
 var gi i32 = 3
 
 func prefix(text str) (out str) {
-	out = string.SubstringByByteRangeMakeFof(text, 0, 2)
+	out = string.CopySubstringByByteRange(text, 0, 2)
 }
 
 func main() { global gi

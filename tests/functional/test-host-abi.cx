@@ -33,7 +33,7 @@ func commandsString() {
 
 	var long str = "0123456789abcdef"
 	for i := 0; i < 10; i++ {
-		long = string.StringsConcatenateFof(long, long)
+		long = string.Concatenate(long, long)
 	}
 	tooLong, storedLong := cx_host_abi.string_create(long)
 	test(tooLong, 0L, "no id")

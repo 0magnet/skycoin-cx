@@ -152,7 +152,7 @@ func TestFunctionalCompileTimeIfLibraryOperationEnabled(t *testing.T) {
 		flag    string
 		printed string
 	}{
-		{"--enable=cipher.Blake3HashStateCreateFon", "1\n"},
+		{"--enable=cipher.Blake3HashStateCreate", "1\n"},
 		{"--enable=net", "2\n"},
 	} {
 		cmd := exec.Command(os.Args[0], test.flag, file)

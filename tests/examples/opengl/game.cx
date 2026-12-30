@@ -109,7 +109,7 @@ func compileShader(source str, shaderType i32) (shader i32) {
 }
 
 func addNull (source str) (sourceWithNull str) {
-	sourceWithNull = string.StringsConcatenateFof(source, "\000")
+	sourceWithNull = string.Concatenate(source, "\000")
 }
 
 func initOpenGL () (program i32) { global vertexShaderSource, fragmentShaderSource
@@ -269,7 +269,7 @@ func setupScene () () { global size, tex_characters, tex_city, tex_dungeon, tex_
 	gl.LoadIdentity()
 
 	var wd str
-	wd = os.WorkingDirectoryPathReadFof()
+	wd = os.WorkingDirectoryReadPath()
 
 	tex_characters = gl.NewTexture("textures/roguelike_characters.png")
 	tex_city = gl.NewTexture("textures/roguelike_city.png")
@@ -523,16 +523,16 @@ func charActions (window i32, key i32, scancode i32, action i32, mods i32) () { 
 		drawTile(i32.add(p1x, 1), p1y, getSprite(1003))
 	}
 
-	if string.BytesEqualToCheckFof(northObj.name, "water") {
+	if string.CheckBytesEqual(northObj.name, "water") {
 		drawTile(p1x, i32.add(p1y, 1), getSprite(1004))
 	}
-	if string.BytesEqualToCheckFof(southObj.name, "water") {
+	if string.CheckBytesEqual(southObj.name, "water") {
 		drawTile(p1x, i32.add(p1y, -1), getSprite(1004))
 	}
-	if string.BytesEqualToCheckFof(westObj.name, "water") {
+	if string.CheckBytesEqual(westObj.name, "water") {
 		drawTile(i32.add(p1x, -1), p1y, getSprite(1004))
 	}
-	if string.BytesEqualToCheckFof(eastObj.name, "water") {
+	if string.CheckBytesEqual(eastObj.name, "water") {
 		drawTile(i32.add(p1x, 1), p1y, getSprite(1004))
 	}
 

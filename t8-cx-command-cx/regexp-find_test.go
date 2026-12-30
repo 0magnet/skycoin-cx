@@ -17,7 +17,7 @@ import (
 // once added an argument on every call (#120).
 func TestFunctionalRegexpFindLoopProgramSize(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
-	source := "package main\nimport \"sys/regexp\"\nfunc main() {\n\tvar r regexp.Regexp\n\tvar e str\n\tvar s str\n\tfor i := 0; i < 100; i++ {\n\t\tr, e = regexp.RegularExpressionWithErrorTextCompileFon(\"b+\")\n\t\ts = r.FirstMatchTextFindFof(\"abbbc\")\n\t}\n\tprintf(\"%s %s\\n\", s, e)\n}\n"
+	source := "package main\nimport \"sys/regexp\"\nfunc main() {\n\tvar r regexp.Regexp\n\tvar e str\n\tvar s str\n\tfor i := 0; i < 100; i++ {\n\t\tr, e = regexp.RegularExpressionCompileOrReturnErrorText(\"b+\")\n\t\ts = r.FindFirstMatchText(\"abbbc\")\n\t}\n\tprintf(\"%s %s\\n\", s, e)\n}\n"
 	if problems := compileTimeIfCompile(t, compileState, ast.CompileTarget{}, source); problems != nil {
 		t.Fatalf("compile errors: %q", problems)
 	}
@@ -36,7 +36,7 @@ func TestFunctionalRegexpFindLoopProgramSize(t *testing.T) {
 // names the expression, not a Go nil dereference (#120).
 func TestFunctionalRegexpFindFailedCompile(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "main.cx")
-	source := "package main\nimport \"sys/regexp\"\nfunc main() {\n\tvar r regexp.Regexp\n\tvar e str\n\tr, e = regexp.RegularExpressionWithErrorTextCompileFon(\"a(\")\n\tprintf(\"%s\\n\", e)\n\tvar s str\n\ts = r.FirstMatchTextFindFof(\"abc\")\n}\n"
+	source := "package main\nimport \"sys/regexp\"\nfunc main() {\n\tvar r regexp.Regexp\n\tvar e str\n\tr, e = regexp.RegularExpressionCompileOrReturnErrorText(\"a(\")\n\tprintf(\"%s\\n\", e)\n\tvar s str\n\ts = r.FindFirstMatchText(\"abc\")\n}\n"
 	if err := os.WriteFile(file, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +49,7 @@ func TestFunctionalRegexpFindFailedCompile(t *testing.T) {
 		t.Fatal(err)
 	}
 	exitCode := cmd.ProcessState.ExitCode()
-	if exitCode != valuetypes.CXRuntimeError || !strings.HasPrefix(string(out), "error parsing regexp: missing closing ): `a(`\n") || !strings.HasPrefix(stderr.String(), "regexp: FirstMatchTextFindFof on a Regexp that did not compile: a(\n") {
+	if exitCode != valuetypes.CXRuntimeError || !strings.HasPrefix(string(out), "error parsing regexp: missing closing ): `a(`\n") || !strings.HasPrefix(stderr.String(), "regexp: FindFirstMatchText on a Regexp that did not compile: a(\n") {
 		t.Errorf("exit code %d, stdout %q, stderr %q", exitCode, out, stderr.String())
 	}
 }

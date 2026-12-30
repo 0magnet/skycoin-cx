@@ -174,7 +174,7 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 		"the package other is here, { var hidden i32\n type Ghost is a word }\nimport \"nothere\" // not a comment\na raw\ntype Phantom struct {\nvar phantom i32\n9\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-preliminary-strings-type.cx", valuetypes.CXCompilationError, "a type named only in a string literal is not declared", "struct 'Ghost' not found in package 'main'")
 	t.CxTestWithExitCodeExecuteFon("test-str.cx", valuetypes.CXSuccess, "str")
-	t.CxTestWithExitCodeExecuteFon("test-str-compare.cx", valuetypes.CXSuccess, "str ordering with string.BytesOrderCompareFof (skycoin-cx#87, #183)")
+	t.CxTestWithExitCodeExecuteFon("test-str-compare.cx", valuetypes.CXSuccess, "str ordering with string.CompareBytesOrder (skycoin-cx#87, #183)")
 	t.CxTestWithExitCodeExecuteFon("test-str-functions.cx", valuetypes.CXSuccess, "str comparison functions (skycoin-cx#183)")
 	t.CxTestWithExitCodeExecuteFon("test-vm-strings.cx", valuetypes.CXSuccess, "str concatenation, equality, test, sprintf and printf %v on vm, past the output buffer")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-compile-errors-together.cx", valuetypes.CXCompilationError, "an error in a global value is reported with the errors in bodies, and extra arguments to an operator without inputs are an error",
@@ -183,13 +183,13 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 		"test-compile-errors-together.cx:10:14 operator 'f32.rand' expects 0 input/s, but 1 input argument was provided",
 	)
 	t.CxTestWithRequiredOutputTextExecuteFon("test-str-operators-removed.cx", valuetypes.CXCompilationError, "every operator on str is a compile error (skycoin-cx#183)",
-		"test-str-operators-removed.cx:15 str == str is not allowed, use string.BytesEqualToCheckFof or string.HeapPointerEqualToCheckFof",
-		"test-str-operators-removed.cx:16 str != str is not allowed, use string.BytesEqualToCheckFof or string.HeapPointerEqualToCheckFof",
-		"test-str-operators-removed.cx:17 str < str is not allowed, use string.BytesOrderCompareFof",
-		"test-str-operators-removed.cx:18 str > str is not allowed, use string.BytesOrderCompareFof",
-		"test-str-operators-removed.cx:19 str <= str is not allowed, use string.BytesOrderCompareFof",
-		"test-str-operators-removed.cx:20 str >= str is not allowed, use string.BytesOrderCompareFof",
-		"test-str-operators-removed.cx:21 str + str is not allowed, use string.StringsConcatenateFof",
+		"test-str-operators-removed.cx:15 str == str is not allowed, use string.CheckBytesEqual or string.CheckHeapPointersEqual",
+		"test-str-operators-removed.cx:16 str != str is not allowed, use string.CheckBytesEqual or string.CheckHeapPointersEqual",
+		"test-str-operators-removed.cx:17 str < str is not allowed, use string.CompareBytesOrder",
+		"test-str-operators-removed.cx:18 str > str is not allowed, use string.CompareBytesOrder",
+		"test-str-operators-removed.cx:19 str <= str is not allowed, use string.CompareBytesOrder",
+		"test-str-operators-removed.cx:20 str >= str is not allowed, use string.CompareBytesOrder",
+		"test-str-operators-removed.cx:21 str + str is not allowed, use string.Concatenate",
 		"test-str-operators-removed.cx:22 operator - is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:23 operator * is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:24 operator / is not allowed on str, strings have no arithmetic operators",
@@ -201,7 +201,7 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 		"test-str-operators-removed.cx:30 operator << is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:31 operator >> is not allowed on str, strings have no arithmetic operators",
 		"test-str-operators-removed.cx:32 operator - is not allowed on str, strings have no arithmetic operators",
-		"test-str-operators-removed.cx:33 str + str is not allowed, use string.StringsConcatenateFof",
+		"test-str-operators-removed.cx:33 str + str is not allowed, use string.Concatenate",
 	)
 	t.CxTestWithRequiredOutputTextExecuteFon("test-pointer-ordering-removed.cx", valuetypes.CXCompilationError, "pointer ordering is a compile error (skycoin-cx#183)",
 		"test-pointer-ordering-removed.cx:14 pointer < pointer is not allowed, pointers support only == and !=",
@@ -210,12 +210,12 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 		"test-pointer-ordering-removed.cx:17 pointer >= pointer is not allowed, pointers support only == and !=",
 	)
 	t.CxTestWithExitCodeExecuteFon("test-pointer-equality.cx", valuetypes.CXSuccess, "pointer == and != compare addresses (skycoin-cx#183)")
-	t.CxTestWithExitCodeExecuteFon("--enable=file test-os-getwd.cx", valuetypes.CXSuccess, "os.WorkingDirectoryPathReadFof (skycoin-cx#117)")
+	t.CxTestWithExitCodeExecuteFon("--enable=file test-os-getwd.cx", valuetypes.CXSuccess, "os.WorkingDirectoryReadPath (skycoin-cx#117)")
 	t.CxTestWithExitCodeExecuteFon("--enable=file test-os-sandbox.cx", valuetypes.CXSuccess, "program paths stay inside the sandbox (skycoin-cx#433)")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are the file library", "library file is not enabled, enable it with --enable=file")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file.DirectoryTreeCreateFon,file.DirectoryEntryNamesReadFof,file.DirectoryTreeRemoveFon test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.FileWithReadAccessOpenFon is not enabled, enable it with --enable=file.FileWithReadAccessOpenFon")
-	t.CxTestWithExitCodeExecuteFon("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.CommandWithJoinedOutputExecuteFon with an empty command returns osproc.RUN_EMPTY_CMD")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.FileCreateFon, os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, os.FileRemoveFon, osproc.CommandWithJoinedOutputExecuteFon and os.CxIrRunExitFon, on the old loop", "0\nbefore exit\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file.DirectoryCreateWithParents,file.DirectoryReadEntryNames,file.DirectoryRemoveWithContents test-os-directory.cx", valuetypes.CXRuntimeLibraryDisabled, "the directory functions are single operations of the file library (D119)", "operation file.FileOpenWithReadAccess is not enabled, enable it with --enable=file.FileOpenWithReadAccess")
+	t.CxTestWithExitCodeExecuteFon("--enable=osproc test-osproc-run-empty.cx", valuetypes.CXSuccess, "osproc.CommandExecuteWithJoinedOutput with an empty command returns osproc.RUN_EMPTY_CMD")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file,osproc,clock --executor=old test-vm-host.cx", 3, "os.Args, the clock, os.FileCreate, os.FileDescriptorWriteByteCountAndString, os.FileDescriptorWriteUi8Slice, os.FileReadAllText, os.FileRemove, osproc.CommandExecuteWithJoinedOutput and os.ProgramExitWithCode, on the old loop", "0\nbefore exit\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file,osproc,clock --executor=vm test-vm-host.cx", 3, "the same host calls on vm", "0\nbefore exit\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cx-host-abi --executor=old test-host-abi.cx", valuetypes.CXSuccess, "the test, string and buffer commands of the host ABI on the old loop", "")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cx-host-abi --executor=vm test-host-abi.cx", valuetypes.CXSuccess, "the same commands on vm", "")
@@ -227,7 +227,7 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 	t.CxTestWithExitCodeExecuteFon("test-cx-constants.cx", valuetypes.CXSuccess, "cx package constants (skycoin-cx#84)")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=net --executor=old test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on the old loop (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=net --executor=vm test-net-tcp.cx", valuetypes.CXSuccess, "TCP through the batched net library on vm (skycoin-cx#508)", "server read 2 bytes, first 104\nclient read 3 bytes, last 33\nclosed\n")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=net test-net-slice.cx", valuetypes.CXSuccess, "net.SocketEventBytesReadFon and net.SocketSendQueueBytesAppendFon take a []ui8 slice", "nil slice 0\nqueued 3\nread 3 of 3, last 33\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=net test-net-slice.cx", valuetypes.CXSuccess, "net.SocketEventReadBytes and net.SocketSendQueueAppendBytes take a []ui8 slice", "nil slice 0\nqueued 3\nread 3 of 3, last 33\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=net --executor=old test-net-stall.cx", valuetypes.CXSuccess, "a peer that stops reading holds up no other connection on the old loop (skycoin-cx#919)", "fast client got 5 bytes while the slow one stalls\nsent again\nall bytes arrived\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=net --executor=vm test-net-stall.cx", valuetypes.CXSuccess, "a peer that stops reading holds up no other connection on vm (skycoin-cx#919)", "fast client got 5 bytes while the slow one stalls\nsent again\nall bytes arrived\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=net --executor=old test-net-udp.cx", valuetypes.CXSuccess, "UDP through the batched net library on the old loop (skycoin-cx#508)", "4\nserver got 4 bytes from peer 1, first 112\n1\nclient got 1 bytes, first 113\n")
@@ -241,41 +241,41 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 	t.CxTestWithRequiredOutputTextExecuteFon("--executor=old test-library-clock.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the clock without --enable=clock is refused before the old loop runs it (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library clock is not enabled, enable it with --enable=clock\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--executor=vm test-library-clock.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the clock without --enable=clock is refused before vm runs it (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library clock is not enabled, enable it with --enable=clock\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=clock --executor=vm test-library-clock.cx", valuetypes.CXSuccess, "--enable=clock lets vm read the clock (#822)", "true\n")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=clock.UnixTimeInNanosecondsReadFof test-library-clock.cx", valuetypes.CXSuccess, "--enable takes one clock operation (#822)", "true\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=clock.ClockWallReadNanosecondsSince1970 test-library-clock.cx", valuetypes.CXSuccess, "--enable takes one clock operation (#822)", "true\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-library-random.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that draws a random number without --enable=random is refused before it runs (#822)", "error: CX_RUNTIME_LIBRARY_DISABLED, library random is not enabled, enable it with --enable=random\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=random test-library-random.cx", valuetypes.CXSuccess, "--enable=random lets a program draw (#822)", "5\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=random --disable=random.i32.rand test-library-random.cx", valuetypes.CXRuntimeLibraryDisabled, "a random operation keeps the type in its name (#822)", "operation random.i32.rand is not enabled")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "a library entry of --enable enables every operation of the library (D119)", "0 1 0\n")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher.Blake3HashStateCreateFon,cipher.Blake3HashStateReleaseFon test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "operation entries of --enable enable those operations (D119)", "0 1 0\n")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file,cipher.Blake3HashStateCreateFon,cipher.Blake3HashStateReleaseFon test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "--enable mixes library and operation entries (D119)", "0 1 0\n")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher.Blake3HashStateCreateFon test-cipher-hash-state-vm.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for one operation that is not enabled while others of its library are (D119)", "operation cipher.Blake3HashStateReleaseFon is not enabled, enable it with --enable=cipher.Blake3HashStateReleaseFon")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher.Blake3HashStateCreate,cipher.Blake3HashStateRelease test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "operation entries of --enable enable those operations (D119)", "0 1 0\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file,cipher.Blake3HashStateCreate,cipher.Blake3HashStateRelease test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "--enable mixes library and operation entries (D119)", "0 1 0\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher.Blake3HashStateCreate test-cipher-hash-state-vm.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for one operation that is not enabled while others of its library are (D119)", "operation cipher.Blake3HashStateRelease is not enabled, enable it with --enable=cipher.Blake3HashStateRelease")
 	t.CxTestWithRequiredOutputTextExecuteFon("--disable=terminal test-terminal-read.cx", valuetypes.CXRuntimeLibraryDisabled, "a program that reads the terminal is refused when --disable names the library (D142)", "error: CX_RUNTIME_LIBRARY_DISABLED, library terminal is not enabled, enable it with --enable=terminal")
-	t.CxTestWithRequiredOutputTextExecuteFon("--disable=terminal.StandardInputLineReadFon test-terminal-read.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for the one terminal operation --disable names (D142)", "operation terminal.StandardInputLineReadFon is not enabled, enable it with --enable=terminal.StandardInputLineReadFon")
+	t.CxTestWithRequiredOutputTextExecuteFon("--disable=terminal.StandardInputReadLine test-terminal-read.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for the one terminal operation --disable names (D142)", "operation terminal.StandardInputReadLine is not enabled, enable it with --enable=terminal.StandardInputReadLine")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-terminal-screen.cx", valuetypes.CXSuccess, "the screen functions of the terminal library write their control sequences, with no terminal on standard output",
 		"size 0 0\n\x1b[2J\x1b[H\x1b[3;5H\x1b[?25l\x1b[0;1;7;38;5;1mstyled\x1b[0m\x1b[?25h\nraw false\nkey -1\ncooked true\n")
-	t.CxTestWithRequiredOutputTextExecuteFon("--executor=vm test-terminal-screen.cx", valuetypes.CXRuntimeNotImplemented, "vm refuses the screen functions", "cannot run on vm: opcode outside subset os.TerminalWindowSizeReadFof")
+	t.CxTestWithRequiredOutputTextExecuteFon("--executor=vm test-terminal-screen.cx", valuetypes.CXRuntimeNotImplemented, "vm refuses the screen functions", "cannot run on vm: opcode outside subset os.TerminalReadWindowSize")
 	t.CxTestWithRequiredOutputTextExecuteFon("--disable=terminal test-terminal-screen.cx", valuetypes.CXRuntimeLibraryDisabled, "the screen functions are refused when --disable names the terminal library", "library terminal is not enabled")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect test-reflect-types.cx", valuetypes.CXSuccess, "the reflect library reads struct, array, slice, pointer and method types (D150)", "struct name Point\n", "field next\n", "next points to the struct\n", "method Scale\n", "  inputs 2 outputs 1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect test-reflect-field-write.cx", valuetypes.CXSuccess, "the reflect library reads and writes a struct field in place (D150)", "balance wrote 8 bytes, balance 258\n", "id wrote 4 bytes, id 42, balance 258")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-reflect-types.cx", valuetypes.CXRuntimeLibraryDisabled, "the reflect library is off by default, so a program that uses it is refused before it runs (D150)", "error: CX_RUNTIME_LIBRARY_DISABLED, library reflect is not enabled, enable it with --enable=reflect")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect.CxValueTypeReadFof test-reflect-field-write.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a reflect operation --enable does not name (D150)", "operation reflect.CxStructFieldBytesReadFon is not enabled, enable it with --enable=reflect.CxStructFieldBytesReadFon")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect.CxValueReadType test-reflect-field-write.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a reflect operation --enable does not name (D150)", "operation reflect.CxStructReadFieldBytes is not enabled, enable it with --enable=reflect.CxStructReadFieldBytes")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,serialize test-serialize-round-trip.cx", valuetypes.CXSuccess, "the serialize library encodes and decodes scalars, nested structs, arrays and a str field (D150)", "i64 8: 2 1 0 0 0 0 0 0\n", "Outer 22: 254 255 255 255 1 3 2 1 0 0 1 255 255 0 0 0 0 0 0 0 64 127\n", "Named read 12: code 9 name serialize\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,serialize test-serialize-slices.cx", valuetypes.CXSuccess, "the serialize library encodes a slice as its count and elements and decodes it into a slice with room (D150)", "[]i32 16: 3 0 0 0 1 0 0 0 2 1 0 0 255 255 255 255\n", "[]i32 into a nil slice read -1, len 0\n", "Bag read 14: id 5, 2 pairs, 1 300, 2 -2\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,serialize test-serialize-buffer-errors.cx", valuetypes.CXSuccess, "the serialize library refuses a short or bad buffer and changes nothing (D150)", "encode into 6 bytes -1\n", "decode a bool of 2 -1, id 1, ready false\n", "decode a bad str -1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect test-serialize-round-trip.cx", valuetypes.CXRuntimeLibraryDisabled, "the serialize library is off by default, so a program that uses it is refused before it runs (D150)", "error: CX_RUNTIME_LIBRARY_DISABLED, library serialize is not enabled, enable it with --enable=serialize")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,serialize.CxValueToBytesEncodeFon test-serialize-buffer-errors.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a serialize operation --enable does not name (D150)", "operation serialize.CxTypeEncodedSizeInBytesComputeFof is not enabled, enable it with --enable=serialize.CxTypeEncodedSizeInBytesComputeFof")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,serialize.CxValueEncodeToBytes test-serialize-buffer-errors.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a serialize operation --enable does not name (D150)", "operation serialize.CxTypeComputeEncodedSizeInBytes is not enabled, enable it with --enable=serialize.CxTypeComputeEncodedSizeInBytes")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,serialize,meta test-meta-struct.cx", valuetypes.CXSuccess, "the meta library builds a struct at run time that reflect reads and serialize encodes like the compiled struct of the same layout (D151)", "type Ledger\n", "Ledger 16: 7 0 0 0 2 1 0 0 0 0 0 0 3 0 255 255\nAccount 16: 7 0 0 0 2 1 0 0 0 0 0 0 3 0 255 255\n", "decoded 16: id 7 balance 258 tags 3 -1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,meta test-meta-function-package.cx", valuetypes.CXSuccess, "the meta library creates array, slice and pointer types, a function signature, a method and a package that reflect reads (D151)", "array is the compiled [4]i32 true\n", "inputs 2 outputs 2\n", "method function is scale true\n", "package geom\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,meta test-meta-errors.cx", valuetypes.CXSuccess, "the meta library refuses bad handles, a field after finish and every new type once the table is full (D151)", "field after finish -1, fields 1\n", "full after 253 new types, struct 0, slice 0, an existing type true\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,serialize test-meta-struct.cx", valuetypes.CXRuntimeLibraryDisabled, "the meta library is off by default, so a program that uses it is refused before it runs (D151)", "error: CX_RUNTIME_LIBRARY_DISABLED, library meta is not enabled, enable it with --enable=meta")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,meta.CxStructDefinitionStartFon test-meta-errors.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a meta operation --enable does not name (D151)", "is not enabled, enable it with --enable=meta.")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=reflect,meta.CxStructDefinitionStart test-meta-errors.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a meta operation --enable does not name (D151)", "is not enabled, enable it with --enable=meta.")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir test-cxir-current.cx", valuetypes.CXSuccess, "the cxir library reads the functions, instructions, slots, variables and lines of the running image (D153)", "main is named main true\n", "add has 2 instructions, a frame of 12, 2 inputs, 1 outputs, 3 variables\n", "pc 1 is Return true\n", "library opcode true, plain opcode false\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir test-cxir-image-build.cx", valuetypes.CXSuccess, "the cxir library builds an image in CX, encodes, decodes and runs it, and refuses a broken image and writes to the running one (D153)", "42\nrun 0\nencoded 328 bytes, encoded again equal true\n42\nrun decoded 0\n", "write a jump past the end 0, run -1\n", "write to the running image -1, append to it -1, run it -1\n", "store full after 4 images, create 0, decode -1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir test-cxir-round-trip.cx", valuetypes.CXSuccess, "the cxir library encodes the compiled image and decodes it into a copy that encodes to the same bytes (D153)", "encoded, decoded and encoded again equal true\nthe copy reads as the running image true\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir --disable=terminal test-cxir-run-sandbox.cx", valuetypes.CXSuccess, "an image may only use the library operations the running program enables (D153)", "run an image that counts the arguments -1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir test-cxir-run-sandbox-allowed.cx", valuetypes.CXSuccess, "an image runs with an operation the program enables, and is refused without the call frame its library opcode needs (D153)", "run an image that counts the arguments 0\nwithout its call frame -1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-cxir-current.cx", valuetypes.CXRuntimeLibraryDisabled, "the cxir library is off by default, so a program that uses it is refused before it runs (D153)", "error: CX_RUNTIME_LIBRARY_DISABLED, library cxir is not enabled, enable it with --enable=cxir")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir.CxIrImageRunningReadFof test-cxir-image-build.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a cxir operation --enable does not name (D153)", "is not enabled, enable it with --enable=cxir.")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir.CxIrRunReadImageGid test-cxir-image-build.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a cxir operation --enable does not name (D153)", "is not enabled, enable it with --enable=cxir.")
 	t.CxTestWithRequiredOutputTextAndStandardInputExecuteFon("--enable=compiler,cxir test-compiler-compile.cx", compilerSquaresSource, valuetypes.CXSuccess, "the compiler library compiles a program in CX to the image cx build --target=image writes and runs it (D152)", "file 0, image true, errors 0\nimage ", "1 squared is 1\n2 squared is 4\n3 squared is 9\nrun 0\n")
 	t.CxTestWithRequiredOutputTextAndStandardInputExecuteFon("--enable=compiler,cxir test-compiler-errors.cx", compilerErrorsSource, valuetypes.CXSuccess, "the compiler library keeps the count, lines and messages of type and syntax errors (D152)", "file 0, parsed true, type check 2, errors kept 2\nerror 0 at line 5, 88 bytes", "error 1 at line 6, 50 bytes", "parse a syntax error -1\nerror 0 at line 2, 73 bytes", "release 0, again -1, type check after -1\n")
 	t.CxTestWithRequiredOutputTextAndStandardInputExecuteFon("--enable=compiler,cxir,reflect test-compiler-ast.cx", compilerAstSource, valuetypes.CXSuccess, "the compiler library reads the packages, functions, structs and globals of a parsed program, as reflect handles (D152)", "functions 2\nfunction 3 bytes: 97 100 100\ninputs 2, outputs 1\n", "kind 2, size 12, fields 2, methods 1\n", "globals 2\nglobal 6 bytes: 79 114 105 103 105 110\n", "count 3\nlowered true, run 0\nrelease the image 0, again -1\n")
@@ -283,7 +283,7 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=compiler,cxir test-compiler-compile.cx", valuetypes.CXSuccess, "the compiler library compiles no image of an empty source (D152)", "file 0, image false, errors 1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=compiler,cxir,reflect test-compiler-ast.cx", valuetypes.CXSuccess, "the compiler library gives no AST of an empty source, and its reads refuse the handle (D152)", "file 0, parsed false, type check -1, packages -1\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir test-compiler-compile.cx", valuetypes.CXRuntimeLibraryDisabled, "the compiler library is off by default, so a program that uses it is refused before it runs (D152)", "error: CX_RUNTIME_LIBRARY_DISABLED, library compiler is not enabled, enable it with --enable=compiler")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir,compiler.CxCompilerSourceFilesCompileFon test-compiler-compile.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a compiler operation --enable does not name (D152)", "is not enabled, enable it with --enable=compiler.")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cxir,compiler.CxCompilerCompileSourceFiles test-compiler-compile.cx", valuetypes.CXRuntimeLibraryDisabled, "a program is refused for a compiler operation --enable does not name (D152)", "is not enabled, enable it with --enable=compiler.")
 	t.CxTestWithRequiredOutputTextExecuteFon("--output-mode=instant test-output-flush.cx", valuetypes.CXSuccess, "instant output writes every print and prints what batch prints (D142)", "line 0 text\n0\n1.5\nfalse\nline 1 text\n1\n1.5\ntrue\nline 2 text\n2\n1.5\nfalse\ndone\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--output-mode=thread test-output-flush.cx", valuetypes.CXSuccess, "thread output queues every print for a second thread and prints what batch prints (D142)", "line 0 text\n0\n1.5\nfalse\nline 1 text\n1\n1.5\ntrue\nline 2 text\n2\n1.5\nfalse\ndone\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--output-mode=fast test-output-flush.cx", valuetypes.CXCompilationError, "an unknown output mode is an error (D142)", `unknown --output-mode "fast"`)
@@ -292,11 +292,11 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 	t.CxTestWithRequiredOutputTextExecuteFon("test-os-getwd.cx", valuetypes.CXRuntimeLibraryDisabled, "a str library call that is not enabled stops the old loop (skycoin-cx#492)", "library file is not enabled, enable it with --enable=file")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-net-tcp.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/net is the net library (skycoin-cx#492)", "library net is not enabled, enable it with --enable=net")
 	t.CxTestWithRequiredOutputTextExecuteFon("--net-record=a.netreplay --net-replay=b.netreplay test-net-tcp.cx", valuetypes.CXCompilationError, "a run records or replays the net library, not both (skycoin-cx#508)", "--net-record and --net-replay cannot both be given")
-	t.CxTestWithRequiredOutputTextExecuteFon("test-osproc-run-empty.cx", valuetypes.CXRuntimeLibraryDisabled, "osproc.CommandWithJoinedOutputExecuteFon is the osproc library (skycoin-cx#492)", "library osproc is not enabled, enable it with --enable=osproc")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=osproc test-osproc-run.cx ++cx="+testCxPath, valuetypes.CXSuccess, "osproc.CommandWithSeparateOutputsExecuteFon, osproc.CommandStartFon, osproc.CommandRunningCheckFof, osproc.CommandKillFon, osproc.CommandEndWaitFon and osproc.EnvironmentVariableReadFof", "osproc tests done\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("test-osproc-run-empty.cx", valuetypes.CXRuntimeLibraryDisabled, "osproc.CommandExecuteWithJoinedOutput is the osproc library (skycoin-cx#492)", "library osproc is not enabled, enable it with --enable=osproc")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=osproc test-osproc-run.cx ++cx="+testCxPath, valuetypes.CXSuccess, "osproc.CommandExecuteWithSeparateOutputs, osproc.CommandStart, osproc.CommandCheckRunning, osproc.CommandKill, osproc.CommandWaitUntilFinished and osproc.EnvironmentVariableRead", "osproc tests done\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "the osproc opcodes are the osproc library (D119)", "library osproc is not enabled, enable it with --enable=osproc")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=osproc.EnvironmentVariableReadFof test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "an osproc opcode is a single operation of the library (D119)", "operation osproc.CommandWithSeparateOutputsExecuteFon is not enabled, enable it with --enable=osproc.CommandWithSeparateOutputsExecuteFon")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=osproc --disable=osproc.CommandKillFon test-osproc-run-child.cx", valuetypes.CXCompilationError, "disabling one osproc opcode would disable osproc.CommandWithJoinedOutputExecuteFon, a library call", "\"osproc.CommandKillFon\" in --disable cannot leave the rest of library osproc enabled")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=osproc.EnvironmentVariableRead test-osproc-run.cx", valuetypes.CXRuntimeLibraryDisabled, "an osproc opcode is a single operation of the library (D119)", "operation osproc.CommandExecuteWithSeparateOutputs is not enabled, enable it with --enable=osproc.CommandExecuteWithSeparateOutputs")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=osproc --disable=osproc.CommandKill test-osproc-run-child.cx", valuetypes.CXCompilationError, "disabling one osproc opcode would disable osproc.CommandExecuteWithJoinedOutput, a library call", "\"osproc.CommandKill\" in --disable cannot leave the rest of library osproc enabled")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher test-cipher-library.cx", valuetypes.CXSuccess, "the cipher library hashes with the published vectors and verifies, recovers and makes Skycoin signatures (skycoin-cx#510)",
 		"af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262\n2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213\n4eed7141ea4a5cd4b788606bd23f46e212af9cacebacdc7d1f4c6dc7f2511b98\nde1e5fa0be70df6d2be8fffd0e99ceaa8eb6e8c93a63f2d8d1c30ecb6b263dee\n42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n5f4d72f40d7a5f82b15ca2b2e44b1de3c2ef86c426c95c1af0b6879522563030\n"+
 			"42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7\nd00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444\n"+
@@ -316,8 +316,8 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher --executor=vm test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher functions with i32 operands run on vm (skycoin-cx#510)", "0 1 0\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=cipher --executor=old test-cipher-hash-state-vm.cx", valuetypes.CXSuccess, "cipher hash states on the old loop (skycoin-cx#510)", "0 1 0\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-cipher-library.cx", valuetypes.CXRuntimeLibraryDisabled, "sys/cipher is the cipher library (skycoin-cx#510)", "library cipher is not enabled, enable it with --enable=cipher")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file.Open test-library-call.cx", valuetypes.CXCompilationError, "a former name of an operation in --enable", "file.Open in --enable was renamed to file.FileWithReadAccessOpenFon in language version 2612290003\n")
-	t.CxTestWithRequiredOutputTextExecuteFon("--disable=terminal.InputLineRead test-library-call.cx", valuetypes.CXCompilationError, "a former name of an operation in --disable", "terminal.InputLineRead in --disable was renamed to terminal.StandardInputLineReadFon in language version 2612290003\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file.Open test-library-call.cx", valuetypes.CXCompilationError, "a former name of an operation in --enable", "file.Open in --enable was renamed to file.FileOpenWithReadAccess in language version 2612300001\n")
+	t.CxTestWithRequiredOutputTextExecuteFon("--disable=terminal.InputLineRead test-library-call.cx", valuetypes.CXCompilationError, "a former name of an operation in --disable", "terminal.InputLineRead in --disable was renamed to terminal.StandardInputReadLine in language version 2612300001\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file,nosuch test-library-call.cx", valuetypes.CXCompilationError, "an unknown library in --enable (skycoin-cx#492)", `unknown library or operation "nosuch" in --enable, the libraries are file, net, osproc, cipher`)
 	t.CxTestWithExitCodeExecuteFon("test-utils.cx test-pointers.cx", valuetypes.CXSuccess, "pointers")
 	t.CxTestWithExitCodeExecuteFon("test-slices.cx", valuetypes.CXSuccess, "slices")
@@ -385,7 +385,7 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 		"64 1111 2222 2\n[100, 101, 102, 103, 104, 105, 106, 107, 108, 109] [5, 5, 5, 5, 5, 5]\n100 2 3\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-slice-resize-huge.cx", valuetypes.CXRuntimeHeapExhaustedError, "a slice too large for the heap is a heap exhausted error (audit A-05)",
 		"test-slice-resize-huge.cx:5, CX_RUNTIME_HEAP_EXHAUSTED_ERROR")
-	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file test-os-read-slice-grow.cx", valuetypes.CXSuccess, "os.FileDescriptorI32SliceReadFon allocates the whole slice and returns false for a count past the heap (audit B-01, B-12)",
+	t.CxTestWithRequiredOutputTextExecuteFon("--enable=file test-os-read-slice-grow.cx", valuetypes.CXSuccess, "os.FileDescriptorReadI32Slice allocates the whole slice and returns false for a count past the heap (audit B-01, B-12)",
 		"read true len 10 same true\nhuge false len 0\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-test-line.cx", valuetypes.CXAssert, "a failing test() reports its own line (skycoin-cx#254)",
 		"test-test-line.cx: 4: result was not equal to the expected value; first statement",
@@ -549,10 +549,10 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 	t.CxTestWithExitCodeExecuteFon("test-slices-remove-out-of-range-d.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "remove into a different slice with index >= len")
 	t.CxTestWithExitCodeExecuteFon("test-slices-remove-out-of-range-e.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "len of chained remove past the end")
 	t.CxTestWithExitCodeExecuteFon("test-slices-remove-out-of-range-f.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "remove of an empty str slice into a different slice")
-	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-a.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with a negative start")
-	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-b.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with a negative end")
-	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-c.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with start > end")
-	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-d.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.SubstringByByteRangeMakeFof with end > len")
+	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-a.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.CopySubstringByByteRange with a negative start")
+	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-b.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.CopySubstringByByteRange with a negative end")
+	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-c.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.CopySubstringByByteRange with start > end")
+	t.CxTestWithExitCodeExecuteFon("test-str-substr-out-of-range-d.cx", valuetypes.CXRuntimeSliceIndexOutOfRange, "string.CopySubstringByByteRange with end > len")
 	t.CxTestWithExitCodeExecuteFon("test-short-declarations.cx", valuetypes.CXSuccess, "short declarations")
 	t.CxTestWithExitCodeExecuteFon("test-parse.cx", valuetypes.CXSuccess, "parse")
 	t.CxTestWithExitCodeExecuteFon("test-collection-functions.cx", valuetypes.CXSuccess, "collection functions")
@@ -961,13 +961,13 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 	t.CxTestWithForbiddenOutputTextExecuteFon("test-slice-literal-call-errors.cx", valuetypes.CXCompilationError, "a call element of the wrong type in a struct slice literal is 7051 at the element",
 		"receiving variable", ":21:11")
 	t.CxTestWithExitCodeExecuteFon("testlib/args.cx test-args.cx", valuetypes.CXSuccess, "ProgramError in args lib.")
-	t.CxTestWithExitCodeExecuteFon("test-regexp-must-compile-fail.cx", valuetypes.CXRuntimeError, "ProgramError in regexp lib - RegularExpressionWithRunFaultCompileFon should have thrown an error.")
-	t.CxTestWithExitCodeExecuteFon("test-regexp-compile-fail.cx", valuetypes.CXSuccess, "ProgramError in regexp lib - error thrown by regexp.RegularExpressionWithErrorTextCompileFon does not matches expected error.")
+	t.CxTestWithExitCodeExecuteFon("test-regexp-must-compile-fail.cx", valuetypes.CXRuntimeError, "ProgramError in regexp lib - RegularExpressionCompileOrExitProgram should have thrown an error.")
+	t.CxTestWithExitCodeExecuteFon("test-regexp-compile-fail.cx", valuetypes.CXSuccess, "ProgramError in regexp lib - error thrown by regexp.RegularExpressionCompileOrReturnErrorText does not matches expected error.")
 	t.CxTestWithExitCodeExecuteFon("test-regexp.cx", valuetypes.CXSuccess, "ProgramError in regexp lib.")
-	t.CxTestWithExitCodeExecuteFon("-heap-initial 0 test-regexp.cx", valuetypes.CXSuccess, "regexp.RegularExpressionWithRunFaultCompileFon writes its expression str after the heap grows (#485)")
+	t.CxTestWithExitCodeExecuteFon("-heap-initial 0 test-regexp.cx", valuetypes.CXSuccess, "regexp.RegularExpressionCompileOrExitProgram writes its expression str after the heap grows (#485)")
 	t.CxTestWithExitCodeExecuteFon("test-regexp-not-imported.cx", valuetypes.CXCompilationError, "regexp used without importing it")
-	t.CxTestWithExitCodeExecuteFon("test-regexp-find-failed-compile.cx", valuetypes.CXRuntimeError, "FirstMatchTextFindFof on a Regexp that did not compile")
-	t.CxTestWithExitCodeExecuteFon("test-regexp-find-loop.cx", valuetypes.CXSuccess, "FirstMatchTextFindFof in a loop")
+	t.CxTestWithExitCodeExecuteFon("test-regexp-find-failed-compile.cx", valuetypes.CXRuntimeError, "FindFirstMatchText on a Regexp that did not compile")
+	t.CxTestWithExitCodeExecuteFon("test-regexp-find-loop.cx", valuetypes.CXSuccess, "FindFirstMatchText in a loop")
 	t.CxTestWithExitCodeExecuteFon("test-unknown-package-function.cx", valuetypes.CXCompilationError, "unknown function in a built in package")
 	t.CxTestWithExitCodeExecuteFon("--enable=file test-sys-import.cx", valuetypes.CXSuccess, "built-in packages imported by their sys/ path (skycoin-cx#380)")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-sys-import-unknown.cx", valuetypes.CXCompilationError, "unknown sys/ import path (skycoin-cx#380)",
@@ -978,9 +978,10 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 		`test-sys-import-bare.cx:3 built-in package os is imported as "sys/os"`)
 	t.CxTestWithExitCodeExecuteFon("test-sys-string.cx", valuetypes.CXSuccess, "sys/string functions (skycoin-cx#382)")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-library-function-renamed.cx", valuetypes.CXCompilationError, "a former library call and a former method name their new names",
-		"test-library-function-renamed.cx:8 osproc.Run was renamed to osproc.CommandWithJoinedOutputExecuteFon in language version 2612290007\n", "test-library-function-renamed.cx:9 regexp.Regexp.Find was renamed to regexp.Regexp.FirstMatchTextFindFof in language version 2612290007")
+		"test-library-function-renamed.cx:8 osproc.Run was renamed to osproc.CommandExecuteWithJoinedOutput in language version 2612300001\n", "test-library-function-renamed.cx:9 regexp.Regexp.Find was renamed to regexp.Regexp.FindFirstMatchText in language version 2612300001",
+		"test-library-function-renamed.cx:10 osproc.CommandWithJoinedOutputExecuteFon was renamed to osproc.CommandExecuteWithJoinedOutput in language version 2612300001\n", "test-library-function-renamed.cx:11 regexp.Regexp.FirstMatchTextFindFof was renamed to regexp.Regexp.FindFirstMatchText in language version 2612300001")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-str-renamed.cx", valuetypes.CXCompilationError, "a renamed str function names its new name (skycoin-cx#382)",
-		`test-str-renamed.cx:4 str.concat was renamed to string.StringsConcatenateFof in language version 2612290005, import "sys/string"`)
+		`test-str-renamed.cx:4 str.concat was renamed to string.Concatenate in language version 2612300001, import "sys/string"`)
 	t.CxTestWithRequiredOutputTextExecuteFon("test-sys-string-not-imported.cx", valuetypes.CXCompilationError, "sys/string used without its import (skycoin-cx#382)",
 		`test-sys-string-not-imported.cx:4 built-in package string is used without importing it, add import "sys/string"`)
 	t.CxTestWithExitCodeExecuteFon("test-unknown-native-function.cx", valuetypes.CXCompilationError, "unknown function in an imported native package")
@@ -1140,7 +1141,7 @@ func runTestCases(t *testrunner.CxTestExecutor) {
 		"test-error-string-escapes.cx:10:16 unknown escape",
 		"test-error-string-escapes.cx:11:17 cannot assign value of type 'str' to identifier 'late' of type 'i32'")
 	t.CxTestWithForbiddenOutputTextExecuteFon("test-error-string-escapes.cx", valuetypes.CXCompilationError, "an invalid escape is reported once", "invalid string literal")
-	t.CxTestWithRequiredOutputTextExecuteFon("test-string-bytes.cx", valuetypes.CXSuccess, "string.StringToBytesConvertFof and string.BytesToStringConvertFof copy between str and []ui8",
+	t.CxTestWithRequiredOutputTextExecuteFon("test-string-bytes.cx", valuetypes.CXSuccess, "string.ConvertStringToBytes and string.ConvertBytesToString copy between str and []ui8",
 		"3 104 255 105\n4\n0 []\n[]\nabc xbc\n")
 	t.CxTestWithRequiredOutputTextExecuteFon("test-pointer-pointer-field.cx", valuetypes.CXSuccess, "(*pp).f on a **T dereferences pp twice",
 		"1 2\n9 9 9 9\n1 9\n5\n5 9\n")
@@ -1488,9 +1489,9 @@ func runFileWriteTests(t *testrunner.CxTestExecutor, workingDir testrunner.Direc
 
 	sandbox := testrunner.CommandLineText("--enable=file --sandbox=" + filepath.Base(sandboxDir) + " ")
 	t.CxTestWithRequiredOutputTextExecuteFon(sandbox+"test-os-write-slice-size.cx", valuetypes.CXSuccess, "os.Write*Slice writes len(s) elements of the slice type", "size 31\n", "1 2 3 -4 5 6 7 0.5 1.5\n")
-	t.CxTestWithRequiredOutputTextExecuteFon(sandbox+"test-os-read-write-sync-remove.cx", valuetypes.CXSuccess, "os.FileWithReadWriteAccessOpenFon keeps and overwrites, os.FileDescriptorSyncFon and os.FileRemoveFon (skycoin-cx D19)", "first 10\n", "second 21\nthird 30\n")
-	t.CxTestWithRequiredOutputTextExecuteFon(sandbox+"test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryTreeCreateFon, os.DirectoryEntryNamesReadFof and os.DirectoryTreeRemoveFon inside the sandbox", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
-	t.CxTestWithRequiredOutputTextExecuteFon(sandbox+"--executor=vm test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryTreeCreateFon, os.DirectoryEntryNamesReadFof and os.DirectoryTreeRemoveFon inside the sandbox, on vm", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
+	t.CxTestWithRequiredOutputTextExecuteFon(sandbox+"test-os-read-write-sync-remove.cx", valuetypes.CXSuccess, "os.FileOpenWithReadWriteAccess keeps and overwrites, os.FileDescriptorSyncWrittenBytesToDisk and os.FileRemove (skycoin-cx D19)", "first 10\n", "second 21\nthird 30\n")
+	t.CxTestWithRequiredOutputTextExecuteFon(sandbox+"test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreateWithParents, os.DirectoryReadEntryNames and os.DirectoryRemoveWithContents inside the sandbox", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
+	t.CxTestWithRequiredOutputTextExecuteFon(sandbox+"--executor=vm test-os-directory.cx", valuetypes.CXSuccess, "os.DirectoryCreateWithParents, os.DirectoryReadEntryNames and os.DirectoryRemoveWithContents inside the sandbox, on vm", "tree/a:\nb/\nfile.txt\ntree:\na/\ntop.txt\ntree after remove:\ntop.txt\n")
 }
 
 // compilerSquaresSource is the program test-compiler-compile.cx compiles

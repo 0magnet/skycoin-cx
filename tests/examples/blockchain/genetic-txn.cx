@@ -31,7 +31,7 @@ func main() {
 
 	// var result str
 	// for c := 0; c < 11; c++ {
-	// 	result = string.StringsConcatenateFof(result, coco[c])
+	// 	result = string.Concatenate(result, coco[c])
 	// 	// string.PrintLine(bc.objective[c])
 	// }
 	// string.PrintLine(result)

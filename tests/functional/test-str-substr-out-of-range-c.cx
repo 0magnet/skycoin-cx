@@ -4,5 +4,5 @@ import "sys/string"
 
 func main() {
 	var s str = "hello"
-	string.PrintLine(string.SubstringByByteRangeMakeFof(s, 3, 1))
+	string.PrintLine(string.CopySubstringByByteRange(s, 3, 1))
 }

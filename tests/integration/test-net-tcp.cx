@@ -8,7 +8,7 @@ import "sys/net"
 var buffer [64]ui8
 
 func main() { global buffer
-	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 0)
+	var listener i32 = net.TcpSocketListen("127.0.0.1", 0)
 	var client i32
 	var server i32
 	var port i32
@@ -23,13 +23,13 @@ func main() { global buffer
 	var i i32
 	var updates i32
 	for done == false && updates < 500 {
-		count = net.SocketEventBatchUpdateFon(20)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(20)
 		updates++
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerListening {
 				port = detail
-				client = net.TcpSocketConnectFon("127.0.0.1", port)
+				client = net.TcpSocketConnect("127.0.0.1", port)
 			}
 			if trigger == net.TriggerAccepted {
 				server = detail
@@ -39,18 +39,18 @@ func main() { global buffer
 				printf("connected\n")
 				buffer[0] = 104UB
 				buffer[1] = 105UB
-				queued = net.SocketSendQueueBytesAppendFon(client, buffer, 2)
+				queued = net.SocketSendQueueAppendBytes(client, buffer, 2)
 				i32.print(queued)
 			}
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
+				length = net.SocketEventReadBytes(handle, message, buffer, 0)
 				if handle == server {
 					printf("server read %d bytes, first %d\n", length, ui8.i32(buffer[0]))
 					buffer[0] = 111UB
 					buffer[1] = 107UB
 					buffer[2] = 33UB
-					queued = net.SocketSendQueueBytesAppendFon(server, buffer, 3)
-					test(net.SocketCloseFon(server), true, "close the server side")
+					queued = net.SocketSendQueueAppendBytes(server, buffer, 3)
+					test(net.SocketClose(server), true, "close the server side")
 				}
 				if handle == client {
 					printf("client read %d bytes, last %d\n", length, ui8.i32(buffer[2]))
@@ -62,7 +62,7 @@ func main() { global buffer
 			}
 		}
 	}
-	test(net.SocketCloseFon(client), true, "close the client")
-	test(net.SocketCloseFon(listener), true, "close the listener")
-	test(net.SocketCloseFon(listener), false, "close it again")
+	test(net.SocketClose(client), true, "close the client")
+	test(net.SocketClose(listener), true, "close the listener")
+	test(net.SocketClose(listener), false, "close it again")
 }
