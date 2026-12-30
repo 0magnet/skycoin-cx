@@ -6,7 +6,7 @@ export LC_ALL=C
 A=recover-allowlist.txt
 F=$(mktemp)
 find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -name '*.go' -print |
-	xargs grep -c -E '(^|[^A-Za-z0-9_.])recover\(' | grep -v ':0$' | sed 's#^\./##' | sort >"$F"
+	xargs grep -H -c -E '(^|[^A-Za-z0-9_.])recover\(' | grep -v ':0$' | sed 's#^\./##' | sort >"$F"
 rc=0
 comm -23 "$F" "$A" | while read -r l; do echo "recover( call, crash with an assert or return an error struct instead: $l"; done
 comm -13 "$F" "$A" | while read -r l; do echo "changed or fixed, update $A: $l"; done
