@@ -269,7 +269,7 @@ check-dependencies: ## Check the modules, importers, paths and cgo of docs/depen
 check-tiers: ## Check the tiers and layers, that core serves more than one system, and that files sit at <dir>/<file>.go
 	./check-tiers.sh
 
-check-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens, see file-names-allowlist.txt
+check-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens
 	./check-file-names.sh
 
 check-file-types: ## Check that every Go file of a tier folder declares at most one package level type, see file-types-allowlist.txt
@@ -278,10 +278,10 @@ check-file-types: ## Check that every Go file of a tier folder declares at most 
 check-test-names: ## Check that every Go test of a tier folder is named TestFunctional, TestIntegration or TestUnreachableAssert, see test-names-allowlist.txt and docs/Testing.md
 	./check-test-names.sh
 
-check-inits: ## Check that no package outside main has func init(), see init-allowlist.txt
+check-inits: ## Check that no package outside main has func init()
 	./check-inits.sh
 
-check-ifaces: ## Check that no interface embeds another interface, see iface-allowlist.txt
+check-ifaces: ## Check that no interface embeds another interface
 	./check-ifaces.sh
 
 check-json: ## Check that no core package imports encoding/json, every package but vendor and t0-cx-tools-*, see skycoin-cx#509

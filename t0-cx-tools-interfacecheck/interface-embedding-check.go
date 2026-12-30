@@ -1,6 +1,6 @@
 // Command ifacecheck prints one line per interface that embeds another
-// interface, as "<file> <interface> <embedded>". check-ifaces.sh compares the
-// output with iface-allowlist.txt.
+// interface, as "<file> <interface> <embedded>". check-ifaces.sh fails on any
+// line it prints.
 package main
 
 import (

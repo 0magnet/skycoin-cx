@@ -16,12 +16,11 @@ document or check script.
    level below their folder.
 2. **Explicit Init.** No `func init()` outside package main. Setup is an
    exported Init function that the cx command (`t8-cx-command-cx`) calls in order. `make
-   check-inits` runs [check-inits.sh](../check-inits.sh) against
-   [init-allowlist.txt](../init-allowlist.txt), which only shrinks.
+   check-inits` runs [check-inits.sh](../check-inits.sh), which has no
+   exceptions.
 3. **No interface embedding.** An interface lists its methods and never
    embeds another interface. `make check-ifaces` runs
-   [check-ifaces.sh](../check-ifaces.sh) against
-   [iface-allowlist.txt](../iface-allowlist.txt).
+   [check-ifaces.sh](../check-ifaces.sh), which has no exceptions.
 4. **No recover.** No code outside `vendor/` calls `recover`. `make
    check-recovers` runs [check-recovers.sh](../check-recovers.sh) against
    [recover-allowlist.txt](../recover-allowlist.txt).
@@ -40,9 +39,8 @@ document or check script.
    A Go file of a tier folder is named after what it declares, subject
    first, in lower case words joined by hyphens, with Go's suffixes such as
    `_test`, `_js` and `_tinygo` kept after an underscore. `make
-   check-file-names` runs [check-file-names.sh](../check-file-names.sh)
-   against [file-names-allowlist.txt](../file-names-allowlist.txt), which
-   only shrinks. See
+   check-file-names` runs [check-file-names.sh](../check-file-names.sh),
+   which has no exceptions. See
    [skycoin-cx#754](https://github.com/skycoin/skycoin-cx/issues/754).
    A Go file declares at most one package level type and is named after it,
    with the type's methods and its `<Type>...` functions beside it, so the

@@ -16,8 +16,7 @@ The classification is data in code, `syspackages.PackageClassTable` in
 imports a system package, the host command layer
 (`t0-cx-core-hostcommand`) or a host package of the Go standard library
 (`os`, `net`, `os/exec`, `syscall`, `time`, `crypto/rand`, `math/rand` and
-the like). The exceptions are in `packagekind-allowlist.txt`, which only
-shrinks.
+the like). The rule has no exceptions.
 
 ## 1. What exists today
 
@@ -102,8 +101,8 @@ Utilities that still read the host:
   nonce), `cipher.MlKem768KeyPairGenerateFon` and `cipher.MlKem768SharedKeyEncapsulateFon`
   draw host entropy through Go.
 - `cxir` writes its text to `os.Stdout` and `regexp` reports a bad
-  expression on `os.Stderr`, past the terminal output. Both are in
-  `packagekind-allowlist.txt`.
+  expression on `os.Stderr`, past the terminal output.
+
 
 The core vm (`t3-cx-runtime-vm`) imports `t1-cx-core-networkbatch` for
 `net.SocketEventBatchUpdateFon`. That goes away when `NetUpdate` becomes a command (T55f).

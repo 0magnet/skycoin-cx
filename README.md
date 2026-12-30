@@ -447,9 +447,8 @@ The code follows these rules, each listed in
   [docs/ObjectModel.md](docs/ObjectModel.md).
 - Names describe themselves and are hierarchical, see [AGENTS.md](AGENTS.md).
 
-Code that still breaks a rule is listed in `init-allowlist.txt`,
-`iface-allowlist.txt` or `recover-allowlist.txt`, or marked in the source,
-and these lists only shrink.
+Code that still breaks a rule is listed in `recover-allowlist.txt`, or marked
+in the source, and these lists only shrink.
 
 ## Related repositories
 
