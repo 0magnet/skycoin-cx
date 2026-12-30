@@ -20,9 +20,7 @@ the columns. A comment above the place names the code:
 ```
 
 A comment above a function, a field or a variable covers it. A comment above
-the package clause covers the whole file. The innermost comment counts. A
-generated file, whose name ends in `_gen.go`, has no comment, and its code is
-in the list only.
+the package clause covers the whole file. The innermost comment counts.
 
 ## The check
 

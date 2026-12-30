@@ -196,10 +196,6 @@ linters:
         linters: [errcheck]
       - path: ^t1-cx-runtime-profiling/profile-start-stop\.go$
         linters: [errcheck]
-      - path: ^t2-cx-core-opcodegen/dispatch-file-generate\.go$
-        linters: [errcheck]
-      - path: ^t2-cx-core-opcodegen/opcode-table-generate\.go$
-        linters: [errcheck]
       - path: ^t2-cx-tools-packageencoder/package-disk-save-setup_test\.go$
         linters: [errcheck]
       - path: ^t2-cx-tools-packagegraph/import-graph-setup_test\.go$
@@ -312,6 +308,14 @@ linters:
         linters: [errcheck]
       - path: ^t6-cx-tools-tokenfuzzer/token-ideal-fuzz\.go$
         linters: [errcheck, staticcheck, unconvert]
+      # The bindings name the Go type of each input and bind what Go has, also MD5 and Title.
+      - path: ^t5-cx-library-gostd/.*-bindings\.go$
+        linters: [unconvert]
+      - path: ^t5-cx-library-gostd/go(md5|sha1)-bindings\.go$
+        linters: [gosec]
+      - path: ^t5-cx-library-gostd/go(bytes|strings)-bindings\.go$
+        text: "SA1019:"
+        linters: [staticcheck]
 issues:
   new: false
 formatters:

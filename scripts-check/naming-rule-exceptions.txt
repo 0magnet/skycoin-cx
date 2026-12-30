@@ -55,10 +55,9 @@ t5-cx-library-graphics/opengl-opcodes.go|function||OpGlGetProgramInfoLog
 t5-cx-library-graphics/opengl-opcodes.go|function||OpGlGetShaderInfoLog
 
 # The browser build of cxfx draws on WebGL2 through t0-cx-host-webgl and
-# t0-cx-host-glfw. The generated opcode switches call gl.X and glfw.X,
+# t0-cx-host-glfw. The opcode switches call gl.X and glfw.X,
 # and the same case text builds against go-gl/gl v3.2-compatibility and
-# go-gl/glfw v3.3 on the desktop (t2-cx-core-opcodegen inlineImports and
-# inlineImportsWebgl). So these packages declare the go-gl names, the
+# go-gl/glfw v3.3 on the desktop. So these packages declare the go-gl names, the
 # OpenGL and GLFW API that the sys/gl and sys/glfw functions of CX spell
 # (rule R10). The cxgl and Op functions of the browser build keep the
 # names of their desktop twins above.
@@ -436,14 +435,6 @@ t2-cx-runtime-ir/cx-ir-image.go|function||CxIrImageTypeTableStartReadFof
 t2-cx-runtime-ir/cx-ir-source-line.go|function||CxIrSourceLineAtProgramCounterReadFof
 t2-cx-runtime-ir/opcode-library-operation.go|function||CxIrImageCompilerPackageEnabledCheckFof
 t2-cx-runtime-ir/opcode-library-operation.go|function||CxIrImageCxirPackageEnabledCheckFof
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiCommandStructFieldNamesReadFof
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiCommandStructFieldOffsetsJoinFof
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiCommandStructFixedSizeBytesCountFof
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiCommandStructOffsetsSourceMakeFof
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiDocumentTablesMakeFof
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiDocumentTablesWriteFon
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiGeneratedFileWriteFon
-t2-cx-tools-cxabicommandstructoffsets/cx-abi-command-struct-offsets-generate.go|function||cxAbiGoNameMakeFof
 t3-cx-compiler-llvm/cx-ir-llvm-module-emit.go|function||CxIrLlvmModuleEmitFof
 t3-cx-core-ast/cx-program-object-access.go|method|CXProgram|CXArgumentAllocateFon
 t3-cx-core-ast/cx-program-object-access.go|method|CXProgram|CXLineReadFof
@@ -798,3 +789,20 @@ t3-cx-core-ast/cx-type-signature-struct_gid.go|constant||CXTypeSignatureStructGi
 t3-cx-core-ast/source-file_gid.go|constant||SourceFileGidTypeNumber
 t3-cx-host-cxabihostserver/cx-abi-host-connection_gid.go|constant||CxAbiHostConnectionGidTypeNumber
 t4-cx-library-compileropcodes/compiler-ast_gid.go|constant||CompilerAstGidTypeNumber
+#
+# The opcode switches and the Go bindings were generated, and the check did not read them.
+# A binding keeps the name of its Go function (rule R10). The others get new names in the
+# pull request that takes Fof and Fon out of the function names.
+t1-cx-core-opcodetable/library-function-signatures.go|constant||LibraryFunctionTableSize
+t1-cx-core-opcodetable/opcode-signatures.go|constant||OpcodeSignatureTableSize
+t4-cx-library-cipher/cipher-opcode-dispatch.go|function||CipherOpcodeDispatch
+t4-cx-library-cipher/cipher-opcode-dispatch_nocipher.go|function||CipherOpcodeDispatch
+t4-cx-library-cxabiopcodes/cx-abi-opcode-dispatch.go|function||CxAbiOpcodeDispatchFon
+t4-cx-library-serializeopcodes/serialize-opcode-dispatch.go|function||SerializeOpcodeDispatch
+t5-cx-library-core/core-opcode-dispatch.go|function||CxLanguageOpcodeExecuteFon
+t5-cx-library-gostd/golist-bindings.go|function||opGolistElementPrev
+t5-cx-library-gostd/gosha512-bindings.go|function||opGosha512New512_224
+t5-cx-library-gostd/gosha512-bindings.go|function||opGosha512New512_256
+t5-cx-library-gostd/gosha512-bindings.go|function||opGosha512Sum512_224
+t5-cx-library-gostd/gosha512-bindings.go|function||opGosha512Sum512_256
+t5-cx-library-gostd/library-table.go|function||GoStandardLibraryMakeFof
