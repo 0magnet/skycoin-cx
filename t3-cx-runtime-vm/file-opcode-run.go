@@ -16,33 +16,33 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// machineHostProviderDefault is the provider MachineNew gives: the file
+// machineHostProviderDefault is the provider CxIrVirtualMachineMakeFof gives: the file
 // system provider without a backing, which reaches the open handles.
 func machineHostProviderDefault() hostcommand.HostCommandExecutor {
 	return &fileprovider.HostCommandFileExecutor{}
 }
 
 // fileOpcodeRun runs the file opcode op on the block at offset as a host
-// command on MachineHostProvider, decisions D119 and D201. A build with
+// command on CxIrVirtualMachineHostProvider, decisions D119 and D201. A build with
 // nocxos or a core without cxcorelibraryfile leaves this file out, see
 // file-opcode-run_nocxos.go.
-func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) Stop {
+func (machine *CxIrVirtualMachine) fileOpcodeRun(op ir.CxIrOpcode, memory []byte, offset uint32) CxIrRunStopCode {
 	if machine.fileLogOutputFlushNeeded() {
-		machine.machineResumePc = machine.MachinePc
-		return StopOutputFlush
+		machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+		return CxIrRunStopCodeOutputFlush
 	}
-	command := &machine.machineCommand
-	commandResult := &machine.machineCommandResult
+	command := &machine.cxIrVirtualMachineCommand
+	commandResult := &machine.cxIrVirtualMachineCommandResult
 	pointer := machinePointerSizeBytes
 	resource := int64(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(offset)))
 	switch op {
 	case ir.OpcodeFileClose:
 		*command = hostcommand.HostCommandFileCloseMakeFof(resource)
-		machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+		machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 		valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(offset+4), commandResult.HostCommandResultCode == 0)
 	case ir.OpcodeFileSeek:
 		*command = hostcommand.HostCommandFileSeekMakeFof(resource, valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(offset+4)), int64(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(offset+12))))
-		machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+		machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 		position := int64(-1)
 		if commandResult.HostCommandResultCode == 0 {
 			position = commandResult.HostCommandResultIntegers[0]
@@ -50,7 +50,7 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(offset+16), position)
 	case ir.OpcodeFileSync:
 		*command = hostcommand.HostCommandFileSyncMakeFof(resource)
-		machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+		machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 		valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(offset+4), commandResult.HostCommandResultCode == 0)
 	case ir.OpcodeFileCreate:
 		path, cleaned, stop := machine.filePath(memory, offset)
@@ -60,7 +60,7 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		opened := int32(-1)
 		if cleaned {
 			*command = hostcommand.HostCommandFileOpenMakeFof(path, hostcommand.HostCommandFileOpenModeCreate)
-			if machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult); commandResult.HostCommandResultCode == 0 {
+			if machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult); commandResult.HostCommandResultCode == 0 {
 				opened = int32(commandResult.HostCommandResultResource)
 			}
 		}
@@ -75,7 +75,7 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		read := false
 		if cleaned {
 			*command = hostcommand.HostCommandFileReadWholeMakeFof(path)
-			machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+			machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 			if read = commandResult.HostCommandResultCode == 0; read {
 				heapObjectAddress, stop := machine.strAllocate(commandResult.HostCommandResultBytes)
 				if stop != stopSlow {
@@ -86,17 +86,17 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		}
 		valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(offset+2*pointer), read)
 	case ir.OpcodeFileWriteStr:
-		strText, valid := memoryStrRead(memory, offset+4, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(memory, offset+4, machine.cxIrVirtualMachineHeapEnd)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		binary.LittleEndian.PutUint64(machine.machineWriteSizeHeaderBytes[:], uint64(len(strText)))
-		*command = hostcommand.HostCommandFileWriteMakeFof(resource, machine.machineWriteSizeHeaderBytes[:])
-		machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+		binary.LittleEndian.PutUint64(machine.cxIrVirtualMachineWriteSizeHeaderBytes[:], uint64(len(strText)))
+		*command = hostcommand.HostCommandFileWriteMakeFof(resource, machine.cxIrVirtualMachineWriteSizeHeaderBytes[:])
+		machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 		written := commandResult.HostCommandResultCode == 0
 		if written {
 			*command = hostcommand.HostCommandFileWriteMakeFof(resource, strText)
-			machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+			machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 			written = commandResult.HostCommandResultCode == 0
 		}
 		valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(offset+4+pointer), written)
@@ -104,13 +104,13 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		heapObjectAddress := rPointer(memory, offset+4)
 		elementCount, valid := machine.sliceLength(heapObjectAddress)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		written := false
 		if elementCount > 0 {
 			elements := uint32(heapObjectAddress) + uint32(valuetypes.ObjectHeaderSizeBytes) + uint32(opcodetable.SliceHeaderSizeBytes)
 			*command = hostcommand.HostCommandFileWriteMakeFof(resource, memory[elements:elements+uint32(elementCount)])
-			machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+			machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 			written = commandResult.HostCommandResultCode == 0
 		}
 		valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(offset+4+pointer), written)
@@ -122,7 +122,7 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 		removed := false
 		if cleaned {
 			*command = hostcommand.HostCommandFileRemoveMakeFof(path)
-			machine.MachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
+			machine.CxIrVirtualMachineHostProvider.HostCommandExecutorCommandExecuteFon(command, commandResult)
 			removed = commandResult.HostCommandResultCode == 0
 		}
 		valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(offset+pointer), removed)
@@ -132,23 +132,23 @@ func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32
 
 // fileLogOutputFlushNeeded reports whether vm holds output that must be written
 // before a file command, as the file log writes to the host directly.
-func (machine *Machine) fileLogOutputFlushNeeded() bool {
+func (machine *CxIrVirtualMachine) fileLogOutputFlushNeeded() bool {
 	fileLog := machine.machineFileLog()
-	return len(machine.MachineOutput) > 0 && fileLog != nil && fileLog.FileAccessLogWriter != nil
+	return len(machine.CxIrVirtualMachineOutput) > 0 && fileLog != nil && fileLog.FileAccessLogWriter != nil
 }
 
-// filePath cleans the path in the str at offset into machinePath, as
+// filePath cleans the path in the str at offset into cxIrVirtualMachinePath, as
 // osFilePathRead of the old loop does. A path the sandbox refuses is not
 // cleaned and issues no command.
-func (machine *Machine) filePath(memory []byte, offset uint32) ([]byte, bool, Stop) {
-	text, valid := memoryStrRead(memory, offset, machine.machineHeapEnd)
+func (machine *CxIrVirtualMachine) filePath(memory []byte, offset uint32) ([]byte, bool, CxIrRunStopCode) {
+	text, valid := memoryStrRead(memory, offset, machine.cxIrVirtualMachineHeapEnd)
 	if !valid {
-		return nil, false, machine.slowStop(StopAddressInvalid)
+		return nil, false, machine.slowStop(CxIrRunStopCodeAddressInvalid)
 	}
-	if machine.machinePath == nil {
-		machine.machinePath = make([]byte, 0, sandbox.CxProgramFilePathLengthMaximum)
+	if machine.cxIrVirtualMachinePath == nil {
+		machine.cxIrVirtualMachinePath = make([]byte, 0, sandbox.CxProgramFilePathLengthMaximum)
 	}
-	path, fileError := sandbox.CxProgramFilePathInBufferWithFileAccessLogMakeFon(machine.machinePath[:0], text, machine.machineFileLog())
+	path, fileError := sandbox.CxProgramFilePathInBufferWithFileAccessLogMakeFon(machine.cxIrVirtualMachinePath[:0], text, machine.machineFileLog())
 	if fileError != nil {
 		return nil, false, stopSlow
 	}

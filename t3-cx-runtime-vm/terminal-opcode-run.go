@@ -12,7 +12,7 @@ import (
 // terminalOpcodeRun runs the terminal opcode op of terminalState on the block at offset,
 // decision D142. A buffer is the address and size the lowering wrote, empty
 // when it lies outside memory.
-func terminalOpcodeRun(terminalState *terminal.CxIrRunTerminalState, op ir.Opcode, memory []byte, offset uint32) {
+func terminalOpcodeRun(terminalState *terminal.CxIrRunTerminalState, op ir.CxIrOpcode, memory []byte, offset uint32) {
 	switch op {
 	case ir.OpcodeTerminalArgCount:
 		valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(offset), terminalState.ArgCount())

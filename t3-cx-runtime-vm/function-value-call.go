@@ -10,24 +10,24 @@ import (
 // OpcodeCallFrame zeroed the parameterBytes of its inputs and outputs and
 // OpcodeCallArg wrote the inputs (skycoin-cx#895). The loop resumes in the
 // callee, and its OpcodeReturn comes back after this instruction.
-func (machine *Machine) functionValueCall(functionGid int64, parameterBytes uint32) Stop {
-	image := machine.MachineImage
+func (machine *CxIrVirtualMachine) functionValueCall(functionGid int64, parameterBytes uint32) CxIrRunStopCode {
+	image := machine.CxIrVirtualMachineImage
 	function := objmodel.GidIndex(functionGid)
-	if functionGid == 0 || uint64(function) >= uint64(len(image.ImageFuncs)) || len(image.ImageFuncs[function].FuncCode) == 0 ||
-		image.ImageFuncs[function].FuncFrameSizeBytes < parameterBytes {
-		return machine.slowStop(StopFunctionValueNil)
+	if functionGid == 0 || uint64(function) >= uint64(len(image.CxIrImageFunctions)) || len(image.CxIrImageFunctions[function].CxIrFunctionCode) == 0 ||
+		image.CxIrImageFunctions[function].CxIrFunctionFrameSizeBytes < parameterBytes {
+		return machine.slowStop(CxIrRunStopCodeFunctionValueNil)
 	}
-	callee := &image.ImageFuncs[function]
-	sp := machine.MachineStackPointer
-	if machine.MachineDepth+1 >= ir.ImageCallDepthMax || uint64(sp)+uint64(callee.FuncFrameSizeBytes) > uint64(image.ImageStackSizeBytes) {
-		return machine.slowStop(StopStackOverflow)
+	callee := &image.CxIrImageFunctions[function]
+	sp := machine.CxIrVirtualMachineStackPointer
+	if machine.CxIrVirtualMachineDepth+1 >= ir.CxIrImageCallDepthMax || uint64(sp)+uint64(callee.CxIrFunctionFrameSizeBytes) > uint64(image.CxIrImageStackSizeBytes) {
+		return machine.slowStop(CxIrRunStopCodeStackOverflow)
 	}
-	memoryZero(machine.MachineMemory, sp+parameterBytes, callee.FuncFrameSizeBytes-parameterBytes)
-	machine.MachineFrames[machine.MachineDepth] = Frame{FrameFunction: machine.MachineFunction, FramePc: machine.MachinePc + 1, FramePointer: machine.MachineFramePointer}
-	machine.MachineDepth++
-	machine.MachineFunction = function
-	machine.MachineFramePointer = sp
-	machine.MachineStackPointer = sp + callee.FuncFrameSizeBytes
-	machine.machineResumePc = 0
+	memoryZero(machine.CxIrVirtualMachineMemory, sp+parameterBytes, callee.CxIrFunctionFrameSizeBytes-parameterBytes)
+	machine.CxIrVirtualMachineFrames[machine.CxIrVirtualMachineDepth] = CxIrVirtualMachineCallFrame{CxIrVirtualMachineCallFrameFunction: machine.CxIrVirtualMachineFunction, CxIrVirtualMachineCallFrameProgramCounter: machine.CxIrVirtualMachineProgramCounter + 1, CxIrVirtualMachineCallFramePointer: machine.CxIrVirtualMachineFramePointer}
+	machine.CxIrVirtualMachineDepth++
+	machine.CxIrVirtualMachineFunction = function
+	machine.CxIrVirtualMachineFramePointer = sp
+	machine.CxIrVirtualMachineStackPointer = sp + callee.CxIrFunctionFrameSizeBytes
+	machine.cxIrVirtualMachineResumeProgramCounter = 0
 	return stopSlow
 }

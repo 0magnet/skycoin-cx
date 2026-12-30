@@ -22,7 +22,7 @@ import (
 // ExecutorRunPlanImage on vm, and otherwise the program runs on the old
 // loop.
 type ExecutorRunPlan struct {
-	ExecutorRunPlanImage    ir.Image
+	ExecutorRunPlanImage    ir.CxIrImage
 	ExecutorRunPlanVm       bool
 	ExecutorRunPlanEnded    bool
 	ExecutorRunPlanExitCode int32

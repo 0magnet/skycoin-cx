@@ -73,7 +73,7 @@ func netBufferLength(buffer []byte, bufferUsedBytes int32) []byte {
 // netOpcodeRun runs the net opcode op of netState on the block at offset. It reports
 // false for an update the net replay record does not hold.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func netOpcodeRun(netState *MachineNetState, op ir.Opcode, memory []byte, offset uint32) bool {
+func netOpcodeRun(netState *CxIrVirtualMachineNetState, op ir.CxIrOpcode, memory []byte, offset uint32) bool {
 	block := netBlock{memory, offset}
 	switch op {
 	case ir.OpcodeNetUpdate:

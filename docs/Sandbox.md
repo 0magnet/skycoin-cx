@@ -409,7 +409,7 @@ prgrm.ProgramHostProvider = recorder   // wraps inner
 ```
 
 `ExecutorVmRunMachine` copies `ProgramHostProviderOf()` into
-`vm.Machine.MachineHostProvider`, so the old loop and the vm both reach the
+`vm.CxIrVirtualMachine.MachineHostProvider`, so the old loop and the vm both reach the
 recorder. In `HostCommandExecutorCommandExecuteFon` the recorder runs `inner` and asks
 `inner.HostCommandExecutorCommandClassReadFof(command.HostCommandTypeCode)` for the class, and then
 appends the entry, as the removed record writer did (#753), of

@@ -7,17 +7,17 @@ import (
 )
 
 // funcLeaders returns the pcs that start a basic block of fn.
-func funcLeaders(fn *ir.Func) map[uint32]bool {
+func funcLeaders(fn *ir.CxIrFunction) map[uint32]bool {
 	leaders := map[uint32]bool{0: true}
-	for pc := range fn.FuncCode {
-		in := &fn.FuncCode[pc]
-		switch in.InstrOpcode {
+	for pc := range fn.CxIrFunctionCode {
+		in := &fn.CxIrFunctionCode[pc]
+		switch in.CxIrInstructionOpcode {
 		case ir.OpcodeJump:
-			leaders[in.InstrM] = true
+			leaders[in.CxIrInstructionM] = true
 			leaders[uint32(pc)+1] = true
 		case ir.OpcodeJumpIf:
-			leaders[in.InstrM] = true
-			leaders[in.InstrN] = true
+			leaders[in.CxIrInstructionM] = true
+			leaders[in.CxIrInstructionN] = true
 			leaders[uint32(pc)+1] = true
 		case ir.OpcodeReturn:
 			leaders[uint32(pc)+1] = true
@@ -28,8 +28,8 @@ func funcLeaders(fn *ir.Func) map[uint32]bool {
 
 // accessWritten reports whether in writes its operand which. Every other
 // operand of accesses is read.
-func accessWritten(in *ir.Instr, which int) bool {
-	switch in.InstrOpcode {
+func accessWritten(in *ir.CxIrInstruction, which int) bool {
+	switch in.CxIrInstructionOpcode {
 	case ir.OpcodeZero:
 		return which == 0
 	case ir.OpcodeAddressStore, ir.OpcodeTestEqual:
@@ -53,9 +53,9 @@ func (e *emitter) globalsPartition() {
 		}
 		e.globals[i].regionShadow = true
 	}
-	for _, span := range e.image.ImageReadOnly {
+	for _, span := range e.image.CxIrImageReadOnly {
 		for i := range e.globals {
-			if span.SpanStart < e.globals[i].regionEnd && e.globals[i].regionStart < span.SpanEnd {
+			if span.CxIrAddressRangeStart < e.globals[i].regionEnd && e.globals[i].regionStart < span.CxIrAddressRangeEnd {
 				e.globals[i].regionShadow = true
 			}
 		}
@@ -78,14 +78,14 @@ func (e *emitter) addressRegionOf(layout *funcLayout, r addressRegion) *region {
 // write before it in the same basic block. A region stays in cx_mem when
 // such a slot is read any other way, when the read cannot be proven inside
 // the region, or when the slot may come from another block.
-func (e *emitter) addressAnalyze(fn *ir.Func, layout *funcLayout) {
+func (e *emitter) addressAnalyze(fn *ir.CxIrFunction, layout *funcLayout) {
 	leaders := funcLeaders(fn)
 	layout.funcLayoutProducers = map[uint32]addressProducer{}
 	layout.funcLayoutUses = map[uint32]addressProducer{}
 	escape := func(r addressRegion) { e.addressRegionOf(layout, r).regionShadow = true }
 	var unknown []region
-	for pc := range fn.FuncCode {
-		in := &fn.FuncCode[pc]
+	for pc := range fn.CxIrFunctionCode {
+		in := &fn.CxIrFunctionCode[pc]
 		var base *addressProducer
 		for _, ac := range accesses(in) {
 			offset, inFrame := operand(in, ac.accessWhich)
@@ -110,56 +110,56 @@ func (e *emitter) addressAnalyze(fn *ir.Func, layout *funcLayout) {
 				escape(producer.addressProducerRegion)
 				continue
 			}
-			if in.InstrOpcode == ir.OpcodeAddressIndex {
+			if in.CxIrInstructionOpcode == ir.OpcodeAddressIndex {
 				base = &producer
 				continue
 			}
 			r := e.addressRegionOf(layout, producer.addressProducerRegion)
-			if producer.addressProducerOffsetMax+uint64(in.InstrM)+uint64(useSizeBytes) > uint64(r.regionEnd-r.regionStart) {
+			if producer.addressProducerOffsetMax+uint64(in.CxIrInstructionM)+uint64(useSizeBytes) > uint64(r.regionEnd-r.regionStart) {
 				escape(producer.addressProducerRegion)
 				continue
 			}
 			layout.funcLayoutUses[uint32(pc)] = producer
 		}
-		switch in.InstrOpcode {
+		switch in.CxIrInstructionOpcode {
 		case ir.OpcodeAddressIndexStatic:
 			offset, inFrame := operand(in, 0)
 			r := addressRegion{addressRegionGlobal: !inFrame, addressRegionIndex: -1}
 			if inFrame {
 				r.addressRegionIndex = find(layout.funcLayoutFrame, offset)
-			} else if offset >= e.image.ImageDataStart {
+			} else if offset >= e.image.CxIrImageInitialMemoryStart {
 				r.addressRegionIndex = find(e.globals, offset)
 			}
 			if r.addressRegionIndex < 0 {
 				continue
 			}
-			if in.InstrAux == 0 {
+			if in.CxIrInstructionAux == 0 {
 				escape(r)
 				continue
 			}
 			start := e.addressRegionOf(layout, r).regionStart
 			layout.funcLayoutProducers[uint32(pc)] = addressProducer{
 				addressProducerRegion:    r,
-				addressProducerOffsetMax: uint64(offset-start) + uint64(in.InstrAux-1)*uint64(in.InstrN),
+				addressProducerOffsetMax: uint64(offset-start) + uint64(in.CxIrInstructionAux-1)*uint64(in.CxIrInstructionN),
 			}
 		case ir.OpcodeAddressIndex:
 			if base == nil {
 				continue
 			}
-			if in.InstrAux == 0 {
+			if in.CxIrInstructionAux == 0 {
 				escape(base.addressProducerRegion)
 				continue
 			}
 			layout.funcLayoutUses[uint32(pc)] = *base
 			layout.funcLayoutProducers[uint32(pc)] = addressProducer{
 				addressProducerRegion:    base.addressProducerRegion,
-				addressProducerOffsetMax: base.addressProducerOffsetMax + uint64(in.InstrM) + uint64(in.InstrAux-1)*uint64(in.InstrN),
+				addressProducerOffsetMax: base.addressProducerOffsetMax + uint64(in.CxIrInstructionM) + uint64(in.CxIrInstructionAux-1)*uint64(in.CxIrInstructionN),
 			}
 		}
 	}
 	for _, read := range unknown {
 		for pc, producer := range layout.funcLayoutProducers {
-			slot, _ := operand(&fn.FuncCode[pc], 2)
+			slot, _ := operand(&fn.CxIrFunctionCode[pc], 2)
 			if slot < read.regionEnd && read.regionStart < slot+4 {
 				escape(producer.addressProducerRegion)
 			}
@@ -169,15 +169,15 @@ func (e *emitter) addressAnalyze(fn *ir.Func, layout *funcLayout) {
 
 // addressUseSize returns the bytes an address opcode reads or writes at the
 // slot its operand which holds, false when the operand is not that slot.
-func addressUseSize(in *ir.Instr, which int) (uint32, bool) {
+func addressUseSize(in *ir.CxIrInstruction, which int) (uint32, bool) {
 	switch {
-	case in.InstrOpcode == ir.OpcodeAddressLoad && which == 0:
-		return in.InstrN, true
-	case in.InstrOpcode == ir.OpcodeAddressStore && which == 2:
-		return in.InstrN, true
-	case in.InstrOpcode == ir.OpcodeAddressDeref && which == 0:
+	case in.CxIrInstructionOpcode == ir.OpcodeAddressLoad && which == 0:
+		return in.CxIrInstructionN, true
+	case in.CxIrInstructionOpcode == ir.OpcodeAddressStore && which == 2:
+		return in.CxIrInstructionN, true
+	case in.CxIrInstructionOpcode == ir.OpcodeAddressDeref && which == 0:
 		return pointerSizeBytes, true
-	case in.InstrOpcode == ir.OpcodeAddressIndex && which == 0:
+	case in.CxIrInstructionOpcode == ir.OpcodeAddressIndex && which == 0:
 		return 0, true
 	}
 	return 0, false
@@ -186,12 +186,12 @@ func addressUseSize(in *ir.Instr, which int) (uint32, bool) {
 // addressWriter returns the last pc before pc in its basic block that
 // writes scratch overlapping read, or -1, and whether it writes exactly
 // read and whether it covers read.
-func addressWriter(fn *ir.Func, leaders map[uint32]bool, pc uint32, read region) (int, bool, bool) {
+func addressWriter(fn *ir.CxIrFunction, leaders map[uint32]bool, pc uint32, read region) (int, bool, bool) {
 	if leaders[pc] {
 		return -1, false, false
 	}
 	for q := int(pc) - 1; q >= 0; q-- {
-		in := &fn.FuncCode[q]
+		in := &fn.CxIrFunctionCode[q]
 		for _, ac := range accesses(in) {
 			offset, inFrame := operand(in, ac.accessWhich)
 			if inFrame || !accessWritten(in, ac.accessWhich) {
@@ -256,7 +256,7 @@ func (e *emitter) globalsDefine() {
 		if r.regionShadow {
 			continue
 		}
-		initial := e.image.ImageData[r.regionStart-e.image.ImageDataStart : r.regionEnd-e.image.ImageDataStart]
+		initial := e.image.CxIrImageInitialMemory[r.regionStart-e.image.CxIrImageInitialMemoryStart : r.regionEnd-e.image.CxIrImageInitialMemoryStart]
 		initializer := llvmValueText("zeroinitializer")
 		for _, b := range initial {
 			if b != 0 {

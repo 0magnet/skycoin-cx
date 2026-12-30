@@ -1,7 +1,7 @@
 // Package compileropcodes holds the compiler library, the opcodes of
 // opcodetable.OpcodeGroupCompiler (decision D152). A CX program hands it
 // source text, and it runs the Go compiler of cx on it: parse, check and
-// lower. A lowered program is an image in the ir.ImageStore of sys/cxir, and
+// lower. A lowered program is an image in the ir.CxIrImageStore of sys/cxir, and
 // the structs and functions of a parsed program are sys/reflect handles.
 // The Go compiler is not linked here: cx gives the library a Compiler. The
 // old loop runs the Op functions and vm runs VmOpcodeRun.
@@ -49,7 +49,7 @@ var (
 // in output mode mode. table is the type table of reflect and store the
 // images of the old loop, nil on vm, which passes its own to every call. It
 // keeps LibraryCompiler.
-func LibraryPrepare(prgrm *ast.CXProgram, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode, table []byte, store *ir.ImageStore) {
+func LibraryPrepare(prgrm *ast.CXProgram, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode, table []byte, store *ir.CxIrImageStore) {
 	room, state := LibraryRoomDefault, LibraryStateOf(prgrm)
 	*state = LibraryState{
 		LibraryCompiler:      state.LibraryCompiler,

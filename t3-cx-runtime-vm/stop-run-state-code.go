@@ -2,52 +2,52 @@ package vm
 
 import "github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 
-// stopRunStateCodes is what a run does after each Stop. StopReturn ends the
+// stopRunStateCodes is what a run does after each Stop. CxIrRunStopCodeReturn ends the
 // run only when main returned. Read only.
-var stopRunStateCodes = [StopCount]runstate.CxRunStateCode{
-	StopReturn:                               runstate.CxRunStateCodeEndedReturn,
-	StopOutputFull:                           runstate.CxRunStateCodeOutputRoomWait,
-	StopTestFailed:                           runstate.CxRunStateCodeTestFailureReport,
-	StopDivideByZero:                         runstate.CxRunStateCodeEndedFault,
-	StopStackOverflow:                        runstate.CxRunStateCodeEndedFault,
-	StopOpcodeInvalid:                        runstate.CxRunStateCodeEndedOpcodeRefused,
-	StopIndexNegative:                        runstate.CxRunStateCodeEndedFault,
-	StopIndexOutOfRange:                      runstate.CxRunStateCodeEndedFault,
-	StopAddressInvalid:                       runstate.CxRunStateCodeEndedFault,
-	StopOutputFlush:                          runstate.CxRunStateCodeOutputWrittenWait,
-	StopCipherHashStateInvalid:               runstate.CxRunStateCodeEndedFault,
-	StopCipherHashStateTableFull:             runstate.CxRunStateCodeEndedFault,
-	StopNetReplayRecordMismatch:              runstate.CxRunStateCodeEndedReplayDifference,
-	StopHeapExhausted:                        runstate.CxRunStateCodeEndedFault,
-	StopStrParseInvalid:                      runstate.CxRunStateCodeEndedFault,
-	StopProgramExit:                          runstate.CxRunStateCodeEndedExit,
-	StopProgramStopped:                       runstate.CxRunStateCodeEndedStopRequest,
-	StopOldLoopOperatorFault:                 runstate.CxRunStateCodeEndedFault,
-	StopFunctionValueNil:                     runstate.CxRunStateCodeEndedFault,
-	StopCxAbiHostCommandOutputFileDifference: runstate.CxRunStateCodeEndedReplayDifference,
-	StopTimeWait:                             runstate.CxRunStateCodeTimeWait,
-	StopDecodeWait:                           runstate.CxRunStateCodeDecodeAnswerWait,
-	StopDecodeContextTooLong:                 runstate.CxRunStateCodeEndedFault,
-	StopDecodeRequestInvalid:                 runstate.CxRunStateCodeEndedFault,
+var stopRunStateCodes = [CxIrRunStopCodeCount]runstate.CxRunStateCode{
+	CxIrRunStopCodeReturn:                               runstate.CxRunStateCodeEndedReturn,
+	CxIrRunStopCodeOutputFull:                           runstate.CxRunStateCodeOutputRoomWait,
+	CxIrRunStopCodeTestFailed:                           runstate.CxRunStateCodeTestFailureReport,
+	CxIrRunStopCodeDivideByZero:                         runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeStackOverflow:                        runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeOpcodeInvalid:                        runstate.CxRunStateCodeEndedOpcodeRefused,
+	CxIrRunStopCodeIndexNegative:                        runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeIndexOutOfRange:                      runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeAddressInvalid:                       runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeOutputFlush:                          runstate.CxRunStateCodeOutputWrittenWait,
+	CxIrRunStopCodeCipherHashStateInvalid:               runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeCipherHashStateTableFull:             runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeNetCommandOutputFileDifference:       runstate.CxRunStateCodeEndedReplayDifference,
+	CxIrRunStopCodeHeapExhausted:                        runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeStrParseInvalid:                      runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeExit:                                 runstate.CxRunStateCodeEndedExit,
+	CxIrRunStopCodeStopRequest:                          runstate.CxRunStateCodeEndedStopRequest,
+	CxIrRunStopCodeOldLoopOperatorFault:                 runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeFunctionValueNil:                     runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeCxAbiHostCommandOutputFileDifference: runstate.CxRunStateCodeEndedReplayDifference,
+	CxIrRunStopCodeTimeWait:                             runstate.CxRunStateCodeTimeWait,
+	CxIrRunStopCodeLlmDecodeWait:                        runstate.CxRunStateCodeDecodeAnswerWait,
+	CxIrRunStopCodeLlmDecodeContextTooLong:              runstate.CxRunStateCodeEndedFault,
+	CxIrRunStopCodeLlmDecodeRequestInvalid:              runstate.CxRunStateCodeEndedFault,
 }
 
 // runStateCodeStopSet sets what the run does after stop. The run of an image
 // of sys/cxir leaves the state to the program that runs it.
-func (machine *Machine) runStateCodeStopSet(stop Stop) {
-	if machine.machineRunStateParent {
+func (machine *CxIrVirtualMachine) runStateCodeStopSet(stop CxIrRunStopCode) {
+	if machine.cxIrVirtualMachineRunStateParent {
 		return
 	}
 	code := stopRunStateCodes[stop]
-	if stop == StopReturn && machine.machineEntry != machine.MachineImage.ImageEntryMain {
+	if stop == CxIrRunStopCodeReturn && machine.cxIrVirtualMachineEntry != machine.CxIrVirtualMachineImage.CxIrImageEntryMain {
 		code = runstate.CxRunStateCodeInstructionsExecute
 	}
-	machine.MachineRunState.CxRunStateCodeSet(code)
+	machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(code)
 }
 
 // hostAbiOpcodeShownRun is hostAbiOpcodeRun for a run whose state is read.
-func (machine *Machine) hostAbiOpcodeShownRun() Stop {
-	previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
+func (machine *CxIrVirtualMachine) hostAbiOpcodeShownRun() CxIrRunStopCode {
+	previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
 	stop := machine.hostAbiOpcodeRun()
-	machine.MachineRunState.CxRunStateCodeSet(previous)
+	machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 	return stop
 }

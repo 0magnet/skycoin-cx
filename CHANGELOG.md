@@ -18,6 +18,7 @@
 - The compiler library keeps its source files, programs and errors in the state of a run and not in one variable of the process. `compileropcodes.LibraryStateOf` gives the state, and `compileropcodes.LibraryCompilerSet` takes the program.
 - The methods of the generated managers end with their verb and Fof or Fon, such as `CXFunctionReadFof` for `CXFunctionGet`, `CXArgumentAllocateFon` for `CXArgumentAlloc` and `CXArgumentCountReadFof` for `CXArgumentLen`.
 - `valuetypes.Pointer` is `CxMemoryAddress`, `valuetypes.Code` is `CxTypeCode` and its constants start with it, such as `CxTypeCodeI32` for `I32`. `lower.Program` is `CxAstToCxIrImageConvertFof`. The library registration of `extension` says Registered, such as `RegisteredLibraryDefinition` for `Library`. A program that registers its own library needs the new names.
+- `vm.Machine` is `CxIrVirtualMachine`, `vm.Stop` is `CxIrRunStopCode` and `ir.Image` is `CxIrImage`, with `CxIrFunction`, `CxIrInstruction` and `CxIrSourceLine` for `Func`, `Instr` and `Line`. Their methods and fields change with them, such as `CxIrVirtualMachineRunResumeFon` for `Resume`.
 
 #### Language
 

@@ -88,5 +88,5 @@ func (CxSourceCompilerInGo) CxSourceCompilerAstToCxIrImageFileConvertFof(prgrm *
 	if problem != "" {
 		return nil, []byte("error: " + problem)
 	}
-	return ir.ImageFileEncode(&image), nil
+	return ir.CxIrImageToFileBytesEncodeFof(&image), nil
 }

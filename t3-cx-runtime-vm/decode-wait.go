@@ -8,15 +8,15 @@ import (
 
 // decodeTokensReadRun runs llm-decode_read-decoded-tokens with operands, its gid first. Without
 // an output it stops before the command, which then runs after Resume.
-func (machine *Machine) decodeTokensReadRun(reference *cxabi.CxAbiCxIrRunHostReference, operands []ir.Instr) Stop {
+func (machine *CxIrVirtualMachine) decodeTokensReadRun(reference *cxabi.CxAbiCxIrRunHostReference, operands []ir.CxIrInstruction) CxIrRunStopCode {
 	decodeGidOperand := &operands[0]
-	decodeGid := rI64(machine.MachineMemory, decodeGidOperand.InstrA+machine.MachineFramePointer&-uint32(decodeGidOperand.InstrMode&ir.InstrModeFrameA))
+	decodeGid := rI64(machine.CxIrVirtualMachineMemory, decodeGidOperand.CxIrInstructionA+machine.CxIrVirtualMachineFramePointer&-uint32(decodeGidOperand.CxIrInstructionMode&ir.CxIrInstructionModeFrameA))
 	if reference.CxAbiCxIrRunHostReferenceLlmDecodeOutputMissingCheckFon(decodeGid) {
-		machine.machineResumePc = machine.MachinePc
-		machine.machineDecodeWaiting = true
-		return StopDecodeWait
+		machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+		machine.cxIrVirtualMachineDecodeWaiting = true
+		return CxIrRunStopCodeLlmDecodeWait
 	}
-	machine.machineResumePc += uint32(len(operands))
+	machine.cxIrVirtualMachineResumeProgramCounter += uint32(len(operands))
 	command, _ := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeLlmDecodeReadDecodedTokens, 0)
 	stop := machine.hostAbiCommandOperandsRun(reference, command, operands)
 	if stop != stopSlow {
@@ -24,18 +24,18 @@ func (machine *Machine) decodeTokensReadRun(reference *cxabi.CxAbiCxIrRunHostRef
 	}
 	switch command.CxAbiCommandStructErrorCodeReadFof() {
 	case cxabi.CxAbiCommandStructErrorCodeLlmDecodeContextTooLong:
-		return machine.slowStop(StopDecodeContextTooLong)
+		return machine.slowStop(CxIrRunStopCodeLlmDecodeContextTooLong)
 	case cxabi.CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid:
-		return machine.slowStop(StopDecodeRequestInvalid)
+		return machine.slowStop(CxIrRunStopCodeLlmDecodeRequestInvalid)
 	}
 	return stopSlow
 }
 
-// decodeWaitFinish waits for the output after StopDecodeWait. It returns false when
+// decodeWaitFinish waits for the output after CxIrRunStopCodeLlmDecodeWait. It returns false when
 // the host stopped the run.
-func (machine *Machine) decodeWaitFinish() bool {
-	machine.machineDecodeWaiting = false
-	machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeDecodeAnswerWait)
-	machine.MachineCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceLlmDecodeOutputWaitFon()
-	return !machine.MachineStopRequested.Load()
+func (machine *CxIrVirtualMachine) decodeWaitFinish() bool {
+	machine.cxIrVirtualMachineDecodeWaiting = false
+	machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeDecodeAnswerWait)
+	machine.CxIrVirtualMachineCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceLlmDecodeOutputWaitFon()
+	return !machine.CxIrVirtualMachineStopRequested.Load()
 }

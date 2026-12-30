@@ -89,8 +89,8 @@ network and no clock. An error that ended the run ends the replay in the same wa
 ## Waiting
 
 The state of the run is `decode-answer-wait` while it is suspended. The command has
-not run then. The vm returns to its caller with `StopDecodeWait`, and
-`ExecutorRunProgressRunResumeFon` gives the run back too. `Machine.Resume` waits and
+not run then. The vm returns to its caller with `CxIrRunStopCodeLlmDecodeWait`, and
+`ExecutorRunProgressRunResumeFon` gives the run back too. `CxIrVirtualMachine.CxIrVirtualMachineRunResumeFon` waits and
 runs the command. The old loop waits in place. `ProgramStopRequest` ends a wait.
 
 ## The LLM executor

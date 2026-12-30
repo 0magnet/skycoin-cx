@@ -21,7 +21,7 @@ type ExecutorRunProgress struct {
 	executorRunProgressProgram   *ast.CXProgram
 	executorRunProgressArguments []string
 	// executorRunProgressMachine is nil on the old loop.
-	executorRunProgressMachine      *vm.Machine
+	executorRunProgressMachine      *vm.CxIrVirtualMachine
 	executorRunProgressWriter       *output.CxIrRunOutputWriter
 	executorRunProgressLibrariesEnd func()
 	executorRunProgressMainStarted  bool

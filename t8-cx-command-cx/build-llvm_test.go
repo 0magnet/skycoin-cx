@@ -143,10 +143,10 @@ func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 // llvmTestImage builds an image whose main calls one function per scalar
 // opcode. Each runs its opcode on every pair of operands and prints the
 // result, or prints the operand for a print opcode. With readOnly set the
-// operands are literals of ImageReadOnly, which the target folds.
-func llvmTestImage(readOnly bool) *ir.Image {
+// operands are literals of CxIrImageReadOnly, which the target folds.
+func llvmTestImage(readOnly bool) *ir.CxIrImage {
 	const stack = 64
-	image := &ir.Image{ImageStackSizeBytes: stack, ImageDataStart: stack, ImageEntryInit: ir.ImageFuncNone}
+	image := &ir.CxIrImage{CxIrImageStackSizeBytes: stack, CxIrImageInitialMemoryStart: stack, CxIrImageEntryInit: ir.CxIrImageFunctionIndexNone}
 	data := make([]byte, 16)
 	result := uint32(stack)
 	offsets := map[valuetypes.CxTypeCode][]uint32{}
@@ -157,20 +157,20 @@ func llvmTestImage(readOnly bool) *ir.Image {
 			data = binary.LittleEndian.AppendUint64(data, v)[:len(data)+int(llvmTestSize(code))]
 		}
 	}
-	image.ImageData = data
+	image.CxIrImageInitialMemory = data
 	if readOnly {
-		image.ImageReadOnly = []ir.Span{{SpanStart: stack + 16, SpanEnd: stack + uint32(len(data))}}
+		image.CxIrImageReadOnly = []ir.CxIrAddressRange{{CxIrAddressRangeStart: stack + 16, CxIrAddressRangeEnd: stack + uint32(len(data))}}
 	}
 	var text bytes.Buffer
-	textOf := func(s string) ir.Instr {
-		in := ir.Instr{InstrOpcode: ir.OpcodePrintText, InstrN: uint32(text.Len()), InstrM: uint32(len(s))}
+	textOf := func(s string) ir.CxIrInstruction {
+		in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintText, CxIrInstructionN: uint32(text.Len()), CxIrInstructionM: uint32(len(s))}
 		text.WriteString(s)
 		return in
 	}
-	var mainCode []ir.Instr
+	var mainCode []ir.CxIrInstruction
 	for op := ir.OpcodeBoolNot; op < ir.OpcodeCount; op++ {
 		fact := llvm.OpcodeFactOf(op)
-		var code []ir.Instr
+		var code []ir.CxIrInstruction
 		as := llvmTestValues(fact.OpcodeFactType)
 		bs := []uint64{0}
 		if fact.OpcodeFactInputs == 2 {
@@ -182,40 +182,40 @@ func llvmTestImage(readOnly bool) *ir.Image {
 					continue
 				}
 				code = append(code, textOf(fmt.Sprintf("%s %d %d: ", fact.OpcodeFactName, i, j)))
-				in := ir.Instr{InstrOpcode: op, InstrA: offsets[fact.OpcodeFactType][i], InstrB: offsets[fact.OpcodeFactType][j], InstrC: result}
+				in := ir.CxIrInstruction{CxIrInstructionOpcode: op, CxIrInstructionA: offsets[fact.OpcodeFactType][i], CxIrInstructionB: offsets[fact.OpcodeFactType][j], CxIrInstructionC: result}
 				code = append(code, in)
 				if fact.OpcodeFactResult != valuetypes.CxTypeCodeUndefined {
-					code = append(code, ir.Instr{InstrOpcode: ir.OpcodePrintValue, InstrA: result, InstrM: uint32(fact.OpcodeFactResult), InstrN: 'v'})
+					code = append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintValue, CxIrInstructionA: result, CxIrInstructionM: uint32(fact.OpcodeFactResult), CxIrInstructionN: 'v'})
 					code = append(code, textOf("\n"))
 				}
 			}
 		}
-		code = append(code, ir.Instr{InstrOpcode: ir.OpcodeReturn})
-		id := uint32(len(image.ImageFuncs))
-		image.ImageFuncs = append(image.ImageFuncs, ir.Func{FuncCode: code})
-		image.ImageFuncNames = append(image.ImageFuncNames, ir.ImageNameText(strings.ReplaceAll(string(fact.OpcodeFactName), ".", "_")))
-		mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeCallFrame}, ir.Instr{InstrOpcode: ir.OpcodeCall, InstrM: id})
+		code = append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeReturn})
+		id := uint32(len(image.CxIrImageFunctions))
+		image.CxIrImageFunctions = append(image.CxIrImageFunctions, ir.CxIrFunction{CxIrFunctionCode: code})
+		image.CxIrImageFunctionNames = append(image.CxIrImageFunctionNames, ir.CxIrImageNameText(strings.ReplaceAll(string(fact.OpcodeFactName), ".", "_")))
+		mainCode = append(mainCode, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCallFrame}, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCall, CxIrInstructionM: id})
 	}
-	mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeReturn})
-	image.ImageEntryMain = uint32(len(image.ImageFuncs))
-	image.ImageFuncs = append(image.ImageFuncs, ir.Func{FuncCode: mainCode})
-	image.ImageFuncNames = append(image.ImageFuncNames, "main")
-	image.ImageText = text.Bytes()
+	mainCode = append(mainCode, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeReturn})
+	image.CxIrImageEntryMain = uint32(len(image.CxIrImageFunctions))
+	image.CxIrImageFunctions = append(image.CxIrImageFunctions, ir.CxIrFunction{CxIrFunctionCode: mainCode})
+	image.CxIrImageFunctionNames = append(image.CxIrImageFunctionNames, "main")
+	image.CxIrImageText = text.Bytes()
 	return image
 }
 
 // llvmTestVm runs image on vm and returns its output.
-func llvmTestVm(t *testing.T, image *ir.Image) []byte {
-	machine := vm.MachineNew(image, 1<<20)
-	stop := machine.Run(image.ImageEntryMain, 0)
-	if stop != vm.StopReturn {
+func llvmTestVm(t *testing.T, image *ir.CxIrImage) []byte {
+	machine := vm.CxIrVirtualMachineMakeFof(image, 1<<20)
+	stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0)
+	if stop != vm.CxIrRunStopCodeReturn {
 		t.Fatalf("vm stopped with %d", stop)
 	}
-	return machine.MachineOutput
+	return machine.CxIrVirtualMachineOutput
 }
 
 // llvmTestNative compiles image with clang and returns what it prints.
-func llvmTestNative(t *testing.T, cc string, image *ir.Image, options llvm.CxIrLlvmModuleOptions) []byte {
+func llvmTestNative(t *testing.T, cc string, image *ir.CxIrImage, options llvm.CxIrLlvmModuleOptions) []byte {
 	module, _, err := llvm.CxIrLlvmModuleEmitFof(image, options)
 	if err != nil {
 		t.Fatal(err)
@@ -265,7 +265,7 @@ func TestIntegrationLlvmScalarOpcodes(t *testing.T) {
 }
 
 // TestIntegrationLlvmDebug builds a program with debug information and checks that it
-// names the variables from ImageLocals and runs as vm does. It needs clang.
+// names the variables from CxIrImageLocalVariables and runs as vm does. It needs clang.
 func TestIntegrationLlvmDebug(t *testing.T) {
 	cc := llvmTestClang(t)
 	initProgram()
@@ -428,9 +428,9 @@ func main() {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	small := image
-	small.ImageStackSizeBytes = 64
+	small.CxIrImageStackSizeBytes = 64
 	for _, c := range []struct {
-		image *ir.Image
+		image *ir.CxIrImage
 		want  []string
 	}{
 		{&image, []string{
@@ -449,7 +449,7 @@ func main() {
 		}
 		for _, want := range c.want {
 			if !regexp.MustCompile(want).Match(module) {
-				t.Errorf("stack %d: module has no %s", c.image.ImageStackSizeBytes, want)
+				t.Errorf("stack %d: module has no %s", c.image.CxIrImageStackSizeBytes, want)
 			}
 		}
 	}
@@ -695,9 +695,9 @@ func main() {
 			t.Errorf("guard %v: native recursion prints %q, the vm loop %q", options.CxIrLlvmModuleOptionsStackOverflowCheck, got, want)
 		}
 	}
-	machine := vm.MachineNew(&recursive, 1<<20)
-	if stop := machine.Run(recursive.ImageEntryMain, 0); stop != vm.StopStackOverflow {
-		t.Errorf("vm recursion stopped with %d, want the stack overflow %d", stop, vm.StopStackOverflow)
+	machine := vm.CxIrVirtualMachineMakeFof(&recursive, 1<<20)
+	if stop := machine.CxIrVirtualMachineFunctionExecuteFon(recursive.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeStackOverflow {
+		t.Errorf("vm recursion stopped with %d, want the stack overflow %d", stop, vm.CxIrRunStopCodeStackOverflow)
 	}
 }
 

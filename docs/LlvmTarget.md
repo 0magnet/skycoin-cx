@@ -17,7 +17,7 @@ the C runtime (decision D9). `CX_CLANG` names the clang to run, `clang` on
 the `PATH` by default. `--llvm-stats` prints how each scalar opcode of the
 program was emitted. `--llvm-debug` adds DWARF debug information: a subprogram
 per function, the source line of each instruction, and the name and type of
-each variable kept in a register, from `ImageLocals`, so a debugger such as
+each variable kept in a register, from `CxIrImageLocalVariables`, so a debugger such as
 gdb or lldb shows CX names.
 
 Without a clang, or with `--llvm-linker=tinygo`, cx build links with
@@ -29,7 +29,7 @@ adds flags after it, so `CX_TINYGO_FLAGS=-no-debug=false` keeps the DWARF.
 
 ## What it compiles
 
-`t3-cx-compiler-llvm` reads the `ir.Image` that `lower.CxAstToCxIrImageConvertFof` makes, see
+`t3-cx-compiler-llvm` reads the `ir.CxIrImage` that `lower.CxAstToCxIrImageConvertFof` makes, see
 [IR.md](IR.md#the-runtime-image), and its three side tables. It is pure Go
 and links no LLVM.
 
@@ -38,7 +38,7 @@ and links no LLVM.
   function takes a call depth.
 * Memory is one global, `cx_mem`, laid out as the vm memory: the stack, the
   data segment, then the scratch. The data segment starts as the image data.
-* A frame variable of `ImageLocals` whose address is never taken becomes an
+* A frame variable of `CxIrImageLocalVariables` whose address is never taken becomes an
   alloca, which LLVM keeps in registers, named after the variable. A variable
   whose address is taken stays in `cx_mem` at its vm offset from the frame
   pointer, so every pointer keeps its vm value and the address checks of vm

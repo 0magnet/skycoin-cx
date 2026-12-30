@@ -24,7 +24,7 @@ type OpcodeFact struct {
 
 // OpcodeFactOf returns the fact of op, with an empty name for an opcode that
 // is not scalar.
-func OpcodeFactOf(op ir.Opcode) OpcodeFact {
+func OpcodeFactOf(op ir.CxIrOpcode) OpcodeFact {
 	if op >= ir.OpcodeCount {
 		return OpcodeFact{}
 	}

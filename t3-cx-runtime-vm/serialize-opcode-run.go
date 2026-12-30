@@ -11,7 +11,7 @@ import (
 // library in memory. A value or buffer is the address and size
 // the lowering wrote. A str or slice of the value lies in the first
 // programSizeBytes bytes of memory.
-func serializeOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, programSizeBytes uint32) {
+func serializeOpcodeRun(op ir.CxIrOpcode, memory []byte, offset uint32, table uint32, programSizeBytes uint32) {
 	var types []byte
 	if table < uint32(len(memory)) {
 		types = memory[table:]
@@ -33,9 +33,9 @@ func serializeOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32
 // stack, the data segment and the heap at its present size. table is the
 // address of the type table, where the data segment of the program ends in an
 // image without a heap.
-func (machine *Machine) programMemorySizeBytes(table uint32) uint32 {
-	if machine.MachineImage.ImageHeapSizeBytes == 0 {
+func (machine *CxIrVirtualMachine) programMemorySizeBytes(table uint32) uint32 {
+	if machine.CxIrVirtualMachineImage.CxIrImageHeapSizeBytes == 0 {
 		return table
 	}
-	return machine.machineDataEnd + uint32(machine.MachineHeapSizeBytes)
+	return machine.cxIrVirtualMachineHeapStart + uint32(machine.CxIrVirtualMachineHeapSizeBytes)
 }

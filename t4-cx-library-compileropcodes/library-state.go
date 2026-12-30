@@ -18,7 +18,7 @@ type LibraryState struct {
 	LibraryOperations    opcodetable.OpcodeSet
 	LibraryOutputMode    output.CxIrRunOutputMode
 	LibraryTypeTable     []byte
-	LibraryImageStore    *ir.ImageStore
+	LibraryImageStore    *ir.CxIrImageStore
 	librarySourceNames   [][]byte
 	librarySourceTexts   [][]byte
 	librarySourceBytes   []byte
@@ -54,12 +54,12 @@ func (state *LibraryState) errorAdd(line int32, text []byte) {
 // SourceFileAppend keeps a copy of the first textSizeBytes bytes of text as a
 // source file named by the cxir name name, for the next parse or compile.
 // It returns the file ordinal, -1 for no name, a bad length or no room.
-func (state *LibraryState) SourceFileAppend(store *ir.ImageStore, fileNameGid int64, text []byte, textSizeBytes int32) int32 {
+func (state *LibraryState) SourceFileAppend(store *ir.CxIrImageStore, fileNameGid int64, text []byte, textSizeBytes int32) int32 {
 	if store == nil || textSizeBytes < 0 || int(textSizeBytes) > len(text) || len(state.librarySourceNames) == cap(state.librarySourceNames) {
 		return -1
 	}
 	room := state.librarySourceBytes[state.librarySourceUsed:]
-	nameSizeBytes := store.ImageStoreStringPoolTextRead(fileNameGid, room)
+	nameSizeBytes := store.CxIrImageStoreStringPoolTextReadFon(fileNameGid, room)
 	if nameSizeBytes <= 0 || int(nameSizeBytes) >= len(room) || int(nameSizeBytes)+int(textSizeBytes) > len(room) {
 		return -1
 	}
@@ -113,7 +113,7 @@ func (state *LibraryState) astOf(astGid int64) *astSlot {
 // SourceParse parses the appended source files into an AST and returns its
 // handle, -1 after a syntax error or when every AST is in use. A program
 // with type errors gets a handle, and CxCompilerAstErrorCountReadFof counts them.
-func (state *LibraryState) SourceParse(store *ir.ImageStore) int64 {
+func (state *LibraryState) SourceParse(store *ir.CxIrImageStore) int64 {
 	free := -1
 	for i := range state.libraryAsts {
 		if !state.libraryAsts[i].astUsed {
@@ -138,9 +138,9 @@ func (state *LibraryState) SourceParse(store *ir.ImageStore) int64 {
 	for i, pkg := range parse.CompilerParsePackages {
 		globals := make([]int64, len(pkg.CompilerPackageGlobals))
 		for j, global := range pkg.CompilerPackageGlobals {
-			globals[j] = store.ImageStoreStringPoolTextAppend(global)
+			globals[j] = store.CxIrImageStoreStringPoolTextAppendFon(global)
 		}
-		slot.astPackages[i] = astPackage{astPackageName: store.ImageStoreStringPoolTextAppend(pkg.CompilerPackageName), astPackageFunctions: pkg.CompilerPackageFunctions, astPackageStructs: pkg.CompilerPackageStructs, astPackageGlobals: globals}
+		slot.astPackages[i] = astPackage{astPackageName: store.CxIrImageStoreStringPoolTextAppendFon(pkg.CompilerPackageName), astPackageFunctions: pkg.CompilerPackageFunctions, astPackageStructs: pkg.CompilerPackageStructs, astPackageGlobals: globals}
 	}
 	if slot.astTypes != nil {
 		slot.astTypeMap = make([]int32, max(0, wordAt(slot.astTypes, reflecttable.HeaderTypeCount)))
@@ -176,7 +176,7 @@ func (state *LibraryState) CxCompilerAstErrorCountReadFof(astGid int64) int32 {
 
 // programImage lowers prgrm and decodes its image file into store, -1 with
 // an error when it does not lower or fit.
-func (state *LibraryState) programImage(store *ir.ImageStore, prgrm *ast.CXProgram) int64 {
+func (state *LibraryState) programImage(store *ir.CxIrImageStore, prgrm *ast.CXProgram) int64 {
 	if store == nil {
 		state.errorAdd(0, errorTextStoreFull)
 		return -1
@@ -186,7 +186,7 @@ func (state *LibraryState) programImage(store *ir.ImageStore, prgrm *ast.CXProgr
 		state.errorAdd(0, problem)
 		return -1
 	}
-	image := store.ImageStoreFileDecode(file)
+	image := store.CxIrImageStoreImageFromFileBytesDecodeFon(file)
 	if image < 0 {
 		state.errorAdd(0, errorTextStoreFull)
 	}
@@ -196,7 +196,7 @@ func (state *LibraryState) programImage(store *ir.ImageStore, prgrm *ast.CXProgr
 // CxCompilerAstToCxIrImageConvertFon lowers an AST without errors into a new image of store and
 // returns its handle, -1 for no AST, one with errors, one that does not
 // lower or a full store.
-func (state *LibraryState) CxCompilerAstToCxIrImageConvertFon(store *ir.ImageStore, astGid int64) int64 {
+func (state *LibraryState) CxCompilerAstToCxIrImageConvertFon(store *ir.CxIrImageStore, astGid int64) int64 {
 	state.errorsClear()
 	slot := state.astOf(astGid)
 	switch {
@@ -212,7 +212,7 @@ func (state *LibraryState) CxCompilerAstToCxIrImageConvertFon(store *ir.ImageSto
 // CxCompilerSourceFilesCompileFon parses, checks and lowers the appended source files into a
 // new image of store and returns its handle, -1 on any error. It keeps no
 // AST.
-func (state *LibraryState) CxCompilerSourceFilesCompileFon(store *ir.ImageStore) int64 {
+func (state *LibraryState) CxCompilerSourceFilesCompileFon(store *ir.CxIrImageStore) int64 {
 	parse, ok := state.sourcesParse()
 	if !ok || len(parse.CompilerParseErrors) > 0 {
 		return -1

@@ -2,7 +2,7 @@ package networkbatch
 
 // NetCommandOutputFileDifferenceError is the runtime error of an update the replay
 // record does not hold, or one that names a socket the program did not
-// open. The program then differs from the recorded one. vm.StopDescriptions
+// open. The program then differs from the recorded one. vm.CxIrRunStopDescriptions
 // holds the same text.
 type NetCommandOutputFileDifferenceError struct{}
 

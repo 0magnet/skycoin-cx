@@ -13,7 +13,7 @@ import (
 // the function f holds and OpcodeCallResult copies the results
 // (skycoin-cx#895). The slots are those every function of the type of f has,
 // so a program whose functions of that type place them apart does not lower.
-func (s *state) functionValueCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOperator, operator *ast.CXFunction) ([]ir.Instr, ReasonCode) {
+func (s *state) functionValueCall(code []ir.CxIrInstruction, cxAtomicOp *ast.CXAtomicOperator, operator *ast.CXFunction) ([]ir.CxIrInstruction, ReasonCode) {
 	if !s.stateOldLoopOperatorsAllowed {
 		return code, ReasonFunctionValueCallImage
 	}
@@ -31,13 +31,13 @@ func (s *state) functionValueCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOpera
 	if reason != ReasonNone {
 		return code, reason
 	}
-	code = append(code, ir.Instr{InstrOpcode: ir.OpcodeCallFrame, InstrN: parameterBytes})
+	code = append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCallFrame, CxIrInstructionN: parameterBytes})
 	for i, signatureIndex := range inputs[1:] {
 		if code, reason = s.callArgument(code, signatureIndex, inputSlots[i]); reason != ReasonNone {
 			return code, reason
 		}
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeFunctionValueCall, InstrN: parameterBytes}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeFunctionValueCall, CxIrInstructionN: parameterBytes}
 	operandSet(s.stateProgram, &in, 0, functionSlot)
 	code = append(code, in)
 	return s.callResults(code, outputs, outputSlots[:len(outputs)])
@@ -49,11 +49,11 @@ func (s *state) functionValueCall(code []ir.Instr, cxAtomicOp *ast.CXAtomicOpera
 // one. Every such function must place them alike, else the call does not
 // lower. With no such function a value can only be nil, and the slots
 // follow one another.
-func (s *state) functionValueSlots(operator *ast.CXFunction) ([]ir.Slot, []ir.Slot, uint32, ReasonCode) {
+func (s *state) functionValueSlots(operator *ast.CXFunction) ([]ir.CxIrFunctionSlot, []ir.CxIrFunctionSlot, uint32, ReasonCode) {
 	prgrm := s.stateProgram
 	typeInputs := operator.InputsGet(prgrm)[1:]
 	typeOutputs := operator.OutputsGet(prgrm)
-	var inputSlots, outputSlots []ir.Slot
+	var inputSlots, outputSlots []ir.CxIrFunctionSlot
 	found := false
 	for index := 0; index < prgrm.CXProgramFunctionSlotCount(); index++ {
 		fn := prgrm.CXProgramFunctionSlotLive(index)
@@ -78,16 +78,16 @@ func (s *state) functionValueSlots(operator *ast.CXFunction) ([]ir.Slot, []ir.Sl
 		inputSlots, outputSlots = functionValueSlotsSequential(prgrm, typeInputs, typeOutputs)
 	}
 	var parameterBytes uint32
-	for _, slot := range append(append([]ir.Slot(nil), inputSlots...), outputSlots...) {
-		parameterBytes = max(parameterBytes, slot.SlotOffset+slot.SlotSizeBytes)
+	for _, slot := range append(append([]ir.CxIrFunctionSlot(nil), inputSlots...), outputSlots...) {
+		parameterBytes = max(parameterBytes, slot.CxIrFunctionSlotOffset+slot.CxIrFunctionSlotSizeBytes)
 	}
 	return inputSlots, outputSlots, parameterBytes, ReasonNone
 }
 
 // functionValueParameterSlots returns the slots of parameters in a frame of
 // frameSizeBytes.
-func (s *state) functionValueParameterSlots(parameters []ast.CXTypeSignatureIndex, frameSizeBytes uint32) ([]ir.Slot, ReasonCode) {
-	slots := make([]ir.Slot, len(parameters))
+func (s *state) functionValueParameterSlots(parameters []ast.CXTypeSignatureIndex, frameSizeBytes uint32) ([]ir.CxIrFunctionSlot, ReasonCode) {
+	slots := make([]ir.CxIrFunctionSlot, len(parameters))
 	for i, parameter := range parameters {
 		slot, reason := s.slot(parameter, frameSizeBytes)
 		if reason != ReasonNone {
@@ -100,13 +100,13 @@ func (s *state) functionValueParameterSlots(parameters []ast.CXTypeSignatureInde
 
 // functionValueSlotsSequential places the inputs and then the outputs of a
 // function type one after another from offset 0.
-func functionValueSlotsSequential(prgrm *ast.CXProgram, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Slot, []ir.Slot) {
+func functionValueSlotsSequential(prgrm *ast.CXProgram, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrFunctionSlot, []ir.CxIrFunctionSlot) {
 	var offset uint32
-	place := func(parameters []ast.CXTypeSignatureIndex) []ir.Slot {
-		slots := make([]ir.Slot, len(parameters))
+	place := func(parameters []ast.CXTypeSignatureIndex) []ir.CxIrFunctionSlot {
+		slots := make([]ir.CxIrFunctionSlot, len(parameters))
 		for i, parameter := range parameters {
 			sizeBytes := pointerToUint32(prgrm, prgrm.CXTypeSignatureFromArrayGet(parameter).SizeGet(prgrm, true))
-			slots[i] = ir.Slot{SlotOffset: offset, SlotSizeBytes: sizeBytes}
+			slots[i] = ir.CxIrFunctionSlot{CxIrFunctionSlotOffset: offset, CxIrFunctionSlotSizeBytes: sizeBytes}
 			offset += sizeBytes
 		}
 		return slots
@@ -129,7 +129,7 @@ func functionValueSignatureSame(prgrm *ast.CXProgram, parameters []ast.CXTypeSig
 	return true
 }
 
-func slotsSame(slots []ir.Slot, others []ir.Slot) bool {
+func slotsSame(slots []ir.CxIrFunctionSlot, others []ir.CxIrFunctionSlot) bool {
 	if len(slots) != len(others) {
 		return false
 	}

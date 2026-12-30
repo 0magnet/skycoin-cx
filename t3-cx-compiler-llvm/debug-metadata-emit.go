@@ -8,25 +8,25 @@ import (
 )
 
 // debugString quotes text as an LLVM metadata string.
-func debugString(text ir.ImageNameText) debugMetadataStringText {
+func debugString(text ir.CxIrImageNameText) debugMetadataStringText {
 	return debugMetadataStringText(llvmBytes([]byte(text))[1:])
 }
 
 // debugFunction starts the subprogram of function funcIndex and returns the
 // attachment of its define.
-func (e *emitter) debugFunction(funcIndex uint32, fn *ir.Func) llvmAttachmentText {
+func (e *emitter) debugFunction(funcIndex uint32, fn *ir.CxIrFunction) llvmAttachmentText {
 	d := e.debug
 	if d == nil {
 		return ""
 	}
 	file, line := uint32(0), uint32(0)
-	if fn.FuncLineCount > 0 {
-		first := e.image.ImageLines[fn.FuncLineFirst]
-		file, line = first.LineFile, first.LineSourceIndex
+	if fn.CxIrFunctionLineCount > 0 {
+		first := e.image.CxIrImageLines[fn.CxIrFunctionLineFirst]
+		file, line = first.CxIrSourceLineFile, first.CxIrSourceLineSourceIndex
 	}
 	fileNodeIndex := d.file(e.image, file)
 	d.debugSubprogram = d.nodeAdd("distinct !DISubprogram(name: %s, scope: !%d, file: !%d, line: %d, type: !%d, scopeLine: %d, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !%d)",
-		debugString(e.image.ImageFuncNames[funcIndex]), fileNodeIndex, fileNodeIndex, line, d.debugRoutine, line, d.debugUnit)
+		debugString(e.image.CxIrImageFunctionNames[funcIndex]), fileNodeIndex, fileNodeIndex, line, d.debugRoutine, line, d.debugUnit)
 	d.debugCurrent = d.location(line)
 	return llvmAttachmentText(fmt.Sprintf(" !dbg !%d", d.debugSubprogram))
 }
@@ -36,32 +36,32 @@ func (e *emitter) debugPc(pc uint32) {
 	if e.debug == nil {
 		return
 	}
-	if line, found := ir.LineAt(e.image, e.function, pc); found {
-		e.debug.debugCurrent = e.debug.location(line.LineSourceIndex)
+	if line, found := ir.CxIrSourceLineAtProgramCounterReadFof(e.image, e.function, pc); found {
+		e.debug.debugCurrent = e.debug.location(line.CxIrSourceLineSourceIndex)
 	}
 }
 
 // debugLocals declares the variables of fn kept in allocas.
-func (e *emitter) debugLocals(fn *ir.Func) {
+func (e *emitter) debugLocals(fn *ir.CxIrFunction) {
 	d := e.debug
 	if d == nil {
 		return
 	}
-	locals := e.image.ImageLocals[fn.FuncLocalFirst : fn.FuncLocalFirst+fn.FuncLocalCount]
+	locals := e.image.CxIrImageLocalVariables[fn.CxIrFunctionLocalVariableFirst : fn.CxIrFunctionLocalVariableFirst+fn.CxIrFunctionLocalVariableCount]
 	file := uint32(0)
-	if fn.FuncLineCount > 0 {
-		file = e.image.ImageLines[fn.FuncLineFirst].LineFile
+	if fn.CxIrFunctionLineCount > 0 {
+		file = e.image.CxIrImageLines[fn.CxIrFunctionLineFirst].CxIrSourceLineFile
 	}
 	for _, local := range locals {
-		localName := e.image.ImageLocalNames[local.LocalName]
-		i := find(e.frame, local.LocalOffset)
+		localName := e.image.CxIrImageLocalVariableNames[local.CxIrLocalVariableName]
+		i := find(e.frame, local.CxIrLocalVariableOffset)
 		if localName == "" || i < 0 || e.frame[i].regionShadow {
 			continue
 		}
-		typeNodeIndex := d.typeOf(local.LocalType, e.image.ImageLocalNames[local.LocalTypeName], local.LocalSizeBytes)
+		typeNodeIndex := d.typeOf(local.CxIrLocalVariableType, e.image.CxIrImageLocalVariableNames[local.CxIrLocalVariableTypeName], local.CxIrLocalVariableSizeBytes)
 		variable := d.nodeAdd("!DILocalVariable(name: %s, scope: !%d, file: !%d, type: !%d)", debugString(localName), d.debugSubprogram, d.file(e.image, file), typeNodeIndex)
 		expression := debugMetadataNodeText("!DIExpression()")
-		if offset := local.LocalOffset - e.frame[i].regionStart; offset > 0 {
+		if offset := local.CxIrLocalVariableOffset - e.frame[i].regionStart; offset > 0 {
 			expression = debugMetadataNodeText(fmt.Sprintf("!DIExpression(DW_OP_plus_uconst, %d)", offset))
 		}
 		e.declarationAdd("llvm.dbg.declare", "declare void @llvm.dbg.declare(metadata, metadata, metadata)")
@@ -91,9 +91,9 @@ func (e *emitter) debugEntry() llvmAttachmentText {
 	if e.debug == nil {
 		return ""
 	}
-	if e.image.ImageEntryMain == ir.ImageFuncNone {
+	if e.image.CxIrImageEntryMain == ir.CxIrImageFunctionIndexNone {
 		e.debug.debugCurrent = 0
 		return ""
 	}
-	return e.debugFunction(e.image.ImageEntryMain, &e.image.ImageFuncs[e.image.ImageEntryMain])
+	return e.debugFunction(e.image.CxIrImageEntryMain, &e.image.CxIrImageFunctions[e.image.CxIrImageEntryMain])
 }

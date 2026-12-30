@@ -13,7 +13,7 @@ name, a value, a variant, a range and the package that owns it.
 into `gid-tag-constants_gen.go`, and `make check-gidtags`, part of `make check`, fails
 when that file is stale. `TestFunctionalTableTags` fails when two tags share a value
 or a tag lies outside its range. A package declares its tag constant from
-the table, `ImageTag uint8 = gidtag.CxirImage`, and never as a number.
+the table, `CxIrImageTag uint8 = gidtag.CxirImage`, and never as a number.
 
 * [Variants](#variants)
 * [Tag ranges](#tag-ranges)

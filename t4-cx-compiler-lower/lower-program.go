@@ -1,4 +1,4 @@
-// Package lower turns a compiled CXProgram into an ir.Image, steps 4 and 6
+// Package lower turns a compiled CXProgram into an ir.CxIrImage, steps 4 and 6
 // of skycoin/skycoin-cx#408. It lowers integer, float and bool operators,
 // conversions, print, string.PrintLine, printf with a literal format,
 // identity, declarations, jumps, test and calls to other functions. An
@@ -6,7 +6,7 @@
 // into the stack, the data segment and the heap, and index slices, as
 // FinalOffsetGet does. append, len and escaped locals use the heap of vm. A
 // function using anything else is reported as a Failure
-// with a reason code, and its ir.Func gets no code.
+// with a reason code, and its ir.CxIrFunction gets no code.
 package lower
 
 import (
@@ -47,7 +47,7 @@ var ReasonNames = [ReasonCount]FailureReasonText{
 // that do not lower are listed in the failures and have no code. prgrm must
 // be compiled and not yet run. A program that uses the heap is lowered a
 // second time with the scratch after a heap of the heap cap.
-func CxAstToCxIrImageConvertFof(prgrm *ast.CXProgram) (ir.Image, []CxIrFunctionLowerFailure) {
+func CxAstToCxIrImageConvertFof(prgrm *ast.CXProgram) (ir.CxIrImage, []CxIrFunctionLowerFailure) {
 	return programLowerWithHeapCap(prgrm, false)
 }
 
@@ -57,30 +57,30 @@ func CxAstToCxIrImageConvertFof(prgrm *ast.CXProgram) (ir.Image, []CxIrFunctionL
 // which runs it on the handler of the old loop, so such a call no longer keeps
 // its function off vm.
 // An image file, cxir and --target=llvm use CxAstToCxIrImageConvertFof.
-func CxAstToCxIrImageWithOldLoopOperatorsConvertFof(prgrm *ast.CXProgram) (ir.Image, []CxIrFunctionLowerFailure) {
+func CxAstToCxIrImageWithOldLoopOperatorsConvertFof(prgrm *ast.CXProgram) (ir.CxIrImage, []CxIrFunctionLowerFailure) {
 	return programLowerWithHeapCap(prgrm, true)
 }
 
 // programLowerWithHeapCap is Program, with old loop operators when
 // oldLoopOperatorsAllowed. A program that uses the heap is lowered again
 // with the heap cap.
-func programLowerWithHeapCap(prgrm *ast.CXProgram, oldLoopOperatorsAllowed bool) (ir.Image, []CxIrFunctionLowerFailure) {
+func programLowerWithHeapCap(prgrm *ast.CXProgram, oldLoopOperatorsAllowed bool) (ir.CxIrImage, []CxIrFunctionLowerFailure) {
 	if code := prgrm.CXProgramOperationRefused(); code != 0 {
-		return ir.Image{}, []CxIrFunctionLowerFailure{{CxIrFunctionLowerFailureReason: ReasonOperationRefused, CxIrFunctionLowerFailureOpcode: uint32(code)}}
+		return ir.CxIrImage{}, []CxIrFunctionLowerFailure{{CxIrFunctionLowerFailureReason: ReasonOperationRefused, CxIrFunctionLowerFailureOpcode: uint32(code)}}
 	}
 	image, failures, heapFunction := programLower(prgrm, 0, oldLoopOperatorsAllowed)
 	if heapFunction >= 0 {
 		heapCap := pointerToUint32(prgrm, min(ast.HeapCap(prgrm), opcodetable.EscapeOffsetFlag/2))
 		image, failures, _ = programLower(prgrm, heapCap, oldLoopOperatorsAllowed)
-		image.ImageHeapSizeBytes = heapCap
-		image.ImageHeapSizeInit = pointerToUint32(prgrm, min(prgrm.ProgramHeapInitialSizeOf(), opcodetable.EscapeOffsetFlag/2))
+		image.CxIrImageHeapSizeBytes = heapCap
+		image.CxIrImageHeapSizeInit = pointerToUint32(prgrm, min(prgrm.ProgramHeapInitialSizeOf(), opcodetable.EscapeOffsetFlag/2))
 	}
 	return image, failures
 }
 
 // programLower is Program with the scratch heapSizeBytes bytes after the data
 // segment. It returns the first function that uses the heap, or -1.
-func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAllowed bool) (ir.Image, []CxIrFunctionLowerFailure, int) {
+func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAllowed bool) (ir.CxIrImage, []CxIrFunctionLowerFailure, int) {
 	s := &state{
 		stateProgram:                 prgrm,
 		stateOldLoopOperatorsAllowed: oldLoopOperatorsAllowed,
@@ -88,7 +88,7 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 		stateStackSizeBytes:          pointerToUint32(prgrm, prgrm.Stack.SizeBytes),
 		stateDataStart:               pointerToUint32(prgrm, prgrm.Data.StartsAt),
 		stateFiles:                   map[ast.SourceFileGid]uint32{},
-		stateLocalNames:              map[ir.ImageNameText]uint32{},
+		stateLocalNames:              map[ir.CxIrImageNameText]uint32{},
 	}
 	s.stateDataEnd = s.stateDataStart + pointerToUint32(prgrm, prgrm.Data.SizeBytes)
 	opcodeTableBuild(&s.stateTable)
@@ -107,30 +107,30 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 	}
 
 	image := &s.stateImage
-	image.ImageStackSizeBytes = s.stateStackSizeBytes
-	image.ImageDataStart = s.stateDataStart
-	image.ImageData = append([]byte(nil), prgrm.Memory[s.stateDataStart:s.stateDataEnd]...)
+	image.CxIrImageStackSizeBytes = s.stateStackSizeBytes
+	image.CxIrImageInitialMemoryStart = s.stateDataStart
+	image.CxIrImageInitialMemory = append([]byte(nil), prgrm.Memory[s.stateDataStart:s.stateDataEnd]...)
 	if ast.ReflectTableUsed(prgrm) {
 		s.reflectTablePlace()
 	}
 	functions := prgrm.CXProgramFunctionSlotCount()
-	image.ImageFuncs = make([]ir.Func, functions)
-	image.ImageFuncNames = make([]ir.ImageNameText, functions)
-	image.ImageEntryInit = ir.ImageFuncNone
-	image.ImageEntryMain = ir.ImageFuncNone
+	image.CxIrImageFunctions = make([]ir.CxIrFunction, functions)
+	image.CxIrImageFunctionNames = make([]ir.CxIrImageNameText, functions)
+	image.CxIrImageEntryInit = ir.CxIrImageFunctionIndexNone
+	image.CxIrImageEntryMain = ir.CxIrImageFunctionIndexNone
 
-	image.ImageOperationsEnabled = prgrm.ProgramOperationsEnabled
-	image.ImageOutputMode = prgrm.ProgramOutputMode
+	image.CxIrImageOperationsEnabled = prgrm.ProgramOperationsEnabled
+	image.CxIrImageOutputMode = prgrm.ProgramOutputMode
 	s.stateHandOff = prgrm.ProgramOutputMode != output.CxIrRunOutputModeBatch
 
 	if packageIndex, found := prgrm.Packages[prgrm.CxIrState.CxIrStateNameMain]; found {
 		mainPackage, err := prgrm.PackageFromArrayGet(packageIndex)
 		assert.RunInvariantTrue(&prgrm.CxIrState.CxIrStateRunInvariant, err == nil, "lower: main package index out of range")
 		if functionIndex, found := mainPackage.Functions[prgrm.CxIrState.CxIrStateNameSysInit]; found {
-			image.ImageEntryInit = ast.CXFunctionGidSlot(functionIndex)
+			image.CxIrImageEntryInit = ast.CXFunctionGidSlot(functionIndex)
 		}
 		if functionIndex, found := mainPackage.Functions[prgrm.CxIrState.CxIrStateNameMain]; found {
-			image.ImageEntryMain = ast.CXFunctionGidSlot(functionIndex)
+			image.CxIrImageEntryMain = ast.CXFunctionGidSlot(functionIndex)
 		}
 	}
 
@@ -141,7 +141,7 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 		if fn == nil {
 			continue
 		}
-		image.ImageFuncNames[functionIndex] = ir.ImageNameText(prgrm.CXProgramNameText(fn.NameGid))
+		image.CxIrImageFunctionNames[functionIndex] = ir.CxIrImageNameText(prgrm.CXProgramNameText(fn.NameGid))
 		if fn.BuiltIn() {
 			continue
 		}
@@ -177,7 +177,7 @@ func jumpTarget(prgrm *ast.CXProgram, target int, lineCount int) int {
 const machinePointerSizeBytes = uint32(valuetypes.PointerSizeBytes)
 
 // writeEnd adds the store of writeBegin, if any.
-func writeEnd(code []ir.Instr, store pendingStore) []ir.Instr {
+func writeEnd(code []ir.CxIrInstruction, store pendingStore) []ir.CxIrInstruction {
 	if !store.pendingStoreActive {
 		return code
 	}
@@ -206,7 +206,7 @@ func libraryBufferInput(prgrm *ast.CXProgram, signatureIndex ast.CXTypeSignature
 
 // libraryOpcodeOf returns the image opcode of a system library opcode that
 // runs on vm, ir.OpcodeInvalid for any other opcode (decision D119).
-func libraryOpcodeOf(opcode int) ir.Opcode {
+func libraryOpcodeOf(opcode int) ir.CxIrOpcode {
 	return ir.OpcodeOfLibraryOperation(opcode)
 }
 

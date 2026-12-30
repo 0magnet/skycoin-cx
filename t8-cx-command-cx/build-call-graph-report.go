@@ -10,9 +10,9 @@ import (
 // buildCallGraphRecursionKey is what a recursion warning names, so a call
 // that repeats one already reported is reported once.
 type buildCallGraphRecursionKey struct {
-	recursionKeyCallerName ir.ImageNameText
-	recursionKeyCalleeName ir.ImageNameText
-	recursionKeyFileName   ir.ImageNameText
+	recursionKeyCallerName ir.CxIrImageNameText
+	recursionKeyCalleeName ir.CxIrImageNameText
+	recursionKeyFileName   ir.CxIrImageNameText
 	recursionKeyLineIndex  uint32
 	recursionKeyLineFound  bool
 }
@@ -21,7 +21,7 @@ type buildCallGraphRecursionKey struct {
 // a cycle of calls, decision D144, and whether there is one. With refuse
 // each is an error instead. A program without a cycle gets its deepest call
 // chain and the stack it needs instead, unless quiet is set.
-func buildCallGraphReport(image *ir.Image, quiet bool, refuse bool) (string, bool) {
+func buildCallGraphReport(image *ir.CxIrImage, quiet bool, refuse bool) (string, bool) {
 	var report strings.Builder
 	graph := ir.CallGraphBuild(image)
 	severity := "warning"
@@ -31,12 +31,12 @@ func buildCallGraphReport(image *ir.Image, quiet bool, refuse bool) (string, boo
 	seen := map[buildCallGraphRecursionKey]bool{}
 	for _, site := range graph.CallGraphCycleCalls {
 		key := buildCallGraphRecursionKey{
-			recursionKeyCallerName: image.ImageFuncNames[site.CallSiteCaller],
-			recursionKeyCalleeName: image.ImageFuncNames[site.CallSiteCallee],
+			recursionKeyCallerName: image.CxIrImageFunctionNames[site.CallSiteCaller],
+			recursionKeyCalleeName: image.CxIrImageFunctionNames[site.CallSiteCallee],
 		}
 		where := string(key.recursionKeyCallerName)
-		if line, found := ir.LineAt(image, site.CallSiteCaller, site.CallSitePc); found {
-			key.recursionKeyFileName, key.recursionKeyLineIndex, key.recursionKeyLineFound = image.ImageFileNames[line.LineFile], line.LineSourceIndex, true
+		if line, found := ir.CxIrSourceLineAtProgramCounterReadFof(image, site.CallSiteCaller, site.CallSitePc); found {
+			key.recursionKeyFileName, key.recursionKeyLineIndex, key.recursionKeyLineFound = image.CxIrImageFileNames[line.CxIrSourceLineFile], line.CxIrSourceLineSourceIndex, true
 			where = fmt.Sprintf("%s:%d", key.recursionKeyFileName, key.recursionKeyLineIndex)
 		}
 		if seen[key] {
@@ -52,9 +52,9 @@ func buildCallGraphReport(image *ir.Image, quiet bool, refuse bool) (string, boo
 	}
 	names := make([]string, len(graph.CallGraphChain))
 	for i, funcIndex := range graph.CallGraphChain {
-		names[i] = string(image.ImageFuncNames[funcIndex])
+		names[i] = string(image.CxIrImageFunctionNames[funcIndex])
 	}
 	fmt.Fprintf(&report, "cx build: call depth %d (%s), stack %d of %d bytes\n",
-		graph.CallGraphDepth, strings.Join(names, " -> "), graph.CallGraphStack, image.ImageStackSizeBytes)
+		graph.CallGraphDepth, strings.Join(names, " -> "), graph.CallGraphStack, image.CxIrImageStackSizeBytes)
 	return report.String(), recursive
 }

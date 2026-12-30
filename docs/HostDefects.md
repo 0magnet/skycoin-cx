@@ -229,16 +229,16 @@ The text of a removed place says what was wrong before.
 | HOST-084 | `t3-cx-core-ast/program-file-state_nocxcorelibraryfile.go` | the program holds the open files and the file log | none | open |
 | HOST-085 | `t3-cx-core-ast/program-net-state.go` | the program holds the sockets of the host | equal runs, replay | open |
 | HOST-091 | `t3-cx-runtime-vm/file-opcode-run_nocxos.go` | the executor names the old command layer | none | open |
-| HOST-092 | `t3-cx-runtime-vm/image-runner.go` `ImageRunner.ImageRunnerRun` | gives an image a terminal state of the host | none | open |
-| HOST-093 | `t3-cx-runtime-vm/machine-file-state.go` | the machine holds the open files and the file log | replay, limits | open |
-| HOST-096 | `t3-cx-runtime-vm/machine-net-state.go` | the machine holds the sockets of the host | equal runs, replay | open |
-| HOST-099 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineHostProvider` | the machine holds the old command layer beside the ABI | replay, limits | open |
-| HOST-100 | `t3-cx-runtime-vm/vm-machine.go` `Machine.machineCommand` | the machine holds a command of the old layer | none | open |
-| HOST-101 | `t3-cx-runtime-vm/vm-machine.go` `Machine.machineCommandResult` | the machine holds a result of the old layer | none | open |
-| HOST-102 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
-| HOST-103 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineTerminal` | the machine holds the terminal of the host | equal runs, replay | open |
-| HOST-104 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
-| HOST-105 | `t3-cx-runtime-vm/vm-machine.go` `MachineNew` | makes a terminal state of the host for every machine | none | open |
+| HOST-092 | `t3-cx-runtime-vm/cx-ir-image-executor.go` `CxIrImageExecutor.CxIrImageExecuteFon` | gives an image a terminal state of the host | none | open |
+| HOST-093 | `t3-cx-runtime-vm/cx-ir-virtual-machine-file-state.go` | the machine holds the open files and the file log | replay, limits | open |
+| HOST-096 | `t3-cx-runtime-vm/cx-ir-virtual-machine-net-state.go` | the machine holds the sockets of the host | equal runs, replay | open |
+| HOST-099 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineHostProvider` | the machine holds the old command layer beside the ABI | replay, limits | open |
+| HOST-100 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.machineCommand` | the machine holds a command of the old layer | none | open |
+| HOST-101 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.machineCommandResult` | the machine holds a result of the old layer | none | open |
+| HOST-102 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
+| HOST-103 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineTerminal` | the machine holds the terminal of the host | equal runs, replay | open |
+| HOST-104 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
+| HOST-105 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `CxIrVirtualMachineMakeFof` | makes a terminal state of the host for every machine | none | open |
 | HOST-121 | `t5-cx-library-fileopcodes/osproc-library-state.go` `osprocCommandRunSlots` | one table of processes for all programs of the process | equal runs, limits | removed |
 | HOST-126 | `t5-cx-library-graphics/cxfx-state.go` `cxfxState` | one text buffer for the GL calls of all programs of the process | equal runs | open |
 | HOST-127 | `t5-cx-library-graphics/event-queue.go` `events` | one queue of window events for all programs of the process | equal runs, replay | removed |

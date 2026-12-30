@@ -42,8 +42,8 @@ var opcodeLibraryOperations = [...]int{
 // opcodeLibraryRanges are the libraries whose image opcodes follow the
 // order of their language opcodes.
 var opcodeLibraryRanges = [...]struct {
-	opcodeLibraryRangeFirst     Opcode
-	opcodeLibraryRangeLast      Opcode
+	opcodeLibraryRangeFirst     CxIrOpcode
+	opcodeLibraryRangeLast      CxIrOpcode
 	opcodeLibraryRangeOperation int
 }{
 	{OpcodeReflectFirst, OpcodeReflectLast, opcodetable.OpcodeReflectCxTypeOfValueGet},
@@ -55,8 +55,8 @@ var opcodeLibraryRanges = [...]struct {
 }
 
 // OpcodeLibraryOperation returns the language opcode of the library opcode
-// op, the number ImageOperationsEnabled holds, 0 for any other opcode.
-func OpcodeLibraryOperation(op Opcode) int {
+// op, the number CxIrImageOperationsEnabled holds, 0 for any other opcode.
+func OpcodeLibraryOperation(op CxIrOpcode) int {
 	for i := range opcodeLibraryRanges {
 		libraryRange := &opcodeLibraryRanges[i]
 		if op >= libraryRange.opcodeLibraryRangeFirst && op <= libraryRange.opcodeLibraryRangeLast {
@@ -72,7 +72,7 @@ func OpcodeLibraryOperation(op Opcode) int {
 // OpcodeOfLibraryOperation returns the image opcode of the language opcode
 // of a system library function that runs on vm, OpcodeInvalid for any other
 // opcode (decision D119).
-func OpcodeOfLibraryOperation(operation int) Opcode {
+func OpcodeOfLibraryOperation(operation int) CxIrOpcode {
 	if operation <= 0 {
 		return OpcodeInvalid
 	}
@@ -84,22 +84,22 @@ func OpcodeOfLibraryOperation(operation int) Opcode {
 	return OpcodeInvalid
 }
 
-// ImageCxirEnabled reports whether image enables an operation of sys/cxir.
+// CxIrImageCxirPackageEnabledCheckFof reports whether image enables an operation of sys/cxir.
 // It reads no opcode table, so cx-core-image links none.
-func ImageCxirEnabled(image *Image) bool {
+func CxIrImageCxirPackageEnabledCheckFof(image *CxIrImage) bool {
 	for op := OpcodeCxirFirst; op <= OpcodeCxirLast; op++ {
-		if image.ImageOperationsEnabled.OpcodeSetContains(OpcodeLibraryOperation(op)) {
+		if image.CxIrImageOperationsEnabled.OpcodeSetContains(OpcodeLibraryOperation(op)) {
 			return true
 		}
 	}
 	return false
 }
 
-// ImageCompilerEnabled reports whether image enables an operation of
+// CxIrImageCompilerPackageEnabledCheckFof reports whether image enables an operation of
 // sys/compiler, which keeps its images in a store too (D152).
-func ImageCompilerEnabled(image *Image) bool {
+func CxIrImageCompilerPackageEnabledCheckFof(image *CxIrImage) bool {
 	for op := OpcodeCompilerFirst; op <= OpcodeCompilerLast; op++ {
-		if image.ImageOperationsEnabled.OpcodeSetContains(OpcodeLibraryOperation(op)) {
+		if image.CxIrImageOperationsEnabled.OpcodeSetContains(OpcodeLibraryOperation(op)) {
 			return true
 		}
 	}
@@ -108,6 +108,6 @@ func ImageCompilerEnabled(image *Image) bool {
 
 // OpcodeLibraryAllocates reports whether the library opcode op writes a new
 // str to the heap, so its image needs a heap and OpcodeHeapCollect follows.
-func OpcodeLibraryAllocates(op Opcode) bool {
+func OpcodeLibraryAllocates(op CxIrOpcode) bool {
 	return op == OpcodeFileReadAllText || op == OpcodeOsprocRun
 }

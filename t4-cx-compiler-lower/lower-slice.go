@@ -22,7 +22,7 @@ const (
 
 // sliceLength lowers len. The length of an array is a constant of its type,
 // that of a slice or a str is read from its object.
-func (s *state) sliceLength(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+func (s *state) sliceLength(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) != 1 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
@@ -52,11 +52,11 @@ func (s *state) sliceLength(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 		return code, ReasonOperandNotScalar
 	}
 
-	in := ir.Instr{InstrOpcode: ir.OpcodeI32Constant, InstrM: uint32(constant)}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeI32Constant, CxIrInstructionM: uint32(constant)}
 	if kind != lengthKindConstant {
-		in.InstrOpcode = ir.OpcodeStrLength
+		in.CxIrInstructionOpcode = ir.OpcodeStrLength
 		if kind == lengthKindSlice {
-			in.InstrOpcode = ir.OpcodeSliceLength
+			in.CxIrInstructionOpcode = ir.OpcodeSliceLength
 			s.stateHeapUsed = true
 		}
 		var p place
@@ -133,7 +133,7 @@ func elementTypeOf(arg *ast.CXArgument) valuetypes.CxTypeCode {
 // call are made here, and a program that would fail them stays on the old
 // loop, which raises the error. The elements are copied to one block of
 // scratch when there are several.
-func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+func (s *state) sliceAppend(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) < 2 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
@@ -192,7 +192,7 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 		if i == 0 {
 			elements = operand{operandOffset: s.scratch(count * elementSizeBytes), operandSizeBytes: count * elementSizeBytes}
 		}
-		move := ir.Instr{InstrOpcode: ir.OpcodeMove, InstrN: elementSizeBytes, InstrC: elements.operandOffset + uint32(i)*elementSizeBytes}
+		move := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeMove, CxIrInstructionN: elementSizeBytes, CxIrInstructionC: elements.operandOffset + uint32(i)*elementSizeBytes}
 		operandSet(s.stateProgram, &move, 0, placeOperand)
 		code = append(code, move)
 	}
@@ -200,12 +200,12 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 	if reason != ReasonNone {
 		return code, reason
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeSliceAppend, InstrN: elementSizeBytes, InstrM: count}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeSliceAppend, CxIrInstructionN: elementSizeBytes, CxIrInstructionM: count}
 	operandSet(s.stateProgram, &in, 0, input)
 	operandSet(s.stateProgram, &in, 1, elements)
 	operandSet(s.stateProgram, &in, 2, destination)
 	code = writeEnd(append(code, in), store)
-	return append(code, ir.Instr{InstrOpcode: ir.OpcodeHeapCollect}), ReasonNone
+	return append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHeapCollect}), ReasonNone
 }
 
 // sliceFieldIndexed reports whether operations, the rest of the dereferences

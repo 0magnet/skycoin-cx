@@ -8,5 +8,5 @@ import (
 // after the instruction that writes the output.
 type pendingStore struct {
 	pendingStoreActive bool
-	pendingStoreInstr  ir.Instr
+	pendingStoreInstr  ir.CxIrInstruction
 }

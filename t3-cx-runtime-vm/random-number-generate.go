@@ -11,13 +11,13 @@ import (
 // randomNumberGenerate runs a rand opcode, i8.rand to f64.rand, from the bits of
 // the host. The signed ones take a range at A and B, and an empty one gives 0.
 // It writes at C the number the operator of the old loop writes.
-func (machine *Machine) randomNumberGenerate(reference *cxabi.CxAbiCxIrRunHostReference, in *ir.Instr) Stop {
-	memory := machine.MachineMemory
-	framePointer := machine.MachineFramePointer
-	a := in.InstrA + framePointer&-uint32(in.InstrMode&ir.InstrModeFrameA)
-	b := in.InstrB + framePointer&-uint32(in.InstrMode&ir.InstrModeFrameB>>1)
-	c := in.InstrC + framePointer&-uint32(in.InstrMode&ir.InstrModeFrameC>>2)
-	typeCode := valuetypes.CxTypeCode(in.InstrM)
+func (machine *CxIrVirtualMachine) randomNumberGenerate(reference *cxabi.CxAbiCxIrRunHostReference, in *ir.CxIrInstruction) CxIrRunStopCode {
+	memory := machine.CxIrVirtualMachineMemory
+	framePointer := machine.CxIrVirtualMachineFramePointer
+	a := in.CxIrInstructionA + framePointer&-uint32(in.CxIrInstructionMode&ir.CxIrInstructionModeFrameA)
+	b := in.CxIrInstructionB + framePointer&-uint32(in.CxIrInstructionMode&ir.CxIrInstructionModeFrameB>>1)
+	c := in.CxIrInstructionC + framePointer&-uint32(in.CxIrInstructionMode&ir.CxIrInstructionModeFrameC>>2)
+	typeCode := valuetypes.CxTypeCode(in.CxIrInstructionM)
 
 	// A number is in [minimum, minimum+count), or all 64 bits when count is 0.
 	var minimum, maximum int64
@@ -45,7 +45,7 @@ func (machine *Machine) randomNumberGenerate(reference *cxabi.CxAbiCxIrRunHostRe
 		for accepted := false; !accepted; {
 			command, _ := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, 0)
 			if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, memory) {
-				return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
+				return machine.slowStop(CxIrRunStopCodeCxAbiHostCommandOutputFileDifference)
 			}
 			randomBits, accepted = uint64(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructRandomNumberGenerateI64OutputRandomNumberI64Offset)), true
 			if count != 0 {

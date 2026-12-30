@@ -387,7 +387,7 @@ func lowerCompareChild(t *testing.T, program string) {
 		return
 	}
 
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 	// A wrong jump can loop for ever, so vm gets a time limit.
 	done := make(chan int32, 1)
 	var vmCode int32
@@ -428,34 +428,34 @@ func lowerCompareChild(t *testing.T, program string) {
 // the old loop and after vm, or returns "": the stack, the data segment and
 // the heap. The vm scratch after the heap has no counterpart in the old loop
 // and is not compared.
-func lowerCompareDiff(prgrm *ast.CXProgram, machine *vm.Machine) string {
+func lowerCompareDiff(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine) string {
 	oldMemory := prgrm.Memory
-	memory := machine.MachineMemory[:ir.ImageDataEnd(machine.MachineImage)]
+	memory := machine.CxIrVirtualMachineMemory[:ir.CxIrImageHeapStartReadFof(machine.CxIrVirtualMachineImage)]
 	if len(oldMemory) < len(memory) {
 		return fmt.Sprintf("the old memory is %d bytes, vm %d", len(oldMemory), len(memory))
 	}
 	for i := range memory {
 		if oldMemory[i] != memory[i] {
 			segment := "stack"
-			if uint32(i) >= machine.MachineImage.ImageDataStart {
+			if uint32(i) >= machine.CxIrVirtualMachineImage.CxIrImageInitialMemoryStart {
 				segment = "data"
 			}
 			return fmt.Sprintf("memory differs at %d in the %s, old %d, vm %d", i, segment, oldMemory[i], memory[i])
 		}
 	}
-	if machine.MachineImage.ImageHeapSizeBytes == 0 {
+	if machine.CxIrVirtualMachineImage.CxIrImageHeapSizeBytes == 0 {
 		return ""
 	}
 	// The heap up to the heap pointer, garbage included, as both allocate at
 	// the same addresses and collect at the same expressions.
-	if prgrm.Heap.Pointer != machine.MachineHeapPointer || prgrm.Heap.SizeBytes != machine.MachineHeapSizeBytes {
-		return fmt.Sprintf("the old heap pointer and size are %d and %d, vm %d and %d", prgrm.Heap.Pointer, prgrm.Heap.SizeBytes, machine.MachineHeapPointer, machine.MachineHeapSizeBytes)
+	if prgrm.Heap.Pointer != machine.CxIrVirtualMachineHeapPointer || prgrm.Heap.SizeBytes != machine.CxIrVirtualMachineHeapSizeBytes {
+		return fmt.Sprintf("the old heap pointer and size are %d and %d, vm %d and %d", prgrm.Heap.Pointer, prgrm.Heap.SizeBytes, machine.CxIrVirtualMachineHeapPointer, machine.CxIrVirtualMachineHeapSizeBytes)
 	}
 	start, end := prgrm.Heap.StartsAt, prgrm.Heap.StartsAt+prgrm.Heap.Pointer
-	if i := bytes.Compare(oldMemory[start:end], machine.MachineMemory[start:end]); i != 0 {
+	if i := bytes.Compare(oldMemory[start:end], machine.CxIrVirtualMachineMemory[start:end]); i != 0 {
 		for address := start; address < end; address++ {
-			if oldMemory[address] != machine.MachineMemory[address] {
-				return fmt.Sprintf("memory differs at %d in the heap, old %d, vm %d", address, oldMemory[address], machine.MachineMemory[address])
+			if oldMemory[address] != machine.CxIrVirtualMachineMemory[address] {
+				return fmt.Sprintf("memory differs at %d in the heap, old %d, vm %d", address, oldMemory[address], machine.CxIrVirtualMachineMemory[address])
 			}
 		}
 	}

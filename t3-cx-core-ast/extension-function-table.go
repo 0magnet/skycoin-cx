@@ -103,7 +103,7 @@ func extensionCall(prgrm *CXProgram, code int, inputs []CXValue, outputs []CXVal
 }
 
 // ProgramExtensionVmCall runs the vm form of the registered function index on the
-// block at block of memory, the vm.ExtensionCallRunner cx gives a machine. It
+// block at block of memory, the vm.ExtensionFunctionExecutor cx gives a machine. It
 // reports false when the function has no vm form or its library is not enabled.
 func (prgrm *CXProgram) ProgramExtensionVmCall(index uint32, memory []byte, block uint32) bool {
 	if int(index) >= len(ExtensionFunctions) {
