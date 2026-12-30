@@ -13,7 +13,7 @@ import (
 // GCREACH: walks the global roots and restores the collector types,
 // see docs/GarbageCollector.md.
 func deserializeHeapCheck(prgrm *CXProgram, decoder *serializeDecoder) {
-	check := serializeHeapCheck{memory: prgrm.Memory, decoder: decoder, visited: map[valuetypes.CxMemoryAddress]bool{}}
+	check := serializeHeapCheck{memory: prgrm.ProgramMemoryBytesMakeFof(0, prgrm.ProgramMemoryInitial.ProgramMemoryInitialSizeBytes), decoder: decoder, visited: map[valuetypes.CxMemoryAddress]bool{}}
 	check.objectsCheck(prgrm.Heap.StartsAt, prgrm.Heap.Pointer)
 	if decoder.serializeDecoderError != nil {
 		return

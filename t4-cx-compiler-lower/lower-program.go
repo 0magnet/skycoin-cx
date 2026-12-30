@@ -109,7 +109,7 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 	image := &s.stateImage
 	image.CxIrImageStackSizeBytes = s.stateStackSizeBytes
 	image.CxIrImageInitialMemoryStart = s.stateDataStart
-	image.CxIrImageInitialMemory = append([]byte(nil), prgrm.Memory[s.stateDataStart:s.stateDataEnd]...)
+	image.CxIrImageInitialMemory = prgrm.ProgramMemoryBytesMakeFof(prgrm.Data.StartsAt, prgrm.Data.SizeBytes)
 	if ast.ReflectTableUsed(prgrm) {
 		s.reflectTablePlace()
 	}

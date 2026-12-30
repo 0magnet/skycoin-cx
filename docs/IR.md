@@ -104,7 +104,8 @@ A function is finished by `actions.FunctionHeader`, which adds the
 | `Stack`, `Data`, `Heap` | `StackSegmentStruct`, `DataSegmentStruct`, `HeapSegmentStruct` | Segment bounds in `Memory`, see [Memory layout](#memory-layout) |
 | `Packages` | `map[string]CXPackageIndex` | Package name to index in `CXPackages` |
 | `ProgramInput` | `[]CXArgumentIndex` | OS arguments |
-| `Memory` | `[]byte` | Stack, data and heap segments |
+| `Memory` | `[]byte` | Stack, data and heap segments of the run, nil before it |
+| `ProgramMemoryInitial` | `ProgramMemoryInitial` | The bytes each run begins with, the data segment |
 | `CallStack` | `[]CXCall` | `constants.CALLSTACK_SIZE` (1000) frames, outside `Memory` |
 | `CxIrRunCallStackTop` | `types.Pointer` | Index of the running frame in `CallStack` |
 | `CxIrRunHalted` | `bool` | Set by `stepReturnRun` when `main` returns |
@@ -363,8 +364,8 @@ string being a pointer to a heap or data object. `AFF` is
    Stack.Size bytes     Data.Size bytes        Heap.Size bytes
 ```
 
-`registry.CxAstWithoutPackagesMakeFof` allocates `constants.STACK_SIZE` plus
-`ast.MinHeapSize()` bytes and sets `Stack.Size = constants.STACK_SIZE`,
+`registry.CxAstWithoutPackagesMakeFof` sets the first size to `constants.STACK_SIZE` plus
+`ast.MinHeapSize()` bytes, and `Stack.Size = constants.STACK_SIZE`,
 `Data.StartsAt = constants.STACK_SIZE` and
 `Heap.Pointer = constants.NULL_HEAP_ADDRESS_OFFSET`. `STACK_SIZE` defaults
 to 1048576 and `INIT_HEAP_SIZE` to 2097152, and `-stack-size`,
@@ -372,6 +373,9 @@ to 1048576 and `INIT_HEAP_SIZE` to 2097152, and `-stack-size`,
 `MAX_HEAP_SIZE` (64M) or `-heap-max`, and `EnsureMinimumHeapSize` gives
 `Memory` the capacity of the stack, the data and the cap once before the
 run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
+The compile writes only `ProgramMemoryInitial`. `Memory` is allocated when a
+run begins and starts with those bytes. `ast.CXProgramRunMakeFon` makes one more run
+of a compiled program, see [RunState.md](RunState.md).
 
 * Stack. Each call gets a frame of `CXFunction.FrameSizeBytes` bytes at
   `CXCall.FramePointer`. Parameters, then outputs, then locals and

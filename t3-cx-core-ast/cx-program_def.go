@@ -27,9 +27,12 @@ type CXProgram struct {
 	// Runtime information
 	ProgramInput []CXArgumentIndex // OS input arguments
 	//ProgramOutput []*CXArgument // outputs to the OS
-	Memory []byte // Used when running the program
+	Memory []byte // The memory of the run, nil before it.
 
-	// ProgramRun is the run of the program, which gets its own memory in step 3 of the split.
+	// ProgramMemoryInitial is what the compile wrote for the memory of each run.
+	ProgramMemoryInitial ProgramMemoryInitial
+
+	// ProgramRun is the run of the program, see CXProgramRunMakeFon.
 	ProgramRun CxIrRun
 
 	Version int64 // Language version, opcodetable.LanguageVersionCurrent when built.

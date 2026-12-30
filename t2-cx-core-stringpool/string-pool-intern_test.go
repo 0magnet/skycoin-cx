@@ -46,7 +46,7 @@ func TestUnreachableAssertStringPool(t *testing.T) {
 				defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {})
 				poolCall(pool)
 			}()
-			if run.RunInvariantStateFailure == nil {
+			if run.RunInvariantStateFailure.Load() == nil {
 				t.Error("the failed assert did not end the run")
 			}
 		})

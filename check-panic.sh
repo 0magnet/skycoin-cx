@@ -7,7 +7,7 @@ A=panic-allowlist.txt
 F=$(mktemp)
 L=$(mktemp)
 find . \( -path '*/vendor' -o -path ./.git -o -path ./.claude \) -prune -o -name '*.go' ! -name '*_test.go' -print |
-	xargs grep -E '(^|[^A-Za-z0-9_.])panic\(' | grep -v -E '^[^:]*:[[:space:]]*//' |
+	xargs grep -H -E '(^|[^A-Za-z0-9_.])panic\(' | grep -v -E '^[^:]*:[[:space:]]*//' |
 	cut -d: -f1 | sed 's#^\./##' | sort | uniq -c | awk '{print $2 ":" $1}' >"$F"
 rc=0
 awk 'NF < 2 { print "panic-allowlist.txt entry without a reason: " $0; bad = 1 } END { exit bad }' "$A" || rc=1

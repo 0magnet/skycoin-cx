@@ -47,8 +47,7 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 		}
 	}
 	core.CxAbiCxIrRunStateStartFon(prgrm)
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
-	prgrm.CxIrState.StringPool.StringPoolFreeze()
+	prgrm.CXProgramCompileEndFon()
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler] {
 		// vm passes its type table and image store to every call (D152).
 		compileropcodes.LibraryPrepare(prgrm, &prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, nil, nil)

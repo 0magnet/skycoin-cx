@@ -18,7 +18,7 @@ import (
 )
 
 // CxIrRun is one run of a program, its call stack, its host and what the
-// run left. The memory stays in CXProgram until step 3 of the split,
+// run left. Its memory stays in CXProgram until step 4 of the split,
 // see docs/ObjectModel.md.
 type CxIrRun struct {
 	// OBJMODEL: []CXCallGid or CXCallGid, phase 5 #367.
@@ -46,7 +46,7 @@ type CxIrRun struct {
 	// CxIrRunOsprocRun runs osproc.CommandWithJoinedOutputExecuteFon for vm, set by the osproc library when it
 	// links, see fileopcodes.OsCommandExecuteFon. Nil in a build without it.
 	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to a host package.
-	CxIrRunOsprocRun OsprocCommandRunFunction
+	CxIrRunOsprocRun OsprocProgramCommandRunFunction
 	// CxIrRunOsprocCommandRun answers the osproc.CommandWithJoinedOutputExecuteFon calls of both loops in
 	// place of a started process, set by a host that embeds the run. Nil
 	// starts a process. The trace of the run records what it returns.
@@ -147,6 +147,9 @@ type CxIrRun struct {
 	// --enable=random. A host sets it with a CxIrRunCxAbiHost whose random bits
 	// are the same on every run, see cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof.
 	CxIrRunRandomSeeded bool
+
+	// cxIrRunMemoryReleased is true once ProgramMemoryRelease took the memory.
+	cxIrRunMemoryReleased bool
 
 	// CxIrRunStepLimit is the most steps a run may take, 0 for no limit, and
 	// CxIrRunStepCount the steps taken. A step is one expression of the old

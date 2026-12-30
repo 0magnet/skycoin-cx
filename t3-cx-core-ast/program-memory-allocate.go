@@ -39,7 +39,7 @@ func HeapCap(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 // GCREACH: sets the GC pressure and its limit and prepares the collector,
 // see docs/GarbageCollector.md.
 func (cxprogram *CXProgram) EnsureMinimumHeapSize() {
-	if cxprogram.Memory == nil {
+	if cxprogram.ProgramRun.cxIrRunMemoryReleased {
 		assert.RunInvariantTrue(&cxprogram.CxIrState.CxIrStateRunInvariant, false, "ast: the memory of the program was released")
 	}
 	heap := &cxprogram.Heap
@@ -62,7 +62,11 @@ func (cxprogram *CXProgram) EnsureMinimumHeapSize() {
 // the memory a released program left in the reserve when it is big enough.
 // The heap clears what it grows into, so the reserved bytes are not cleared.
 func heapMemoryReserve(prgrm *CXProgram) {
-	memoryCapacityBytes := max(prgrm.Heap.StartsAt+HeapCap(prgrm), valuetypes.IntToPtrCast(len(prgrm.Memory)))
+	memoryCapacityBytes := max(prgrm.Heap.StartsAt+HeapCap(prgrm), valuetypes.IntToPtrCast(len(prgrm.Memory)), prgrm.ProgramMemoryInitial.ProgramMemoryInitialSizeBytes)
+	if prgrm.Memory == nil {
+		programMemoryStartFon(prgrm, memoryCapacityBytes)
+		return
+	}
 	if valuetypes.IntToPtrCast(cap(prgrm.Memory)) < memoryCapacityBytes {
 		memory := memoryReserveTake(prgrm, memoryCapacityBytes)
 		if memory == nil {
@@ -125,6 +129,7 @@ func ProgramMemoryRelease(prgrm *CXProgram) {
 		reserve.memoryReserveCollector = collector
 	}
 	prgrm.Memory = nil
+	prgrm.ProgramRun.cxIrRunMemoryReleased = true
 	prgrm.Heap.Collector = gc.CollectionScratchMemory{}
 }
 

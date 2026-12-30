@@ -74,7 +74,7 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 // GCREACH: the GC tick of *init, see docs/GarbageCollector.md.
 func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 	defer ast.RuntimeError(cxprogram)
-	fn, err := mod.SelectFunction(cxprogram, cxprogram.CxIrState.CxIrStateNameSysInit)
+	fn, err := mod.FunctionGet(cxprogram, cxprogram.CxIrState.CxIrStateNameSysInit)
 	if err != nil {
 		return err
 	}
@@ -110,11 +110,11 @@ func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 // GCREACH: allocates the os.Args strs and slice, which adds to
 // the GC pressure, see docs/GarbageCollector.md.
 func osArgsWrite(cxprogram *ast.CXProgram, args []string) error {
-	// SelectPackage builds an error when os is not imported, so look first.
+	// PackageGet builds an error when os is not imported, so look first.
 	if _, imported := cxprogram.Packages[cxprogram.CxIrState.CxIrStateNameOs]; !imported {
 		return nil
 	}
-	if osPkg, err := cxprogram.SelectPackage(cxprogram.CxIrState.CxIrStateNameOs); err == nil {
+	if osPkg, err := cxprogram.PackageGet(cxprogram.CxIrState.CxIrStateNameOs); err == nil {
 		argsOffset := valuetypes.CxMemoryAddress(0)
 		if osGlbl, err := osPkg.GlobalGet(cxprogram, cxprogram.CxIrState.CxIrStateNameOsArgs); err == nil {
 			for _, arg := range args {
@@ -165,7 +165,7 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 	// cxprogram.Stacks = append(cxprogram.Stacks, MakeStack(1024))
 
 	if cxprogram.ProgramRun.CxIrRunCallStack[0].Function == ast.CXFunctionGidNil {
-		mod, err := cxprogram.SelectPackage(cxprogram.CxIrState.CxIrStateNameMain)
+		mod, err := cxprogram.PackageGet(cxprogram.CxIrState.CxIrStateNameMain)
 		if err != nil {
 			return err
 		}
@@ -183,7 +183,7 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 			return nil
 		}
 
-		fn, err := mod.SelectFunction(cxprogram, cxprogram.CxIrState.CxIrStateNameMain)
+		fn, err := mod.FunctionGet(cxprogram, cxprogram.CxIrState.CxIrStateNameMain)
 		if err != nil {
 			return err
 		}

@@ -141,15 +141,15 @@ func (s *state) printfFormat(signatureIndex ast.CXTypeSignatureIndex) ([]byte, R
 	if _, reason := s.placeStatic(place{placeOffset: p.placeOffset, placeSizeBytes: machinePointerSizeBytes}); reason != ReasonNone {
 		return nil, ReasonPrintfFormat
 	}
-	heapObjectAddress := uint64(valuetypes.PtrRead(prgrm.Memory, valuetypes.CxMemoryAddress(p.placeOffset)))
+	heapObjectAddress := uint64(valuetypes.PtrRead(prgrm.ProgramMemoryBytesMakeFof(valuetypes.CxMemoryAddress(p.placeOffset), valuetypes.PointerSizeBytes), 0))
 	if heapObjectAddress < uint64(s.stateDataStart) || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
-	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(prgrm.Memory, valuetypes.CxMemoryAddress(heapObjectAddress)))
+	objectSizeBytes := uint64(valuetypes.ObjectSizeRead(prgrm.ProgramMemoryBytesMakeFof(valuetypes.CxMemoryAddress(heapObjectAddress), valuetypes.ObjectHeaderSizeBytes), 0))
 	if objectSizeBytes < uint64(valuetypes.ObjectHeaderSizeBytes) || heapObjectAddress+objectSizeBytes > uint64(s.stateDataEnd) {
 		return nil, ReasonPrintfFormat
 	}
-	return prgrm.Memory[heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+objectSizeBytes], ReasonNone
+	return prgrm.ProgramMemoryBytesMakeFof(valuetypes.CxMemoryAddress(heapObjectAddress)+valuetypes.ObjectHeaderSizeBytes, valuetypes.CxMemoryAddress(objectSizeBytes)-valuetypes.ObjectHeaderSizeBytes), ReasonNone
 }
 
 // printfSteps walks format as buildString does and returns the pieces to

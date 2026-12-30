@@ -27,8 +27,10 @@ func (progress *ExecutorRunProgress) executorRunProgressVmPrepare() {
 	if machine.CxIrVirtualMachineExtensionCall == nil {
 		machine.CxIrVirtualMachineExtensionCall = prgrm.ProgramExtensionVmCall
 	}
-	if machine.CxIrVirtualMachineProgramRun == nil {
-		machine.CxIrVirtualMachineProgramRun = vm.OsCommandExecutor(prgrm.ProgramRun.CxIrRunOsprocRun)
+	if osprocRun := prgrm.ProgramRun.CxIrRunOsprocRun; osprocRun != nil && machine.CxIrVirtualMachineProgramRun == nil {
+		machine.CxIrVirtualMachineProgramRun = func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (int32, int32, []byte) {
+			return osprocRun(prgrm, command, outputSizeMaxBytes, timeoutMilliseconds, directory)
+		}
 	}
 	if machine.CxIrVirtualMachineOldLoopOperatorRun == nil && image.CxIrImageHeapSizeBytes != 0 {
 		machine.CxIrVirtualMachineOldLoopOperatorRun = executorOldLoopOperatorRunner(prgrm)

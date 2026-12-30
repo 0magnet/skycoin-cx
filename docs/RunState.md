@@ -6,6 +6,23 @@ Two runs must not share anything that changes.
 [ObjectModel.md](ObjectModel.md) gives the rules for the program as the
 compiler sees it. This page gives the same rules for the program as it runs.
 
+## Several runs of one program
+
+A host that wants N runs of one program compiles it once.
+
+1. `ast.CXProgramRunMakeFon(compiled)` gives a run with its own memory, stack,
+   heap and call stack. The compiled program does not change after that.
+2. The host sets the files, the writers and the step limit of the run in its
+   `ProgramRun`. Nothing of the host of the compiled program is copied.
+3. `programrun.ExecutorRunPlanBuild(run, executor)` prepares it. The host builds
+   one plan at a time.
+4. `programrun.ExecutorRunPlanRun(run, &plan, arguments)` runs it. The runs can go
+   on at the same time, each on its own goroutine.
+5. `ast.ProgramMemoryRelease(run)` gives the memory of a run that ended to the next one.
+
+`TestFunctionalProgramRunsConcurrent` in `t7-cx-command-embedding` does this, and
+`make test-race` runs it under the race detector of Go.
+
 ## The four parts
 
 * **One state struct.** `CxRunState` in `t2-cx-core-runstate` owns everything

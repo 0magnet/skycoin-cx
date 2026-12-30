@@ -68,7 +68,8 @@ func CxAstWithoutPackagesMakeFof() *ast.CXProgram {
 		// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
 		// Now a slice of objects, site S1463.
 		ProgramRun: ast.CxIrRun{CxIrRunCallStack: make([]ast.CXCall, opcodetable.CallStackFrameCount)},
-		Memory:     make([]byte, opcodetable.StackSizeBytes+heapSizeMinBytes),
+		// A run begins with the bytes of the data and room for the first heap.
+		ProgramMemoryInitial: ast.ProgramMemoryInitial{ProgramMemoryInitialSizeBytes: opcodetable.StackSizeBytes + heapSizeMinBytes},
 		Stack: ast.StackSegmentStruct{
 			SizeBytes: opcodetable.StackSizeBytes,
 		},

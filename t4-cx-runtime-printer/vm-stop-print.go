@@ -75,9 +75,9 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine, stop vm.
 		// The stack print reads slices and strs on the heap.
 		end += uint32(machine.CxIrVirtualMachineHeapSizeBytes)
 		prgrm.Heap.Pointer, prgrm.Heap.SizeBytes = machine.CxIrVirtualMachineHeapPointer, machine.CxIrVirtualMachineHeapSizeBytes
-		if len(prgrm.Memory) < int(end) {
-			prgrm.Memory = append(prgrm.Memory, make([]byte, int(end)-len(prgrm.Memory))...)
-		}
+	}
+	if missing := int(end) - len(prgrm.Memory); missing > 0 {
+		prgrm.Memory = append(prgrm.Memory, make([]byte, missing)...)
 	}
 	copy(prgrm.Memory, machine.CxIrVirtualMachineMemory[:end])
 	depth := machine.CxIrVirtualMachineDepth
