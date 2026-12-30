@@ -5,6 +5,7 @@
 # The packages in package-tiers-allowed.txt have a tier that is too high.
 # A package of the t0-cx-library-driver or t9-cx-command-cxos module sits
 # at <module>/<dir>/<file>.go and keeps the tier of its <dir>.
+# A folder of tests/ may hold Go files, which are all tests and have no tier.
 # The systems in the names form three layers: core and host, then runtime,
 # library and compiler, then command and tools. No package imports one of a
 # higher layer, and the systems of one layer do not import each other in a
@@ -55,8 +56,8 @@ uses='.ImportPath as $p | (.Imports//[])[] | select(startswith($m+"/")) | select
 	for tags in "" cxfx; do
 		GOOS=js GOARCH=wasm go list -e -tags "$tags" -json ./... | jq -r --arg m "$M" "($edges), ($uses)"
 	done
-} | sed "s#$M/##g; s#$D/##g; s#^$M #t9-cx-command-root #" | sort -u >"$E"
-go list -e ./... | sed "s#^$M/##; s#^${M}\$#t9-cx-command-root#" | tiers_check
+} | sed "s#$M/##g; s#$D/##g; s#^$M #t9-cx-command-root #" | grep -v "^tests/" | sort -u >"$E"
+go list -e ./... | sed "s#^$M/##; s#^${M}\$#t9-cx-command-root#" | grep -v "^tests/" | tiers_check
 rc=$?
 (cd $D && go list -e -json ./... | jq -r --arg m "$M" "($edges), ($uses)") | sed "s#$M/##g; s#$D/##g" | sort -u >"$E"
 (cd $D && go list -e ./...) | sed "s#^$M/$D/##" | tiers_check || rc=1
@@ -68,7 +69,7 @@ awk '
 	systemof($2) == "core" && !(($2, systemof($1)) in seen) { seen[$2, systemof($1)] = 1; count[$2]++; user[$2] = systemof($1) }
 	END { for (p in count) if (count[p] == 1 && user[p] != "core") { print "core package that only one system uses: " p " (" user[p] ")"; bad = 1 }; exit bad }
 ' "$U" || rc=1
-deep=$( (find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -path ./$D -prune -o -path ./$C -prune -o -name '*.go' -print | awk -F/ 'NF > 3'; find ./$D ./$C -name '*.go' | awk -F/ 'NF > 4') )
+deep=$( (find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -path ./$D -prune -o -path ./$C -prune -o -path "./tests/*/*_test.go" -prune -o -name '*.go' -print | awk -F/ 'NF > 3'; find ./$D ./$C -name '*.go' | awk -F/ 'NF > 4') )
 [ -n "$deep" ] && { echo "go files deeper than <dir>/<file>.go:"; echo "$deep"; rc=1; }
 rm -f "$E" "$U"
 exit $rc

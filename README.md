@@ -368,8 +368,6 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 - `make records` writes `tests/execution-records.txt` from the old loop
   after a test program is added or changed. It is not a check, and its diff
   is reviewed before it is committed.
-- `make names-csv` writes every declared Go and CX name with its file, line
-  and kind to `bin/names.csv`, for naming review. It is not a check.
 
 ## Status
 

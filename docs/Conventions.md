@@ -24,8 +24,8 @@ gets no new files.
    check-init-functions` runs [init-functions-check.sh](../scripts-check/init-functions-check.sh), which has no
    exceptions.
 3. **No interface embedding.** An interface lists its methods and never
-   embeds another interface. `make check-interface-embedding` runs
-   [interface-embedding-check.sh](../scripts-check/interface-embedding-check.sh), which has no exceptions.
+   embeds another interface. `make check-interface-embedding` checks it, with
+   no exceptions.
 4. **No recover.** No code outside `vendor/` calls `recover`. `make
    check-recover-calls` runs [recover-calls-check.sh](../scripts-check/recover-calls-check.sh) against
    [recover-calls-allowed.txt](../scripts-check/recover-calls-allowed.txt).
@@ -49,8 +49,8 @@ gets no new files.
    [skycoin-cx#754](https://github.com/skycoin/skycoin-cx/issues/754).
    A Go file declares at most one package level type and is named after it,
    with the type's methods and its `<Type>...` functions beside it, so the
-   files of a system sort together. `make check-go-file-one-type` runs
-   [go-file-one-type-check.sh](../scripts-check/go-file-one-type-check.sh) against
+   files of a system sort together. `make check-go-file-one-type` checks it
+   against
    [go-file-one-type-allowed.txt](../scripts-check/go-file-one-type-allowed.txt), which only
    shrinks. See
    [skycoin-cx#756](https://github.com/skycoin/skycoin-cx/issues/756).

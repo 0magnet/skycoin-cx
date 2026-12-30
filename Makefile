@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables test-gui names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-hostseparation check-hostdefects check-package-level-variables test-gui check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -32,10 +32,6 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
 WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t5-cx-library-cxshellopcodes ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-cxabihostoperatingsystem ./t2-cx-host-cxabihostfilesinmemory
-
-# names-csv output file and extra repository paths to scan.
-NAMES_CSV ?= bin/names.csv
-REPOS ?=
 
 # release-archives writes one archive per RELEASE_PLATFORMS entry, and
 # SHA256SUMS, into RELEASE_DIR for the tag VERSION.
@@ -258,6 +254,10 @@ vulncheck: ## govulncheck of the module and the Go standard library
 llvm-clang: ## Print the clang that cx build --target=llvm and the native form of the execution records use, see docs/LlvmTarget.md
 	@command -v "$${CX_CLANG:-clang}" >/dev/null && "$${CX_CLANG:-clang}" --version | head -n 1 || echo "no clang, the native form of the execution records is not run"
 
+# SOURCE_CHECK runs one check of tests/source-checks. go test would keep the last outcome
+# without -count=1.
+SOURCE_CHECK := go test -count=1 ./tests/source-checks -run
+
 dependencies: ## Write docs/dependencies.md, one line per module outside the standard library that cx or a tool imports
 	./scripts-check/module-dependencies-check.sh -w
 
@@ -271,7 +271,7 @@ check-go-file-names: ## Check that every Go file of a tier folder is named in lo
 	./scripts-check/go-file-names-check.sh
 
 check-go-file-one-type: ## Check that every Go file of a tier folder declares at most one package level type, see scripts-check/go-file-one-type-allowed.txt
-	./scripts-check/go-file-one-type-check.sh
+	$(SOURCE_CHECK) '^TestIntegrationGoFileOneType$$'
 
 check-go-test-names: ## Check that every Go test of a tier folder is named TestFunctional, TestIntegration or TestUnreachableAssert, see scripts-check/go-test-names-allowed.txt and docs/Testing.md
 	./scripts-check/go-test-names-check.sh
@@ -280,7 +280,7 @@ check-init-functions: ## Check that no package outside main has func init()
 	./scripts-check/init-functions-check.sh
 
 check-interface-embedding: ## Check that no interface embeds another interface
-	./scripts-check/interface-embedding-check.sh
+	$(SOURCE_CHECK) '^TestIntegrationInterfaceEmbedding$$'
 
 check-core-without-json: ## Check that no core package imports encoding/json, every package but vendor and t0-cx-tools-*, see skycoin-cx#509
 	./scripts-check/core-without-json-check.sh
@@ -310,23 +310,16 @@ check-garbage-collector-access: ## Check that the vm and IR base stay GC free an
 	./scripts-check/garbage-collector-access-check.sh
 
 check-hostseparation: ## Check that every use of the host outside of the host packages has a HOST code and that the list only shrinks, see docs/HostSeparation.md
-	go run ./t0-cx-tools-hostseparation
+	$(SOURCE_CHECK) '^TestIntegrationHostSeparation$$'
 
-generate-hostdefects: ## Regenerate the tables of docs/HostDefects.md from scripts-check/host-use-codes.txt
-	go run ./t0-cx-tools-hostseparation -document
-
-check-hostdefects: ## Check that the tables of docs/HostDefects.md are up to date with scripts-check/host-use-codes.txt
-	go run ./t0-cx-tools-hostseparation -check-document
+check-hostdefects: ## Check that the tables of docs/HostDefects.md agree with scripts-check/host-use-codes.txt, and print the rows to add and to remove
+	$(SOURCE_CHECK) '^TestIntegrationHostDefectsDocument$$'
 
 check-package-level-variables: ## Check that the core and the runtime get no new package variable with state, see docs/RunState.md
-	go run ./t0-cx-tools-packagestate
+	$(SOURCE_CHECK) '^TestIntegrationPackageState$$'
 
 check-names: ## Check the Go names against the Naming section of AGENTS.md, see scripts-check/naming-rule-exceptions.txt
-	go run ./t0-cx-tools-names -check scripts-check/naming-rule-exceptions.txt .
-
-names-csv: ## Write one CSV row per declared Go and CX name to NAMES_CSV, for skycoin-cx and the repositories in REPOS
-	mkdir -p $(dir $(NAMES_CSV))
-	go run ./t0-cx-tools-names -out $(NAMES_CSV) . $(REPOS)
+	$(SOURCE_CHECK) '^TestIntegrationNames$$'
 
 check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 

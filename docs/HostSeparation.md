@@ -38,8 +38,8 @@ It finds
 
 It fails for a use without a code, for a code whose number of uses grew, and
 for a code whose uses fell until the list has the lower number. A fixed code
-becomes `removed` and stays in the list. `go run
-./t0-cx-tools-hostseparation -l` prints every use with its code.
+becomes `removed` and stays in the list. `go test -v -run
+TestIntegrationHostSeparation ./tests/source-checks` prints every use with its code.
 
 `t2-cx-host-cxabihostfilesinmemory` keeps everything in memory, so the check reads it like a
 library. It also refuses the imports `os`, `net`, `time`, `syscall`, `runtime` and

@@ -4,7 +4,7 @@ Applies [NamingStandard.md](../../../docs/NamingStandard.md) R1 to R20. Work
 through the steps in order and write findings as you go.
 
 1. List the names. Every project, system and object under review, with its
-   number. For Go identifiers use `make names-csv` and `make check-names`
+   number. For Go identifiers use `make check-names`
    ([NamingWorkflow.md](../../../docs/NamingWorkflow.md)).
 2. Check levels, dots and separators (R11,
    [levels-and-separators.md](levels-and-separators.md)). At most two dots,
