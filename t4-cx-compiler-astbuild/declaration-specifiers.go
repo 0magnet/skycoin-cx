@@ -67,8 +67,9 @@ func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.C
 }
 
 // DeclarationSpecifiersBasic() returns a type specifier created from one of the builtin types.
-func DeclarationSpecifiersBasic(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode) *ast.CXArgument {
-	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, CurrentFile, LineNo)
+func DeclarationSpecifiersBasic(compileState *CxCompileState, typeCode valuetypes.CxTypeCode) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
+	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	arg.TypeSet(typeCode)
 	return DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationBasic)
 }
@@ -76,11 +77,12 @@ func DeclarationSpecifiersBasic(prgrm *ast.CXProgram, typeCode valuetypes.CxType
 // DeclarationSpecifiersStruct() declares a struct. The errors of a missing
 // struct or package are at currentFile, lineNo and column, where the type
 // name starts, or at the token the parser is at for a column of 0.
-func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkgName ast.CXNameText,
+func DeclarationSpecifiersStruct(compileState *CxCompileState, ident ast.CXNameText, pkgName ast.CXNameText,
 	external bool, currentFile ast.SourceFileGid, lineNo int, column int) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 	if column == 0 {
@@ -113,7 +115,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkg
 		// custom type in the current package, or one an import into scope brings in
 		strct, err = prgrm.StructGet(identGid, pkg.NameGid)
 		if err != nil {
-			if scopedStruct := importScopedStruct(prgrm, pkg, currentFile, identGid); scopedStruct != nil {
+			if scopedStruct := importScopedStruct(compileState, pkg, currentFile, identGid); scopedStruct != nil {
 				strct, err = scopedStruct, nil
 			}
 		}

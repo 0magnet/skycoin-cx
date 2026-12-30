@@ -11,6 +11,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
+	"github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"
 )
 
 // embeddingRun compiles sources into a new program and runs it on the old
@@ -19,7 +20,7 @@ func embeddingRun(t *testing.T, fileNames []ast.CXSourceFilePathText, sources []
 	t.Helper()
 	prgrm := CxAstWithPackagesMakeFof()
 	prgrm.ProgramLibrariesEnabled = LibrariesDefault()
-	errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, fileNames, sources)
+	errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, LibrariesConstantTableMakeFof(), fileNames, sources)
 	if err != nil {
 		return errorLines, valuetypes.CXCompilationError, ""
 	}
@@ -52,7 +53,6 @@ func embeddingOldLoopRun(t *testing.T, prgrm *ast.CXProgram) (int32, string) {
 }
 
 func TestFunctionalProgramCompileRepeated(t *testing.T) {
-	LibrariesPrepare()
 	square := `package main
 
 func square(n i32) (out i32) {
@@ -106,21 +106,19 @@ func main() {
 }
 
 func TestFunctionalCompilerStateReset(t *testing.T) {
-	LibrariesPrepare()
-	if _, err := CxSourcesIntoCxAstCompileFon(CxAstWithPackagesMakeFof(), []ast.CXSourceFilePathText{"a.cx", "b.cx", "c.cx"}, []string{"package main\n", "package main\n", "package main\nfunc main() {}\n"}); err != nil {
+	compileState := astbuild.CxCompileStateMakeFof(CxAstWithPackagesMakeFof(), LibrariesConstantTableMakeFof())
+	if err := parsing.SourceStringsParseQuiet(compileState, []string{"package main\n", "package main\n", "package main\nfunc main() {}\n"}, []ast.CXSourceFilePathText{"a.cx", "b.cx", "c.cx"}); err != nil {
 		t.Fatal(err)
 	}
-	prgrm := CxAstWithPackagesMakeFof()
-	CompilerStateReset(prgrm)
-	if astbuild.CurrentFile != ast.SourceFileGidNil {
-		t.Fatalf("the current file %v of the compile before is kept", astbuild.CurrentFile)
+	CompilerStateReset(compileState)
+	if compileState.CxCompileStateFile != ast.SourceFileGidNil {
+		t.Fatalf("the current file %v of the compile before is kept", compileState.CxCompileStateFile)
 	}
 }
 
 // A program of the host compiles another program with sys/compiler, which
-// LibrariesPrepare installed, and runs its image.
+// CompilerStateReset installed, and runs its image.
 func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
-	LibrariesPrepare()
 	source, err := os.ReadFile("../tests/functional/test-compiler-compile.cx")
 	if err != nil {
 		t.Fatal(err)
@@ -135,7 +133,7 @@ func TestFunctionalProgramCompileCompilerLibrary(t *testing.T) {
 			}
 			prgrm.ProgramLibrariesEnabled[library.LibraryDefinitionCode] = true
 		}
-		if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, []ast.CXSourceFilePathText{"test-compiler-compile.cx"}, []string{string(source)}); err != nil {
+		if errorLines, err := CxSourcesIntoCxAstCompileFon(prgrm, LibrariesConstantTableMakeFof(), []ast.CXSourceFilePathText{"test-compiler-compile.cx"}, []string{string(source)}); err != nil {
 			t.Fatalf("round %d: %v %q", round, err, errorLines)
 		}
 		prgrm.ProgramStdinInit(strings.NewReader("package main\n\nfunc main() {\n\ti32.print(6 * 7)\n}\n"))

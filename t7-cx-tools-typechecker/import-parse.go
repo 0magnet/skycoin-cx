@@ -7,7 +7,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
+func ImportsParse(compileState *astbuild.CxCompileState, imports []declarationextractor.ImportDeclaration) error {
 
 	// Make and add import packages to AST
 	for _, imprt := range imports {
@@ -17,8 +17,8 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 		}
 
 		// Get Package
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(imprt.ImportName))
-		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
+		pkgNameGid := compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(imprt.ImportName))
+		pkg, err := compileState.CxCompileStateAst.PackageGet(pkgNameGid)
 
 		// If package not in AST
 		if err != nil || pkg == nil {
@@ -28,10 +28,10 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 			newPkg := ast.PackageMake(pkgNameGid)
 			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1517.
-			pkgIdx := astbuild.AST.PackageAdd(newPkg)
+			pkgIdx := compileState.CxCompileStateAst.PackageAdd(newPkg)
 			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 			// Now an arena getter, site S1518.
-			newPkg, err := astbuild.AST.PackageFromArrayGet(pkgIdx)
+			newPkg, err := compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 
 			if err != nil {
 				return err
@@ -45,8 +45,8 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 	for _, imprt := range imports {
 
 		// Get Package
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(imprt.PackageName))
-		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
+		pkgNameGid := compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(imprt.PackageName))
+		pkg, err := compileState.CxCompileStateAst.PackageGet(pkgNameGid)
 
 		// If package not in AST
 		if err != nil || pkg == nil {
@@ -56,10 +56,10 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 			newPkg := ast.PackageMake(pkgNameGid)
 			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1520.
-			pkgIdx := astbuild.AST.PackageAdd(newPkg)
+			pkgIdx := compileState.CxCompileStateAst.PackageAdd(newPkg)
 			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 			// Now an arena getter, site S1521.
-			newPkg, err := astbuild.AST.PackageFromArrayGet(pkgIdx)
+			newPkg, err := compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 
 			if err != nil {
 				return err
@@ -68,9 +68,9 @@ func ImportsParse(imports []declarationextractor.ImportDeclaration) error {
 			pkg = newPkg
 		}
 
-		astbuild.AST.SelectPackage(pkgNameGid)
+		compileState.CxCompileStateAst.SelectPackage(pkgNameGid)
 
-		astbuild.ImportDeclare(astbuild.AST, syspackages.PackageImportPathText(imprt.ImportName), astbuild.AST.CXProgramSourceFileIntern(ast.CXSourceFilePathText(imprt.FileName)), imprt.LineSourceIndex)
+		astbuild.ImportDeclare(compileState, syspackages.PackageImportPathText(imprt.ImportName), compileState.CxCompileStateAst.CXProgramSourceFileIntern(ast.CXSourceFilePathText(imprt.FileName)), imprt.LineSourceIndex)
 
 	}
 

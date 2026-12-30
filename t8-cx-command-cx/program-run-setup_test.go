@@ -13,6 +13,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	if os.Getenv("CX_TEST_RUN_MAIN") == "1" {
 		os.Args = append([]string{"cx"}, os.Args[1:]...)
 		CommandExecuteFon()
@@ -21,13 +22,13 @@ func TestMain(m *testing.M) {
 	// The children of TestIntegrationExecutionRecords run outside the test framework,
 	// as cx runs.
 	if path := os.Getenv(compileDamagedEnv); path != "" {
-		compileDamagedChild(path)
+		compileDamagedChild(compileState, path)
 	}
 	if args := os.Getenv(executionRecordsImageEnv); args != "" {
-		executionRecordsImageChild(executionRecordsChildArguments(args))
+		executionRecordsImageChild(compileState, executionRecordsChildArguments(args))
 	}
 	if args := os.Getenv(executionRecordsProgramHashEnv); args != "" {
-		executionRecordsProgramHashChild(executionRecordsChildArguments(args))
+		executionRecordsProgramHashChild(compileState, executionRecordsChildArguments(args))
 	}
 	os.Exit(m.Run())
 }
@@ -47,12 +48,11 @@ func TestIntegrationNoArgsStartsRepl(t *testing.T) {
 	}
 }
 
-func initProgram() {
-	astbuild.ConstantsInit()
-	fileopcodes.ConstantsInit(astbuild.ConstI32Add)
-	netopcodes.ConstantsInit(astbuild.ConstI32Add)
-	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0064 S0065.
-	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
-	registry.PackagesRegister(astbuild.AST)
+// initProgram gives compileState a new program, as the cx command does.
+func initProgram(compileState *astbuild.CxCompileState) {
+	table := astbuild.CompilerConstantTableMakeFof()
+	fileopcodes.ConstantsInit(table.CompilerConstantTableI32AddFon)
+	netopcodes.ConstantsInit(table.CompilerConstantTableI32AddFon)
+	*compileState = *astbuild.CxCompileStateMakeFof(registry.CxAstWithoutPackagesMakeFof(), table)
+	registry.PackagesRegister(compileState.CxCompileStateAst)
 }

@@ -9,10 +9,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-// VIOLATION: state outside State. Owner: t5-cx-compiler-partialparsing; moves to ParseMng in phase 2.
-var CurrentFile ast.SourceFileGid
-
 func (yylex CxDeclarationsLexer) Error(e string) {
+	compileState := yylex.compileState
 	// CompileErrorSyntaxText takes the token as Go text.
 	tokenText := ""
 	switch {
@@ -28,7 +26,7 @@ func (yylex CxDeclarationsLexer) Error(e string) {
 		unexpected, _, _ := strings.Cut(text, ", expected ")
 		text = unexpected + ", composite literal in condition must be parenthesized"
 	}
-	Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(Program, text)})
+	compileState.CxCompileStateAst.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, compileState.CxCompileStatePreliminaryFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(compileState.CxCompileStateAst, text)})
 	yylex.stop()
 }
 
@@ -37,6 +35,7 @@ func (yylex *CxDeclarationsLexer) CxDeclarationsLexerStopFon() {
 }
 
 func (yylex *CxDeclarationsLexer) Lex(lval *yySymType) int {
+	compileState := yylex.compileState
 	if yylex.tok != nil {
 		yylex.tokenBeforeLast = yylex.tokenBefore
 		yylex.tokenBefore = lexerToken{lexerTokenKind: yylex.tok.yys, lexerTokenLine: yylex.tok.line, lexerTokenColumn: yylex.tok.column}
@@ -44,15 +43,15 @@ func (yylex *CxDeclarationsLexer) Lex(lval *yySymType) int {
 	yylex.next()
 	yylex.headerLiteral.lexerHeaderLiteralNext(yylex.tok.yys, yylex.tokenBefore.lexerTokenKind, yylex.tok.line)
 	lval.scancopy(yylex.tok)
-	lineNo = lval.line
-	Program.CXProgramCompileErrorTokenSet(CurrentFile, lval.line, lval.column)
+	compileState.CxCompileStatePreliminaryLineSourceIndex = lval.line
+	compileState.CxCompileStateAst.CXProgramCompileErrorTokenSet(compileState.CxCompileStatePreliminaryFile, lval.line, lval.column)
 	return lval.yys
 }
 
-func LexerNew(rdr io.Reader) *CxDeclarationsLexer {
-	lx := &CxDeclarationsLexer{}
+func LexerNew(compileState *astbuild.CxCompileState, rdr io.Reader) *CxDeclarationsLexer {
+	lx := &CxDeclarationsLexer{compileState: compileState}
 	lx.init(rdr, func(l, c int, problem lexerProblemText) {
-		Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, CurrentFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(Program, problem)})
+		compileState.CxCompileStateAst.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, compileState.CxCompileStatePreliminaryFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(compileState.CxCompileStateAst, problem)})
 	})
 	return lx
 }
@@ -157,8 +156,13 @@ func varValues(yylex yyLexer, indexes []int) []astbuild.GlobalValue {
 
 // varNamesRelease releases the names of a local var spec, which pass one
 // does not declare.
-func varNamesRelease(names []*ast.CXArgument) {
+func varNamesRelease(compileState *astbuild.CxCompileState, names []*ast.CXArgument) {
 	for _, argument := range names {
-		Program.CXArgBuilderRelease(argument)
+		compileState.CxCompileStateAst.CXArgBuilderRelease(argument)
 	}
+}
+
+// compileStateOf returns the state of the compile that yylex reads the source of.
+func compileStateOf(yylex yyLexer) *astbuild.CxCompileState {
+	return yylex.(*CxDeclarationsLexer).compileState
 }

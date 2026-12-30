@@ -5,28 +5,8 @@ import (
 	"slices"
 
 	ast "github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	astbuild "github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	compileropcodes "github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 )
-
-// compilerState is the package state the Go compiler reads and writes,
-// saved around a compile of the compiler library.
-type compilerState struct {
-	compilerStateProgram     *ast.CXProgram
-	compilerStateFile        ast.SourceFileGid
-	compilerStateLine        int
-	compilerStateLineText    ast.CXSourceLineText
-	compilerStateTemporaries int
-}
-
-func compilerStateSave() compilerState {
-	return compilerState{astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText, astbuild.TemporaryVariableCounter}
-}
-
-func (state compilerState) compilerStateRestore() {
-	astbuild.AST, astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText = state.compilerStateProgram, state.compilerStateFile, state.compilerStateLine, state.compilerStateLineText
-	astbuild.TemporaryVariableCounter = state.compilerStateTemporaries
-}
 
 // compilerPackagesRead gives parse the packages prgrm declares after its
 // first builtinPackages, their functions and structs in name order without

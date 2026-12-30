@@ -46,11 +46,11 @@ func main() {
 const clockWaitOutput = "init 0\n0 waited true\n1 waited true\n2 waited true\nerror 2\n"
 
 // clockWaitProgramCompile returns the compiled source with a plan for executor.
-func clockWaitProgramCompile(t *testing.T, source string, executor ast.CompileTargetExecutorName, stdout *bytes.Buffer) (*ast.CXProgram, programrun.ExecutorRunPlan) {
+func clockWaitProgramCompile(t *testing.T, compileState *astbuild.CxCompileState, source string, executor ast.CompileTargetExecutorName, stdout *bytes.Buffer) (*ast.CXProgram, programrun.ExecutorRunPlan) {
 	t.Helper()
-	initProgram()
-	compileRunSources(t, []string{"wait.cx"}, []string{source})
-	prgrm := astbuild.AST
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"wait.cx"}, []string{source})
+	prgrm := compileState.CxCompileStateAst
 	prgrm.ProgramStdoutWriter = stdout
 	for _, library := range []int{opcodetable.LibraryCodeClock, opcodetable.LibraryCodeHostAbi} {
 		prgrm.ProgramLibrariesEnabled[library] = true
@@ -62,10 +62,11 @@ func clockWaitProgramCompile(t *testing.T, source string, executor ast.CompileTa
 // The caller gets the run back at each wait of main and goes on with it, and
 // a call before the time is over waits for the rest, on both loops.
 func TestFunctionalClockWaitProgress(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		t.Run(string(executor), func(t *testing.T) {
 			var stdout bytes.Buffer
-			prgrm, plan := clockWaitProgramCompile(t, clockWaitSource, executor, &stdout)
+			prgrm, plan := clockWaitProgramCompile(t, compileState, clockWaitSource, executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			waitCount := 0
 			for {
@@ -98,10 +99,11 @@ func TestFunctionalClockWaitProgress(t *testing.T) {
 // A caller that waits itself loses no time inside the run, and it ends a run in
 // the middle of a long wait.
 func TestFunctionalClockWaitProgressStop(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		t.Run(string(executor), func(t *testing.T) {
 			var stdout bytes.Buffer
-			prgrm, plan := clockWaitProgramCompile(t, "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tprintf(\"before\\n\")\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n\tprintf(\"after\\n\")\n}\n", executor, &stdout)
+			prgrm, plan := clockWaitProgramCompile(t, compileState, "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tprintf(\"before\\n\")\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n\tprintf(\"after\\n\")\n}\n", executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			if _, ended := progress.ExecutorRunProgressRunResumeFon(); ended {
 				t.Fatal("the run ended")
@@ -183,10 +185,11 @@ func main() {
 // time.ClockMonotonicMillisecondsWaitFon gives the run back to the caller and a stop ends it. A negative
 // time and 0 do not wait.
 func TestFunctionalClockWaitTimeSleep(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		t.Run(string(executor), func(t *testing.T) {
 			var stdout bytes.Buffer
-			prgrm, plan := clockWaitProgramCompile(t, timeSleepSource, executor, &stdout)
+			prgrm, plan := clockWaitProgramCompile(t, compileState, timeSleepSource, executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			for _, maximum := range []time.Duration{30 * time.Millisecond, time.Hour} {
 				if _, ended := progress.ExecutorRunProgressRunResumeFon(); ended {

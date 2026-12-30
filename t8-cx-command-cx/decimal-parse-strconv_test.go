@@ -57,6 +57,7 @@ func decimalParseExpected(operation decimalParseOperation, text string) (string,
 // the same number, on the old loop and, for i32 and i64, on vm. A text
 // strconv refuses ends the run with a runtime error.
 func TestFunctionalStringParseDecimalAgreesWithStrconv(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, operation := range decimalParseOperations {
 		operationName := decimalParseOperationName(operation)
 		var valid, want, refused []string
@@ -98,15 +99,15 @@ func TestFunctionalStringParseDecimalAgreesWithStrconv(t *testing.T) {
 				}
 			}
 		}
-		initProgram()
+		initProgram(compileState)
 		for _, text := range refused {
 			discardStdout(t)
 			refusedSource := fmt.Sprintf("package main\n\nimport \"sys/string\"\n\nfunc main() {\n\t%s.print(%s(%q))\n}\n", operation.operationTypeName, operationName, text)
-			compileRunSources(t, []string{"refused.cx"}, []string{refusedSource})
-			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			compileRunSources(t, compileState, []string{"refused.cx"}, []string{refusedSource})
+			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				t.Fatalf("%s(%q): run returned %v", operationName, text, err)
 			}
-			if !astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
+			if !compileState.CxCompileStateAst.RuntimeError.RuntimeErrorRecordRaised {
 				t.Errorf("%s(%q) ran without a runtime error, strconv refuses it", operationName, text)
 			}
 		}

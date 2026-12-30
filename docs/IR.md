@@ -31,11 +31,11 @@ numbers quoted below are the same in every build. See [Opcodes](#opcodes).
 
 The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this order.
 
-1. `actions.ConstantsInit`, `cxos.ConstantsInit` and `cxfx.ConstantsInit`
-   fill the constant tables.
+1. `embedding.LibrariesConstantTableMakeFof` returns the table of the constants
+   of cx and its libraries.
 2. `registry.CxAstWithoutPackagesMakeFof` (`t6-cx-library-registry/library-package-register.go`) returns an empty
-   `*ast.CXProgram` and stores it in the package variable `actions.AST`.
-   Every later stage writes into `actions.AST`.
+   `*ast.CXProgram`. An `astbuild.CxCompileState` holds the program and the table,
+   and every later stage of the compile takes it.
 3. `cxinit.PackagesRegister` adds the native packages and registers the
    system libraries `cipher`, `cxos` and `tcp`, and sets `ast.OpcodeDispatch`
    to the opcode switch. The opcodes are fixed when cx is compiled: their
@@ -45,7 +45,7 @@ The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this 
    its parts with `CXProgram.CXProgramNativeFind`, which compares the bytes
    of a name with the sorted names of `ast.NativeNames` once and caches the
    result by Gids in `CxIrState.CxIrStateNativeNames`. Constants such as
-   `cx.SUCCESS` are found the same way in `actions.ConstNames`.
+   `cx.SUCCESS` are found the same way in the constant table of the compile.
 4. `compileSourceStrings` (`t8-cx-command-cx/source-parse-compile.go`), which the cx command and
    the tests share, calls `cxparsing.SourceStringsParse`, which runs the
    two passes below.
@@ -466,7 +466,7 @@ types but not offsets or opcode numbers.
 ```
 
 The listing below came from a throwaway test that runs the same steps as
-`cx` (`ConstantsInit`, `CxAstWithoutPackagesMakeFof`, `PackagesRegister`,
+`cx` (`LibrariesConstantTableMakeFof`, `CxAstWithoutPackagesMakeFof`, `PackagesRegister`,
 `SourceStringsParse`, `SysInitFunctionAdd`) and walks
 `CXFunction.Expressions`, `CXAtomicOps`, `CXLines` and `CXTypeSignatures`.
 

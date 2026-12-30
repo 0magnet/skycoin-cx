@@ -25,7 +25,7 @@ const (
 )
 
 // ConstantsInit registers the net.Trigger* and net.Error* constants through
-// constantAdd, actions.ConstI32Add in cx, which keeps the compiler out of
+// constantAdd, CompilerConstantTableI32AddFon in cx, which keeps the compiler out of
 // the cx build core.
 func ConstantsInit(constantAdd func(code int, constantName opcodetable.CXBuiltinName, constantI32 int32)) {
 	triggers := [networkbatch.NetTriggerCount]opcodetable.CXBuiltinName{"None", "Data", "Accepted", "Connected", "Listening", "Closed", "Error", "Timeout", "Dropped", "Sent"}

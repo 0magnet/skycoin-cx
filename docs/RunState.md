@@ -56,8 +56,8 @@ The tables of the graphics library are not made by the generator yet. One text
 buffer for the GL calls still belongs to the process.
 The JavaScript library and the shell also have one state
 for the process. No other such program runs before a program that calls one of
-them ends. The compiler library has its state per run, but the Go compiler it
-runs works on one program at a time, so its programs wait for each other too.
+them ends. The compiler library and the Go compiler it calls have their state per
+run, but the compiler reads the flags of cx, so its programs wait for each other too.
 
 ## What a run does
 

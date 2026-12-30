@@ -57,25 +57,26 @@ func main() {
 
 // runMetaCompile compiles source with the reflect, serialize and meta
 // libraries enabled.
-func runMetaCompile(tb testing.TB, source string) *ast.CXProgram {
-	compileRunProgram(tb, runBenchProgram{name: "meta", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeMeta] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	return astbuild.AST
+func runMetaCompile(tb testing.TB, compileState *astbuild.CxCompileState, source string) *ast.CXProgram {
+	compileRunProgram(tb, compileState, runBenchProgram{name: "meta", source: source})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeMeta] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	return compileState.CxCompileStateAst
 }
 
 // TestFunctionalRunMetaAllocs fails when a meta function allocates Go memory on the
 // old loop. The table and its room are built once before the run (D151).
 func TestFunctionalRunMetaAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		prgrm := runMetaCompile(t, runMetaSource)
+		prgrm := runMetaCompile(t, compileState, runMetaSource)
 		interpreter.RunPrepare(prgrm)
 		compiled = append(compiled, prgrm)
 	}
@@ -97,10 +98,11 @@ func TestFunctionalRunMetaAllocs(t *testing.T) {
 // TestFunctionalRunVmMetaAllocs fails when the meta functions do not lower or
 // allocate on vm.
 func TestFunctionalRunVmMetaAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	runMetaCompile(t, runMetaSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	initProgram(compileState)
+	runMetaCompile(t, compileState, runMetaSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}

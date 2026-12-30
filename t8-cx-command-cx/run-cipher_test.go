@@ -117,21 +117,21 @@ func runCipherPrograms(tb testing.TB) []runBenchProgram {
 
 // runCipherCompile compiles p with the cipher library enabled and prepares
 // it to run.
-func runCipherCompile(tb testing.TB, p runBenchProgram) *ast.CXProgram {
-	compileRunProgram(tb, p)
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	interpreter.RunPrepare(astbuild.AST)
-	return astbuild.AST
+func runCipherCompile(tb testing.TB, compileState *astbuild.CxCompileState, p runBenchProgram) *ast.CXProgram {
+	compileRunProgram(tb, compileState, p)
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	interpreter.RunPrepare(compileState.CxCompileStateAst)
+	return compileState.CxCompileStateAst
 }
 
 // runCipherAllocs returns the allocations of one run of p, each run on its
 // own compile as in TestFunctionalRunAllocs.
-func runCipherAllocs(t *testing.T, p runBenchProgram) float64 {
+func runCipherAllocs(t *testing.T, compileState *astbuild.CxCompileState, p runBenchProgram) float64 {
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		compiled = append(compiled, runCipherCompile(t, p))
+		compiled = append(compiled, runCipherCompile(t, compileState, p))
 	}
 	next := 0
 	return testing.AllocsPerRun(runs, func() {
@@ -147,8 +147,9 @@ func runCipherAllocs(t *testing.T, p runBenchProgram) float64 {
 // #510). The byte slices are views of program memory and the digests go to
 // program memory.
 func TestFunctionalRunCipherAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 
 	pubKey := cipher.MustPubKeyFromHex(runCipherPubKeyHex)
@@ -161,7 +162,7 @@ func TestFunctionalRunCipherAllocs(t *testing.T) {
 	})
 
 	for _, p := range runCipherPrograms(t) {
-		allocs := runCipherAllocs(t, p)
+		allocs := runCipherAllocs(t, compileState, p)
 		want := 0.0
 		if p.name == "HashStateWrite-1024" {
 			// The hash table of the run and its one hash, made once a run.
@@ -182,7 +183,8 @@ func TestFunctionalRunCipherAllocs(t *testing.T) {
 // loop. ns/call and allocs/call divide by the calls of a run, and include
 // the loop that makes them.
 func BenchmarkRunCipher(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range runCipherPrograms(b) {
 		b.Run(p.name, func(b *testing.B) {
 			discardStdout(b)
@@ -190,7 +192,7 @@ func BenchmarkRunCipher(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				b.StopTimer()
-				prgrm := runCipherCompile(b, p)
+				prgrm := runCipherCompile(b, compileState, p)
 				b.StartTimer()
 				if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
 					b.Fatal(err)
@@ -218,12 +220,13 @@ func main() {
 // TestFunctionalRunVmCipherAllocs fails when the cipher functions with a vm form do not
 // lower or allocate on vm (#407, #510).
 func TestFunctionalRunVmCipherAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	compileRunProgram(t, runBenchProgram{name: "cipher", source: runCipherHashStateVmSource})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	initProgram(compileState)
+	compileRunProgram(t, compileState, runBenchProgram{name: "cipher", source: runCipherHashStateVmSource})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeCipher] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}

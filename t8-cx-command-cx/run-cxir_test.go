@@ -62,14 +62,15 @@ func main() {
 // TestFunctionalRunCxirCurrentMatchesBuiltImage checks what a program reads of its
 // running image on vm against the image cx build --target=image writes.
 func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
-	initProgram()
-	runCxirCompile(t, runCxirReadSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	runCxirCompile(t, compileState, runCxirReadSource)
 	path := filepath.Join(t.TempDir(), "read.cximage")
 	outputFile, err := hostpath.CxBuildOutputFileMakeFof(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if code := buildImage(buildOptions{buildOptionsOutput: outputFile, buildOptionsDepthQuiet: true}); code != 0 {
+	if code := buildImage(compileState, buildOptions{buildOptionsOutput: outputFile, buildOptionsDepthQuiet: true}); code != 0 {
 		t.Fatalf("cx build --target=image exits %d", code)
 	}
 	file, err := os.ReadFile(path)
@@ -98,8 +99,8 @@ func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
 	}
 	want += "sum 5\n"
 
-	runCxirCompile(t, runCxirReadSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	runCxirCompile(t, compileState, runCxirReadSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
@@ -173,24 +174,25 @@ func main() {
 `
 
 // runCxirCompile compiles source with the cxir library enabled.
-func runCxirCompile(tb testing.TB, source string) *ast.CXProgram {
-	compileRunProgram(tb, runBenchProgram{name: "cxir", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCxir] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	return astbuild.AST
+func runCxirCompile(tb testing.TB, compileState *astbuild.CxCompileState, source string) *ast.CXProgram {
+	compileRunProgram(tb, compileState, runBenchProgram{name: "cxir", source: source})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeCxir] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	return compileState.CxCompileStateAst
 }
 
 // TestFunctionalRunCxirAllocs fails when a cxir function, a run of an image among
 // them, allocates Go memory on the old loop. The store, its room and the
 // machine of a run are made before the run (D153).
 func TestFunctionalRunCxirAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		prgrm := runCxirCompile(t, runCxirSource)
+		prgrm := runCxirCompile(t, compileState, runCxirSource)
 		image, _, outside := programrun.ExecutorLower(prgrm)
 		if outside != "" {
 			t.Fatalf("does not lower: %s", outside)
@@ -214,10 +216,11 @@ func TestFunctionalRunCxirAllocs(t *testing.T) {
 // TestFunctionalRunVmCxirAllocs fails when the cxir functions do not lower or
 // allocate on vm, the run of an image included.
 func TestFunctionalRunVmCxirAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	runCxirCompile(t, runCxirSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	initProgram(compileState)
+	runCxirCompile(t, compileState, runCxirSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}

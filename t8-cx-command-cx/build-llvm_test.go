@@ -267,9 +267,10 @@ func TestIntegrationLlvmScalarOpcodes(t *testing.T) {
 // TestIntegrationLlvmDebug builds a program with debug information and checks that it
 // names the variables from CxIrImageLocalVariables and runs as vm does. It needs clang.
 func TestIntegrationLlvmDebug(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	cc := llvmTestClang(t)
-	initProgram()
-	compileRunSources(t, []string{"debug.cx"}, []string{`package main
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"debug.cx"}, []string{`package main
 
 func add(a i32, b i32) (c i32) {
 	var twice i32
@@ -286,7 +287,7 @@ func main() {
 	f64.print(ratio)
 }
 `})
-	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -310,8 +311,9 @@ func main() {
 // mask check and any other the unsigned compare, each with its comment
 // (optimizations 0006 and 0007).
 func TestFunctionalLlvmIndexChecks(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"index.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"index.cx"}, []string{`package main
 
 func store(i i32) {
 	var p [128]i32
@@ -325,7 +327,7 @@ func main() {
 	store(3)
 }
 `})
-	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -390,8 +392,9 @@ func TestIntegrationLlvmCompareBenchmarks(t *testing.T) {
 // stays in cx_mem takes fp, unless the stack is too small for the deepest
 // call chain (optimizations 0002 and 0003).
 func TestIntegrationLlvmFramePointer(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"framepointer.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"framepointer.cx"}, []string{`package main
 
 func fib(n i32) (out i32) {
 	if n < 2 {
@@ -423,7 +426,7 @@ func main() {
 	i32.print(addressed(4))
 }
 `})
-	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -463,8 +466,9 @@ func main() {
 // function is an alloca and a global its own LLVM global, while an array or
 // global whose address is taken stays in cx_mem (optimization 0005).
 func TestIntegrationLlvmArraysGlobals(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"arrays.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"arrays.cx"}, []string{`package main
 
 var table [8]i32
 var count i32
@@ -501,7 +505,7 @@ func main() {
 	i32.print(escape(5))
 }
 `})
-	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -533,8 +537,9 @@ func main() {
 // takes a call depth, and that a function that cannot return without
 // recursing keeps its calls off the tail (decision D143).
 func TestIntegrationLlvmStackGuard(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"stackguard.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"stackguard.cx"}, []string{`package main
 
 func twice(n i32) (out i32) {
 	out = n * 2
@@ -572,7 +577,7 @@ func main() {
 	}
 }
 `})
-	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -663,14 +668,15 @@ func ackermannLoop(m i32, n i32) (out i32) {
 // value vm gives with the loop, while vm stops the recursion with a stack
 // overflow (decision D143).
 func TestIntegrationLlvmStackGuardAckermann(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	cc := llvmTestClang(t)
-	initProgram()
-	compileRunSources(t, []string{"ackermannloop.cx"}, []string{llvmTestAckermann + `
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"ackermannloop.cx"}, []string{llvmTestAckermann + `
 func main() {
 	i32.print(ackermannLoop(3, 8))
 }
 `})
-	loop, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+	loop, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -678,13 +684,13 @@ func main() {
 	if string(want) != "2045\n" {
 		t.Fatalf("vm loop prints %q, want 2045", want)
 	}
-	initProgram()
-	compileRunSources(t, []string{"ackermann.cx"}, []string{llvmTestAckermann + `
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"ackermann.cx"}, []string{llvmTestAckermann + `
 func main() {
 	i32.print(ackermann(3, 8))
 }
 `})
-	recursive, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
+	recursive, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}

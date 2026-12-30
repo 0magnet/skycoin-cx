@@ -13,48 +13,49 @@ import (
 	parsing "github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"
 )
 
-// CxSourceCompilerInGo is the Go compiler of sys/compiler (decision D152), which
-// LibrariesPrepare installs. It compiles a program as cx does, into a fresh
-// program of its own, and keeps the compiler state of the program that runs.
-type CxSourceCompilerInGo struct{}
+// CxSourceCompilerInGo is the Go compiler of sys/compiler (decision D152). It compiles a
+// program as cx does, into a fresh program with a compile state of its own.
+type CxSourceCompilerInGo struct {
+	CxSourceCompilerInGoRunning   *ast.CXProgram // the program that runs and calls the compiler
+	CxSourceCompilerInGoConstants *astbuild.CompilerConstantTable
+}
 
 // CompilerSourcesParse compiles sources named by names as cx compiles the
 // files of its command line, with the operations and output mode of the
 // program that runs.
-func (CxSourceCompilerInGo) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode) (parse compileropcodes.CompilerParse) {
-	saved := compilerStateSave()
-	defer saved.compilerStateRestore()
+func (compiler CxSourceCompilerInGo) CompilerSourcesParse(names [][]byte, sources [][]byte, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode) (parse compileropcodes.CompilerParse) {
 	// The compiled program is a run of its own, so its failed check is an error
 	// for the program that compiles it.
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
 		parse = compileropcodes.CompilerParse{CompilerParseErrors: []compileropcodes.CompilerError{{CompilerErrorText: []byte("error: " + failure.Error())}}}
 	})
 	prgrm := CxAstWithPackagesMakeFof()
-	if saved.compilerStateProgram != nil {
-		prgrm.ProgramSourcePath = saved.compilerStateProgram.ProgramSourcePath
-		prgrm.ProgramDebugGoStack = saved.compilerStateProgram.ProgramDebugGoStack
+	if running := compiler.CxSourceCompilerInGoRunning; running != nil {
+		prgrm.ProgramSourcePath = running.ProgramSourcePath
+		prgrm.ProgramDebugGoStack = running.ProgramDebugGoStack
 	}
 	builtinPackages := len(prgrm.CXPackages)
 	prgrm.ProgramOperationsEnabled = *operations
 	prgrm.ProgramExtensionLibrariesCopy()
 	prgrm.ProgramOutputMode = mode
-	CompilerStateReset(prgrm)
+	compileState := astbuild.CxCompileStateMakeFof(prgrm, compiler.CxSourceCompilerInGoConstants)
+	CompilerStateReset(compileState)
 	fileNames := make([]ast.CXSourceFilePathText, len(names))
 	texts := make([]string, len(sources))
 	for i := range names {
 		fileNames[i], texts[i] = ast.CXSourceFilePathText(names[i]), string(sources[i])
 	}
-	err := parsing.SourceStringsParseQuiet(texts, fileNames)
-	prgrm = astbuild.AST
+	err := parsing.SourceStringsParseQuiet(compileState, texts, fileNames)
+	prgrm = compileState.CxCompileStateAst
 	syntax := SyntaxErrorsReported(prgrm, err)
 	if !syntax {
 		if _, missing := prgrm.FunctionGet(prgrm.CxIrState.CxIrStateNameMain, prgrm.CxIrState.CxIrStateNameMain); missing != nil {
-			MainPackageAdd(prgrm)
+			MainPackageAdd(compileState)
 		}
-		if err := parsing.SysInitFunctionAdd(prgrm); err != nil {
+		if err := parsing.SysInitFunctionAdd(compileState); err != nil {
 			parse.CompilerParseErrors = append(parse.CompilerParseErrors, compileropcodes.CompilerError{CompilerErrorText: []byte("error: initializing *init: " + err.Error())})
 		}
-		astbuild.LineNo = 0
+		compileState.CxCompileStateLineSourceIndex = 0
 	}
 	lines, errorTexts := printer.CompileErrorsCollect(prgrm)
 	for i, text := range errorTexts {
@@ -77,8 +78,6 @@ func (CxSourceCompilerInGo) CompilerSourcesParse(names [][]byte, sources [][]byt
 // CxSourceCompilerAstToCxIrImageFileConvertFof lowers prgrm to the image cx build --target=image
 // writes, byte for byte.
 func (CxSourceCompilerInGo) CxSourceCompilerAstToCxIrImageFileConvertFof(prgrm *ast.CXProgram) (imageFile []byte, errorText []byte) {
-	saved := compilerStateSave()
-	defer saved.compilerStateRestore()
 	// The compiled program is a run of its own, so its failed check is an error
 	// for the program that compiles it.
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {

@@ -79,31 +79,32 @@ func main() {
 
 // runSerializeCompile compiles source with the reflect and serialize
 // libraries enabled.
-func runSerializeCompile(tb testing.TB, source string) *ast.CXProgram {
-	compileRunProgram(tb, runBenchProgram{name: "serialize", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	return astbuild.AST
+func runSerializeCompile(tb testing.TB, compileState *astbuild.CxCompileState, source string) *ast.CXProgram {
+	compileRunProgram(tb, compileState, runBenchProgram{name: "serialize", source: source})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	return compileState.CxCompileStateAst
 }
 
 // TestFunctionalRunSerializeAllocs fails when a serialize function allocates Go
 // memory on the old loop. The type table is built once before the run
 // (decision D150).
 func TestFunctionalRunSerializeAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, source := range []string{runSerializeSource, runSerializeSliceSource} {
-		runSerializeAllocsCheck(t, source)
+		runSerializeAllocsCheck(t, compileState, source)
 	}
 }
 
-func runSerializeAllocsCheck(t *testing.T, source string) {
+func runSerializeAllocsCheck(t *testing.T, compileState *astbuild.CxCompileState, source string) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		prgrm := runSerializeCompile(t, source)
+		prgrm := runSerializeCompile(t, compileState, source)
 		interpreter.RunPrepare(prgrm)
 		compiled = append(compiled, prgrm)
 	}
@@ -125,10 +126,11 @@ func runSerializeAllocsCheck(t *testing.T, source string) {
 // TestFunctionalRunVmSerializeAllocs fails when the serialize functions do not lower
 // or allocate on vm.
 func TestFunctionalRunVmSerializeAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	runSerializeCompile(t, runSerializeSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	initProgram(compileState)
+	runSerializeCompile(t, compileState, runSerializeSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}

@@ -35,33 +35,34 @@ func main() {
 
 // runLibraryCallLoopCompile compiles runLibraryCallLoopSource with its
 // libraries enabled.
-func runLibraryCallLoopCompile(tb testing.TB) {
-	compileRunProgram(tb, runBenchProgram{name: "library-loop", source: runLibraryCallLoopSource})
+func runLibraryCallLoopCompile(tb testing.TB, compileState *astbuild.CxCompileState) {
+	compileRunProgram(tb, compileState, runBenchProgram{name: "library-loop", source: runLibraryCallLoopSource})
 	for _, library := range []int{opcodetable.LibraryCodeFile, opcodetable.LibraryCodeNet, opcodetable.LibraryCodeCipher} {
-		astbuild.AST.ProgramLibrariesEnabled[library] = true
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[library] = true
 	}
-	core.LibrariesEnabledResolve(astbuild.AST)
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
 }
 
 // BenchmarkRunLibraryCall times a loop of system library calls on the old
 // loop and on vm (decision D96).
 func BenchmarkRunLibraryCall(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	b.Run("old", func(b *testing.B) {
 		b.ReportAllocs()
 		for i := 0; i < b.N; i++ {
 			b.StopTimer()
-			runLibraryCallLoopCompile(b)
-			interpreter.RunPrepare(astbuild.AST)
+			runLibraryCallLoopCompile(b, compileState)
+			interpreter.RunPrepare(compileState.CxCompileStateAst)
 			b.StartTimer()
-			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				b.Fatal(err)
 			}
 		}
 	})
 	b.Run("vm", func(b *testing.B) {
-		runLibraryCallLoopCompile(b)
-		image, _, outside := programrun.ExecutorLower(astbuild.AST)
+		runLibraryCallLoopCompile(b, compileState)
+		image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 		if outside != "" {
 			b.Fatalf("does not lower: %s", outside)
 		}
@@ -69,7 +70,7 @@ func BenchmarkRunLibraryCall(b *testing.B) {
 		b.ReportAllocs()
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			if code := programrun.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+			if code := programrun.ExecutorVmRunMachine(compileState.CxCompileStateAst, machine); code != valuetypes.CXSuccess {
 				b.Fatalf("code %d", code)
 			}
 		}

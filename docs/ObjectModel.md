@@ -474,6 +474,32 @@ ends up named by nothing is released. `Param` and `StructParameterMake` use
 the heap builder `nativeArgument`, because the natives they make are shared
 by every program until the `CXNativeFunction` allocation phase.
 
+### The split of CXProgram
+
+`CXProgram` holds the program and its run. It becomes two structs, so that
+one compiled program serves several runs at the same time, each with its own
+memory.
+
+| Struct | Holds |
+|---|---|
+| `CxAst` | the parsed program and the options stored with it. It does not change after the compile. |
+| `CxIrRun` | one run of a `CxAst`, with its memory, stack, heap, call stack and host. Its field `CxIrRunAst` is the program. |
+| `CxCompileState` | what one compile knows besides the program it builds, such as the line it is at. It ends with the compile. |
+
+The steps are pull requests of their own.
+
+1. **Done.** The package variables of the compiler are fields of
+   `astbuild.CxCompileState`. The functions of the compiler take it as their
+   first parameter, and the actions of the grammars reach it through the lexer.
+2. The fields of a run move into the struct `CxIrRun`, which `CXProgram`
+   holds as one field.
+3. The program keeps the first bytes of its data segment, and each run gets
+   memory of its own. The program file keeps its bytes. A test runs one
+   program several times at once under the race detector.
+4. The opcode handlers take `*CxIrRun` and reach the program through it.
+5. `CXProgram` is `CxAst`, `CxIrRun` gets a package of its own, and the
+   names of `t3-cx-core-ast` follow.
+
 ### String pool
 
 `StringPool` (`t2-cx-core-stringpool`, #413) interns the names of the IR.
@@ -504,7 +530,7 @@ and global statements. The maps of packages, imports, functions, structs
 and methods are keyed by name Gids. The compiler finds a built-in opcode,
 library function or constant by the name Gids of its parts with
 `CXProgramNativeFind`, which compares the bytes once against the sorted
-names of `ast.NativeNames` or `actions.ConstNames` and caches the result
+names of `ast.NativeNames` or the constant table of the compile and caches the result
 by Gids. No map of the IR is keyed by text. The lexer's keyword tables and
 the pool's own index, which `StringPoolFreeze` drops, read text.
 
@@ -725,7 +751,7 @@ constructors create it.
 | 3 | `CXStruct` (21, 9) | 21 | 9 |
 | 4 | `CXAtomicOperator` (14, 76), `CXExpression` (112, 9) | 126 | 85 |
 | 5 | `CXFunction` (0, 0), `CXNativeFunction` (3, 0) | 3 | 0 |
-| 6 | `CXPackage` (44, 38), `CXCall` (5, 1), `CXProgram` (51, 2) | 100 | 41 |
+| 6 | `CXPackage` (44, 38), `CXCall` (5, 1), `CXProgram` (45, 0) | 94 | 39 |
 
 `CXArgumentDebug` takes phases 4 and 5 in one step. Every allocation stores
 the object in `ArgDetails`, a pointer field that a `CXArgument` and its
@@ -745,7 +771,7 @@ every site in the table, in one PR. Phase 6 adds the teardown functions and thei
 ## Inventory
 
 [objectmodel-sites.csv](objectmodel-sites.csv) has one row for every site
-that breaks the standard today, 939 in all, plus one row for
+that breaks the standard today, 931 in all, plus one row for
 `DereferenceStruct.arg`, which lives on the stack and needs no change. Its
 columns are
 
@@ -803,8 +829,8 @@ The counts per object.
 | `CXNativeFunction` | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
 | `CXPackage` | 1 | 16 | 24 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 37 | 1 | 0 | 0 | 0 | 44 | 38 | 82 |
 | `CXCall` | 1 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 5 | 1 | 6 |
-| `CXProgram` | 3 | 30 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 2 | 0 | 51 | 2 | 53 |
-| total | 15 | 134 | 39 | 3 | 32 | 2 | 11 | 2 | 27 | 2 | 26 | 612 | 4 | 19 | 2 | 9 | 300 | 639 | 939 |
+| `CXProgram` | 3 | 27 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 45 | 0 | 45 |
+| total | 15 | 131 | 39 | 3 | 32 | 2 | 11 | 2 | 27 | 2 | 23 | 612 | 4 | 19 | 0 | 9 | 294 | 637 | 931 |
 
 
 

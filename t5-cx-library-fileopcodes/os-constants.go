@@ -39,7 +39,7 @@ var osConstants = [...]osConstant{
 }
 
 // ConstantsInit registers the os.* constants through constantAdd,
-// actions.ConstI32Add in cx. Taking it as an argument keeps the compiler out
+// CompilerConstantTableI32AddFon in cx. Taking it as an argument keeps the compiler out
 // of this package, so the cx build core can link the file library. It also
 // registers the osproc.RUN_* constants.
 func ConstantsInit(constantAdd func(code int, constantName opcodetable.CXBuiltinName, constantI32 int32)) {

@@ -9,14 +9,15 @@ import (
 )
 
 // hostAbiGlobalsDeclare declares the memory of each host ABI that packages import.
-func hostAbiGlobalsDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage) {
-	hostAbiGlobalDeclare(prgrm, packages, cxabi.CxAbiPackageCxHostAbiNameText, cxabi.CxAbiBufferMemoryNameText, valuetypes.CxTypeCodeUi8, cxabi.CxAbiBufferMemorySizeBytes)
-	hostAbiGlobalDeclare(prgrm, packages, cxabi.CxAbiPackageLlmContextNameText, cxabi.CxAbiLlmTokenMemoryNameText, valuetypes.CxTypeCodeI32, cxabi.CxAbiLlmTokenMemoryTokenCount)
+func hostAbiGlobalsDeclare(compileState *astbuild.CxCompileState, packages []*ast.CXPackage) {
+	hostAbiGlobalDeclare(compileState, packages, cxabi.CxAbiPackageCxHostAbiNameText, cxabi.CxAbiBufferMemoryNameText, valuetypes.CxTypeCodeUi8, cxabi.CxAbiBufferMemorySizeBytes)
+	hostAbiGlobalDeclare(compileState, packages, cxabi.CxAbiPackageLlmContextNameText, cxabi.CxAbiLlmTokenMemoryNameText, valuetypes.CxTypeCodeI32, cxabi.CxAbiLlmTokenMemoryTokenCount)
 }
 
 // hostAbiGlobalDeclare declares the array globalNameText once one of packages
 // imports the package, so no other program pays for its memory.
-func hostAbiGlobalDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage, packageNameText ast.CXNameText, globalNameText ast.CXNameText, elementType valuetypes.CxTypeCode, elementCount valuetypes.CxMemoryAddress) {
+func hostAbiGlobalDeclare(compileState *astbuild.CxCompileState, packages []*ast.CXPackage, packageNameText ast.CXNameText, globalNameText ast.CXNameText, elementType valuetypes.CxTypeCode, elementCount valuetypes.CxMemoryAddress) {
+	prgrm := compileState.CxCompileStateAst
 	packageName, found := prgrm.CXProgramNameFind(packageNameText)
 	if !found {
 		return
@@ -42,5 +43,5 @@ func hostAbiGlobalDeclare(prgrm *ast.CXProgram, packages []*ast.CXPackage, packa
 	specifiers.TypeSet(elementType)
 	specifiers = astbuild.DeclarationSpecifiers(specifiers, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationBasic)
 	specifiers = astbuild.DeclarationSpecifiers(specifiers, []valuetypes.CxMemoryAddress{elementCount}, opcodetable.DeclarationArray)
-	astbuild.GlobalInPackageDeclare(prgrm, hostAbiPackage, declarator, specifiers, nil, false)
+	astbuild.GlobalInPackageDeclare(compileState, hostAbiPackage, declarator, specifiers, nil, false)
 }

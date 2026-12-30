@@ -20,7 +20,6 @@ build-parser: ## Generate lexer and parser for CX grammar
 - t5-cx-compiler-fullparsing/parsingcompletor.y is input
 */
         
-	// var astbuild.AST = ProgramMake(CallStackFrameCount, StackSizeBytes, HeapSizeInit)
 	
 	func CxSourceTokensParseFon(lexer *CxSourceLexer) int {
 		yyErrorVerbose = true
@@ -254,7 +253,7 @@ external_declaration:
 debugging:      
                 DPROGRAM
                 {
-			astbuild.AST.ProgramPrint()
+			compileStateOf(yylex).CxCompileStateAst.ProgramPrint()
                 }
         ;
 
@@ -288,15 +287,15 @@ const_specs:
 const_spec:
                 var_names declaration_specifiers
                 {
-			astbuild.ConstantsDeclare(astbuild.AST, $1, $2, nil)
+			astbuild.ConstantsDeclare(compileStateOf(yylex), $1, $2, nil)
                 }
         |       var_names declaration_specifiers ASSIGN assignment_value_list
                 {
-			astbuild.ConstantsDeclare(astbuild.AST, $1, $2, $4)
+			astbuild.ConstantsDeclare(compileStateOf(yylex), $1, $2, $4)
                 }
         |       var_names ASSIGN assignment_value_list
                 {
-			astbuild.ConstantsDeclare(astbuild.AST, $1, nil, $3)
+			astbuild.ConstantsDeclare(compileStateOf(yylex), $1, nil, $3)
                 }
                 ;
 
@@ -309,15 +308,15 @@ global_var_specs:
 global_var_spec:
                 var_names declaration_specifiers
                 {
-			astbuild.GlobalsDeclare(astbuild.AST, $1, $2, nil, nil, false)
+			astbuild.GlobalsDeclare(compileStateOf(yylex), $1, $2, nil, nil, false)
                 }
         |       var_names declaration_specifiers ASSIGN assignment_value_list
                 {
-			astbuild.GlobalsDeclare(astbuild.AST, $1, $2, $4, nil, true)
+			astbuild.GlobalsDeclare(compileStateOf(yylex), $1, $2, $4, nil, true)
                 }
         |       var_names ASSIGN assignment_value_list
                 {
-			astbuild.GlobalsDeclare(astbuild.AST, $1, nil, $3, nil, true)
+			astbuild.GlobalsDeclare(compileStateOf(yylex), $1, nil, $3, nil, true)
                 }
                 ;
 
@@ -335,7 +334,7 @@ var_names:
 struct_declaration:
                 TYPE IDENTIFIER STRUCT struct_fields
                 {
-		        astbuild.StructDeclare(astbuild.AST,ast.CXNameText($2), $4, astbuild.CurrentFile, $<line>2, $<column>2)
+		        astbuild.StructDeclare(compileStateOf(yylex),ast.CXNameText($2), $4, compileStateOf(yylex).CxCompileStateFile, $<line>2, $<column>2)
                 }
                 ;
 
@@ -365,7 +364,7 @@ fields:         parameter_declaration
 package_declaration:
                 PACKAGE IDENTIFIER SEMICOLON
                 {
-			astbuild.PackageDeclare(astbuild.AST,ast.CXNameText($2))
+			astbuild.PackageDeclare(compileStateOf(yylex),ast.CXNameText($2))
                 }
                 ;
 
@@ -390,14 +389,14 @@ function_header:
                 FUNC IDENTIFIER
                 {
 			// yylval.line = 0
-			$$ = astbuild.FunctionHeader(astbuild.AST,ast.CXNameText($2), nil, false, $<line>2, $<column>2)
-			astbuild.ScopeGlobalsBegin($$)
+			$$ = astbuild.FunctionHeader(compileStateOf(yylex),ast.CXNameText($2), nil, false, $<line>2, $<column>2)
+			astbuild.ScopeGlobalsBegin(compileStateOf(yylex), $$)
                 }
         |       FUNC LPAREN parameter_type_list RPAREN IDENTIFIER
                 {
-			$$ = astbuild.FunctionHeader(astbuild.AST,ast.CXNameText($5), $3, true, $<line>5, $<column>5)
-			astbuild.ScopeGlobalsBegin($$)
-			astbuild.ImportScopedLocalsDeclare(astbuild.AST, $3)
+			$$ = astbuild.FunctionHeader(compileStateOf(yylex),ast.CXNameText($5), $3, true, $<line>5, $<column>5)
+			astbuild.ScopeGlobalsBegin(compileStateOf(yylex), $$)
+			astbuild.ImportScopedLocalsDeclare(compileStateOf(yylex), $3)
                 }
         ;
 
@@ -405,7 +404,7 @@ function_parameters:
                 LPAREN RPAREN
                 { $$ = nil }
         |       LPAREN parameter_type_list RPAREN
-                { $$ = $2; astbuild.ImportScopedLocalsDeclare(astbuild.AST, $2) }
+                { $$ = $2; astbuild.ImportScopedLocalsDeclare(compileStateOf(yylex), $2) }
                 ;
 
 // A result list holds names and valuetypes, (r i32, s str), or only valuetypes,
@@ -414,11 +413,11 @@ function_results:
                 function_parameters
         |       LPAREN result_type_list RPAREN
                 {
-			$$ = astbuild.FunctionResultsUnnamed(astbuild.AST, $2)
+			$$ = astbuild.FunctionResultsUnnamed(compileStateOf(yylex).CxCompileStateAst, $2)
                 }
         |       LPAREN result_type_list COMMA RPAREN
                 {
-			$$ = astbuild.FunctionResultsUnnamed(astbuild.AST, $2)
+			$$ = astbuild.FunctionResultsUnnamed(compileStateOf(yylex).CxCompileStateAst, $2)
                 }
         ;
 
@@ -436,15 +435,15 @@ result_type_list:
 function_declaration:
                 function_header function_parameters compound_statement SEMICOLON
                 {
-			astbuild.FunctionDeclaration(astbuild.AST,$1, $2, nil, $3)
+			astbuild.FunctionDeclaration(compileStateOf(yylex),$1, $2, nil, $3)
                 }
         |       function_header function_parameters function_results compound_statement SEMICOLON
                 {
-			astbuild.FunctionDeclaration(astbuild.AST,$1, $2, $3, $4)
+			astbuild.FunctionDeclaration(compileStateOf(yylex),$1, $2, $3, $4)
                 }
         |       function_header function_parameters declaration_specifiers compound_statement SEMICOLON
                 {
-			astbuild.FunctionDeclaration(astbuild.AST,$1, $2, astbuild.FunctionResultUnnamed(astbuild.AST, $3), $4)
+			astbuild.FunctionDeclaration(compileStateOf(yylex),$1, $2, astbuild.FunctionResultUnnamed(compileStateOf(yylex).CxCompileStateAst, $3), $4)
                 }
         ;
 
@@ -473,10 +472,10 @@ parameter_declaration:
 			$2.NameGid = $1.NameGid
 			$2.Package = $1.Package
 			// The errors of a parameter point at its name, see #486.
-			nameDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($1.ArgDetails)
-			typeDetails := astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($2.ArgDetails)
+			nameDetails := compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($1.ArgDetails)
+			typeDetails := compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($2.ArgDetails)
 			typeDetails.FileName, typeDetails.FileLine, typeDetails.FileColumn = nameDetails.FileName, nameDetails.FileLine, nameDetails.FileColumn
-			astbuild.AST.CXArgBuilderRelease($1)
+			compileStateOf(yylex).CxCompileStateAst.CXArgBuilderRelease($1)
 
 			$$ = $2
                 }
@@ -488,14 +487,14 @@ declarator:     direct_declarator
 direct_declarator:
                 IDENTIFIER
                 {
-			if _, err := astbuild.AST.CurrentPackageGet(); err != nil {
-				astbuild.CompileErrorStatementFailureAdd(astbuild.AST, err)
+			if _, err := compileStateOf(yylex).CxCompileStateAst.CurrentPackageGet(); err != nil {
+				astbuild.CompileErrorStatementFailureAdd(compileStateOf(yylex), err)
 			}
-			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
+			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeUndefined)
-			arg.NameGid = astbuild.AST.CXProgramNameIntern(ast.CXNameText($1))
-			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn = $<column>1
-			arg.Package = astbuild.AST.CurrentPackage
+			arg.NameGid = compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern(ast.CXNameText($1))
+			compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn = $<column>1
+			arg.Package = compileStateOf(yylex).CxCompileStateAst.CurrentPackage
 			$$ = arg
                 }
 	|       LPAREN declarator RPAREN
@@ -544,15 +543,15 @@ declaration_specifiers:
 element_specifiers:
                 FUNC types_list types_list
 		{
-			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
+			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
                        
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
-			arg.Inputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($2)
+			arg.Inputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($2)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
-			arg.Outputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($3)
+			arg.Outputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
         |       MUL_OP declaration_specifiers
@@ -565,19 +564,19 @@ element_specifiers:
                 }
         |       type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.CxTypeCode($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(compileStateOf(yylex), valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($1), "", false, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),ast.CXNameText($1), "", false, compileStateOf(yylex).CxCompileStateFile, $<line>1, $<column>1)
                 }
         |       IDENTIFIER PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText($1), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),ast.CXNameText($3), ast.CXNameText($1), true, compileStateOf(yylex).CxCompileStateFile, $<line>1, $<column>1)
                 }
 	|       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),ast.CXNameText($3), ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, compileStateOf(yylex).CxCompileStateFile, $<line>1, $<column>1)
                 }
                 ;
 
@@ -586,19 +585,19 @@ element_specifiers:
 array_element:
                 type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.CxTypeCode($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(compileStateOf(yylex), valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($1), "", false, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),ast.CXNameText($1), "", false, compileStateOf(yylex).CxCompileStateFile, $<line>1, $<column>1)
                 }
         |       IDENTIFIER PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText($1), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),ast.CXNameText($3), ast.CXNameText($1), true, compileStateOf(yylex).CxCompileStateFile, $<line>1, $<column>1)
                 }
         |       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),ast.CXNameText($3), ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, compileStateOf(yylex).CxCompileStateFile, $<line>1, $<column>1)
                 }
         |       MUL_OP declaration_specifiers
                 {
@@ -610,15 +609,15 @@ array_element:
                 }
         |       FUNC types_list types_list
 		{
-			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
+			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
                        
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
-			arg.Inputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($2)
+			arg.Inputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($2)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
-			arg.Outputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($3)
+			arg.Outputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
                 ;
@@ -658,11 +657,11 @@ struct_literal_fields:
                 { $$ = nil }
         |       IDENTIFIER COLON conditional_expression
                 {
-                        $$ = astbuild.StructLiteralField(astbuild.AST, ast.CXNameText($1), $<line>1, $<column>1, $3)
+                        $$ = astbuild.StructLiteralField(compileStateOf(yylex), ast.CXNameText($1), $<line>1, $<column>1, $3)
                 }
         |       struct_literal_fields COMMA IDENTIFIER COLON conditional_expression
                 {
-                        $$ = append($1, astbuild.StructLiteralField(astbuild.AST, ast.CXNameText($3), $<line>3, $<column>3, $5)...)
+                        $$ = append($1, astbuild.StructLiteralField(compileStateOf(yylex), ast.CXNameText($3), $<line>3, $<column>3, $5)...)
                 }
                 ;
 
@@ -691,12 +690,12 @@ literal_element:
                 }
         |       LBRACE literal_element_list list_end
                 {
-			$$ = []astbuild.LiteralElement{{Elements: $2, Elided: true, Line: astbuild.LineNo}}
+			$$ = []astbuild.LiteralElement{{Elements: $2, Elided: true, Line: compileStateOf(yylex).CxCompileStateLineSourceIndex}}
                 }
         |       LBRACE struct_literal_fields list_end
                 {
-			ParserActionStructLiteralComma($2, $3)
-			$$ = []astbuild.LiteralElement{{Fields: $2, Elided: true, Keyed: true, Line: astbuild.LineNo}}
+			ParserActionStructLiteralComma(compileStateOf(yylex), $2, $3)
+			$$ = []astbuild.LiteralElement{{Fields: $2, Elided: true, Keyed: true, Line: compileStateOf(yylex).CxCompileStateLineSourceIndex}}
                 }
                 ;
 
@@ -727,22 +726,22 @@ array_literal_expression:
                 indexing_literal IDENTIFIER LBRACE literal_element_list list_end
                 {
 			lengths := valuetypes.SintToSptrCast($1)
-			elements := astbuild.LiteralElementsFlatten(astbuild.AST, astbuild.LiteralType{Lengths: lengths, StructName: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}, $4)
-			$$ = astbuild.ArrayLiteralStructExpression(astbuild.AST, lengths, ast.CXNameText($2), $<line>1, $<column>1, elements)
+			elements := astbuild.LiteralElementsFlatten(compileStateOf(yylex), astbuild.LiteralType{Lengths: lengths, StructName: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}, $4)
+			$$ = astbuild.ArrayLiteralStructExpression(compileStateOf(yylex), lengths, ast.CXNameText($2), $<line>1, $<column>1, elements)
                 }
         |       indexing_literal IDENTIFIER LBRACE RBRACE
                 {
-			$$ = astbuild.ArrayLiteralStructExpression(astbuild.AST, valuetypes.SintToSptrCast($1), ast.CXNameText($2), $<line>1, $<column>1, nil)
+			$$ = astbuild.ArrayLiteralStructExpression(compileStateOf(yylex), valuetypes.SintToSptrCast($1), ast.CXNameText($2), $<line>1, $<column>1, nil)
                 }
         |       indexing_literal type_specifier LBRACE literal_element_list list_end
                 {
 			lengths := valuetypes.SintToSptrCast($1)
-			elements := astbuild.LiteralElementsFlatten(astbuild.AST, astbuild.LiteralType{Lengths: lengths, TypeCode: valuetypes.CxTypeCode($2)}, $4)
-			$$ = astbuild.ArrayLiteralExpression(astbuild.AST, lengths, valuetypes.CxTypeCode($2), $<line>1, $<column>1, elements)
+			elements := astbuild.LiteralElementsFlatten(compileStateOf(yylex), astbuild.LiteralType{Lengths: lengths, TypeCode: valuetypes.CxTypeCode($2)}, $4)
+			$$ = astbuild.ArrayLiteralExpression(compileStateOf(yylex), lengths, valuetypes.CxTypeCode($2), $<line>1, $<column>1, elements)
                 }
         |       indexing_literal type_specifier LBRACE RBRACE
                 {
-			$$ = astbuild.ArrayLiteralExpression(astbuild.AST, valuetypes.SintToSptrCast($1), valuetypes.CxTypeCode($2), $<line>1, $<column>1, nil)
+			$$ = astbuild.ArrayLiteralExpression(compileStateOf(yylex), valuetypes.SintToSptrCast($1), valuetypes.CxTypeCode($2), $<line>1, $<column>1, nil)
                 }
                 ;
 
@@ -750,29 +749,29 @@ slice_literal_expression:
                 indexing_slice_literal IDENTIFIER LBRACE literal_element_list list_end
                 {
 			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}
-			$$ = astbuild.LiteralSlice(astbuild.AST, typ, astbuild.LiteralElementsFlatten(astbuild.AST, typ, $4))
+			$$ = astbuild.LiteralSlice(compileStateOf(yylex), typ, astbuild.LiteralElementsFlatten(compileStateOf(yylex), typ, $4))
                 }
         |       indexing_slice_literal IDENTIFIER LBRACE RBRACE
                 {
-			$$ = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}, nil)
+			$$ = astbuild.LiteralSlice(compileStateOf(yylex), astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}, nil)
                 }
         |       indexing_slice_literal IDENTIFIER PERIOD IDENTIFIER LBRACE literal_element_list list_end
                 {
 			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: ast.CXNameText($4), StructPackage: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}
-			$$ = astbuild.LiteralSlice(astbuild.AST, typ, astbuild.LiteralElementsFlatten(astbuild.AST, typ, $6))
+			$$ = astbuild.LiteralSlice(compileStateOf(yylex), typ, astbuild.LiteralElementsFlatten(compileStateOf(yylex), typ, $6))
                 }
         |       indexing_slice_literal IDENTIFIER PERIOD IDENTIFIER LBRACE RBRACE
                 {
-			$$ = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: ast.CXNameText($4), StructPackage: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}, nil)
+			$$ = astbuild.LiteralSlice(compileStateOf(yylex), astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, StructName: ast.CXNameText($4), StructPackage: ast.CXNameText($2), Line: $<line>1, Column: $<column>1}, nil)
                 }
         |       indexing_slice_literal type_specifier LBRACE literal_element_list list_end
                 {
 			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.CxTypeCode($2)}
-			$$ = astbuild.LiteralSlice(astbuild.AST, typ, astbuild.LiteralElementsFlatten(astbuild.AST, typ, $4))
+			$$ = astbuild.LiteralSlice(compileStateOf(yylex), typ, astbuild.LiteralElementsFlatten(compileStateOf(yylex), typ, $4))
                 }
         |       indexing_slice_literal type_specifier LBRACE RBRACE
                 {
-			$$ = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.CxTypeCode($2)}, nil)
+			$$ = astbuild.LiteralSlice(compileStateOf(yylex), astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.CxTypeCode($2)}, nil)
                 }
                 ;
 
@@ -800,11 +799,11 @@ compound_literal_type:
 compound_literal_expression:
                 compound_literal_type LBRACE literal_element_list list_end
                 {
-			$$ = astbuild.LiteralCompound(astbuild.AST, $1, $<line>1, $<column>1, $3)
+			$$ = astbuild.LiteralCompound(compileStateOf(yylex), $1, $<line>1, $<column>1, $3)
                 }
         |       compound_literal_type LBRACE RBRACE
                 {
-			$$ = astbuild.LiteralCompound(astbuild.AST, $1, $<line>1, $<column>1, nil)
+			$$ = astbuild.LiteralCompound(compileStateOf(yylex), $1, $<line>1, $<column>1, nil)
                 }
                 ;
 affordance_clause:
@@ -835,9 +834,9 @@ affordance_clauses:
 primary_expression:
                 IDENTIFIER
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryIdentifier(astbuild.AST,ast.CXNameText($1))
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryIdentifier(compileStateOf(yylex),ast.CXNameText($1))
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|	FUNC LPAREN RPAREN
 		{
@@ -845,80 +844,80 @@ primary_expression:
 		}
         |       INFER LBRACE affordance_clauses RBRACE
                 {
-			$$ = astbuild.AffordanceLiteral(astbuild.AST, $3, $<line>1)
+			$$ = astbuild.AffordanceLiteral(compileStateOf(yylex), $3, $<line>1)
                 }
         |       STRING_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeText, valuetypes.ObjectMake([]byte($1)), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeText, valuetypes.ObjectMake([]byte($1)), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       BOOLEAN_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			exprs := astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			exprs := astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
 			$$ = exprs
                 }
         |       BYTE_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI8, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeI8, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       SHORT_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI16, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeI16, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       INT_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI32, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeI32, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       LONG_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI64, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeI64, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       UNSIGNED_BYTE_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi8, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeUi8, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       UNSIGNED_SHORT_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi16, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeUi16, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       UNSIGNED_INT_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi32, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeUi32, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       UNSIGNED_LONG_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi64, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeUi64, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       FLOAT_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeF32, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeF32, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       DOUBLE_LITERAL
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeF64, valuetypes.LiteralBytes($1), false)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex),valuetypes.CxTypeCodeF64, valuetypes.LiteralBytes($1), false)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       LPAREN expression RPAREN
                 { $$ = $2 }
@@ -948,52 +947,52 @@ postfix_expression:
 	|       struct_literal_value
 	|       postfix_expression LBRACK assignment_expression RBRACK
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionArray(astbuild.AST,$1, $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionArray(compileStateOf(yylex),$1, $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       type_specifier PERIOD after_period
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.BuiltinFunctionCallExpressionsMakeFon(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.BuiltinFunctionCallExpressionsMakeFon(compileStateOf(yylex),valuetypes.CxTypeCode($1), ast.CXNameText($3))
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       postfix_expression LPAREN RPAREN
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionEmptyFunCall(astbuild.AST,$1)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionEmptyFunCall(compileStateOf(yylex),$1)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       postfix_expression LPAREN argument_expression_list RPAREN
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionFunCall(astbuild.AST,$1, $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionFunCall(compileStateOf(yylex),$1, $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       postfix_expression LPAREN argument_expression_list COMMA RPAREN
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionFunCall(astbuild.AST,$1, $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionFunCall(compileStateOf(yylex),$1, $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       postfix_expression PERIOD IDENTIFIER
                 {
-			position := astbuild.TokenPositionPush($<line>3, $<column>3)
-			$$ = astbuild.PostfixExpressionField(astbuild.AST,$1, ast.CXNameText($3))
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>3, $<column>3)
+			$$ = astbuild.PostfixExpressionField(compileStateOf(yylex),$1, ast.CXNameText($3))
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
 struct_literal_value:
 		IDENTIFIER LBRACE struct_literal_fields list_end
                 {
-			ParserActionStructLiteralComma($3, $4)
-			$$ = astbuild.PrimaryStructLiteral(astbuild.AST, ast.CXNameText($1), $<line>1, $<column>1, $3)
+			ParserActionStructLiteralComma(compileStateOf(yylex), $3, $4)
+			$$ = astbuild.PrimaryStructLiteral(compileStateOf(yylex), ast.CXNameText($1), $<line>1, $<column>1, $3)
                 }
         |       postfix_expression PERIOD IDENTIFIER LBRACE struct_literal_fields list_end
                 {
-			ParserActionStructLiteralComma($5, $6)
-			$$ = astbuild.PrimaryStructLiteralExternalOf(astbuild.AST, $1, ast.CXNameText($3), $<line>3, $<column>3, $5)
+			ParserActionStructLiteralComma(compileStateOf(yylex), $5, $6)
+			$$ = astbuild.PrimaryStructLiteralExternalOf(compileStateOf(yylex), $1, ast.CXNameText($3), $<line>3, $<column>3, $5)
                 }
                 ;
 
@@ -1011,13 +1010,13 @@ argument_expression_list:
 unary_expression:
                 postfix_expression
                 {
-			$$ = astbuild.MethodCallValue(astbuild.AST, $1)
+			$$ = astbuild.MethodCallValue(compileStateOf(yylex), $1)
                 }
 	|       unary_operator unary_expression
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.UnaryExpression(astbuild.AST,astbuild.CXOperatorSymbolText($1), $2)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.UnaryExpression(compileStateOf(yylex),astbuild.CXOperatorSymbolText($1), $2)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1035,31 +1034,31 @@ multiplicative_expression:
                 unary_expression
         |       multiplicative_expression MUL_OP unary_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpMul)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpMul)
                 }
         |       multiplicative_expression DIV_OP unary_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpDiv)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpDiv)
                 }
         |       multiplicative_expression MOD_OP unary_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpMod)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpMod)
                 }
         |       multiplicative_expression LEFT_OP unary_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitshl)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitshl)
                 }
         |       multiplicative_expression RIGHT_OP unary_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitshr)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitshr)
                 }
         |       multiplicative_expression REF_OP unary_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitand)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitand)
                 }
         |       multiplicative_expression BITCLEAR_OP unary_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitclear)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitclear)
                 }
                 ;
 
@@ -1067,19 +1066,19 @@ additive_expression:
                 multiplicative_expression
         |       additive_expression ADD_OP multiplicative_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpAdd)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpAdd)
                 }
 	|       additive_expression SUB_OP multiplicative_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpSub)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpSub)
                 }
         |       additive_expression BITOR_OP multiplicative_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitor)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitor)
                 }
         |       additive_expression BITXOR_OP multiplicative_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitxor)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitxor)
                 }
                 ;
 
@@ -1087,27 +1086,27 @@ relational_expression:
                 additive_expression
         |       relational_expression EQ_OP additive_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpEqual)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpEqual)
                 }
         |       relational_expression NE_OP additive_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpUnequal)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpUnequal)
                 }
         |       relational_expression LT_OP additive_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpLt)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpLt)
                 }
         |       relational_expression GT_OP additive_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpGt)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpGt)
                 }
         |       relational_expression LTEQ_OP additive_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpLteq)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpLteq)
                 }
         |       relational_expression GTEQ_OP additive_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpGteq)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpGteq)
                 }
                 ;
 
@@ -1115,7 +1114,7 @@ logical_and_expression:
                 relational_expression
 	|       logical_and_expression AND_OP relational_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBoolAnd)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBoolAnd)
                 }
                 ;
 
@@ -1123,7 +1122,7 @@ logical_or_expression:
                 logical_and_expression
 	|       logical_or_expression OR_OP logical_and_expression
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBoolOr)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBoolOr)
                 }
                 ;
 
@@ -1138,52 +1137,52 @@ postfix_nc:
 		primary_expression
 	|       postfix_nc LBRACK assignment_expression RBRACK
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionArray(astbuild.AST,$1, $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionArray(compileStateOf(yylex),$1, $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       type_specifier PERIOD after_period
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.BuiltinFunctionCallExpressionsMakeFon(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.BuiltinFunctionCallExpressionsMakeFon(compileStateOf(yylex),valuetypes.CxTypeCode($1), ast.CXNameText($3))
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       postfix_nc LPAREN RPAREN
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionEmptyFunCall(astbuild.AST,$1)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionEmptyFunCall(compileStateOf(yylex),$1)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       postfix_nc LPAREN argument_expression_list RPAREN
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionFunCall(astbuild.AST,$1, $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionFunCall(compileStateOf(yylex),$1, $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       postfix_nc LPAREN argument_expression_list COMMA RPAREN
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionFunCall(astbuild.AST,$1, $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.PostfixExpressionFunCall(compileStateOf(yylex),$1, $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       postfix_nc PERIOD IDENTIFIER
                 {
-			position := astbuild.TokenPositionPush($<line>3, $<column>3)
-			$$ = astbuild.PostfixExpressionField(astbuild.AST,$1, ast.CXNameText($3))
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>3, $<column>3)
+			$$ = astbuild.PostfixExpressionField(compileStateOf(yylex),$1, ast.CXNameText($3))
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
 unary_nc:
                 postfix_nc
                 {
-			$$ = astbuild.MethodCallValue(astbuild.AST, $1)
+			$$ = astbuild.MethodCallValue(compileStateOf(yylex), $1)
                 }
 	|       unary_operator unary_nc
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.UnaryExpression(astbuild.AST,astbuild.CXOperatorSymbolText($1), $2)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = astbuild.UnaryExpression(compileStateOf(yylex),astbuild.CXOperatorSymbolText($1), $2)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1191,31 +1190,31 @@ multiplicative_nc:
                 unary_nc
         |       multiplicative_nc MUL_OP unary_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpMul)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpMul)
                 }
         |       multiplicative_nc DIV_OP unary_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpDiv)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpDiv)
                 }
         |       multiplicative_nc MOD_OP unary_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpMod)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpMod)
                 }
         |       multiplicative_nc LEFT_OP unary_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitshl)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitshl)
                 }
         |       multiplicative_nc RIGHT_OP unary_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitshr)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitshr)
                 }
         |       multiplicative_nc REF_OP unary_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitand)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitand)
                 }
         |       multiplicative_nc BITCLEAR_OP unary_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitclear)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitclear)
                 }
                 ;
 
@@ -1223,19 +1222,19 @@ additive_nc:
                 multiplicative_nc
         |       additive_nc ADD_OP multiplicative_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpAdd)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpAdd)
                 }
 	|       additive_nc SUB_OP multiplicative_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpSub)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpSub)
                 }
         |       additive_nc BITOR_OP multiplicative_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitor)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitor)
                 }
         |       additive_nc BITXOR_OP multiplicative_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBitxor)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBitxor)
                 }
                 ;
 
@@ -1243,27 +1242,27 @@ relational_nc:
                 additive_nc
         |       relational_nc EQ_OP additive_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpEqual)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpEqual)
                 }
         |       relational_nc NE_OP additive_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpUnequal)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpUnequal)
                 }
         |       relational_nc LT_OP additive_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpLt)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpLt)
                 }
         |       relational_nc GT_OP additive_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpGt)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpGt)
                 }
         |       relational_nc LTEQ_OP additive_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpLteq)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpLteq)
                 }
         |       relational_nc GTEQ_OP additive_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpGteq)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpGteq)
                 }
                 ;
 
@@ -1271,7 +1270,7 @@ logical_and_nc:
                 relational_nc
 	|       logical_and_nc AND_OP relational_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBoolAnd)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBoolAnd)
                 }
                 ;
 
@@ -1279,7 +1278,7 @@ logical_or_nc:
                 logical_and_nc
 	|       logical_or_nc OR_OP logical_and_nc
                 {
-			$$ = astbuild.OperatorExpression(astbuild.AST,$1, $3, opcodetable.OpBoolOr)
+			$$ = astbuild.OperatorExpression(compileStateOf(yylex),$1, $3, opcodetable.OpBoolOr)
                 }
                 ;
 
@@ -1292,9 +1291,9 @@ assignment_expression:
                 conditional_expression
 	|       unary_expression assignment_operator assignment_expression
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionAssignmentExpression($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionAssignmentExpression(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1316,15 +1315,15 @@ assignment_operator:
 expression:     assignment_expression
 	|       assignment_target_list ASSIGN assignment_value_list
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionMultipleAssignment(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       assignment_target_list CASSIGN assignment_value_list
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionMultipleAssignment(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1404,15 +1403,15 @@ local_var_specs:
 local_var_spec:
                 var_names declaration_specifiers
                 {
-			$$ = ParserActionDeclareLocals($1, $2, nil, false)
+			$$ = ParserActionDeclareLocals(compileStateOf(yylex), $1, $2, nil, false)
                 }
         |       var_names declaration_specifiers ASSIGN assignment_value_list
                 {
-			$$ = ParserActionDeclareLocals($1, $2, $4, true)
+			$$ = ParserActionDeclareLocals(compileStateOf(yylex), $1, $2, $4, true)
                 }
         |       var_names ASSIGN assignment_value_list
                 {
-			$$ = ParserActionDeclareLocals($1, nil, $3, true)
+			$$ = ParserActionDeclareLocals(compileStateOf(yylex), $1, nil, $3, true)
                 }
                 ;
 
@@ -1420,7 +1419,7 @@ local_var_spec:
 statement:      labeled_statement
 	|       compound_statement
                 {
-			astbuild.DefineNewScope($1)
+			astbuild.DefineNewScope(compileStateOf(yylex), $1)
 			$$ = $1
                 }
 	|       expression_statement
@@ -1435,7 +1434,7 @@ statement:      labeled_statement
 labeled_statement:
                 IDENTIFIER COLON block_item
                 {
-			$$ = ParserActionLabeledStatement(ast.CXNameText($1), $3)
+			$$ = ParserActionLabeledStatement(compileStateOf(yylex), ast.CXNameText($1), $3)
                 }
 	|       CASE constant_expression COLON statement
                 { $$ = nil }
@@ -1465,19 +1464,19 @@ block_item:
                 { $$ = nil }
         |       declaration
                 {
-			astbuild.ScopeGlobalsStatementSeen()
+			astbuild.ScopeGlobalsStatementSeen(compileStateOf(yylex))
 			$$ = $1
                 }
         |       statement
                 {
-			astbuild.ScopeGlobalsStatementSeen()
+			astbuild.ScopeGlobalsStatementSeen(compileStateOf(yylex))
 			$$ = $1
                 }
         // global names the globals the function uses, as its first
         // statements (#486). The lexer gives GLOBAL its brace depth.
         |       GLOBAL global_names
                 {
-			astbuild.ScopeGlobalsDeclare(astbuild.AST, $2, $<i>1, $<line>1, $<column>1)
+			astbuild.ScopeGlobalsDeclare(compileStateOf(yylex), $2, $<i>1, $<line>1, $<column>1)
 			$$ = nil
                 }
                 ;
@@ -1493,51 +1492,51 @@ global_names:
 global_name:
                 IDENTIFIER
                 {
-			$$ = []astbuild.ScopeGlobalName{{GlobalName: astbuild.AST.CXProgramNameIntern(ast.CXNameText($1)), Line: $<line>1, Column: $<column>1}}
+			$$ = []astbuild.ScopeGlobalName{{GlobalName: compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern(ast.CXNameText($1)), Line: $<line>1, Column: $<column>1}}
                 }
         |       IDENTIFIER PERIOD IDENTIFIER
                 {
-			$$ = []astbuild.ScopeGlobalName{{Package: astbuild.AST.CXProgramNameIntern(ast.CXNameText($1)), GlobalName: astbuild.AST.CXProgramNameIntern(ast.CXNameText($3)), Line: $<line>1, Column: $<column>1}}
+			$$ = []astbuild.ScopeGlobalName{{Package: compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern(ast.CXNameText($1)), GlobalName: compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern(ast.CXNameText($3)), Line: $<line>1, Column: $<column>1}}
                 }
                 ;
 
 expression_statement:
                 expression
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionExpressionStatement($1)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionExpressionStatement(compileStateOf(yylex), $1)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       unary_expression INC_OP
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionExpressionStatement(astbuild.PostfixExpressionIncDec(astbuild.AST, $1, true))
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionExpressionStatement(compileStateOf(yylex), astbuild.PostfixExpressionIncDec(compileStateOf(yylex), $1, true))
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       unary_expression DEC_OP
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionExpressionStatement(astbuild.PostfixExpressionIncDec(astbuild.AST, $1, false))
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionExpressionStatement(compileStateOf(yylex), astbuild.PostfixExpressionIncDec(compileStateOf(yylex), $1, false))
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
 selection_statement:
                 IF conditional_nc compound_statement elseif_list else_statement
                 {
-			$$ = astbuild.SelectionStatementCreate(astbuild.AST,$2, $3, $4, $5, astbuild.SelectionElseIfElse)
+			$$ = astbuild.SelectionStatementCreate(compileStateOf(yylex),$2, $3, $4, $5, astbuild.SelectionElseIfElse)
                 }
         |       IF conditional_nc compound_statement else_statement
                 {
-			$$ = astbuild.SelectionExpressions(astbuild.AST,$2, $3, $4)
+			$$ = astbuild.SelectionExpressions(compileStateOf(yylex),$2, $3, $4)
                 }
         |       IF conditional_nc compound_statement elseif_list
                 {
-			$$ = astbuild.SelectionStatementCreate(astbuild.AST,$2, $3, $4, nil, astbuild.SelectionElseIf)
+			$$ = astbuild.SelectionStatementCreate(compileStateOf(yylex),$2, $3, $4, nil, astbuild.SelectionElseIf)
                 }
         |       IF conditional_nc compound_statement
                 {
-			$$ = astbuild.SelectionExpressions(astbuild.AST,$2, $3, nil)
+			$$ = astbuild.SelectionExpressions(compileStateOf(yylex),$2, $3, nil)
                 }
 	|       SWITCH LPAREN expression RPAREN statement
                 { $$ = nil }
@@ -1572,17 +1571,17 @@ else_statement:
 iteration_statement:
                 FOR conditional_nc compound_statement
                 {
-			position := astbuild.TokenPositionPush($<line>2, $<column>2)
-			$$ = astbuild.IterationExpressions(astbuild.AST,nil, $2, nil, $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>2, $<column>2)
+			$$ = astbuild.IterationExpressions(compileStateOf(yylex),nil, $2, nil, $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
         |       FOR for_clause_statement for_condition_statement compound_statement
                 {			
-			$$ = astbuild.IterationExpressions(astbuild.AST,$2, $3, nil, $4)
+			$$ = astbuild.IterationExpressions(compileStateOf(yylex),$2, $3, nil, $4)
                 }
         |       FOR for_clause_statement for_condition_statement for_post_expression compound_statement
                 {
-			$$ = astbuild.IterationExpressions(astbuild.AST,$2, $3, $4, $5)
+			$$ = astbuild.IterationExpressions(compileStateOf(yylex),$2, $3, $4, $5)
                 }
                 ;
 
@@ -1592,9 +1591,9 @@ for_clause_assignment:
                 conditional_nc
 	|       unary_nc assignment_operator for_clause_assignment
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionAssignmentExpression($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionAssignmentExpression(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1603,17 +1602,17 @@ for_post_expression:
                 for_clause_assignment
 	|       unary_nc INC_OP
                 {
-			$$ = astbuild.PostfixExpressionIncDec(astbuild.AST, $1, true)
+			$$ = astbuild.PostfixExpressionIncDec(compileStateOf(yylex), $1, true)
                 }
 	|       unary_nc DEC_OP
                 {
-			$$ = astbuild.PostfixExpressionIncDec(astbuild.AST, $1, false)
+			$$ = astbuild.PostfixExpressionIncDec(compileStateOf(yylex), $1, false)
                 }
 	|       assignment_target_list_nc ASSIGN for_assignment_value_list
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionMultipleAssignment(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1621,9 +1620,9 @@ for_init_assignment:
                 conditional_nc
 	|       unary_nc assignment_operator assignment_expression
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionAssignmentExpression($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionAssignmentExpression(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1631,15 +1630,15 @@ for_init_expression:
                 for_init_assignment
 	|       assignment_target_list_nc ASSIGN for_assignment_value_list
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionMultipleAssignment(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
 	|       assignment_target_list_nc CASSIGN for_assignment_value_list
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionMultipleAssignment($1, astbuild.CXOperatorSymbolText($2), $3)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionMultipleAssignment(compileStateOf(yylex), $1, astbuild.CXOperatorSymbolText($2), $3)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1648,9 +1647,9 @@ for_clause_statement:
                 { $$ = nil }
 	|       for_init_expression SEMICOLON
                 {
-			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = ParserActionExpressionStatement($1)
-			astbuild.TokenPositionPop(position)
+			position := astbuild.TokenPositionPush(compileStateOf(yylex), $<line>1, $<column>1)
+			$$ = ParserActionExpressionStatement(compileStateOf(yylex), $1)
+			astbuild.TokenPositionPop(compileStateOf(yylex), position)
                 }
                 ;
 
@@ -1658,24 +1657,24 @@ for_clause_statement:
 for_condition_statement:
                 SEMICOLON
                 {
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(true), false)
+			$$ = astbuild.PrimaryExpressionsWrite(compileStateOf(yylex), valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(true), false)
                 }
 	|       for_clause_assignment SEMICOLON
                 {
-			$$ = ParserActionLoopCondition($1)
+			$$ = ParserActionLoopCondition(compileStateOf(yylex), $1)
                 }
                 ;
 
 return_expression:
 		conditional_expression
 		{
-			retExprs := astbuild.ReturnExpressions{Expressions: astbuild.AssociateReturnExpressions(astbuild.AST,0, $1)}
+			retExprs := astbuild.ReturnExpressions{Expressions: astbuild.AssociateReturnExpressions(compileStateOf(yylex),0, $1)}
 			retExprs.ArgumentCount++
 			$$ = retExprs
 		}
 	|	return_expression COMMA conditional_expression
 		{
-			$1.Expressions = append($1.Expressions, astbuild.AssociateReturnExpressions(astbuild.AST,$1.ArgumentCount, $3)...)
+			$1.Expressions = append($1.Expressions, astbuild.AssociateReturnExpressions(compileStateOf(yylex),$1.ArgumentCount, $3)...)
 			$1.ArgumentCount++
 			$$ = $1
 		}
@@ -1683,19 +1682,19 @@ return_expression:
 
 jump_statement: GOTO IDENTIFIER
                 {
-			if _, err := astbuild.AST.CurrentPackageGet(); err != nil {
-				astbuild.CompileErrorStatementFailureAdd(astbuild.AST, err)
+			if _, err := compileStateOf(yylex).CxCompileStateAst.CurrentPackageGet(); err != nil {
+				astbuild.CompileErrorStatementFailureAdd(compileStateOf(yylex), err)
 			}
 
                         // OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
                         // Now a constructor call, site S1502.
-                        exprCXLine := astbuild.CXLineExpressionCurrentMake(astbuild.AST)
+                        exprCXLine := astbuild.CXLineExpressionCurrentMake(compileStateOf(yylex))
                         // OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
                         // Now a constructor call, site S1503.
-                        expr := ast.AtomicOperatorExpressionMake(astbuild.AST,ast.NativeFunctionOf(astbuild.AST, opcodetable.OpGoto))
+                        expr := ast.AtomicOperatorExpressionMake(compileStateOf(yylex).CxCompileStateAst,ast.NativeFunctionOf(compileStateOf(yylex).CxCompileStateAst, opcodetable.OpGoto))
                         expressionIdx :=expr.Index
-                        astbuild.AST.CXAtomicOps[expressionIdx].Package = astbuild.AST.CurrentPackage
-                        astbuild.AST.CXAtomicOps[expressionIdx].Label = astbuild.AST.CXProgramNameIntern(ast.CXNameText($2))
+                        compileStateOf(yylex).CxCompileStateAst.CXAtomicOps[expressionIdx].Package = compileStateOf(yylex).CxCompileStateAst.CurrentPackage
+                        compileStateOf(yylex).CxCompileStateAst.CXAtomicOps[expressionIdx].Label = compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern(ast.CXNameText($2))
                         // OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
                         // Now a slice of objects, site S1504.
                         $$ = []ast.CXExpression{*exprCXLine,*expr}
@@ -1703,21 +1702,21 @@ jump_statement: GOTO IDENTIFIER
                 }
 	|       CONTINUE
 		{
-			$$ = astbuild.ContinueStatementExpressionsMakeFon(astbuild.AST,)
+			$$ = astbuild.ContinueStatementExpressionsMakeFon(compileStateOf(yylex),)
 		}
 	|       BREAK
 		{
-			$$ = astbuild.BreakExpressions(astbuild.AST,)
+			$$ = astbuild.BreakExpressions(compileStateOf(yylex),)
 		}
 	|       RETURN
                 {
-			$$ = astbuild.ReturnExpressionsJmpAdd(astbuild.AST,astbuild.ReturnExpressions{})
+			$$ = astbuild.ReturnExpressionsJmpAdd(compileStateOf(yylex),astbuild.ReturnExpressions{})
                 }
 	|       RETURN return_expression
                 {
 			returnExpressions := $2
 			returnExpressions.Line, returnExpressions.Column = $<line>1, $<column>1
-			$$ = astbuild.ReturnExpressionsJmpAdd(astbuild.AST, returnExpressions)
+			$$ = astbuild.ReturnExpressionsJmpAdd(compileStateOf(yylex), returnExpressions)
                 }
                 ;
 %%

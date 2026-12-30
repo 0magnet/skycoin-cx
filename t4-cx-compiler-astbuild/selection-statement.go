@@ -36,7 +36,7 @@ type SelectStatement struct {
 //	 elseExprs - contains the statements if condition is false and there are
 //				 	no elseif conditions.
 //	 statementType - determines if the statement is an if+elseif+else or if+elseif only.
-func SelectionStatementCreate(prgrm *ast.CXProgram, conditionExprs []ast.CXExpression, thenExprs []ast.CXExpression, elseifExprs []SelectStatement, elseExprs []ast.CXExpression, statementType int) []ast.CXExpression {
+func SelectionStatementCreate(compileState *CxCompileState, conditionExprs []ast.CXExpression, thenExprs []ast.CXExpression, elseifExprs []SelectStatement, elseExprs []ast.CXExpression, statementType int) []ast.CXExpression {
 	var lastElse []ast.CXExpression
 	switch statementType {
 	case SelectionElseIfElse:
@@ -46,8 +46,8 @@ func SelectionStatementCreate(prgrm *ast.CXProgram, conditionExprs []ast.CXExpre
 	}
 
 	for c := len(elseifExprs) - 1; c >= 0; c-- {
-		lastElse = SelectionExpressions(prgrm, elseifExprs[c].Condition, elseifExprs[c].Then, lastElse)
+		lastElse = SelectionExpressions(compileState, elseifExprs[c].Condition, elseifExprs[c].Then, lastElse)
 	}
 
-	return SelectionExpressions(prgrm, conditionExprs, thenExprs, lastElse)
+	return SelectionExpressions(compileState, conditionExprs, thenExprs, lastElse)
 }

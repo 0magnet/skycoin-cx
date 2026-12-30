@@ -16,36 +16,30 @@
         - go tool goyacc -o t5-cx-compiler-partialparsing/partial-parser-yacc.go t5-cx-compiler-partialparsing/cxpartialparsing.y
         */
 
-	// OBJMODEL: *CxIrState passed as a parameter, owned by main, phase 5 #372.
-	// Now a pointer at rest, site S1392.
-	var Program *ast.CXProgram
-
-	// VIOLATION: state outside State. Owner: t5-cx-compiler-partialparsing; moves to ParseMng in phase 2.
-	var lineNo int = -1
 
 	// CXSourceText is the source text of a CX file.
 	type CXSourceText string
 
 	// CxDeclarationsParseFon() is the function that is called from main().
 	// It is needed because yyParse is not exported.
-	func CxDeclarationsParseFon(code CXSourceText) int {
+	func CxDeclarationsParseFon(compileState *astbuild.CxCompileState, code CXSourceText) int {
 		yyErrorVerbose = true
 		codeBuf := bytes.NewBuffer([]byte(code))
-		return yyParse(LexerNew(codeBuf))
+		return yyParse(LexerNew(compileState, codeBuf))
 	}
 
-	func PreFunctionDeclaration (fnIdx ast.CXFunctionGid, inputs []*ast.CXArgument, outputs []*ast.CXArgument) {
+	func PreFunctionDeclaration (prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, inputs []*ast.CXArgument, outputs []*ast.CXArgument) {
 		// A header without a package has its error already.
 		if fnIdx == ast.CXFunctionGidNil {
 			return
 		}
-                fn:=astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+                fn:=prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 		// adding inputs, outputs
 		for _, inp := range inputs {
-			fn.InputAdd(astbuild.AST,inp)
+			fn.InputAdd(prgrm,inp)
 		}
 		for _, out := range outputs {
-			fn.OutputAdd(astbuild.AST,out)
+			fn.OutputAdd(prgrm,out)
 		}
 	}
 	
@@ -212,15 +206,15 @@ const_specs:
 const_spec:
                 var_names declaration_specifiers
                 {
-			astbuild.ConstantsDeclarePassOne(Program, $1, $2, nil)
+			astbuild.ConstantsDeclarePassOne(compileStateOf(yylex), $1, $2, nil)
                 }
         |       var_names declaration_specifiers ASSIGN var_values
                 {
-			astbuild.ConstantsDeclarePassOne(Program, $1, $2, varValues(yylex, $4))
+			astbuild.ConstantsDeclarePassOne(compileStateOf(yylex), $1, $2, varValues(yylex, $4))
                 }
         |       var_names ASSIGN var_values
                 {
-			astbuild.ConstantsDeclarePassOne(Program, $1, nil, varValues(yylex, $3))
+			astbuild.ConstantsDeclarePassOne(compileStateOf(yylex), $1, nil, varValues(yylex, $3))
                 }
                 ;
 
@@ -233,15 +227,15 @@ global_var_specs:
 global_var_spec:
                 var_names declaration_specifiers
                 {
-			astbuild.GlobalsDeclare(Program, $1, $2, nil, nil, false)
+			astbuild.GlobalsDeclare(compileStateOf(yylex), $1, $2, nil, nil, false)
                 }
         |       var_names declaration_specifiers ASSIGN var_values
                 {
-			astbuild.GlobalsDeclare(Program, $1, $2, nil, varValues(yylex, $4), true)
+			astbuild.GlobalsDeclare(compileStateOf(yylex), $1, $2, nil, varValues(yylex, $4), true)
                 }
         |       var_names ASSIGN var_values
                 {
-			astbuild.GlobalsDeclare(Program, $1, nil, nil, varValues(yylex, $3), true)
+			astbuild.GlobalsDeclare(compileStateOf(yylex), $1, nil, nil, varValues(yylex, $3), true)
                 }
                 ;
 
@@ -272,7 +266,7 @@ var_values:
 struct_declaration:
                 TYPE IDENTIFIER STRUCT struct_fields
                 {
-			astbuild.StructDeclare(Program,$2, $4, CurrentFile, $<line>2, $<column>2)
+			astbuild.StructDeclare(compileStateOf(yylex),$2, $4, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>2, $<column>2)
                 }
                 ;
 
@@ -301,81 +295,81 @@ fields:         parameter_declaration
 package_declaration:
                 PACKAGE IDENTIFIER SEMICOLON
                 {
-			astbuild.PackageDeclare(Program,$2)
+			astbuild.PackageDeclare(compileStateOf(yylex),$2)
                 }
                 ;
 
 import_declaration:
                 IMPORT STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportDeclareAt(Program,$2, CurrentFile, lineNo, $<column>2)
+			astbuild.ImportDeclareAt(compileStateOf(yylex),$2, compileStateOf(yylex).CxCompileStatePreliminaryFile, compileStateOf(yylex).CxCompileStatePreliminaryLineSourceIndex, $<column>2)
                 }
         // The imports into scope of #487: import . "p", import file . "p",
         // import (a, b) "p" and import file (a, b) "p".
         |       IMPORT PERIOD STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $3, "", 0, 0, nil, CurrentFile, $<line>3, $<column>3)
+			astbuild.ImportScopedDeclare(compileStateOf(yylex), $3, "", 0, 0, nil, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>3, $<column>3)
                 }
         |       IMPORT IDENTIFIER PERIOD STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $4, astbuild.ImportScopeName($2), $<line>2, $<column>2, nil, CurrentFile, $<line>4, $<column>4)
+			astbuild.ImportScopedDeclare(compileStateOf(yylex), $4, astbuild.ImportScopeName($2), $<line>2, $<column>2, nil, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>4, $<column>4)
                 }
         |       IMPORT LPAREN import_names RPAREN STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $5, "", 0, 0, astbuild.ImportScopedNamesTake(), CurrentFile, $<line>5, $<column>5)
+			astbuild.ImportScopedDeclare(compileStateOf(yylex), $5, "", 0, 0, astbuild.ImportScopedNamesTake(compileStateOf(yylex)), compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>5, $<column>5)
                 }
         |       IMPORT IDENTIFIER LPAREN import_names RPAREN STRING_LITERAL SEMICOLON
                 {
-			astbuild.ImportScopedDeclare(Program, $6, astbuild.ImportScopeName($2), $<line>2, $<column>2, astbuild.ImportScopedNamesTake(), CurrentFile, $<line>6, $<column>6)
+			astbuild.ImportScopedDeclare(compileStateOf(yylex), $6, astbuild.ImportScopeName($2), $<line>2, $<column>2, astbuild.ImportScopedNamesTake(compileStateOf(yylex)), compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>6, $<column>6)
                 }
                 ;
 
 import_names:
                 IDENTIFIER
                 {
-			astbuild.ImportScopedNamesTake()
-			astbuild.ImportScopedNamesAdd($1, $<line>1, $<column>1)
+			astbuild.ImportScopedNamesTake(compileStateOf(yylex))
+			astbuild.ImportScopedNamesAdd(compileStateOf(yylex), $1, $<line>1, $<column>1)
                 }
         |       import_names COMMA IDENTIFIER
                 {
-			astbuild.ImportScopedNamesAdd($3, $<line>3, $<column>3)
+			astbuild.ImportScopedNamesAdd(compileStateOf(yylex), $3, $<line>3, $<column>3)
                 }
                 ;
 
 function_header:
                 FUNC IDENTIFIER
                 {
-			if pkg, err := Program.CurrentPackageGet(); err == nil {
-				_, fn := ast.FunctionMake(Program, Program.CXProgramNameIntern($2), CurrentFile, $<line>2)
+			if pkg, err := compileStateOf(yylex).CxCompileStateAst.CurrentPackageGet(); err == nil {
+				_, fn := ast.FunctionMake(compileStateOf(yylex).CxCompileStateAst, compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern($2), compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>2)
 				fn.FileColumn = $<column>2
-				fnIdx:=pkg.FunctionAdd(Program,fn)
+				fnIdx:=pkg.FunctionAdd(compileStateOf(yylex).CxCompileStateAst,fn)
                                 pkg.CurrentFunction=fnIdx
 
                                 $$ = fnIdx
 			} else {
-				astbuild.CompileErrorStatementFailureAdd(Program, err)
+				astbuild.CompileErrorStatementFailureAdd(compileStateOf(yylex), err)
 				$$ = ast.CXFunctionGidNil
 			}
                 }
         |       FUNC LPAREN parameter_type_list RPAREN IDENTIFIER
                 {
-			receiver := astbuild.MethodReceiver(Program, $3)
+			receiver := astbuild.MethodReceiver(compileStateOf(yylex).CxCompileStateAst, $3)
 
-			receiverName := astbuild.MethodReceiverName(Program, receiver[0], CurrentFile, $<line>5, $<column>5)
-			methodName := Program.CXProgramNameIntern($5)
+			receiverName := astbuild.MethodReceiverName(compileStateOf(yylex).CxCompileStateAst, receiver[0], compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>5, $<column>5)
+			methodName := compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern($5)
 
-			if pkg, err := Program.CurrentPackageGet(); err == nil {
-				_, fn := ast.FunctionMake(Program, Program.CXProgramMethodNameIntern(receiverName, methodName), CurrentFile, $<line>5)
+			if pkg, err := compileStateOf(yylex).CxCompileStateAst.CurrentPackageGet(); err == nil {
+				_, fn := ast.FunctionMake(compileStateOf(yylex).CxCompileStateAst, compileStateOf(yylex).CxCompileStateAst.CXProgramMethodNameIntern(receiverName, methodName), compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>5)
 				fn.FileColumn = $<column>5
-				fnIdx:=pkg.MethodAdd(Program,fn,receiverName,methodName)
-                                newFn:=Program.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
-                                newFn.InputAdd(Program,receiver[0])
+				fnIdx:=pkg.MethodAdd(compileStateOf(yylex).CxCompileStateAst,fn,receiverName,methodName)
+                                newFn:=compileStateOf(yylex).CxCompileStateAst.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+                                newFn.InputAdd(compileStateOf(yylex).CxCompileStateAst,receiver[0])
                                 
                                 pkg.CurrentFunction=fnIdx
 
                                 $$ = fnIdx
 			} else {
-				astbuild.CompileErrorStatementFailureAdd(Program, err)
+				astbuild.CompileErrorStatementFailureAdd(compileStateOf(yylex), err)
 				$$ = ast.CXFunctionGidNil
 			}
                 }
@@ -394,11 +388,11 @@ function_results:
                 function_parameters
         |       LPAREN result_type_list RPAREN
                 {
-			$$ = astbuild.FunctionResultsUnnamed(Program, $2)
+			$$ = astbuild.FunctionResultsUnnamed(compileStateOf(yylex).CxCompileStateAst, $2)
                 }
         |       LPAREN result_type_list COMMA RPAREN
                 {
-			$$ = astbuild.FunctionResultsUnnamed(Program, $2)
+			$$ = astbuild.FunctionResultsUnnamed(compileStateOf(yylex).CxCompileStateAst, $2)
                 }
         ;
 
@@ -416,15 +410,15 @@ result_type_list:
 function_declaration:
                 function_header function_parameters compound_statement SEMICOLON
                 {
-			PreFunctionDeclaration($1, $2, nil)
+			PreFunctionDeclaration(compileStateOf(yylex).CxCompileStateAst, $1, $2, nil)
                 }
         |       function_header function_parameters function_results compound_statement SEMICOLON
                 {
-			PreFunctionDeclaration($1, $2, $3)
+			PreFunctionDeclaration(compileStateOf(yylex).CxCompileStateAst, $1, $2, $3)
                 }
         |       function_header function_parameters declaration_specifiers compound_statement SEMICOLON
                 {
-			PreFunctionDeclaration($1, $2, astbuild.FunctionResultUnnamed(Program, $3))
+			PreFunctionDeclaration(compileStateOf(yylex).CxCompileStateAst, $1, $2, astbuild.FunctionResultUnnamed(compileStateOf(yylex).CxCompileStateAst, $3))
                 }
         ;
 
@@ -450,12 +444,12 @@ parameter_list:
 parameter_declaration:
                 declarator declaration_specifiers
                 {
-			details := Program.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($2.ArgDetails)
+			details := compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($2.ArgDetails)
 			// The parameter is at its name.
-			details.FileName, details.FileLine, details.FileColumn = CurrentFile, $<line>1, $<column>1
+			details.FileName, details.FileLine, details.FileColumn = compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>1, $<column>1
 			$2.NameGid = $1.NameGid
 			$2.Package = $1.Package
-			Program.CXArgBuilderRelease($1)
+			compileStateOf(yylex).CxCompileStateAst.CXArgBuilderRelease($1)
                         
 			$$ = $2
                 }
@@ -467,13 +461,13 @@ declarator:     direct_declarator
 direct_declarator:
                 IDENTIFIER
                 {
-			if _, err := Program.CurrentPackageGet(); err != nil {
-				astbuild.CompileErrorStatementFailureAdd(Program, err)
+			if _, err := compileStateOf(yylex).CxCompileStateAst.CurrentPackageGet(); err != nil {
+				astbuild.CompileErrorStatementFailureAdd(compileStateOf(yylex), err)
 			}
-			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
+			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStatePreliminaryFile, compileStateOf(yylex).CxCompileStatePreliminaryLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeUndefined)
-			arg.NameGid = Program.CXProgramNameIntern($1)
-			arg.Package = Program.CurrentPackage
+			arg.NameGid = compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern($1)
+			arg.Package = compileStateOf(yylex).CxCompileStateAst.CurrentPackage
 			$$ = arg
                 }
 	|       LPAREN declarator RPAREN
@@ -516,14 +510,14 @@ declaration_specifiers:
 element_specifiers:
 		FUNC types_list types_list
 		{
-			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
+			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
-			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd($2)
+			arg.Inputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($2)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
-			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd($3)
+			arg.Outputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
         |       MUL_OP declaration_specifiers
@@ -536,19 +530,19 @@ element_specifiers:
                 }
         |       type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.CxTypeCode($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(compileStateOf(yylex), valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$1, "", false, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),$1, "", false, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>1, $<column>1)
                 }
         |       IDENTIFIER PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, $1, true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),$3, $1, true, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>1, $<column>1)
                 }
 	|       type_specifier PERIOD IDENTIFIER
 		{
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),$3, ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>1, $<column>1)
 		}
                 ;
 
@@ -557,19 +551,19 @@ element_specifiers:
 array_element:
                 type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.CxTypeCode($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(compileStateOf(yylex), valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$1, "", false, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),$1, "", false, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>1, $<column>1)
                 }
         |       IDENTIFIER PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, $1, true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),$3, $1, true, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>1, $<column>1)
                 }
         |       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(Program,$3, ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(compileStateOf(yylex),$3, ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, compileStateOf(yylex).CxCompileStatePreliminaryFile, $<line>1, $<column>1)
                 }
         |       MUL_OP declaration_specifiers
                 {
@@ -581,14 +575,14 @@ array_element:
                 }
         |       FUNC types_list types_list
 		{
-			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
+			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
-			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd($2)
+			arg.Inputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($2)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
-			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd($3)
+			arg.Outputs = compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
                 ;
@@ -943,17 +937,17 @@ local_var_specs:
 local_var_spec:
                 var_names declaration_specifiers
                 {
-			varNamesRelease($1)
-			Program.CXArgBuilderRelease($2)
+			varNamesRelease(compileStateOf(yylex), $1)
+			compileStateOf(yylex).CxCompileStateAst.CXArgBuilderRelease($2)
                 }
         |       var_names declaration_specifiers ASSIGN var_values
                 {
-			varNamesRelease($1)
-			Program.CXArgBuilderRelease($2)
+			varNamesRelease(compileStateOf(yylex), $1)
+			compileStateOf(yylex).CxCompileStateAst.CXArgBuilderRelease($2)
                 }
         |       var_names ASSIGN var_values
                 {
-			varNamesRelease($1)
+			varNamesRelease(compileStateOf(yylex), $1)
                 }
                 ;
 

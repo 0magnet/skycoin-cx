@@ -7,12 +7,13 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-func CxSourceTokensWriteFon(r io.Reader, w io.Writer, lines []string, sourceFileName ast.CXSourceFilePathText) {
+func CxSourceTokensWriteFon(compileState *astbuild.CxCompileState, r io.Reader, w io.Writer, lines []string, sourceFileName ast.CXSourceFilePathText) {
 	var sym yySymType
 
-	lex := LexerNew(r)
+	lex := LexerNew(compileState, r)
 	var token int = 1
 	var line, newLine int
 	var lineTokens, packageName, funcName string

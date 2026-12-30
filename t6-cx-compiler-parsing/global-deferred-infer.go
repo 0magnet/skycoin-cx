@@ -19,7 +19,8 @@ import (
 // other globals are declared, and a global whose value names another deferred
 // global is typed after it. A cycle among them is an initialization cycle
 // (https://go.dev/ref/spec#Package_initialization).
-func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []ast.CXSourceFilePathText, from int) {
+func globalsDeferredInfer(compileState *astbuild.CxCompileState, sources []string, fileNames []ast.CXSourceFilePathText, from int) {
+	prgrm := compileState.CxCompileStateAst
 	deferred := append([]ast.GlobalDeferred(nil), prgrm.CxIrState.CxIrStateGlobalsDeferred[from:]...)
 	prgrm.CxIrState.CxIrStateGlobalsDeferred = prgrm.CxIrState.CxIrStateGlobalsDeferred[:from]
 	if len(deferred) == 0 {
@@ -47,8 +48,8 @@ func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []as
 		if err != nil {
 			continue
 		}
-		for _, reference := range fullparsing.ExpressionIdentifiersReadFof(texts[i]) {
-			if j, found := byName[globalDeferredReferenceKey(prgrm, pkg, deferred[i].GlobalDeferredFile, reference)]; found {
+		for _, reference := range fullparsing.ExpressionIdentifiersReadFof(compileState, texts[i]) {
+			if j, found := byName[globalDeferredReferenceKey(compileState, pkg, deferred[i].GlobalDeferredFile, reference)]; found {
 				dependencies[i] = append(dependencies[i], j)
 			}
 		}
@@ -87,7 +88,7 @@ func globalsDeferredInfer(prgrm *ast.CXProgram, sources []string, fileNames []as
 		}
 		open = open[:len(open)-1]
 		visits[i] = visitDone
-		globalDeferredDeclare(prgrm, &deferred[i], texts[i], failed[i])
+		globalDeferredDeclare(compileState, &deferred[i], texts[i], failed[i])
 	}
 	for i := range deferred {
 		if visits[i] == visitNew {
@@ -167,18 +168,19 @@ func globalsCycleText(globalNames []string) string {
 // globalDeferredDeclare declares the global of deferred with the type of its
 // value text, or with types.INVALID after an error. Its uses then report
 // nothing more.
-func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, text string, failed bool) {
+func globalDeferredDeclare(compileState *astbuild.CxCompileState, deferred *ast.GlobalDeferred, text string, failed bool) {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.PackageFromArrayGet(deferred.GlobalDeferredPackage)
 	if err != nil {
-		astbuild.CompileErrorStatementFailureAdd(prgrm, err)
+		astbuild.CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 	declarator := prgrm.CXArgGet(deferred.GlobalDeferredDeclarator)
 	var spec *ast.CXArgument
 	if !failed {
 		var reported bool
-		spec, reported = globalDeferredType(prgrm, pkg, deferred, text)
-		if spec == nil && !reported && !globalsInvalidNamed(prgrm, pkg, deferred.GlobalDeferredFile, text) {
+		spec, reported = globalDeferredType(compileState, pkg, deferred, text)
+		if spec == nil && !reported && !globalsInvalidNamed(compileState, pkg, deferred.GlobalDeferredFile, text) {
 			file, line, column := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
 			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(declarator.NameGid)})
 		}
@@ -186,18 +188,19 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 	currentPackage := prgrm.CurrentPackage
 	prgrm.CurrentPackage = ast.CXPackageIndex(pkg.Index)
 	if spec == nil {
-		spec = astbuild.DeclarationSpecifiersBasic(prgrm, valuetypes.CxTypeCodeInvalid)
+		spec = astbuild.DeclarationSpecifiersBasic(compileState, valuetypes.CxTypeCodeInvalid)
 	}
-	astbuild.GlobalInPackageDeclare(prgrm, pkg, declarator, spec, nil, false)
+	astbuild.GlobalInPackageDeclare(compileState, pkg, declarator, spec, nil, false)
 	prgrm.CurrentPackage = currentPackage
 	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 }
 
 // globalsInvalidNamed reports whether text, in file of pkg, names a global
 // whose type is invalid, whose error is recorded.
-func globalsInvalidNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, text string) bool {
-	for _, reference := range fullparsing.ExpressionIdentifiersReadFof(text) {
-		glbl := globalsKeyGlobal(prgrm, globalDeferredReferenceKey(prgrm, pkg, file, reference))
+func globalsInvalidNamed(compileState *astbuild.CxCompileState, pkg *ast.CXPackage, file ast.SourceFileGid, text string) bool {
+	prgrm := compileState.CxCompileStateAst
+	for _, reference := range fullparsing.ExpressionIdentifiersReadFof(compileState, text) {
+		glbl := globalsKeyGlobal(prgrm, globalDeferredReferenceKey(compileState, pkg, file, reference))
 		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.CxTypeCode(glbl.Meta) == valuetypes.CxTypeCodeInvalid {
 			return true
 		}
@@ -211,7 +214,8 @@ func globalsInvalidNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.Sour
 // again in the init function. It keeps the errors of the value, which pass two
 // does not record again. It returns nil and whether the value had errors when
 // the value has no type a global can take.
-func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.GlobalDeferred, text string) (*ast.CXArgument, bool) {
+func globalDeferredType(compileState *astbuild.CxCompileState, pkg *ast.CXPackage, deferred *ast.GlobalDeferred, text string) (*ast.CXArgument, bool) {
+	prgrm := compileState.CxCompileStateAst
 	if text == "" {
 		return nil, false
 	}
@@ -226,20 +230,20 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	compileFailed := errorList.CompileErrorListFailed
 	functionsLive := prgrm.CXProgramFunctionLiveSlots()
 	atomicOps := len(prgrm.CXAtomicOps)
-	currentFile, lineNo, lineText := astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText
+	currentFile, lineNo, lineText := compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex, compileState.CxCompileStateLineText
 	currentPackage := prgrm.CurrentPackage
 	currentFunction := pkg.CurrentFunction
-	temporaryVariableCounter := astbuild.TemporaryVariableCounter
+	temporaryVariableCounter := compileState.CxCompileStateTemporaryVariableCount
 
-	astbuild.CurrentFile = deferred.GlobalDeferredFile
+	compileState.CxCompileStateFile = deferred.GlobalDeferredFile
 	prgrm.CurrentPackage = ast.CXPackageIndex(pkg.Index)
 	_, fn := ast.FunctionMake(prgrm, functionName, deferred.GlobalDeferredFile, 0)
 	fnIdx := pkg.FunctionAdd(prgrm, fn)
-	astbuild.ScopeGlobalsInitializer = true
-	CxFullSourcePassExecuteFon(bytes.NewBufferString(globalDeferredSource(prgrm, pkg, deferred, text, functionName, valueName)))
-	astbuild.ScopeGlobalsInitializer = false
+	compileState.CxCompileStateScopeGlobalsInitializer = true
+	CxFullSourcePassExecuteFon(compileState, bytes.NewBufferString(globalDeferredSource(prgrm, pkg, deferred, text, functionName, valueName)))
+	compileState.CxCompileStateScopeGlobalsInitializer = false
 
-	spec := globalValueSpec(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), valueName)
+	spec := globalValueSpec(compileState, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), valueName)
 	// An error of the declaration made for the value leaves the spec unusable.
 	failed := len(errorList.CompileErrorListRecords) > records
 	reported := globalDeferredErrorsKeep(prgrm, deferred, records, functionName, valueName)
@@ -250,10 +254,10 @@ func globalDeferredType(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *ast.
 	}
 	prgrm.CXProgramFunctionReleaseNew(functionsLive)
 	prgrm.CXAtomicOps = prgrm.CXAtomicOps[:atomicOps]
-	astbuild.CurrentFile, astbuild.LineNo, astbuild.LineText = currentFile, lineNo, lineText
+	compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex, compileState.CxCompileStateLineText = currentFile, lineNo, lineText
 	prgrm.CurrentPackage = currentPackage
 	pkg.CurrentFunction = currentFunction
-	astbuild.TemporaryVariableCounter = temporaryVariableCounter
+	compileState.CxCompileStateTemporaryVariableCount = temporaryVariableCounter
 	if failed {
 		return nil, reported
 	}
@@ -312,7 +316,8 @@ func globalDeferredSource(prgrm *ast.CXProgram, pkg *ast.CXPackage, deferred *as
 // globalValueSpec is the type spec of the local valueName that fn declares,
 // or nil when it has no type a global can take. A local in a block has the
 // name n:valueName.
-func globalValueSpec(prgrm *ast.CXProgram, fn *ast.CXFunction, valueName stringpool.StringGid) *ast.CXArgument {
+func globalValueSpec(compileState *astbuild.CxCompileState, fn *ast.CXFunction, valueName stringpool.StringGid) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
 	valueNameBytes := prgrm.CXProgramNameBytes(valueName)
 	for _, expr := range fn.Expressions {
 		if expr.Type == ast.CXOperationTypeLine {
@@ -322,7 +327,7 @@ func globalValueSpec(prgrm *ast.CXProgram, fn *ast.CXFunction, valueName stringp
 		for _, output := range op.OutputsGet(prgrm) {
 			sig := prgrm.CXTypeSignatureFromArrayGet(output)
 			if text := prgrm.CXProgramNameBytes(sig.NameGid); bytes.Equal(text, valueNameBytes) || len(text) > len(valueNameBytes) && text[len(text)-len(valueNameBytes)-1] == ':' && bytes.HasSuffix(text, valueNameBytes) {
-				return globalSpecOfSignature(prgrm, sig)
+				return globalSpecOfSignature(compileState, sig)
 			}
 		}
 	}
@@ -332,16 +337,17 @@ func globalValueSpec(prgrm *ast.CXProgram, fn *ast.CXFunction, valueName stringp
 // globalSpecOfSignature is the type spec of the type of sig, built as the
 // parser builds the spec of the type written out, or nil for a type that
 // cannot be written, such as an invalid one.
-func globalSpecOfSignature(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *ast.CXArgument {
+func globalSpecOfSignature(compileState *astbuild.CxCompileState, sig *ast.CXTypeSignature) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
 	reference := sig.PassBy == opcodetable.PassByReference
 	switch sig.Type {
 	case ast.TypeAtomic:
-		return globalSpecPointer(globalSpecBasic(prgrm, valuetypes.CxTypeCode(sig.Meta)), reference)
+		return globalSpecPointer(globalSpecBasic(compileState, valuetypes.CxTypeCode(sig.Meta)), reference)
 	case ast.TypePointerAtomic:
-		return globalSpecPointer(globalSpecBasic(prgrm, valuetypes.CxTypeCode(sig.Meta)), !sig.Deref)
+		return globalSpecPointer(globalSpecBasic(compileState, valuetypes.CxTypeCode(sig.Meta)), !sig.Deref)
 	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic:
 		array := prgrm.CXTypeSignatureArrayFromArrayGet(sig.Meta)
-		spec := globalSpecBasic(prgrm, valuetypes.CxTypeCode(array.Meta))
+		spec := globalSpecBasic(compileState, valuetypes.CxTypeCode(array.Meta))
 		if spec == nil || len(array.Lengths) <= len(array.Indexes) {
 			return nil
 		}
@@ -352,7 +358,7 @@ func globalSpecOfSignature(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *ast.
 		return globalSpecPointer(spec, reference)
 	case ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
 		array := prgrm.CXTypeSignatureArrayFromArrayGet(sig.Meta)
-		spec := globalSpecBasic(prgrm, valuetypes.CxTypeCode(array.Meta))
+		spec := globalSpecBasic(compileState, valuetypes.CxTypeCode(array.Meta))
 		if spec == nil || len(array.Lengths) <= len(array.Indexes) {
 			return nil
 		}
@@ -371,16 +377,16 @@ func globalSpecOfSignature(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *ast.
 		if sig.Type == ast.TypePointerStruct {
 			reference = !sig.Deref
 		}
-		return globalSpecPointer(globalSpecStruct(prgrm, details.StructType), reference)
+		return globalSpecPointer(globalSpecStruct(compileState, details.StructType), reference)
 	case ast.TypeCXArgumentDeprecate:
-		return globalSpecOfArgument(prgrm, prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta)))
+		return globalSpecOfArgument(compileState, prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta)))
 	}
 	return nil
 }
 
 // globalSpecOfArgument is the type spec of the type of the declared local
 // arg, or nil.
-func globalSpecOfArgument(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgument {
+func globalSpecOfArgument(compileState *astbuild.CxCompileState, arg *ast.CXArgument) *ast.CXArgument {
 	if len(arg.Fields) > 0 || len(arg.Indexes) > 0 || len(arg.DeclarationSpecifiers) == 0 {
 		return nil
 	}
@@ -388,13 +394,13 @@ func globalSpecOfArgument(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgu
 	switch {
 	case arg.StructType != nil:
 		// A slice of structs has a basic first specifier.
-		spec = globalSpecStruct(prgrm, arg.StructType)
+		spec = globalSpecStruct(compileState, arg.StructType)
 	case arg.DeclarationSpecifiers[0] == opcodetable.DeclarationBasic:
 		code := arg.Type
 		if code == valuetypes.CxTypeCodePointer {
 			code = arg.PointerTargetType
 		}
-		spec = globalSpecBasic(prgrm, code)
+		spec = globalSpecBasic(compileState, code)
 	}
 	if spec == nil {
 		return nil
@@ -422,20 +428,21 @@ func globalSpecOfArgument(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgu
 
 // globalSpecBasic is the spec of the basic type code, or nil for a type that
 // cannot be written.
-func globalSpecBasic(prgrm *ast.CXProgram, code valuetypes.CxTypeCode) *ast.CXArgument {
+func globalSpecBasic(compileState *astbuild.CxCompileState, code valuetypes.CxTypeCode) *ast.CXArgument {
 	switch code {
 	case valuetypes.CxTypeCodeUndefined, valuetypes.CxTypeCodeInvalid, valuetypes.CxTypeCodeIdentifier, valuetypes.CxTypeCodePointer, valuetypes.CxTypeCodeStruct, valuetypes.CxTypeCodeFunction:
 		return nil
 	}
-	return astbuild.DeclarationSpecifiersBasic(prgrm, code)
+	return astbuild.DeclarationSpecifiersBasic(compileState, code)
 }
 
 // globalSpecStruct is the spec of the struct strct, as DeclarationSpecifiersStruct builds it.
-func globalSpecStruct(prgrm *ast.CXProgram, strct *ast.CXStruct) *ast.CXArgument {
+func globalSpecStruct(compileState *astbuild.CxCompileState, strct *ast.CXStruct) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
 	if strct == nil {
 		return nil
 	}
-	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
+	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	arg.Type = valuetypes.CxTypeCodeStruct
 	arg.StructType = strct
 	arg.SizeBytes = strct.StructSizeGet(prgrm)
@@ -491,7 +498,8 @@ func globalsPositionBefore(line int, column int, otherLine int, otherColumn int)
 // through the functions it calls, and the globals that are ready keep their
 // order. A cycle of references is an initialization cycle, recorded here
 // unless a global of it is invalid, whose error is recorded.
-func globalsInitializersOrder(prgrm *ast.CXProgram) {
+func globalsInitializersOrder(compileState *astbuild.CxCompileState) {
+	prgrm := compileState.CxCompileStateAst
 	initializers := prgrm.CxIrState.CxIrStateGlobalInitializers
 	prgrm.CxIrState.CxIrStateGlobalInitializers = nil
 	ordered := make([]ast.CXExpression, 0, len(prgrm.SysInitExpressions))
@@ -512,7 +520,7 @@ func globalsInitializersOrder(prgrm *ast.CXProgram) {
 		for _, pkgIdx := range group {
 			run = append(run, runs[pkgIdx]...)
 		}
-		for _, index := range globalsInitializersRunOrder(prgrm, run, functions) {
+		for _, index := range globalsInitializersRunOrder(compileState, run, functions) {
 			ordered = append(ordered, prgrm.SysInitExpressions[run[index].GlobalInitializerStart:run[index].GlobalInitializerEnd]...)
 		}
 	}
@@ -521,7 +529,8 @@ func globalsInitializersOrder(prgrm *ast.CXProgram) {
 
 // globalsInitializersRunOrder returns the order of the initializers of run,
 // of one package or of packages that import each other.
-func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializer, functions map[ast.CXFunctionGid][]globalsInitializerReference) []int {
+func globalsInitializersRunOrder(compileState *astbuild.CxCompileState, run []ast.GlobalInitializer, functions map[ast.CXFunctionGid][]globalsInitializerReference) []int {
+	prgrm := compileState.CxCompileStateAst
 	byName := make(map[globalDeferredKey]int, len(run))
 	for i, initializer := range run {
 		byName[globalDeferredKey{initializer.GlobalInitializerPackage, initializer.GlobalInitializerName}] = i
@@ -533,7 +542,7 @@ func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializ
 	for i, initializer := range run {
 		pkg, err := prgrm.PackageFromArrayGet(initializer.GlobalInitializerPackage)
 		if err != nil {
-			astbuild.CompileErrorStatementFailureAdd(prgrm, err)
+			astbuild.CompileErrorStatementFailureAdd(compileState, err)
 			return nil
 		}
 		for _, reference := range globalsInitializerReferences(prgrm, pkg, prgrm.SysInitExpressions[initializer.GlobalInitializerStart:initializer.GlobalInitializerEnd], functions) {
@@ -568,7 +577,7 @@ func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializ
 		}
 		if !progress {
 			// The globals of the cycle go next, so the others may become ready.
-			for _, i := range globalsInitializersCycleReport(prgrm, run, byName, dependencies, done) {
+			for _, i := range globalsInitializersCycleReport(compileState, run, byName, dependencies, done) {
 				done[i] = true
 				order = append(order, i)
 			}
@@ -580,7 +589,8 @@ func globalsInitializersRunOrder(prgrm *ast.CXProgram, run []ast.GlobalInitializ
 // globalsInitializersCycleReport records a cycle among the initializers of
 // run that are not done, at its first global, unless a global of it is
 // invalid, and returns the initializers of the cycle.
-func globalsInitializersCycleReport(prgrm *ast.CXProgram, run []ast.GlobalInitializer, byName map[globalDeferredKey]int, dependencies [][]globalsInitializerReference, done []bool) []int {
+func globalsInitializersCycleReport(compileState *astbuild.CxCompileState, run []ast.GlobalInitializer, byName map[globalDeferredKey]int, dependencies [][]globalsInitializerReference, done []bool) []int {
+	prgrm := compileState.CxCompileStateAst
 	first := 0
 	for done[first] {
 		first++
@@ -620,7 +630,7 @@ func globalsInitializersCycleReport(prgrm *ast.CXProgram, run []ast.GlobalInitia
 	}
 	var chain []string
 	for k, index := range path {
-		glbl := globalsInitializerGlobal(prgrm, &run[index])
+		glbl := globalsInitializerGlobal(compileState, &run[index])
 		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.CxTypeCode(glbl.Meta) == valuetypes.CxTypeCodeInvalid {
 			return path
 		}
@@ -635,7 +645,7 @@ func globalsInitializersCycleReport(prgrm *ast.CXProgram, run []ast.GlobalInitia
 	if len(chain) == 1 {
 		text = names[0] + " refers to itself"
 	}
-	glbl := globalsInitializerGlobal(prgrm, &run[path[0]])
+	glbl := globalsInitializerGlobal(compileState, &run[path[0]])
 	if glbl == nil {
 		return path
 	}
@@ -646,15 +656,16 @@ func globalsInitializersCycleReport(prgrm *ast.CXProgram, run []ast.GlobalInitia
 
 // globalsInitializerGlobal is the global that initializer sets, or nil after
 // an error, which it records.
-func globalsInitializerGlobal(prgrm *ast.CXProgram, initializer *ast.GlobalInitializer) *ast.CXTypeSignature {
+func globalsInitializerGlobal(compileState *astbuild.CxCompileState, initializer *ast.GlobalInitializer) *ast.CXTypeSignature {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.PackageFromArrayGet(initializer.GlobalInitializerPackage)
 	if err != nil {
-		astbuild.CompileErrorStatementFailureAdd(prgrm, err)
+		astbuild.CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 	glbl, err := pkg.GlobalGet(prgrm, initializer.GlobalInitializerName)
 	if err != nil {
-		astbuild.CompileErrorStatementFailureAdd(prgrm, err)
+		astbuild.CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 	return glbl

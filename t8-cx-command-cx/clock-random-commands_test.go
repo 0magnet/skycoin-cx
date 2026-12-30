@@ -45,12 +45,13 @@ func TestIntegrationClockRandomOpcodesReplayEqual(t *testing.T) {
 // A host with a seed gives the same numbers on every run and needs no
 // --enable=random.
 func TestFunctionalRandomSeededHost(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	const source = "package main\n\nfunc main() {\n\tprintf(\"%d %d\\n\", i32.rand(0, 1000000), ui64.rand())\n}\n"
 	var outputs []string
 	for _, seed := range []byte{1, 1, 2} {
-		compileRunSources(t, []string{"seeded.cx"}, []string{source})
-		prgrm := astbuild.AST
+		compileRunSources(t, compileState, []string{"seeded.cx"}, []string{source})
+		prgrm := compileState.CxCompileStateAst
 		prgrm.ProgramRandomSeeded = true
 		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{seed}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {
@@ -67,7 +68,8 @@ func TestFunctionalRandomSeededHost(t *testing.T) {
 // Both loops make the same numbers of every type from the same seed, also for
 // operands in an array and through a pointer, an empty range and the full range.
 func TestFunctionalRandomBothLoopsEqual(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	const source = `package main
 
 func main() {
@@ -94,8 +96,8 @@ func main() {
 `
 	var outputs []string
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
-		compileRunSources(t, []string{"random-loops.cx"}, []string{source})
-		prgrm := astbuild.AST
+		compileRunSources(t, compileState, []string{"random-loops.cx"}, []string{source})
+		prgrm := compileState.CxCompileStateAst
 		prgrm.ProgramRandomSeeded = true
 		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{7}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {

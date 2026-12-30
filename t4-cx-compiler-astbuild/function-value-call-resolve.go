@@ -32,13 +32,14 @@ func functionValueNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, symbolName str
 // callee becomes an OpFunctionValueCall native whose inputs are the value and
 // the inputs of the type and whose outputs are its outputs, so TypesCheck
 // compares x with them.
-func functionValueCallResolve(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, function *ast.CXArgument, symbolTable *SymbolTable) bool {
+func functionValueCallResolve(compileState *CxCompileState, expression *ast.CXAtomicOperator, function *ast.CXArgument, symbolTable *SymbolTable) bool {
+	prgrm := compileState.CxCompileStateAst
 	functionPkg, err := prgrm.PackageFromArrayGet(function.Package)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return false
 	}
-	GlobalSymbolGet(prgrm, symbolTable, functionPkg, function.NameGid, function.ArgDetails)
+	GlobalSymbolGet(compileState, symbolTable, functionPkg, function.NameGid, function.ArgDetails)
 	symbolTypeSig, err := lookupSymbol(prgrm, functionPkg.NameGid, function.NameGid, symbolTable)
 	if err != nil {
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeIdentifierMissing, function.ArgDetails, ast.CompileErrorOperands{int64(function.NameGid)})

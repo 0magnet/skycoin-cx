@@ -23,15 +23,16 @@ func main() {
 `
 
 // serializeCompile compiles source alone and returns the program.
-func serializeCompile(t *testing.T, name string, source string) *ast.CXProgram {
+func serializeCompile(t *testing.T, compileState *astbuild.CxCompileState, name string, source string) *ast.CXProgram {
 	t.Helper()
-	initProgram()
-	compileRunSources(t, []string{name}, []string{source})
-	return astbuild.AST
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{name}, []string{source})
+	return compileState.CxCompileStateAst
 }
 
 func TestFunctionalSerializeDeclaration(t *testing.T) {
-	prgrm := serializeCompile(t, "declaration.cx", serializeDeclarationSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	prgrm := serializeCompile(t, compileState, "declaration.cx", serializeDeclarationSource)
 	for _, includeMemory := range []bool{false, true} {
 		b, err := ast.CXProgramSerialize(prgrm, includeMemory, nil)
 		if err != nil {
@@ -44,7 +45,7 @@ func TestFunctionalSerializeDeclaration(t *testing.T) {
 		if !includeMemory {
 			continue
 		}
-		astbuild.AST = got
+		compileState.CxCompileStateAst = got
 		out := lowerCompareCaptureStdout(t, func() {
 			if err := interpreter.RunCompiled(got, 0, nil); err != nil {
 				t.Fatal(err)
@@ -59,7 +60,8 @@ func TestFunctionalSerializeDeclaration(t *testing.T) {
 // The section sizes add up to the serialized program and none is empty. See
 // #293.
 func TestFunctionalSerializeDebugInfoSections(t *testing.T) {
-	prgrm := serializeCompile(t, "declaration.cx", serializeDeclarationSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	prgrm := serializeCompile(t, compileState, "declaration.cx", serializeDeclarationSource)
 	b, err := ast.CXProgramSerialize(prgrm, true, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -85,7 +87,8 @@ func TestFunctionalSerializeDebugInfoSections(t *testing.T) {
 // A program from a build with another pointer size, format or language
 // version is refused with an error that names it. See #295.
 func TestFunctionalSerializeHeaderMismatch(t *testing.T) {
-	prgrm := serializeCompile(t, "declaration.cx", serializeDeclarationSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	prgrm := serializeCompile(t, compileState, "declaration.cx", serializeDeclarationSource)
 	b, err := ast.CXProgramSerialize(prgrm, true, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -116,11 +119,12 @@ func TestFunctionalSerializeHeaderMismatch(t *testing.T) {
 // Deserialize panic. Each Deserialize sets up every manager, so the test
 // samples about 300 offsets.
 func TestFunctionalSerializeMalformed(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	source, err := os.ReadFile(testsProgramPathText("test-escape-gc.cx"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	prgrm := serializeCompile(t, "test-escape-gc.cx", string(source))
+	prgrm := serializeCompile(t, compileState, "test-escape-gc.cx", string(source))
 	b, err := ast.CXProgramSerialize(prgrm, true, nil)
 	if err != nil {
 		t.Fatal(err)

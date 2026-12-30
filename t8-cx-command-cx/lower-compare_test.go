@@ -48,8 +48,9 @@ const lowerCompareMarker = "LOWERCOMPARE "
 // after vm, steps 4 and 5 of #408. TestIntegrationExecutionRecords compares their
 // stdout and exit codes, runtime errors and failed tests included.
 func TestIntegrationLowerCompare(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	if program := os.Getenv(lowerCompareProgramEnv); program != "" {
-		lowerCompareChild(t, program)
+		lowerCompareChild(t, compileState, program)
 		return
 	}
 
@@ -340,7 +341,7 @@ func lowerCompareParse(line string) (lowerCompareResult, error) {
 
 // lowerCompareChild compiles and lowers one program, runs it on vm and then
 // on the old loop, and compares the memory after both.
-func lowerCompareChild(t *testing.T, program string) {
+func lowerCompareChild(t *testing.T, compileState *astbuild.CxCompileState, program string) {
 	names := strings.Fields(program)
 	sources := make([]string, len(names))
 	for i, name := range names {
@@ -354,16 +355,16 @@ func lowerCompareChild(t *testing.T, program string) {
 	if os.Getenv(lowerCompareHeapInitialZeroEnv) != "" {
 		opcodetable.HeapSizeInit = 0
 	}
-	initProgram()
-	compileRunSources(t, names, sources)
+	initProgram(compileState)
+	compileRunSources(t, compileState, names, sources)
 	lowerCompareEmit(t, lowerCompareResult{Stage: lowerCompareStageCompiled})
 
-	image, failures, outside := programrun.ExecutorLower(astbuild.AST)
+	image, failures, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		result := lowerCompareResult{Stage: lowerCompareStageOutside}
 		for _, failure := range failures {
 			entry := lowerCompareFailure{
-				Function: string(astbuild.AST.CXProgramNameText(astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(astbuild.AST.CXProgramFunctionSlotGid(failure.CxIrFunctionLowerFailureFunction)).NameGid)),
+				Function: string(compileState.CxCompileStateAst.CXProgramNameText(compileState.CxCompileStateAst.CxIrState.CXFunctionMng.CXFunctionReadFof(compileState.CxCompileStateAst.CXProgramFunctionSlotGid(failure.CxIrFunctionLowerFailureFunction)).NameGid)),
 				Reason:   string(lower.ReasonNames[failure.CxIrFunctionLowerFailureReason]),
 			}
 			if failure.CxIrFunctionLowerFailureReason == lower.ReasonOpcodeOutsideSubset {
@@ -381,8 +382,8 @@ func lowerCompareChild(t *testing.T, program string) {
 
 	// The loader refuses a program that uses a library operation its run
 	// does not enable, before either loop runs (D119).
-	core.LibrariesEnabledResolve(astbuild.AST)
-	if core.OperationRefused(astbuild.AST) != 0 {
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	if core.OperationRefused(compileState.CxCompileStateAst) != 0 {
 		lowerCompareEmit(t, lowerCompareResult{Stage: lowerCompareStageLowered, VmCode: valuetypes.CXRuntimeLibraryDisabled})
 		return
 	}
@@ -392,7 +393,7 @@ func lowerCompareChild(t *testing.T, program string) {
 	done := make(chan int32, 1)
 	var vmCode int32
 	lowerCompareCaptureStdout(t, func() {
-		go func() { done <- programrun.ExecutorVmRunMachine(astbuild.AST, machine) }()
+		go func() { done <- programrun.ExecutorVmRunMachine(compileState.CxCompileStateAst, machine) }()
 		select {
 		case vmCode = <-done:
 		case <-time.After(time.Minute):
@@ -411,13 +412,13 @@ func lowerCompareChild(t *testing.T, program string) {
 	}
 
 	lowerCompareCaptureStdout(t, func() {
-		if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+		if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 	})
 
 	result := lowerCompareResult{Stage: lowerCompareStageMatch, VmCode: vmCode}
-	result.Mismatch = lowerCompareDiff(astbuild.AST, machine)
+	result.Mismatch = lowerCompareDiff(compileState.CxCompileStateAst, machine)
 	if result.Mismatch != "" {
 		result.Stage = lowerCompareStageMismatch
 	}

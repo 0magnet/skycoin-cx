@@ -173,6 +173,7 @@ func floatParseExpected(text string, bitSize int) string {
 // strconv refuses, as bad syntax or out of range, ends the run with a
 // runtime error.
 func TestFunctionalStringParseFloatAgreesWithStrconv(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	random := floatParseRandomTexts(3000)
 	for _, bitSize := range []int{32, 64} {
 		operation := fmt.Sprintf("string.NumberStringToF%dConvertFof", bitSize)
@@ -207,15 +208,15 @@ func TestFunctionalStringParseFloatAgreesWithStrconv(t *testing.T) {
 				}
 			}
 		}
-		initProgram()
+		initProgram(compileState)
 		for _, text := range refused {
 			discardStdout(t)
 			source := fmt.Sprintf("package main\n\nimport \"sys/string\"\n\nfunc main() {\n\tvar number f%d\n\tnumber = %s(%q)\n\tf%d.print(number)\n}\n", bitSize, operation, text, bitSize)
-			compileRunSources(t, []string{"refused.cx"}, []string{source})
-			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			compileRunSources(t, compileState, []string{"refused.cx"}, []string{source})
+			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				t.Fatalf("%s(%q): run returned %v", operation, text, err)
 			}
-			if !astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
+			if !compileState.CxCompileStateAst.RuntimeError.RuntimeErrorRecordRaised {
 				t.Errorf("%s(%q) ran without a runtime error, strconv refuses it", operation, text)
 			}
 		}

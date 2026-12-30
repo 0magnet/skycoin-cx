@@ -432,6 +432,7 @@ func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature,
 }
 
 func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText, bytes []byte, argType valuetypes.CxTypeCode, expressionIndex int) error {
+	compileState := astbuild.CxCompileStateMakeFof(cxprogram, nil)
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -447,8 +448,7 @@ func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 		return err
 	}
 
-	astbuild.AST = cxprogram
-	litArg := astbuild.PrimaryWrite(cxprogram, argType, bytes, false)
+	litArg := astbuild.PrimaryWrite(compileState, argType, bytes, false)
 
 	cxAtomicOp2, _, err := cxprogram.OperationGet(expr)
 	if err != nil {

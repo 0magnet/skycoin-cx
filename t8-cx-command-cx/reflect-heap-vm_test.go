@@ -380,14 +380,15 @@ func TestFunctionalReflectHeapVmMatchesOldLoop(t *testing.T) {
 // The stack, the data segment and the heap hold the same bytes after vm and
 // after the old loop, so the type table takes no address the old loop uses.
 func TestFunctionalReflectHeapVmMemoryMatchesOldLoop(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	heapSizeInit := opcodetable.HeapSizeInit
 	defer func() { opcodetable.HeapSizeInit = heapSizeInit }()
 	for _, initial := range []valuetypes.CxMemoryAddress{heapSizeInit, 0} {
 		for name, source := range map[string]string{"heap": reflectHeapSource, "meta": reflectHeapMetaSource} {
 			opcodetable.HeapSizeInit = initial
-			initProgram()
-			compileRunProgram(t, runBenchProgram{name: name, source: source})
-			prgrm := astbuild.AST
+			initProgram(compileState)
+			compileRunProgram(t, compileState, runBenchProgram{name: name, source: source})
+			prgrm := compileState.CxCompileStateAst
 			for _, library := range []int{opcodetable.LibraryCodeReflect, opcodetable.LibraryCodeSerialize, opcodetable.LibraryCodeMeta} {
 				prgrm.ProgramLibrariesEnabled[library] = true
 			}

@@ -62,12 +62,12 @@ func CommandWithArgumentsExecuteFon(args []string) {
 }
 
 // programRunStateLock is held while a SourceFilesExecuteFon reads or writes the state
-// the compiler, the flags of cx and some system libraries share in the
-// process: astbuild.AST and the parser, the heap and stack flags in
+// the flags of cx and some system libraries share in the
+// process: the heap and stack flags in
 // opcodetable, the opcode and library switches and the library tables. A run
 // lets it go once its program is ready to run, unless
 // programRunStateShared, which holds it until the run ends.
-// VIOLATION: state outside State. Owner: t8-cx-command-cx; goes when the compiler and the libraries keep their state per program.
+// VIOLATION: state outside State. Owner: t8-cx-command-cx; goes when the flags and the libraries keep their state per program.
 var programRunStateLock sync.Mutex
 
 // programRunExtensionTurn holds one value while a program runs that calls
@@ -93,18 +93,18 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 // libraries of extension.RegisteredLibraryDefinition.LibraryProgramsConcurrent.
 // A run in the graphics build is not supported.
 func SourceFilesExecuteFon(args []string, options SourceFilesExecuteOptions) int {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	libraryBuiltInRegister()
 	programRunStateLock.Lock()
 	memoryLimits, fileLogEnabled := programRunMemoryLimitsOf(), filelog.HostFileAccessLogEnabledCheckFof()
 	options.programRunStateRelease = sync.OnceFunc(func() {
-		astbuild.AST = nil
 		programRunMemoryLimitsSet(memoryLimits)
 		filelog.HostFileAccessLogEnabledSetFon(fileLogEnabled)
 		programRunStateLock.Unlock()
 	})
 	defer options.programRunStateRelease()
 	// parseFlags rewrites args in place.
-	return runMain(append([]string(nil), args...), &options)
+	return runMain(compileState, append([]string(nil), args...), &options)
 }
 
 // programRunStateShared reports whether prgrm calls a system library whose
@@ -223,12 +223,12 @@ func programRunStderrWriterOf(host *SourceFilesExecuteOptions) io.Writer {
 
 // runMain compiles and runs the source files of args, or starts the REPL,
 // and returns the exit code. host is nil for the cx command.
-func runMain(args []string, host *SourceFilesExecuteOptions) (code int) {
+func runMain(compileState *astbuild.CxCompileState, args []string, host *SourceFilesExecuteOptions) (code int) {
 	// The edge of the compile. runProgramCode is the edge of the run.
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
 		code = int(programrun.RunInvariantFailurePrint(programRunStderrWriterOf(host), failure))
 	})
-	options, cxArgs, sourceCode, sourceFiles, start, code := runStartCode(args, host)
+	options, cxArgs, sourceCode, sourceFiles, start, code := runStartCode(compileState, args, host)
 	defer func() {
 		for _, file := range sourceCode {
 			_ = file.Close()
@@ -242,47 +242,47 @@ func runMain(args []string, host *SourceFilesExecuteOptions) (code int) {
 		return valuetypes.CXCompilationError
 	}
 
-	if run, code := parseProgramCode(options, sourceFilesCompileNames(sourceFiles), sourceCode, host); !run {
+	if run, code := parseProgramCode(compileState, options, sourceFilesCompileNames(sourceFiles), sourceCode, host); !run {
 		return code
 	}
 
 	if options.printAST || checkAST(args) {
-		return printProgramAST(options, cxArgs, sourceCode)
+		return printProgramAST(compileState, options, cxArgs, sourceCode)
 	}
 
 	if options.tokenizeMode {
-		printTokenize(options, sourceFiles, programRunStdoutWriterOf(host))
+		printTokenize(compileState, options, sourceFiles, programRunStdoutWriterOf(host))
 		return valuetypes.CXSuccess
 	}
 
 	//if strings.Contains(args[0], "tokenize") {
 	if checktokenizeMode(args) {
-		printTokenize(options, sourceFiles, programRunStdoutWriterOf(host))
+		printTokenize(compileState, options, sourceFiles, programRunStdoutWriterOf(host))
 		return valuetypes.CXSuccess
 	}
 
-	return runProgramCode(options, cxArgs, sourceCode, host)
+	return runProgramCode(compileState, options, cxArgs, sourceCode, host)
 }
 
 // runProgram runs the parsed program as runProgramCode does and ends the
 // process with its exit code when the run fails.
-func runProgram(options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
-	if code := runProgramCode(options, cxArgs, sourceCode, nil); code != valuetypes.CXSuccess {
+func runProgram(compileState *astbuild.CxCompileState, options cxCmdFlags, cxArgs []string, sourceCode []*os.File) {
+	if code := runProgramCode(compileState, options, cxArgs, sourceCode, nil); code != valuetypes.CXSuccess {
 		os.Exit(code)
 	}
 }
 
 // runProgramCode runs the parsed program, or starts the REPL for the cx
 // command, and returns the exit code.
-func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *SourceFilesExecuteOptions) (code int) {
-	prgrm := astbuild.AST
+func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *SourceFilesExecuteOptions) (code int) {
+	prgrm := compileState.CxCompileStateAst
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
 		prgrm.ProgramTerminal.ScreenRawSet(false)
 		code = int(programrun.RunInvariantFailureEnd(prgrm, failure))
 	})
 	stderr := programRunStderrWriterOf(host)
 	if host != nil && host.SourceFilesExecuteOptionsFileSystem != nil {
-		astbuild.AST.ProgramFileSystem = host.SourceFilesExecuteOptionsFileSystem
+		prgrm.ProgramFileSystem = host.SourceFilesExecuteOptionsFileSystem
 	} else {
 		sandboxRoot, err := hostpath.SandboxRootNew(options.sandbox)
 		if err != nil {
@@ -295,9 +295,9 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 			return valuetypes.CXCompilationError
 		}
 		defer sandboxfiles.FileSystemClose(fileSystem)
-		astbuild.AST.ProgramFileSystem = fileSystem
+		prgrm.ProgramFileSystem = fileSystem
 	}
-	traceStop, problem := traceStart(astbuild.AST, options.trace)
+	traceStop, problem := traceStart(prgrm, options.trace)
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)
 		return valuetypes.CXCompilationError
@@ -309,22 +309,22 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 		decodeExecutor = host.SourceFilesExecuteOptionsDecodeExecutor
 		commandHost = host.SourceFilesExecuteOptionsCxAbiHost
 	}
-	cxAbiHostCommandOutputFileEnd, problem := cxAbiHostCommandOutputFileStart(astbuild.AST, options, commandHost, decodeExecutor)
+	cxAbiHostCommandOutputFileEnd, problem := cxAbiHostCommandOutputFileStart(prgrm, options, commandHost, decodeExecutor)
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)
 		return valuetypes.CXCompilationError
 	}
-	programTerminal := &astbuild.AST.ProgramTerminal
+	programTerminal := &prgrm.ProgramTerminal
 	programTerminal.ArgsSet(cxArgs)
 	if host == nil {
-		astbuild.AST.ProgramStdinInit(os.Stdin)
+		prgrm.ProgramStdinInit(os.Stdin)
 		programTerminal.ScreenSet(terminalos.ScreenNew())
 	} else {
 		stdin := host.SourceFilesExecuteOptionsStdinReader
 		if stdin == nil {
 			stdin = strings.NewReader("")
 		}
-		astbuild.AST.ProgramStdinInit(stdin)
+		prgrm.ProgramStdinInit(stdin)
 		programTerminal.ScreenHostSet(host.SourceFilesExecuteOptionsScreen)
 	}
 
@@ -344,7 +344,7 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 	}
 
 	if options.replMode || programRunSourceMissing(sourceCode, host) {
-		repl.StandardInputInReplExecuteFon()
+		repl.StandardInputInReplExecuteFon(compileState)
 		return valuetypes.CXSuccess
 	}
 
@@ -378,12 +378,12 @@ func runProgramCode(options cxCmdFlags, cxArgs []string, sourceCode []*os.File, 
 // runStart reads the flags and sets up the program state for args as
 // runStartCode does, for the cx command, which runs on the main thread for
 // the graphics library. It ends the process when the flags are wrong.
-func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool) {
+func runStart(compileState *astbuild.CxCompileState, args []string) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool) {
 	runtime.LockOSThread()
 
 	runtime.GOMAXPROCS(2)
 
-	options, cxArgs, sourceCode, sourceFiles, start, code := runStartCode(args, nil)
+	options, cxArgs, sourceCode, sourceFiles, start, code := runStartCode(compileState, args, nil)
 	if code != valuetypes.CXSuccess {
 		os.Exit(code)
 	}
@@ -393,7 +393,7 @@ func runStart(args []string) (options cxCmdFlags, cxArgs []string, sourceCode []
 // runStartCode reads the flags and sets up the program state for args, the
 // part of a run before parsing. It returns false when there is nothing to
 // run, with the exit code. host is nil for the cx command.
-func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool, code int) {
+func runStartCode(compileState *astbuild.CxCompileState, args []string, host *SourceFilesExecuteOptions) (options cxCmdFlags, cxArgs []string, sourceCode []*os.File, sourceFiles []hostpath.SourceFile, start bool, code int) {
 	stderr := programRunStderrWriterOf(host)
 	options = defaultCmdFlags()
 
@@ -515,20 +515,21 @@ func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmd
 	// Init 4-9 run here, after the flags, so the heap flags size the program.
 	// Init 1-3 are package vars (see the VIOLATION comments).
 	// Init 4-6: the constants of cx, os, net, gl, glfw and al.
-	embedding.LibrariesPrepare()
-	// Init 7: actions.AST, the program state
+	constants := embedding.LibrariesConstantTableMakeFof()
+	// Init 7: the program state
 	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0062 S0063.
-	astbuild.AST = registry.CxAstWithoutPackagesMakeFof()
+	prgrm := registry.CxAstWithoutPackagesMakeFof()
+	*compileState = *astbuild.CxCompileStateMakeFof(prgrm, constants)
 	// Init 8: native packages in the program and the global opcode tables
-	registry.PackagesRegister(astbuild.AST)
-	programRunHostApply(astbuild.AST, host)
-	astbuild.AST.ProgramSourcePath = sourceDirectory
-	astbuild.AST.ProgramDebugGoStack = options.debugGoStack
-	astbuild.AST.ProgramFileLogEnable(options.debugFileAccess)
-	compilehost.CompileHostProvide(astbuild.AST)
-	compileropcodes.LibraryCompilerSet(astbuild.AST, embedding.CxSourceCompilerInGo{})
-	astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
+	registry.PackagesRegister(prgrm)
+	programRunHostApply(prgrm, host)
+	prgrm.ProgramSourcePath = sourceDirectory
+	prgrm.ProgramDebugGoStack = options.debugGoStack
+	prgrm.ProgramFileLogEnable(options.debugFileAccess)
+	compilehost.CompileHostProvide(prgrm)
+	compileropcodes.LibraryCompilerSet(prgrm, embedding.CxSourceCompilerInGo{CxSourceCompilerInGoRunning: prgrm, CxSourceCompilerInGoConstants: constants})
+	prgrm.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = ast.CompileTargetExecutorName(options.executor)
 	// Init 9: built-in opcode and operator tables
 
 	enableList, disableList := extensionLibrariesLeaveOut(options.enable), extensionLibrariesLeaveOut(options.disable)
@@ -541,22 +542,22 @@ func runStartCode(args []string, host *SourceFilesExecuteOptions) (options cxCmd
 		fmt.Fprintln(stderr, problem)
 		return options, nil, sourceCode, nil, false, valuetypes.CXCompilationError
 	}
-	astbuild.AST.ProgramExtensionLibrariesCopy()
-	astbuild.AST.ProgramLibrariesEnabled = enabled
-	astbuild.AST.ProgramOperationsEnabled = operations
+	prgrm.ProgramExtensionLibrariesCopy()
+	prgrm.ProgramLibrariesEnabled = enabled
+	prgrm.ProgramOperationsEnabled = operations
 	mode, found := output.CxIrRunOutputModeByNameFindFof(output.CxIrRunOutputModeName(options.outputMode))
 	if !found {
 		fmt.Fprintf(stderr, "unknown --output-mode %q, want batch, instant or thread\n", options.outputMode)
 		return options, nil, sourceCode, nil, false, valuetypes.CXCompilationError
 	}
-	astbuild.AST.ProgramOutputMode = mode
+	prgrm.ProgramOutputMode = mode
 	netSource, problem := netSourceOf(options)
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)
 		return options, nil, sourceCode, nil, false, valuetypes.CXCompilationError
 	}
 
-	astbuild.AST.CxRunState.CxRunStateNetSource = netSource
+	prgrm.CxRunState.CxRunStateNetSource = netSource
 
 	return options, cxArgs, sourceCode, sourceFiles, true, valuetypes.CXSuccess
 }

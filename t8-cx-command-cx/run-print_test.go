@@ -135,13 +135,13 @@ var runPrintPrograms = []runBenchProgram{
 
 // runPrintAllocs returns the allocations of one old loop run of p, each run
 // on its own compile as in TestFunctionalRunAllocs.
-func runPrintAllocs(t *testing.T, p runBenchProgram) float64 {
+func runPrintAllocs(t *testing.T, compileState *astbuild.CxCompileState, p runBenchProgram) float64 {
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		compileRunProgram(t, p)
-		interpreter.RunPrepare(astbuild.AST)
-		compiled = append(compiled, astbuild.AST)
+		compileRunProgram(t, compileState, p)
+		interpreter.RunPrepare(compileState.CxCompileStateAst)
+		compiled = append(compiled, compileState.CxCompileStateAst)
 	}
 	next := 0
 	return testing.AllocsPerRun(runs, func() {
@@ -156,11 +156,12 @@ func runPrintAllocs(t *testing.T, p runBenchProgram) float64 {
 // arguments, or the call stack dump of debug, allocates on the old loop
 // (#407, VMALLOC-015).
 func TestFunctionalRunPrintAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	for _, p := range runPrintPrograms {
-		if allocs := runPrintAllocs(t, p); allocs != 0 {
+		if allocs := runPrintAllocs(t, compileState, p); allocs != 0 {
 			t.Errorf("%s: %.0f allocations per run, want 0", p.name, allocs)
 		}
 	}
@@ -170,23 +171,24 @@ func TestFunctionalRunPrintAllocs(t *testing.T) {
 // plans of whole values do not lower, print other than the old loop or
 // allocate on vm (#407).
 func TestFunctionalRunVmPrintAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	for _, p := range runPrintPrograms[:2] {
-		compileRunProgram(t, p)
+		compileRunProgram(t, compileState, p)
 		want := lowerCompareCaptureStdout(t, func() {
-			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				t.Fatal(err)
 			}
 		})
-		compileRunProgram(t, p)
-		image, _, outside := programrun.ExecutorLower(astbuild.AST)
+		compileRunProgram(t, compileState, p)
+		image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 		if outside != "" {
 			t.Fatalf("%s does not lower: %s", p.name, outside)
 		}
 		machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 		got := lowerCompareCaptureStdout(t, func() {
-			if code := programrun.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+			if code := programrun.ExecutorVmRunMachine(compileState.CxCompileStateAst, machine); code != valuetypes.CXSuccess {
 				t.Fatalf("%s: code %d", p.name, code)
 			}
 		})
@@ -195,7 +197,7 @@ func TestFunctionalRunVmPrintAllocs(t *testing.T) {
 		}
 		null := lowerCompareCaptureStdout(t, func() {
 			allocs := testing.AllocsPerRun(3, func() {
-				if code := programrun.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+				if code := programrun.ExecutorVmRunMachine(compileState.CxCompileStateAst, machine); code != valuetypes.CXSuccess {
 					t.Fatalf("%s: code %d", p.name, code)
 				}
 			})
@@ -209,7 +211,8 @@ func TestFunctionalRunVmPrintAllocs(t *testing.T) {
 
 // BenchmarkRunPrint times the old loop runs of TestFunctionalRunPrintAllocs.
 func BenchmarkRunPrint(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range runPrintPrograms {
 		b.Run(p.name, func(b *testing.B) {
 			discardStdout(b)
@@ -217,10 +220,10 @@ func BenchmarkRunPrint(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				b.StopTimer()
-				compileRunProgram(b, p)
-				interpreter.RunPrepare(astbuild.AST)
+				compileRunProgram(b, compileState, p)
+				interpreter.RunPrepare(compileState.CxCompileStateAst)
 				b.StartTimer()
-				if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+				if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 					b.Fatal(err)
 				}
 			}
