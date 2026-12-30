@@ -14,7 +14,7 @@ and of the questions is ours. Correct it where it is wrong.
 | C4 | COMMON PREFIX. Related names start with the same words, from general to specific, so they sort together. | 129, 136, 1270, 6381 |
 | C5 | SYSTEM IN THE PREFIX. The prefix names the project and the system. | 1177, 6394 |
 | C6 | NOUN OR VERB. A noun is data and a verb is an operation on data. One name is never both. | 254, 1388, 6770 |
-| C7 | VERB LAST. The verb is the last word of a function name, then Fof (changes no data) or Fon (changes data). | 1270, 6770 |
+| C7 | VERB LAST. The verb is the last word of a function name, then Fof (changes no data) or Fon (changes data). A command of a host ABI has the verb after its object. | 1270, 6770 |
 | C8 | ACTOR AND OBJECT. An operation says who performs it and what it is performed on. | 763, 2006, 2012, 2016 |
 | C9 | WHAT THE MACHINE DOES. The word is the real operation, such as ENCODE and DECODE, not a word from a product. | 2004 |
 | C10 | ONE NAME, ONE THING. One command does one thing. No overloading. | 1965, 1971 |
@@ -35,7 +35,7 @@ name alone.
 | Q4 Does it sort next to the names it belongs to? | C4 | If no, it fails. |
 | Q5 Do the first words name the project and the system? | C5 | If no, it fails. |
 | Q6 Is it data or an operation? | C6 | If it can be both, it fails. |
-| Q7 Function only: is the verb last? Fof or Fon? | C7 | If no, it fails. |
+| Q7 Go function only: is the verb last? Fof or Fon? A command of a host ABI is object_verb-information instead, R21 to R27 of docs/NamingStandard.md. | C7 | If no, it fails. |
 | Q8 Operation only: who does it, and on which object? | C8 | A missing one fails. |
 | Q9 Does the machine really do what the verb says? | C9 | If no, it fails. |
 | Q10 Does it name exactly one thing? Is there an "and" in its description? | C10 | An "and" fails. |

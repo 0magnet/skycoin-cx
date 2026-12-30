@@ -40,7 +40,7 @@ func (host *CxAbiHostCommandOutputFileWriter) CxAbiHostCommandExecuteFon(command
 	host.cxAbiHostCommandOutputFileWriterAddresses.bufferAddressLearn(command)
 	host.cxAbiHostCommandOutputFileWriterContexts.cxAbiLlmContextTokenPlaceLearn(command)
 	host.cxAbiHostCommandOutputFileWriterEntries = cxAbiHostCommandOutputFileEntryAppend(host.cxAbiHostCommandOutputFileWriterEntries, command, inputs)
-	if countOffset := bufferBytesWrittenCountOffset(command.CxAbiCommandStructTypeCodeReadFof()); countOffset != 0 {
+	if countOffset := bufferBytesReadCountOffset(command.CxAbiCommandStructTypeCodeReadFof()); countOffset != 0 {
 		host.cxAbiHostCommandOutputFileWriterEntries = append(host.cxAbiHostCommandOutputFileWriterEntries, host.cxAbiHostCommandOutputFileWriterAddresses.bufferBytes(command, command.CxAbiCommandStructFieldReadFof(countOffset), bufferMemory)...)
 	}
 	host.cxAbiHostCommandOutputFileWriterEntries = host.cxAbiHostCommandOutputFileWriterContexts.commandTokensAppend(host.cxAbiHostCommandOutputFileWriterEntries, command, bufferMemory)
@@ -67,8 +67,8 @@ func (host *CxAbiHostCommandOutputFileWriter) CxAbiHostCommandOutputFileWriterEn
 	return host.cxAbiHostCommandOutputFileWriterError
 }
 
-// CxAbiHostProgramRunStateStartFon returns the state of a new run, which the inner host
+// CxAbiHostCxIrRunStateStartFon returns the state of a new run, which the inner host
 // may keep.
-func (host *CxAbiHostCommandOutputFileWriter) CxAbiHostProgramRunStateStartFon() *cxabi.CxAbiProgramRunState {
-	return cxabi.CxAbiHostProgramRunStateStartFon(host.cxAbiHostCommandOutputFileWriterInnerHost)
+func (host *CxAbiHostCommandOutputFileWriter) CxAbiHostCxIrRunStateStartFon() *cxabi.CxAbiCxIrRunState {
+	return cxabi.CxAbiHostCxIrRunStateStartFon(host.cxAbiHostCommandOutputFileWriterInnerHost)
 }

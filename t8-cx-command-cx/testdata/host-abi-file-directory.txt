@@ -1,7 +1,7 @@
 byte-buffer_create error 0
-tree-create error 0
-tree-create again error 0
-tree-create over a file refused true
+os-directory-tree_create error 0
+os-directory-tree_create again error 0
+os-directory-tree_create over a file refused true
 entries of d: 2, bytes 9, error 0
 98 46 116 120 116 10 101 47 10 
 entries of d: 2, bytes 9, error 0
@@ -23,19 +23,19 @@ entries of d: 0, bytes 0, error 2
 
 entries of d: 0, bytes 0, error 5
 
-read-write-access-open of a missing file: file 0, error 1001
-read-write-access-open error 0
+os-file_open-with-read-write-access of a missing file: file 0, error 1001
+os-file_open-with-read-write-access error 0
 write 2, error 0
 sync error 0
 read 1, error 0: 66
 close error 0
 sync of a closed file error 10
-path-read the whole path true, error 0
-path-read past the buffer 0, 0, error 2
-tree-remove of the sandbox error 1003
-tree-remove outside error 1004
-tree-remove of no string error 3
-tree-remove error 0
+working directory path the whole path true, error 0
+working directory path past the buffer 0, 0, error 2
+os-directory-tree_remove of the sandbox error 1003
+os-directory-tree_remove outside error 1004
+os-directory-tree_remove of no string error 3
+os-directory-tree_remove error 0
 entries of .: 0, bytes 0, error 0
 
-tree-remove of nothing error 0
+os-directory-tree_remove of nothing error 0

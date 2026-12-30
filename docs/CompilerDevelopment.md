@@ -49,8 +49,8 @@ The lifetime of a CX program in depth is given here:
 9. If CallStack’s first CXCall’s operator is nil, that means `*init` needs to be executed. (We can safely check this since CallStack is already guaranteed to be a non-zero length array of default value structures). `*init` is selected, and made into a call with the appropriate maker, with StackPointer set to `*init`’s Size. `*init` is first called, then, obviously, it loads all the expressions onto the callstack to initialize the global variables. After this finishes, the call state is fully reset.
 10. The main function is selected, and made into a call, with the frame pointer being set and the stack pointer updated by the main function’s Size (which, remember, is the size of the inputs and outputs of the function). 
 11. For each `os` argument, the argument is initialized onto the heap.
-12. Finally, CXProgram.Run is called. While the program isn’t terminated, and while untilEnd isn’t set or while nCalls isn’t zero, and while the CallStackTop isn’t ever greater than untilCall (the final call):
-    1. A call is grabbed from the CallStack at CallStackTop
+12. Finally, CXProgram.Run is called. While the program isn’t terminated, and while untilEnd isn’t set or while nCalls isn’t zero, and while the CxIrRunCallStackTop isn’t ever greater than untilCall (the final call):
+    1. A call is grabbed from the CallStack at CxIrRunCallStackTop
     2. Check for stackoverflow
     3. While not untilEnd, each expression is executed and popped from the CallStack. (etc...)
 
@@ -94,7 +94,7 @@ The methods CXArgument possesses are as follows:
 * AddType (typ) - Checks to see if typ is an existing TypeCode. If so, Type is changed to typ, Size and TotalSize are changed to ArgSizeGet of typ, and DeclarationSpecifiers appends TYPE_BASIC. If not, Type is changed to TYPE_UNDEFINED. Returns updated CXArgument.
 * InputAdd, OutputAdd (inp) - appends inp to Inputs or Outputs, then, if inp.Package is nil, sets inp.Package to Package, and returns updated CXArgument.
 
-It is worth noting that CXArguments contain all the necessary data for calculating dereferences at runtime, making dereference calculations not instructions themselves, but something that is expected to be possible just from the data in a single CXArgument. Moreover, CXArguments comprise the root pointers for the garbage collector, meaning the entire heap object tree for a single CXArgument should fully represent all heap objects referenced currently under this one CXArgument. Albeit the garbage collector relies on CXFunctions to store these root CXArguments in a ListOfPointers, when it comes to traversing these objects, the GC builds a type descriptor (`gc.Type` of [t2-cx-core-gc](../t2-cx-core-gc)) from the declared type of each root in [t3-cx-core-ast/garbage-collector-type-cache.go](../t3-cx-core-ast/garbage-collector-type-cache.go) and walks it in [t2-cx-core-gc/gc-collection.go](../t2-cx-core-gc/gc-collection.go).
+It is worth noting that CXArguments contain all the necessary data for calculating dereferences at runtime, making dereference calculations not instructions themselves, but something that is expected to be possible just from the data in a single CXArgument. Moreover, CXArguments comprise the root pointers for the garbage collector, meaning the entire heap object tree for a single CXArgument should fully represent all heap objects referenced currently under this one CXArgument. Albeit the garbage collector relies on CXFunctions to store these root CXArguments in a ListOfPointers, when it comes to traversing these objects, the GC builds a type descriptor (`gc.ReferenceLayout` of [t2-cx-core-gc](../t2-cx-core-gc)) from the declared type of each root in [t3-cx-core-ast/garbage-collector-type-cache.go](../t3-cx-core-ast/garbage-collector-type-cache.go) and walks it in [t2-cx-core-gc/gc-collection.go](../t2-cx-core-gc/gc-collection.go).
 
 ## CXExpression
 
@@ -176,7 +176,7 @@ The CX Runtime consists mainly of a [CXProgram](../t3-cx-core-ast/cx-program_def
 * Additionally, a CXProgram stores two arrays of CXArguments - Inputs and Outputs - which represent OS arguments and outputs.
 * A Version string and a CurrentPackage, used by the REPL and by the compiler
 * The full array of Packages (CXPackage) in the program (essentially the AST/IR)
-* ProgramHalted - is the program terminated?
+* CxIrRunHalted - is the program terminated?
 * CurrentPackage - the currently active package in the program. Used by REPL, Compiler.
 
 CX Runtime also has CXCalls, which store an Operator, FramePoiner, and Line. 
@@ -185,7 +185,7 @@ CXPrograms are the root object of the entire AST for CX.
 
 The maker for CXProgram sets the CallStack to a default size, Memory, StackSize, HeapSize, HeapPointer, and Packages to default sizes.
 
-The getters are CurrentPackageGet, GetCurrentStruct (CurrentPackage.CurrentStruct), CurrentFunctionGet (CurrentPackage.CurrentFunction), GetCurrentExpression (CurrentPackage.CurrentFunction.CurrentExpression), GlobalGet(name), PackageGet(name), StructGet(structname, packagename), FunctionGet(funcname, packagename), GetCall (returns CallStack\[CallStackTop\]), GetExpr (returns GetCall().Operator.Expressions\[GetCall().Line\]), GetOpCode (returns GetExpr().Operator.OpCode), and GetFramePointer.
+The getters are CurrentPackageGet, GetCurrentStruct (CurrentPackage.CurrentStruct), CurrentFunctionGet (CurrentPackage.CurrentFunction), GetCurrentExpression (CurrentPackage.CurrentFunction.CurrentExpression), GlobalGet(name), PackageGet(name), StructGet(structname, packagename), FunctionGet(funcname, packagename), GetCall (returns CallStack\[CxIrRunCallStackTop\]), GetExpr (returns GetCall().Operator.Expressions\[GetCall().Line\]), GetOpCode (returns GetExpr().Operator.OpCode), and GetFramePointer.
 
 There are also PackageAdd and RemovePackage, which do exactly what they sound like. And also GetProgram, which returns PROGRAM, or an error if no program exists yet.
 

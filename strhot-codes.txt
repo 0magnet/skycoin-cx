@@ -144,12 +144,12 @@ STRHOT-127 O removed t4-cx-runtime-opcodes/ui8-opcodes.go OpUI8ToStr fixed, byte
 STRHOT-128 O removed t4-cx-runtime-opcodes/ui8-opcodes.go OpUI8Print fixed, byte views of CX memory and the format buffer
 STRHOT-129 O removed t5-cx-library-fileopcodes/op_json.go opJsonOpen not on the run path at dfcc46ab
 STRHOT-130 B removed t5-cx-library-fileopcodes/op_json.go opJsonTokenStr deleted with the json functions, #509
-STRHOT-131 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsReadAllText writes the file bytes to the str, D139 #620
-STRHOT-132 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsOpen not on the run path at dfcc46ab
-STRHOT-133 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsCreate not on the run path at dfcc46ab
-STRHOT-134 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsReadStr writes the read bytes to the str, D139 #620
-STRHOT-135 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsWriteStr writes the str bytes, D139 #620
-STRHOT-136 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsGetWorkingDirectory the view moved into the file provider with the WorkingDirectoryRead command, STRHOT-376, D201
+STRHOT-131 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileTextReadFof writes the file bytes to the str, D139 #620
+STRHOT-132 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileWithReadAccessOpenFon not on the run path at dfcc46ab
+STRHOT-133 O removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileCreateFon not on the run path at dfcc46ab
+STRHOT-134 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileDescriptorStringWithByteCountReadFon writes the read bytes to the str, D139 #620
+STRHOT-135 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsFileDescriptorStringWithByteCountWriteFon writes the str bytes, D139 #620
+STRHOT-136 B removed t5-cx-library-fileopcodes/os-file-opcodes.go OpOsWorkingDirectoryPathReadFof the view moved into the file provider with the WorkingDirectoryRead command, STRHOT-376, D201
 STRHOT-137 B boundary t5-cx-library-fileopcodes/osproc-run-opcode.go OpOsprocRun exec.Command takes strings, the command words and directory are views of the osproc call pool, D139 #620
 STRHOT-138 B removed t5-cx-library-fileopcodes/os-file-opcodes.go splitCommand osCommandSplit splits the bytes into the osproc call pool, D139 #620
 STRHOT-139 B removed t5-cx-library-fileopcodes/profile-opcodes.go OpStartProfile the path is a Gid in the os pool, failures print through osProfileFailurePrint, D139 #620
@@ -370,7 +370,7 @@ STRHOT-353 B removed t3-cx-core-ast/serialize-program.go deserializeFunctions a 
 STRHOT-354 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
 STRHOT-355 B removed t1-cx-runtime-profiling/profiling_stderr_unix.go profilingStderrMute mutes stderr with a pipe, not a path, #606
 STRHOT-356 B removed t3-cx-core-ast/serialize-program.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-357 B boundary t0-cx-library-driver/t1-cx-core-sandbox/file-log.go *FileLog.fileLogPrint the file log of a program to its output, only while os.LogFile has turned it on, D139 #620
+STRHOT-357 B boundary t0-cx-library-driver/t1-cx-core-sandbox/file-access-log.go *FileAccessLog.fileLogPrint the file log of a program to its output, only while os.FileAccessLogEnabledSetFon has turned it on, D139 #620
 STRHOT-358 B boundary t0-cx-library-driver/t1-cx-core-sandbox/file-error-code.go *FileError.FileErrorTextOf builds the failure text for the file log and the callers that print it, D139 #620
 STRHOT-359 B boundary t5-cx-library-fileopcodes/profile-opcodes.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
 STRHOT-360 B boundary t1-cx-core-networkbatch/net-socket-open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
@@ -389,7 +389,7 @@ STRHOT-372 B boundary t2-cx-library-cxshell/shell-run.go RunText cxshell runs th
 STRHOT-373 B boundary t2-cx-library-cxshell/shell-run.go refusalOf cxshell checks the parsed script, whose names are Go strings, D172
 STRHOT-374 B boundary t2-cx-library-cxshell/shell-run.go refusalArithmetic cxshell checks the parsed script, whose names are Go strings, D172
 STRHOT-375 B boundary t2-cx-library-cxshell/shell-run.go diagnosticWrite cxshell writes its failures with fmt to the standard error of the script, D172
-STRHOT-376 B boundary t2-cx-core-fileprovider/file-system-provider.go fileSystemProviderWorkingDirectoryRead FileSystemWorkingDirectoryRead returns only a Go string, viewed for the copy into program memory, D139 #620
+STRHOT-376 B boundary t2-cx-core-fileprovider/host-command-file-executor.go fileSystemProviderWorkingDirectoryRead FileSystemWorkingDirectoryRead returns only a Go string, viewed for the copy into program memory, D139 #620
 STRHOT-377 B boundary-cxfx t0-cx-host-glfw/glfw-functions-desktop.go CreateWindow passes the title of OpGlfwCreateWindow on to glfw.CreateWindow, which takes a string, D139 #623
 STRHOT-378 B boundary t5-cx-library-gostd/binding-value-convert.go errorOutput a bound Go function gives its failure only as an error, whose text is copied into the str output, see docs/GoStandardLibrary.md
 STRHOT-379 B boundary t5-cx-library-gostd/gostrings-bindings_gen.go opGostringsClone the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
@@ -590,4 +590,5 @@ STRHOT-573 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberIn
 STRHOT-574 B removed t5-cx-library-gostd/gojson-bindings_gen.go opGojsonNumberString the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md
 STRHOT-575 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF32 strconv.ParseFloat takes a string, a view of the program bytes held for the call
 STRHOT-576 B boundary t4-cx-runtime-opcodes/str-opcodes.go OpStrToF64 strconv.ParseFloat takes a string, a view of the program bytes held for the call
-STRHOT-577 B boundary t3-cx-runtime-vm/machine-string-format.go *Machine.strParse strconv.ParseFloat takes a string, a view of the program bytes held for the call
+STRHOT-577 B boundary t3-cx-runtime-vm/machine-string-format.go *CxIrVirtualMachine.strParse strconv.ParseFloat takes a string, a view of the program bytes held for the call
+STRHOT-578 B boundary t5-cx-library-gostd/strconv-atoi-in-i32-range.go strconvAtoiInI32RangeFof strconv.ParseInt takes a string, the copy of the str input

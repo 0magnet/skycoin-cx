@@ -27,15 +27,15 @@ const buildImageHostAbiRefusal = "the program calls sys/cx_host_abi, which cx-co
 // vm subset, or one that uses a library cx-core-image leaves out, is
 // refused. -stack-size sets the stack of the image, which a microcontroller
 // needs far below the 1 MB default.
-func buildImage(options buildOptions) int {
-	image, problem, code := programrun.ExecutorImageBuild(astbuild.AST)
+func buildImage(compileState *astbuild.CxCompileState, options buildOptions) int {
+	image, problem, code := programrun.ExecutorImageBuild(compileState.CxCompileStateAst)
 	if problem != "" {
 		fmt.Fprintf(os.Stderr, "cx build: %s\n", problem)
 		return int(code)
 	}
 	for _, library := range [...]int{opcodetable.LibraryCodeFile, opcodetable.LibraryCodeNet, opcodetable.LibraryCodeCompiler, opcodetable.LibraryCodeHostAbi, opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous} {
-		if image.ImageOperationsEnabled.OpcodeSetLibraryAny(library) {
-			return buildFail(fmt.Sprintf("the program uses the %s library, which cx-core-image does not link", opcodetable.LibraryTable[library-1].LibraryName))
+		if image.CxIrImageOperationsEnabled.OpcodeSetLibraryAny(library) {
+			return buildFail(fmt.Sprintf("the program uses the %s library, which cx-core-image does not link", opcodetable.LibraryTable[library-1].LibraryDefinitionName))
 		}
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeHostAbi) {
@@ -46,7 +46,7 @@ func buildImage(options buildOptions) int {
 	if recursive && options.buildOptionsRecursionRefuse {
 		return valuetypes.CXCompilationError
 	}
-	if err := os.WriteFile(options.buildOptionsOutput.Text(), ir.ImageFileEncode(&image), 0o644); err != nil {
+	if err := os.WriteFile(options.buildOptionsOutput.HostPathTextReadFof(), ir.CxIrImageToFileBytesEncodeFof(&image), 0o644); err != nil {
 		return buildFail(err.Error())
 	}
 	return valuetypes.CXSuccess

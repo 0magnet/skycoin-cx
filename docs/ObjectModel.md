@@ -34,7 +34,7 @@ not follow the standard yet is listed in
 
 These are the managed object types. The type tag is fixed forever, like an
 opcode number. A removed type keeps its tag, and a new type takes the next
-free one. Each tag is a row of `gidtag.Table`, see
+free one. Each tag is a row of `gidtag.GidTagTable`, see
 [GidVariants.md](GidVariants.md).
 
 | Object | Type tag | Arena today | Index type today |
@@ -52,7 +52,7 @@ free one. Each tag is a row of `gidtag.Table`, see
 | `CXTypeSignature` | `0x0B` | `CxIrState.CXTypeSignatureMng` since #331 | `CXTypeSignatureIndex`, the slot index |
 | `CXTypeSignatureArray` | `0x0C` | `CxIrState.CXTypeSignatureArrayMng` since #316 | `int`, the slot index |
 | `CXTypeSignatureStruct` | `0x0D` | `CxIrState.CXTypeSignatureStructMng` since #321 | `int`, the slot index |
-| `CXCall` | `0x0E` | `CXProgram.CallStack` | `types.Pointer` (`CallStackTop`) |
+| `CXCall` | `0x0E` | `CxIrRun.CxIrRunCallStack` | `types.Pointer` (`CxIrRunCallStackTop`) |
 | `String` | `0x0F` | `CxIrState.StringPool`, see [String pool](#string-pool) | `StringGid` |
 | `SourceFile` | `0x10` | `CxIrState.SourceFileMng`, see [Source files](#source-files) | `SourceFileGid` |
 
@@ -129,7 +129,7 @@ A Gid names one object of one type. It is an `int64`.
 * Type tags run from `0x01` to `0x7F`, so bit 63 is always 0 and a valid Gid
   is always positive. Every negative value and 0 is invalid. Every tag in
   use, the IR tags and those of the system libraries, is a row of
-  `gidtag.Table`, see [GidVariants.md](GidVariants.md).
+  `gidtag.GidTagTable`, see [GidVariants.md](GidVariants.md).
 * Generations start at 1. The generation of a slot goes up by one each time
   its object is released. A slot whose generation reaches
   `GidGenerationLast` is retired and never reused, so a generation never
@@ -193,8 +193,8 @@ func GidTypeTag(gid int64) TypeTag
 func GidAssertFailure(gid int64, typeTag TypeTag, capacity int)
 
 // GidTypeTagNameTable names the object type of each type tag, for the
-// assert messages. It is the generated gidtag.NameTable.
-var GidTypeTagNameTable = gidtag.NameTable
+// assert messages. It is the generated gidtag.GidTagNameTable.
+var GidTypeTagNameTable = gidtag.GidTagNameTable
 ```
 
 The bit operations work on `uint64(gid)`, so the masks are `uint64`
@@ -249,14 +249,14 @@ type CXArgumentMng struct {
 	CXArgumentMngGrowable    bool         // Alloc may add pages, the grow boundary may grow it
 }
 
-func (manager *CXArgumentMng) CXArgumentMngInit(capacity int, growable bool)
-func (manager *CXArgumentMng) CXArgumentAlloc() CXArgumentGid
-func (manager *CXArgumentMng) CXArgumentRelease(gid CXArgumentGid)
-func (manager *CXArgumentMng) CXArgumentGet(gid CXArgumentGid) *CXArgument
-func (manager *CXArgumentMng) CXArgumentLen() int
-func (manager *CXArgumentMng) CXArgumentCap() int
-func (manager *CXArgumentMng) CXArgumentMngGrowBoundary() (int, int)
-func (manager *CXArgumentMng) CXArgumentMngTeardown()
+func (manager *CXArgumentMng) CXArgumentMngInitializeFon(capacity int, growable bool)
+func (manager *CXArgumentMng) CXArgumentAllocateFon() CXArgumentGid
+func (manager *CXArgumentMng) CXArgumentReleaseFon(gid CXArgumentGid)
+func (manager *CXArgumentMng) CXArgumentReadFof(gid CXArgumentGid) *CXArgument
+func (manager *CXArgumentMng) CXArgumentCountReadFof() int
+func (manager *CXArgumentMng) CXArgumentSlotCountReadFof() int
+func (manager *CXArgumentMng) CXArgumentMngOverflowPagesMergeFon() (int, int)
+func (manager *CXArgumentMng) CXArgumentMngArraysReleaseFon()
 ```
 
 * `Init` sets the Cap and whether the grow boundary may grow it. A manager is used
@@ -367,8 +367,8 @@ The 14 managers differ only in their type, so `<obj>_gid.go`,
 template by `t0-cx-tools-objmodelgen` (`make generate-objmodel`), a tier 0
 `package main` that holds the type table above, and the type tag of each
 is the constant of its name in `t0-cx-core-gidtag`. `objmodel.GidTypeTagNameTable`
-is `gidtag.NameTable`, which `make generate-gidtags` writes from
-`gidtag.Table`, see [GidVariants.md](GidVariants.md). The
+is `gidtag.GidTagNameTable`, which `make generate-gidtags` writes from
+`gidtag.GidTagTable`, see [GidVariants.md](GidVariants.md). The
 generated files are committed and start with a `Code generated ... DO NOT
 EDIT.` line.
 `make check-objmodel` fails when one is stale, when a generated file is no
@@ -456,7 +456,7 @@ type CxIrStateMngLen struct {
 
 The compiler passes `prgrm *CXProgram` to almost every function today,
 and stage 4 does not change that. Each program points at its state
-through `CXProgram.CxIrState`, which `ProgramMake`, `Deserialize`
+through `CXProgram.CxIrState`, which `CxAstWithoutPackagesMakeFof`, `Deserialize`
 and the test helpers that build a program set to a new, initialized
 `CxIrState`. A site reaches its manager as `prgrm.CxIrState.<Obj>Mng`,
 so stage 4 changes no signature except to give a constructor a program,
@@ -468,11 +468,37 @@ replaces `prgrm *CXProgram` as the parameter and the program becomes the
 one object in `state.CXProgramMng`. A builder that had no program in scope
 takes one, so `ArgumentMake`, `FieldMake` and `GlobalMake` take `prgrm`
 first. They allocate in `CXArgumentMng` and return the Gid and the pointer
-from the one Get after the Alloc, like `CXArgumentAlloc`,
-`CXTypeSignatureAlloc` and `CXTypeSignatureOfCXArgAlloc`. A builder that
+from the one Get after the Alloc, like `CXArgumentAllocateFon`,
+`CXTypeSignatureAllocateFon` and `CXTypeSignatureOfCXArgAlloc`. A builder that
 ends up named by nothing is released. `Param` and `StructParameterMake` use
 the heap builder `nativeArgument`, because the natives they make are shared
 by every program until the `CXNativeFunction` allocation phase.
+
+### The split of CXProgram
+
+`CXProgram` holds the program and its run. It becomes two structs, so that
+one compiled program serves several runs at the same time, each with its own
+memory.
+
+| Struct | Holds |
+|---|---|
+| `CxAst` | the parsed program and the options stored with it. It does not change after the compile. |
+| `CxIrRun` | one run of a `CxAst`, with its memory, stack, heap, call stack and host. Its field `CxIrRunAst` is the program. |
+| `CxCompileState` | what one compile knows besides the program it builds, such as the line it is at. It ends with the compile. |
+
+The steps are pull requests of their own.
+
+1. **Done.** The package variables of the compiler are fields of
+   `astbuild.CxCompileState`. The functions of the compiler take it as their
+   first parameter, and the actions of the grammars reach it through the lexer.
+2. **Done.** The fields of a run are in the struct `CxIrRun`, which `CXProgram`
+   holds as its field `ProgramRun`.
+3. **Done.** The program keeps the first bytes of its data segment, and each run gets
+   memory of its own. `ast.CXProgramRunMakeFon` makes a run. It is a `CXProgram`
+   that shares the parsed parts, until step 4. No run changes those parts.
+4. The opcode handlers take `*CxIrRun` and reach the program through it.
+5. `CXProgram` is `CxAst`, `CxIrRun` gets a package of its own, and the
+   names of `t3-cx-core-ast` follow.
 
 ### String pool
 
@@ -504,7 +530,7 @@ and global statements. The maps of packages, imports, functions, structs
 and methods are keyed by name Gids. The compiler finds a built-in opcode,
 library function or constant by the name Gids of its parts with
 `CXProgramNativeFind`, which compares the bytes once against the sorted
-names of `ast.NativeNames` or `actions.ConstNames` and caches the result
+names of `ast.NativeNames` or the constant table of the compile and caches the result
 by Gids. No map of the IR is keyed by text. The lexer's keyword tables and
 the pool's own index, which `StringPoolFreeze` drops, read text.
 
@@ -620,9 +646,9 @@ Names follow the verbose, prefixed style of
 
 * Types are `<Obj>`, `<Obj>Mng` and `<Obj>Gid`.
 * Manager fields are `<Obj>Mng<Field>`, so they sort together.
-* Manager methods are `<Obj><Verb>`, `CXArgumentAlloc`, `CXArgumentRelease`,
-  `CXArgumentGet`, `CXArgumentLen`, `CXArgumentCap`, and manager lifecycle
-  methods are `<Obj>Mng<Verb>`, `CXArgumentMngInit`, `CXArgumentMngTeardown`.
+* Manager methods are `<Obj><Verb>` with Fof or Fon, `CXArgumentAllocateFon`, `CXArgumentReleaseFon`,
+  `CXArgumentReadFof`, `CXArgumentCountReadFof`, `CXArgumentSlotCountReadFof`, and manager lifecycle
+  methods are `<Obj>Mng<Verb>`, `CXArgumentMngInitializeFon`, `CXArgumentMngArraysReleaseFon`.
 * Gid constants are `<Obj>GidTypeTag` and `<Obj>GidNil`.
 * `CxIrState` methods are `CxIrState<Verb>`.
 * Fon and Fof functions start with the object they work on. A method keeps
@@ -651,7 +677,7 @@ No object model function returns an error value.
 
 `BenchmarkCompile` in `t8-cx-command-cx/compile-benchmark_test.go` compiles seven programs
 from `tests/` with no run. It registers the opcodes once, as `cx` does.
-Each iteration makes a fresh program with `cxinit.ProgramMake` and
+Each iteration makes a fresh program with `registry.CxAstWithoutPackagesMakeFof` and
 `cxinit.PackagesRegister` outside the timer, then times
 `cxparsing.SourceStringsParse` (passes one and two) and
 `cxparsing.SysInitFunctionAdd`. It reports ns/op,
@@ -709,7 +735,7 @@ object and phase are in
 
 In phase 4 a field that names an object by an `int` index keeps the index,
 which is the Gid's index bits, `int(objmodel.GidIndex(int64(gid)))`. The
-old getter, such as `CXLineGet`, builds the Gid back from the slot's
+old getter, such as `CXLineReadFof`, builds the Gid back from the slot's
 generation and calls Get, so its callers wait for phase 5. A site that
 fills an object may take the Get pointer right after its Alloc and keep it
 across other Allocs in the same call.
@@ -725,7 +751,7 @@ constructors create it.
 | 3 | `CXStruct` (21, 9) | 21 | 9 |
 | 4 | `CXAtomicOperator` (14, 76), `CXExpression` (112, 9) | 126 | 85 |
 | 5 | `CXFunction` (0, 0), `CXNativeFunction` (3, 0) | 3 | 0 |
-| 6 | `CXPackage` (44, 38), `CXCall` (5, 1), `CXProgram` (51, 2) | 100 | 41 |
+| 6 | `CXPackage` (44, 38), `CXCall` (5, 1), `CXProgram` (45, 0) | 94 | 39 |
 
 `CXArgumentDebug` takes phases 4 and 5 in one step. Every allocation stores
 the object in `ArgDetails`, a pointer field that a `CXArgument` and its
@@ -745,7 +771,7 @@ every site in the table, in one PR. Phase 6 adds the teardown functions and thei
 ## Inventory
 
 [objectmodel-sites.csv](objectmodel-sites.csv) has one row for every site
-that breaks the standard today, 939 in all, plus one row for
+that breaks the standard today, 931 in all, plus one row for
 `DereferenceStruct.arg`, which lives on the stack and needs no change. Its
 columns are
 
@@ -780,7 +806,7 @@ comment in that PR. The line numbers are not checked.
 | `make-slice` | `make([]<Obj>...)`, `make([]*<Obj>...)` or a slice literal of objects |
 | `release-call` | a `Remove*` call |
 | `drop` | an object dropped for Go's garbage collector, a list field truncated or spliced, a `delete` from a name map, or a program replaced |
-| `get-call` | an arena getter, `Get*FromArray`, `CXArgGet`, `CXAtomicOpGet`, `CXLineGet` |
+| `get-call` | an arena getter, `Get*FromArray`, `CXArgGet`, `CXAtomicOpGet`, `CXLineReadFof` |
 | `get-addr-arena` | `&prgrm.<arena>[i]` |
 | `ptr-field` | a struct field that holds a pointer to an object |
 | `ptr-global` | a package variable that holds a pointer to an object |
@@ -803,8 +829,8 @@ The counts per object.
 | `CXNativeFunction` | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
 | `CXPackage` | 1 | 16 | 24 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 37 | 1 | 0 | 0 | 0 | 44 | 38 | 82 |
 | `CXCall` | 1 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 5 | 1 | 6 |
-| `CXProgram` | 3 | 30 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 2 | 0 | 51 | 2 | 53 |
-| total | 15 | 134 | 39 | 3 | 32 | 2 | 11 | 2 | 27 | 2 | 26 | 612 | 4 | 19 | 2 | 9 | 300 | 639 | 939 |
+| `CXProgram` | 3 | 27 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 45 | 0 | 45 |
+| total | 15 | 131 | 39 | 3 | 32 | 2 | 11 | 2 | 27 | 2 | 23 | 612 | 4 | 19 | 0 | 9 | 294 | 637 | 931 |
 
 
 

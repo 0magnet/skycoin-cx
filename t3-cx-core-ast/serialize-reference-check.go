@@ -30,7 +30,7 @@ func deserializeReferencesCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 	functionMng := &prgrm.CxIrState.CXFunctionMng
 	for slot := uint32(0); slot < functionMng.CXFunctionMngNext; slot++ {
 		if functionMng.CXFunctionMngLive[slot] {
-			check.functionCheck(functionMng.CXFunctionMngSlot(slot), slot)
+			check.functionCheck(functionMng.CXFunctionMngSlotReadFof(slot), slot)
 		}
 	}
 	for i := range prgrm.CXAtomicOps {
@@ -39,7 +39,7 @@ func deserializeReferencesCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 	lineMng := &prgrm.CxIrState.CXLineMng
 	for slot := uint32(0); slot < lineMng.CXLineMngNext; slot++ {
 		if lineMng.CXLineMngLive[slot] {
-			check.stringGid(lineMng.CXLineMngSlot(slot).LineSourceTextGid)
+			check.stringGid(lineMng.CXLineMngSlotReadFof(slot).LineSourceTextGid)
 		}
 	}
 	for i := range prgrm.SysInitExpressions {
@@ -48,27 +48,27 @@ func deserializeReferencesCheck(prgrm *CXProgram, decoder *serializeDecoder) {
 	typeSignatureMng := &prgrm.CxIrState.CXTypeSignatureMng
 	for slot := uint32(0); slot < typeSignatureMng.CXTypeSignatureMngNext; slot++ {
 		if typeSignatureMng.CXTypeSignatureMngLive[slot] {
-			check.typeSignatureCheck(typeSignatureMng.CXTypeSignatureMngSlot(slot), slot)
+			check.typeSignatureCheck(typeSignatureMng.CXTypeSignatureMngSlotReadFof(slot), slot)
 		}
 	}
 	argumentMng := &prgrm.CxIrState.CXArgumentMng
 	for slot := uint32(0); slot < argumentMng.CXArgumentMngNext; slot++ {
 		if argumentMng.CXArgumentMngLive[slot] {
-			check.argumentCheck(argumentMng.CXArgumentMngSlot(slot), slot)
+			check.argumentCheck(argumentMng.CXArgumentMngSlotReadFof(slot), slot)
 		}
 	}
 	arrayMng := &prgrm.CxIrState.CXTypeSignatureArrayMng
 	for slot := uint32(0); slot < arrayMng.CXTypeSignatureArrayMngNext; slot++ {
 		if arrayMng.CXTypeSignatureArrayMngLive[slot] {
-			array := arrayMng.CXTypeSignatureArrayMngSlot(slot)
-			check.valueType(valuetypes.Code(array.Meta))
+			array := arrayMng.CXTypeSignatureArrayMngSlotReadFof(slot)
+			check.valueType(valuetypes.CxTypeCode(array.Meta))
 			check.typeSignatureIndexes(array.Indexes)
 		}
 	}
 	structMng := &prgrm.CxIrState.CXTypeSignatureStructMng
 	for slot := uint32(0); slot < structMng.CXTypeSignatureStructMngNext; slot++ {
 		if structMng.CXTypeSignatureStructMngLive[slot] {
-			check.argumentIndexes(structMng.CXTypeSignatureStructMngSlot(slot).Fields)
+			check.argumentIndexes(structMng.CXTypeSignatureStructMngSlotReadFof(slot).Fields)
 		}
 	}
 }
@@ -115,9 +115,9 @@ func (check *serializeReferenceCheck) slotIndex(subject serializeName, slot uint
 
 // valueType fails unless code is one of the value types, which index the
 // type tables without a check.
-func (check *serializeReferenceCheck) valueType(code valuetypes.Code) {
-	if code < 0 || code >= valuetypes.COUNT {
-		check.fail(serializeNameReferenceValueType, int64(code), int(valuetypes.COUNT))
+func (check *serializeReferenceCheck) valueType(code valuetypes.CxTypeCode) {
+	if code < 0 || code >= valuetypes.CxTypeCodeCount {
+		check.fail(serializeNameReferenceValueType, int64(code), int(valuetypes.CxTypeCodeCount))
 	}
 }
 
@@ -248,7 +248,7 @@ func (check *serializeReferenceCheck) parameterPackagesCheck(parameters *CXStruc
 	typeSignatureMng := &check.program.CxIrState.CXTypeSignatureMng
 	for _, index := range parameters.Fields {
 		if serializeSlotLive(int(index), typeSignatureMng.CXTypeSignatureMngNext, typeSignatureMng.CXTypeSignatureMngLive) {
-			check.packageIndex(int64(typeSignatureMng.CXTypeSignatureMngSlot(uint32(index)).Package))
+			check.packageIndex(int64(typeSignatureMng.CXTypeSignatureMngSlotReadFof(uint32(index)).Package))
 		}
 	}
 }
@@ -288,7 +288,7 @@ func (check *serializeReferenceCheck) typeSignatureCheck(typeSignature *CXTypeSi
 			check.fail(serializeNameReferenceTypeSignatureStruct, int64(typeSignature.Meta), int(structMng.CXTypeSignatureStructMngNext))
 		}
 	case TypeAtomic, TypePointerAtomic:
-		check.valueType(valuetypes.Code(typeSignature.Meta))
+		check.valueType(valuetypes.CxTypeCode(typeSignature.Meta))
 	default:
 		check.fail(serializeNameReferenceTypeSignatureKind, int64(typeSignature.Type), int(TypeCXArgumentDeprecate))
 	}

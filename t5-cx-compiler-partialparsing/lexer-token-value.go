@@ -9,10 +9,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-// VIOLATION: state outside State. Owner: t5-cx-compiler-partialparsing; moves to ParseMng in phase 2.
-var CurrentFile ast.SourceFileGid
-
-func (yylex Lexer) Error(e string) {
+func (yylex CxDeclarationsLexer) Error(e string) {
+	compileState := yylex.compileState
 	// CompileErrorSyntaxText takes the token as Go text.
 	tokenText := ""
 	switch {
@@ -28,15 +26,16 @@ func (yylex Lexer) Error(e string) {
 		unexpected, _, _ := strings.Cut(text, ", expected ")
 		text = unexpected + ", composite literal in condition must be parenthesized"
 	}
-	Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(Program, text)})
+	compileState.CxCompileStateAst.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, compileState.CxCompileStatePreliminaryFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(compileState.CxCompileStateAst, text)})
 	yylex.stop()
 }
 
-func (yylex *Lexer) Stop() {
+func (yylex *CxDeclarationsLexer) CxDeclarationsLexerStopFon() {
 	yylex.stop()
 }
 
-func (yylex *Lexer) Lex(lval *yySymType) int {
+func (yylex *CxDeclarationsLexer) Lex(lval *yySymType) int {
+	compileState := yylex.compileState
 	if yylex.tok != nil {
 		yylex.tokenBeforeLast = yylex.tokenBefore
 		yylex.tokenBefore = lexerToken{lexerTokenKind: yylex.tok.yys, lexerTokenLine: yylex.tok.line, lexerTokenColumn: yylex.tok.column}
@@ -44,15 +43,15 @@ func (yylex *Lexer) Lex(lval *yySymType) int {
 	yylex.next()
 	yylex.headerLiteral.lexerHeaderLiteralNext(yylex.tok.yys, yylex.tokenBefore.lexerTokenKind, yylex.tok.line)
 	lval.scancopy(yylex.tok)
-	lineNo = lval.line
-	Program.CXProgramCompileErrorTokenSet(CurrentFile, lval.line, lval.column)
+	compileState.CxCompileStatePreliminaryLineSourceIndex = lval.line
+	compileState.CxCompileStateAst.CXProgramCompileErrorTokenSet(compileState.CxCompileStatePreliminaryFile, lval.line, lval.column)
 	return lval.yys
 }
 
-func LexerNew(rdr io.Reader) *Lexer {
-	lx := &Lexer{}
+func LexerNew(compileState *astbuild.CxCompileState, rdr io.Reader) *CxDeclarationsLexer {
+	lx := &CxDeclarationsLexer{compileState: compileState}
 	lx.init(rdr, func(l, c int, problem lexerProblemText) {
-		Program.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, CurrentFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(Program, problem)})
+		compileState.CxCompileStateAst.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, compileState.CxCompileStatePreliminaryFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(compileState.CxCompileStateAst, problem)})
 	})
 	return lx
 }
@@ -87,7 +86,7 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 // column, and returns its index in the values of the lexer. The parser has
 // read the token after the value, where the value ends.
 func varValueRead(yylex yyLexer, line int, column int) int {
-	lexer := yylex.(*Lexer)
+	lexer := yylex.(*CxDeclarationsLexer)
 	lexer.varValues = append(lexer.varValues, astbuild.GlobalValue{
 		GlobalValueType:        varValueLiteralType(lexer, line, column),
 		GlobalValueStartLine:   line,
@@ -101,53 +100,53 @@ func varValueRead(yylex yyLexer, line int, column int) int {
 // varValueLiteralType is the type of the value of var g = value that starts
 // at line and column when it is a literal or a negated number literal, and
 // types.UNDEFINED otherwise.
-func varValueLiteralType(lexer *Lexer, line int, column int) valuetypes.Code {
+func varValueLiteralType(lexer *CxDeclarationsLexer, line int, column int) valuetypes.CxTypeCode {
 	last := lexer.tokenBefore
 	if last.lexerTokenLine == line && last.lexerTokenColumn == column {
 		return varLiteralTokenType(last.lexerTokenKind)
 	}
 	sign := lexer.tokenBeforeLast
 	code := varLiteralTokenType(last.lexerTokenKind)
-	if sign.lexerTokenLine == line && sign.lexerTokenColumn == column && (sign.lexerTokenKind == SUB_OP || sign.lexerTokenKind == ADD_OP) && code != valuetypes.STR && code != valuetypes.BOOL {
+	if sign.lexerTokenLine == line && sign.lexerTokenColumn == column && (sign.lexerTokenKind == SUB_OP || sign.lexerTokenKind == ADD_OP) && code != valuetypes.CxTypeCodeText && code != valuetypes.CxTypeCodeBool {
 		return code
 	}
-	return valuetypes.UNDEFINED
+	return valuetypes.CxTypeCodeUndefined
 }
 
 // varLiteralTokenType is the type of a literal token, as pass two writes it.
-func varLiteralTokenType(kind int) valuetypes.Code {
+func varLiteralTokenType(kind int) valuetypes.CxTypeCode {
 	switch kind {
 	case STRING_LITERAL:
-		return valuetypes.STR
+		return valuetypes.CxTypeCodeText
 	case BOOLEAN_LITERAL:
-		return valuetypes.BOOL
+		return valuetypes.CxTypeCodeBool
 	case BYTE_LITERAL:
-		return valuetypes.I8
+		return valuetypes.CxTypeCodeI8
 	case SHORT_LITERAL:
-		return valuetypes.I16
+		return valuetypes.CxTypeCodeI16
 	case INT_LITERAL:
-		return valuetypes.I32
+		return valuetypes.CxTypeCodeI32
 	case LONG_LITERAL:
-		return valuetypes.I64
+		return valuetypes.CxTypeCodeI64
 	case UNSIGNED_BYTE_LITERAL:
-		return valuetypes.UI8
+		return valuetypes.CxTypeCodeUi8
 	case UNSIGNED_SHORT_LITERAL:
-		return valuetypes.UI16
+		return valuetypes.CxTypeCodeUi16
 	case UNSIGNED_INT_LITERAL:
-		return valuetypes.UI32
+		return valuetypes.CxTypeCodeUi32
 	case UNSIGNED_LONG_LITERAL:
-		return valuetypes.UI64
+		return valuetypes.CxTypeCodeUi64
 	case FLOAT_LITERAL:
-		return valuetypes.F32
+		return valuetypes.CxTypeCodeF32
 	case DOUBLE_LITERAL:
-		return valuetypes.F64
+		return valuetypes.CxTypeCodeF64
 	}
-	return valuetypes.UNDEFINED
+	return valuetypes.CxTypeCodeUndefined
 }
 
 // varValues returns the values var_values holds the indexes of.
 func varValues(yylex yyLexer, indexes []int) []astbuild.GlobalValue {
-	lexer := yylex.(*Lexer)
+	lexer := yylex.(*CxDeclarationsLexer)
 	globalValues := make([]astbuild.GlobalValue, len(indexes))
 	for i, index := range indexes {
 		globalValues[i] = lexer.varValues[index]
@@ -157,8 +156,13 @@ func varValues(yylex yyLexer, indexes []int) []astbuild.GlobalValue {
 
 // varNamesRelease releases the names of a local var spec, which pass one
 // does not declare.
-func varNamesRelease(names []*ast.CXArgument) {
+func varNamesRelease(compileState *astbuild.CxCompileState, names []*ast.CXArgument) {
 	for _, argument := range names {
-		Program.CXArgBuilderRelease(argument)
+		compileState.CxCompileStateAst.CXArgBuilderRelease(argument)
 	}
+}
+
+// compileStateOf returns the state of the compile that yylex reads the source of.
+func compileStateOf(yylex yyLexer) *astbuild.CxCompileState {
+	return yylex.(*CxDeclarationsLexer).compileState
 }

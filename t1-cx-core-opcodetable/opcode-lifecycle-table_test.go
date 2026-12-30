@@ -165,8 +165,9 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 		former[rename.BuiltinNameOld] = true
 	}
 	for _, row := range OpcodeLifecycleTable {
-		if former[row.BuiltinName] {
-			t.Errorf("row %+v: name is a former name", row)
+		// A deprecated row keeps the name of its time, as os.Open of 140, whose live number 822 was renamed later.
+		if former[row.BuiltinName] && row.VersionDeprecated == 0 {
+			t.Errorf("row %+v: a live opcode has a former name", row)
 		}
 		renames := opcodeRenamesOf(row)
 		for i, rename := range renames {
@@ -184,10 +185,14 @@ func TestFunctionalOpcodeRenameTableConsistent(t *testing.T) {
 			t.Errorf("rename %+v: no row of number %d takes it", rename, rename.Code)
 		}
 	}
-	if rename, found := OpcodeRenamed("str.concat"); !found || rename.BuiltinNameNew != "string.Concatenation" {
+	if rename, found := OpcodeRenamed("str.concat"); !found || rename.BuiltinNameNew != "string.StringsConcatenateFof" {
 		t.Errorf("OpcodeRenamed(str.concat) = %+v, %v", rename, found)
 	}
-	if row, found := OpcodeLifecycleLiveByCode(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.EqualityByByteValue" {
+	// This one was renamed twice, and a program writes it without a hyphen.
+	if rename, found := OpcodeRenamed("cx_host_abi.file_open_read"); !found || rename.BuiltinNameNew != "cx_host_abi.os_file_open_with_read_access" {
+		t.Errorf("OpcodeRenamed(cx_host_abi.file_open_read) = %+v, %v", rename, found)
+	}
+	if row, found := OpcodeLifecycleLiveByCode(586); !found || OpcodeNameAt(row, 2611200001) != "str.equal_by_value" || OpcodeNameAt(row, LanguageVersionCurrent) != "string.BytesEqualToCheckFof" {
 		t.Errorf("OpcodeNameAt of 586 is wrong")
 	}
 }

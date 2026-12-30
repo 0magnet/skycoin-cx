@@ -33,7 +33,7 @@ func contextMake(tokenCount i64, firstToken i32) (context i64) {
 	global cx_host_abi_llm_context.token_memory
 	var address i64
 	var error i64
-	context, address, error = cx_host_abi_llm_context.context_create(tokenCount)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(tokenCount)
 	for index := 0L; index < tokenCount; index++ {
 		cx_host_abi_llm_context.token_memory[address + index] = firstToken + i64.i32(index)
 	}
@@ -44,7 +44,7 @@ func decodeOutputPrint(decode i64) {
 	var count i64
 	var address i64
 	var error i64
-	count, address, error = cx_host_abi_llm_asynchronous.decode_tokens_read(decode)
+	count, address, error = cx_host_abi_llm_asynchronous.llm_decode_read_decoded_tokens(decode)
 	printf("%d at %d, error %d:", count, address, error)
 	for index := 0L; index < count; index++ {
 		printf(" %d", cx_host_abi_llm_context.token_memory[address + index])
@@ -61,8 +61,8 @@ func main() {
 	var error i64
 	for index := 0; index < 3; index++ {
 		context := contextMake(i32.i64(index) + 2L, 100 * (index + 1))
-		decodes[index], error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
-		error = cx_host_abi_llm_context.context_remove(context)
+		decodes[index], error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
+		error = cx_host_abi_llm_context.llm_context_remove(context)
 	}
 	decodeOutputPrint(decodes[2])
 	decodeOutputPrint(decodes[0])
@@ -78,19 +78,19 @@ const llmLibraries = "--enable=cx-host-abi-llm-context,cx-host-abi-llm-asynchron
 
 // llmStateRun runs source on one loop and returns its output, the hash of its whole
 // memory at the end, and the output file of its commands.
-func llmStateRun(t *testing.T, source string, vmUsed bool, executor cxabi.CxAbiLlmDecodeExecutor) (output string, memoryHash uint32, outputFile string) {
+func llmStateRun(t *testing.T, compileState *astbuild.CxCompileState, source string, vmUsed bool, executor cxabi.CxAbiLlmDecodeExecutor) (output string, memoryHash uint32, outputFile string) {
 	t.Helper()
-	initProgram()
-	compileRunSources(t, []string{"llm.cx"}, []string{source})
-	prgrm := astbuild.AST
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"llm.cx"}, []string{source})
+	prgrm := compileState.CxCompileStateAst
 	var stdout, firstRun bytes.Buffer
-	prgrm.ProgramStdoutWriter = &stdout
+	prgrm.ProgramRun.CxIrRunStdoutWriter = &stdout
 	for _, library := range []int{opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous} {
 		prgrm.ProgramLibrariesEnabled[library] = true
 		prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAdd(library)
 	}
 	writer := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), executor), &firstRun)
-	prgrm.ProgramCxAbiHost = writer
+	prgrm.ProgramRun.CxIrRunCxAbiHost = writer
 	executorName := programrun.ExecutorOld
 	if vmUsed {
 		executorName = programrun.ExecutorVm
@@ -98,11 +98,11 @@ func llmStateRun(t *testing.T, source string, vmUsed bool, executor cxabi.CxAbiL
 	plan := programrun.ExecutorRunPlanBuild(prgrm, executorName)
 	var memory []byte
 	if vmUsed {
-		machine := vm.MachineNew(&plan.ExecutorRunPlanImage, programrun.ExecutorOutputSizeBytes)
+		machine := vm.CxIrVirtualMachineMakeFof(&plan.ExecutorRunPlanImage, programrun.ExecutorOutputSizeBytes)
 		if code := programrun.ExecutorVmRunMachine(prgrm, machine); code != valuetypes.CXSuccess {
 			t.Fatalf("exit code %d\n%s", code, stdout.String())
 		}
-		memory = machine.MachineMemory
+		memory = machine.CxIrVirtualMachineMemory
 	} else {
 		if code := programrun.ExecutorRunPlanRun(prgrm, &plan, nil); code != valuetypes.CXSuccess {
 			t.Fatalf("exit code %d\n%s", code, stdout.String())
@@ -117,12 +117,13 @@ func llmStateRun(t *testing.T, source string, vmUsed bool, executor cxabi.CxAbiL
 
 // Outputs in every order give the same output, the same memory and the same output file.
 func TestFunctionalLlmOutputOrder(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	var outputFiles []string
 	for _, vmUsed := range []bool{false, true} {
 		var memoryHashes []uint32
 		for _, order := range [][]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}} {
 			executor := decodeExecutorScriptedMake(order...)
-			output, memoryHash, outputFile := llmStateRun(t, llmOrderSource, vmUsed, executor)
+			output, memoryHash, outputFile := llmStateRun(t, compileState, llmOrderSource, vmUsed, executor)
 			if output != llmOrderOutput {
 				t.Errorf("vm %t, order %v printed\n%s", vmUsed, order, output)
 			}
@@ -139,11 +140,11 @@ func TestFunctionalLlmOutputOrder(t *testing.T) {
 	}
 }
 
-// llmProgramRun runs the program at path with ProgramRun.
+// llmProgramRun runs the program at path with SourceFilesExecuteFon.
 func llmProgramRun(t *testing.T, path string, executor cxabi.CxAbiLlmDecodeExecutor, arguments ...string) (string, int) {
 	t.Helper()
 	var output bytes.Buffer
-	code := ProgramRun(append(append([]string{"--sandbox=" + t.TempDir(), llmLibraries}, arguments...), path), ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsDecodeExecutor: executor})
+	code := SourceFilesExecuteFon(append(append([]string{"--sandbox=" + t.TempDir(), llmLibraries}, arguments...), path), SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output, SourceFilesExecuteOptionsDecodeExecutor: executor})
 	return output.String(), code
 }
 
@@ -162,7 +163,7 @@ func TestIntegrationLlmReplayEqual(t *testing.T) {
 		}
 		// A context with another token is another program.
 		other := hostAbiProgramWrite(t, strings.ReplaceAll(llmOrderSource, "100 * (index + 1)", "101 * (index + 1)"))
-		if output, code := llmProgramRun(t, other, nil, "--executor="+executor, "--host-abi-replay="+outputFile); code != valuetypes.CXRuntimeError || !strings.Contains(output, "decode-queue_context-add, has other inputs than the output file") {
+		if output, code := llmProgramRun(t, other, nil, "--executor="+executor, "--host-abi-replay="+outputFile); code != valuetypes.CXRuntimeError || !strings.Contains(output, "llm-decode-queue_add-llm-context, has other inputs than the output file") {
 			t.Errorf("%s: another context, exit %d\n%s", executor, code, output)
 		}
 		content, err := os.ReadFile(outputFile)
@@ -183,7 +184,7 @@ func TestIntegrationLlmReplayEqual(t *testing.T) {
 func TestIntegrationLlmRunEnds(t *testing.T) {
 	path := hostAbiProgramWrite(t, llmHelperSource+`
 func main() {
-	decode, error := cx_host_abi_llm_asynchronous.decode_queue_context_add(contextMake(3L, 0))
+	decode, error := cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(contextMake(3L, 0))
 	printf("added %d\n", error)
 	decodeOutputPrint(decode)
 	printf("not reached\n")
@@ -227,36 +228,36 @@ func main() {
 	var error i64
 	var decode i64
 	context = contextMake(2L, 5)
-	decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
+	decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
 	decodeOutputPrint(decode)
-	error = cx_host_abi_llm_asynchronous.decode_queue_context_remove(decode)
+	error = cx_host_abi_llm_asynchronous.llm_decode_queue_remove_llm_decode(decode)
 	printf("removed after the output %d\n", error)
 	decodeOutputPrint(decode)
-	decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
-	error = cx_host_abi_llm_asynchronous.decode_queue_context_remove(decode)
+	decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
+	error = cx_host_abi_llm_asynchronous.llm_decode_queue_remove_llm_decode(decode)
 	printf("removed before the output %d\n", error)
 	decodeOutputPrint(decode)
-	error = cx_host_abi_llm_asynchronous.decode_queue_context_remove(decode)
+	error = cx_host_abi_llm_asynchronous.llm_decode_queue_remove_llm_decode(decode)
 	printf("removed twice %d\n", error)
 	decodeOutputPrint(context)
 	added := 0
 	for error = 0L; error == 0L; added++ {
-		decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
+		decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
 	}
 	printf("add %d gives %d, error %d\n", added, decode, error)
-	error = cx_host_abi_llm_context.context_remove(context)
+	error = cx_host_abi_llm_context.llm_context_remove(context)
 	printf("context removed %d\n", error)
-	decode, error = cx_host_abi_llm_asynchronous.decode_queue_context_add(context)
+	decode, error = cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(context)
 	printf("removed context added %d\n", error)
-	error = cx_host_abi_llm_context.context_remove(context)
+	error = cx_host_abi_llm_context.llm_context_remove(context)
 	printf("context removed twice %d\n", error)
-	context, address, error = cx_host_abi_llm_context.context_create(0L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(0L)
 	printf("context of 0 tokens %d %d %d\n", context, address, error)
-	context, address, error = cx_host_abi_llm_context.context_create(262145L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(262145L)
 	printf("context too large %d\n", error)
-	context, address, error = cx_host_abi_llm_context.context_create(262144L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(262144L)
 	printf("context of the whole memory %d\n", error)
-	context, address, error = cx_host_abi_llm_context.context_create(1L)
+	context, address, error = cx_host_abi_llm_context.llm_context_create(1L)
 	printf("context after it %d\n", error)
 }
 `)
@@ -296,7 +297,7 @@ context after it 14
 func TestIntegrationLlmExecutorMissing(t *testing.T) {
 	path := hostAbiProgramWrite(t, llmHelperSource+`
 func main() {
-	decode, error := cx_host_abi_llm_asynchronous.decode_queue_context_add(contextMake(1L, 1))
+	decode, error := cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context(contextMake(1L, 1))
 	printf("%d %d\n", decode, error)
 }
 `)
@@ -317,12 +318,12 @@ func TestFunctionalLlmDecodeWaitStop(t *testing.T) {
 		t.Run(executor, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			var reader ProgramRunStateReader
+			var reader SourceFilesExecuteStateReader
 			var output bytes.Buffer
 			ended := make(chan int, 1)
 			decodeExecutor := decodeExecutorScriptedMake(2, 1)
 			go func() {
-				ended <- ProgramRun([]string{"--executor=" + executor, llmLibraries, "--sandbox=" + t.TempDir(), path}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStopContext: ctx, ProgramRunOptionsStateReader: &reader, ProgramRunOptionsDecodeExecutor: decodeExecutor})
+				ended <- SourceFilesExecuteFon([]string{"--executor=" + executor, llmLibraries, "--sandbox=" + t.TempDir(), path}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStopContext: ctx, SourceFilesExecuteOptionsStateReader: &reader, SourceFilesExecuteOptionsDecodeExecutor: decodeExecutor})
 			}()
 			// The run is in the same state during the waits that bring an answer.
 			select {

@@ -210,7 +210,8 @@ const escapeInputPrefix ast.CXNameText = "*esc_"
 
 // escapePrologue renames each escaped input and returns exprs after the
 // declarations that copy them.
-func escapePrologue(prgrm *ast.CXProgram, params []escapeParam, escaped map[stringpool.StringGid]bool, exprs []ast.CXExpression) []ast.CXExpression {
+func escapePrologue(compileState *CxCompileState, params []escapeParam, escaped map[stringpool.StringGid]bool, exprs []ast.CXExpression) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	var prologue []ast.CXExpression
 	for _, param := range params {
 		if !escaped[param.escapeParamName] {
@@ -225,7 +226,7 @@ func escapePrologue(prgrm *ast.CXProgram, params []escapeParam, escaped map[stri
 			param.escapeParamSignature.NameGid = hidden
 		}
 		_, line := ast.CXArgumentDebugFileLine(prgrm, source.ArgDetails)
-		_, specs := ast.ArgumentMake(prgrm, param.escapeParamName, CurrentFile, line)
+		_, specs := ast.ArgumentMake(prgrm, param.escapeParamName, compileState.CxCompileStateFile, line)
 		specsIndex, specsDetails := specs.Index, specs.ArgDetails
 		*specs = *source
 		specs.Index, specs.ArgDetails = specsIndex, specsDetails
@@ -236,8 +237,8 @@ func escapePrologue(prgrm *ast.CXProgram, params []escapeParam, escaped map[stri
 		specs.PassBy = opcodetable.PassByValue
 		source.NameGid = hidden
 
-		_, declarator := ast.ArgumentMake(prgrm, param.escapeParamName, CurrentFile, line)
-		prologue = append(prologue, LocalDeclare(prgrm, declarator, specs, primaryIdentifierExpressions(prgrm, hidden), true)...)
+		_, declarator := ast.ArgumentMake(prgrm, param.escapeParamName, compileState.CxCompileStateFile, line)
+		prologue = append(prologue, LocalDeclare(compileState, declarator, specs, primaryIdentifierExpressions(compileState, hidden), true)...)
 	}
 	if prologue == nil {
 		return exprs
@@ -247,7 +248,7 @@ func escapePrologue(prgrm *ast.CXProgram, params []escapeParam, escaped map[stri
 
 // escapeDeclare gives a new escaped local the next frame slot, which holds
 // the address of its heap object.
-func escapeDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSig *ast.CXTypeSignature, sym *ast.CXArgument, offset *valuetypes.Pointer) {
+func escapeDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSig *ast.CXTypeSignature, sym *ast.CXArgument, offset *valuetypes.CxMemoryAddress) {
 	slot := *offset
 	if sym != nil {
 		sym.NameGid = typeSig.NameGid
@@ -260,7 +261,8 @@ func escapeDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSig *ast.
 
 // escapeFunction analyzes fn before its body compiles. It returns the escaped
 // names and the body, after the copies of the escaped inputs.
-func escapeFunction(prgrm *ast.CXProgram, fn *ast.CXFunction, inputs, outputs []*ast.CXArgument, exprs []ast.CXExpression) (map[stringpool.StringGid]bool, []ast.CXExpression) {
+func escapeFunction(compileState *CxCompileState, fn *ast.CXFunction, inputs, outputs []*ast.CXArgument, exprs []ast.CXExpression) (map[stringpool.StringGid]bool, []ast.CXExpression) {
+	prgrm := compileState.CxCompileStateAst
 	var params []escapeParam
 	if fnInputs := fn.InputsGet(prgrm); len(fnInputs) != len(inputs) && len(fnInputs) > 0 {
 		receiver := prgrm.CXTypeSignatureFromArrayGet(fnInputs[0])
@@ -278,7 +280,7 @@ func escapeFunction(prgrm *ast.CXProgram, fn *ast.CXFunction, inputs, outputs []
 	if len(escaped) == 0 {
 		return nil, exprs
 	}
-	return escaped, escapePrologue(prgrm, params, escaped, exprs)
+	return escaped, escapePrologue(compileState, params, escaped, exprs)
 }
 
 // escapeUnknownSources is the value of memory the analysis does not follow.

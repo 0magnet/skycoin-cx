@@ -8,5 +8,5 @@ func main () {
 	part1 = "Hello"
 	part2 = "Bye"
 
-	string.PrintLine(string.Concatenation(part1, part2))
+	string.PrintLine(string.StringsConcatenateFof(part1, part2))
 }

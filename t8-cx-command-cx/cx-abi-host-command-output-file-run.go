@@ -25,25 +25,25 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 	case options.hostAbiReplay != "":
 		flagName, outputFilePathText = "--host-abi-replay", options.hostAbiReplay
 	case options.hostAbiRecord == "":
-		prgrm.ProgramCxAbiHost = commandHost
+		prgrm.ProgramRun.CxIrRunCxAbiHost = commandHost
 		if prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
-			prgrm.ProgramCxAbiHost = cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
+			prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
 		}
 		return func() string { return "" }, ""
 	}
-	outputFilePath, err := hostpath.PathFileNew(outputFilePathText)
+	outputFilePath, err := hostpath.HostPathFileMakeFof(outputFilePathText)
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
 	if options.hostAbiReplay != "" {
 		return cxAbiHostCommandOutputFileReadStart(prgrm, flagName, outputFilePath)
 	}
-	file, err := os.OpenFile(outputFilePath.Text(), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	file, err := os.OpenFile(outputFilePath.HostPathTextReadFof(), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
 	host := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor), file)
-	prgrm.ProgramCxAbiHost = host
+	prgrm.ProgramRun.CxIrRunCxAbiHost = host
 	return func() string {
 		err := host.CxAbiHostCommandOutputFileWriterEndWriteFon()
 		if closeError := file.Close(); err == nil {
@@ -66,16 +66,16 @@ func hostAbiCommandHostOf(prgrm *ast.CXProgram, commandHost cxabi.CxAbiHost) cxa
 
 // cxAbiHostCommandOutputFileReadStart gives prgrm the outputs of the output file at outputFilePath. Its live host
 // has no files, so the replay cannot reach one.
-func cxAbiHostCommandOutputFileReadStart(prgrm *ast.CXProgram, flagName string, outputFilePath hostpath.PathFile) (end func() string, problem string) {
-	outputFile, err := os.ReadFile(outputFilePath.Text())
+func cxAbiHostCommandOutputFileReadStart(prgrm *ast.CXProgram, flagName string, outputFilePath hostpath.HostPathFile) (end func() string, problem string) {
+	outputFile, err := os.ReadFile(outputFilePath.HostPathTextReadFof())
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
 	host, err := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), outputFile)
 	if err != nil {
-		return nil, fmt.Sprintf("%s: %s: %v", flagName, outputFilePath.Text(), err)
+		return nil, fmt.Sprintf("%s: %s: %v", flagName, outputFilePath.HostPathTextReadFof(), err)
 	}
-	prgrm.ProgramCxAbiHost = host
+	prgrm.ProgramRun.CxIrRunCxAbiHost = host
 	return func() string {
 		if err := host.CxAbiHostCommandOutputFileReaderDifferenceReadFof(); err != nil {
 			return fmt.Sprintf("%s: %v", flagName, err)

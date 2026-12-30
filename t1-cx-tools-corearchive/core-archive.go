@@ -35,10 +35,10 @@ var LibrarySets = [][]syspackages.PackageLibraryName{
 // FileName returns the file name of the core that links exactly libraries,
 // in number order, for goos: cx-core, then -<library> for each, so
 // cx-core-file-net links file and net.
-func FileName(libraries []syspackages.PackageLibraryName, goos PlatformOperatingSystemName) EntryFileName {
-	coreFileName := CoreName
+func FileName(libraries []syspackages.PackageLibraryName, goos PlatformOperatingSystemName) CxRuntimeExecutableArchiveFileName {
+	coreFileName := CxRuntimeExecutableFileNamePrefix
 	for _, library := range libraries {
-		coreFileName += "-" + EntryFileName(library)
+		coreFileName += "-" + CxRuntimeExecutableArchiveFileName(library)
 	}
 	if goos == "windows" {
 		coreFileName += ".exe"
@@ -57,8 +57,8 @@ func LibraryTags(libraries []syspackages.PackageLibraryName) []string {
 }
 
 // SumsFormat returns the sums file of cores, a map of file name to file.
-func SumsFormat(cores map[EntryFileName][]byte) []byte {
-	coreFileNames := make([]EntryFileName, 0, len(cores))
+func SumsFormat(cores map[CxRuntimeExecutableArchiveFileName][]byte) []byte {
+	coreFileNames := make([]CxRuntimeExecutableArchiveFileName, 0, len(cores))
 	for coreFileName := range cores {
 		coreFileNames = append(coreFileNames, coreFileName)
 	}
@@ -72,37 +72,37 @@ func SumsFormat(cores map[EntryFileName][]byte) []byte {
 }
 
 // SumsParse returns the hash in hex of each file name of a sums file.
-func SumsParse(sums []byte) (map[EntryFileName]EntryHashHexText, error) {
-	hashes := map[EntryFileName]EntryHashHexText{}
+func SumsParse(sums []byte) (map[CxRuntimeExecutableArchiveFileName]CxRuntimeExecutableArchiveFileHashHexText, error) {
+	hashes := map[CxRuntimeExecutableArchiveFileName]CxRuntimeExecutableArchiveFileHashHexText{}
 	for _, line := range bytes.Split(bytes.TrimSuffix(sums, []byte("\n")), []byte("\n")) {
 		hash, coreFileName, found := bytes.Cut(line, []byte("  "))
 		if !found || len(hash) != 2*digest.CxHashSizeBytes || len(coreFileName) == 0 {
 			return nil, fmt.Errorf("%s: bad line %q", SumsFileName, line)
 		}
-		hashes[EntryFileName(coreFileName)] = EntryHashHexText(hash)
+		hashes[CxRuntimeExecutableArchiveFileName(coreFileName)] = CxRuntimeExecutableArchiveFileHashHexText(hash)
 	}
 	return hashes, nil
 }
 
 // SumMatches reports whether core is the file coreFileName of hashes.
-func SumMatches(hashes map[EntryFileName]EntryHashHexText, coreFileName EntryFileName, core []byte) bool {
+func SumMatches(hashes map[CxRuntimeExecutableArchiveFileName]CxRuntimeExecutableArchiveFileHashHexText, coreFileName CxRuntimeExecutableArchiveFileName, core []byte) bool {
 	hash := digest.CxHashOfBytes(core)
-	return hashes[coreFileName] != "" && hashes[coreFileName] == EntryHashHexText(hex.EncodeToString(hash[:]))
+	return hashes[coreFileName] != "" && hashes[coreFileName] == CxRuntimeExecutableArchiveFileHashHexText(hex.EncodeToString(hash[:]))
 }
 
-// Write writes the archive of the cores of directory for goos and goarch,
+// CxRuntimeExecutableArchiveWriteFon writes the archive of the cores of directory for goos and goarch,
 // every core of LibrarySets, to w. The same cores always give the same
 // archive.
-func Write(w io.Writer, directory hostpath.CoreDirectory, goos PlatformOperatingSystemName, goarch PlatformArchitectureName) error {
-	cores := map[EntryFileName][]byte{}
-	var coreFileNames []EntryFileName
+func CxRuntimeExecutableArchiveWriteFon(w io.Writer, directory hostpath.CxRuntimeExecutableDirectory, goos PlatformOperatingSystemName, goarch PlatformArchitectureName) error {
+	cores := map[CxRuntimeExecutableArchiveFileName][]byte{}
+	var coreFileNames []CxRuntimeExecutableArchiveFileName
 	for _, libraries := range LibrarySets {
 		coreFileName := FileName(libraries, goos)
-		corePath, err := directory.CoreFileJoin(string(coreFileName))
+		corePath, err := directory.CxRuntimeExecutableFilePathJoinFof(string(coreFileName))
 		if err != nil {
 			return err
 		}
-		core, err := os.ReadFile(corePath.Text())
+		core, err := os.ReadFile(corePath.HostPathTextReadFof())
 		if err != nil {
 			return err
 		}
@@ -114,7 +114,7 @@ func Write(w io.Writer, directory hostpath.CoreDirectory, goos PlatformOperating
 		return err
 	}
 	archive := tar.NewWriter(encoder)
-	entryWrite := func(entryFileName EntryFileName, mode int64, content []byte) error {
+	entryWrite := func(entryFileName CxRuntimeExecutableArchiveFileName, mode int64, content []byte) error {
 		header := &tar.Header{Name: string(entryFileName), Mode: mode, Size: int64(len(content)), Format: tar.FormatUSTAR}
 		if err := archive.WriteHeader(header); err != nil {
 			return err
@@ -139,12 +139,12 @@ func Write(w io.Writer, directory hostpath.CoreDirectory, goos PlatformOperating
 	return encoder.Close()
 }
 
-// errEntryMissing is the error of CoreExtract for an entry the archive lacks.
+// errEntryMissing is the error of CxRuntimeExecutableExtractFof for an entry the archive lacks.
 var errEntryMissing = errors.New("not in the core archive")
 
 // entryRead returns the entry entryFileName of archive, reading the stream
 // only up to it.
-func entryRead(archive []byte, entryFileName EntryFileName) ([]byte, error) {
+func entryRead(archive []byte, entryFileName CxRuntimeExecutableArchiveFileName) ([]byte, error) {
 	decoder, err := zstd.NewReader(bytes.NewReader(archive), zstd.WithDecoderConcurrency(1), zstd.WithDecoderMaxWindow(windowBytes))
 	if err != nil {
 		return nil, err
@@ -159,20 +159,20 @@ func entryRead(archive []byte, entryFileName EntryFileName) ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("core archive: %w", err)
 		}
-		if EntryFileName(header.Name) == entryFileName {
+		if CxRuntimeExecutableArchiveFileName(header.Name) == entryFileName {
 			return io.ReadAll(entries)
 		}
 	}
 }
 
-// Platform returns the goos/goarch of the cores of archive.
-func Platform(archive []byte) (PlatformText, error) {
+// CxRuntimeExecutableArchivePlatformReadFof returns the goos/goarch of the cores of archive.
+func CxRuntimeExecutableArchivePlatformReadFof(archive []byte) (PlatformText, error) {
 	platform, err := entryRead(archive, PlatformFileName)
 	return PlatformText(bytes.TrimSuffix(platform, []byte("\n"))), err
 }
 
-// Sums returns the hashes of the sums file of archive.
-func Sums(archive []byte) (map[EntryFileName]EntryHashHexText, error) {
+// CxRuntimeExecutableArchiveFileHashesReadFof returns the hashes of the sums file of archive.
+func CxRuntimeExecutableArchiveFileHashesReadFof(archive []byte) (map[CxRuntimeExecutableArchiveFileName]CxRuntimeExecutableArchiveFileHashHexText, error) {
 	sums, err := entryRead(archive, SumsFileName)
 	if err != nil {
 		return nil, err
@@ -180,10 +180,10 @@ func Sums(archive []byte) (map[EntryFileName]EntryHashHexText, error) {
 	return SumsParse(sums)
 }
 
-// CoreExtract returns the core coreFileName of archive after checking it
+// CxRuntimeExecutableExtractFof returns the core coreFileName of archive after checking it
 // against the sums file of the archive.
-func CoreExtract(archive []byte, coreFileName EntryFileName) ([]byte, error) {
-	hashes, err := Sums(archive)
+func CxRuntimeExecutableExtractFof(archive []byte, coreFileName CxRuntimeExecutableArchiveFileName) ([]byte, error) {
+	hashes, err := CxRuntimeExecutableArchiveFileHashesReadFof(archive)
 	if err != nil {
 		return nil, err
 	}

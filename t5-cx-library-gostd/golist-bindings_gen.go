@@ -10,31 +10,31 @@ import (
 )
 
 // golistFunctions are the functions of container/list that CX calls as sys/golist.
-func golistFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "golist.ElementNew", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGolistElementNew},
-		{FunctionName: "golist.ElementNext", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGolistElementNext},
-		{FunctionName: "golist.ElementPrev", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGolistElementPrev},
-		{FunctionName: "golist.ElementValue", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGolistElementValue},
-		{FunctionName: "golist.ElementValueSet", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGolistElementValueSet},
-		{FunctionName: "golist.ListBack", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGolistListBack},
-		{FunctionName: "golist.ListFront", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGolistListFront},
-		{FunctionName: "golist.ListInit", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGolistListInit},
-		{FunctionName: "golist.ListInsertAfter", FunctionInputs: "i32 i32 i32", FunctionOutputs: "i32", FunctionRun: opGolistListInsertAfter},
-		{FunctionName: "golist.ListInsertBefore", FunctionInputs: "i32 i32 i32", FunctionOutputs: "i32", FunctionRun: opGolistListInsertBefore},
-		{FunctionName: "golist.ListLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGolistListLen},
-		{FunctionName: "golist.ListMoveAfter", FunctionInputs: "i32 i32 i32", FunctionOutputs: "", FunctionRun: opGolistListMoveAfter},
-		{FunctionName: "golist.ListMoveBefore", FunctionInputs: "i32 i32 i32", FunctionOutputs: "", FunctionRun: opGolistListMoveBefore},
-		{FunctionName: "golist.ListMoveToBack", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGolistListMoveToBack},
-		{FunctionName: "golist.ListMoveToFront", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGolistListMoveToFront},
-		{FunctionName: "golist.ListPushBack", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGolistListPushBack},
-		{FunctionName: "golist.ListPushBackList", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGolistListPushBackList},
-		{FunctionName: "golist.ListPushFront", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGolistListPushFront},
-		{FunctionName: "golist.ListPushFrontList", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGolistListPushFrontList},
-		{FunctionName: "golist.ListRemove", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGolistListRemove},
-		{FunctionName: "golist.New", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGolistNew},
-		{FunctionName: "golist.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "golist.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func golistFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "golist.ElementNew", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistElementNew},
+		{RegisteredFunctionDefinitionName: "golist.ElementNext", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistElementNext},
+		{RegisteredFunctionDefinitionName: "golist.ElementPrev", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistElementPrev},
+		{RegisteredFunctionDefinitionName: "golist.ElementValue", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistElementValue},
+		{RegisteredFunctionDefinitionName: "golist.ElementValueSet", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGolistElementValueSet},
+		{RegisteredFunctionDefinitionName: "golist.ListBack", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListBack},
+		{RegisteredFunctionDefinitionName: "golist.ListFront", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListFront},
+		{RegisteredFunctionDefinitionName: "golist.ListInit", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListInit},
+		{RegisteredFunctionDefinitionName: "golist.ListInsertAfter", RegisteredFunctionDefinitionInputs: "i32 i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListInsertAfter},
+		{RegisteredFunctionDefinitionName: "golist.ListInsertBefore", RegisteredFunctionDefinitionInputs: "i32 i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListInsertBefore},
+		{RegisteredFunctionDefinitionName: "golist.ListLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListLen},
+		{RegisteredFunctionDefinitionName: "golist.ListMoveAfter", RegisteredFunctionDefinitionInputs: "i32 i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGolistListMoveAfter},
+		{RegisteredFunctionDefinitionName: "golist.ListMoveBefore", RegisteredFunctionDefinitionInputs: "i32 i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGolistListMoveBefore},
+		{RegisteredFunctionDefinitionName: "golist.ListMoveToBack", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGolistListMoveToBack},
+		{RegisteredFunctionDefinitionName: "golist.ListMoveToFront", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGolistListMoveToFront},
+		{RegisteredFunctionDefinitionName: "golist.ListPushBack", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListPushBack},
+		{RegisteredFunctionDefinitionName: "golist.ListPushBackList", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGolistListPushBackList},
+		{RegisteredFunctionDefinitionName: "golist.ListPushFront", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListPushFront},
+		{RegisteredFunctionDefinitionName: "golist.ListPushFrontList", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGolistListPushFrontList},
+		{RegisteredFunctionDefinitionName: "golist.ListRemove", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistListRemove},
+		{RegisteredFunctionDefinitionName: "golist.New", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGolistNew},
+		{RegisteredFunctionDefinitionName: "golist.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "golist.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

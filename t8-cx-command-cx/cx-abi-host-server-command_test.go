@@ -26,7 +26,7 @@ import "sys/cx_host_abi"
 import "sys/os"
 
 func main() {
-	global cx_host_abi.buffer_memory
+	global cx_host_abi.byte_buffer_memory
 	var number i64
 	var nanoseconds i64
 	var file i64
@@ -34,27 +34,27 @@ func main() {
 	var error i64
 	var errors i64
 	var sum i64
-	printf("the file is here before: %v\n", os.Open("same") >= 0)
+	printf("the file is here before: %v\n", os.FileWithReadAccessOpenFon("same") >= 0)
 	path, error1 := cx_host_abi.string_create("same")
 	buffer, address, error2 := cx_host_abi.byte_buffer_create(1L)
 	errors = error1 + error2
 	for i := 0; i < 200; i++ {
-		number, error = cx_host_abi.random_number_i64_generate()
+		number, error = cx_host_abi.random_number_generate_i64()
 		errors = errors + error
-		nanoseconds, error = cx_host_abi.clock_wall_nanoseconds_read()
+		nanoseconds, error = cx_host_abi.clock_wall_read_nanoseconds()
 		errors = errors + error
-		cx_host_abi.buffer_memory[address] = i64.ui8(number % 128L)
-		sum = sum + number % 1000L + nanoseconds % 1000000L + ui8.i64(cx_host_abi.buffer_memory[address])
-		file, error = cx_host_abi.file_create(path)
+		cx_host_abi.byte_buffer_memory[address] = i64.ui8(number % 128L)
+		sum = sum + number % 1000L + nanoseconds % 1000000L + ui8.i64(cx_host_abi.byte_buffer_memory[address])
+		file, error = cx_host_abi.os_file_create(path)
 		errors = errors + error
-		count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 1L)
-		errors = errors + error + cx_host_abi.file_close(file)
-		cx_host_abi.buffer_memory[address] = 0UB
-		file, error = cx_host_abi.file_read_access_open(path)
+		count, error = cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(file, 0L, buffer, 0L, 1L)
+		errors = errors + error + cx_host_abi.os_file_descriptor_close(file)
+		cx_host_abi.byte_buffer_memory[address] = 0UB
+		file, error = cx_host_abi.os_file_open_with_read_access(path)
 		errors = errors + error
-		count, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, 1L)
-		errors = errors + error + cx_host_abi.file_close(file)
-		test(cx_host_abi.buffer_memory[address], i64.ui8(number % 128L), "the byte of another environment")
+		count, error = cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer(file, 0L, buffer, 0L, 1L)
+		errors = errors + error + cx_host_abi.os_file_descriptor_close(file)
+		test(cx_host_abi.byte_buffer_memory[address], i64.ui8(number % 128L), "the byte of another environment")
 	}
 	printf("errors %d, sum %d, last %d at %d\n", errors, sum, number, nanoseconds)
 }
@@ -148,7 +148,7 @@ func TestIntegrationServerAgentsEnvironments(t *testing.T) {
 			t.Error("the second run gets the random numbers of the first one")
 		}
 	}
-	for _, commandType := range []cxabi.CxAbiCommandStructTypeCode{cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunStart, cxabihostserver.CxAbiHostServerCommandStructTypeCodeHostStateRemove} {
+	for _, commandType := range []cxabi.CxAbiCommandStructTypeCode{cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, cxabihostserver.CxAbiHostServerCommandStructTypeCodeHostStateRemove} {
 		agents[1].serverCommandTestAgentOutputWant(t, cxabi.CxAbiCommandStructErrorCodeHostStateGidInvalid, commandType, 3, nil, environments[0].hostStateGid)
 	}
 	options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 1700000000000000000}
@@ -187,8 +187,8 @@ func TestIntegrationServerComputerRefused(t *testing.T) {
 	programRunTestProgramWrite(t, directory, "secret.cx", "package secret\n\nfunc Number() (number i32) {\n\tnumber = 4321\n}\n")
 	for _, source := range []string{
 		"package main\n\nimport \"../../../../../../../../../.." + strings.ReplaceAll(directory, "\\", "/") + "\"\n\nfunc main() {\n\tprintf(\"%d\\n\", secret.Number())\n}\n",
-		"package main\n\nimport \"sys/osproc\"\n\nfunc main() {\n\terror, exitCode, output := osproc.Run(\"echo 4321\", 100, 1000, \"\")\n\tprintf(\"%s\\n\", output)\n}\n",
-		"package main\n\nimport \"sys/net\"\n\nfunc main() {\n\tprintf(\"%d\\n\", net.Update(1))\n}\n",
+		"package main\n\nimport \"sys/osproc\"\n\nfunc main() {\n\terror, exitCode, output := osproc.CommandWithJoinedOutputExecuteFon(\"echo 4321\", 100, 1000, \"\")\n\tprintf(\"%s\\n\", output)\n}\n",
+		"package main\n\nimport \"sys/net\"\n\nfunc main() {\n\tprintf(\"%d\\n\", net.SocketEventBatchUpdateFon(1))\n}\n",
 	} {
 		agent.serverCommandTestAgentRunStart(t, hostStateGid, source)
 		if exitCode, printed := agent.serverCommandTestAgentRunEnd(t, hostStateGid); exitCode == valuetypes.CXSuccess || strings.Contains(printed, "4321\n") {
@@ -217,14 +217,14 @@ func main() {
 	var number i64
 	var error i64
 	for i := 0; i < 3000000; i++ {
-		number, error = cx_host_abi.random_number_i64_generate()
+		number, error = cx_host_abi.random_number_generate_i64()
 	}
 	printf("%d %d\n", number, error)
 }
 `
 
 // BenchmarkServerRunCommands runs 3000000 commands of CX code, inside of the server and
-// with ProgramRun alone.
+// with SourceFilesExecuteFon alone.
 func BenchmarkServerRunCommands(b *testing.B) {
 	b.Run("server", func(b *testing.B) {
 		address, keys := serverCommandTestStart(b, 1, 1)
@@ -238,7 +238,7 @@ func BenchmarkServerRunCommands(b *testing.B) {
 		for b.Loop() {
 			host, _ := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMakeFof(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{})
 			var stdout bytes.Buffer
-			if code := ProgramRun([]string{"--enable=" + cxAbiHostServerLibraries}, ProgramRunOptions{ProgramRunOptionsSourceText: serverCommandBenchmarkSource, ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsCxAbiHost: host}); code != valuetypes.CXSuccess {
+			if code := SourceFilesExecuteFon([]string{"--enable=" + cxAbiHostServerLibraries}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsSourceText: serverCommandBenchmarkSource, SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsCxAbiHost: host}); code != valuetypes.CXSuccess {
 				b.Fatalf("exit %d %s", code, stdout.String())
 			}
 		}

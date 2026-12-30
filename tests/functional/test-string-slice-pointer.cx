@@ -14,8 +14,8 @@ func main() {
 	*p = append(*p, "b")
 	add(p, "c")
 	test(len(s), 3, "appends through a *[]str reach the slice")
-	test(string.EqualityByByteValue(s[1], "b"), true, "second element")
-	test(string.EqualityByByteValue((*p)[2], "c"), true, "element read through the pointer")
+	test(string.BytesEqualToCheckFof(s[1], "b"), true, "second element")
+	test(string.BytesEqualToCheckFof((*p)[2], "c"), true, "element read through the pointer")
 	add(&s, "d")
 	test(len(s), 4, "&s as an argument")
 }

@@ -17,13 +17,13 @@ const clockRandomOldOpcodeSource = `package main
 import "sys/time"
 
 func main() {
-	printf("%d %d\n", time.UnixNano(), time.UnixMilli())
+	printf("%d %d\n", time.UnixTimeInNanosecondsReadFof(), time.UnixTimeInMillisecondsReadFof())
 	printf("%d %d %d %d\n", i8.rand(1B, 100B), i32.rand(-1000, 1000), i64.rand(0L, 1000000L), ui64.rand())
 	f64.print(f64.rand())
 }
 `
 
-// time.UnixNano, time.UnixMilli and the rand opcodes take what the host
+// time.UnixTimeInNanosecondsReadFof, time.UnixTimeInMillisecondsReadFof and the rand opcodes take what the host
 // outputs, so a replay prints the same times and numbers on either loop.
 func TestIntegrationClockRandomOpcodesReplayEqual(t *testing.T) {
 	path := hostAbiProgramWrite(t, clockRandomOldOpcodeSource)
@@ -45,14 +45,15 @@ func TestIntegrationClockRandomOpcodesReplayEqual(t *testing.T) {
 // A host with a seed gives the same numbers on every run and needs no
 // --enable=random.
 func TestFunctionalRandomSeededHost(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	const source = "package main\n\nfunc main() {\n\tprintf(\"%d %d\\n\", i32.rand(0, 1000000), ui64.rand())\n}\n"
 	var outputs []string
 	for _, seed := range []byte{1, 1, 2} {
-		compileRunSources(t, []string{"seeded.cx"}, []string{source})
-		prgrm := astbuild.AST
-		prgrm.ProgramRandomSeeded = true
-		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{seed}).Uint64)
+		compileRunSources(t, compileState, []string{"seeded.cx"}, []string{source})
+		prgrm := compileState.CxCompileStateAst
+		prgrm.ProgramRun.CxIrRunRandomSeeded = true
+		prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{seed}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {
 			if code := programrun.ExecutorRun(prgrm, programrun.ExecutorAuto, nil); code != valuetypes.CXSuccess {
 				t.Errorf("seed %d: exit %d", seed, code)
@@ -67,7 +68,8 @@ func TestFunctionalRandomSeededHost(t *testing.T) {
 // Both loops make the same numbers of every type from the same seed, also for
 // operands in an array and through a pointer, an empty range and the full range.
 func TestFunctionalRandomBothLoopsEqual(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	const source = `package main
 
 func main() {
@@ -94,10 +96,10 @@ func main() {
 `
 	var outputs []string
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
-		compileRunSources(t, []string{"random-loops.cx"}, []string{source})
-		prgrm := astbuild.AST
-		prgrm.ProgramRandomSeeded = true
-		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{7}).Uint64)
+		compileRunSources(t, compileState, []string{"random-loops.cx"}, []string{source})
+		prgrm := compileState.CxCompileStateAst
+		prgrm.ProgramRun.CxIrRunRandomSeeded = true
+		prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{7}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {
 			if code := programrun.ExecutorRun(prgrm, executor, nil); code != valuetypes.CXSuccess {
 				t.Errorf("%s: exit %d", executor, code)

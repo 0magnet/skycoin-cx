@@ -21,55 +21,55 @@ func (terminalBufferTypeInvalid) Error() string {
 // that is not a ui8 array.
 func terminalBufferView(prgrm *ast.CXProgram, cxValue *ast.CXValue) ([]byte, bool) {
 	signature := cxValue.TypeSignature
-	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.UI8 {
+	if signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.CxTypeCodeUi8 {
 		ast.RuntimeFaultRaise(prgrm, terminalBufferTypeInvalid{})
 		return nil, false
 	}
 	return prgrm.Memory[cxValue.Offset : cxValue.Offset+signature.ArraySizeGet(prgrm)], true
 }
 
-func OpOsArgCount(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramTerminal.ArgCount())
+func OpOsCommandLineArgumentCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunTerminal.ArgCount())
 }
 
-func OpOsArgRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsCommandLineArgumentBytesReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if buffer, valid := terminalBufferView(prgrm, &inputs[1]); valid {
-		outputs[0].I32Set(prgrm, prgrm.ProgramTerminal.ArgRead(inputs[0].I32Get(prgrm), buffer))
+		outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunTerminal.ArgRead(inputs[0].I32Get(prgrm), buffer))
 	}
 }
 
-func OpOsInputLineRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsStandardInputLineReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if buffer, valid := terminalBufferView(prgrm, &inputs[0]); valid {
-		outputs[0].I32Set(prgrm, prgrm.ProgramTerminal.InputLineRead(buffer))
+		outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunTerminal.InputLineRead(buffer))
 	}
 }
 
-func OpOsTerminalSizeGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	columns, rows := prgrm.ProgramTerminal.ScreenSizeGet()
+func OpOsTerminalWindowSizeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	columns, rows := prgrm.ProgramRun.CxIrRunTerminal.ScreenSizeGet()
 	outputs[0].I32Set(prgrm, columns)
 	outputs[1].I32Set(prgrm, rows)
 }
 
-func OpOsTerminalClear(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramTerminal.ScreenClear()
+func OpOsTerminalScreenClearFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	prgrm.ProgramRun.CxIrRunTerminal.ScreenClear()
 }
 
-func OpOsTerminalCursorMove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramTerminal.ScreenCursorMove(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm))
+func OpOsTerminalCursorMoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	prgrm.ProgramRun.CxIrRunTerminal.ScreenCursorMove(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm))
 }
 
-func OpOsTerminalCursorVisibleSet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramTerminal.ScreenCursorVisibleSet(inputs[0].BoolGet(prgrm))
+func OpOsTerminalCursorVisibilitySetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	prgrm.ProgramRun.CxIrRunTerminal.ScreenCursorVisibleSet(inputs[0].BoolGet(prgrm))
 }
 
-func OpOsTerminalStyleSet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramTerminal.ScreenStyleSet(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm))
+func OpOsTerminalTextStyleSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	prgrm.ProgramRun.CxIrRunTerminal.ScreenStyleSet(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm))
 }
 
-func OpOsTerminalRawSet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].BoolSet(prgrm, prgrm.ProgramTerminal.ScreenRawSet(inputs[0].BoolGet(prgrm)))
+func OpOsTerminalRawInputModeSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].BoolSet(prgrm, prgrm.ProgramRun.CxIrRunTerminal.ScreenRawSet(inputs[0].BoolGet(prgrm)))
 }
 
-func OpOsTerminalKeyRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramTerminal.ScreenKeyRead())
+func OpOsTerminalPressedKeyCodeReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunTerminal.ScreenKeyRead())
 }

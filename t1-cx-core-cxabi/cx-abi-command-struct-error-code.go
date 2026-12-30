@@ -18,16 +18,16 @@ const (
 	CxAbiCommandStructErrorCodeBufferMemoryFull   CxAbiCommandStructErrorCode = 7
 	CxAbiCommandStructErrorCodeReferenceCountFull CxAbiCommandStructErrorCode = 8
 	// CxAbiCommandStructErrorCodeCommandUnsupported is a command the host of the run does not execute.
-	CxAbiCommandStructErrorCodeCommandUnsupported CxAbiCommandStructErrorCode = 9
-	CxAbiCommandStructErrorCodeFileGidInvalid     CxAbiCommandStructErrorCode = 10
-	CxAbiCommandStructErrorCodeFileMngFull        CxAbiCommandStructErrorCode = 11
-	// CxAbiCommandStructErrorCodeFileAccessRefused is a read of a file opened to write, or a write to
-	// one opened to read.
-	CxAbiCommandStructErrorCodeFileAccessRefused CxAbiCommandStructErrorCode = 12
+	CxAbiCommandStructErrorCodeCommandUnsupported      CxAbiCommandStructErrorCode = 9
+	CxAbiCommandStructErrorCodeOsFileDescriptorInvalid CxAbiCommandStructErrorCode = 10
+	CxAbiCommandStructErrorCodeOsFileDescriptorMngFull CxAbiCommandStructErrorCode = 11
+	// CxAbiCommandStructErrorCodeOsFileDescriptorAccessRefused is a read of a file opened to
+	// write, or a write to one opened to read.
+	CxAbiCommandStructErrorCodeOsFileDescriptorAccessRefused CxAbiCommandStructErrorCode = 12
 )
 
 // The errors of the host ABIs of the LLM, docs/CxHostAbiLlm.md. The last two end the
-// run at decode_tokens-read, see CxAbiCommandStructErrorCodeRunEndCheckFof.
+// run at llm-decode_read-decoded-tokens, see CxAbiCommandStructErrorCodeRunEndCheckFof.
 const (
 	CxAbiCommandStructErrorCodeLlmContextGidInvalid CxAbiCommandStructErrorCode = 13
 	CxAbiCommandStructErrorCodeLlmTokenMemoryFull   CxAbiCommandStructErrorCode = 14

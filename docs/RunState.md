@@ -6,6 +6,23 @@ Two runs must not share anything that changes.
 [ObjectModel.md](ObjectModel.md) gives the rules for the program as the
 compiler sees it. This page gives the same rules for the program as it runs.
 
+## Several runs of one program
+
+A host that wants N runs of one program compiles it once.
+
+1. `ast.CXProgramRunMakeFon(compiled)` gives a run with its own memory, stack,
+   heap and call stack. The compiled program does not change after that.
+2. The host sets the files, the writers and the step limit of the run in its
+   `ProgramRun`. Nothing of the host of the compiled program is copied.
+3. `programrun.ExecutorRunPlanBuild(run, executor)` prepares it. The host builds
+   one plan at a time.
+4. `programrun.ExecutorRunPlanRun(run, &plan, arguments)` runs it. The runs can go
+   on at the same time, each on its own goroutine.
+5. `ast.ProgramMemoryRelease(run)` gives the memory of a run that ended to the next one.
+
+`TestFunctionalProgramRunsConcurrent` in `t7-cx-command-embedding` does this, and
+`make test-race` runs it under the race detector of Go.
+
 ## The four parts
 
 * **One state struct.** `CxRunState` in `t2-cx-core-runstate` owns everything
@@ -19,7 +36,7 @@ compiler sees it. This page gives the same rules for the program as it runs.
   an object is not kept over a call. The gid is kept.
 
 A gid that is too old, or that belongs to another type, finds nothing.
-`HashStateGidFault` then gives an error that names the gid, the type and the
+`HashStateGidFaultReadFof` then gives an error that names the gid, the type and the
 slot, such as `HashState gid 0x2400000100000000 is too old, slot 0 is at
 generation 2`.
 
@@ -28,7 +45,7 @@ generation 2`.
 run differs in two ways. It has a fixed number of slots, so a run cannot take
 memory without end. A bad gid gives nil and no failed assert, because a CX
 program can pass any number. Some opcodes give a program an `i32` and not a
-gid. `HashStateGidOfIndex` turns that number into the gid of the live object.
+gid. `HashStateGidOfIndexFindFof` turns that number into the gid of the live object.
 
 ## The state of a library
 
@@ -43,26 +60,28 @@ releases its objects through its managers.
 | hashes of the cipher library | `HashStateMng`, `HashTable` | `t1-cx-core-cipherstate`, `t4-cx-library-cipher` |
 | environments of the host in memory | `CxAbiHostStateMng`, held by the Go program that embeds cx | `t1-cx-core-cxabi` |
 | agents and runs of the server | `CxAbiHostServerState`, with `CxAbiHostConnectionMng` | `t3-cx-host-cxabihostserver` |
-| processes of `osproc.RunStart` | `CommandRunMng` | `t1-cx-library-osprocstate` |
+| processes of `osproc.CommandStartFon` | `CommandRunMng` | `t1-cx-library-osprocstate` |
 | where the net library reads from | `NetSource` | `t2-cx-core-runstate` |
 | types that reflect, serialize and meta read | `ReflectTableRunState` | `t3-cx-core-ast` |
 | images of the cxir library | `LibraryState` | `t4-cx-library-cxiropcodes` |
+| source files, programs and errors of the compiler library | `LibraryState` | `t4-cx-library-compileropcodes` |
 | compiled regular expressions | `CompiledMng`, `LibraryState` | `t4-cx-library-regexp` |
 | Go objects that a program holds by number | `objectReferenceTable` | `t5-cx-library-gostd` |
 | windows, events, fonts, pictures and callbacks | `RunState` | `t5-cx-library-graphics` |
 
 The tables of the graphics library are not made by the generator yet. One text
 buffer for the GL calls still belongs to the process.
-The compiler library, the JavaScript library and the shell also have one state
+The JavaScript library and the shell also have one state
 for the process. No other such program runs before a program that calls one of
-them ends.
+them ends. The compiler library and the Go compiler it calls have their state per
+run, but the compiler reads the flags of cx, so its programs wait for each other too.
 
 ## What a run does
 
 `CxRunState.CxRunStateCodeRead` says what a run does now. It is one number with one
 name, not a state and a reason, so two values cannot disagree. Both loops write
 the same field. Any goroutine may read it while the program runs. A host of
-`ProgramRun` gives a `ProgramRunStateReader` in its options. The program cannot
+`SourceFilesExecuteFon` gives a `SourceFilesExecuteStateReader` in its options. The program cannot
 read the state, as it would differ from run to run.
 
 | Number | Name | The run |
@@ -83,7 +102,7 @@ read the state, as it would differ from run to run.
 | 14 | `library-turn-wait` | waits for another run that uses a library with one state for the process |
 | 17 | `test-failure-report` | waits until its caller has printed a failed test |
 | 18 | `ended-return` | has ended, `main` returned |
-| 19 | `ended-exit` | has ended with `os.Exit` |
+| 19 | `ended-exit` | has ended with `os.CxIrRunExitFon` |
 | 20 | `ended-fault` | has ended with a runtime error |
 | 21 | `ended-assert` | has ended with `panic`, `panicIf` or `panicIfNot` |
 | 22 | `ended-stop-request` | was stopped by its host |
@@ -120,8 +139,8 @@ run host-command-execute : 100 times, 0.802ms
 run host-answer-wait : 1 times, 103.962ms
 ```
 
-A Go program sets `ProgramRunStateReaderCounted` and calls
-`ProgramRunStateReaderCountRead`. The time comes from the clock of the host, read
+A Go program sets `SourceFilesExecuteStateReaderCounted` and calls
+`SourceFilesExecuteStateReaderCountReadFof`. The time comes from the clock of the host, read
 at each change of the state. It never reaches the program, its record or its
 replay. Two clock reads take about 65 ns, so with a profile a short command
 takes about twice as long. Without a profile no clock is read.

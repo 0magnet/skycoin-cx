@@ -7,7 +7,7 @@ everywhere.
 
 ## The vm on a microcontroller
 
-`cx build --target=image` writes the `ir.Image` that vm runs, the image of
+`cx build --target=image` writes the `ir.CxIrImage` that vm runs, the image of
 [IR.md](IR.md#the-runtime-image), to a file. `t4-cx-command-image` is a vm
 runner with no parser, compiler or AST, which runs such a file. It imports
 the vm, the image and the constants only, so it builds with TinyGo for a
@@ -19,7 +19,7 @@ go build -tags=cxcore -o cx-core-image ./t4-cx-command-image
 ./cx-core-image program.cximage
 ```
 
-cx-core-image checks every image with `ir.ImageCheck` before it runs it,
+cx-core-image checks every image with `ir.CxIrImageCheckFon` before it runs it,
 see [The image check](IR.md#the-image-check), and refuses a damaged one.
 
 On a board the image is embedded. The `cximageembed` tag embeds

@@ -10,27 +10,27 @@ import (
 // Parse Structs
 // - takes in structs from cx/cmd/declaration_extractor
 // - adds structs to AST
-func StructsParse(files []*packageloader.File, structs []declarationextractor.StructDeclaration) error {
-	prgrm := astbuild.AST
+func StructsParse(compileState *astbuild.CxCompileState, files []*packageloader.File, structs []declarationextractor.StructDeclaration) error {
+	prgrm := compileState.CxCompileStateAst
 
 	// Get Package
 	for _, strct := range structs {
 
-		pkgNameGid := astbuild.AST.CXProgramNameIntern(ast.CXNameText(strct.PackageName))
-		pkg, err := astbuild.AST.PackageGet(pkgNameGid)
+		pkgNameGid := compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(strct.PackageName))
+		pkg, err := compileState.CxCompileStateAst.PackageGet(pkgNameGid)
 
 		// If package is not found
 		if err != nil {
 
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now a constructor call, site S1522.
 			newPkg := ast.PackageMake(pkgNameGid)
-			// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 			// Now an arena insert, site S1523.
-			pkgIdx := astbuild.AST.PackageAdd(newPkg)
-			// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+			pkgIdx := compileState.CxCompileStateAst.PackageAdd(newPkg)
+			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 			// Now an arena getter, site S1524.
-			newPkg, err = astbuild.AST.PackageFromArrayGet(pkgIdx)
+			newPkg, err = compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 
 			if err != nil {
 				return err
@@ -41,14 +41,14 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 		}
 
 		// Select Package to Add to AST
-		astbuild.AST.SelectPackage(pkgNameGid)
+		compileState.CxCompileStateAst.SelectPackage(pkgNameGid)
 
-		// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+		// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 		// Now a constructor call, site S1525.
-		structCX := ast.StructMake(astbuild.AST.CXProgramNameIntern(ast.CXNameText(strct.StructName)))
+		structCX := ast.StructMake(compileState.CxCompileStateAst.CXProgramNameIntern(ast.CXNameText(strct.StructName)))
 		structCX.Package = ast.CXPackageIndex(pkg.Index)
 
-		pkg = pkg.StructAdd(astbuild.AST, structCX)
+		pkg = pkg.StructAdd(compileState.CxCompileStateAst, structCX)
 
 		src, err := SourceBytesGet(files, strct.FileName)
 		if err != nil {
@@ -61,7 +61,7 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 
 			structFieldLine := src[strctFieldDec.StartOffset : strctFieldDec.StartOffset+strctFieldDec.SizeBytes]
 
-			structFieldSpecifier, err := ParameterDeclarationParse(prgrm, structFieldLine, pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(strct.FileName)), strctFieldDec.LineSourceIndex)
+			structFieldSpecifier, err := ParameterDeclarationParse(compileState, structFieldLine, pkg, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(strct.FileName)), strctFieldDec.LineSourceIndex)
 			if err != nil {
 				return err
 			}
@@ -69,7 +69,7 @@ func StructsParse(files []*packageloader.File, structs []declarationextractor.St
 			structFields = append(structFields, structFieldSpecifier)
 		}
 
-		astbuild.StructDeclare(astbuild.AST, ast.CXNameText(strct.StructName), structFields, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(strct.FileName)), strct.LineSourceIndex, 0)
+		astbuild.StructDeclare(compileState, ast.CXNameText(strct.StructName), structFields, prgrm.CXProgramSourceFileIntern(ast.CXSourceFilePathText(strct.FileName)), strct.LineSourceIndex, 0)
 
 	}
 	return nil

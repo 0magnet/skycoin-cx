@@ -19,11 +19,11 @@ func ErrorHeader(fileName ast.CXSourceFilePathText, lineSourceIndex int) ErrorHe
 }
 
 // RuntimeErrorPrint prints the runtime error recorded in
-// prgrm.RuntimeError and returns its exit code. The record must be raised.
+// prgrm.ProgramRun.CxIrRunRuntimeError and returns its exit code. The record must be raised.
 func RuntimeErrorPrint(prgrm *ast.CXProgram) int {
-	record := &prgrm.RuntimeError
-	call := prgrm.CallStack[record.RuntimeErrorRecordCall]
-	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(call.Function).Expressions, record.RuntimeErrorRecordLine)
+	record := &prgrm.ProgramRun.CxIrRunRuntimeError
+	call := prgrm.ProgramRun.CxIrRunCallStack[record.RuntimeErrorRecordCall]
+	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).Expressions, record.RuntimeErrorRecordLine)
 	fileName := prgrm.CXProgramSourceFileText(cxLine.FileName)
 
 	if record.RuntimeErrorRecordAssertLine {
@@ -40,8 +40,8 @@ func RuntimeErrorPrint(prgrm *ast.CXProgram) int {
 
 // printerHeapBytes returns the bytes of the CX string at heapOffset, nil
 // for the empty string, as types.ObjectRead reads them.
-func printerHeapBytes(prgrm *ast.CXProgram, heapOffset valuetypes.Pointer) []byte {
-	if heapOffset != 0 && heapOffset.Valid() {
+func printerHeapBytes(prgrm *ast.CXProgram, heapOffset valuetypes.CxMemoryAddress) []byte {
+	if heapOffset != 0 && heapOffset.CxMemoryAddressValidCheckFof() {
 		return valuetypes.ObjectPayloadRead(prgrm.Memory, heapOffset)
 	}
 	return nil

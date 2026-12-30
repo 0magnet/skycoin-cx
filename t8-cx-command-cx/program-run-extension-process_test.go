@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// programRunExtensionProcess is a program a test runs through ProgramRun. The
+// programRunExtensionProcess is a program a test runs through SourceFilesExecuteFon. The
 // output and the code are read after programRunExtensionProcessEnd closes.
 type programRunExtensionProcess struct {
 	programRunExtensionProcessOutput bytes.Buffer

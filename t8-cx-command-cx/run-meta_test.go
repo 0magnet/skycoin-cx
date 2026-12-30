@@ -35,21 +35,21 @@ func main() {
 	var i i32
 	name[0] = 97UB
 	name[1] = 98UB
-	t = reflect.CxTypeOfValueGet(number)
+	t = reflect.CxValueTypeReadFof(number)
 	for i = 0; i < 100; i++ {
-		n = meta.CxStringPoolTextAppend(name, 2)
-		f = meta.CxFunctionDefinitionBegin(n)
-		total = total + meta.CxFunctionDefinitionInputAppend(f, n, t) + meta.CxFunctionDefinitionOutputAppend(f, 0L, meta.CxArrayTypeCreate(t, 2))
-		total = total + meta.CxFunctionDefinitionFinish(f)
-		s = meta.CxStructDefinitionBegin(n)
-		total = total + meta.CxStructDefinitionFieldAppend(s, n, t) + meta.CxStructDefinitionMethodAppend(s, n, f)
-		total = total + meta.CxStructDefinitionFinish(s)
-		if meta.CxPointerTypeCreate(meta.CxSliceTypeCreate(s)) == 0L {
+		n = meta.CxStringPoolTextAppendFon(name, 2)
+		f = meta.CxFunctionDefinitionStartFon(n)
+		total = total + meta.CxFunctionDefinitionInputAppendFon(f, n, t) + meta.CxFunctionDefinitionOutputAppendFon(f, 0L, meta.CxArrayTypeCreateFon(t, 2))
+		total = total + meta.CxFunctionDefinitionFinishFon(f)
+		s = meta.CxStructDefinitionStartFon(n)
+		total = total + meta.CxStructDefinitionFieldAppendFon(s, n, t) + meta.CxStructDefinitionMethodAppendFon(s, n, f)
+		total = total + meta.CxStructDefinitionFinishFon(s)
+		if meta.CxPointerTypeCreateFon(meta.CxSliceTypeCreateFon(s)) == 0L {
 			total = total - 1
 		}
-		total = total + serialize.CxSerializeValueEncode(number, s, buffer)
-		p = meta.CxPackageDefinitionBegin(n)
-		total = total + meta.CxPackageDefinitionFinish(p)
+		total = total + serialize.CxValueToBytesEncodeFon(number, s, buffer)
+		p = meta.CxPackageDefinitionStartFon(n)
+		total = total + meta.CxPackageDefinitionFinishFon(p)
 	}
 	printf("%d\n", total)
 }
@@ -57,25 +57,26 @@ func main() {
 
 // runMetaCompile compiles source with the reflect, serialize and meta
 // libraries enabled.
-func runMetaCompile(tb testing.TB, source string) *ast.CXProgram {
-	compileRunProgram(tb, runBenchProgram{name: "meta", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeMeta] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	return astbuild.AST
+func runMetaCompile(tb testing.TB, compileState *astbuild.CxCompileState, source string) *ast.CXProgram {
+	compileRunProgram(tb, compileState, runBenchProgram{name: "meta", source: source})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeReflect] = true
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeSerialize] = true
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeMeta] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	return compileState.CxCompileStateAst
 }
 
 // TestFunctionalRunMetaAllocs fails when a meta function allocates Go memory on the
 // old loop. The table and its room are built once before the run (D151).
 func TestFunctionalRunMetaAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		prgrm := runMetaCompile(t, runMetaSource)
+		prgrm := runMetaCompile(t, compileState, runMetaSource)
 		interpreter.RunPrepare(prgrm)
 		compiled = append(compiled, prgrm)
 	}
@@ -97,17 +98,18 @@ func TestFunctionalRunMetaAllocs(t *testing.T) {
 // TestFunctionalRunVmMetaAllocs fails when the meta functions do not lower or
 // allocate on vm.
 func TestFunctionalRunVmMetaAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	runMetaCompile(t, runMetaSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	initProgram(compileState)
+	runMetaCompile(t, compileState, runMetaSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 	allocs := testing.AllocsPerRun(3, func() {
-		machine.Reset()
-		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		machine.CxIrVirtualMachineResetFon()
+		if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})

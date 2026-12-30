@@ -102,7 +102,7 @@ document or check script.
     and a program must still import it explicitly (`import "sys/string"`).
     Using a `sys/` package without the import, or importing it without
     `sys/`, is a compile error. Its functions have verbose upper camel case
-    names, for example `string.OrderingByByteValue`, and are never exposed
+    names, for example `string.BytesOrderCompareFof`, and are never exposed
     as operators. `packages.DefaultPackages` in t0-cx-core-syspackages lists them. See
     #380 and #379.
 15. **GC reach.** The vm executor (`t3-cx-runtime-vm`) and the IR base
@@ -120,7 +120,7 @@ document or check script.
     from the library down, `constants.OpcodeCipherHashStateNew`. Nothing is
     loaded or registered at run time (decision D119). The loader refuses a
     program that uses an opcode of a library its run does not enable, once
-    before the run, so the run loop never checks a library. `osproc.Run` of the
+    before the run, so the run loop never checks a library. `osproc.CommandWithJoinedOutputExecuteFon` of the
     osproc library is still called through the opcode `LibraryCall` with a
     library number and a function number, and the run checks at every
     call that the library is enabled. The other osproc functions are
@@ -149,7 +149,7 @@ document or check script.
     of an enclosing block. The compiler keeps the statements in
     `t4-cx-compiler-astbuild/scope-global-declare.go`, checks each use where a body resolves
     a global (`GlobalSymbolGet`) and each declaration where it enters the
-    symbol table (`SymbolsTableUpdate`).
+    symbol table (`SymbolTableSymbolAddFon`).
     `import "pkg"` reaches the members of `pkg` only as `pkg.name`. An
     import into scope, `import . "pkg"` or `import (a, b) "pkg"` for the
     package and `import file . "pkg"` or `import file (a, b) "pkg"` for

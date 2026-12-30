@@ -9,14 +9,14 @@ import (
 	"sync/atomic"
 )
 
-// ThreadAvailable says that this build runs a second thread for ModeThread.
-// TinyGo, js and wasip1 builds run one, and ModeThread writes as ModeInstant.
+// ThreadAvailable says that this build runs a second thread for CxIrRunOutputModeThread.
+// TinyGo, js and wasip1 builds run one, and CxIrRunOutputModeThread writes as CxIrRunOutputModeInstant.
 const ThreadAvailable = true
 
-// ringSize is the size of the ring of ModeThread, a power of two.
+// ringSize is the size of the ring of CxIrRunOutputModeThread, a power of two.
 const ringSizeBytes = 1 << 16
 
-// ring is the shared buffer of ModeThread. The program thread copies into it
+// ring is the shared buffer of CxIrRunOutputModeThread. The program thread copies into it
 // and advances ringWritten with an atomic store, and the writing thread
 // writes up to it and advances ringDrained. A push waits only when the ring
 // is full.

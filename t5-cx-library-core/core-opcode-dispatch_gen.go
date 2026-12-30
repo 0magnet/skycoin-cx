@@ -10,10 +10,10 @@ import (
 	printer "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 )
 
-// CoreOpcodeDispatch runs opcode code of the core on its operands, the
+// CxLanguageOpcodeExecuteFon runs opcode code of the core on its operands, the
 // handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for
 // an opcode the core does not link (decision D21).
-func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
+func CxLanguageOpcodeExecuteFon(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 1:
 		opcodes.OpIdentity(prgrm, inputs, outputs)
@@ -802,7 +802,7 @@ func CoreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 794:
 		opcodes.OpStrStringOfBytes(prgrm, inputs, outputs)
 	case 879:
-		opcodes.OpOsOutputFlush(prgrm, inputs, outputs)
+		opcodes.OpOsStandardOutputBufferFlushFon(prgrm, inputs, outputs)
 	case 995:
 		opcodes.OpI8Bitnot(prgrm, inputs, outputs)
 	case 996:

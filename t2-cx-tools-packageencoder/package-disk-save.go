@@ -17,11 +17,11 @@ func PackagesToDiskSave(programKey packagestore.BucketKeyText, outputDirectory h
 	if outputDirectory == (hostpath.OutputDirectory{}) {
 		return fmt.Errorf("save packages %s: empty output path", programKey)
 	}
-	stored, err := packageloader.ProgramRead(programKey)
+	stored, err := packageloader.StoredPackagesReadFof(programKey)
 	if err != nil {
 		return err
 	}
-	err = os.Mkdir(outputDirectory.Text(), 0755)
+	err = os.Mkdir(outputDirectory.HostPathTextReadFof(), 0755)
 	if err != nil {
 		return err
 	}
@@ -32,7 +32,7 @@ func PackagesToDiskSave(programKey packagestore.BucketKeyText, outputDirectory h
 			return err
 		}
 		if pkg.Package.PackageName != "main" {
-			packageElement, err := hostpath.PathElementNameNew(string(pkg.Package.PackageName))
+			packageElement, err := hostpath.HostPathElementNameMakeFof(string(pkg.Package.PackageName))
 			if err != nil {
 				return fmt.Errorf("package %s: %w", pkg.Package.PackageName, err)
 			}
@@ -54,12 +54,12 @@ func FilesToDiskSave(pkg packageloader.StoredPackage, packageDirectory hostpath.
 	if packageDirectory == (hostpath.OutputDirectory{}) {
 		return fmt.Errorf("save files of package %s: empty output path", pkg.Package.PackageName)
 	}
-	err := os.MkdirAll(packageDirectory.Text(), 0755)
+	err := os.MkdirAll(packageDirectory.HostPathTextReadFof(), 0755)
 	if err != nil {
 		return err
 	}
 	for _, file := range pkg.Files {
-		fileElement, err := hostpath.PathElementNameNew(string(file.FileName))
+		fileElement, err := hostpath.HostPathElementNameMakeFof(string(file.FileName))
 		if err != nil {
 			return fmt.Errorf("file %s of package %s: %w", file.FileName, pkg.Package.PackageName, err)
 		}
@@ -67,7 +67,7 @@ func FilesToDiskSave(pkg packageloader.StoredPackage, packageDirectory hostpath.
 		if err != nil {
 			return fmt.Errorf("file %s of package %s: %w", file.FileName, pkg.Package.PackageName, err)
 		}
-		err = os.WriteFile(filePath.Text(), file.Content, 0644)
+		err = os.WriteFile(filePath.HostPathTextReadFof(), file.Content, 0644)
 		if err != nil {
 			return err
 		}

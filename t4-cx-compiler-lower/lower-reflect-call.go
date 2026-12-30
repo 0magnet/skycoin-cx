@@ -20,25 +20,25 @@ func (s *state) reflectTablePlace() {
 	s.stateReflectTable = s.stateDataEnd + s.stateHeapSizeBytes
 	s.stateReflectTypes = table.ReflectTableTypes
 	if s.stateHeapSizeBytes != 0 {
-		s.stateImage.ImageTypeTable = table.ReflectTableBytes
+		s.stateImage.CxIrImageTypeTable = table.ReflectTableBytes
 		return
 	}
-	s.stateImage.ImageData = append(s.stateImage.ImageData, table.ReflectTableBytes...)
+	s.stateImage.CxIrImageInitialMemory = append(s.stateImage.CxIrImageInitialMemory, table.ReflectTableBytes...)
 	s.stateDataEnd += uint32(len(table.ReflectTableBytes))
 	if used := &s.stateProgram.ProgramLibrariesUsed; !used[opcodetable.LibraryCodeMeta] && !used[opcodetable.LibraryCodeCompiler] {
-		s.stateReadOnly = append(s.stateReadOnly, ir.Span{SpanStart: s.stateReflectTable, SpanEnd: s.stateDataEnd})
+		s.stateReadOnly = append(s.stateReadOnly, ir.CxIrAddressRange{CxIrAddressRangeStart: s.stateReflectTable, CxIrAddressRangeEnd: s.stateDataEnd})
 	}
 }
 
 // reflectCall gives a reflect, serialize or meta opcode the address of the
-// type table, and reflect.CxTypeOfValueGet the type number of its input,
+// type table, and reflect.CxValueTypeReadFof the type number of its input,
 // which the compiler knows. Any other library opcode is returned as it is.
-func (s *state) reflectCall(call ir.Instr, inputs []ast.CXTypeSignatureIndex) (ir.Instr, ReasonCode) {
-	if !ir.OpcodeTypeTableUses(call.InstrOpcode) {
+func (s *state) reflectCall(call ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex) (ir.CxIrInstruction, ReasonCode) {
+	if !ir.OpcodeTypeTableUses(call.CxIrInstructionOpcode) {
 		return call, ReasonNone
 	}
-	call.InstrAux = s.stateReflectTable
-	if call.InstrOpcode == ir.OpcodeReflectCxTypeOfValueGet {
+	call.CxIrInstructionAux = s.stateReflectTable
+	if call.CxIrInstructionOpcode == ir.OpcodeReflectCxTypeOfValueGet {
 		if len(inputs) != 1 {
 			return call, ReasonOperandCount
 		}
@@ -46,7 +46,7 @@ func (s *state) reflectCall(call ir.Instr, inputs []ast.CXTypeSignatureIndex) (i
 		if !found {
 			return call, ReasonOperandNotScalar
 		}
-		call.InstrN = uint32(index)
+		call.CxIrInstructionN = uint32(index)
 	}
 	return call, ReasonNone
 }

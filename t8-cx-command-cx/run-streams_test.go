@@ -17,7 +17,7 @@ func TestFunctionalDebugGoStackToRunStderr(t *testing.T) {
 	program := programRunTestProgramWrite(t, dir, "divide.cx", "package main\n\nfunc main() {\n\tvar zero i32\n\ti32.print(1 / zero)\n}\n")
 	for _, executor := range []string{"old", "vm"} {
 		var stdout, stderr bytes.Buffer
-		code := ProgramRun([]string{"--debug-go-stack", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsStderrWriter: &stderr})
+		code := SourceFilesExecuteFon([]string{"--debug-go-stack", "--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsStderrWriter: &stderr})
 		if code == valuetypes.CXSuccess || !strings.Contains(stderr.String(), "goroutine ") {
 			t.Errorf("%s: exit %d, stderr %q", executor, code, stderr.String())
 		}
@@ -31,7 +31,7 @@ func TestFunctionalObjectModelGrowWarningWriter(t *testing.T) {
 	state.CxIrStateMngGrowBoundary(io.Discard)
 	lineMng := &state.CXLineMng
 	for len(lineMng.CXLineMngOverflow) == 0 {
-		lineMng.CXLineAlloc()
+		lineMng.CXLineAllocateFon()
 	}
 	var stderr strings.Builder
 	state.CxIrStateMngGrowBoundary(&stderr)

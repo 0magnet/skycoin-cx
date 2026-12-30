@@ -16,15 +16,15 @@ import (
 type OpcodeFact struct {
 	OpcodeFactName      opcodetable.CXBuiltinName
 	OpcodeFactOperation OpcodeOperationName
-	OpcodeFactType      valuetypes.Code
+	OpcodeFactType      valuetypes.CxTypeCode
 	OpcodeFactInputs    uint8
-	OpcodeFactResult    valuetypes.Code
+	OpcodeFactResult    valuetypes.CxTypeCode
 	OpcodeFactTemplate  OpcodeTemplateText
 }
 
 // OpcodeFactOf returns the fact of op, with an empty name for an opcode that
 // is not scalar.
-func OpcodeFactOf(op ir.Opcode) OpcodeFact {
+func OpcodeFactOf(op ir.CxIrOpcode) OpcodeFact {
 	if op >= ir.OpcodeCount {
 		return OpcodeFact{}
 	}

@@ -12,7 +12,7 @@ import (
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
 )
 
-// programRunTestSource prints, asks osproc.Run a command that no process
+// programRunTestSource prints, asks osproc.CommandWithJoinedOutputExecuteFon a command that no process
 // answers, prints the answer and exits with 7 before its last print.
 const programRunTestSource = `package main
 
@@ -21,17 +21,17 @@ import "sys/osproc"
 
 func main() {
 	printf("before\n")
-	runError, code, output := osproc.Run("agent-client ask 'two words'", 0, 0, ".")
+	runError, code, output := osproc.CommandWithJoinedOutputExecuteFon("agent-client ask 'two words'", 0, 0, ".")
 	printf("%d %d %s", runError, code, output)
-	os.Exit(7)
+	os.CxIrRunExitFon(7)
 	printf("after\n")
 }
 `
 
-// ProgramRun writes the output of the program to its writers and not to
-// os.Stdout, answers osproc.Run with the Go runner without starting a
+// SourceFilesExecuteFon writes the output of the program to its writers and not to
+// os.Stdout, answers osproc.CommandWithJoinedOutputExecuteFon with the Go runner without starting a
 // process, traces the answer as cx traces a process, and returns the code
-// of os.Exit without ending the test process, on both loops.
+// of os.CxIrRunExitFon without ending the test process, on both loops.
 func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
@@ -53,17 +53,17 @@ func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 			os.Stdout = processStdout
 			var stdout, stderr bytes.Buffer
 			tracePath := filepath.Join(dir, "trace.txt")
-			code := ProgramRun([]string{"--enable=osproc", "--executor=" + executor, "--sandbox=" + dir, "--trace=" + tracePath, program}, ProgramRunOptions{
-				ProgramRunOptionsStdoutWriter:     &stdout,
-				ProgramRunOptionsStderrWriter:     &stderr,
-				ProgramRunOptionsOsprocCommandRun: answer,
+			code := SourceFilesExecuteFon([]string{"--enable=osproc", "--executor=" + executor, "--sandbox=" + dir, "--trace=" + tracePath, program}, SourceFilesExecuteOptions{
+				SourceFilesExecuteOptionsStdoutWriter:     &stdout,
+				SourceFilesExecuteOptionsStderrWriter:     &stderr,
+				SourceFilesExecuteOptionsOsprocCommandRun: answer,
 			})
 			os.Stdout = savedStdout
 			if err := processStdout.Close(); err != nil {
 				t.Fatal(err)
 			}
 			if code != 7 {
-				t.Fatalf("ProgramRun returned %d, want 7, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+				t.Fatalf("SourceFilesExecuteFon returned %d, want 7, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 			}
 			if got, want := stdout.String(), "before\n0 5 answered\n"; got != want {
 				t.Errorf("stdout %q, want %q", got, want)
@@ -82,7 +82,7 @@ func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 				t.Fatal(err)
 			}
 			lines := strings.Split(strings.TrimSuffix(string(content), "\n"), "\n")
-			if len(lines) != 2 || hosttrace.TraceHeaderText(lines[0]+"\n") != hosttrace.TraceTextHeader {
+			if len(lines) != 2 || hosttrace.HostTraceHeaderText(lines[0]+"\n") != hosttrace.HostTraceTextHeader {
 				t.Fatalf("trace:\n%s", content)
 			}
 			fields := strings.Split(lines[1], "\t")
@@ -93,7 +93,7 @@ func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 	}
 }
 
-// ProgramRun returns the compile error code and writes the errors to its
+// SourceFilesExecuteFon returns the compile error code and writes the errors to its
 // writers, without ending the test process.
 func TestFunctionalProgramRunCompileError(t *testing.T) {
 	dir := t.TempDir()
@@ -102,9 +102,9 @@ func TestFunctionalProgramRunCompileError(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	code := ProgramRun([]string{"--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsStderrWriter: &stderr})
+	code := SourceFilesExecuteFon([]string{"--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsStderrWriter: &stderr})
 	if code != valuetypes.CXCompilationError {
-		t.Fatalf("ProgramRun returned %d, want %d", code, valuetypes.CXCompilationError)
+		t.Fatalf("SourceFilesExecuteFon returned %d, want %d", code, valuetypes.CXCompilationError)
 	}
 	if !strings.Contains(stdout.String()+stderr.String(), "undefinedName") {
 		t.Errorf("the compile error is not in the writers, stdout %q, stderr %q", stdout.String(), stderr.String())
@@ -121,7 +121,7 @@ func TestFunctionalProgramRunTwice(t *testing.T) {
 	}
 	for run := 0; run < 2; run++ {
 		var stdout bytes.Buffer
-		if code := ProgramRun([]string{"--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout}); code != 0 || stdout.String() != "hello\n" {
+		if code := SourceFilesExecuteFon([]string{"--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout}); code != 0 || stdout.String() != "hello\n" {
 			t.Fatalf("run %d returned %d and printed %q", run, code, stdout.String())
 		}
 	}
@@ -132,19 +132,19 @@ func TestFunctionalProgramRunTwice(t *testing.T) {
 func TestFunctionalProgramRunHostFileSystem(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "write.cx")
-	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tf = os.OpenReadWrite(\"host.tmp\")\n\tvar ok bool\n\tok = os.WriteUI32(f, 7U)\n\tok = os.Close(f)\n\tprintf(\"%v\\n\", ok)\n}\n"
+	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tf = os.FileWithReadWriteAccessOpenFon(\"host.tmp\")\n\tvar ok bool\n\tok = os.FileDescriptorUi32WriteFon(f, 7U)\n\tok = os.FileDescriptorCloseFon(f)\n\tprintf(\"%v\\n\", ok)\n}\n"
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	fileSystem := sandbox.FileSystemMemoryMake()
 	var stdout, stderr bytes.Buffer
-	code := ProgramRun([]string{"--enable=file", program}, ProgramRunOptions{
-		ProgramRunOptionsStdoutWriter: &stdout,
-		ProgramRunOptionsStderrWriter: &stderr,
-		ProgramRunOptionsFileSystem:   fileSystem,
+	code := SourceFilesExecuteFon([]string{"--enable=file", program}, SourceFilesExecuteOptions{
+		SourceFilesExecuteOptionsStdoutWriter: &stdout,
+		SourceFilesExecuteOptionsStderrWriter: &stderr,
+		SourceFilesExecuteOptionsFileSystem:   fileSystem,
 	})
 	if code != 0 || stdout.String() != "true\n" {
-		t.Fatalf("ProgramRun returned %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		t.Fatalf("SourceFilesExecuteFon returned %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 	file, err := fileSystem.FileSystemFileOpen("host.tmp", os.O_RDONLY)
 	if err != nil {

@@ -26,8 +26,8 @@ func CompileHostProvide(prgrm *ast.CXProgram) {
 		host.CompileHostPackageRead = packageSourcesRead
 	}
 	if host.CompileHostStageBegin == nil && host.CompileHostStageEnd == nil {
-		host.CompileHostStageBegin = func(stage ast.CompileStageText) { profiling.ProfileStart(profiling.ProfileStageName(stage)) }
-		host.CompileHostStageEnd = func(stage ast.CompileStageText) { profiling.ProfileStop(profiling.ProfileStageName(stage)) }
+		host.CompileHostStageBegin = func(stage ast.CompileStageText) { profiling.ProfileStart(profiling.ProfileTimedStepName(stage)) }
+		host.CompileHostStageEnd = func(stage ast.CompileStageText) { profiling.ProfileStop(profiling.ProfileTimedStepName(stage)) }
 	}
 	target := &prgrm.CxIrState.CxIrStateCompileTarget
 	if target.CompileTargetOS == "" {
@@ -44,21 +44,21 @@ const sourcePathDefault = "/src/"
 
 // sourcePath is the directory the imports of prgrm resolve under.
 func sourcePath(prgrm *ast.CXProgram) string {
-	if prgrm.ProgramSourcePath == (hostpath.Path{}) {
+	if prgrm.ProgramSourcePath == (hostpath.HostPath{}) {
 		return sourcePathDefault
 	}
-	return prgrm.ProgramSourcePath.Text()
+	return prgrm.ProgramSourcePath.HostPathTextReadFof()
 }
 
 // packageSourcesRead reads the .cx files of the directory of importPath. The
 // directory and every file are validated host paths.
 func packageSourcesRead(prgrm *ast.CXProgram, importPath syspackages.PackageImportPathText) ([]ast.CompileSource, error) {
 	directoryText := filepath.Join(sourcePath(prgrm), string(importPath))
-	directory, err := hostpath.PathNew(directoryText)
+	directory, err := hostpath.HostPathMakeFof(directoryText)
 	if err != nil {
 		return nil, importErrorShown(prgrm, directoryText, err)
 	}
-	_, sourceFiles, sourceCode, err := sourceargs.ProjectDirectoryParse([]string{directory.Text()}, false, hostpath.SourceFileInDirectoryNew)
+	_, sourceFiles, sourceCode, err := sourceargs.ProjectDirectoryParse([]string{directory.HostPathTextReadFof()}, false, hostpath.SourceFileInDirectoryNew)
 	if err != nil {
 		return nil, importErrorShown(prgrm, directoryText, err)
 	}
@@ -67,7 +67,7 @@ func packageSourcesRead(prgrm *ast.CXProgram, importPath syspackages.PackageImpo
 	for index, file := range sourceCode {
 		sourceBytes, err := io.ReadAll(file)
 		readError = errors.Join(readError, err, file.Close())
-		sources[index] = ast.CompileSource{CompileSourcePath: sourcePathShown(prgrm, sourceFiles[index].Text()), CompileSourceText: string(sourceBytes)}
+		sources[index] = ast.CompileSource{CompileSourcePath: sourcePathShown(prgrm, sourceFiles[index].HostPathTextReadFof()), CompileSourceText: string(sourceBytes)}
 	}
 	if readError != nil {
 		return nil, importErrorShown(prgrm, directoryText, readError)

@@ -14,34 +14,34 @@ const ImageRunMemoryMax = 2 << 20
 // prints into the output of machine, so a full output or a flush stops
 // machine at this instruction, which goes on with the image when the caller
 // resumes.
-func (machine *Machine) cxirRun() Stop {
-	sp := machine.MachineStackPointer
-	runner := machine.MachineImageRunner
+func (machine *CxIrVirtualMachine) cxirRun() CxIrRunStopCode {
+	sp := machine.CxIrVirtualMachineStackPointer
+	runner := machine.CxIrVirtualMachineImageRunner
 	if runner == nil {
-		valuetypes.I32Write(machine.MachineMemory, valuetypes.Pointer(sp+8), -1)
+		valuetypes.I32Write(machine.CxIrVirtualMachineMemory, valuetypes.CxMemoryAddress(sp+8), -1)
 		return stopSlow
 	}
-	if !runner.imageRunnerActive && !runner.imageRunnerStart(machine.MachineImage, valuetypes.I64Read(machine.MachineMemory, valuetypes.Pointer(sp))) {
-		valuetypes.I32Write(machine.MachineMemory, valuetypes.Pointer(sp+8), -1)
+	if !runner.cxIrImageExecutorActive && !runner.imageRunnerStart(machine.CxIrVirtualMachineImage, valuetypes.I64Read(machine.CxIrVirtualMachineMemory, valuetypes.CxMemoryAddress(sp))) {
+		valuetypes.I32Write(machine.CxIrVirtualMachineMemory, valuetypes.CxMemoryAddress(sp+8), -1)
 		return stopSlow
 	}
-	child := &runner.imageRunnerMachine
-	child.MachineStopRequested = machine.MachineStopRequested
-	child.MachineTerminal = machine.MachineTerminal
-	child.MachineNet = machine.MachineNet
-	child.MachineRunState = machine.MachineRunState
-	child.MachineClockCxAbiProgramRunHostReference = machine.MachineClockCxAbiProgramRunHostReference
-	child.machineFilesSet(machine.MachineFiles)
-	child.MachineHeapFreeRatioMinimum = machine.MachineHeapFreeRatioMinimum
-	child.MachineHeapFreeRatioMaximum = machine.MachineHeapFreeRatioMaximum
-	child.MachineOutput = machine.MachineOutput
+	child := &runner.cxIrImageExecutorMachine
+	child.CxIrVirtualMachineStopRequested = machine.CxIrVirtualMachineStopRequested
+	child.CxIrVirtualMachineTerminal = machine.CxIrVirtualMachineTerminal
+	child.CxIrVirtualMachineNet = machine.CxIrVirtualMachineNet
+	child.CxIrVirtualMachineRunState = machine.CxIrVirtualMachineRunState
+	child.CxIrVirtualMachineClockCxAbiCxIrRunHostReference = machine.CxIrVirtualMachineClockCxAbiCxIrRunHostReference
+	child.machineFilesSet(machine.CxIrVirtualMachineFiles)
+	child.CxIrVirtualMachineHeapFreeRatioMinimum = machine.CxIrVirtualMachineHeapFreeRatioMinimum
+	child.CxIrVirtualMachineHeapFreeRatioMaximum = machine.CxIrVirtualMachineHeapFreeRatioMaximum
+	child.CxIrVirtualMachineOutput = machine.CxIrVirtualMachineOutput
 	stop, done, code := runner.imageRunnerResume()
-	machine.MachineOutput = child.MachineOutput
+	machine.CxIrVirtualMachineOutput = child.CxIrVirtualMachineOutput
 	if !done {
-		machine.machineResumePc = machine.MachinePc
+		machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
 		return stop
 	}
-	valuetypes.I32Write(machine.MachineMemory, valuetypes.Pointer(sp+8), code)
+	valuetypes.I32Write(machine.CxIrVirtualMachineMemory, valuetypes.CxMemoryAddress(sp+8), code)
 	return stopSlow
 }
 
@@ -51,111 +51,111 @@ func (machine *Machine) cxirRun() Stop {
 // run carries and which overflowed the 4 KiB stack of cortex-m-qemu.
 //
 //go:noinline
-func cxirOpcodeRun(op ir.Opcode, memory []byte, offset uint32, store *ir.ImageStore, current *ir.Image) {
+func cxirOpcodeRun(op ir.CxIrOpcode, memory []byte, offset uint32, store *ir.CxIrImageStore, current *ir.CxIrImage) {
 	block := cxirBlock{memory: memory, at: offset}
 	if store == nil {
 		return
 	}
 	switch op {
 	case ir.OpcodeCxirCxProgramImageCurrentGet:
-		block.i64Write(store.ImageStoreImageCurrentGet(current))
+		block.i64Write(store.CxIrImageStoreCurrentImageGidReadFon(current))
 	case ir.OpcodeCxirCxProgramImageCreate:
-		block.i64Write(store.ImageStoreImageCreate())
+		block.i64Write(store.CxIrImageStoreImageCreateFon())
 	case ir.OpcodeCxirCxProgramImageFunctionCountGet:
-		block.i32Write(store.ImageStoreFunctionCountGet(current, block.i64()))
+		block.i32Write(store.CxIrImageStoreFunctionCountReadFof(current, block.i64()))
 	case ir.OpcodeCxirCxProgramImageEntryMainFunctionGet:
-		block.i32Write(store.ImageStoreEntryMainFunctionGet(current, block.i64()))
+		block.i32Write(store.CxIrImageStoreMainFunctionIndexReadFof(current, block.i64()))
 	case ir.OpcodeCxirCxProgramImageEntryInitFunctionGet:
-		block.i32Write(store.ImageStoreEntryInitFunctionGet(current, block.i64()))
+		block.i32Write(store.CxIrImageStoreInitializationFunctionIndexReadFof(current, block.i64()))
 	case ir.OpcodeCxirCxProgramImageStackSizeInBytesGet:
-		block.i32Write(store.ImageStoreStackSizeInBytesGet(current, block.i64()))
+		block.i32Write(store.CxIrImageStoreStackSizeInBytesReadFof(current, block.i64()))
 	case ir.OpcodeCxirCxProgramImageDataStartGet:
-		block.i32Write(store.ImageStoreSegmentStartGet(current, block.i64()))
+		block.i32Write(store.CxIrImageStoreSegmentStartReadFof(current, block.i64()))
 	case ir.OpcodeCxirCxProgramImageDataRead:
 		image, offset, buffer := block.i64(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreSegmentRead(current, image, offset, buffer))
+		block.i32Write(store.CxIrImageStoreSegmentBytesReadFon(current, image, offset, buffer))
 	case ir.OpcodeCxirCxProgramImageDataWrite:
 		image, offset, buffer := block.i64(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreSegmentWrite(image, offset, buffer))
+		block.i32Write(store.CxIrImageStoreSegmentBytesWriteFon(image, offset, buffer))
 	case ir.OpcodeCxirCxProgramImageFileEncode:
 		image, buffer := block.i64(), block.bytes()
-		block.i32Write(store.ImageStoreFileEncode(current, image, buffer))
+		block.i32Write(store.CxIrImageStoreImageToFileBytesEncodeFon(current, image, buffer))
 	case ir.OpcodeCxirCxProgramImageFileDecode:
 		buffer, bufferUsedBytes := block.bytes(), block.i32()
 		imageGid := int64(-1)
 		if bufferUsedBytes >= 0 && int(bufferUsedBytes) <= len(buffer) {
-			imageGid = store.ImageStoreFileDecode(buffer[:bufferUsedBytes])
+			imageGid = store.CxIrImageStoreImageFromFileBytesDecodeFon(buffer[:bufferUsedBytes])
 		}
 		block.i64Write(imageGid)
 	case ir.OpcodeCxirCxProgramFunctionNameGet:
 		image, function := block.i64(), block.i32()
-		block.i64Write(store.ImageStoreFunctionNameGet(current, image, function))
+		block.i64Write(store.CxIrImageStoreFunctionNameGidReadFof(current, image, function))
 	case ir.OpcodeCxirCxProgramFunctionFrameSizeInBytesGet:
 		image, function := block.i64(), block.i32()
-		block.i32Write(store.ImageStoreFunctionFrameSizeInBytesGet(current, image, function))
+		block.i32Write(store.CxIrImageStoreFunctionFrameSizeInBytesReadFof(current, image, function))
 	case ir.OpcodeCxirCxProgramFunctionInputCountGet:
 		image, function := block.i64(), block.i32()
-		block.i32Write(store.ImageStoreFunctionInputCountGet(current, image, function))
+		block.i32Write(store.CxIrImageStoreFunctionInputCountReadFof(current, image, function))
 	case ir.OpcodeCxirCxProgramFunctionInputSlotRead:
 		image, function, ordinal, slot := block.i64(), block.i32(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreFunctionInputSlotRead(current, image, function, ordinal, slot))
+		block.i32Write(store.CxIrImageStoreFunctionInputSlotReadFon(current, image, function, ordinal, slot))
 	case ir.OpcodeCxirCxProgramFunctionOutputCountGet:
 		image, function := block.i64(), block.i32()
-		block.i32Write(store.ImageStoreFunctionOutputCountGet(current, image, function))
+		block.i32Write(store.CxIrImageStoreFunctionOutputCountReadFof(current, image, function))
 	case ir.OpcodeCxirCxProgramFunctionOutputSlotRead:
 		image, function, ordinal, slot := block.i64(), block.i32(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreFunctionOutputSlotRead(current, image, function, ordinal, slot))
+		block.i32Write(store.CxIrImageStoreFunctionOutputSlotReadFon(current, image, function, ordinal, slot))
 	case ir.OpcodeCxirCxProgramFunctionLocalCountGet:
 		image, function := block.i64(), block.i32()
-		block.i32Write(store.ImageStoreFunctionLocalCountGet(current, image, function))
+		block.i32Write(store.CxIrImageStoreFunctionLocalVariableCountReadFof(current, image, function))
 	case ir.OpcodeCxirCxProgramFunctionLocalRead:
 		image, function, ordinal, local := block.i64(), block.i32(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreFunctionLocalRead(current, image, function, ordinal, local))
+		block.i32Write(store.CxIrImageStoreFunctionLocalVariableReadFon(current, image, function, ordinal, local))
 	case ir.OpcodeCxirCxProgramFunctionAppend:
 		image, functionNameGid, frameSizeBytes := block.i64(), block.i64(), block.i32()
-		block.i32Write(store.ImageStoreFunctionAppend(image, functionNameGid, frameSizeBytes))
+		block.i32Write(store.CxIrImageStoreFunctionAppendFon(image, functionNameGid, frameSizeBytes))
 	case ir.OpcodeCxirCxProgramFunctionInstructionCountGet:
 		image, function := block.i64(), block.i32()
-		block.i32Write(store.ImageStoreFunctionInstructionCountGet(current, image, function))
+		block.i32Write(store.CxIrImageStoreFunctionInstructionCountReadFof(current, image, function))
 	case ir.OpcodeCxirCxProgramFunctionInstructionRead:
 		image, function, pc, instruction := block.i64(), block.i32(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreFunctionInstructionRead(current, image, function, pc, instruction))
+		block.i32Write(store.CxIrImageStoreFunctionInstructionReadFon(current, image, function, pc, instruction))
 	case ir.OpcodeCxirCxProgramFunctionInstructionWrite:
 		image, function, pc, instruction := block.i64(), block.i32(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreFunctionInstructionWrite(image, function, pc, instruction))
+		block.i32Write(store.CxIrImageStoreFunctionInstructionWriteFon(image, function, pc, instruction))
 	case ir.OpcodeCxirCxProgramFunctionInstructionAppend:
 		image, function, instruction := block.i64(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreFunctionInstructionAppend(image, function, instruction))
+		block.i32Write(store.CxIrImageStoreFunctionInstructionAppendFon(image, function, instruction))
 	case ir.OpcodeCxirCxOpcodeNameGet:
-		block.i64Write(store.ImageStoreOpcodeNameGet(block.i32()))
+		block.i64Write(store.CxIrImageStoreOpcodeNameGidReadFon(block.i32()))
 	case ir.OpcodeCxirCxOpcodeByNameGet:
-		block.i32Write(store.ImageStoreOpcodeByNameGet(block.i64()))
+		block.i32Write(store.CxIrImageStoreOpcodeByNameGidFindFof(block.i64()))
 	case ir.OpcodeCxirCxOpcodeLibraryRequiredGet:
-		required := ir.ImageStoreOpcodeLibraryRequiredGet(block.i32())
+		required := ir.CxIrImageStoreOpcodeOfLibraryCheckFof(block.i32())
 		wBool(memory, block.at, required)
 	case ir.OpcodeCxirCxSourceLineAtProgramCounterRead:
 		image, function, pc, line := block.i64(), block.i32(), block.i32(), block.bytes()
-		block.i32Write(store.ImageStoreSourceLineAtProgramCounterRead(current, image, function, pc, line))
+		block.i32Write(store.CxIrImageStoreSourceLineAtProgramCounterReadFon(current, image, function, pc, line))
 	case ir.OpcodeCxirCxSourceFileNameGet:
 		image, sourceFile := block.i64(), block.i32()
-		block.i64Write(store.ImageStoreSourceFileNameGet(current, image, sourceFile))
+		block.i64Write(store.CxIrImageStoreSourceFileNameGidReadFof(current, image, sourceFile))
 	case ir.OpcodeCxirCxProgramImageEntryMainFunctionSet:
 		image, function := block.i64(), block.i32()
-		block.i32Write(store.ImageStoreEntryMainFunctionSet(image, function))
+		block.i32Write(store.CxIrImageStoreMainFunctionIndexSetFon(image, function))
 	case ir.OpcodeCxirCxProgramLocalNameGet:
 		image, localName := block.i64(), block.i32()
-		block.i64Write(store.ImageStoreLocalNameGet(current, image, localName))
+		block.i64Write(store.CxIrImageStoreLocalVariableNameGidReadFof(current, image, localName))
 	case ir.OpcodeCxirCxStringPoolTextAppend:
 		buffer, bufferUsedBytes := block.bytes(), block.i32()
 		textGid := int64(0)
 		if bufferUsedBytes >= 0 && int(bufferUsedBytes) <= len(buffer) {
-			textGid = store.ImageStoreStringPoolTextAppend(buffer[:bufferUsedBytes])
+			textGid = store.CxIrImageStoreStringPoolTextAppendFon(buffer[:bufferUsedBytes])
 		}
 		block.i64Write(textGid)
 	case ir.OpcodeCxirCxStringPoolTextRead:
 		textGid, buffer := block.i64(), block.bytes()
-		block.i32Write(store.ImageStoreStringPoolTextRead(textGid, buffer))
+		block.i32Write(store.CxIrImageStoreStringPoolTextReadFon(textGid, buffer))
 	case ir.OpcodeCxirCxProgramImageRelease:
-		block.i32Write(store.ImageStoreImageRelease(block.i64()))
+		block.i32Write(store.CxIrImageStoreImageReleaseFon(block.i64()))
 	}
 }

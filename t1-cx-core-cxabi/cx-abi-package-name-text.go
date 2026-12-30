@@ -4,5 +4,5 @@ package cxabi
 // buffer. A CX name has no hyphen, so cx-host-abi is cx_host_abi there.
 const (
 	CxAbiPackageCxHostAbiNameText = "cx_host_abi"
-	CxAbiBufferMemoryNameText     = "buffer_memory"
+	CxAbiBufferMemoryNameText     = "byte_buffer_memory"
 )

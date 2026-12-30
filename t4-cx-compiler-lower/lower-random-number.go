@@ -10,13 +10,13 @@ import (
 
 // randomNumber lowers a rand opcode, i8.rand to f64.rand, to the random command
 // with the type of the number in InstrM. False leaves the call to the old loop.
-func (s *state) randomNumber(code []ir.Instr, opcode int, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, bool) {
+func (s *state) randomNumber(code []ir.CxIrInstruction, opcode int, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, bool) {
 	signature := opcodetable.OpcodeSignatureOf(opcode)
 	if len(inputs) != int(signature.OpcodeSignatureInputCount) || len(inputs) > 2 || len(outputs) != 1 || signature.OpcodeSignatureOutputCount != 1 {
 		return code, false
 	}
 	typeCode := signature.OpcodeSignatureOutputs()[0].OpcodeParameterType
-	in := ir.Instr{InstrOpcode: ir.OpcodeHostAbiRandomNumberI64Generate, InstrM: uint32(typeCode)}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHostAbiRandomNumberGenerateI64, CxIrInstructionM: uint32(typeCode)}
 	lowered := code
 	for i, signatureIndex := range inputs {
 		var input operand
@@ -26,7 +26,7 @@ func (s *state) randomNumber(code []ir.Instr, opcode int, inputs []ast.CXTypeSig
 		}
 		operandSet(s.stateProgram, &in, i, input)
 	}
-	lowered, output, store, reason := s.writeBegin(lowered, outputs[0], uint32(typeCode.Size()))
+	lowered, output, store, reason := s.writeBegin(lowered, outputs[0], uint32(typeCode.CxTypeCodeSizeInBytesReadFof()))
 	if reason != ReasonNone {
 		return code, false
 	}

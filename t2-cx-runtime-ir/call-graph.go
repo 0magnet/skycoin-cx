@@ -10,7 +10,7 @@ package ir
 // whose CallGraphReachesCycle is false: the most calls in progress below
 // it, the stack bytes it needs with its callees, its frame and the frame or
 // library block of its deepest call, and the callee on its deepest chain or
-// ImageFuncNone. CallGraphBounded says that no entry reaches a cycle, and
+// CxIrImageFunctionIndexNone. CallGraphBounded says that no entry reaches a cycle, and
 // then CallGraphDepth, CallGraphChain and CallGraphStack are the same for
 // the whole program, the stack from address 0 as the entries run.
 type CallGraph struct {
@@ -27,8 +27,8 @@ type CallGraph struct {
 }
 
 // CallGraphBuild returns the call graph of image.
-func CallGraphBuild(image *Image) CallGraph {
-	count := len(image.ImageFuncs)
+func CallGraphBuild(image *CxIrImage) CallGraph {
+	count := len(image.CxIrImageFunctions)
 	graph := CallGraph{
 		CallGraphCycle:        make([]bool, count),
 		CallGraphReachesCycle: make([]bool, count),
@@ -45,12 +45,12 @@ func CallGraphBuild(image *Image) CallGraph {
 		walking: make([]bool, count),
 	}
 	starts := make([]uint32, 0, count+2)
-	for _, entry := range [...]uint32{image.ImageEntryInit, image.ImageEntryMain} {
-		if entry != ImageFuncNone {
+	for _, entry := range [...]uint32{image.CxIrImageEntryInit, image.CxIrImageEntryMain} {
+		if entry != CxIrImageFunctionIndexNone {
 			starts = append(starts, entry)
 		}
 	}
-	for funcIndex := range image.ImageFuncs {
+	for funcIndex := range image.CxIrImageFunctions {
 		starts = append(starts, uint32(funcIndex))
 	}
 	for _, funcIndex := range starts {
@@ -59,33 +59,33 @@ func CallGraphBuild(image *Image) CallGraph {
 		}
 	}
 	graph.CallGraphBounded = true
-	for _, entry := range [...]uint32{image.ImageEntryInit, image.ImageEntryMain} {
-		if entry != ImageFuncNone && graph.CallGraphReachesCycle[entry] {
+	for _, entry := range [...]uint32{image.CxIrImageEntryInit, image.CxIrImageEntryMain} {
+		if entry != CxIrImageFunctionIndexNone && graph.CallGraphReachesCycle[entry] {
 			graph.CallGraphBounded = false
 		}
 	}
 	if !graph.CallGraphBounded {
 		return graph
 	}
-	chainStart := ImageFuncNone
-	if init := image.ImageEntryInit; init != ImageFuncNone {
+	chainStart := CxIrImageFunctionIndexNone
+	if init := image.CxIrImageEntryInit; init != CxIrImageFunctionIndexNone {
 		chainStart = init
 		graph.CallGraphDepth = graph.CallGraphDepthOf[init]
 		graph.CallGraphStack = graph.CallGraphStackOf[init]
 	}
-	if main := image.ImageEntryMain; main != ImageFuncNone {
-		if chainStart == ImageFuncNone || graph.CallGraphDepthOf[main] > graph.CallGraphDepth {
+	if main := image.CxIrImageEntryMain; main != CxIrImageFunctionIndexNone {
+		if chainStart == CxIrImageFunctionIndexNone || graph.CallGraphDepthOf[main] > graph.CallGraphDepth {
 			chainStart = main
 			graph.CallGraphDepth = graph.CallGraphDepthOf[main]
 		}
 		// main runs past the frame of *init, as vm runs it.
 		mainFrame := uint32(0)
-		if init := image.ImageEntryInit; init != ImageFuncNone {
-			mainFrame = image.ImageFuncs[init].FuncFrameSizeBytes
+		if init := image.CxIrImageEntryInit; init != CxIrImageFunctionIndexNone {
+			mainFrame = image.CxIrImageFunctions[init].CxIrFunctionFrameSizeBytes
 		}
 		graph.CallGraphStack = max(graph.CallGraphStack, mainFrame+graph.CallGraphStackOf[main])
 	}
-	for funcIndex := chainStart; funcIndex != ImageFuncNone; funcIndex = graph.CallGraphNext[funcIndex] {
+	for funcIndex := chainStart; funcIndex != CxIrImageFunctionIndexNone; funcIndex = graph.CallGraphNext[funcIndex] {
 		graph.CallGraphChain = append(graph.CallGraphChain, funcIndex)
 	}
 	return graph

@@ -23,70 +23,87 @@ func cxValueBytes(prgrm *ast.CXProgram, cxValue *ast.CXValue) []byte {
 	return prgrm.Memory[cxValue.Offset:end]
 }
 
-func OpCxCompilerSourceFileAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.SourceFileAppend(Library.LibraryImageStore, inputs[0].I64Get(prgrm), cxValueBytes(prgrm, &inputs[1]), inputs[2].I32Get(prgrm)))
+func OpCxCompilerSourceFileAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.SourceFileAppend(state.LibraryImageStore, inputs[0].I64Get(prgrm), cxValueBytes(prgrm, &inputs[1]), inputs[2].I32Get(prgrm)))
 }
 
-func OpCxCompilerSourceParse(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.SourceParse(Library.LibraryImageStore))
+func OpCxCompilerSourceFilesParseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I64Set(prgrm, state.SourceParse(state.LibraryImageStore))
 }
 
-func OpCxCompilerProgramTypeCheck(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.ProgramTypeCheck(inputs[0].I64Get(prgrm)))
+func OpCxCompilerAstErrorCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.CxCompilerAstErrorCountReadFof(inputs[0].I64Get(prgrm)))
 }
 
-func OpCxCompilerProgramLower(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.ProgramLower(Library.LibraryImageStore, inputs[0].I64Get(prgrm)))
+func OpCxCompilerAstToCxIrImageConvertFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I64Set(prgrm, state.CxCompilerAstToCxIrImageConvertFon(state.LibraryImageStore, inputs[0].I64Get(prgrm)))
 }
 
-func OpCxCompilerProgramCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.ProgramCompile(Library.LibraryImageStore))
+func OpCxCompilerSourceFilesCompileFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I64Set(prgrm, state.CxCompilerSourceFilesCompileFon(state.LibraryImageStore))
 }
 
-func OpCxCompilerErrorCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.ErrorCountGet())
+func OpCxCompilerErrorCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.ErrorCountGet())
 }
 
-func OpCxCompilerErrorMessageRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.ErrorDescriptionRead(inputs[0].I32Get(prgrm), cxValueBytes(prgrm, &inputs[1])))
+func OpCxCompilerErrorTextReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.ErrorDescriptionRead(inputs[0].I32Get(prgrm), cxValueBytes(prgrm, &inputs[1])))
 }
 
-func OpCxCompilerErrorSourceLineGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.ErrorSourceLineGet(inputs[0].I32Get(prgrm)))
+func OpCxCompilerErrorSourceLineNumberReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.ErrorSourceLineGet(inputs[0].I32Get(prgrm)))
 }
 
-func OpCxAstPackageCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.AstPackageCountGet(inputs[0].I64Get(prgrm)))
+func OpCxAstPackageCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.AstPackageCountGet(inputs[0].I64Get(prgrm)))
 }
 
-func OpCxAstPackageNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.AstPackageNameGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+func OpCxAstPackageNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I64Set(prgrm, state.AstPackageNameGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxAstPackageFunctionCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.AstPackageFunctionCountGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+func OpCxAstPackageFunctionCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.AstPackageFunctionCountGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxAstPackageFunctionGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.AstPackageFunctionGet(Library.LibraryTypeTable, inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm)))
+func OpCxAstPackageFunctionReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I64Set(prgrm, state.AstPackageFunctionGet(state.LibraryTypeTable, inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm)))
 }
 
-func OpCxAstPackageStructCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.AstPackageStructCountGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+func OpCxAstPackageStructCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.AstPackageStructCountGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxAstPackageStructGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.AstPackageStructGet(Library.LibraryTypeTable, inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm)))
+func OpCxAstPackageStructTypeReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I64Set(prgrm, state.AstPackageStructGet(state.LibraryTypeTable, inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm)))
 }
 
-func OpCxAstPackageGlobalCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.AstPackageGlobalCountGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+func OpCxAstPackageGlobalVariableCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.AstPackageGlobalCountGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxAstPackageGlobalNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, Library.AstPackageGlobalNameGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm)))
+func OpCxAstPackageGlobalVariableNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I64Set(prgrm, state.AstPackageGlobalNameGet(inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm)))
 }
 
-func OpCxCompilerAstRelease(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, Library.AstRelease(inputs[0].I64Get(prgrm)))
+func OpCxCompilerAstReleaseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	state := LibraryStateOf(prgrm)
+	outputs[0].I32Set(prgrm, state.AstRelease(inputs[0].I64Get(prgrm)))
 }

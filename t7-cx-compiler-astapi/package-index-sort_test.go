@@ -10,7 +10,7 @@ import (
 )
 
 func TestFunctionalPackagesKeepTheOrderTheyWereAdded(t *testing.T) {
-	cxprogram := registry.ProgramMake()
+	cxprogram := registry.CxAstWithoutPackagesMakeFof()
 	want := []ast.CXNameText{"main", "second", "third", "fourth", "fifth", "sixth"}
 	for _, packageName := range want {
 		if err := astapi.EmptyPackageAdd(cxprogram, packageName); err != nil {

@@ -13,10 +13,10 @@ type CXValue struct {
 	// Now a pointer at rest, site S0334.
 	// VIOLATION VMSIZE-027: a pointer the jump opcodes follow to their deltas, #418.
 	Expression   *CXExpression
-	Type         valuetypes.Code
-	Offset       valuetypes.Pointer
-	SizeBytes    valuetypes.Pointer
-	FramePointer valuetypes.Pointer // TODO:PTR remove FramePointer
+	Type         valuetypes.CxTypeCode
+	Offset       valuetypes.CxMemoryAddress
+	SizeBytes    valuetypes.CxMemoryAddress
+	FramePointer valuetypes.CxMemoryAddress // TODO:PTR remove FramePointer
 }
 
 func (cxValue *CXValue) BoolGet(prgrm *CXProgram) bool {
@@ -63,7 +63,7 @@ func (cxValue *CXValue) F64Get(prgrm *CXProgram) float64 {
 	return valuetypes.F64Read(prgrm.Memory, cxValue.Offset)
 }
 
-func (cxValue *CXValue) PtrGet(prgrm *CXProgram) valuetypes.Pointer {
+func (cxValue *CXValue) PtrGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	return valuetypes.PtrRead(prgrm.Memory, cxValue.Offset)
 }
 
@@ -90,7 +90,7 @@ func (cxValue *CXValue) StrBytesGet(prgrm *CXProgram) []byte {
 		return nil
 	}
 	heapObjectAddress := valuetypes.PtrRead(memory, cxValue.Offset)
-	if heapObjectAddress == 0 || !heapObjectAddress.Valid() {
+	if heapObjectAddress == 0 || !heapObjectAddress.CxMemoryAddressValidCheckFof() {
 		return nil
 	}
 	if uint64(heapObjectAddress)+uint64(valuetypes.ObjectHeaderSizeBytes) > memorySizeBytes {
@@ -228,7 +228,7 @@ func (cxValue *CXValue) F64Set(prgrm *CXProgram, newValue float64) {
 	valuetypes.F64Write(prgrm.Memory, cxValue.Offset, newValue)
 }
 
-func (cxValue *CXValue) PtrSet(prgrm *CXProgram, newValue valuetypes.Pointer) {
+func (cxValue *CXValue) PtrSet(prgrm *CXProgram, newValue valuetypes.CxMemoryAddress) {
 	valuetypes.PtrWrite(prgrm.Memory, cxValue.Offset, newValue)
 }
 

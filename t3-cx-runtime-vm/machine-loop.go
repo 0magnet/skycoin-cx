@@ -12,50 +12,50 @@ import (
 
 // loop runs instructions from the saved state until a stop, stopHostAbi for an
 // opcode hostAbiOpcodeRun runs, or stopSlow for one the slow path runs.
-func (machine *Machine) loop() Stop {
-	mem := machine.MachineMemory
-	pc := machine.machineResumePc
-	fp := machine.MachineFramePointer
-	sp := machine.MachineStackPointer
-	code := machine.MachineImage.ImageFuncs[machine.MachineFunction].FuncCode
+func (machine *CxIrVirtualMachine) loop() CxIrRunStopCode {
+	mem := machine.CxIrVirtualMachineMemory
+	pc := machine.cxIrVirtualMachineResumeProgramCounter
+	fp := machine.CxIrVirtualMachineFramePointer
+	sp := machine.CxIrVirtualMachineStackPointer
+	code := machine.CxIrVirtualMachineImage.CxIrImageFunctions[machine.CxIrVirtualMachineFunction].CxIrFunctionCode
 	for {
 		if operationCountEnabled {
 			OperationCount++
 		}
 		in := &code[pc]
 		pc++
-		mode := uint32(in.InstrMode)
-		a := in.InstrA + fp&-(mode&1)
-		b := in.InstrB + fp&-(mode>>1&1)
-		c := in.InstrC + fp&-(mode>>2&1)
+		mode := uint32(in.CxIrInstructionMode)
+		a := in.CxIrInstructionA + fp&-(mode&1)
+		b := in.CxIrInstructionB + fp&-(mode>>1&1)
+		c := in.CxIrInstructionC + fp&-(mode>>2&1)
 		// Opcodes that store the same bits share a case, so loop stays small enough
 		// for the Go inliner to inline the memory accessors, see check-vmloop.sh.
-		switch in.InstrOpcode {
+		switch in.CxIrInstructionOpcode {
 		case ir.OpcodeReturn:
-			if machine.MachineDepth == 0 {
-				return machine.stopAt(StopReturn, pc, fp, sp)
+			if machine.CxIrVirtualMachineDepth == 0 {
+				return machine.stopAt(CxIrRunStopCodeReturn, pc, fp, sp)
 			}
-			machine.MachineDepth--
-			frame := &machine.MachineFrames[machine.MachineDepth]
+			machine.CxIrVirtualMachineDepth--
+			frame := &machine.CxIrVirtualMachineFrames[machine.CxIrVirtualMachineDepth]
 			sp = fp
-			pc, fp = frame.FramePc, frame.FramePointer
-			machine.MachineFunction = frame.FrameFunction
-			code = machine.MachineImage.ImageFuncs[frame.FrameFunction].FuncCode
+			pc, fp = frame.CxIrVirtualMachineCallFrameProgramCounter, frame.CxIrVirtualMachineCallFramePointer
+			machine.CxIrVirtualMachineFunction = frame.CxIrVirtualMachineCallFrameFunction
+			code = machine.CxIrVirtualMachineImage.CxIrImageFunctions[frame.CxIrVirtualMachineCallFrameFunction].CxIrFunctionCode
 		case ir.OpcodeJump, ir.OpcodeJumpIf:
-			target := in.InstrM
-			if in.InstrOpcode == ir.OpcodeJumpIf && mem[a] == 0 {
-				target = in.InstrN
+			target := in.CxIrInstructionM
+			if in.CxIrInstructionOpcode == ir.OpcodeJumpIf && mem[a] == 0 {
+				target = in.CxIrInstructionN
 			}
 			// Every loop jumps back, so a stop is seen within one pass of it.
-			if target < pc && machine.MachineStopRequested.Load() {
-				return machine.stopAt(StopProgramStopped, pc, fp, sp)
+			if target < pc && machine.CxIrVirtualMachineStopRequested.Load() {
+				return machine.stopAt(CxIrRunStopCodeStopRequest, pc, fp, sp)
 			}
 			pc = target
 		case ir.OpcodeZero:
-			memoryZero(mem, a, in.InstrN)
+			memoryZero(mem, a, in.CxIrInstructionN)
 		case ir.OpcodeMove:
 			// A scalar copy written out, as a call here would spill the loop state.
-			switch destination, source := c, a; in.InstrN {
+			switch destination, source := c, a; in.CxIrInstructionN {
 			case 4:
 				wUI32(mem, destination, rUI32(mem, source))
 			case 8:
@@ -68,14 +68,14 @@ func (machine *Machine) loop() Stop {
 				return machine.stopAt(stopSlow, pc, fp, sp)
 			}
 		case ir.OpcodeCallFrame:
-			n := in.InstrN
-			if machine.MachineDepth+1 >= ir.ImageCallDepthMax || sp+n > machine.MachineImage.ImageStackSizeBytes {
-				return machine.stopAt(StopStackOverflow, pc, fp, sp)
+			n := in.CxIrInstructionN
+			if machine.CxIrVirtualMachineDepth+1 >= ir.CxIrImageCallDepthMax || sp+n > machine.CxIrVirtualMachineImage.CxIrImageStackSizeBytes {
+				return machine.stopAt(CxIrRunStopCodeStackOverflow, pc, fp, sp)
 			}
 			memoryZero(mem, sp, n)
 		case ir.OpcodeCallArg:
 			// A scalar copy written out, as a call here would spill the loop state.
-			switch destination, source := sp+in.InstrC, a; in.InstrN {
+			switch destination, source := sp+in.CxIrInstructionC, a; in.CxIrInstructionN {
 			case 4:
 				wUI32(mem, destination, rUI32(mem, source))
 			case 8:
@@ -89,17 +89,17 @@ func (machine *Machine) loop() Stop {
 			}
 		case ir.OpcodeCall:
 			// The OpcodeCallFrame before it checked the depth and the stack.
-			machine.MachineFrames[machine.MachineDepth] = Frame{FrameFunction: machine.MachineFunction, FramePc: pc, FramePointer: fp}
-			machine.MachineDepth++
-			machine.MachineFunction = in.InstrM
-			callee := &machine.MachineImage.ImageFuncs[in.InstrM]
+			machine.CxIrVirtualMachineFrames[machine.CxIrVirtualMachineDepth] = CxIrVirtualMachineCallFrame{CxIrVirtualMachineCallFrameFunction: machine.CxIrVirtualMachineFunction, CxIrVirtualMachineCallFrameProgramCounter: pc, CxIrVirtualMachineCallFramePointer: fp}
+			machine.CxIrVirtualMachineDepth++
+			machine.CxIrVirtualMachineFunction = in.CxIrInstructionM
+			callee := &machine.CxIrVirtualMachineImage.CxIrImageFunctions[in.CxIrInstructionM]
 			fp = sp
-			sp += callee.FuncFrameSizeBytes
-			code = callee.FuncCode
+			sp += callee.CxIrFunctionFrameSizeBytes
+			code = callee.CxIrFunctionCode
 			pc = 0
 		case ir.OpcodeCallResult:
 			// A scalar copy written out, as a call here would spill the loop state.
-			switch destination, source := c, sp+in.InstrA; in.InstrN {
+			switch destination, source := c, sp+in.CxIrInstructionA; in.CxIrInstructionN {
 			case 4:
 				wUI32(mem, destination, rUI32(mem, source))
 			case 8:
@@ -114,27 +114,27 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeAddressIndexStatic:
 			// One unsigned compare checks both ends (optimization 0007).
 			index := rI32(mem, b)
-			if uint32(index) >= in.InstrAux {
+			if uint32(index) >= in.CxIrInstructionAux {
 				return machine.stopAt(indexStop(index), pc, fp, sp)
 			}
-			wUI32(mem, c, a+uint32(index)*in.InstrN)
+			wUI32(mem, c, a+uint32(index)*in.CxIrInstructionN)
 		case ir.OpcodeAddressIndex:
 			index := rI32(mem, b)
-			if uint32(index) >= in.InstrAux {
+			if uint32(index) >= in.CxIrInstructionAux {
 				return machine.stopAt(indexStop(index), pc, fp, sp)
 			}
-			wUI32(mem, c, rUI32(mem, a)+in.InstrM+uint32(index)*in.InstrN)
+			wUI32(mem, c, rUI32(mem, a)+in.CxIrInstructionM+uint32(index)*in.CxIrInstructionN)
 		case ir.OpcodeAddressLoad, ir.OpcodeAddressStore:
 			// 4 bytes here, the other sizes and every error in the slow path.
 			// More code here, or reading the opcode again, makes Go spill the
 			// loop state.
 			source, destination := a, c
-			store := in.InstrD != 0
+			store := in.CxIrInstructionD != 0
 			if store {
 				source = c
 			}
-			address := uint64(rUI32(mem, source)) + uint64(in.InstrM)
-			if in.InstrN != 4 || address+4 > uint64(machine.machineHeapEnd) {
+			address := uint64(rUI32(mem, source)) + uint64(in.CxIrInstructionM)
+			if in.CxIrInstructionN != 4 || address+4 > uint64(machine.cxIrVirtualMachineHeapEnd) {
 				return machine.stopAt(stopSlow, pc, fp, sp)
 			}
 			if source = uint32(address); store {
@@ -160,13 +160,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeI8Div:
 			d := rI8(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI8(mem, c, rI8(mem, a)/d)
 		case ir.OpcodeI8Mod:
 			d := rI8(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI8(mem, c, rI8(mem, a)%d)
 		case ir.OpcodeI8Neg:
@@ -220,13 +220,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeI16Div:
 			d := rI16(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI16(mem, c, rI16(mem, a)/d)
 		case ir.OpcodeI16Mod:
 			d := rI16(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI16(mem, c, rI16(mem, a)%d)
 		case ir.OpcodeI16Neg:
@@ -280,13 +280,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeI32Div:
 			d := rI32(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI32(mem, c, rI32(mem, a)/d)
 		case ir.OpcodeI32Mod:
 			d := rI32(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI32(mem, c, rI32(mem, a)%d)
 		case ir.OpcodeI32Neg:
@@ -340,13 +340,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeI64Div:
 			d := rI64(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI64(mem, c, rI64(mem, a)/d)
 		case ir.OpcodeI64Mod:
 			d := rI64(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wI64(mem, c, rI64(mem, a)%d)
 		case ir.OpcodeI64Neg:
@@ -394,13 +394,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeUI8Div:
 			d := rUI8(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI8(mem, c, rUI8(mem, a)/d)
 		case ir.OpcodeUI8Mod:
 			d := rUI8(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI8(mem, c, rUI8(mem, a)%d)
 		case ir.OpcodeUI8Max:
@@ -428,13 +428,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeUI16Div:
 			d := rUI16(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI16(mem, c, rUI16(mem, a)/d)
 		case ir.OpcodeUI16Mod:
 			d := rUI16(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI16(mem, c, rUI16(mem, a)%d)
 		case ir.OpcodeUI16Max:
@@ -462,13 +462,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeUI32Div:
 			d := rUI32(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI32(mem, c, rUI32(mem, a)/d)
 		case ir.OpcodeUI32Mod:
 			d := rUI32(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI32(mem, c, rUI32(mem, a)%d)
 		case ir.OpcodeUI32Max:
@@ -496,13 +496,13 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeUI64Div:
 			d := rUI64(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI64(mem, c, rUI64(mem, a)/d)
 		case ir.OpcodeUI64Mod:
 			d := rUI64(mem, b)
 			if d == 0 {
-				return machine.stopAt(StopDivideByZero, pc, fp, sp)
+				return machine.stopAt(CxIrRunStopCodeDivideByZero, pc, fp, sp)
 			}
 			wUI64(mem, c, rUI64(mem, a)%d)
 		case ir.OpcodeUI64Max:
@@ -720,7 +720,7 @@ func (machine *Machine) loop() Stop {
 		case ir.OpcodeF32Bits, ir.OpcodeF32OfBits:
 			wUI32(mem, c, rUI32(mem, a))
 		default:
-			if ir.OpcodeHostAbi(in.InstrOpcode) || ir.OpcodeClock(in.InstrOpcode) {
+			if ir.OpcodeHostAbi(in.CxIrInstructionOpcode) || ir.OpcodeClock(in.CxIrInstructionOpcode) {
 				return machine.stopAt(stopHostAbi, pc, fp, sp)
 			}
 			return machine.stopAt(stopSlow, pc, fp, sp)
@@ -728,124 +728,124 @@ func (machine *Machine) loop() Stop {
 	}
 }
 
-// slow runs the instruction at MachinePc that the loop handed over, the ones
+// slow runs the instruction at CxIrVirtualMachineProgramCounter that the loop handed over, the ones
 // that call into Go: prints, test, float mod, max and min and the float
 // math of package math. It returns stopSlow to go on, or a stop.
 // VIOLATION HOST-095: M, sin, pow and others of Go differ by processor in the last bit, needs one own implementation.
-func (machine *Machine) slow() Stop {
-	if cap(machine.MachineOutput)-len(machine.MachineOutput) < machinePrintMax {
-		return StopOutputFull
+func (machine *CxIrVirtualMachine) slow() CxIrRunStopCode {
+	if cap(machine.CxIrVirtualMachineOutput)-len(machine.CxIrVirtualMachineOutput) < machinePrintMax {
+		return CxIrRunStopCodeOutputFull
 	}
-	mem := machine.MachineMemory
-	fp := machine.MachineFramePointer
-	in := &machine.MachineImage.ImageFuncs[machine.MachineFunction].FuncCode[machine.MachinePc]
-	mode := uint32(in.InstrMode)
-	a := in.InstrA + fp&-(mode&1)
-	b := in.InstrB + fp&-(mode>>1&1)
-	c := in.InstrC + fp&-(mode>>2&1)
-	machine.machineResumePc = machine.MachinePc + 1
-	switch in.InstrOpcode {
+	mem := machine.CxIrVirtualMachineMemory
+	fp := machine.CxIrVirtualMachineFramePointer
+	in := &machine.CxIrVirtualMachineImage.CxIrImageFunctions[machine.CxIrVirtualMachineFunction].CxIrFunctionCode[machine.CxIrVirtualMachineProgramCounter]
+	mode := uint32(in.CxIrInstructionMode)
+	a := in.CxIrInstructionA + fp&-(mode&1)
+	b := in.CxIrInstructionB + fp&-(mode>>1&1)
+	c := in.CxIrInstructionC + fp&-(mode>>2&1)
+	machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter + 1
+	switch in.CxIrInstructionOpcode {
 	case ir.OpcodeMove:
-		copy(mem[c:c+in.InstrN], mem[a:a+in.InstrN])
+		copy(mem[c:c+in.CxIrInstructionN], mem[a:a+in.CxIrInstructionN])
 	case ir.OpcodeCallArg:
-		sp := machine.MachineStackPointer
-		copy(mem[sp+in.InstrC:sp+in.InstrC+in.InstrN], mem[a:a+in.InstrN])
+		sp := machine.CxIrVirtualMachineStackPointer
+		copy(mem[sp+in.CxIrInstructionC:sp+in.CxIrInstructionC+in.CxIrInstructionN], mem[a:a+in.CxIrInstructionN])
 	case ir.OpcodeCallResult:
-		sp := machine.MachineStackPointer
-		copy(mem[c:c+in.InstrN], mem[sp+in.InstrA:sp+in.InstrA+in.InstrN])
+		sp := machine.CxIrVirtualMachineStackPointer
+		copy(mem[c:c+in.CxIrInstructionN], mem[sp+in.CxIrInstructionA:sp+in.CxIrInstructionA+in.CxIrInstructionN])
 	case ir.OpcodeAddressLoad:
-		source, valid := machine.address(rUI32(mem, a), in.InstrM, in.InstrN)
+		source, valid := machine.address(rUI32(mem, a), in.CxIrInstructionM, in.CxIrInstructionN)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		copy(mem[c:c+in.InstrN], mem[source:source+in.InstrN])
+		copy(mem[c:c+in.CxIrInstructionN], mem[source:source+in.CxIrInstructionN])
 	case ir.OpcodeAddressStore:
-		destination, valid := machine.address(rUI32(mem, c), in.InstrM, in.InstrN)
+		destination, valid := machine.address(rUI32(mem, c), in.CxIrInstructionM, in.CxIrInstructionN)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		copy(mem[destination:destination+in.InstrN], mem[a:a+in.InstrN])
+		copy(mem[destination:destination+in.CxIrInstructionN], mem[a:a+in.CxIrInstructionN])
 	case ir.OpcodeAddressDerefStatic:
 		pointer, valid := machine.pointerAddress(rPointer(mem, a))
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		wUI32(mem, c, pointer)
 	case ir.OpcodeAddressDeref:
-		address, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSizeBytes)
+		address, valid := machine.address(rUI32(mem, a), in.CxIrInstructionM, machinePointerSizeBytes)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		pointer, valid := machine.pointerAddress(rPointer(mem, address))
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		wUI32(mem, c, pointer)
 	case ir.OpcodeAddressSliceIndexStatic:
-		return machine.sliceIndex(a, b, c, in.InstrN)
+		return machine.sliceIndex(a, b, c, in.CxIrInstructionN)
 	case ir.OpcodeAddressSliceIndex:
-		slot, valid := machine.address(rUI32(mem, a), in.InstrM, machinePointerSizeBytes)
+		slot, valid := machine.address(rUI32(mem, a), in.CxIrInstructionM, machinePointerSizeBytes)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		return machine.sliceIndex(slot, b, c, in.InstrN)
+		return machine.sliceIndex(slot, b, c, in.CxIrInstructionN)
 	case ir.OpcodeSliceLength:
 		elementCount, valid := machine.sliceLength(rPointer(mem, a))
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		wI32(mem, c, int32(elementCount))
 	case ir.OpcodeStrLength:
 		textSizeBytes, valid := machine.stringLength(a)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		wI32(mem, c, textSizeBytes)
 	case ir.OpcodeI32Constant:
-		wUI32(mem, c, in.InstrM)
+		wUI32(mem, c, in.CxIrInstructionM)
 	case ir.OpcodeSliceAppend:
 		return machine.sliceAppend(in, a, b, c)
 	case ir.OpcodeHeapEscapedAllocate:
-		return machine.escapedAllocate(a, in.InstrN)
+		return machine.escapedAllocate(a, in.CxIrInstructionN)
 	case ir.OpcodeHeapCollect:
 		machine.heapCollect()
 	case ir.OpcodeStrEqual, ir.OpcodeStrOrdering, ir.OpcodeTestStrEqual:
-		first, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		first, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		second, valid := memoryStrRead(mem, b, machine.machineHeapEnd)
+		second, valid := memoryStrRead(mem, b, machine.cxIrVirtualMachineHeapEnd)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		switch in.InstrOpcode {
+		switch in.CxIrInstructionOpcode {
 		case ir.OpcodeStrEqual:
 			wBool(mem, c, bytes.Equal(first, second))
 		case ir.OpcodeStrOrdering:
 			wI32(mem, c, int32(bytes.Compare(first, second)))
 		default:
 			if !bytes.Equal(first, second) {
-				machine.MachineTestFailures++
-				return StopTestFailed
+				machine.CxIrVirtualMachineTestFailures++
+				return CxIrRunStopCodeTestFailed
 			}
 		}
 	case ir.OpcodeStrEqualByPointer:
 		wBool(mem, c, rPointer(mem, a) == rPointer(mem, b))
 	case ir.OpcodeStrIndex:
-		strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		substr, valid := memoryStrRead(mem, b, machine.machineHeapEnd)
+		substr, valid := memoryStrRead(mem, b, machine.cxIrVirtualMachineHeapEnd)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		wI32(mem, c, int32(bytes.Index(strText, substr)))
 	case ir.OpcodeStrParseI32, ir.OpcodeStrParseI64, ir.OpcodeStrParseF64:
-		return machine.strParse(in.InstrOpcode, a, c)
+		return machine.strParse(in.CxIrInstructionOpcode, a, c)
 	case ir.OpcodeOsExit:
-		machine.MachineExitCode = rI32(mem, a)
-		return machine.slowStop(StopProgramExit)
+		machine.CxIrVirtualMachineExitCode = rI32(mem, a)
+		return machine.slowStop(CxIrRunStopCodeExit)
 	case ir.OpcodeStrConcatenation:
 		return machine.strConcatenate(a, b, c)
 	case ir.OpcodeSliceOfStr:
@@ -853,16 +853,16 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeFormatSubstr:
 		return machine.formatSubstr(a, b, c)
 	case ir.OpcodeFormatText:
-		machine.formatAppend(machine.MachineImage.ImageText[in.InstrN : in.InstrN+in.InstrM])
+		machine.formatAppend(machine.CxIrVirtualMachineImage.CxIrImageText[in.CxIrInstructionN : in.CxIrInstructionN+in.CxIrInstructionM])
 	case ir.OpcodeFormatValue:
 		// slow keeps machinePrintMax bytes free in the output, room for one
 		// formatted value, which formatAppend copies to the heap.
-		out := machine.MachineOutput
-		machine.formatAppend(printValue(out[len(out):], mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN)))
+		out := machine.CxIrVirtualMachineOutput
+		machine.formatAppend(printValue(out[len(out):], mem, a, valuetypes.CxTypeCode(in.CxIrInstructionM), byte(in.CxIrInstructionN)))
 	case ir.OpcodeFormatStr:
-		strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
 		machine.formatAppend(strText)
 	case ir.OpcodeStrOfFormat:
@@ -872,83 +872,83 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeAddressOf:
 		wPointer(mem, c, a)
 	case ir.OpcodeAddressPointer:
-		address := rUI32(mem, a) + in.InstrM
-		if in.InstrN != 0 && address >= machine.machineDataEnd+uint32(valuetypes.ObjectHeaderSizeBytes) && address < machine.machineHeapEnd {
+		address := rUI32(mem, a) + in.CxIrInstructionM
+		if in.CxIrInstructionN != 0 && address >= machine.cxIrVirtualMachineHeapStart+uint32(valuetypes.ObjectHeaderSizeBytes) && address < machine.cxIrVirtualMachineHeapEnd {
 			// A pointer into a heap object is the address less the header, as
 			// PointerOfAddress makes it.
 			address -= uint32(valuetypes.ObjectHeaderSizeBytes)
 		}
 		wPointer(mem, c, address)
 	case ir.OpcodePrintText:
-		return machine.printBytes(machine.MachineImage.ImageText[in.InstrN:in.InstrN+in.InstrM], ir.PrintStrModeRaw)
+		return machine.printBytes(machine.CxIrVirtualMachineImage.CxIrImageText[in.CxIrInstructionN:in.CxIrInstructionN+in.CxIrInstructionM], ir.PrintStrModeRaw)
 	case ir.OpcodePrintStr:
-		strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+		strText, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 		if !valid {
-			return machine.slowStop(StopAddressInvalid)
+			return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 		}
-		return machine.printBytes(strText, ir.PrintStrMode(in.InstrN))
+		return machine.printBytes(strText, ir.PrintStrMode(in.CxIrInstructionN))
 	case ir.OpcodeOutputHandOff:
-		return StopOutputFull
+		return CxIrRunStopCodeOutputFull
 	case ir.OpcodeOutputFlush:
-		return StopOutputFlush
+		return CxIrRunStopCodeOutputFlush
 	case ir.OpcodeCipherHashStateNew:
-		hashState, free := machine.MachineRunState.HashStateMng.HashStateNew()
+		hashState, free := machine.CxIrVirtualMachineRunState.HashStateMng.HashStateNew()
 		if !free {
-			return machine.slowStop(StopCipherHashStateTableFull)
+			return machine.slowStop(CxIrRunStopCodeCipherHashStateTableFull)
 		}
-		wI32(mem, machine.MachineStackPointer, hashState)
+		wI32(mem, machine.CxIrVirtualMachineStackPointer, hashState)
 	case ir.OpcodeCipherHashStateRelease:
-		if !machine.MachineRunState.HashStateMng.HashStateIndexRelease(rI32(mem, machine.MachineStackPointer)) {
-			return machine.slowStop(StopCipherHashStateInvalid)
+		if !machine.CxIrVirtualMachineRunState.HashStateMng.HashStateIndexRelease(rI32(mem, machine.CxIrVirtualMachineStackPointer)) {
+			return machine.slowStop(CxIrRunStopCodeCipherHashStateInvalid)
 		}
 	case ir.OpcodeNetUpdate, ir.OpcodeNetReadyCount, ir.OpcodeNetReadyNext, ir.OpcodeNetClock, ir.OpcodeNetRead, ir.OpcodeNetWrite, ir.OpcodeNetClose, ir.OpcodeNetTimeoutSet, ir.OpcodeNetTCPListen, ir.OpcodeNetTCPDial, ir.OpcodeNetUDPListen, ir.OpcodeNetUDPDial, ir.OpcodeNetUDPReadFrom, ir.OpcodeNetUDPWriteTo, ir.OpcodeNetUDPPeerResolve, ir.OpcodeNetWriteWaitSet, ir.OpcodeNetReadPauseSet:
-		if !machine.netOpcodeShownRun(in.InstrOpcode, machine.MachineStackPointer) {
-			return machine.slowStop(StopNetReplayRecordMismatch)
+		if !machine.netOpcodeShownRun(in.CxIrInstructionOpcode, machine.CxIrVirtualMachineStackPointer) {
+			return machine.slowStop(CxIrRunStopCodeNetCommandOutputFileDifference)
 		}
 	case ir.OpcodeFileClose, ir.OpcodeFileSeek, ir.OpcodeFileSync, ir.OpcodeFileCreate, ir.OpcodeFileReadAllText, ir.OpcodeFileWriteStr, ir.OpcodeFileWriteUI8Slice, ir.OpcodeFileRemove:
-		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
-		stop := machine.fileOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer)
-		machine.MachineRunState.CxRunStateCodeSet(previous)
+		previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
+		stop := machine.fileOpcodeRun(in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer)
+		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	case ir.OpcodeExtensionCall:
-		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
-		ran := machine.MachineExtensionCall != nil && machine.MachineExtensionCall(in.InstrN, mem, machine.MachineStackPointer)
-		machine.MachineRunState.CxRunStateCodeSet(previous)
+		previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
+		ran := machine.CxIrVirtualMachineExtensionCall != nil && machine.CxIrVirtualMachineExtensionCall(in.CxIrInstructionN, mem, machine.CxIrVirtualMachineStackPointer)
+		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 		if !ran {
-			return machine.slowStop(StopOpcodeInvalid)
+			return machine.slowStop(CxIrRunStopCodeOpcodeInvalid)
 		}
 	case ir.OpcodeOldLoopOperatorRun:
 		// The operator writes to the host directly, after what vm printed.
-		if len(machine.MachineOutput) > 0 {
-			machine.machineResumePc = machine.MachinePc
-			return StopOutputFlush
+		if len(machine.CxIrVirtualMachineOutput) > 0 {
+			machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+			return CxIrRunStopCodeOutputFlush
 		}
-		if machine.MachineOldLoopOperatorRun == nil {
-			return machine.slowStop(StopOpcodeInvalid)
+		if machine.CxIrVirtualMachineOldLoopOperatorRun == nil {
+			return machine.slowStop(CxIrRunStopCodeOpcodeInvalid)
 		}
-		if stop := machine.MachineOldLoopOperatorRun(machine, in.InstrN, in.InstrM); stop != StopReturn {
+		if stop := machine.CxIrVirtualMachineOldLoopOperatorRun(machine, in.CxIrInstructionN, in.CxIrInstructionM); stop != CxIrRunStopCodeReturn {
 			return machine.slowStop(stop)
 		}
 	case ir.OpcodeFunctionValueCall:
-		return machine.functionValueCall(rI64(mem, a), in.InstrN)
+		return machine.functionValueCall(rI64(mem, a), in.CxIrInstructionN)
 	case ir.OpcodeOsprocRun:
-		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait)
-		stop := machine.osprocRun(machine.MachineStackPointer)
-		machine.MachineRunState.CxRunStateCodeSet(previous)
+		previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait)
+		stop := machine.osprocRun(machine.CxIrVirtualMachineStackPointer)
+		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	case ir.OpcodeTerminalInputLineRead:
 		// A prompt printed before the read reaches the terminal first.
-		if len(machine.MachineOutput) > 0 {
-			machine.machineResumePc = machine.MachinePc
-			return StopOutputFlush
+		if len(machine.CxIrVirtualMachineOutput) > 0 {
+			machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+			return CxIrRunStopCodeOutputFlush
 		}
-		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInputWait)
-		terminalOpcodeRun(machine.MachineTerminal, in.InstrOpcode, mem, machine.MachineStackPointer)
-		machine.MachineRunState.CxRunStateCodeSet(previous)
+		previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInputWait)
+		terminalOpcodeRun(machine.CxIrVirtualMachineTerminal, in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer)
+		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 	case ir.OpcodeTerminalArgCount, ir.OpcodeTerminalArgRead:
-		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
-		terminalOpcodeRun(machine.MachineTerminal, in.InstrOpcode, mem, machine.MachineStackPointer)
-		machine.MachineRunState.CxRunStateCodeSet(previous)
+		previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostCommandExecute)
+		terminalOpcodeRun(machine.CxIrVirtualMachineTerminal, in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer)
+		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 	case ir.OpcodeReflectCxTypeOfValueGet, ir.OpcodeReflectCxTypeKindGet, ir.OpcodeReflectCxTypeNameGet, ir.OpcodeReflectCxTypeSizeInBytesGet,
 		ir.OpcodeReflectCxTypeAlignmentInBytesGet, ir.OpcodeReflectCxStructFieldCountGet, ir.OpcodeReflectCxStructFieldNameGet,
 		ir.OpcodeReflectCxStructFieldTypeGet, ir.OpcodeReflectCxStructFieldOffsetInBytesGet, ir.OpcodeReflectCxStructFieldOrdinalByNameGet,
@@ -957,54 +957,54 @@ func (machine *Machine) slow() Stop {
 		ir.OpcodeReflectCxArrayElementTypeGet, ir.OpcodeReflectCxSliceElementTypeGet, ir.OpcodeReflectCxPointerElementTypeGet,
 		ir.OpcodeReflectCxFunctionNameGet, ir.OpcodeReflectCxFunctionInputCountGet, ir.OpcodeReflectCxFunctionInputTypeGet,
 		ir.OpcodeReflectCxFunctionOutputCountGet, ir.OpcodeReflectCxFunctionOutputTypeGet, ir.OpcodeReflectCxStringPoolTextRead:
-		reflectOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer, in.InstrAux, in.InstrN)
+		reflectOpcodeRun(in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer, in.CxIrInstructionAux, in.CxIrInstructionN)
 	case ir.OpcodeSerializeCxSerializeEncodedSizeInBytesGet, ir.OpcodeSerializeCxSerializeValueEncode, ir.OpcodeSerializeCxSerializeValueDecode:
-		serializeOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer, in.InstrAux, machine.programMemorySizeBytes(in.InstrAux))
+		serializeOpcodeRun(in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer, in.CxIrInstructionAux, machine.programMemorySizeBytes(in.CxIrInstructionAux))
 	case ir.OpcodeMetaCxStructDefinitionBegin, ir.OpcodeMetaCxStructDefinitionFieldAppend, ir.OpcodeMetaCxStructDefinitionMethodAppend,
 		ir.OpcodeMetaCxStructDefinitionFinish, ir.OpcodeMetaCxArrayTypeCreate, ir.OpcodeMetaCxSliceTypeCreate, ir.OpcodeMetaCxPointerTypeCreate,
 		ir.OpcodeMetaCxFunctionDefinitionBegin, ir.OpcodeMetaCxFunctionDefinitionInputAppend, ir.OpcodeMetaCxFunctionDefinitionOutputAppend,
 		ir.OpcodeMetaCxFunctionDefinitionFinish, ir.OpcodeMetaCxPackageDefinitionBegin, ir.OpcodeMetaCxPackageDefinitionFinish,
 		ir.OpcodeMetaCxPackageDefinitionNameGet, ir.OpcodeMetaCxStringPoolTextAppend:
-		metaOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer, in.InstrAux)
+		metaOpcodeRun(in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer, in.CxIrInstructionAux)
 	case ir.OpcodeCxirCxProgramImageRun:
-		previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeImageEndWait)
+		previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeImageEndWait)
 		stop := machine.cxirRun()
-		machine.MachineRunState.CxRunStateCodeSet(previous)
+		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	case ir.OpcodePrintValue:
-		machine.MachineOutput = printValue(machine.MachineOutput, mem, a, valuetypes.Code(in.InstrM), byte(in.InstrN))
+		machine.CxIrVirtualMachineOutput = printValue(machine.CxIrVirtualMachineOutput, mem, a, valuetypes.CxTypeCode(in.CxIrInstructionM), byte(in.CxIrInstructionN))
 	case ir.OpcodeTestEqual:
-		if !bytes.Equal(mem[a:a+in.InstrN], mem[b:b+in.InstrM]) {
-			machine.MachineTestFailures++
-			return StopTestFailed
+		if !bytes.Equal(mem[a:a+in.CxIrInstructionN], mem[b:b+in.CxIrInstructionM]) {
+			machine.CxIrVirtualMachineTestFailures++
+			return CxIrRunStopCodeTestFailed
 		}
 	case ir.OpcodeBoolPrint:
-		machine.MachineOutput = strconv.AppendBool(machine.MachineOutput, rBool(mem, a))
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendBool(machine.CxIrVirtualMachineOutput, rBool(mem, a))
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeI8Print:
-		machine.MachineOutput = strconv.AppendInt(machine.MachineOutput, int64(rI8(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendInt(machine.CxIrVirtualMachineOutput, int64(rI8(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeI16Print:
-		machine.MachineOutput = strconv.AppendInt(machine.MachineOutput, int64(rI16(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendInt(machine.CxIrVirtualMachineOutput, int64(rI16(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeI32Print:
-		machine.MachineOutput = strconv.AppendInt(machine.MachineOutput, int64(rI32(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendInt(machine.CxIrVirtualMachineOutput, int64(rI32(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeI64Print:
-		machine.MachineOutput = strconv.AppendInt(machine.MachineOutput, int64(rI64(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendInt(machine.CxIrVirtualMachineOutput, int64(rI64(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeUI8Print:
-		machine.MachineOutput = strconv.AppendUint(machine.MachineOutput, uint64(rUI8(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendUint(machine.CxIrVirtualMachineOutput, uint64(rUI8(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeUI16Print:
-		machine.MachineOutput = strconv.AppendUint(machine.MachineOutput, uint64(rUI16(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendUint(machine.CxIrVirtualMachineOutput, uint64(rUI16(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeUI32Print:
-		machine.MachineOutput = strconv.AppendUint(machine.MachineOutput, uint64(rUI32(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendUint(machine.CxIrVirtualMachineOutput, uint64(rUI32(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeUI64Print:
-		machine.MachineOutput = strconv.AppendUint(machine.MachineOutput, uint64(rUI64(mem, a)), 10)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendUint(machine.CxIrVirtualMachineOutput, uint64(rUI64(mem, a)), 10)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeF32Mod:
 		wF32(mem, c, float32(math.Mod(float64(rF32(mem, a)), float64(rF32(mem, b)))))
 	case ir.OpcodeF32Max:
@@ -1012,8 +1012,8 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeF32Min:
 		wF32(mem, c, float32(math.Min(float64(rF32(mem, a)), float64(rF32(mem, b)))))
 	case ir.OpcodeF32Print:
-		machine.MachineOutput = strconv.AppendFloat(machine.MachineOutput, float64(rF32(mem, a)), 'g', -1, 32)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendFloat(machine.CxIrVirtualMachineOutput, float64(rF32(mem, a)), 'g', -1, 32)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeF64Mod:
 		wF64(mem, c, math.Mod(rF64(mem, a), rF64(mem, b)))
 	case ir.OpcodeF64Max:
@@ -1021,8 +1021,8 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeF64Min:
 		wF64(mem, c, math.Min(rF64(mem, a), rF64(mem, b)))
 	case ir.OpcodeF64Print:
-		machine.MachineOutput = strconv.AppendFloat(machine.MachineOutput, float64(rF64(mem, a)), 'g', -1, 64)
-		machine.MachineOutput = append(machine.MachineOutput, '\n')
+		machine.CxIrVirtualMachineOutput = strconv.AppendFloat(machine.CxIrVirtualMachineOutput, float64(rF64(mem, a)), 'g', -1, 64)
+		machine.CxIrVirtualMachineOutput = append(machine.CxIrVirtualMachineOutput, '\n')
 	case ir.OpcodeF32Isnan:
 		wBool(mem, c, math.IsNaN(float64(rF32(mem, a))))
 	case ir.OpcodeF32Pow:
@@ -1088,28 +1088,28 @@ func (machine *Machine) slow() Stop {
 	case ir.OpcodeF64Floor:
 		wF64(mem, c, math.Floor(rF64(mem, a)))
 	default:
-		if ir.OpcodeCxir(in.InstrOpcode) {
-			cxirOpcodeRun(in.InstrOpcode, mem, machine.MachineStackPointer, machine.MachineImageStore, machine.MachineImage)
+		if ir.OpcodeCxir(in.CxIrInstructionOpcode) {
+			cxirOpcodeRun(in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer, machine.CxIrVirtualMachineImageStore, machine.CxIrVirtualMachineImage)
 			return stopSlow
 		}
-		if ir.OpcodeCompiler(in.InstrOpcode) && machine.MachineCompiler != nil {
-			previous := machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeImageCompile)
-			machine.MachineCompiler(in.InstrOpcode, mem, machine.MachineStackPointer, in.InstrAux, machine.MachineImageStore)
-			machine.MachineRunState.CxRunStateCodeSet(previous)
+		if ir.OpcodeCompiler(in.CxIrInstructionOpcode) && machine.CxIrVirtualMachineCompiler != nil {
+			previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeImageCompile)
+			machine.CxIrVirtualMachineCompiler(in.CxIrInstructionOpcode, mem, machine.CxIrVirtualMachineStackPointer, in.CxIrInstructionAux, machine.CxIrVirtualMachineImageStore)
+			machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 			return stopSlow
 		}
-		machine.machineResumePc = machine.MachinePc
-		return StopOpcodeInvalid
+		machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+		return CxIrRunStopCodeOpcodeInvalid
 	}
 	return stopSlow
 }
 
-// printBytes writes src to the output, from machinePrintCursor on. When the
-// output fills up first it keeps the cursor and stops with StopOutputFull at
+// printBytes writes src to the output, from cxIrVirtualMachinePrintCursor on. When the
+// output fills up first it keeps the cursor and stops with CxIrRunStopCodeOutputFull at
 // the same instruction, which runs again after the caller drains the output.
-func (machine *Machine) printBytes(src []byte, mode ir.PrintStrMode) Stop {
-	out := machine.MachineOutput
-	cursor := int(machine.machinePrintCursor)
+func (machine *CxIrVirtualMachine) printBytes(src []byte, mode ir.PrintStrMode) CxIrRunStopCode {
+	out := machine.CxIrVirtualMachineOutput
+	cursor := int(machine.cxIrVirtualMachinePrintCursor)
 	for cursor < len(src) {
 		if len(out) == cap(out) {
 			return machine.printFull(out, cursor)
@@ -1124,48 +1124,48 @@ func (machine *Machine) printBytes(src []byte, mode ir.PrintStrMode) Stop {
 		}
 		out = append(out, '\n')
 	}
-	machine.MachineOutput = out
-	machine.machinePrintCursor = 0
+	machine.CxIrVirtualMachineOutput = out
+	machine.cxIrVirtualMachinePrintCursor = 0
 	return stopSlow
 }
 
 // printFull saves a print that did not fit, to go on at cursor.
-func (machine *Machine) printFull(out []byte, cursor int) Stop {
-	machine.MachineOutput = out
-	machine.machinePrintCursor = uint32(cursor)
-	machine.machineResumePc = machine.MachinePc
-	return StopOutputFull
+func (machine *CxIrVirtualMachine) printFull(out []byte, cursor int) CxIrRunStopCode {
+	machine.CxIrVirtualMachineOutput = out
+	machine.cxIrVirtualMachinePrintCursor = uint32(cursor)
+	machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+	return CxIrRunStopCodeOutputFull
 }
 
 // printValue appends the value of type typ at a in the printf verb, as
 // buildString in t4-cx-runtime-opcodes formats it. The lowering only emits the verb and
 // type pairs handled here.
-func printValue(out []byte, mem []byte, a uint32, typ valuetypes.Code, verb byte) []byte {
+func printValue(out []byte, mem []byte, a uint32, typ valuetypes.CxTypeCode, verb byte) []byte {
 	switch typ {
-	case valuetypes.BOOL:
+	case valuetypes.CxTypeCodeBool:
 		return strconv.AppendBool(out, rBool(mem, a))
-	case valuetypes.I8:
+	case valuetypes.CxTypeCodeI8:
 		return strconv.AppendInt(out, int64(rI8(mem, a)), 10)
-	case valuetypes.I16:
+	case valuetypes.CxTypeCodeI16:
 		return strconv.AppendInt(out, int64(rI16(mem, a)), 10)
-	case valuetypes.I32:
+	case valuetypes.CxTypeCodeI32:
 		return strconv.AppendInt(out, int64(rI32(mem, a)), 10)
-	case valuetypes.I64:
+	case valuetypes.CxTypeCodeI64:
 		return strconv.AppendInt(out, rI64(mem, a), 10)
-	case valuetypes.UI8:
+	case valuetypes.CxTypeCodeUi8:
 		return strconv.AppendUint(out, uint64(rUI8(mem, a)), 10)
-	case valuetypes.UI16:
+	case valuetypes.CxTypeCodeUi16:
 		return strconv.AppendUint(out, uint64(rUI16(mem, a)), 10)
-	case valuetypes.UI32:
+	case valuetypes.CxTypeCodeUi32:
 		return strconv.AppendUint(out, uint64(rUI32(mem, a)), 10)
-	case valuetypes.UI64:
+	case valuetypes.CxTypeCodeUi64:
 		return strconv.AppendUint(out, rUI64(mem, a), 10)
-	case valuetypes.F32:
+	case valuetypes.CxTypeCodeF32:
 		if verb == 'f' {
 			return strconv.AppendFloat(out, float64(rF32(mem, a)), 'f', 7, 32)
 		}
 		return strconv.AppendFloat(out, float64(rF32(mem, a)), 'g', -1, 32)
-	case valuetypes.F64:
+	case valuetypes.CxTypeCodeF64:
 		if verb == 'f' {
 			return strconv.AppendFloat(out, rF64(mem, a), 'f', 16, 64)
 		}
@@ -1176,17 +1176,17 @@ func printValue(out []byte, mem []byte, a uint32, typ valuetypes.Code, verb byte
 
 // address returns base plus offset when sizeBytes bytes from there are inside
 // the stack and data segment or the heap.
-func (machine *Machine) address(base uint32, offset uint32, sizeBytes uint32) (uint32, bool) {
+func (machine *CxIrVirtualMachine) address(base uint32, offset uint32, sizeBytes uint32) (uint32, bool) {
 	address := uint64(base) + uint64(offset)
-	if address+uint64(sizeBytes) > uint64(machine.machineHeapEnd) {
+	if address+uint64(sizeBytes) > uint64(machine.cxIrVirtualMachineHeapEnd) {
 		return 0, false
 	}
 	return uint32(address), true
 }
 
 // slowStop ends a slow instruction with a stop at that instruction.
-func (machine *Machine) slowStop(stop Stop) Stop {
-	machine.machineResumePc = machine.MachinePc
+func (machine *CxIrVirtualMachine) slowStop(stop CxIrRunStopCode) CxIrRunStopCode {
+	machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
 	return stop
 }
 
@@ -1194,11 +1194,11 @@ func (machine *Machine) slowStop(stop Stop) Stop {
 // pointer to a heap object points to its header, so the value starts
 // ObjectHeaderSizeBytes on, as DereferencePointerCalculate adds. A pointer
 // past the heap is not valid.
-func (machine *Machine) pointerAddress(pointer uint64) (uint32, bool) {
-	if pointer >= uint64(machine.machineHeapEnd) {
+func (machine *CxIrVirtualMachine) pointerAddress(pointer uint64) (uint32, bool) {
+	if pointer >= uint64(machine.cxIrVirtualMachineHeapEnd) {
 		return 0, false
 	}
-	if pointer >= uint64(machine.machineDataEnd) {
+	if pointer >= uint64(machine.cxIrVirtualMachineHeapStart) {
 		pointer += uint64(valuetypes.ObjectHeaderSizeBytes)
 	}
 	return uint32(pointer), true

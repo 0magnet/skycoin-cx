@@ -34,48 +34,48 @@ func coreImageRun() int32 {
 		coreImageWrite(os.Stderr, "cx-core-image: "+problem+"\n")
 		return valuetypes.CXCompilationError
 	}
-	image, fileProblem := ir.ImageFileDecode(file)
-	if fileProblem != ir.ImageFileProblemNone {
-		coreImageWrite(os.Stderr, "cx-core-image: "+coreImageOutputText(ir.ImageFileProblemMessages[fileProblem])+"\n")
+	image, fileProblem := ir.CxIrImageFromFileBytesDecodeFof(file)
+	if fileProblem != ir.CxIrImageFileProblemNone {
+		coreImageWrite(os.Stderr, "cx-core-image: "+coreImageOutputText(ir.CxIrImageFileProblemDescriptionTexts[fileProblem])+"\n")
 		return valuetypes.CXCompilationError
 	}
-	checkProblem := ir.ImageCheck(&image, make([]uint64, ir.ImageCheckLabelWords(&image)))
-	if checkProblem == ir.ImageCheckProblemNone {
-		checkProblem = ir.ImageCheckNames(&image)
+	checkProblem := ir.CxIrImageCheckFon(&image, make([]uint64, ir.CxIrImageCheckLabelWordCountComputeFof(&image)))
+	if checkProblem == ir.CxIrImageCheckProblemNone {
+		checkProblem = ir.CxIrImageNamesCheckFof(&image)
 	}
-	if checkProblem != ir.ImageCheckProblemNone {
-		coreImageWrite(os.Stderr, "cx-core-image: "+coreImageOutputText(ir.ImageCheckProblemMessages[checkProblem])+"\n")
+	if checkProblem != ir.CxIrImageCheckProblemNone {
+		coreImageWrite(os.Stderr, "cx-core-image: "+coreImageOutputText(ir.CxIrImageCheckProblemDescriptionTexts[checkProblem])+"\n")
 		return valuetypes.CXCompilationError
 	}
 	for _, unlinked := range coreImageLibrariesUnlinked {
-		if coreImageOpcodesEnabled(&image.ImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
-			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryCode-1].LibraryName)+" library, which cx-core-image does not link\n")
+		if coreImageOpcodesEnabled(&image.CxIrImageOperationsEnabled, unlinked.coreImageLibraryOpcodeFirst, unlinked.coreImageLibraryOpcodeLast) {
+			coreImageWrite(os.Stderr, "cx-core-image: the image enables the "+coreImageOutputText(opcodetable.LibraryTable[unlinked.coreImageLibraryCode-1].LibraryDefinitionName)+" library, which cx-core-image does not link\n")
 			return valuetypes.CXRuntimeLibraryDisabled
 		}
 	}
-	machine := vm.MachineNew(&image, coreImageOutputSizeBytes)
-	machine.MachineTerminal.ArgsSet(args)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, coreImageOutputSizeBytes)
+	machine.CxIrVirtualMachineTerminal.ArgsSet(args)
 	if coreImageClockRead(&image) {
-		machine.MachineClockCxAbiProgramRunHostReference = cxabi.CxAbiProgramRunHostReferenceMakeFof(cxAbiHostImageClock{})
+		machine.CxIrVirtualMachineClockCxAbiCxIrRunHostReference = cxabi.CxAbiCxIrRunHostReferenceMakeFon(cxAbiHostImageClock{})
 	}
-	return coreImageMachineRun(machine, output.WriterNew(os.Stdout, image.ImageOutputMode))
+	return coreImageMachineRun(machine, output.CxIrRunOutputWriterMakeFon(os.Stdout, image.CxIrImageOutputMode))
 }
 
 // coreImageMachineRun runs the init entry and then main, as
 // ExecutorVmRunMachine of t6-cx-command-programrun does.
-func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
-	image := machine.MachineImage
+func coreImageMachineRun(machine *vm.CxIrVirtualMachine, writer *output.CxIrRunOutputWriter) int32 {
+	image := machine.CxIrVirtualMachineImage
 	framePointer := uint32(0)
-	if image.ImageEntryInit != ir.ImageFuncNone {
-		if code, ended := coreImageEntryRun(machine, writer, image.ImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
+	if image.CxIrImageEntryInit != ir.CxIrImageFunctionIndexNone {
+		if code, ended := coreImageEntryRun(machine, writer, image.CxIrImageEntryInit, 0); ended || code != valuetypes.CXSuccess {
 			return code
 		}
-		framePointer = image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes
+		framePointer = image.CxIrImageFunctions[image.CxIrImageEntryInit].CxIrFunctionFrameSizeBytes
 	}
-	if code, ended := coreImageEntryRun(machine, writer, image.ImageEntryMain, framePointer); ended || code != valuetypes.CXSuccess {
+	if code, ended := coreImageEntryRun(machine, writer, image.CxIrImageEntryMain, framePointer); ended || code != valuetypes.CXSuccess {
 		return code
 	}
-	if machine.MachineTestFailures > 0 {
+	if machine.CxIrVirtualMachineTestFailures > 0 {
 		return valuetypes.CXAssert
 	}
 	return valuetypes.CXSuccess
@@ -84,45 +84,45 @@ func coreImageMachineRun(machine *vm.Machine, writer *output.Writer) int32 {
 // coreImageEntryRun runs one entry, passing the output to writer at every
 // stop, and waiting until it is written at every stop but a full output.
 // An error prints the line a native program prints, with no call stack,
-// as the image holds no variable values to print. ended is an os.Exit.
-func coreImageEntryRun(machine *vm.Machine, writer *output.Writer, entry uint32, framePointer uint32) (code int32, ended bool) {
-	stop := machine.Run(entry, framePointer)
+// as the image holds no variable values to print. ended is an os.CxIrRunExitFon.
+func coreImageEntryRun(machine *vm.CxIrVirtualMachine, writer *output.CxIrRunOutputWriter, entry uint32, framePointer uint32) (code int32, ended bool) {
+	stop := machine.CxIrVirtualMachineFunctionExecuteFon(entry, framePointer)
 	for {
-		if stop == vm.StopOutputFull {
-			writer.WriterHandOff(machine.MachineOutput)
+		if stop == vm.CxIrRunStopCodeOutputFull {
+			writer.CxIrRunOutputWriterBytesWriteFon(machine.CxIrVirtualMachineOutput)
 		} else {
-			writer.WriterFlush(machine.MachineOutput)
+			writer.CxIrRunOutputWriterFlushFon(machine.CxIrVirtualMachineOutput)
 		}
-		machine.MachineOutput = machine.MachineOutput[:0]
+		machine.CxIrVirtualMachineOutput = machine.CxIrVirtualMachineOutput[:0]
 		switch {
-		case stop == vm.StopReturn:
+		case stop == vm.CxIrRunStopCodeReturn:
 			return valuetypes.CXSuccess, false
-		case stop == vm.StopProgramExit:
-			return machine.MachineExitCode, true
-		case stop == vm.StopTestFailed:
+		case stop == vm.CxIrRunStopCodeExit:
+			return machine.CxIrVirtualMachineExitCode, true
+		case stop == vm.CxIrRunStopCodeTestFailed:
 			coreImageTestFailurePrint(machine)
-		case !vm.Resumable(stop):
+		case !vm.CxIrRunStopCodeResumableCheckFof(stop):
 			coreImageErrorPrint(machine, stop)
-			return vm.StopExitCodes[stop], false
+			return vm.CxIrRunStopExitCodes[stop], false
 		}
-		stop = machine.Resume()
+		stop = machine.CxIrVirtualMachineRunResumeFon()
 	}
 }
 
 // coreImageStopLine returns the file and line of the instruction the
 // machine stopped at, "" and 0 when it has none.
-func coreImageStopLine(machine *vm.Machine) (coreImageOutputText, coreImageOutputText) {
-	image := machine.MachineImage
-	line, found := ir.LineAt(image, machine.MachineFunction, machine.MachinePc)
+func coreImageStopLine(machine *vm.CxIrVirtualMachine) (coreImageOutputText, coreImageOutputText) {
+	image := machine.CxIrVirtualMachineImage
+	line, found := ir.CxIrSourceLineAtProgramCounterReadFof(image, machine.CxIrVirtualMachineFunction, machine.CxIrVirtualMachineProgramCounter)
 	if !found {
 		return "", "0"
 	}
-	return coreImageOutputText(image.ImageFileNames[line.LineFile]), coreImageOutputText(strconv.FormatUint(uint64(line.LineSourceIndex), 10))
+	return coreImageOutputText(image.CxIrImageFileNames[line.CxIrSourceLineFile]), coreImageOutputText(strconv.FormatUint(uint64(line.CxIrSourceLineSourceIndex), 10))
 }
 
 // coreImageTestFailurePrint prints a failed test as
 // VmTestFailurePrint of t4-cx-runtime-printer does.
-func coreImageTestFailurePrint(machine *vm.Machine) {
+func coreImageTestFailurePrint(machine *vm.CxIrVirtualMachine) {
 	fileName, lineSourceIndexText := coreImageStopLine(machine)
 	text := fileName + ": " + lineSourceIndexText + ": result was not equal to the expected value"
 	if testDescription := machine.TestDescriptionBytes(); len(testDescription) > 0 {
@@ -133,13 +133,13 @@ func coreImageTestFailurePrint(machine *vm.Machine) {
 
 // coreImageErrorPrint prints the error line of stop as a native program
 // prints it, see docs/LlvmTarget.md.
-func coreImageErrorPrint(machine *vm.Machine, stop vm.Stop) {
+func coreImageErrorPrint(machine *vm.CxIrVirtualMachine, stop vm.CxIrRunStopCode) {
 	fileName, lineSourceIndexText := coreImageStopLine(machine)
-	errorText, found := opcodetable.ErrorStrings[int(vm.StopExitCodes[stop])]
+	errorText, found := opcodetable.ErrorStrings[int(vm.CxIrRunStopExitCodes[stop])]
 	if !found {
 		errorText = opcodetable.ErrorStrings[valuetypes.CXRuntimeError]
 	}
-	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineSourceIndexText+", "+coreImageOutputText(errorText)+", "+coreImageOutputText(vm.StopDescriptions[stop])+"\n")
+	coreImageWrite(os.Stdout, "error: "+fileName+":"+lineSourceIndexText+", "+coreImageOutputText(errorText)+", "+coreImageOutputText(vm.CxIrRunStopDescriptions[stop])+"\n")
 }
 
 // coreImageLibrariesUnlinked are the system libraries whose opcodes the vm
@@ -177,10 +177,10 @@ func coreImageWrite(file *os.File, text coreImageOutputText) {
 
 // coreImageClockRead reports whether the image reads the clock. A program that
 // does not needs no ring, which takes a quarter of the RAM of a small board.
-func coreImageClockRead(image *ir.Image) bool {
-	for index := range image.ImageFuncs {
-		for _, instruction := range image.ImageFuncs[index].FuncCode {
-			if ir.OpcodeClock(instruction.InstrOpcode) {
+func coreImageClockRead(image *ir.CxIrImage) bool {
+	for index := range image.CxIrImageFunctions {
+		for _, instruction := range image.CxIrImageFunctions[index].CxIrFunctionCode {
+			if ir.OpcodeClock(instruction.CxIrInstructionOpcode) {
 				return true
 			}
 		}

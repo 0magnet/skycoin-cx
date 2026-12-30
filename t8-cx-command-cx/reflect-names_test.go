@@ -16,12 +16,12 @@ import "sys/reflect"
 import "sys/meta"
 func main() {
 	var text [4]ui8 = [4]ui8{108UB, 101UB, 102UB, 116UB}
-	var first i64 = meta.CxStringPoolTextAppend(text, 4)
-	var second i64 = meta.CxStringPoolTextAppend(text, 4)
+	var first i64 = meta.CxStringPoolTextAppendFon(text, 4)
+	var second i64 = meta.CxStringPoolTextAppendFon(text, 4)
 	printf("same %v\n", first == second)
 	var count i32 = 3
-	var t i64 = reflect.CxTypeOfValueGet(count)
-	printf("kind %d stale %d\n", reflect.CxTypeKindGet(t), reflect.CxTypeKindGet(t + 1099511627776L))
+	var t i64 = reflect.CxValueTypeReadFof(count)
+	printf("kind %d stale %d\n", reflect.CxTypeKindReadFof(t), reflect.CxTypeKindReadFof(t + 1099511627776L))
 }
 `
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
@@ -54,36 +54,36 @@ func (a Account) Flagged(n i32) (ok bool) {
 }
 func main() {
 	var account Account
-	var t i64 = reflect.CxTypeOfValueGet(account)
+	var t i64 = reflect.CxValueTypeReadFof(account)
 	var count i32 = 3
-	var scalar i64 = reflect.CxTypeOfValueGet(count)
+	var scalar i64 = reflect.CxValueTypeReadFof(count)
 	var wrongKind i64 = t + 4294967296L
 	var pastEnd i64 = t - (t & 4294967295L) + 100000L
-	var name i64 = reflect.CxStructFieldNameGet(t, 0)
-	printf("kinds %d %d %d %d\n", reflect.CxTypeKindGet(t), reflect.CxTypeKindGet(wrongKind), reflect.CxTypeKindGet(pastEnd), reflect.CxTypeKindGet(name))
-	printf("fields %d %d %d %d\n", reflect.CxStructFieldCountGet(t), reflect.CxStructFieldCountGet(wrongKind), reflect.CxStructFieldCountGet(pastEnd), reflect.CxStructFieldCountGet(scalar))
-	printf("sizes %d %d, array %d, inputs %d\n", reflect.CxTypeSizeInBytesGet(pastEnd), reflect.CxTypeSizeInBytesGet(name), reflect.CxArrayLengthGet(t), reflect.CxFunctionInputCountGet(t))
+	var name i64 = reflect.CxStructFieldNameGidReadFof(t, 0)
+	printf("kinds %d %d %d %d\n", reflect.CxTypeKindReadFof(t), reflect.CxTypeKindReadFof(wrongKind), reflect.CxTypeKindReadFof(pastEnd), reflect.CxTypeKindReadFof(name))
+	printf("fields %d %d %d %d\n", reflect.CxStructFieldCountReadFof(t), reflect.CxStructFieldCountReadFof(wrongKind), reflect.CxStructFieldCountReadFof(pastEnd), reflect.CxStructFieldCountReadFof(scalar))
+	printf("sizes %d %d, array %d, inputs %d\n", reflect.CxTypeSizeInBytesReadFof(pastEnd), reflect.CxTypeSizeInBytesReadFof(name), reflect.CxArrayElementCountReadFof(t), reflect.CxFunctionInputCountReadFof(t))
 	var small [2]ui8
 	var large [8]ui8
-	printf("short buffer %d, long buffer %d\n", reflect.CxStructFieldValueRead(account, t, 1, small), reflect.CxStructFieldValueRead(account, t, 1, large))
+	printf("short buffer %d, long buffer %d\n", reflect.CxStructFieldBytesReadFon(account, t, 1, small), reflect.CxStructFieldBytesReadFon(account, t, 1, large))
 	var big i64 = 5L
 	var pairName [4]ui8 = [4]ui8{80UB, 97UB, 105UB, 114UB}
 	var leftName [1]ui8 = [1]ui8{108UB}
 	var rightName [1]ui8 = [1]ui8{114UB}
-	var pair i64 = meta.CxStructDefinitionBegin(meta.CxStringPoolTextAppend(pairName, 4))
-	var appended i32 = meta.CxStructDefinitionFieldAppend(pair, meta.CxStringPoolTextAppend(leftName, 1), scalar)
-	appended = meta.CxStructDefinitionFieldAppend(pair, meta.CxStringPoolTextAppend(rightName, 1), reflect.CxTypeOfValueGet(big))
-	printf("pair finish %d size %d alignment %d\n", meta.CxStructDefinitionFinish(pair), reflect.CxTypeSizeInBytesGet(pair), reflect.CxTypeAlignmentInBytesGet(pair))
-	var method i64 = reflect.CxStructMethodFunctionGet(t, 0)
-	printf("method input %d output %d, ordinal %d %d, short write %d\n", reflect.CxTypeSizeInBytesGet(reflect.CxFunctionInputTypeGet(method, 1)), reflect.CxTypeSizeInBytesGet(reflect.CxFunctionOutputTypeGet(method, 0)), reflect.CxStructFieldOrdinalByNameGet(t, reflect.CxStructFieldNameGet(t, 1)), reflect.CxStructFieldOrdinalByNameGet(t, reflect.CxTypeNameGet(t)), reflect.CxStructFieldValueWrite(account, t, 1, small))
+	var pair i64 = meta.CxStructDefinitionStartFon(meta.CxStringPoolTextAppendFon(pairName, 4))
+	var appended i32 = meta.CxStructDefinitionFieldAppendFon(pair, meta.CxStringPoolTextAppendFon(leftName, 1), scalar)
+	appended = meta.CxStructDefinitionFieldAppendFon(pair, meta.CxStringPoolTextAppendFon(rightName, 1), reflect.CxValueTypeReadFof(big))
+	printf("pair finish %d size %d alignment %d\n", meta.CxStructDefinitionFinishFon(pair), reflect.CxTypeSizeInBytesReadFof(pair), reflect.CxTypeAlignmentInBytesReadFof(pair))
+	var method i64 = reflect.CxStructMethodFunctionReadFof(t, 0)
+	printf("method input %d output %d, ordinal %d %d, short write %d\n", reflect.CxTypeSizeInBytesReadFof(reflect.CxFunctionInputTypeReadFof(method, 1)), reflect.CxTypeSizeInBytesReadFof(reflect.CxFunctionOutputTypeReadFof(method, 0)), reflect.CxStructFieldOrdinalByNameFindFof(t, reflect.CxStructFieldNameGidReadFof(t, 1)), reflect.CxStructFieldOrdinalByNameFindFof(t, reflect.CxTypeNameGidReadFof(t)), reflect.CxStructFieldBytesWriteFon(account, t, 1, small))
 	var created i32
 	var length i32 = 1
-	for meta.CxArrayTypeCreate(scalar, length) != 0L {
+	for meta.CxArrayTypeCreateFon(scalar, length) != 0L {
 		created++
 		length++
 	}
 	var late [4]ui8 = [4]ui8{76UB, 97UB, 116UB, 101UB}
-	printf("created %d, struct %d, existing %v\n", created, meta.CxStructDefinitionBegin(meta.CxStringPoolTextAppend(late, 4)), meta.CxArrayTypeCreate(scalar, 1) != 0L)
+	printf("created %d, struct %d, existing %v\n", created, meta.CxStructDefinitionStartFon(meta.CxStringPoolTextAppendFon(late, 4)), meta.CxArrayTypeCreateFon(scalar, 1) != 0L)
 }
 `
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {

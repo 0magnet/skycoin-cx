@@ -19,25 +19,25 @@ type operand struct {
 }
 
 // operandSet puts lowered in operand slot i of in, 0 to 3 for A to D.
-func operandSet(prgrm *ast.CXProgram, in *ir.Instr, i int, lowered operand) {
-	var mode ir.InstrMode
+func operandSet(prgrm *ast.CXProgram, in *ir.CxIrInstruction, i int, lowered operand) {
+	var mode ir.CxIrInstructionMode
 	switch i {
 	case 0:
-		in.InstrA = lowered.operandOffset
-		mode = ir.InstrModeFrameA
+		in.CxIrInstructionA = lowered.operandOffset
+		mode = ir.CxIrInstructionModeFrameA
 	case 1:
-		in.InstrB = lowered.operandOffset
-		mode = ir.InstrModeFrameB
+		in.CxIrInstructionB = lowered.operandOffset
+		mode = ir.CxIrInstructionModeFrameB
 	case 2:
-		in.InstrC = lowered.operandOffset
-		mode = ir.InstrModeFrameC
+		in.CxIrInstructionC = lowered.operandOffset
+		mode = ir.CxIrInstructionModeFrameC
 	case 3:
-		in.InstrD = lowered.operandOffset
-		mode = ir.InstrModeFrameD
+		in.CxIrInstructionD = lowered.operandOffset
+		mode = ir.CxIrInstructionModeFrameD
 	default:
 		assert.RunInvariantTrue(&prgrm.CxIrState.CxIrStateRunInvariant, false, assert.ViolationText(fmt.Sprintf("lower: operand slot %d", i)))
 	}
 	if lowered.operandFrame {
-		in.InstrMode |= mode
+		in.CxIrInstructionMode |= mode
 	}
 }

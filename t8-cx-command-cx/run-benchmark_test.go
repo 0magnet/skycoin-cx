@@ -146,29 +146,29 @@ func runBenchPrograms(tb testing.TB) []runBenchProgram {
 	return programs
 }
 
-// compileRunProgram compiles source into a fresh actions.AST, ready to run,
+// compileRunProgram compiles source into a fresh program, ready to run,
 // with the random library on, as examples/bubble-sort.cx draws its input.
-func compileRunProgram(tb testing.TB, p runBenchProgram) {
-	compileRunSources(tb, []string{p.name}, []string{p.source})
-	astbuild.AST.ProgramOperationsEnabled.OpcodeSetLibraryAdd(opcodetable.LibraryCodeRandom)
+func compileRunProgram(tb testing.TB, compileState *astbuild.CxCompileState, p runBenchProgram) {
+	compileRunSources(tb, compileState, []string{p.name}, []string{p.source})
+	compileState.CxCompileStateAst.ProgramOperationsEnabled.OpcodeSetLibraryAdd(opcodetable.LibraryCodeRandom)
 }
 
 // compileRunSources compiles the files of one program into a fresh
-// actions.AST, ready to run.
-func compileRunSources(tb testing.TB, names []string, sources []string) {
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S1780 S1781.
-	astbuild.AST = registry.ProgramMake()
-	registry.PackagesRegister(astbuild.AST)
+// program, ready to run.
+func compileRunSources(tb testing.TB, compileState *astbuild.CxCompileState, names []string, sources []string) {
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S1780 S1781.
+	compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
+	registry.PackagesRegister(compileState.CxCompileStateAst)
 	fileNames := make([]ast.CXSourceFilePathText, len(names))
 	for index, name := range names {
 		fileNames[index] = ast.CXSourceFilePathText(name)
 	}
-	if err := compileSourceStrings(fileNames, sources); err != nil {
+	if err := compileSourceStrings(compileState, fileNames, sources); err != nil {
 		tb.Fatalf("%s: %v", names, err)
 	}
-	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
-	astbuild.AST.CxIrState.StringPool.StringPoolFreeze()
+	compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
+	compileState.CxCompileStateAst.CxIrState.StringPool.StringPoolFreeze()
 }
 
 // discardStdout points os.Stdout at the null device until the test ends.
@@ -188,7 +188,8 @@ func discardStdout(tb testing.TB) {
 // BenchmarkRun times execute.RunCompiled alone. Each iteration runs a fresh
 // compile, and the compile is not timed.
 func BenchmarkRun(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range runBenchPrograms(b) {
 		b.Run(p.name, func(b *testing.B) {
 			discardStdout(b)
@@ -196,11 +197,11 @@ func BenchmarkRun(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				b.StopTimer()
-				ast.ProgramMemoryRelease(astbuild.AST)
-				compileRunProgram(b, p)
-				interpreter.RunPrepare(astbuild.AST)
+				ast.ProgramMemoryRelease(compileState.CxCompileStateAst)
+				compileRunProgram(b, compileState, p)
+				interpreter.RunPrepare(compileState.CxCompileStateAst)
 				b.StartTimer()
-				if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+				if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 					b.Fatal(err)
 				}
 			}
@@ -213,11 +214,12 @@ func BenchmarkRun(b *testing.B) {
 // RunPrepare, made before AllocsPerRun starts, so it is a first run as cx
 // makes it.
 func TestFunctionalRunAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	const runs = 3
 	// A collection during a run adds allocations that vary with timing, for
 	// example by emptying sync.Pool caches. TestFunctionalRunNoGC checks there is none.
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	for _, p := range append(runBenchPrograms(t), runComparePrograms(t)...) {
 		t.Run(p.name, func(t *testing.T) {
 			// With GC off, the programs of earlier subtests fill a 32-bit address space.
@@ -225,9 +227,9 @@ func TestFunctionalRunAllocs(t *testing.T) {
 			discardStdout(t)
 			var compiled []*ast.CXProgram
 			for i := 0; i <= runs; i++ {
-				compileRunProgram(t, p)
-				interpreter.RunPrepare(astbuild.AST)
-				compiled = append(compiled, astbuild.AST)
+				compileRunProgram(t, compileState, p)
+				interpreter.RunPrepare(compileState.CxCompileStateAst)
+				compiled = append(compiled, compileState.CxCompileStateAst)
 			}
 			next := 0
 			allocs := testing.AllocsPerRun(runs, func() {
@@ -246,23 +248,24 @@ func TestFunctionalRunAllocs(t *testing.T) {
 
 // vmBenchMachine compiles and lowers p for vm. It returns nil when p does not
 // lower.
-func vmBenchMachine(tb testing.TB, p runBenchProgram) *vm.Machine {
-	compileRunProgram(tb, p)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+func vmBenchMachine(tb testing.TB, compileState *astbuild.CxCompileState, p runBenchProgram) *vm.CxIrVirtualMachine {
+	compileRunProgram(tb, compileState, p)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		return nil
 	}
-	return vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	return vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 }
 
 // BenchmarkRunVm times vm on the BenchmarkRun programs that lower, as cx
 // runs them, output included. Each iteration resets the machine, which
 // BenchmarkRun gets from a fresh compile.
 func BenchmarkRunVm(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range runBenchPrograms(b) {
 		b.Run(p.name, func(b *testing.B) {
-			machine := vmBenchMachine(b, p)
+			machine := vmBenchMachine(b, compileState, p)
 			if machine == nil {
 				b.Skipf("%s does not lower", p.name)
 			}
@@ -270,7 +273,7 @@ func BenchmarkRunVm(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				if code := programrun.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+				if code := programrun.ExecutorVmRunMachine(compileState.CxCompileStateAst, machine); code != valuetypes.CXSuccess {
 					b.Fatalf("%s: code %d", p.name, code)
 				}
 			}
@@ -280,18 +283,19 @@ func BenchmarkRunVm(b *testing.B) {
 
 // TestFunctionalRunVmAllocs fails when a run on vm allocates (#407, #408).
 func TestFunctionalRunVmAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	lowered := 0
 	for _, p := range runBenchPrograms(t) {
-		machine := vmBenchMachine(t, p)
+		machine := vmBenchMachine(t, compileState, p)
 		if machine == nil {
 			continue
 		}
 		lowered++
 		discardStdout(t)
 		allocs := testing.AllocsPerRun(3, func() {
-			if code := programrun.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+			if code := programrun.ExecutorVmRunMachine(compileState.CxCompileStateAst, machine); code != valuetypes.CXSuccess {
 				t.Fatalf("%s: code %d", p.name, code)
 			}
 		})
@@ -313,8 +317,8 @@ func main() {
 	var i i32
 	var closed bool
 	for i = 0; i < 1000; i++ {
-		closed = os.Close(-1)
-		closed = net.Close(-1)
+		closed = os.FileDescriptorCloseFon(-1)
+		closed = net.SocketCloseFon(-1)
 	}
 }
 `
@@ -323,17 +327,18 @@ func main() {
 // allocate or do not lower, or when the loader does not refuse them for a
 // run that does not enable their libraries (#407, #492, D119).
 func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	for _, enabled := range []bool{true, false} {
-		compileRunProgram(t, runBenchProgram{name: "library", source: runLibraryCallSource})
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = enabled
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = enabled
-		core.LibrariesEnabledResolve(astbuild.AST)
-		if refused := core.OperationRefused(astbuild.AST) != 0; refused == enabled {
+		compileRunProgram(t, compileState, runBenchProgram{name: "library", source: runLibraryCallSource})
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = enabled
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = enabled
+		core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+		if refused := core.OperationRefused(compileState.CxCompileStateAst) != 0; refused == enabled {
 			t.Fatalf("enabled %v: refused %v", enabled, refused)
 		}
-		image, _, outside := programrun.ExecutorLower(astbuild.AST)
+		image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 		if !enabled {
 			if !strings.Contains(string(outside), "operation not enabled") {
 				t.Fatalf("not enabled: lower gives %q, want the refusal", outside)
@@ -343,11 +348,11 @@ func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
 		if outside != "" {
 			t.Fatalf("does not lower: %s", outside)
 		}
-		machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
-		want := vm.StopReturn
+		machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
+		want := vm.CxIrRunStopCodeReturn
 		allocs := testing.AllocsPerRun(3, func() {
-			machine.Reset()
-			if stop := machine.Run(image.ImageEntryMain, 0); stop != want {
+			machine.CxIrVirtualMachineResetFon()
+			if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != want {
 				t.Fatalf("enabled %v: stop %d, want %d", enabled, stop, want)
 			}
 		})
@@ -400,19 +405,20 @@ func runComparePrograms(tb testing.TB) []runBenchProgram {
 // runs a program that allocates nothing (#407). It collects first, so a cycle
 // could only come from the run's own allocations.
 func TestFunctionalRunNoGC(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range append(runBenchPrograms(t), runComparePrograms(t)...) {
 		if p.maxAllocs != 0 {
 			continue
 		}
 		t.Run(p.name, func(t *testing.T) {
 			discardStdout(t)
-			compileRunProgram(t, p)
-			interpreter.RunPrepare(astbuild.AST)
+			compileRunProgram(t, compileState, p)
+			interpreter.RunPrepare(compileState.CxCompileStateAst)
 			var before, after runtime.MemStats
 			runtime.GC()
 			runtime.ReadMemStats(&before)
-			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				t.Fatal(err)
 			}
 			runtime.ReadMemStats(&after)
@@ -426,7 +432,8 @@ func TestFunctionalRunNoGC(t *testing.T) {
 // BenchmarkLoad compiles, prepares and runs a program end to end, as an
 // embedding program loads one after another, and reports each stage.
 func BenchmarkLoad(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, programPath := range []string{"examples/hello-world.cx", "test-array.cx", "test-slices.cx"} {
 		source, err := os.ReadFile(testsProgramPathText(programPath))
 		if err != nil {
@@ -438,13 +445,13 @@ func BenchmarkLoad(b *testing.B) {
 			b.ReportAllocs()
 			var compile, prepare, run time.Duration
 			for i := 0; i < b.N; i++ {
-				ast.ProgramMemoryRelease(astbuild.AST)
+				ast.ProgramMemoryRelease(compileState.CxCompileStateAst)
 				compileStart := time.Now()
-				compileRunSources(b, []string{name}, []string{string(source)})
+				compileRunSources(b, compileState, []string{name}, []string{string(source)})
 				prepareStart := time.Now()
-				interpreter.RunPrepare(astbuild.AST)
+				interpreter.RunPrepare(compileState.CxCompileStateAst)
 				runStart := time.Now()
-				if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+				if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 					b.Fatal(err)
 				}
 				runEnd := time.Now()

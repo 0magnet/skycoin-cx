@@ -13,62 +13,62 @@ import (
 
 // GoCollector gathers the names of the Go files of one directory.
 type GoCollector struct {
-	Repository NameRepositoryName
-	FileSet    *token.FileSet
-	File       NameFilePathText
-	Package    NamePackageName
-	TestFile   bool
-	Rows       []NameRow
-	Seen       map[*ast.Ident]bool
-	// EnumTypes holds the local types that typed constants are declared with.
-	EnumTypes map[NameDeclaredIdentifier]bool
+	GoCollectorRepository NameRepositoryName
+	GoCollectorFileSet    *token.FileSet
+	GoCollectorFile       NameFilePathText
+	GoCollectorPackage    NamePackageName
+	GoCollectorTestFile   bool
+	GoCollectorRows       []NameRow
+	GoCollectorSeen       map[*ast.Ident]bool
+	// GoCollectorEnumTypes holds the local types that typed constants are declared with.
+	GoCollectorEnumTypes map[NameDeclaredIdentifier]bool
 }
 
 // GoDirectoryNames parses the Go files of one directory. A directory's
 // package row is emitted once, at the package clause of its first file.
 func GoDirectoryNames(repository NameRepositoryName, root string, files []NameFilePathText) ([]NameRow, error) {
 	slices.Sort(files)
-	collector := &GoCollector{Repository: repository, FileSet: token.NewFileSet(), Seen: map[*ast.Ident]bool{}, EnumTypes: map[NameDeclaredIdentifier]bool{}}
+	collector := &GoCollector{GoCollectorRepository: repository, GoCollectorFileSet: token.NewFileSet(), GoCollectorSeen: map[*ast.Ident]bool{}, GoCollectorEnumTypes: map[NameDeclaredIdentifier]bool{}}
 	packages := map[NamePackageName]bool{}
 	for _, file := range files {
-		parsed, err := parser.ParseFile(collector.FileSet, filepath.Join(root, filepath.FromSlash(string(file))), nil, parser.ParseComments)
+		parsed, err := parser.ParseFile(collector.GoCollectorFileSet, filepath.Join(root, filepath.FromSlash(string(file))), nil, parser.ParseComments)
 		if err != nil {
 			return nil, err
 		}
 		if ast.IsGenerated(parsed) {
 			continue
 		}
-		collector.File = file
-		collector.Package = NamePackageName(parsed.Name.Name)
-		collector.TestFile = strings.HasSuffix(string(file), "_test.go")
-		if !packages[collector.Package] {
-			packages[collector.Package] = true
-			collector.Add(parsed.Name, "package", "", false)
+		collector.GoCollectorFile = file
+		collector.GoCollectorPackage = NamePackageName(parsed.Name.Name)
+		collector.GoCollectorTestFile = strings.HasSuffix(string(file), "_test.go")
+		if !packages[collector.GoCollectorPackage] {
+			packages[collector.GoCollectorPackage] = true
+			collector.GoCollectorNameAddFon(parsed.Name, "package", "", false)
 		}
 		collector.FileNames(parsed)
 	}
-	for i := range collector.Rows {
-		row := &collector.Rows[i]
-		if row.Kind == "type" && row.Parent == "" && collector.EnumTypes[row.DeclaredName] {
-			row.Kind = "enum"
+	for i := range collector.GoCollectorRows {
+		row := &collector.GoCollectorRows[i]
+		if row.NameRowDeclarationType == "type" && row.NameRowParent == "" && collector.GoCollectorEnumTypes[row.NameRowDeclaredName] {
+			row.NameRowDeclarationType = "enum"
 		}
 	}
-	return collector.Rows, nil
+	return collector.GoCollectorRows, nil
 }
 
-// Add records one identifier, once. The blank identifier is skipped.
-func (c *GoCollector) Add(ident *ast.Ident, kind NameKindName, parent NameParentText, exported bool) {
-	if ident == nil || ident.Name == "_" || c.Seen[ident] {
+// GoCollectorNameAddFon records one identifier, once. The blank identifier is skipped.
+func (c *GoCollector) GoCollectorNameAddFon(ident *ast.Ident, kind NameDeclarationTypeName, parent NameParentText, exported bool) {
+	if ident == nil || ident.Name == "_" || c.GoCollectorSeen[ident] {
 		return
 	}
-	c.Seen[ident] = true
+	c.GoCollectorSeen[ident] = true
 	c.RowAdd(ident.Pos(), NameDeclaredIdentifier(ident.Name), kind, parent, exported && ast.IsExported(ident.Name))
 }
 
 // RowAdd records a name that is not an identifier, such as an import path.
-func (c *GoCollector) RowAdd(position token.Pos, declaredName NameDeclaredIdentifier, kind NameKindName, parent NameParentText, exported bool) {
-	resolved := c.FileSet.Position(position)
-	c.Rows = append(c.Rows, NameRow{Repository: c.Repository, Language: NameLanguageGo, Package: c.Package, File: c.File, Line: resolved.Line, Column: resolved.Column, DeclaredName: declaredName, Kind: kind, Parent: parent, Exported: exported, TestFile: c.TestFile})
+func (c *GoCollector) RowAdd(position token.Pos, declaredName NameDeclaredIdentifier, kind NameDeclarationTypeName, parent NameParentText, exported bool) {
+	resolved := c.GoCollectorFileSet.Position(position)
+	c.GoCollectorRows = append(c.GoCollectorRows, NameRow{NameRowRepository: c.GoCollectorRepository, NameRowLanguage: NameLanguageGo, NameRowPackage: c.GoCollectorPackage, NameRowFile: c.GoCollectorFile, NameRowLine: resolved.Line, NameRowColumn: resolved.Column, NameRowDeclaredName: declaredName, NameRowDeclarationType: kind, NameRowParent: parent, NameRowExported: exported, NameRowTestFile: c.GoCollectorTestFile})
 }
 
 // FileNames records the imports and declarations of one file.
@@ -80,9 +80,10 @@ func (c *GoCollector) FileNames(file *ast.File) {
 		}
 		c.RowAdd(spec.Path.Pos(), NameDeclaredIdentifier(path), "import", "", false)
 		if spec.Name != nil && spec.Name.Name != "." {
-			c.Add(spec.Name, "import_alias", "", false)
+			c.GoCollectorNameAddFon(spec.Name, "import_alias", "", false)
 		}
 	}
+	c.AbiCommandNamesAddFon(file)
 	for _, declaration := range file.Decls {
 		switch typed := declaration.(type) {
 		case *ast.GenDecl:
@@ -118,9 +119,9 @@ func (c *GoCollector) GeneralDeclarationNames(declaration *ast.GenDecl, parent N
 				inheritedType = valueSpecification.Type
 				inheritedIota = ExpressionUsesIota(valueSpecification.Values)
 			}
-			kind := NameKindName("constant")
+			kind := NameDeclarationTypeName("constant")
 			if typeIdent, local := inheritedType.(*ast.Ident); local && types.Universe.Lookup(typeIdent.Name) == nil {
-				c.EnumTypes[NameDeclaredIdentifier(typeIdent.Name)] = true
+				c.GoCollectorEnumTypes[NameDeclaredIdentifier(typeIdent.Name)] = true
 				kind = "enum_value"
 			} else if inheritedIota {
 				kind = "enum_value"
@@ -129,21 +130,21 @@ func (c *GoCollector) GeneralDeclarationNames(declaration *ast.GenDecl, parent N
 				kind = "local_" + kind
 			}
 			for _, identifier := range valueSpecification.Names {
-				c.Add(identifier, kind, parent, topLevel)
+				c.GoCollectorNameAddFon(identifier, kind, parent, topLevel)
 			}
 		}
 	case token.VAR:
 		for _, spec := range declaration.Specs {
 			valueSpecification := spec.(*ast.ValueSpec)
 			for i, identifier := range valueSpecification.Names {
-				kind := NameKindName("local_variable")
+				kind := NameDeclarationTypeName("local_variable")
 				if topLevel {
 					kind = "global_variable"
 				}
 				if FuncTyped(valueSpecification.Type) || (i < len(valueSpecification.Values) && FuncTyped(valueSpecification.Values[i])) {
 					kind = "function_variable"
 				}
-				c.Add(identifier, kind, parent, topLevel)
+				c.GoCollectorNameAddFon(identifier, kind, parent, topLevel)
 			}
 		}
 	}
@@ -152,7 +153,7 @@ func (c *GoCollector) GeneralDeclarationNames(declaration *ast.GenDecl, parent N
 // TypeSpecNames records a type, its type parameters and its members.
 func (c *GoCollector) TypeSpecNames(spec *ast.TypeSpec, parent NameParentText) {
 	topLevel := parent == ""
-	kind := NameKindName("type")
+	kind := NameDeclarationTypeName("type")
 	switch spec.Type.(type) {
 	case *ast.StructType:
 		kind = "struct"
@@ -164,7 +165,7 @@ func (c *GoCollector) TypeSpecNames(spec *ast.TypeSpec, parent NameParentText) {
 	if spec.Assign.IsValid() {
 		kind = "type_alias"
 	}
-	c.Add(spec.Name, kind, parent, topLevel)
+	c.GoCollectorNameAddFon(spec.Name, kind, parent, topLevel)
 	owner := NameParentText(spec.Name.Name)
 	if parent != "" {
 		owner = parent + "." + owner
@@ -180,15 +181,15 @@ func (c *GoCollector) TypeExpressionNames(expression ast.Expr, owner NameParentT
 		switch typed := node.(type) {
 		case *ast.StructType:
 			for _, field := range typed.Fields.List {
-				kind := NameKindName("field")
+				kind := NameDeclarationTypeName("field")
 				if FuncTyped(field.Type) {
 					kind = "function_field"
 				}
 				if len(field.Names) == 0 {
-					c.Add(EmbeddedIdent(field.Type), "embedded_field", owner, exported)
+					c.GoCollectorNameAddFon(EmbeddedIdent(field.Type), "embedded_field", owner, exported)
 				}
 				for _, identifier := range field.Names {
-					c.Add(identifier, kind, owner, exported)
+					c.GoCollectorNameAddFon(identifier, kind, owner, exported)
 					c.TypeExpressionNames(field.Type, owner+"."+NameParentText(identifier.Name), exported)
 				}
 			}
@@ -196,10 +197,10 @@ func (c *GoCollector) TypeExpressionNames(expression ast.Expr, owner NameParentT
 		case *ast.InterfaceType:
 			for _, method := range typed.Methods.List {
 				if len(method.Names) == 0 {
-					c.Add(EmbeddedIdent(method.Type), "embedded_interface", owner, exported)
+					c.GoCollectorNameAddFon(EmbeddedIdent(method.Type), "embedded_interface", owner, exported)
 				}
 				for _, identifier := range method.Names {
-					c.Add(identifier, "interface_method", owner, exported)
+					c.GoCollectorNameAddFon(identifier, "interface_method", owner, exported)
 				}
 			}
 			return false
@@ -215,11 +216,11 @@ func (c *GoCollector) FunctionDeclarationNames(declaration *ast.FuncDecl) {
 	owner := NameParentText(declaration.Name.Name)
 	if declaration.Recv != nil && len(declaration.Recv.List) > 0 {
 		receiverType := ReceiverTypeName(declaration.Recv.List[0].Type)
-		c.Add(declaration.Name, "method", receiverType, true)
+		c.GoCollectorNameAddFon(declaration.Name, "method", receiverType, true)
 		owner = receiverType + "." + owner
 		c.FieldListNames(declaration.Recv, "receiver", owner)
 	} else {
-		c.Add(declaration.Name, "function", "", true)
+		c.GoCollectorNameAddFon(declaration.Name, "function", "", true)
 	}
 	c.FuncTypeNames(declaration.Type, owner)
 	if declaration.Body != nil {
@@ -235,13 +236,13 @@ func (c *GoCollector) FuncTypeNames(funcType *ast.FuncType, owner NameParentText
 }
 
 // FieldListNames records every name of a field list as kind.
-func (c *GoCollector) FieldListNames(list *ast.FieldList, kind NameKindName, owner NameParentText) {
+func (c *GoCollector) FieldListNames(list *ast.FieldList, kind NameDeclarationTypeName, owner NameParentText) {
 	if list == nil {
 		return
 	}
 	for _, field := range list.List {
 		for _, identifier := range field.Names {
-			c.Add(identifier, kind, owner, false)
+			c.GoCollectorNameAddFon(identifier, kind, owner, false)
 		}
 	}
 }
@@ -259,17 +260,17 @@ func (c *GoCollector) BodyNames(body ast.Node, owner NameParentText) {
 				if !ok || ident.Obj == nil || ident.Obj.Decl != typed {
 					continue
 				}
-				kind := NameKindName("local_variable")
+				kind := NameDeclarationTypeName("local_variable")
 				if i < len(typed.Rhs) && len(typed.Lhs) == len(typed.Rhs) && FuncTyped(typed.Rhs[i]) {
 					kind = "function_variable"
 				}
-				c.Add(ident, kind, owner, false)
+				c.GoCollectorNameAddFon(ident, kind, owner, false)
 			}
 		case *ast.ForStmt:
 			if assign, ok := typed.Init.(*ast.AssignStmt); ok && assign.Tok == token.DEFINE {
 				for _, expression := range assign.Lhs {
 					if ident, ok := expression.(*ast.Ident); ok {
-						c.Add(ident, "loop_variable", owner, false)
+						c.GoCollectorNameAddFon(ident, "loop_variable", owner, false)
 					}
 				}
 			}
@@ -277,14 +278,14 @@ func (c *GoCollector) BodyNames(body ast.Node, owner NameParentText) {
 			if typed.Tok == token.DEFINE {
 				for _, expression := range []ast.Expr{typed.Key, typed.Value} {
 					if ident, ok := expression.(*ast.Ident); ok {
-						c.Add(ident, "loop_variable", owner, false)
+						c.GoCollectorNameAddFon(ident, "loop_variable", owner, false)
 					}
 				}
 			}
 		case *ast.TypeSwitchStmt:
 			if assign, ok := typed.Assign.(*ast.AssignStmt); ok && len(assign.Lhs) == 1 {
 				if ident, ok := assign.Lhs[0].(*ast.Ident); ok {
-					c.Add(ident, "local_variable", owner, false)
+					c.GoCollectorNameAddFon(ident, "local_variable", owner, false)
 				}
 			}
 		case *ast.DeclStmt:
@@ -293,7 +294,7 @@ func (c *GoCollector) BodyNames(body ast.Node, owner NameParentText) {
 			}
 			return true
 		case *ast.LabeledStmt:
-			c.Add(typed.Label, "label", owner, false)
+			c.GoCollectorNameAddFon(typed.Label, "label", owner, false)
 		case *ast.FuncLit:
 			c.FuncTypeNames(typed.Type, owner)
 		}

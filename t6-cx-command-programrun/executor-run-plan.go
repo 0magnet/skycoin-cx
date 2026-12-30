@@ -22,7 +22,7 @@ import (
 // ExecutorRunPlanImage on vm, and otherwise the program runs on the old
 // loop.
 type ExecutorRunPlan struct {
-	ExecutorRunPlanImage    ir.Image
+	ExecutorRunPlanImage    ir.CxIrImage
 	ExecutorRunPlanVm       bool
 	ExecutorRunPlanEnded    bool
 	ExecutorRunPlanExitCode int32
@@ -36,22 +36,21 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 	core.LibrariesEnabledResolve(prgrm)
 	if code := core.OperationRefused(prgrm); code != 0 {
 		fmt.Fprintln(prgrm.ProgramStdoutWriterOf(), core.OperationRefusalLine(prgrm, code))
-		prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedOpcodeRefused)
+		prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedOpcodeRefused)
 		return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeLibraryDisabled}
 	}
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeNet] {
 		if err := executorNetRunStart(prgrm); err != nil {
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "library %s: %s\n", opcodetable.LibraryNameOf(opcodetable.LibraryCodeNet), err)
-			prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
+			prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXInternalError}
 		}
 	}
-	core.CxAbiProgramRunStateStartFon(prgrm)
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
-	prgrm.CxIrState.StringPool.StringPoolFreeze()
+	core.CxAbiCxIrRunStateStartFon(prgrm)
+	prgrm.CXProgramCompileEndFon()
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCompiler] {
 		// vm passes its type table and image store to every call (D152).
-		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, nil, nil)
+		compileropcodes.LibraryPrepare(prgrm, &prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, nil, nil)
 	}
 
 	if executor != ExecutorOld {
@@ -64,7 +63,7 @@ func ExecutorRunPlanBuild(prgrm *ast.CXProgram, executor ast.CompileTargetExecut
 			return ExecutorRunPlan{ExecutorRunPlanImage: image, ExecutorRunPlanVm: true}
 		case executor == ExecutorVm:
 			fmt.Fprintf(prgrm.ProgramStderrWriterOf(), "cannot run on vm: %s\n", outside)
-			prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedOpcodeRefused)
+			prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedOpcodeRefused)
 			return ExecutorRunPlan{ExecutorRunPlanEnded: true, ExecutorRunPlanExitCode: valuetypes.CXRuntimeNotImplemented}
 		}
 	}
@@ -91,16 +90,16 @@ func ExecutorRunPlanRun(prgrm *ast.CXProgram, plan *ExecutorRunPlan, cxArgs []st
 		fmt.Fprintln(prgrm.ProgramStderrWriterOf(), "error:", err)
 		return valuetypes.CXInternalError
 	}
-	if prgrm.ProgramExitCalled {
-		return prgrm.ProgramExitCode
+	if prgrm.ProgramRun.CxIrRunExitCalled {
+		return prgrm.ProgramRun.CxIrRunExitCode
 	}
-	if prgrm.ProgramStopped {
+	if prgrm.ProgramRun.CxIrRunStopped {
 		return valuetypes.CXRuntimeStopped
 	}
-	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
+	if prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 		return int32(printer.RuntimeErrorPrint(prgrm))
 	}
-	if prgrm.ProgramAssertFailed {
+	if prgrm.ProgramRun.CxIrRunAssertFailed {
 		return valuetypes.CXAssert
 	}
 	return valuetypes.CXSuccess

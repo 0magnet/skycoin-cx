@@ -40,13 +40,13 @@ func runCallbackFunction(t testing.TB, prgrm *ast.CXProgram, name string) *ast.C
 // runCallbackPrepare compiles runCallbackSource and leaves main as the call
 // in progress at its first expression, as when an opcode of t5-cx-library-graphics calls
 // back.
-func runCallbackPrepare(t testing.TB) (*ast.CXProgram, *ast.CXFunction, [][]byte) {
-	compileRunProgram(t, runBenchProgram{name: "callback", source: runCallbackSource})
-	prgrm := astbuild.AST
+func runCallbackPrepare(t testing.TB, compileState *astbuild.CxCompileState) (*ast.CXProgram, *ast.CXFunction, [][]byte) {
+	compileRunProgram(t, compileState, runBenchProgram{name: "callback", source: runCallbackSource})
+	prgrm := compileState.CxCompileStateAst
 	interpreter.RunPrepare(prgrm)
 	mainFn := runCallbackFunction(t, prgrm, "main")
-	prgrm.CallStack[0] = interpreter.CallMake(prgrm, prgrm.CXProgramFunctionGid(mainFn))
-	prgrm.CallStackTop = 0
+	prgrm.ProgramRun.CxIrRunCallStack[0] = interpreter.CallMake(prgrm, prgrm.CXProgramFunctionGid(mainFn))
+	prgrm.ProgramRun.CxIrRunCallStackTop = 0
 	prgrm.Stack.Pointer = mainFn.FrameSizeBytes
 	inputs := [][]byte{make([]byte, 4), make([]byte, 4)}
 	binary.LittleEndian.PutUint32(inputs[0], 3)
@@ -57,30 +57,32 @@ func runCallbackPrepare(t testing.TB) (*ast.CXProgram, *ast.CXFunction, [][]byte
 // TestFunctionalRunCallbackAllocs fails when a Callback, the nested loop t5-cx-library-graphics runs
 // for an event, allocates (#407, VMALLOC-021).
 func TestFunctionalRunCallbackAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
-	prgrm, fn, inputs := runCallbackPrepare(t)
+	prgrm, fn, inputs := runCallbackPrepare(t, compileState)
 	stackPointer := prgrm.Stack.Pointer
 	allocs := testing.AllocsPerRun(100, func() {
-		interpreter.Callback(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
+		interpreter.CxFunctionInNestedLoopExecuteFon(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
 	})
 	if allocs != 0 {
 		t.Errorf("%.0f allocations per callback, want 0", allocs)
 	}
-	if prgrm.CallStackTop != 0 || prgrm.Stack.Pointer != stackPointer || prgrm.ProgramCallbackDepth != 0 {
-		t.Errorf("after the callbacks: call %d, stack pointer %d, depth %d, want 0, %d, 0", prgrm.CallStackTop, prgrm.Stack.Pointer, prgrm.ProgramCallbackDepth, stackPointer)
+	if prgrm.ProgramRun.CxIrRunCallStackTop != 0 || prgrm.Stack.Pointer != stackPointer || prgrm.ProgramRun.CxIrRunCallbackDepth != 0 {
+		t.Errorf("after the callbacks: call %d, stack pointer %d, depth %d, want 0, %d, 0", prgrm.ProgramRun.CxIrRunCallStackTop, prgrm.Stack.Pointer, prgrm.ProgramRun.CxIrRunCallbackDepth, stackPointer)
 	}
 }
 
 // BenchmarkRunCallback times one Callback of runCallbackSource.
 func BenchmarkRunCallback(b *testing.B) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	discardStdout(b)
-	prgrm, fn, inputs := runCallbackPrepare(b)
+	prgrm, fn, inputs := runCallbackPrepare(b, compileState)
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		interpreter.Callback(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
+		interpreter.CxFunctionInNestedLoopExecuteFon(prgrm, prgrm.CXProgramFunctionGid(fn), inputs)
 	}
 }

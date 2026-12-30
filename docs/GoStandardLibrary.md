@@ -76,7 +76,7 @@ It keeps those whose inputs and outputs all have a CX type:
 | Go | CX |
 |---|---|
 | bool, int8 to int64, uint8 to uint64, float32, float64 | the CX type of the same size |
-| int | i32, as CX counts with i32 |
+| int | i32, as CX counts with i32. `gostrconv.Atoi` gives the nearest limit of i32 and the range error for a number outside it, as Go does with a 32 bit int |
 | uint | ui64 |
 | string and a named string type | str |
 | a named number type, such as time.Duration | its number type |
@@ -114,7 +114,7 @@ a handler that is no longer written is marked removed.
 
 A Go func input is a CX function value of the same signature
 (skycoin-cx#895). The handler wraps it in a Go func that calls the CX
-function on the old loop through `interpreter.Callback` and reads its
+function on the old loop through `interpreter.CxFunctionInNestedLoopExecuteFon` and reads its
 results, so the Go function calls back into CX for each element.
 
 ```

@@ -37,10 +37,10 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 			}
 		}
 
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S0021.
 		exprCXLine := ast.CXLineExpressionMake(prgrm, ast.SourceFileGidNil, -1, stringpool.StringGidNil)
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S0022.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, op)
 		cxAtomicOp := getAtomicOp(prgrm, expr.Index)
@@ -54,7 +54,7 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 
 		// if operator is jmp, add then and else lines
 		if OpcodeOperatorJump(op.Opcode) {
-			lineNumOptions := numExprs - len(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx).Expressions)
+			lineNumOptions := numExprs - len(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx).Expressions)
 			if lineNumOptions < 0 {
 				lineNumOptions = (lineNumOptions * -1) - 2
 			}
@@ -70,7 +70,7 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 
 		// The expression is added before its outputs are chosen, so its
 		// own slot is one of the options.
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 		fn.ExpressionAdd(prgrm, exprCXLine)
 		fn.ExpressionAdd(prgrm, expr)
 
@@ -84,7 +84,7 @@ func RandomExpressionsGenerate(prgrm *ast.CXProgram, inputFn *ast.CXFunction, in
 		}
 	}
 
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	fn.FrameSizeBytes = functionSizeCalculate(prgrm, fn)
 	fn.ExpressionCount = len(fn.Expressions)
 }
@@ -112,7 +112,7 @@ func randomFunctionGet(fnSet []*ast.CXNativeFunction) *ast.CXNativeFunction {
 }
 
 func getAtomicOp(prgrm *ast.CXProgram, index int) *ast.CXAtomicOperator {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0027.
 	cxAtomicOp, err := prgrm.CXAtomicOpGet(index)
 	assert.RunInvariantTrue(&prgrm.CxIrState.CxIrStateRunInvariant, err == nil, "an expression of the generator has an operator")
@@ -121,20 +121,20 @@ func getAtomicOp(prgrm *ast.CXProgram, index int) *ast.CXAtomicOperator {
 
 // signatureType reads the atomic type of a type signature, deprecated CXArgument
 // signatures included, which CXTypeSignature.TypeGet does not handle.
-func signatureType(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.Code {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+func signatureType(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.CxTypeCode {
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0028.
 	sig := prgrm.CXTypeSignatureFromArrayGet(idx)
 	if sig.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0029.
 		return prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(sig.Meta)).Type
 	}
 	return sig.TypeGet(prgrm)
 }
 
-func signatureSize(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.Pointer {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+func signatureSize(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.CxMemoryAddress {
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0030.
 	return prgrm.CXTypeSignatureFromArrayGet(idx).SizeGet(prgrm, false)
 }
@@ -157,7 +157,7 @@ func opOutput(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (ast.CXType
 
 // slotOffset is the stack offset of the slot owned by expression exprPos,
 // after fn's inputs, outputs and the slots of the expressions before it.
-func slotOffset(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (offset valuetypes.Pointer) {
+func slotOffset(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (offset valuetypes.CxMemoryAddress) {
 	for _, idx := range fn.InputsGet(prgrm) {
 		offset += signatureSize(prgrm, idx)
 	}
@@ -172,17 +172,17 @@ func slotOffset(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (offset v
 	return offset
 }
 
-func functionSizeCalculate(prgrm *ast.CXProgram, fn *ast.CXFunction) valuetypes.Pointer {
+func functionSizeCalculate(prgrm *ast.CXProgram, fn *ast.CXFunction) valuetypes.CxMemoryAddress {
 	return slotOffset(prgrm, fn, len(fn.Expressions))
 }
 
 // newSlot adds an atomic type signature for the slot of expression exprPos.
-func newSlot(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int, typ valuetypes.Code) ast.CXTypeSignatureIndex {
+func newSlot(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int, typ valuetypes.CxTypeCode) ast.CXTypeSignatureIndex {
 	_, arg := ast.FieldMake(prgrm, prgrm.CXProgramNameIntern(ast.CXNameText(strconv.Itoa(exprPos))), typ, ast.SourceFileGidNil, -1)
 	arg.TypeSet(typ)
 	arg.Package = fn.Package
 	arg.Offset = slotOffset(prgrm, fn, exprPos)
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAlloc(), phase 4 #331.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAllocateFon(), phase 4 #331.
 	// Now an arena insert, site S0033.
 	return prgrm.CXTypeSignatureInArrayAdd(ast.CXTypeSignatureRepresentationOfCXArgGet(prgrm, arg))
 }
@@ -190,20 +190,20 @@ func newSlot(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int, typ valuetyp
 // signatureCopy adds a copy of the type signature at idx, so each use of a
 // variable has its own signature.
 func signatureCopy(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) ast.CXTypeSignatureIndex {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAlloc(), phase 4 #331.
-	// Also state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332. Site S0034 S0035.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAllocateFon(), phase 4 #331.
+	// Also state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332. Site S0034 S0035.
 	sig := *prgrm.CXTypeSignatureFromArrayGet(idx)
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAlloc(), phase 4 #331.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAllocateFon(), phase 4 #331.
 	// Now an arena insert, site S0036.
 	return prgrm.CXTypeSignatureInArrayAdd(&sig)
 }
 
 // findArgOptions lists the inputs of fn and the outputs already written by
 // its expressions that have type argTypeToFind.
-func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valuetypes.Code) []ast.CXTypeSignatureIndex {
+func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valuetypes.CxTypeCode) []ast.CXTypeSignatureIndex {
 	var options []ast.CXTypeSignatureIndex
 	for _, idx := range fn.InputsGet(prgrm) {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0037.
 		if signatureType(prgrm, idx) == argTypeToFind && prgrm.CXTypeSignatureFromArrayGet(idx).NameGid != stringpool.StringGidNil {
 			options = append(options, idx)
@@ -215,7 +215,7 @@ func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valu
 			continue
 		}
 		outputs := getAtomicOp(prgrm, expr.Index).OutputsGet(prgrm)
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0038.
 		if len(outputs) > 0 && signatureType(prgrm, outputs[0]) == argTypeToFind && prgrm.CXTypeSignatureFromArrayGet(outputs[0]).NameGid != stringpool.StringGidNil {
 			options = append(options, outputs[0])
@@ -224,8 +224,8 @@ func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valu
 	return options
 }
 
-func randomInputGet(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, opCode int, argType valuetypes.Code) ast.CXTypeSignatureIndex {
-	options := findArgOptions(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx), argType)
+func randomInputGet(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, opCode int, argType valuetypes.CxTypeCode) ast.CXTypeSignatureIndex {
+	options := findArgOptions(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), argType)
 
 	// if no options available or if operator is jump, add new i32_LT expression.
 	if len(options) == 0 || opCode == opcodetable.OpJmp {
@@ -240,20 +240,20 @@ func randomInputGet(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, opCode int, a
 // random inputs, and returns a signature reading its output.
 func addNewExpression(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, expressionType int) ast.CXTypeSignatureIndex {
 	native := ast.NativeFunctionOf(prgrm, expressionType)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S0040.
 	newExprCXLine := ast.CXLineExpressionMake(prgrm, ast.SourceFileGidNil, -1, stringpool.StringGidNil)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S0041.
 	newExpr := ast.AtomicOperatorExpressionMake(prgrm, native)
 
 	for _, inp := range native.Inputs {
-		options := findArgOptions(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx), inp.Type)
+		options := findArgOptions(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), inp.Type)
 		inpIdx := signatureCopy(prgrm, options[rand.Intn(len(options))])
 		getAtomicOp(prgrm, newExpr.Index).InputAdd(prgrm, inpIdx)
 	}
 
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 	fn.ExpressionAdd(prgrm, newExprCXLine)
 	fn.ExpressionAdd(prgrm, newExpr)
 
@@ -266,8 +266,8 @@ func addNewExpression(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, expressionT
 
 // getRandOut picks the slot of a random expression of fn whose operator
 // returns outType, so expressions may overwrite each other's results.
-func getRandOut(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, outType valuetypes.Code) ast.CXTypeSignatureIndex {
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+func getRandOut(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, outType valuetypes.CxTypeCode) ast.CXTypeSignatureIndex {
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 	var options []int
 	for p := range fn.Expressions {
@@ -289,15 +289,15 @@ func FunctionSetGet(prgrm *ast.CXProgram, builtinNames []opcodetable.CXBuiltinNa
 	return fns
 }
 
-// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 // Now a constructor, site S0045.
-func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+func SampleCxAstMakeFof(t *testing.T, withLiteral bool) *ast.CXProgram {
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0046.
-	cxProgram := registry.ProgramMake()
+	cxProgram := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(cxProgram)
 
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 	// Now an arena insert, site S0047.
 	err := astapi.EmptyPackageAdd(cxProgram, "main")
 	if err != nil {
@@ -309,12 +309,12 @@ func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeInputAdd(cxProgram, "main", "TestFunction", "inputOne", valuetypes.Code(valuetypes.I32))
+	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCode(valuetypes.CxTypeCodeI32))
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeOutputAdd(cxProgram, "main", "TestFunction", "outputOne", valuetypes.Code(valuetypes.I32))
+	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCode(valuetypes.CxTypeCodeI32))
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
@@ -329,7 +329,7 @@ func SampleProgramGenerate(t *testing.T, withLiteral bool) *ast.CXProgram {
 		buf := new(bytes.Buffer)
 		var literalInt int32 = 5
 		binary.Write(buf, binary.LittleEndian, literalInt)
-		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.I32, 2)
+		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.CxTypeCodeI32, 2)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}

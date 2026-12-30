@@ -20,7 +20,7 @@ import (
 // packageMain is the package a program starts in.
 const packageMain syspackages.PackageImportPathText = "main"
 
-func CXProgramLoad(programKey packagestore.BucketKeyText, sourceCode []*os.File) (err error) {
+func StoredPackagesFromSourceFilesWriteFon(programKey packagestore.BucketKeyText, sourceCode []*os.File) (err error) {
 	if programKey == "" {
 		return errors.New("load program: empty program name")
 	}
@@ -58,7 +58,7 @@ func CXProgramLoad(programKey packagestore.BucketKeyText, sourceCode []*os.File)
 	if err != nil {
 		return err
 	}
-	return packagestore.Add(programKey, encoded)
+	return packagestore.PackageDatabaseBytesAddFon(programKey, encoded)
 }
 
 func createFileMap(files []*os.File) (fileMap map[syspackages.PackageImportPathText][]*os.File, err error) {
@@ -172,7 +172,7 @@ func getImports(file *os.File) ([]syspackages.PackageImportPathText, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: read: %w", file.Name(), err)
 	}
-	imports, err := Imports(content)
+	imports, err := CxSourceImportPathsReadFof(content)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", file.Name(), err)
 	}

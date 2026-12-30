@@ -29,7 +29,7 @@ become `CXProgram.ProgramLibrariesEnabled` and the opcode bit set
 `CXProgram.ProgramOperationsEnabled` (`opcodetable.OpcodeSet`). A program
 that uses an operation that is not enabled is refused at load with
 `CX_RUNTIME_LIBRARY_DISABLED`, and the run loop never checks (decision D119).
-`osproc.Run`, the one remaining `LibraryCall`, is checked at run time.
+`osproc.CommandWithJoinedOutputExecuteFon`, the one remaining `LibraryCall`, is checked at run time.
 
 | library | number | default | opcodes | build tag that links it into a `cx build` core |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ that uses an operation that is not enabled is refused at load with
 | `terminal` | 5 | on | 876 to 878, 1007 to 1013 | every core |
 | `reflect`, `serialize`, `meta`, `cxir` | 6 to 9 | off | 880 to 957 | every core |
 | `compiler` | 10 | off | 958 to 974 | none |
-| `cxshell` | 11 | off | `cxshell.Run` | none, `cx build` refuses it |
+| `cxshell` | 11 | off | `cxshell.ShellScriptExecuteFon` | none, `cx build` refuses it |
 | `clock` | 12 | off | `sys/time`, 135 to 137 | every core |
 | `random` | 13 | off | `i8.rand` to `f64.rand`, 343 to 558 | every core |
 | `graphics` | 14 | off | the `cxfx` opcodes of `sys/gl`, `sys/glfw`, `sys/gltext` and `sys/al` | none, needs the `cxfx` build of cx |
@@ -74,11 +74,11 @@ the host.
 
 `sandbox.FileSystem` in `t0-cx-library-driver/t1-cx-core-sandbox/file-system.go` is the one
 interception point of every file opcode, set by the host as
-`CXProgram.ProgramFileSystem`. Backings are `os` (a host directory opened
+`CxIrRun.CxIrRunFileSystem`. Backings are `os` (a host directory opened
 with `os.Root`, `--sandbox` names it), `memory` (a ram disk that starts
 empty) and `localstorage` (the ram disk kept in browser localStorage under
-js/wasm). `sandbox.PathClean` rejects absolute paths and paths that leave the
-virtual root. `FileSystemEntry` carries no size, mode or time, so no backing
+js/wasm). `sandbox.CxProgramFilePathInBufferMakeFon` rejects absolute paths and paths that leave the
+virtual root. `FileSystemDirectoryEntry` carries no size, mode or time, so no backing
 leaks them. `TestIntegrationFileSystemBackingsDeterministic` checks the same results on every
 backing. Under TinyGo there is no `os.Root`, so `t2-cx-host-sandboxfiles/root-directory_tinygo.go` checks the
 path in Go (D130), and CI runs the `TestIntegrationProgramSandbox` tests of t8-cx-command-cx with the TinyGo cx. Since T55b every file opcode issues a file command to the
@@ -89,8 +89,8 @@ directory holds when it starts.
 ### Networking (#508, D48 to D53, D82, D86)
 
 `t1-cx-core-networkbatch` reads every socket in the background. The
-program only sees a fixed batch made by `net.Update`, and nothing it sees
-changes between two updates. `net.Clock` is the monotonic clock read once
+program only sees a fixed batch made by `net.SocketEventBatchUpdateFon`, and nothing it sees
+changes between two updates. `net.SocketEventBatchTimeInMillisecondsReadFof` is the monotonic clock read once
 per update (D51). `--net-record` writes every batch to a text sections replay
 record, and `--net-replay` runs from it and opens no socket (D53). A replay
 discards what the program sends (D82). Built programs and LLVM executables
@@ -101,8 +101,9 @@ update is one command whose result is the batch.
 
 ### Processes (`sys/osproc`, D170, D171)
 
-`osproc.Run`, `RunOutputSplit`, `RunStart`, `RunPoll`, `RunKill`, `RunWait`
-and `EnvironmentVariableRead` start real host processes without a shell. A
+`osproc.CommandWithJoinedOutputExecuteFon`,
+`CommandWithSeparateOutputsExecuteFon`, `CommandStartFon`, `CommandRunningCheckFof`, `CommandKillFon`, `CommandEndWaitFon`
+and `EnvironmentVariableReadFof` start real host processes without a shell. A
 handle is a `CommandRun` library resource handle, at most 16 live. There is
 an output size cap and a timeout. Under js/wasm and wasip1 a start returns
 `RUN_UNSUPPORTED`. Nothing is recorded and nothing is confined. A host
@@ -117,16 +118,16 @@ through the run's `sandbox.FileSystem`. `date` reads a clock given in
 host environment and user database are never read, so `ls -l` shows the
 owner and group `cx`. `&`, jobs, `kill`, `$RANDOM`, `$$` and process
 substitution are refused. A command budget and a 16 MiB output limit
-stop runaway scripts. CX calls it as `cxshell.Run(script)`, and `cx shell`
+stop runaway scripts. CX calls it as `cxshell.ShellScriptExecuteFon(script)`, and `cx shell`
 runs a script from the command line.
 
 ### Terminal (D142, #679)
 
-`os.ArgCount`, `os.ArgRead`, `os.InputLineRead` and the screen functions
-1007 to 1013 (`os.TerminalSizeGet` to `os.TerminalKeyRead`) are the
+`os.CommandLineArgumentCountReadFof`, `os.CommandLineArgumentBytesReadFon`, `os.StandardInputLineReadFon` and the screen functions
+1007 to 1013 (`os.TerminalWindowSizeReadFof` to `os.TerminalPressedKeyCodeReadFon`) are the
 `terminal` library. Prints reach the terminal in the output mode bound at
 load, `batch`, `instant` or `thread`. A host that embeds CX gives its own
-screen to `ProgramRunOptionsScreen` of `cx.ProgramRun`. Arguments and stdin are the input of an
+screen to `SourceFilesExecuteOptionsScreen` of `cx.SourceFilesExecuteFon`. Arguments and stdin are the input of an
 execution record. Keys and terminal size are not recorded.
 
 ### Graphics and input (cxfx)
@@ -138,16 +139,16 @@ and the order of events depends on the window system.
 
 ### Time, randomness and the environment
 
-`time.UnixMilli`, `time.UnixNano` and `time.Sleep` are the `clock` library. The
-first two ask the host with the command `clock-wall_nanoseconds-read` of the
-host ABI and `time.Sleep` with `clock-monotonic_nanoseconds-wait`, so a record
+`time.UnixTimeInMillisecondsReadFof`, `time.UnixTimeInNanosecondsReadFof` and `time.ClockMonotonicMillisecondsWaitFon` are the `clock` library. The
+first two ask the host with the command `clock-wall_read-nanoseconds` of the
+host ABI and `time.ClockMonotonicMillisecondsWaitFon` with `clock-monotonic_wait-nanoseconds`, so a record
 holds them and a replay does not wait. The rand opcodes are the `random` library and ask with
-`random-number_i64-generate`. A host that needs the same numbers on every run gives
+`random-number_generate-i64`. A host that needs the same numbers on every run gives
 `CXProgram.ProgramHostAbiHost` a host with a seeded source and sets
-`ProgramRandomSeeded`, and the program may then draw without
-`--enable=random`. `CXProgram.ProgramStepCount`
-and `ProgramStepLimit` count old-loop steps, and only chains set a limit.
-`osproc.EnvironmentVariableRead` is the one way to read the host
+`CxIrRunRandomSeeded`, and the program may then draw without
+`--enable=random`. `CxIrRun.CxIrRunStepCount`
+and `CxIrRunStepLimit` count old-loop steps, and only chains set a limit.
+`osproc.EnvironmentVariableReadFof` is the one way to read the host
 environment. `t2-cx-core-environment/globals.go` still reads `CXPATH` at
 init, and it is being removed.
 
@@ -173,7 +174,7 @@ provider and appends each command and result to a record. A replay provider
 answers from the record. The opcode cannot tell them apart.
 
 ```
-CX program -> host opcode -> Command -> policy check -> Provider -> host
+CX program -> host opcode -> HostCommand -> policy check -> HostCommandExecutor -> host
                                               |
                                   Recorder (optional) -> record file
 ```
@@ -181,54 +182,53 @@ CX program -> host opcode -> Command -> policy check -> Provider -> host
 ### Types
 
 The layer is two packages below the opcodes. `t0-cx-core-hostcommand`
-holds the kinds, `Command`, `CommandResult`, their encoding and `Provider`,
+holds the kinds, `HostCommand`, `HostCommandResult`, their encoding and `HostCommandExecutor`,
 and imports nothing of the module, so the vm and every core can import it.
 `t2-cx-core-fileprovider` runs the file kinds on
 `t0-cx-library-driver/t1-cx-core-sandbox`.
 
 ```go
-// CommandKind numbers a command. Numbers follow the rules of opcode
+// HostCommandTypeCode numbers a command. Numbers follow the rules of opcode
 // numbers: fixed for life, never reused, stored in records.
-type CommandKind uint16
+type HostCommandTypeCode uint16
 
-// Command is one action a program asks of its host. It has one fixed shape
-// for every kind, so an opcode fills a Command the program keeps and the vm
+// HostCommand is one action a program asks of its host. It has one fixed shape
+// for every kind, so an opcode fills a HostCommand the program keeps and the vm
 // allocates nothing.
-type Command struct {
-	CommandKind     CommandKind
-	CommandResource int64    // library resource handle, 0 when none
-	CommandIntegers [4]int64 // flags, sizes, ports, timeouts, coordinates
-	CommandBytes    []byte   // path, payload, script, host name
+type HostCommand struct {
+	HostCommandTypeCode HostCommandTypeCode
+	HostCommandResource int64    // library resource handle, 0 when none
+	HostCommandIntegers [4]int64 // flags, sizes, ports, timeouts, coordinates
+	HostCommandBytes    []byte   // path, payload, script, host name
 }
 
-// CommandResult is what the provider answers.
-type CommandResult struct {
-	CommandResultCode     int32    // 0 or the error code of the kind
-	CommandResultResource int64
-	CommandResultIntegers [4]int64
-	CommandResultBytes    []byte
+// HostCommandResult is what the provider gives back.
+type HostCommandResult struct {
+	HostCommandResultCode     int32    // 0 or the error code of the kind
+	HostCommandResultResource int64
+	HostCommandResultIntegers [4]int64
+	HostCommandResultBytes    []byte
 }
 
-// Provider runs commands against one host.
-type Provider interface {
-	ProviderName() string
-	// ProviderCommandClass is the class of section 4 a kind has on this
+// HostCommandExecutor runs commands against one host.
+type HostCommandExecutor interface {
+	// HostCommandExecutorCommandClassReadFof is the class of section 4 a kind has on this
 	// provider, which a recorder needs: a file kind is host state on the
 	// os backing and pure on the ram disk.
-	ProviderCommandClass(kind CommandKind) CommandClass
-	// ProviderCommandRun sets every field of result. CommandResultBytes
+	HostCommandExecutorCommandClassReadFof(kind HostCommandTypeCode) HostCommandClass
+	// HostCommandExecutorCommandExecuteFon sets every field of result. HostCommandResultBytes
 	// may point into the provider until its next command.
-	ProviderCommandRun(command *Command, result *CommandResult)
+	HostCommandExecutorCommandExecuteFon(command *HostCommand, result *HostCommandResult)
 }
 ```
 
 Each kind has a constructor that names its fields, such as
-`CommandFileOpenMake(path []byte, mode int64)`, and a row in
-`CommandKindTable` with its name, its class (section 4), its policy scope
+`HostCommandFileOpenMakeFof(path []byte, mode int64)`, and a row in
+`HostCommandTypeTable` with its name, its class (section 4), its policy scope
 (section 3) and the library operation it belongs to. The provider is a field
-of the program, `CXProgram.ProgramHostProvider`, set by the host before the
-run like `ProgramFileSystem`. When it is nil, `CXProgram.ProgramHostProviderOf`
-gives the file provider over `ProgramFileSystem`, so a host that only sets
+of the program, `CxIrRun.CxIrRunHostCommandExecutor`, set by the host before the
+run like `CxIrRunFileSystem`. When it is nil, `CXProgram.ProgramHostProviderOf`
+gives the file provider over `CxIrRunFileSystem`, so a host that only sets
 the file system, such as the Android playground, keeps working. That nil
 check is in the library call, not in the vm loop, so the hot path gains no
 conditional (D149). Recording is a wrapping provider chosen at
@@ -239,7 +239,7 @@ load, as the output mode is (D142).
 The kinds are numbered by group in blocks of 100, file from 101, net from
 201, program from 301, shell 401, terminal from 501, graphics from 601,
 input 701, clock from 801, random 901 and environment 1001, in the order of
-this table. `CommandKindTable` of `t0-cx-core-hostcommand` holds the
+this table. `HostCommandTypeTable` of `t0-cx-core-hostcommand` holds the
 numbers, which are stored in records and never change. Names go from the
 general to the specific so related kinds sort together. The process kinds
 are named `Program*`, because the naming check refuses the word process.
@@ -284,10 +284,10 @@ The file opcodes of `t5-cx-library-fileopcodes` and the three file opcodes
 of the vm build a file command, hand it to the provider and read the result.
 What a program sees did not change: the execution records, the cxshell
 determinism hashes and `TestIntegrationFileSystemBackingsDeterministic` are the same.
-The opcode cleans the program path with `sandbox.PathClean` first, so a
+The opcode cleans the program path with `sandbox.CxProgramFilePathInBufferMakeFon` first, so a
 refused path issues no command and the command holds the cleaned path. The
 provider checks the path again, so it never trusts the bytes it gets.
-`CommandResultCode` is 0 or a `sandbox.FileErrorCode`, with 1008
+`HostCommandResultCode` is 0 or a `sandbox.FileErrorCode`, with 1008
 `FileErrorCodeResourceNotOpen`, 1009 `FileErrorCodeCommandInvalid` and 1010
 `FileErrorCodeEndOfFile` added for commands.
 
@@ -295,7 +295,7 @@ provider checks the path again, so it never trusts the bytes it gets.
 |---|---|---|
 | `FileOpen` | path, integer 0 the mode: 1 read, 2 create or empty, 3 read and write keeping the content | resource, the file handle |
 | `FileClose` | resource | code |
-| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `CommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.ReadAllText` | bytes, integer 0 the count read |
+| `FileRead` | resource and integer 0 the count, read exactly as `binary.Read` did, into `HostCommandTarget` when that has room for exactly the count, a field that is not encoded; or the path and no resource, the whole file as `os.FileTextReadFof` | bytes, integer 0 the count read |
 | `FileWrite` | resource, the bytes | integer 0 the count written |
 | `FileSeek` | resource, integer 0 the offset, integer 1 the `io.Seek*` whence | integer 0 the new offset |
 | `FileSync` | resource | code |
@@ -304,15 +304,15 @@ provider checks the path again, so it never trusts the bytes it gets.
 | `WorkingDirectoryRead` | nothing | bytes, empty on the ram disk |
 
 The modes are fixed numbers because the `os.O_*` flags differ between
-hosts. A typed read or write such as `os.ReadI32` is one `FileRead` or
-`FileWrite` of its little endian bytes, and `os.ReadStr` and `os.WriteStr`
+hosts. A typed read or write such as `os.FileDescriptorI32ReadFon` is one `FileRead` or
+`FileWrite` of its little endian bytes, and `os.FileDescriptorStringWithByteCountReadFon` and `os.FileDescriptorStringWithByteCountWriteFon`
 are two, the length and then the bytes, as the two `binary` calls were.
-`fileprovider.FileSystemProvider` runs every kind on any backing. Its name
+`fileprovider.HostCommandFileExecutor` runs every kind on any backing. Its name
 is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm
 and `none` without a backing, and its file kinds are pure on `memory` and
 `none` and host state otherwise. The open files and the file log switch are
-`CXProgram.ProgramFiles`, by handle, which the old loop, the vm and an image
-the program runs share. `cx.ProgramRun` runs programs that use the file
+`CxIrRun.CxIrRunFiles`, by handle, which the old loop, the vm and an image
+the program runs share. `cx.SourceFilesExecuteFon` runs programs that use the file
 library at the same time. Each opens its first file as handle 0, reaches only
 its own handles and sandbox, and has its files closed when it ends or is
 stopped. A command allocates nothing once the provider's buffers have
@@ -382,7 +382,7 @@ nothing changes for existing command lines.
 
 ### Classes
 
-Every kind has one class in `CommandKindTable`.
+Every kind has one class in `HostCommandTypeTable`.
 
 | class | meaning | recorded | kinds |
 |---|---|---|---|
@@ -400,26 +400,26 @@ produced a record, only tests wrote one.
 
 ### The recorder seam (for T55c)
 
-T55c needs no change to an opcode. A recorder is a `hostcommand.Provider`
+T55c needs no change to an opcode. A recorder is a `hostcommand.HostCommandExecutor`
 that wraps another, and the host installs it before the run:
 
 ```go
-inner := prgrm.ProgramHostProviderOf() // the file provider over ProgramFileSystem
-prgrm.ProgramHostProvider = recorder   // wraps inner
+inner := prgrm.ProgramHostProviderOf() // the file provider over CxIrRunFileSystem
+prgrm.ProgramRun.CxIrRunHostCommandExecutor = recorder   // wraps inner
 ```
 
 `ExecutorVmRunMachine` copies `ProgramHostProviderOf()` into
-`vm.Machine.MachineHostProvider`, so the old loop and the vm both reach the
-recorder. In `ProviderCommandRun` the recorder runs `inner` and asks
-`inner.ProviderCommandClass(command.CommandKind)` for the class, and then
+`vm.CxIrVirtualMachine.MachineHostProvider`, so the old loop and the vm both reach the
+recorder. In `HostCommandExecutorCommandExecuteFon` the recorder runs `inner` and asks
+`inner.HostCommandExecutorCommandClassReadFof(command.HostCommandTypeCode)` for the class, and then
 appends the entry, as the removed record writer did (#753), of
-`(prgrm.ProgramStepCount, class, command, result)`. It must write
-the entry before it returns, because `CommandResultBytes` may point into
-the inner provider until the next command, and `CommandBytes` into program
+`(prgrm.ProgramRun.CxIrRunStepCount, class, command, result)`. It must write
+the entry before it returns, because `HostCommandResultBytes` may point into
+the inner provider until the next command, and `HostCommandBytes` into program
 memory. A replay provider
 answers each command from the next entry, resource numbers included, so
 the opcodes never touch `filetable` or a backing on replay. For a pure
-entry it runs the command on a fresh `FileSystemProvider` over
+entry it runs the command on a fresh `HostCommandFileExecutor` over
 `sandbox.FileSystemMemoryMake()` and compares the result hash.
 `TestFunctionalFileSyncVm` in `t8-cx-command-cx` shows the vm file opcodes
 answering from the backing the run chose.
@@ -427,16 +427,16 @@ answering from the backing the run chose.
 ### The trace provider (T57)
 
 `t1-cx-core-hosttrace` uses the same seam to show a run to a person
-rather than replay it. `hosttrace.TraceProviderMake(inner, sink)` wraps the
+rather than replay it. `hosttrace.HostTraceCommandExecutorMakeFof(inner, sink)` wraps the
 provider of the run and hands every command, its result and its time to a
-`TraceSink`. For a file the run creates or writes it reads the content
+`HostTraceSink`. For a file the run creates or writes it reads the content
 before the open and after the close, so a viewer can show the change. The
-osproc library hands each `osproc.Run` and `osproc.RunOutputSplit` to the
-same sink through `CXProgram.ProgramOsprocTraceSink`, so each program
+osproc library hands each `osproc.CommandWithJoinedOutputExecuteFon` and `osproc.CommandWithSeparateOutputsExecuteFon` to the
+same sink through `CxIrRun.CxIrRunOsprocTraceSink`, so each program
 of the process traces to its own sink.
 
 `cx --trace=FILE` installs both and appends the text form of
-`hosttrace.TraceTextHeader` to FILE, one line per entry, fields separated
+`hosttrace.HostTraceTextHeader` to FILE, one line per entry, fields separated
 by tabs and escaped as in the agent tapes. Without the flag nothing is
 wrapped and the sink stays nil, so an untraced run does no trace work
 (requirement 14). The trace holds typed records, not JSON; the NDJSON form
@@ -536,7 +536,7 @@ question 8 decides otherwise.
 
 ## 8. Security
 
-- Path escape. Every file command passes `sandbox.PathClean` before the
+- Path escape. Every file command passes `sandbox.CxProgramFilePathInBufferMakeFon` before the
   provider sees it, and the `os` backing resolves names in an `os.Root`, so
   `..`, absolute paths and symlinks out are refused (`TestFunctionalSandboxEscape`).
   Under TinyGo the check is in Go and has a race between the check and the
@@ -549,7 +549,7 @@ question 8 decides otherwise.
   allows `osproc` and only for the commands the scope names.
 - Side channels. The wall clock, the terminal size, environment variables
   and file metadata reveal the host. The clock and environment are commands
-  the policy can deny, `FileSystemEntry` already hides metadata, and
+  the policy can deny, `FileSystemDirectoryEntry` already hides metadata, and
   `FileSystemName` reaches only the file log. Step counts and timing of
   `NetUpdate` remain observable to a peer, which the design does not hide.
 - Records. A record holds everything the program read, so it can hold
@@ -565,7 +565,7 @@ Each question stands alone. The recommended option is built unless the lead
 chooses another.
 
 1. `HostCommandRepresentationDecision`. How is a command represented in Go?
-   (a) One fixed-shape `hostcommand.Command` with a `CommandKind` number,
+   (a) One fixed-shape `hostcommand.HostCommand` with a `HostCommandTypeCode` number,
    integer slots and one byte slice, filled in place by the opcode. (b) One
    Go struct per kind behind an interface, such as `CommandFileOpen`. (c) No
    new type: the record holds the opcode number and its operands.
@@ -596,7 +596,7 @@ chooses another.
    host processes through `osproc`, always recorded. Recommended (a),
    because the interleaving is then deterministic without a record.
 6. `HostCommandClockDecision`. `sys/time` reads the wall clock and is
-   ungated. (a) `time.UnixMilli`, `time.UnixNano` and `time.Sleep` become the
+   ungated. (a) `time.UnixTimeInMillisecondsReadFof`, `time.UnixTimeInNanosecondsReadFof` and `time.ClockMonotonicMillisecondsWaitFon` become the
    `ClockNow` and `ClockSleep` commands, virtual in `test`, recorded in
    `desktop`. (b) `sys/time` stays as it is and a new gated clock library is
    added. (c) `sys/time` becomes a system library behind `--enable`.
@@ -634,12 +634,12 @@ Each task is one pull request with its acceptance test. The order is the
 build order. The `make check` vm comparison must stay at 0 mismatches and the
 vm at 0 allocations after every task.
 
-- T55a, done. `t0-cx-core-hostcommand`: `CommandKind` table, `Command`,
-  `CommandResult` and encoding. The record writer and reader with the hash chain were
+- T55a, done. `t0-cx-core-hostcommand`: `HostCommandTypeCode` table, `HostCommand`,
+  `HostCommandResult` and encoding. The record writer and reader with the hash chain were
   moved to `t1-cx-runtime-hostrecord` in T55b and deleted in #753.
   Accepted when encode and decode round trip for every kind.
 - T55b, done. The provider interface and the `host` and `memory` providers for file
-  kinds, with every file opcode going through `ProgramHostProvider` over the
+  kinds, with every file opcode going through `CxIrRunHostCommandExecutor` over the
   T31 backings. Accepted when the execution records and
   `TestIntegrationFileSystemBackingsDeterministic` are unchanged and the vm still allocates 0.
 - T55c The `recorder` and `replay` providers and `cx --record` and
@@ -651,7 +651,7 @@ vm at 0 allocations after every task.
   chain tests pass with the `chain` profile in place of `modeLibrariesClear`,
   and a policy naming an unlinked group is refused with the tag named.
 - T55e Clock and random through commands (questions 6 and 7). Accepted when
-  a program printing `time.UnixMilli` and `i32.rand` gives the same output
+  a program printing `time.UnixTimeInMillisecondsReadFof` and `i32.rand` gives the same output
   twice under `test` and under replay of a `desktop` run.
 - T55f Net on commands: `NetUpdate` as a command, the committed
   `.netreplay` files converted, the old flags renamed (question 3). Accepted

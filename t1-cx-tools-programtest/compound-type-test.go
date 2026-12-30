@@ -160,11 +160,11 @@ var compoundCases = []cxSourceText{
 
 // runCompoundTypeTests runs the program of each compound type on the loop
 // cx picks and on the old loop.
-func runCompoundTypeTests(t *testrunner.TestRunner, workingDir testrunner.DirectoryPathText) {
+func runCompoundTypeTests(t *testrunner.CxTestExecutor, workingDir testrunner.DirectoryPathText) {
 	dir, err := os.MkdirTemp(string(workingDir), "compound-types-")
 	if err != nil {
 		fmt.Printf("compound types: %v\n", err)
-		t.TestCount++
+		t.CxTestExecutorTestCount++
 		return
 	}
 	defer os.RemoveAll(dir)
@@ -173,13 +173,13 @@ func runCompoundTypeTests(t *testrunner.TestRunner, workingDir testrunner.Direct
 		programFileName := fmt.Sprintf("compound-%02d.cx", index)
 		if err := os.WriteFile(filepath.Join(dir, programFileName), []byte(compoundProgram(typ, compoundCases)), 0o644); err != nil {
 			fmt.Printf("compound types: %v\n", err)
-			t.TestCount++
+			t.CxTestExecutorTestCount++
 			continue
 		}
 		want := testrunner.OutputMatchText(strings.Repeat(string(typ.compoundTypeWantLine)+"\n", len(compoundCases)))
 		path := testrunner.CommandLineText(filepath.Base(dir) + "/" + programFileName)
 		for _, executor := range []testrunner.CommandLineText{"auto", "old"} {
-			t.RunWant("--executor="+executor+" "+path, valuetypes.CXSuccess, testrunner.TestDescriptionText(fmt.Sprintf("values of %s as parameters, results, locals, globals, fields and elements, on %s", typ.compoundTypeName, executor)), want)
+			t.CxTestWithRequiredOutputTextExecuteFon("--executor="+executor+" "+path, valuetypes.CXSuccess, testrunner.TestDescriptionText(fmt.Sprintf("values of %s as parameters, results, locals, globals, fields and elements, on %s", typ.compoundTypeName, executor)), want)
 		}
 	}
 }

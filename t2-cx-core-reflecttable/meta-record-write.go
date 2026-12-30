@@ -124,7 +124,7 @@ func StringPoolTextAppend(table []byte, text []byte) int64 {
 // Gid, adding a type name entry over the same bytes for a member name.
 func typeNameIndex(table []byte, nameGid int64) (int32, bool) {
 	count := word(table, HeaderTypeNameCount)
-	if objmodel.GidTypeTag(nameGid) == TypeNameTag && objmodel.GidGeneration(nameGid) == generation {
+	if objmodel.GidTypeTag(nameGid) == ReflectTableTypeNameTag && objmodel.GidGeneration(nameGid) == generation {
 		index := int64(objmodel.GidIndex(nameGid))
 		return int32(index), index < int64(count)
 	}
@@ -149,13 +149,13 @@ func typeNameIndex(table []byte, nameGid int64) (int32, bool) {
 
 // typeAdd appends a type record and returns its number, -1 when the table
 // is full.
-func typeAdd(table []byte, values [TypeWordCount]int32) int32 {
+func typeAdd(table []byte, values [ReflectTableTypeWordCount]int32) int32 {
 	if !sectionRoom(table, HeaderTypeCount, HeaderTypeCapacity) {
 		return -1
 	}
 	index := word(table, HeaderTypeCount)
 	for field, fieldWord := range values {
-		recordWrite(table, HeaderTypesOffset, index, TypeWordCount, field, fieldWord)
+		recordWrite(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, field, fieldWord)
 	}
 	wordWrite(table, HeaderTypeCount, index+1)
 	return index
@@ -165,8 +165,8 @@ func typeAdd(table []byte, values [TypeWordCount]int32) int32 {
 // structType is its handle.
 func structOpenIndex(table []byte, structType int64) (int32, bool) {
 	open := word(table, HeaderStructOpen)
-	if open < 0 || objmodel.GidTypeTag(structType) != TypeTag || uint64(structType)>>40&0xFFFF != generation ||
-		uint64(structType)>>32&0xFF != uint64(KindStruct) || int64(objmodel.GidIndex(structType)) != int64(open) {
+	if open < 0 || objmodel.GidTypeTag(structType) != ReflectTableTypeTag || uint64(structType)>>40&0xFFFF != generation ||
+		uint64(structType)>>32&0xFF != uint64(CxTypeKindStruct) || int64(objmodel.GidIndex(structType)) != int64(open) {
 		return 0, false
 	}
 	return open, true
@@ -184,22 +184,22 @@ func StructDefinitionBegin(table []byte, structName int64) int64 {
 	if !found {
 		return 0
 	}
-	index := typeAdd(table, [TypeWordCount]int32{
-		TypeKind: KindInvalid, TypeAlignment: 1, TypeName: nameIndex, TypeElement: -1, TypeElementCount: -1,
-		TypeFieldFirst: word(table, HeaderFieldCount), TypeMethodFirst: word(table, HeaderMethodCount), TypeFunction: -1,
+	index := typeAdd(table, [ReflectTableTypeWordCount]int32{
+		ReflectTableTypeKind: CxTypeKindInvalid, ReflectTableTypeAlignment: 1, ReflectTableTypeName: nameIndex, ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1,
+		ReflectTableTypeFieldFirst: word(table, HeaderFieldCount), ReflectTableTypeMethodFirst: word(table, HeaderMethodCount), ReflectTableTypeFunction: -1,
 	})
 	if index < 0 {
 		return 0
 	}
 	wordWrite(table, HeaderStructOpen, index)
-	return TypeGidCompose(index, KindStruct)
+	return ReflectTableTypeGidMakeFof(index, CxTypeKindStruct)
 }
 
 // structMemberNamed reports whether the open struct has a member named by
 // member name number nameIndex in the section of its first and count words.
 func structMemberNamed(table []byte, index int32, nameIndex int32, first int, count int, section int, recordWordCount int) bool {
-	start := record(table, HeaderTypesOffset, index, TypeWordCount, first)
-	total := record(table, HeaderTypesOffset, index, TypeWordCount, count)
+	start := record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, first)
+	total := record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, count)
 	for ordinal := int32(0); ordinal < total; ordinal++ {
 		if record(table, section, start+ordinal, recordWordCount, 0) == nameIndex {
 			return true
@@ -215,18 +215,18 @@ func structMemberNamed(table []byte, index int32, nameIndex int32, first int, co
 func StructDefinitionFieldAppend(table []byte, structType int64, fieldName int64, fieldType int64) int32 {
 	index, open := structOpenIndex(table, structType)
 	nameIndex, named := memberNameIndex(table, fieldName)
-	typeIndex, typed := TypeIndex(table, fieldType)
-	if !open || !named || !typed || structMemberNamed(table, index, nameIndex, TypeFieldFirst, TypeFieldCount, HeaderFieldsOffset, FieldWordCount) ||
+	typeIndex, typed := ReflectTableTypeIndexReadFof(table, fieldType)
+	if !open || !named || !typed || structMemberNamed(table, index, nameIndex, ReflectTableTypeFieldFirst, ReflectTableTypeFieldCount, HeaderFieldsOffset, ReflectTableFieldWordCount) ||
 		!sectionRoom(table, HeaderFieldCount, HeaderFieldCapacity) {
 		return -1
 	}
 	count := word(table, HeaderFieldCount)
-	recordWrite(table, HeaderFieldsOffset, count, FieldWordCount, FieldName, nameIndex)
-	recordWrite(table, HeaderFieldsOffset, count, FieldWordCount, FieldType, typeIndex)
-	recordWrite(table, HeaderFieldsOffset, count, FieldWordCount, FieldOffset, -1)
+	recordWrite(table, HeaderFieldsOffset, count, ReflectTableFieldWordCount, ReflectTableFieldName, nameIndex)
+	recordWrite(table, HeaderFieldsOffset, count, ReflectTableFieldWordCount, ReflectTableFieldType, typeIndex)
+	recordWrite(table, HeaderFieldsOffset, count, ReflectTableFieldWordCount, ReflectTableFieldOffset, -1)
 	wordWrite(table, HeaderFieldCount, count+1)
-	ordinal := record(table, HeaderTypesOffset, index, TypeWordCount, TypeFieldCount)
-	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeFieldCount, ordinal+1)
+	ordinal := record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeFieldCount)
+	recordWrite(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeFieldCount, ordinal+1)
 	return ordinal
 }
 
@@ -238,16 +238,16 @@ func StructDefinitionMethodAppend(table []byte, structType int64, methodName int
 	index, open := structOpenIndex(table, structType)
 	nameIndex, named := memberNameIndex(table, methodName)
 	methodFunctionIndex, found := functionIndex(table, function)
-	if !open || !named || !found || structMemberNamed(table, index, nameIndex, TypeMethodFirst, TypeMethodCount, HeaderMethodsOffset, MethodWordCount) ||
+	if !open || !named || !found || structMemberNamed(table, index, nameIndex, ReflectTableTypeMethodFirst, ReflectTableTypeMethodCount, HeaderMethodsOffset, ReflectTableMethodWordCount) ||
 		!sectionRoom(table, HeaderMethodCount, HeaderMethodCapacity) {
 		return -1
 	}
 	count := word(table, HeaderMethodCount)
-	recordWrite(table, HeaderMethodsOffset, count, MethodWordCount, MethodName, nameIndex)
-	recordWrite(table, HeaderMethodsOffset, count, MethodWordCount, MethodFunction, methodFunctionIndex)
+	recordWrite(table, HeaderMethodsOffset, count, ReflectTableMethodWordCount, ReflectTableMethodName, nameIndex)
+	recordWrite(table, HeaderMethodsOffset, count, ReflectTableMethodWordCount, ReflectTableMethodFunction, methodFunctionIndex)
 	wordWrite(table, HeaderMethodCount, count+1)
-	ordinal := record(table, HeaderTypesOffset, index, TypeWordCount, TypeMethodCount)
-	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeMethodCount, ordinal+1)
+	ordinal := record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeMethodCount)
+	recordWrite(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeMethodCount, ordinal+1)
 	return ordinal
 }
 
@@ -260,25 +260,25 @@ func StructDefinitionFinish(table []byte, structType int64) int32 {
 	if !open {
 		return -1
 	}
-	first := record(table, HeaderTypesOffset, index, TypeWordCount, TypeFieldFirst)
-	count := record(table, HeaderTypesOffset, index, TypeWordCount, TypeFieldCount)
+	first := record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeFieldFirst)
+	count := record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeFieldCount)
 	structSizeBytes, alignment := int64(0), int32(1)
 	for ordinal := int32(0); ordinal < count; ordinal++ {
-		fieldType := record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType)
-		structSizeBytes += int64(record(table, HeaderTypesOffset, fieldType, TypeWordCount, TypeSizeBytes))
-		alignment = max(alignment, record(table, HeaderTypesOffset, fieldType, TypeWordCount, TypeAlignment))
+		fieldType := record(table, HeaderFieldsOffset, first+ordinal, ReflectTableFieldWordCount, ReflectTableFieldType)
+		structSizeBytes += int64(record(table, HeaderTypesOffset, fieldType, ReflectTableTypeWordCount, ReflectTableTypeSizeBytes))
+		alignment = max(alignment, record(table, HeaderTypesOffset, fieldType, ReflectTableTypeWordCount, ReflectTableTypeAlignment))
 	}
 	if structSizeBytes > math.MaxInt32 {
 		return -1
 	}
 	offset := int32(0)
 	for ordinal := int32(0); ordinal < count; ordinal++ {
-		recordWrite(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldOffset, offset)
-		offset += record(table, HeaderTypesOffset, record(table, HeaderFieldsOffset, first+ordinal, FieldWordCount, FieldType), TypeWordCount, TypeSizeBytes)
+		recordWrite(table, HeaderFieldsOffset, first+ordinal, ReflectTableFieldWordCount, ReflectTableFieldOffset, offset)
+		offset += record(table, HeaderTypesOffset, record(table, HeaderFieldsOffset, first+ordinal, ReflectTableFieldWordCount, ReflectTableFieldType), ReflectTableTypeWordCount, ReflectTableTypeSizeBytes)
 	}
-	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeSizeBytes, int32(structSizeBytes))
-	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeAlignment, alignment)
-	recordWrite(table, HeaderTypesOffset, index, TypeWordCount, TypeKind, KindStruct)
+	recordWrite(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeSizeBytes, int32(structSizeBytes))
+	recordWrite(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeAlignment, alignment)
+	recordWrite(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeKind, CxTypeKindStruct)
 	wordWrite(table, HeaderStructOpen, -1)
 	return 0
 }
@@ -288,37 +288,37 @@ func StructDefinitionFinish(table []byte, structType int64) int32 {
 // element is no type or the table is full. A pointer may point to the open
 // struct, so a struct can hold a pointer to itself.
 func compositeTypeCreate(table []byte, kind int32, element int64, elementCount int32) int64 {
-	elementIndex, found := TypeIndex(table, element)
-	if !found && kind == KindPointer {
+	elementIndex, found := ReflectTableTypeIndexReadFof(table, element)
+	if !found && kind == CxTypeKindPointer {
 		elementIndex, found = structOpenIndex(table, element)
 	}
 	if !found || elementCount < -1 {
 		return 0
 	}
 	typeSizeBytes, alignment := int64(valuetypes.PointerSizeBytes), int32(valuetypes.PointerSizeBytes)
-	if kind == KindArray {
-		typeSizeBytes = int64(elementCount) * int64(record(table, HeaderTypesOffset, elementIndex, TypeWordCount, TypeSizeBytes))
-		alignment = record(table, HeaderTypesOffset, elementIndex, TypeWordCount, TypeAlignment)
+	if kind == CxTypeKindArray {
+		typeSizeBytes = int64(elementCount) * int64(record(table, HeaderTypesOffset, elementIndex, ReflectTableTypeWordCount, ReflectTableTypeSizeBytes))
+		alignment = record(table, HeaderTypesOffset, elementIndex, ReflectTableTypeWordCount, ReflectTableTypeAlignment)
 		if typeSizeBytes > math.MaxInt32 {
 			return 0
 		}
 	}
 	count := word(table, HeaderTypeCount)
 	for index := int32(0); index < count; index++ {
-		if record(table, HeaderTypesOffset, index, TypeWordCount, TypeKind) == kind &&
-			record(table, HeaderTypesOffset, index, TypeWordCount, TypeElement) == elementIndex &&
-			record(table, HeaderTypesOffset, index, TypeWordCount, TypeElementCount) == elementCount {
-			return TypeGidCompose(index, kind)
+		if record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeKind) == kind &&
+			record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeElement) == elementIndex &&
+			record(table, HeaderTypesOffset, index, ReflectTableTypeWordCount, ReflectTableTypeElementCount) == elementCount {
+			return ReflectTableTypeGidMakeFof(index, kind)
 		}
 	}
-	index := typeAdd(table, [TypeWordCount]int32{
-		TypeKind: kind, TypeSizeBytes: int32(typeSizeBytes), TypeAlignment: alignment, TypeName: -1, TypeElement: elementIndex,
-		TypeElementCount: elementCount, TypeFieldFirst: 0, TypeMethodFirst: 0, TypeFunction: -1,
+	index := typeAdd(table, [ReflectTableTypeWordCount]int32{
+		ReflectTableTypeKind: kind, ReflectTableTypeSizeBytes: int32(typeSizeBytes), ReflectTableTypeAlignment: alignment, ReflectTableTypeName: -1, ReflectTableTypeElement: elementIndex,
+		ReflectTableTypeElementCount: elementCount, ReflectTableTypeFieldFirst: 0, ReflectTableTypeMethodFirst: 0, ReflectTableTypeFunction: -1,
 	})
 	if index < 0 {
 		return 0
 	}
-	return TypeGidCompose(index, kind)
+	return ReflectTableTypeGidMakeFof(index, kind)
 }
 
 // ArrayTypeCreate returns the type of an array of elementCount elements, 0 when
@@ -328,48 +328,48 @@ func ArrayTypeCreate(table []byte, element int64, elementCount int32) int64 {
 	if elementCount < 0 {
 		return 0
 	}
-	return compositeTypeCreate(table, KindArray, element, elementCount)
+	return compositeTypeCreate(table, CxTypeKindArray, element, elementCount)
 }
 
 // SliceTypeCreate returns the type of a slice of element, 0 when element is
 // no type or the table is full.
 func SliceTypeCreate(table []byte, element int64) int64 {
-	return compositeTypeCreate(table, KindSlice, element, -1)
+	return compositeTypeCreate(table, CxTypeKindSlice, element, -1)
 }
 
 // PointerTypeCreate returns the type of a pointer to element, 0 when element
 // is no type or the table is full.
 func PointerTypeCreate(table []byte, element int64) int64 {
-	return compositeTypeCreate(table, KindPointer, element, -1)
+	return compositeTypeCreate(table, CxTypeKindPointer, element, -1)
 }
 
 // functionOpenIndex returns the function number of the function being
 // defined when function is its handle.
 func functionOpenIndex(table []byte, function int64) (int32, bool) {
 	open := word(table, HeaderFunctionOpen)
-	if open < 0 || objmodel.GidTypeTag(function) != FunctionTag || objmodel.GidGeneration(function) != generation ||
+	if open < 0 || objmodel.GidTypeTag(function) != ReflectTableFunctionTag || objmodel.GidGeneration(function) != generation ||
 		int64(objmodel.GidIndex(function)) != int64(open) {
 		return 0, false
 	}
 	return open, true
 }
 
-// FunctionDefinitionBegin opens a function signature named by a member name
+// ReflectTableFunctionDefinitionStartFon opens a function signature named by a member name
 // Gid and returns its handle, 0 when another function is open, the name is
 // no member name or the table is full. It records a signature and creates
-// no code. Reflect sees it once FunctionDefinitionFinish counts it.
-func FunctionDefinitionBegin(table []byte, functionName int64) int64 {
+// no code. Reflect sees it once ReflectTableFunctionDefinitionEndFon counts it.
+func ReflectTableFunctionDefinitionStartFon(table []byte, functionName int64) int64 {
 	nameIndex, named := memberNameIndex(table, functionName)
 	if word(table, HeaderFunctionOpen) >= 0 || !named || !sectionRoom(table, HeaderFunctionCount, HeaderFunctionCapacity) {
 		return 0
 	}
 	index := word(table, HeaderFunctionCount)
-	recordWrite(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionName, nameIndex)
-	recordWrite(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionInputCount, 0)
-	recordWrite(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionOutputCount, 0)
-	recordWrite(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionParameterFirst, word(table, HeaderParameterCount))
+	recordWrite(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionName, nameIndex)
+	recordWrite(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionInputCount, 0)
+	recordWrite(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionOutputCount, 0)
+	recordWrite(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionParameterFirst, word(table, HeaderParameterCount))
 	wordWrite(table, HeaderFunctionOpen, index)
-	return interned(FunctionTag, index)
+	return interned(ReflectTableFunctionTag, index)
 }
 
 // functionParameterAppend appends a parameter of parameterType to the open
@@ -379,41 +379,41 @@ func FunctionDefinitionBegin(table []byte, functionName int64) int64 {
 func functionParameterAppend(table []byte, function int64, parameterName int64, parameterType int64, output bool) int32 {
 	index, open := functionOpenIndex(table, function)
 	_, named := memberNameIndex(table, parameterName)
-	typeIndex, typed := TypeIndex(table, parameterType)
+	typeIndex, typed := ReflectTableTypeIndexReadFof(table, parameterType)
 	if !open || !named && parameterName != 0 || !typed || !sectionRoom(table, HeaderParameterCount, HeaderParameterCapacity) {
 		return -1
 	}
-	field := FunctionInputCount
+	field := ReflectTableFunctionInputCount
 	if output {
-		field = FunctionOutputCount
-	} else if record(table, HeaderFunctionsOffset, index, FunctionWordCount, FunctionOutputCount) > 0 {
+		field = ReflectTableFunctionOutputCount
+	} else if record(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionOutputCount) > 0 {
 		return -1
 	}
 	count := word(table, HeaderParameterCount)
 	recordWrite(table, HeaderParametersOffset, count, 1, 0, typeIndex)
 	wordWrite(table, HeaderParameterCount, count+1)
-	ordinal := record(table, HeaderFunctionsOffset, index, FunctionWordCount, field)
-	recordWrite(table, HeaderFunctionsOffset, index, FunctionWordCount, field, ordinal+1)
+	ordinal := record(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, field)
+	recordWrite(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, field, ordinal+1)
 	return ordinal
 }
 
-// FunctionDefinitionInputAppend appends an input to the open function and
+// ReflectTableFunctionDefinitionInputAppendFon appends an input to the open function and
 // returns its ordinal, -1 when function is not open, an output is already
 // appended, the name is neither 0 nor a member name, inputType is no
 // finished type or the table is full.
-func FunctionDefinitionInputAppend(table []byte, function int64, inputName int64, inputType int64) int32 {
+func ReflectTableFunctionDefinitionInputAppendFon(table []byte, function int64, inputName int64, inputType int64) int32 {
 	return functionParameterAppend(table, function, inputName, inputType, false)
 }
 
-// FunctionDefinitionOutputAppend appends an output to the open function and
-// returns its ordinal, -1 as FunctionDefinitionInputAppend.
-func FunctionDefinitionOutputAppend(table []byte, function int64, outputName int64, outputType int64) int32 {
+// ReflectTableFunctionDefinitionOutputAppendFon appends an output to the open function and
+// returns its ordinal, -1 as ReflectTableFunctionDefinitionInputAppendFon.
+func ReflectTableFunctionDefinitionOutputAppendFon(table []byte, function int64, outputName int64, outputType int64) int32 {
 	return functionParameterAppend(table, function, outputName, outputType, true)
 }
 
-// FunctionDefinitionFinish closes the open function, so reflect reads it and
+// ReflectTableFunctionDefinitionEndFon closes the open function, so reflect reads it and
 // a method can name it. It returns 0, or -1 when function is not open.
-func FunctionDefinitionFinish(table []byte, function int64) int32 {
+func ReflectTableFunctionDefinitionEndFon(table []byte, function int64) int32 {
 	index, open := functionOpenIndex(table, function)
 	if !open {
 		return -1

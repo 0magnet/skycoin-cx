@@ -28,7 +28,7 @@ type CxAbiHostOperatingSystem struct {
 
 // CxAbiHostOperatingSystemMakeFof returns an empty host whose monotonic clock starts now. Without
 // fileProviderOf it has no files, without randomBitsNext its numbers are unseeded.
-func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.Provider, randomBitsNext func() uint64) *CxAbiHostOperatingSystem {
+func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.HostCommandExecutor, randomBitsNext func() uint64) *CxAbiHostOperatingSystem {
 	stopped := make(chan struct{})
 	host := &CxAbiHostOperatingSystem{cxAbiHostOperatingSystemRandomBitsNext: randomBitsNext, cxAbiHostOperatingSystemClockStart: clockMonotonicStart(), cxAbiHostOperatingSystemWaitStopped: stopped, cxAbiHostOperatingSystemWaitStop: sync.OnceFunc(func() { close(stopped) })}
 	if fileProviderOf != nil {
@@ -40,13 +40,13 @@ func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.Provider,
 // CxAbiHostCommandExecuteFon executes command in place. A live host never ends the program.
 func (host *CxAbiHostOperatingSystem) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, bufferMemory []byte) bool {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
-	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead:
+	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds:
 		host.clockMonotonicNanosecondsRead(command)
-	case cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate:
+	case cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64:
 		host.randomI64Generate(command)
-	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait:
+	case cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds:
 		host.clockMonotonicNanosecondsWait(command)
-	case cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead:
+	case cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds:
 		clockWallNanosecondsRead(command)
 	default:
 		host.cxAbiHostOperatingSystemResources.CxAbiHostStateCommandExecuteFon(command, bufferMemory)

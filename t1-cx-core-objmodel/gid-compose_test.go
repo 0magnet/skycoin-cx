@@ -27,8 +27,8 @@ func TestUnreachableAssertGid(t *testing.T) {
 				defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {})
 				gidCall(run)
 			}()
-			if run.RunInvariantStateFailure == nil || !strings.Contains(run.RunInvariantStateFailure.Error(), want) {
-				t.Errorf("the failure is %v, want %q", run.RunInvariantStateFailure, want)
+			if run.RunInvariantStateFailure.Load() == nil || !strings.Contains(run.RunInvariantStateFailure.Load().Error(), want) {
+				t.Errorf("the failure is %v, want %q", run.RunInvariantStateFailure.Load(), want)
 			}
 		})
 	}

@@ -7,22 +7,22 @@ import (
 )
 
 // netOpcodeShownRun is netOpcodeRun with the state of the run around it. A
-// net.Update with a time limit waits for the network, and the opcodes that
+// net.SocketEventBatchUpdateFon with a time limit waits for the network, and the opcodes that
 // only read what it took are short commands.
-func (machine *Machine) netOpcodeShownRun(op ir.Opcode, offset uint32) bool {
+func (machine *CxIrVirtualMachine) netOpcodeShownRun(op ir.CxIrOpcode, offset uint32) bool {
 	code := runstate.CxRunStateCodeHostCommandExecute
 	switch op {
 	case ir.OpcodeNetUpdate:
-		if valuetypes.I32Read(machine.MachineMemory, valuetypes.Pointer(offset)) != 0 {
+		if valuetypes.I32Read(machine.CxIrVirtualMachineMemory, valuetypes.CxMemoryAddress(offset)) != 0 {
 			code = runstate.CxRunStateCodeHostAnswerWait
 		}
 	case ir.OpcodeNetReadyCount, ir.OpcodeNetReadyNext, ir.OpcodeNetClock:
-		if !machine.MachineRunState.CxRunStateShortCommandsShown() {
-			return netOpcodeRun(machine.MachineNet, op, machine.MachineMemory, offset)
+		if !machine.CxIrVirtualMachineRunState.CxRunStateShortCommandsShown() {
+			return netOpcodeRun(machine.CxIrVirtualMachineNet, op, machine.CxIrVirtualMachineMemory, offset)
 		}
 	}
-	previous := machine.MachineRunState.CxRunStateCodeSet(code)
-	ran := netOpcodeRun(machine.MachineNet, op, machine.MachineMemory, offset)
-	machine.MachineRunState.CxRunStateCodeSet(previous)
+	previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(code)
+	ran := netOpcodeRun(machine.CxIrVirtualMachineNet, op, machine.CxIrVirtualMachineMemory, offset)
+	machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 	return ran
 }

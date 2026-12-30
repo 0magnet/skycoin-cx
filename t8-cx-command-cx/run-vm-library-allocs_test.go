@@ -20,21 +20,21 @@ import (
 // runVmLibraryLoopAllocs compiles source with COUNT replaced by count and
 // the file and terminal libraries enabled, runs it on vm over a memory file system with
 // standard input read from stdinText, and returns the allocations per run.
-func runVmLibraryLoopAllocs(t *testing.T, source string, count int, stdinText string) float64 {
+func runVmLibraryLoopAllocs(t *testing.T, compileState *astbuild.CxCompileState, source string, count int, stdinText string) float64 {
 	t.Helper()
-	compileRunProgram(t, runBenchProgram{name: "loop", source: strings.ReplaceAll(source, "COUNT", strconv.Itoa(count))})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	astbuild.AST.ProgramFileSystem = sandbox.FileSystemMemoryMake()
-	astbuild.AST.ProgramStdinInit(strings.NewReader(stdinText))
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	compileRunProgram(t, compileState, runBenchProgram{name: "loop", source: strings.ReplaceAll(source, "COUNT", strconv.Itoa(count))})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	compileState.CxCompileStateAst.ProgramRun.CxIrRunFileSystem = sandbox.FileSystemMemoryMake()
+	compileState.CxCompileStateAst.ProgramStdinInit(strings.NewReader(stdinText))
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 	return testing.AllocsPerRun(3, func() {
-		if code := programrun.ExecutorVmRunMachine(astbuild.AST, machine); code != valuetypes.CXSuccess {
+		if code := programrun.ExecutorVmRunMachine(compileState.CxCompileStateAst, machine); code != valuetypes.CXSuccess {
 			t.Fatalf("count %d: code %d", count, code)
 		}
 	})
@@ -45,16 +45,16 @@ const runVmFileSyncSeekLoopSource = `package main
 import "sys/os"
 
 func main() {
-	var file i32 = os.Create("allocs.txt")
+	var file i32 = os.FileCreateFon("allocs.txt")
 	var i i32
 	var synced bool
 	var position i64
 	for i = 0; i < COUNT; i++ {
-		synced = os.Sync(file)
-		position = os.Seek(file, 0L, 0)
-		synced = os.Sync(-1)
+		synced = os.FileDescriptorSyncFon(file)
+		position = os.FileDescriptorOffsetSetFon(file, 0L, 0)
+		synced = os.FileDescriptorSyncFon(-1)
 	}
-	var closed bool = os.Close(file)
+	var closed bool = os.FileDescriptorCloseFon(file)
 }
 `
 
@@ -67,23 +67,24 @@ func main() {
 	var length i32
 	var i i32
 	for i = 0; i < COUNT; i++ {
-		length = os.InputLineRead(line)
+		length = os.StandardInputLineReadFon(line)
 	}
 }
 `
 
-// TestFunctionalRunVmLibraryLoopAllocs runs os.Sync and os.Seek on an open
-// and an unknown handle, and os.InputLineRead, once and a thousand times
+// TestFunctionalRunVmLibraryLoopAllocs runs os.FileDescriptorSyncFon and os.FileDescriptorOffsetSetFon on an open
+// and an unknown handle, and os.StandardInputLineReadFon, once and a thousand times
 // on vm. Both runs allocate the same, so the calls in the loop allocate
 // nothing (VMALLOC-018).
 func TestFunctionalRunVmLibraryLoopAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	stdinText := strings.Repeat("12345\n", 5000)
 	for name, source := range map[string]string{"sync and seek": runVmFileSyncSeekLoopSource, "input line read": runVmInputLineReadLoopSource} {
-		once := runVmLibraryLoopAllocs(t, source, 1, stdinText)
-		thousand := runVmLibraryLoopAllocs(t, source, 1000, stdinText)
+		once := runVmLibraryLoopAllocs(t, compileState, source, 1, stdinText)
+		thousand := runVmLibraryLoopAllocs(t, compileState, source, 1000, stdinText)
 		if thousand != once {
 			t.Errorf("%s: %.0f allocations a run with 1000 calls, %.0f with 1", name, thousand, once)
 		}

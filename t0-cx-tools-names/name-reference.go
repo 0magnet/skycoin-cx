@@ -18,18 +18,18 @@ import (
 // and Parent are the declaration's, set for a definition only. Enclosing is
 // the function or Type.Method the occurrence is in, empty at package level.
 type NameReference struct {
-	Repository   NameRepositoryName
-	Language     NameLanguageName
-	File         NameFilePathText
-	FilePath     NameReferencePathText
-	Line         int
-	Column       int
-	DeclaredName NameDeclaredIdentifier
-	Role         NameReferenceRoleName
-	Kind         NameKindName
-	Parent       NameParentText
-	Enclosing    NameParentText
-	TestFile     bool
+	NameReferenceRepository      NameRepositoryName
+	NameReferenceLanguage        NameLanguageName
+	NameReferenceFile            NameFilePathText
+	NameReferenceFilePath        NameReferencePathText
+	NameReferenceLine            int
+	NameReferenceColumn          int
+	NameReferenceDeclaredName    NameDeclaredIdentifier
+	NameReferenceRole            NameReferenceRoleName
+	NameReferenceDeclarationType NameDeclarationTypeName
+	NameReferenceParent          NameParentText
+	NameReferenceEnclosing       NameParentText
+	NameReferenceTestFile        bool
 }
 
 // NameReferenceHeader is the CSV header of -references -format csv.
@@ -90,7 +90,7 @@ func NameReferencesRun(names []NameDeclaredIdentifier, repositoryPaths []string,
 		order[referenceName] = index
 	}
 	slices.SortStableFunc(references, func(left, right NameReference) int {
-		return order[left.DeclaredName] - order[right.DeclaredName]
+		return order[left.NameReferenceDeclaredName] - order[right.NameReferenceDeclaredName]
 	})
 	if format == NameReferenceFormatCSV {
 		return NameReferencesCSVWrite(output, references)
@@ -112,8 +112,8 @@ func RepositoryReferences(repositoryPath string, names []NameDeclaredIdentifier,
 	}
 	declarations := map[NameReferencePosition]NameRow{}
 	for _, row := range rows {
-		if row.Repository == repository {
-			declarations[NameReferencePosition{row.Repository, row.File, row.Line, row.Column}] = row
+		if row.NameRowRepository == repository {
+			declarations[NameReferencePosition{row.NameRowRepository, row.NameRowFile, row.NameRowLine, row.NameRowColumn}] = row
 		}
 	}
 	var references []NameReference
@@ -134,7 +134,7 @@ func RepositoryReferences(repositoryPath string, names []NameDeclaredIdentifier,
 		var enclosing, pending NameParentText
 		depth, nesting := 0, 0
 		for _, current := range tokens {
-			switch current.Text {
+			switch current.NameReferenceTokenText {
 			case "(", "[":
 				nesting++
 				continue
@@ -154,19 +154,19 @@ func RepositoryReferences(repositoryPath string, names []NameDeclaredIdentifier,
 				}
 				continue
 			}
-			declaration, declared := declarations[NameReferencePosition{repository, relativePath, current.Line, current.Column}]
-			if declared && depth == 0 && (declaration.Kind == "function" || declaration.Kind == "method") {
-				pending = NameParentText(declaration.DeclaredName)
-				if declaration.Kind == "method" {
-					pending = declaration.Parent + "." + pending
+			declaration, declared := declarations[NameReferencePosition{repository, relativePath, current.NameReferenceTokenLine, current.NameReferenceTokenColumn}]
+			if declared && depth == 0 && (declaration.NameRowDeclarationType == "function" || declaration.NameRowDeclarationType == "method") {
+				pending = NameParentText(declaration.NameRowDeclaredName)
+				if declaration.NameRowDeclarationType == "method" {
+					pending = declaration.NameRowParent + "." + pending
 				}
 			}
-			if !wanted[current.Text] {
+			if !wanted[current.NameReferenceTokenText] {
 				continue
 			}
-			reference := NameReference{Repository: repository, Language: language, File: relativePath, FilePath: filePath, Line: current.Line, Column: current.Column, DeclaredName: NameDeclaredIdentifier(current.Text), Role: NameReferenceRoleUse, Enclosing: enclosing, TestFile: testFile}
-			if declared && declaration.DeclaredName == reference.DeclaredName {
-				reference.Role, reference.Kind, reference.Parent = NameReferenceRoleDefinition, declaration.Kind, declaration.Parent
+			reference := NameReference{NameReferenceRepository: repository, NameReferenceLanguage: language, NameReferenceFile: relativePath, NameReferenceFilePath: filePath, NameReferenceLine: current.NameReferenceTokenLine, NameReferenceColumn: current.NameReferenceTokenColumn, NameReferenceDeclaredName: NameDeclaredIdentifier(current.NameReferenceTokenText), NameReferenceRole: NameReferenceRoleUse, NameReferenceEnclosing: enclosing, NameReferenceTestFile: testFile}
+			if declared && declaration.NameRowDeclaredName == reference.NameReferenceDeclaredName {
+				reference.NameReferenceRole, reference.NameReferenceDeclarationType, reference.NameReferenceParent = NameReferenceRoleDefinition, declaration.NameRowDeclarationType, declaration.NameRowParent
 			}
 			references = append(references, reference)
 		}
@@ -197,7 +197,7 @@ func NameReferenceTokensGo(source []byte) []NameReferenceToken {
 			continue
 		}
 		resolved := fileSet.Position(position)
-		tokens = append(tokens, NameReferenceToken{Text: CXTokenText(literal), Line: resolved.Line, Column: resolved.Column})
+		tokens = append(tokens, NameReferenceToken{NameReferenceTokenText: CXTokenText(literal), NameReferenceTokenLine: resolved.Line, NameReferenceTokenColumn: resolved.Column})
 	}
 }
 
@@ -206,12 +206,12 @@ func NameReferenceTokensCX(source []byte) []NameReferenceToken {
 	var tokens []NameReferenceToken
 	for _, current := range CXTokenize(source) {
 		switch {
-		case current.Kind == CXTokenIdent:
-		case current.Kind == CXTokenPunctuation && strings.Contains("()[]{}", string(current.Text)) && len(current.Text) == 1:
+		case current.CxTokenTypeCode == CXTokenIdent:
+		case current.CxTokenTypeCode == CXTokenPunctuation && strings.Contains("()[]{}", string(current.CxTokenText)) && len(current.CxTokenText) == 1:
 		default:
 			continue
 		}
-		tokens = append(tokens, NameReferenceToken{Text: current.Text, Line: current.Line, Column: current.Column})
+		tokens = append(tokens, NameReferenceToken{NameReferenceTokenText: current.CxTokenText, NameReferenceTokenLine: current.CxTokenLine, NameReferenceTokenColumn: current.CxTokenColumn})
 	}
 	return tokens
 }
@@ -223,19 +223,19 @@ func NameReferencesTextWrite(output io.Writer, names []NameDeclaredIdentifier, r
 		var lines []string
 		definitionCount, useCount := 0, 0
 		for _, reference := range references {
-			if reference.DeclaredName != referenceName {
+			if reference.NameReferenceDeclaredName != referenceName {
 				continue
 			}
-			location := fmt.Sprintf("%s:%d:%d", reference.FilePath, reference.Line, reference.Column)
+			location := fmt.Sprintf("%s:%d:%d", reference.NameReferenceFilePath, reference.NameReferenceLine, reference.NameReferenceColumn)
 			where := "at package level"
-			if reference.Enclosing != "" {
-				where = "in " + string(reference.Enclosing)
+			if reference.NameReferenceEnclosing != "" {
+				where = "in " + string(reference.NameReferenceEnclosing)
 			}
-			if reference.Role == NameReferenceRoleDefinition {
+			if reference.NameReferenceRole == NameReferenceRoleDefinition {
 				definitionCount++
-				declaration := string(reference.Kind)
-				if reference.Parent != "" {
-					declaration += " of " + string(reference.Parent)
+				declaration := string(reference.NameReferenceDeclarationType)
+				if reference.NameReferenceParent != "" {
+					declaration += " of " + string(reference.NameReferenceParent)
 				}
 				lines = append(lines, location+" definition "+declaration)
 				continue
@@ -269,7 +269,7 @@ func NameReferencesCSVWrite(output io.Writer, references []NameReference) error 
 		return err
 	}
 	for _, reference := range references {
-		record := []string{string(reference.Repository), string(reference.Language), string(reference.File), strconv.Itoa(reference.Line), strconv.Itoa(reference.Column), string(reference.DeclaredName), string(reference.Role), string(reference.Kind), string(reference.Parent), string(reference.Enclosing), string(YesNo(reference.TestFile))}
+		record := []string{string(reference.NameReferenceRepository), string(reference.NameReferenceLanguage), string(reference.NameReferenceFile), strconv.Itoa(reference.NameReferenceLine), strconv.Itoa(reference.NameReferenceColumn), string(reference.NameReferenceDeclaredName), string(reference.NameReferenceRole), string(reference.NameReferenceDeclarationType), string(reference.NameReferenceParent), string(reference.NameReferenceEnclosing), string(YesNo(reference.NameReferenceTestFile))}
 		if err := writer.Write(record); err != nil {
 			return err
 		}

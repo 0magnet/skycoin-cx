@@ -25,16 +25,16 @@ type NativeNameIndex struct {
 	NativeNameIndexLinkedOnly bool
 }
 
-// NativeNames holds the names of constants.NativeNameTable, the opcodes and
+// NativeNames holds the names of opcodetable.BuiltinFunctionNameTable, the opcodes and
 // the library functions. A lookup finds only those NativeLinked reports.
 // VIOLATION: init chaining. Init 2: built from the table at package init.
 var NativeNames = nativeNamesMake()
 
 func nativeNamesMake() NativeNameIndex {
-	entries := make([]NativeNameEntry, len(opcodetable.NativeNameTable))
-	for i, row := range opcodetable.NativeNameTable {
-		text := row.NativeNameText
-		entries[i] = NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: row.NativeNameCode}
+	entries := make([]NativeNameEntry, len(opcodetable.BuiltinFunctionNameTable))
+	for i, row := range opcodetable.BuiltinFunctionNameTable {
+		text := row.BuiltinFunctionNameTableRowText
+		entries[i] = NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: row.BuiltinFunctionNameTableRowCode}
 	}
 	return NativeNameIndex{NativeNameIndexEntries: entries, NativeNameIndexSorted: true, NativeNameIndexLinkedOnly: true}
 }
@@ -73,9 +73,9 @@ func (index *NativeNameIndex) NativeNameIndexChanged() {
 	index.NativeNameIndexGeneration++
 }
 
-// nativeNameIndexSort sorts the entries by name. Of a name added twice since
+// NativeNameIndexSort sorts the entries by name. Of a name added twice since
 // the last sort, the later code stays.
-func (index *NativeNameIndex) nativeNameIndexSort() {
+func (index *NativeNameIndex) NativeNameIndexSort() {
 	if index.NativeNameIndexSorted {
 		return
 	}
@@ -97,7 +97,7 @@ func (index *NativeNameIndex) nativeNameIndexSort() {
 // NativeNameIndexText returns the entry named text, for tools and tests that
 // name a built-in in Go source.
 func (index *NativeNameIndex) NativeNameIndexText(text opcodetable.CXBuiltinName) (NativeNameEntry, bool) {
-	index.nativeNameIndexSort()
+	index.NativeNameIndexSort()
 	position, found := slices.BinarySearchFunc(index.NativeNameIndexEntries, text, nativeNameEntryCompareText)
 	if !found || (index.NativeNameIndexLinkedOnly && !NativeLinked(index.NativeNameIndexEntries[position].NativeNameEntryCode)) {
 		return NativeNameEntry{}, false
@@ -119,7 +119,7 @@ func (index *NativeNameIndex) NativeNameIndexCodeText(code int) opcodetable.CXBu
 // NativeNameIndexPackage returns the entries whose name is "pkg." followed by
 // a member name, in name order.
 func (index *NativeNameIndex) NativeNameIndexPackage(pkg syspackages.PackageName) []NativeNameEntry {
-	index.nativeNameIndexSort()
+	index.NativeNameIndexSort()
 	entries := index.NativeNameIndexEntries
 	first, _ := slices.BinarySearchFunc(entries, opcodetable.CXBuiltinName(pkg), nativeNameEntryCompareText)
 	end := first
@@ -180,7 +180,7 @@ func nativeNameByteCompare(left byte, right byte) int {
 
 // nativeNameIndexFind looks the name parts up, comparing their bytes.
 func (index *NativeNameIndex) nativeNameIndexFind(parts *[3][]byte) (NativeNameEntry, bool) {
-	index.nativeNameIndexSort()
+	index.NativeNameIndexSort()
 	// A loop instead of slices.BinarySearchFunc, whose callback makes parts
 	// escape to the heap.
 	entries := index.NativeNameIndexEntries

@@ -20,8 +20,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
+	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
+	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
 )
 
 // executionRecordsFileName is the record file in tests/, see
@@ -98,18 +100,18 @@ var executionRecordSourcePatterns = []struct {
 	reason  string
 }{
 	{regexp.MustCompile(`"sys/(gl|glfw|gltext|al|cxfx)"`), "gui"},
-	{regexp.MustCompile(`\bnet\.(TCP|UDP)(Listen|Dial)\b|"http"|\bhttp\.`), "network"},
+	{regexp.MustCompile(`\bnet\.(TcpSocketListen|TcpSocketConnect|UdpSocketBind|UdpSocketConnect)Fon\b|"http"|\bhttp\.`), "network"},
 	{regexp.MustCompile(`\.rand\b`), "random"},
 	{regexp.MustCompile(`\btime\.(Unix|Now)`), "clock"},
-	{regexp.MustCompile(`\bosproc\.Run(OutputSplit|Start)?\b`), "process"},
-	{regexp.MustCompile(`\bos\.(Create|OpenReadWrite)\("[A-Za-z0-9_-]+\.tmp"\)`), "shared"},
+	{regexp.MustCompile(`\bosproc\.Command(WithJoinedOutputExecute|WithSeparateOutputsExecute|Start)Fon\b`), "process"},
+	{regexp.MustCompile(`\bos\.(FileCreateFon|FileWithReadWriteAccessOpenFon)\("[A-Za-z0-9_-]+\.tmp"\)`), "shared"},
 }
 
 // executionRecordExcludedByHand overrides the reason make records finds.
 var executionRecordExcludedByHand = map[string]string{
 	"--debug-go-stack test-debug-go-stack.cx": "gostack",
 	"examples/errors.cx":                      "path",
-	// Run without --enable=cipher, they stop with a runtime error that
+	// CommandWithArgumentsExecuteFon without --enable=cipher, they stop with a runtime error that
 	// names the file.
 	"deprecated/test-cipher.cx": "path",
 	"examples/cipher.cx":        "path",
@@ -416,13 +418,13 @@ func executionRecordsWrite(t *testing.T, harness executionRecordHarness, path st
 
 // executionRecordsProgramHashChild prints the program hash of the program
 // args name and exits, with CXCompilationError when it does not compile.
-func executionRecordsProgramHashChild(args []string) {
+func executionRecordsProgramHashChild(compileState *astbuild.CxCompileState, args []string) {
 	libraryBuiltInRegister()
-	options, _, sourceCode, sourceFiles, start := runStart(args)
-	if !start || !parseProgram(options, sourceFilesCompileNames(sourceFiles), sourceCode) {
+	options, _, sourceCode, sourceFiles, start := runStart(compileState, args)
+	if !start || !parseProgram(compileState, options, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		os.Exit(valuetypes.CXCompilationError)
 	}
-	image, err := buildProgramImage()
+	image, err := buildProgramImage(compileState)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(executionRecordsChildFailed)
@@ -434,13 +436,13 @@ func executionRecordsProgramHashChild(args []string) {
 // executionRecordsImageChild runs args as cx does, except that the compiled
 // program goes through the image cx build appends, as a built program
 // loads it, before it runs.
-func executionRecordsImageChild(args []string) {
+func executionRecordsImageChild(compileState *astbuild.CxCompileState, args []string) {
 	libraryBuiltInRegister()
-	options, cxArgs, sourceCode, sourceFiles, start := runStart(args)
-	if !start || !parseProgram(options, sourceFilesCompileNames(sourceFiles), sourceCode) {
+	options, cxArgs, sourceCode, sourceFiles, start := runStart(compileState, args)
+	if !start || !parseProgram(compileState, options, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		os.Exit(valuetypes.CXCompilationError)
 	}
-	image, err := buildProgramImage()
+	image, err := buildProgramImage(compileState)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(executionRecordsChildFailed)
@@ -452,9 +454,10 @@ func executionRecordsImageChild(args []string) {
 	}
 	printer.CompileErrorsRegister(prgrm)
 	// The flags of the run, such as --net-replay, were set on the compiled program.
-	prgrm.CxRunState.CxRunStateNetSource = astbuild.AST.CxRunState.CxRunStateNetSource
-	astbuild.AST = prgrm
-	runProgram(options, cxArgs, sourceCode)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateNetSource = compileState.CxCompileStateAst.ProgramRun.CxIrRunState.CxRunStateNetSource
+	compileropcodes.LibraryCompilerSet(prgrm, embedding.CxSourceCompilerInGo{CxSourceCompilerInGoRunning: prgrm, CxSourceCompilerInGoConstants: compileState.CxCompileStateConstants})
+	compileState.CxCompileStateAst = prgrm
+	runProgram(compileState, options, cxArgs, sourceCode)
 	os.Exit(valuetypes.CXSuccess)
 }
 
@@ -476,11 +479,11 @@ const executionRecordsImageFlagsEnv = "CX_EXECUTION_RECORDS_IMAGE_FLAGS"
 // without its class folder, from this package's folder.
 func testsProgramPathText(name string) string {
 	tests := testrunner.DirectoryPathText(filepath.Join("..", "tests"))
-	return filepath.Join(string(testrunner.ProgramDirectoryPathFind(tests, []string{name})), name)
+	return filepath.Join(string(testrunner.TestClassDirectoryPathFindFof(tests, []string{name})), name)
 }
 
 // testsProgramDirectoryText returns the folder of tests a run of args runs
 // in, the class folder that holds its first program, or tests itself.
 func testsProgramDirectoryText(tests string, args []string) string {
-	return string(testrunner.ProgramDirectoryPathFind(testrunner.DirectoryPathText(tests), args))
+	return string(testrunner.TestClassDirectoryPathFindFof(testrunner.DirectoryPathText(tests), args))
 }

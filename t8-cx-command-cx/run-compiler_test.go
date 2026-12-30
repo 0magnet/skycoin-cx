@@ -15,6 +15,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	reflecttable "github.com/skycoin/skycoin-cx/t2-cx-core-reflecttable"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
 )
@@ -144,28 +145,29 @@ func main() {
 
 // runCompilerPrepare makes the library state of a run with the default
 // libraries and the Go compiler of cx, and its store.
-func runCompilerPrepare(t *testing.T, table []byte) *ir.ImageStore {
+func runCompilerPrepare(t *testing.T, compileState *astbuild.CxCompileState) *ir.CxIrImageStore {
 	_, operations, problem := librariesEnabledParse("")
 	if problem != "" {
 		t.Fatal(problem)
 	}
-	store := ir.ImageStoreNew(ir.ImageStoreRoomDefault)
-	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
-	compileropcodes.LibraryPrepare(&operations, output.ModeBatch, table, store)
+	store := ir.CxIrImageStoreMakeFof(ir.CxIrImageStoreRoomDefault)
+	compileropcodes.LibraryCompilerSet(compileState.CxCompileStateAst, embedding.CxSourceCompilerInGo{CxSourceCompilerInGoRunning: compileState.CxCompileStateAst, CxSourceCompilerInGoConstants: compileState.CxCompileStateConstants})
+	compileropcodes.LibraryPrepare(compileState.CxCompileStateAst, &operations, output.CxIrRunOutputModeBatch, nil, store)
 	return store
 }
 
 // TestFunctionalRunCompilerErrors checks the count, text and line of the errors of a
 // program with type errors, of one with a syntax error and of a second file.
 func TestFunctionalRunCompilerErrors(t *testing.T) {
-	initProgram()
-	store := runCompilerPrepare(t, nil)
-	state := &compileropcodes.Library
-	name := store.ImageStoreStringPoolTextAppend([]byte("errors.cx"))
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	store := runCompilerPrepare(t, compileState)
+	state := compileropcodes.LibraryStateOf(compileState.CxCompileStateAst)
+	name := store.CxIrImageStoreStringPoolTextAppendFon([]byte("errors.cx"))
 	state.SourceFileAppend(store, name, []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
 	ast := state.SourceParse(store)
-	if ast <= 0 || state.ProgramTypeCheck(ast) != 2 || state.ErrorCountGet() != 2 {
-		t.Fatalf("parse gives %#x with %d errors, %d kept, want 2", ast, state.ProgramTypeCheck(ast), state.ErrorCountGet())
+	if ast <= 0 || state.CxCompilerAstErrorCountReadFof(ast) != 2 || state.ErrorCountGet() != 2 {
+		t.Fatalf("parse gives %#x with %d errors, %d kept, want 2", ast, state.CxCompilerAstErrorCountReadFof(ast), state.ErrorCountGet())
 	}
 	want := []struct {
 		line int32
@@ -181,7 +183,7 @@ func TestFunctionalRunCompilerErrors(t *testing.T) {
 			t.Errorf("error %d at line %d: %q, want line %d: %q", i, state.ErrorSourceLineGet(int32(i)), got, w.line, w.text)
 		}
 	}
-	if state.ProgramLower(store, ast) != -1 {
+	if state.CxCompilerAstToCxIrImageConvertFon(store, ast) != -1 {
 		t.Errorf("a program with errors lowered")
 	}
 	broken := "package main\nfunc main( {\n"
@@ -194,10 +196,10 @@ func TestFunctionalRunCompilerErrors(t *testing.T) {
 		t.Errorf("syntax error text %q", got)
 	}
 	// An error in the second file of a program names that file.
-	first := store.ImageStoreStringPoolTextAppend([]byte("first.cx"))
+	first := store.CxIrImageStoreStringPoolTextAppendFon([]byte("first.cx"))
 	state.SourceFileAppend(store, first, []byte("package main\n"), int32(len("package main\n")))
 	state.SourceFileAppend(store, name, []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
-	if ast := state.SourceParse(store); ast <= 0 || state.ProgramTypeCheck(ast) != 2 {
+	if ast := state.SourceParse(store); ast <= 0 || state.CxCompilerAstErrorCountReadFof(ast) != 2 {
 		t.Fatalf("two files parse to %#x with %d errors, want 2", ast, state.ErrorCountGet())
 	}
 	size = state.ErrorDescriptionRead(0, buffer)
@@ -236,14 +238,15 @@ func main() {
 // through the vm form, on blocks laid out as the lowering lays them out,
 // and fails when one allocates after the first read added the types.
 func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	var builder reflecttable.Builder
-	builder.BuilderMetaRoom = true
-	table := builder.BuilderEncode()
-	store := runCompilerPrepare(t, nil)
-	state := &compileropcodes.Library
-	state.SourceFileAppend(store, store.ImageStoreStringPoolTextAppend([]byte("ast.cx")), []byte(runCompilerAstSource), int32(len(runCompilerAstSource)))
+	initProgram(compileState)
+	var builder reflecttable.ReflectTableBuilder
+	builder.ReflectTableBuilderMetaRoom = true
+	table := builder.ReflectTableBuilderEncodeFof()
+	store := runCompilerPrepare(t, compileState)
+	state := compileropcodes.LibraryStateOf(compileState.CxCompileStateAst)
+	state.SourceFileAppend(store, store.CxIrImageStoreStringPoolTextAppendFon([]byte("ast.cx")), []byte(runCompilerAstSource), int32(len(runCompilerAstSource)))
 	ast := state.SourceParse(store)
 	if ast <= 0 {
 		t.Fatal("the program does not parse")
@@ -251,24 +254,24 @@ func TestFunctionalRunVmCompilerAllocs(t *testing.T) {
 	memory := make([]byte, 64<<10)
 	const tableAt, blockAt, bufferAt = 4096, 0, 2048
 	copy(memory[tableAt:], table)
-	run := func(op ir.Opcode, inputs ...int64) int64 {
+	run := func(op ir.CxIrOpcode, inputs ...int64) int64 {
 		at := uint32(blockAt)
 		for _, input := range inputs {
 			switch {
 			case input == -2:
-				valuetypes.PtrWrite(memory, valuetypes.Pointer(at), valuetypes.Pointer(bufferAt))
-				valuetypes.PtrWrite(memory, valuetypes.Pointer(at+uint32(valuetypes.PointerSizeBytes)), 256)
+				valuetypes.PtrWrite(memory, valuetypes.CxMemoryAddress(at), valuetypes.CxMemoryAddress(bufferAt))
+				valuetypes.PtrWrite(memory, valuetypes.CxMemoryAddress(at+uint32(valuetypes.PointerSizeBytes)), 256)
 				at += 2 * uint32(valuetypes.PointerSizeBytes)
 			case input > 1<<32:
-				valuetypes.I64Write(memory, valuetypes.Pointer(at), input)
+				valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(at), input)
 				at += 8
 			default:
-				valuetypes.I32Write(memory, valuetypes.Pointer(at), int32(input))
+				valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(at), int32(input))
 				at += 4
 			}
 		}
-		compileropcodes.VmOpcodeRun(op, memory, blockAt, tableAt, store)
-		return valuetypes.I64Read(memory, valuetypes.Pointer(at))
+		state.VmOpcodeRun(op, memory, blockAt, tableAt, store)
+		return valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(at))
 	}
 	reads := func() {
 		run(ir.OpcodeCompilerCxCompilerProgramTypeCheck, ast)
@@ -330,6 +333,7 @@ func TestFunctionalBuildRefusesCompiler(t *testing.T) {
 // image against the file a fresh cx build --target=image writes. The
 // compiler state of the run and of each compile stay apart (D152).
 func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	executable, err := filepath.Abs(os.Args[0])
 	if err != nil {
 		t.Fatal(err)
@@ -338,9 +342,9 @@ func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	initProgram()
-	store := runCompilerPrepare(t, nil)
-	state := &compileropcodes.Library
+	initProgram(compileState)
+	store := runCompilerPrepare(t, compileState)
+	state := compileropcodes.LibraryStateOf(compileState.CxCompileStateAst)
 	encoded := make([]byte, 1<<20)
 	dir := t.TempDir()
 	for i, name := range []string{"examples/testing-packages.cx", "examples/hello-world.cx", "functional/issue-218.cx", "functional/test-var-grouped.cx", "examples/fibonacci-recursive.cx", "examples/testing-packages.cx"} {
@@ -357,14 +361,36 @@ func TestFunctionalRunCompilerImagesInOneRun(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		state.SourceFileAppend(store, store.ImageStoreStringPoolTextAppend([]byte(name)), source, int32(len(source)))
-		image := state.ProgramCompile(store)
-		size := store.ImageStoreFileEncode(nil, image, encoded)
+		state.SourceFileAppend(store, store.CxIrImageStoreStringPoolTextAppendFon([]byte(name)), source, int32(len(source)))
+		image := state.CxCompilerSourceFilesCompileFon(store)
+		size := store.CxIrImageStoreImageToFileBytesEncodeFon(nil, image, encoded)
 		if size < 0 || !bytes.Equal(encoded[:size], want) {
 			t.Errorf("%s: compile %d of the run gives %d bytes, cx build %d", name, i, size, len(want))
 		}
-		if store.ImageStoreImageRelease(image) != 0 {
+		if store.CxIrImageStoreImageReleaseFon(image) != 0 {
 			t.Errorf("%s: the image does not release", name)
 		}
+	}
+}
+
+// TestFunctionalRunCompilerStatePerRun checks that a second run sees no program and
+// no error of the first, and that the release of the first keeps the second.
+func TestFunctionalRunCompilerStatePerRun(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	firstStore, first := runCompilerPrepare(t, compileState), compileropcodes.LibraryStateOf(compileState.CxCompileStateAst)
+	firstProgram := compileState.CxCompileStateAst
+	first.SourceFileAppend(firstStore, firstStore.CxIrImageStoreStringPoolTextAppendFon([]byte("errors.cx")), []byte(runCompilerErrorsSource), int32(len(runCompilerErrorsSource)))
+	firstAst := first.SourceParse(firstStore)
+	initProgram(compileState)
+	secondStore, second := runCompilerPrepare(t, compileState), compileropcodes.LibraryStateOf(compileState.CxCompileStateAst)
+	if first.ErrorCountGet() != 2 || second.ErrorCountGet() != 0 || second.CxCompilerAstErrorCountReadFof(firstAst) != -1 {
+		t.Fatalf("the first run has %d errors and the second %d, want 2 and 0", first.ErrorCountGet(), second.ErrorCountGet())
+	}
+	second.SourceFileAppend(secondStore, secondStore.CxIrImageStoreStringPoolTextAppendFon([]byte("ast.cx")), []byte(runCompilerAstSource), int32(len(runCompilerAstSource)))
+	secondAst := second.SourceParse(secondStore)
+	firstProgram.ProgramRun.CxIrRunState.CxRunStateRelease()
+	if secondAst <= 0 || second.CxCompilerAstErrorCountReadFof(secondAst) != 0 {
+		t.Fatalf("the program of the second run has %d errors after the first run ended, want 0", second.CxCompilerAstErrorCountReadFof(secondAst))
 	}
 }

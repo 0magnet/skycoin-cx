@@ -36,7 +36,7 @@ func (s *state) oldLoopOperatorRunnable(opcode int) bool {
 // oldLoopOperatorRun lowers the current atomic operator to
 // OpcodeOldLoopOperatorRun. The operator may allocate, so the heap ticks after
 // it as after any opcode that allocates.
-func (s *state) oldLoopOperatorRun(code []ir.Instr) []ir.Instr {
+func (s *state) oldLoopOperatorRun(code []ir.CxIrInstruction) []ir.CxIrInstruction {
 	s.stateHeapUsed = true
-	return append(code, ir.Instr{InstrOpcode: ir.OpcodeOldLoopOperatorRun, InstrN: uint32(s.stateAtomicOperatorIndex), InstrM: uint32(s.stateExpressionIndex)}, ir.Instr{InstrOpcode: ir.OpcodeHeapCollect})
+	return append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeOldLoopOperatorRun, CxIrInstructionN: uint32(s.stateAtomicOperatorIndex), CxIrInstructionM: uint32(s.stateExpressionIndex)}, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHeapCollect})
 }

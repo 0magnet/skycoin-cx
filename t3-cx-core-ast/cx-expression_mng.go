@@ -26,8 +26,8 @@ type CXExpressionMng struct {
 	CXExpressionMngRunInvariant     *assert.RunInvariantState // the run a failed check ends
 }
 
-// CXExpressionMngInit sets the Cap and whether the manager may grow.
-func (manager *CXExpressionMng) CXExpressionMngInit(run *assert.RunInvariantState, capacity int, growable bool) {
+// CXExpressionMngInitializeFon sets the Cap and whether the manager may grow.
+func (manager *CXExpressionMng) CXExpressionMngInitializeFon(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.CXExpressionMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(run, CXExpressionGidTypeTag, manager.CXExpressionMngLen, capacity)
 	}
@@ -40,37 +40,37 @@ func (manager *CXExpressionMng) CXExpressionMngInit(run *assert.RunInvariantStat
 	}
 }
 
-// CXExpressionAlloc returns the Gid of a new zero CXExpression. It never moves an
+// CXExpressionAllocateFon returns the Gid of a new zero CXExpression. It never moves an
 // object, so a Get pointer stays valid until the next grow boundary. A full
 // growable manager adds an overflow page, a full fixed one asserts.
-func (manager *CXExpressionMng) CXExpressionAlloc() CXExpressionGid {
+func (manager *CXExpressionMng) CXExpressionAllocateFon() CXExpressionGid {
 	var index uint32
 	if free := len(manager.CXExpressionMngFree); free > 0 {
 		index = manager.CXExpressionMngFree[free-1]
 		manager.CXExpressionMngFree = manager.CXExpressionMngFree[:free-1]
 	} else {
 		if int(manager.CXExpressionMngNext) == len(manager.CXExpressionMngGenerations) {
-			manager.CXExpressionMngOverflowAdd()
+			manager.CXExpressionMngOverflowPageAddFon()
 		}
 		index = manager.CXExpressionMngNext
 		manager.CXExpressionMngNext++
 		manager.CXExpressionMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	*manager.CXExpressionMngSlot(index) = CXExpression{}
+	*manager.CXExpressionMngSlotReadFof(index) = CXExpression{}
 	manager.CXExpressionMngLive[index] = true
 	manager.CXExpressionMngLen++
 	if manager.CXExpressionMngLen != int(manager.CXExpressionMngNext)-len(manager.CXExpressionMngFree)-int(manager.CXExpressionMngRetired) {
-		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionAlloc: Len %d is not the live slot count", manager.CXExpressionMngLen)))
+		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionAllocateFon: Len %d is not the live slot count", manager.CXExpressionMngLen)))
 	}
 	return CXExpressionGid(objmodel.GidCompose(manager.CXExpressionMngRunInvariant, CXExpressionGidTypeTag, manager.CXExpressionMngGenerations[index], index))
 }
 
-// CXExpressionMngOverflowAdd adds an overflow page to a full manager. A fixed
+// CXExpressionMngOverflowPageAddFon adds an overflow page to a full manager. A fixed
 // manager or one at objmodel.GidCapMax asserts.
-func (manager *CXExpressionMng) CXExpressionMngOverflowAdd() {
+func (manager *CXExpressionMng) CXExpressionMngOverflowPageAddFon() {
 	capacity := len(manager.CXExpressionMngGenerations)
 	if !manager.CXExpressionMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionAlloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionAllocateFon on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXExpressionMngOverflow) == 0 {
 		manager.CXExpressionMngOverflowPageSize = max(len(manager.CXExpressionMngObjects)/4, 16)
@@ -82,36 +82,36 @@ func (manager *CXExpressionMng) CXExpressionMngOverflowAdd() {
 	manager.CXExpressionMngLive = append(manager.CXExpressionMngLive, make([]bool, slots)...)
 }
 
-// CXExpressionMngSlot returns the object in slot index, below the Cap, without
+// CXExpressionMngSlotReadFof returns the object in slot index, below the Cap, without
 // checking that it is live.
-func (manager *CXExpressionMng) CXExpressionMngSlot(index uint32) *CXExpression {
+func (manager *CXExpressionMng) CXExpressionMngSlotReadFof(index uint32) *CXExpression {
 	if objects := manager.CXExpressionMngObjects; uint64(index) < uint64(len(objects)) {
 		return &objects[index]
 	}
-	return manager.CXExpressionMngOverflowSlot(index)
+	return manager.CXExpressionMngOverflowPageSlotReadFof(index)
 }
 
-// CXExpressionMngOverflowSlot returns the object in slot index of an overflow page.
-func (manager *CXExpressionMng) CXExpressionMngOverflowSlot(index uint32) *CXExpression {
+// CXExpressionMngOverflowPageSlotReadFof returns the object in slot index of an overflow page.
+func (manager *CXExpressionMng) CXExpressionMngOverflowPageSlotReadFof(index uint32) *CXExpression {
 	offset := int(index) - len(manager.CXExpressionMngObjects)
 	pageSize := manager.CXExpressionMngOverflowPageSize
 	return &manager.CXExpressionMngOverflow[offset/pageSize][offset%pageSize]
 }
 
-// CXExpressionRelease zeroes the object and frees its slot. The slot's
+// CXExpressionReleaseFon zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
-func (manager *CXExpressionMng) CXExpressionRelease(gid CXExpressionGid) {
+func (manager *CXExpressionMng) CXExpressionReleaseFon(gid CXExpressionGid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXExpressionGidTypeTag || uint64(index) >= uint64(len(manager.CXExpressionMngLive)) ||
 		!manager.CXExpressionMngLive[index] || manager.CXExpressionMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(manager.CXExpressionMngRunInvariant, int64(gid), CXExpressionGidTypeTag, len(manager.CXExpressionMngLive))
 		if !manager.CXExpressionMngLive[index] {
-			assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionRelease of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionReleaseFon of slot %d, which is not live, a double release", index)))
 		}
-		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXExpressionMngGenerations[index])))
+		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionReleaseFon of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXExpressionMngGenerations[index])))
 	}
-	*manager.CXExpressionMngSlot(index) = CXExpression{}
+	*manager.CXExpressionMngSlotReadFof(index) = CXExpression{}
 	manager.CXExpressionMngLive[index] = false
 	manager.CXExpressionMngGenerations[index]++
 	if manager.CXExpressionMngGenerations[index] == objmodel.GidGenerationLast {
@@ -121,37 +121,37 @@ func (manager *CXExpressionMng) CXExpressionRelease(gid CXExpressionGid) {
 	}
 	manager.CXExpressionMngLen--
 	if manager.CXExpressionMngLen < 0 || manager.CXExpressionMngLen != int(manager.CXExpressionMngNext)-len(manager.CXExpressionMngFree)-int(manager.CXExpressionMngRetired) {
-		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionRelease: Len %d is not the live slot count", manager.CXExpressionMngLen)))
+		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionReleaseFon: Len %d is not the live slot count", manager.CXExpressionMngLen)))
 	}
 }
 
-// CXExpressionGet returns a borrowed pointer to the object. It is stale after the
+// CXExpressionReadFof returns a borrowed pointer to the object. It is stale after the
 // next grow boundary or a Release of gid.
-func (manager *CXExpressionMng) CXExpressionGet(gid CXExpressionGid) *CXExpression {
+func (manager *CXExpressionMng) CXExpressionReadFof(gid CXExpressionGid) *CXExpression {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXExpressionGidTypeTag || uint64(index) >= uint64(len(manager.CXExpressionMngLive)) ||
 		!manager.CXExpressionMngLive[index] || manager.CXExpressionMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidGetFailureReport(manager.CXExpressionMngRunInvariant, int64(gid), CXExpressionGidTypeTag, len(manager.CXExpressionMngLive), manager.CXExpressionMngLive, manager.CXExpressionMngGenerations)
 	}
-	return manager.CXExpressionMngSlot(index)
+	return manager.CXExpressionMngSlotReadFof(index)
 }
 
-// CXExpressionLen is the number of live objects.
-func (manager *CXExpressionMng) CXExpressionLen() int {
+// CXExpressionCountReadFof is the number of live objects.
+func (manager *CXExpressionMng) CXExpressionCountReadFof() int {
 	return manager.CXExpressionMngLen
 }
 
-// CXExpressionCap is the number of slots, retired ones and overflow pages
+// CXExpressionSlotCountReadFof is the number of slots, retired ones and overflow pages
 // included.
-func (manager *CXExpressionMng) CXExpressionCap() int {
+func (manager *CXExpressionMng) CXExpressionSlotCountReadFof() int {
 	return len(manager.CXExpressionMngGenerations)
 }
 
-// CXExpressionMngGrowBoundary merges the overflow pages into one array that
+// CXExpressionMngOverflowPagesMergeFon merges the overflow pages into one array that
 // holds every slot used so far plus a quarter more, and returns the old and
 // new len of the array. It moves the array, so it runs only where no Get
 // pointer is held.
-func (manager *CXExpressionMng) CXExpressionMngGrowBoundary() (int, int) {
+func (manager *CXExpressionMng) CXExpressionMngOverflowPagesMergeFon() (int, int) {
 	stored := len(manager.CXExpressionMngObjects)
 	if len(manager.CXExpressionMngOverflow) == 0 {
 		return stored, stored
@@ -175,11 +175,11 @@ func (manager *CXExpressionMng) CXExpressionMngGrowBoundary() (int, int) {
 	return stored, int(grown)
 }
 
-// CXExpressionMngTeardown asserts that Len is 0 and drops the arrays, which leaves
+// CXExpressionMngArraysReleaseFon asserts that Len is 0 and drops the arrays, which leaves
 // Cap at 0.
-func (manager *CXExpressionMng) CXExpressionMngTeardown() {
+func (manager *CXExpressionMng) CXExpressionMngArraysReleaseFon() {
 	if manager.CXExpressionMngLen != 0 {
-		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionMngTeardown with %d live objects, a leak", manager.CXExpressionMngLen)))
+		assert.RunInvariantTrue(manager.CXExpressionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXExpressionMngArraysReleaseFon with %d live objects, a leak", manager.CXExpressionMngLen)))
 	}
 	*manager = CXExpressionMng{}
 }

@@ -12,12 +12,12 @@ var keep *i32
 func greet(name str, times i32) (out str) {
 	out = name
 	for i := 1; i < times; i++ {
-		out = string.Concatenation(out, name)
+		out = string.StringsConcatenateFof(out, name)
 	}
 }
 
 func shout(name str, times i32) (out str) {
-	out = string.Concatenation(name, "!")
+	out = string.StringsConcatenateFof(name, "!")
 }
 
 func norm(p Point) (n i32) {

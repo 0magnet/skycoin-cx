@@ -52,20 +52,20 @@ func hostAbiReplayEqualCheck(t *testing.T, name string) {
 }
 
 // The program copies the first byte of in.txt and the count its argument names,
-// and ends with os.Exit.
+// and ends with os.CxIrRunExitFon.
 const hostAbiReplaySource = `package main
 
 import "sys/cx_host_abi"
 import "sys/os"
 
 func main() {
-	global cx_host_abi.buffer_memory
+	global cx_host_abi.byte_buffer_memory
 	path, stored := cx_host_abi.string_create("in.txt")
-	file, opened := cx_host_abi.file_read_access_open(path)
+	file, opened := cx_host_abi.os_file_open_with_read_access(path)
 	buffer, address, created := cx_host_abi.byte_buffer_create(8L)
-	count, error := cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, BYTECOUNT)
-	printf("%d %d %d\n", count, error, cx_host_abi.buffer_memory[address])
-	os.Exit(3)
+	count, error := cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer(file, 0L, buffer, 0L, BYTECOUNT)
+	printf("%d %d %d\n", count, error, cx_host_abi.byte_buffer_memory[address])
+	os.CxIrRunExitFon(3)
 }
 `
 
@@ -95,7 +95,7 @@ func TestIntegrationHostAbiReplayDiffers(t *testing.T) {
 			t.Errorf("%s: replay exit %d\n%s", executor, code, out)
 		}
 		out, code = hostAbiFileRun(t, dir, other, replay...)
-		if code != valuetypes.CXRuntimeError || !strings.Contains(out, "command 4, file_bytes-read, has other inputs than the output file") {
+		if code != valuetypes.CXRuntimeError || !strings.Contains(out, "command 4, os-file-descriptor_read-bytes-to-byte-buffer, has other inputs than the output file") {
 			t.Errorf("%s: replay of another program exit %d\n%s", executor, code, out)
 		}
 	}

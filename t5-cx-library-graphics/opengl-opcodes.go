@@ -68,7 +68,7 @@ var (
 
 // imageDecode decodes the png, jpeg or gif in file, picked by its first bytes
 // as image.Decode picks it, without the format name image.Decode returns.
-func imageDecode(file filetable.File) (image.Image, error) {
+func imageDecode(file filetable.HostOpenFile) (image.Image, error) {
 	reader := bufio.NewReader(file)
 	magic, _ := reader.Peek(len(imageMagicPng))
 	switch {
@@ -82,7 +82,7 @@ func imageDecode(file filetable.File) (image.Image, error) {
 	return nil, image.ErrFormat
 }
 
-func decodeImg(prgrm *ast.CXProgram, file filetable.File, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
+func decodeImg(prgrm *ast.CXProgram, file filetable.HostOpenFile, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
 	img, err := imageDecode(file)
 	if err != nil {
 		ast.RuntimeFaultRaise(prgrm, err)
@@ -117,8 +117,8 @@ func decodeImg(prgrm *ast.CXProgram, file filetable.File, cpuCopy bool) (pixelBy
 const (
 	HDRFormatNone = iota
 	HDRFormatRLERGBE32
-	MINLEN = 8
-	MAXLEN = 0x7fff
+	RgbeRunLengthRowWidthInPixelsMinimum = 8
+	RgbeRunLengthRowWidthInPixelsMaximum = 0x7fff
 	// The bytes of an RGBE pixel, red, green, blue and the shared exponent.
 	rgbeChannelRed      = 0
 	rgbeChannelGreen    = 1
@@ -126,8 +126,8 @@ const (
 	rgbeChannelExponent = 3
 )
 
-func unpack(file filetable.File, width valuetypes.Pointer, line []byte) bool {
-	if width < MINLEN || width > MAXLEN {
+func unpack(file filetable.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
+	if width < RgbeRunLengthRowWidthInPixelsMinimum || width > RgbeRunLengthRowWidthInPixelsMaximum {
 		return unpack_(file, width, line)
 	}
 
@@ -142,19 +142,19 @@ func unpack(file filetable.File, width valuetypes.Pointer, line []byte) bool {
 	}
 
 	var b [1]byte
-	for i := valuetypes.Pointer(0); i < 4; i++ {
-		for j := valuetypes.Pointer(0); j < width; {
+	for i := valuetypes.CxMemoryAddress(0); i < 4; i++ {
+		for j := valuetypes.CxMemoryAddress(0); j < width; {
 			file.Read(b[:])
-			count := valuetypes.Pointer(b[0])
+			count := valuetypes.CxMemoryAddress(b[0])
 			if count > 128 {
 				count &= 127
 				file.Read(b[:])
 				var repeatedByte int = int(b[0])
-				for c := valuetypes.Pointer(0); c < count; c++ {
+				for c := valuetypes.CxMemoryAddress(0); c < count; c++ {
 					line[j+c+i] = byte(repeatedByte)
 				}
 			} else {
-				for c := valuetypes.Pointer(0); c < count; c++ {
+				for c := valuetypes.CxMemoryAddress(0); c < count; c++ {
 					offset := j + c + i
 					file.Read(line[offset : offset+1])
 				}
@@ -164,7 +164,7 @@ func unpack(file filetable.File, width valuetypes.Pointer, line []byte) bool {
 	return true
 }
 
-func unpack_(file filetable.File, width valuetypes.Pointer, line []byte) bool {
+func unpack_(file filetable.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
 	var rshift uint
 	var repeat [4]byte
 	for width > 0 {
@@ -197,7 +197,7 @@ var (
 
 // hdrSizeRead reads the "-Y height +X width" line that follows the header of
 // an HDR file, through its newline.
-func hdrSizeRead(file filetable.File) (width int, height int, ok bool) {
+func hdrSizeRead(file filetable.HostOpenFile) (width int, height int, ok bool) {
 	var line [64]byte
 	lineSizeBytes := 0
 	for {
@@ -244,7 +244,7 @@ func hdrDecimal(field []byte) (int, bool) {
 }
 
 // VIOLATION STRHOT-197: E, prints why an HDR file does not decode and goes on without the texture, on a failure branch only, #432.
-func decodeHdr(file filetable.File) (pixelBytes []byte, i32Width int32, i32Height int32) {
+func decodeHdr(file filetable.HostOpenFile) (pixelBytes []byte, i32Width int32, i32Height int32) {
 	pixelBytes = nil
 	i32Width = 0
 	i32Height = 0
@@ -305,14 +305,14 @@ func decodeHdr(file filetable.File) (pixelBytes []byte, i32Width int32, i32Heigh
 	var line []byte = make([]byte, width*4)
 	pixelBytes = make([]byte, width*height*3*4)
 
-	for y := valuetypes.Pointer(0); y < height; y++ {
+	for y := valuetypes.CxMemoryAddress(0); y < height; y++ {
 		if unpack(file, width, line) == false {
 			fmt.Printf("Failed to unpack line %d\n", y)
 			return
 		}
 
 		yoffset := y /*(height - y - 1)*/ * width * 3 * 4
-		for x := valuetypes.Pointer(0); x < width; x++ {
+		for x := valuetypes.CxMemoryAddress(0); x < width; x++ {
 			loffset := x * 4
 			exponent := math.Pow(2.0, float64(int(line[loffset+3])-128))
 			xoffset := yoffset + x*3*4
@@ -332,12 +332,12 @@ func decodeHdr(file filetable.File) (pixelBytes []byte, i32Width int32, i32Heigh
 // bound texture. With cpuCopy it keeps the pixels and returns their handle
 // into State.CxfxTexturePixelsTable, otherwise -1.
 func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level uint32, cpuCopy bool) int32 {
-	programPath, fileError := sandbox.PathClean(cxfxCallPoolReset(prgrm).StringPoolArenaFree(), pathBytes)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(cxfxCallPoolReset(prgrm).StringPoolArenaFree(), pathBytes)
 	if fileError != nil {
 		cxfxFileFailureReport(prgrm, cxfxFileFailureTexturePath, pathBytes, fileError, nil)
 		return -1
 	}
-	file, fileError := sandbox.FileOpen(prgrm.ProgramFileSystem, programPath)
+	file, fileError := sandbox.FileOpen(prgrm.ProgramRun.CxIrRunFileSystem, programPath)
 	if fileError != nil {
 		cxfxFileFailureReport(prgrm, cxfxFileFailureTextureOpen, pathBytes, fileError, nil)
 		return -1
@@ -497,7 +497,7 @@ func OpGlAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	outputSliceOffset := valuetypes.PtrRead(prgrm.Memory, outputSlicePointer)
 
 	inputSliceOffset := ast.SliceOffsetGet(prgrm, inputs[0].FramePointer, inputs[0].TypeSignature)
-	var inputElementCount valuetypes.Pointer
+	var inputElementCount valuetypes.CxMemoryAddress
 	if inputSliceOffset != 0 {
 		inputElementCount = ast.SliceLenGet(prgrm, inputSliceOffset)
 	}

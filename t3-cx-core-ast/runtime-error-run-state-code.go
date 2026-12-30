@@ -8,10 +8,10 @@ import (
 // RuntimeErrorRunStateCode returns which end of a run the runtime error of
 // prgrm is.
 func (prgrm *CXProgram) RuntimeErrorRunStateCode() runstate.CxRunStateCode {
-	if _, difference := prgrm.RuntimeError.RuntimeErrorRecordPanicValue.(RuntimeReplayDifference); difference {
+	if _, difference := prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordPanicValue.(RuntimeReplayDifference); difference {
 		return runstate.CxRunStateCodeEndedReplayDifference
 	}
-	switch prgrm.RuntimeError.RuntimeErrorRecordCode {
+	switch prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordCode {
 	case valuetypes.CXAssert:
 		return runstate.CxRunStateCodeEndedAssert
 	case valuetypes.CXRuntimeStepLimit:

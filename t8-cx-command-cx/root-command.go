@@ -15,9 +15,8 @@ import (
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
-	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
-	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
 )
 
 // RootCommand returns the cx command tree, for another program to add under
@@ -135,12 +134,12 @@ func commandRootOf(command *cobra.Command) *cobra.Command {
 
 // commandRootRun compiles and runs the source files of args.
 func commandRootRun(command *cobra.Command, args []string) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	commandRootRunning = commandRootOf(command)
 	// The graphics library runs GL and GLFW on the main thread.
 	runtime.LockOSThread()
 	runtime.GOMAXPROCS(2)
-	compileropcodes.LibraryCompilerSet(embedding.Compiler{})
-	if code := runMain(args, nil); code != valuetypes.CXSuccess {
+	if code := runMain(compileState, args, nil); code != valuetypes.CXSuccess {
 		os.Exit(code)
 	}
 	operationCountPrint()
@@ -165,7 +164,6 @@ func commandRootAlias(aliasName, short string) *cobra.Command {
 func commandExitRun(run func(*cobra.Command, []string) int) func(*cobra.Command, []string) {
 	return func(command *cobra.Command, args []string) {
 		commandRootRunning = commandRootOf(command)
-		compileropcodes.LibraryCompilerSet(embedding.Compiler{})
 		os.Exit(commandCodeOf(run, command, args))
 	}
 }
@@ -249,7 +247,7 @@ func commandFlagsFromGo(goFlags *flag.FlagSet, aliases map[string]string) *pflag
 // commandVersionLine returns the version of cx, the Go version and the commit
 // time, from runtime/debug.BuildInfo, as the skywire and skycoin help shows.
 func commandVersionLine() string {
-	line := string(buildversion.Version())
+	line := string(buildversion.CxVersionReadFof())
 	if goVersion := buildversion.GoVersion(); goVersion != "" {
 		line += " built with " + string(goVersion)
 		if commitTime := buildversion.CommitTime(); commitTime != "" {

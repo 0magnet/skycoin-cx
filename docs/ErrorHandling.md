@@ -92,7 +92,7 @@ A new area takes the next free block and is added here in the same change.
 | 6000 - 6999 | LZ4 compression | `LZ4CodecError` | `t0-cx-compiler-compression` | planned |
 | 7000 - 7999 | Compiler | `CompileErrorRecord`, held as a list | `t3-cx-core-ast` | exists |
 | 8000 - 8999 | Program table lookups | `CXProgramLookupError` | `t3-cx-core-ast` | exists |
-| 9000 - 9999 | Host command decoding | `RecordErrorCode` | `t0-cx-core-hostcommand` | exists |
+| 9000 - 9999 | Host command decoding | `HostCommandDecodeErrorCode` | `t0-cx-core-hostcommand` | exists |
 
 A planned struct does not exist yet. Its block and name are reserved for the
 phases of #196. Until then those packages return a Go `error` or an error
@@ -130,7 +130,7 @@ Five error records exist.
   expected format such as a damaged `cx build` trailer. 1008
   `FileErrorCodeResourceNotOpen`, 1009 `FileErrorCodeCommandInvalid` and 1010
   `FileErrorCodeEndOfFile` appear only in host command results (T55b,
-  docs/Sandbox.md). 1011 `FileErrorCodeEntryCountMaximum` and 1012
+  docs/Sandbox.md). 1011 `FileErrorCodeDirectoryEntryCountMaximum` and 1012
   `FileErrorCodeByteCountMaximum` are the limits of a ram disk. Its operation
   codes are `FileOperationOpen` (1501) to `FileOperationDirectoryList` (1511).
   `FileErrorWrap` wraps a Go error of another package at its boundary.
@@ -217,7 +217,7 @@ Five error records exist.
   `CompileErrorCodeNil` and `CompileErrorCodeEnd` is one past the last code.
   The records are kept in a `CompileErrorList` in `CxIrState.CompileErrorList`.
 - `RuntimeErrorRecord` in `t3-cx-core-ast/runtime-error-record.go` holds the runtime error of the
-  old loop in `CXProgram.RuntimeError`. Its code is a `CX_RUNTIME_*` or
+  old loop in `CxIrRun.CxIrRunRuntimeError`. Its code is a `CX_RUNTIME_*` or
   `CX_ASSERT` exit code from `t0-cx-core-valuetypes`, and it also keeps the panic value,
   the call stack position and the expression index.
 - `CXProgramLookupError` in `t3-cx-core-ast/cx-program-lookup-error.go` is a
@@ -363,7 +363,7 @@ the same way. It prints `CX_RUNTIME_LIBRARY_DISABLED` with the message
 `library <name> is not enabled, enable it with --enable=<name>` and exits with
 `CX_RUNTIME_LIBRARY_DISABLED` (12). A program that uses an operation of the
 file, net or cipher library that the run does not enable is refused before
-it runs, with no source position (D119). For `osproc.Run` the sandbox check of
+it runs, with no source position (D119). For `osproc.CommandWithJoinedOutputExecuteFon` the sandbox check of
 the old loop raises an `ast.RuntimeLibraryDisabled`. See the System libraries section of
 [LanguageGuide.md](../LanguageGuide.md#system-libraries).
 
@@ -389,7 +389,7 @@ or lexer message that has no code of its own is the operand of
 
 A runtime error is data until the run has returned. The old loop records the
 exit code, the panic value and the call stack position in a
-`RuntimeErrorRecord` in `CXProgram.RuntimeError`, and vm returns a `Stop`. Package
+`RuntimeErrorRecord` in `CxIrRun.CxIrRunRuntimeError`, and vm returns a `Stop`. Package
 `t4-cx-runtime-printer` then prints the text and the caller exits with the
 code, see #413. The old loop raises a runtime error with
 `ast.RuntimeFaultRaise`, which records it, and the opcode returns. The loop
@@ -400,8 +400,8 @@ with `RuntimeErrorRecordBackstop` set so that a chain node keeps running.
 `TestFunctionalRuntimeFaultRaised` checks that no fault class reaches it.
 
 Class A failures in a CX program are returned to it. A CX library call that
-touches a file, a path or the network, such as `os.Open`, `os.ReadStr`,
-`os.Create` or the `tcp` package calls, returns an error value as one of its
+touches a file, a path or the network, such as `os.FileWithReadAccessOpenFon`, `os.FileDescriptorStringWithByteCountReadFon`,
+`os.FileCreateFon` or the `tcp` package calls, returns an error value as one of its
 results, and the CX program checks it. Today the `os` calls return a success
 `bool` or an invalid handle and the `tcp` calls an error string. The phases
 of #196 give each of them a coded error value.

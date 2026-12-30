@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-type Arrays struct {
+type BenchmarkSerializeArrays struct {
 	Ints   []int32
 	Floats []float32
 }
@@ -16,7 +16,7 @@ func main() {
 
 	fileName := "serial"
 
-	testArrays := Arrays{
+	testArrays := BenchmarkSerializeArrays{
 		Ints:   []int32{1, 2, 3},
 		Floats: []float32{1.0, 2.0, 3.0},
 	}

@@ -16,17 +16,17 @@ import (
 // netReplay is a loaded record and the next update to show.
 type netReplay struct {
 	replayUpdates []netReplayUpdate
-	replayEntries []NetEntry
+	replayEntries []NetSocketEvent
 	replayNext    int
 	// replaySockets are made at load for the accepted entries, so a replayed
 	// update allocates nothing.
 	replaySockets []netSocket
-	replayFile    hostpath.NetReplayRecordFile
+	replayFile    hostpath.NetCommandOutputFile
 }
 
 // replayLoad reads the record recordFile.
-func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) error {
-	recordPathText := recordFile.Text()
+func (replay *netReplay) replayLoad(recordFile hostpath.NetCommandOutputFile) error {
+	recordPathText := recordFile.HostPathTextReadFof()
 	content, err := os.ReadFile(recordPathText)
 	if err != nil {
 		return err
@@ -37,16 +37,16 @@ func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) err
 		return fmt.Errorf("%s: %w", recordPathText, err)
 	}
 	format, found := textsections.TextSectionFind(sections, "format")
-	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionEntryText != textsections.TextSectionEntryLineText(strconv.Itoa(NetReplayFormatVersion)) {
+	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionLineText != textsections.TextSectionLineText(strconv.Itoa(NetReplayFormatVersion)) {
 		return fmt.Errorf("%s: not a net replay record of format %d", recordPathText, NetReplayFormatVersion)
 	}
 	updates, _ := textsections.TextSectionFind(sections, "updates")
 	accepted := 0
 	for _, line := range updates.TextSectionEntries {
 		fail := func(problem string) error {
-			return fmt.Errorf("%s:%d: %s: %q", recordPathText, line.TextSectionEntryLine, problem, line.TextSectionEntryText)
+			return fmt.Errorf("%s:%d: %s: %q", recordPathText, line.TextSectionLineIndexInFileFromOne, problem, line.TextSectionLineText)
 		}
-		fields := strings.SplitN(string(line.TextSectionEntryText), " ", 6)
+		fields := strings.SplitN(string(line.TextSectionLineText), " ", 6)
 		switch {
 		case fields[0] == "u" && len(fields) == 3:
 			updateCount, numberErr := strconv.Atoi(fields[1])
@@ -56,7 +56,7 @@ func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) err
 			}
 			replay.replayUpdates = append(replay.replayUpdates, netReplayUpdate{updateClock: clock, updateFirst: len(replay.replayEntries)})
 		case fields[0] == "e" && len(fields) == 6 && len(replay.replayUpdates) > 0:
-			var entry NetEntry
+			var entry NetSocketEvent
 			var values [3]int64
 			for i := range values {
 				fieldValue, valueErr := strconv.ParseInt(fields[1+i], 10, 32)
@@ -65,8 +65,8 @@ func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) err
 				}
 				values[i] = fieldValue
 			}
-			entry.EntrySocketIndex, entry.EntryTrigger, entry.EntryDetail = int32(values[0]), NetTrigger(values[1]), int32(values[2])
-			if entry.EntrySocketIndex <= 0 || entry.EntrySocketIndex >= NetSocketCountMax || entry.EntryTrigger <= NetTriggerNone || entry.EntryTrigger >= NetTriggerCount {
+			entry.NetSocketEventSocketIndex, entry.NetSocketEventTrigger, entry.NetSocketEventDetail = int32(values[0]), NetTrigger(values[1]), int32(values[2])
+			if entry.NetSocketEventSocketIndex <= 0 || entry.NetSocketEventSocketIndex >= NetSocketCountMax || entry.NetSocketEventTrigger <= NetTriggerNone || entry.NetSocketEventTrigger >= NetTriggerCount {
 				return fail("bad handle or trigger")
 			}
 			if fields[4] != "-" {
@@ -78,13 +78,13 @@ func (replay *netReplay) replayLoad(recordFile hostpath.NetReplayRecordFile) err
 			}
 			if fields[5] != "-" {
 				payload, payloadErr := strconv.Unquote(fields[5])
-				if payloadErr != nil || entry.EntryTrigger != NetTriggerReceived || len(payload) != int(entry.EntryDetail) {
+				if payloadErr != nil || entry.NetSocketEventTrigger != NetTriggerReceived || len(payload) != int(entry.NetSocketEventDetail) {
 					return fail("bad payload")
 				}
 				entry.entryPayload = []byte(payload)
 				entry.entrySizeBytes = int32(len(payload))
 			}
-			if entry.EntryTrigger == NetTriggerAccepted {
+			if entry.NetSocketEventTrigger == NetTriggerAccepted {
 				accepted++
 			}
 			replay.replayEntries = append(replay.replayEntries, entry)
@@ -114,13 +114,13 @@ func (replay *netReplay) replayUpdate(s *NetState) int32 {
 	entries := replay.replayEntries[update.updateFirst : update.updateFirst+update.updateCount]
 	for i := range entries {
 		entry := entries[i]
-		if entry.EntryTrigger == NetTriggerAccepted && entry.EntryDetail > 0 && entry.EntryDetail < NetSocketCountMax && s.netSockets[entry.EntryDetail] == nil && len(replay.replaySockets) > 0 {
+		if entry.NetSocketEventTrigger == NetTriggerAccepted && entry.NetSocketEventDetail > 0 && entry.NetSocketEventDetail < NetSocketCountMax && s.netSockets[entry.NetSocketEventDetail] == nil && len(replay.replaySockets) > 0 {
 			accepted := &replay.replaySockets[0]
 			replay.replaySockets = replay.replaySockets[1:]
-			accepted.socketIndex = entry.EntryDetail
-			s.netSockets[entry.EntryDetail] = accepted
+			accepted.socketIndex = entry.NetSocketEventDetail
+			s.netSockets[entry.NetSocketEventDetail] = accepted
 		}
-		entry.entrySocket = s.netSockets[entry.EntrySocketIndex]
+		entry.entrySocket = s.netSockets[entry.NetSocketEventSocketIndex]
 		if entry.entrySocket == nil {
 			// The record does not belong to this program.
 			return -1

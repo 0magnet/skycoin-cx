@@ -8,12 +8,12 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// strConcatenation lowers string.Concatenation, a new str on the heap.
-func (s *state) strConcatenation(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+// strConcatenation lowers string.StringsConcatenateFof, a new str on the heap.
+func (s *state) strConcatenation(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) != 2 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeStrConcatenation}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeStrConcatenation}
 	for i, signatureIndex := range inputs {
 		var inputOperand operand
 		var reason ReasonCode
@@ -27,7 +27,7 @@ func (s *state) strConcatenation(code []ir.Instr, inputs []ast.CXTypeSignatureIn
 
 // sprintf lowers a sprintf whose format is a str literal as printf, writing
 // to the format buffer, which then becomes a new str on the heap.
-func (s *state) sprintf(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+func (s *state) sprintf(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) == 0 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
@@ -35,7 +35,7 @@ func (s *state) sprintf(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outp
 	if reason != ReasonNone {
 		return code, reason
 	}
-	return s.strWrite(code, ir.Instr{InstrOpcode: ir.OpcodeStrOfFormat}, outputs[0], func(code []ir.Instr) []ir.Instr {
+	return s.strWrite(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeStrOfFormat}, outputs[0], func(code []ir.CxIrInstruction) []ir.CxIrInstruction {
 		return s.printfEmit(code, steps, values, true)
 	})
 }
@@ -44,7 +44,7 @@ func (s *state) sprintf(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outp
 // collection that follows an allocation. The output address is computed
 // before the instructions of before, as the old loop computes it before
 // it runs the opcode.
-func (s *state) strWrite(code []ir.Instr, in ir.Instr, output ast.CXTypeSignatureIndex, before func([]ir.Instr) []ir.Instr) ([]ir.Instr, ReasonCode) {
+func (s *state) strWrite(code []ir.CxIrInstruction, in ir.CxIrInstruction, output ast.CXTypeSignatureIndex, before func([]ir.CxIrInstruction) []ir.CxIrInstruction) ([]ir.CxIrInstruction, ReasonCode) {
 	code, destination, store, reason := s.writeBegin(code, output, machinePointerSizeBytes)
 	if reason != ReasonNone {
 		return code, reason
@@ -54,16 +54,16 @@ func (s *state) strWrite(code []ir.Instr, in ir.Instr, output ast.CXTypeSignatur
 	}
 	operandSet(s.stateProgram, &in, 2, destination)
 	s.stateHeapUsed = true
-	return append(writeEnd(append(code, in), store), ir.Instr{InstrOpcode: ir.OpcodeHeapCollect}), ReasonNone
+	return append(writeEnd(append(code, in), store), ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHeapCollect}), ReasonNone
 }
 
-// strSubstring lowers string.SubstringByByteRange: the range goes to the
+// strSubstring lowers string.SubstringByByteRangeMakeFof: the range goes to the
 // format buffer after its check, then becomes a new str as in sprintf.
-func (s *state) strSubstring(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+func (s *state) strSubstring(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) != 3 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeFormatSubstr}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeFormatSubstr}
 	for i, signatureIndex := range inputs {
 		var inputOperand operand
 		var reason ReasonCode
@@ -72,14 +72,14 @@ func (s *state) strSubstring(code []ir.Instr, inputs []ast.CXTypeSignatureIndex,
 		}
 		operandSet(s.stateProgram, &in, i, inputOperand)
 	}
-	return s.strWrite(code, ir.Instr{InstrOpcode: ir.OpcodeStrOfFormat}, outputs[0], func(code []ir.Instr) []ir.Instr {
+	return s.strWrite(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeStrOfFormat}, outputs[0], func(code []ir.CxIrInstruction) []ir.CxIrInstruction {
 		return append(code, in)
 	})
 }
 
 // strOfInteger lowers i32.str and i64.str, the decimal text of an integer of
 // type typ formatted as sprintf %d formats it.
-func (s *state) strOfInteger(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex, typ valuetypes.Code) ([]ir.Instr, ReasonCode) {
+func (s *state) strOfInteger(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex, typ valuetypes.CxTypeCode) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) != 1 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
@@ -87,15 +87,15 @@ func (s *state) strOfInteger(code []ir.Instr, inputs []ast.CXTypeSignatureIndex,
 	if reason != ReasonNone {
 		return code, reason
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeFormatValue, InstrM: uint32(typ), InstrN: 'd'}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeFormatValue, CxIrInstructionM: uint32(typ), CxIrInstructionN: 'd'}
 	operandSet(s.stateProgram, &in, 0, inputOperand)
-	return s.strWrite(code, ir.Instr{InstrOpcode: ir.OpcodeStrOfFormat}, outputs[0], func(code []ir.Instr) []ir.Instr {
+	return s.strWrite(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeStrOfFormat}, outputs[0], func(code []ir.CxIrInstruction) []ir.CxIrInstruction {
 		return append(code, in)
 	})
 }
 
-// sliceOfStr lowers string.BytesOfString, a new []ui8 on the heap.
-func (s *state) sliceOfStr(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+// sliceOfStr lowers string.StringToBytesConvertFof, a new []ui8 on the heap.
+func (s *state) sliceOfStr(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) != 1 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
@@ -103,7 +103,7 @@ func (s *state) sliceOfStr(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, o
 	if reason != ReasonNone {
 		return code, reason
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeSliceOfStr}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeSliceOfStr}
 	operandSet(s.stateProgram, &in, 0, inputOperand)
 	return s.strWrite(code, in, outputs[0], nil)
 }

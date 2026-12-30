@@ -30,7 +30,7 @@ import "sys/net"
 var buffer [64]ui8
 
 func main() { global buffer
-	var listener i32 = net.TCPListen("127.0.0.1", 0)
+	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 0)
 	var handle i32
 	var trigger i32
 	var message i32
@@ -39,16 +39,16 @@ func main() { global buffer
 	var count i32
 	var i i32
 	for true {
-		count = net.Update(3600000)
+		count = net.SocketEventBatchUpdateFon(3600000)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.ReadyNext()
+			handle, trigger, message, detail = net.SocketEventNextReadFon()
 			if trigger == net.TriggerListening {
 				printf("listening %%d\n", detail)
 			}
 			if trigger == net.TriggerData {
-				length = net.Read(handle, message, buffer, 0)
+				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
 				buffer[0] = %dUB
-				length = net.Write(handle, buffer, length)
+				length = net.SocketSendQueueBytesAppendFon(handle, buffer, length)
 			}
 		}
 	}
@@ -66,7 +66,7 @@ import "sys/net"
 var buffer [64]ui8
 
 func main() { global buffer
-	var client i32 = net.TCPDial("127.0.0.1", %d)
+	var client i32 = net.TcpSocketConnectFon("127.0.0.1", %d)
 	var handle i32
 	var trigger i32
 	var message i32
@@ -76,16 +76,16 @@ func main() { global buffer
 	var i i32
 	var rounds i32
 	for rounds < %d {
-		count = net.Update(1000)
+		count = net.SocketEventBatchUpdateFon(1000)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.ReadyNext()
+			handle, trigger, message, detail = net.SocketEventNextReadFon()
 			if trigger == net.TriggerData {
-				length = net.Read(handle, message, buffer, 0)
+				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
 				rounds = rounds + 1
 				printf("round %%d answer %%d\n", rounds, ui8.i32(buffer[0]))
 			}
 			if trigger == net.TriggerData || trigger == net.TriggerConnected {
-				length = net.Write(client, buffer, 8)
+				length = net.SocketSendQueueBytesAppendFon(client, buffer, 8)
 			}
 			if trigger == net.TriggerError || trigger == net.TriggerClosed {
 				printf("trigger %%d detail %%d\n", trigger, detail)
@@ -104,7 +104,7 @@ type programRunNetProcess struct {
 	programRunNetProcessStop  context.CancelFunc
 }
 
-// programRunNetProcessStart runs source on executor through ProgramRun in a
+// programRunNetProcessStart runs source on executor through SourceFilesExecuteFon in a
 // sandbox of its own and stops it at the end of the test.
 func programRunNetProcessStart(t *testing.T, executor string, source string) *programRunNetProcess {
 	t.Helper()
@@ -129,7 +129,7 @@ func programRunFileProcessStart(t *testing.T, executor string, dir string, fileS
 	ended := make(chan struct{})
 	go func() {
 		defer close(ended)
-		code := ProgramRun([]string{"--enable=file,net", "--output-mode=instant", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: writer, ProgramRunOptionsStderrWriter: writer, ProgramRunOptionsStopContext: ctx, ProgramRunOptionsFileSystem: fileSystem})
+		code := SourceFilesExecuteFon([]string{"--enable=file,net", "--output-mode=instant", "--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: writer, SourceFilesExecuteOptionsStderrWriter: writer, SourceFilesExecuteOptionsStopContext: ctx, SourceFilesExecuteOptionsFileSystem: fileSystem})
 		if err := writer.Close(); err != nil {
 			t.Error(err)
 		}

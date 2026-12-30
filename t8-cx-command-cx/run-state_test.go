@@ -12,20 +12,20 @@ import (
 // handle of each run is the same, and one run cannot use up the slots of
 // another.
 func TestFunctionalRunStateHashStatesPerRun(t *testing.T) {
-	first, second := registry.ProgramMake(), registry.ProgramMake()
+	first, second := registry.CxAstWithoutPackagesMakeFof(), registry.CxAstWithoutPackagesMakeFof()
 	for range cipherstate.HashStateMngCap {
-		if _, free := first.CxRunState.HashStateMng.HashStateNew(); !free {
+		if _, free := first.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); !free {
 			t.Fatal("the first run has fewer hash states than HashStateMngCap")
 		}
 	}
-	if _, free := first.CxRunState.HashStateMng.HashStateNew(); free {
+	if _, free := first.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); free {
 		t.Error("the first run has more hash states than HashStateMngCap")
 	}
-	if handle, free := second.CxRunState.HashStateMng.HashStateNew(); !free || handle != 0 {
+	if handle, free := second.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); !free || handle != 0 {
 		t.Errorf("the second run got handle %d, %v, want 0", handle, free)
 	}
-	first.CxRunState.CxRunStateRelease()
-	if first.CxRunState.HashStateMng.HashStateLen() != 0 || second.CxRunState.HashStateMng.HashStateLen() != 1 {
+	first.ProgramRun.CxIrRunState.CxRunStateRelease()
+	if first.ProgramRun.CxIrRunState.HashStateMng.HashStateCountReadFof() != 0 || second.ProgramRun.CxIrRunState.HashStateMng.HashStateCountReadFof() != 1 {
 		t.Error("the release of the first run is not its own")
 	}
 }
@@ -33,12 +33,12 @@ func TestFunctionalRunStateHashStatesPerRun(t *testing.T) {
 // --net-record of one run is not the source of the run after it.
 func TestFunctionalRunStateNetSourcePerRun(t *testing.T) {
 	recording, problem := netSourceOf(cxCmdFlags{netRecord: t.TempDir() + "/record"})
-	if problem != "" || recording.NetSourceMode != networkbatch.NetModeRecord {
+	if problem != "" || recording.NetSourceMode != networkbatch.NetModeCommandOutputFileWrite {
 		t.Fatalf("source %v, problem %q", recording, problem)
 	}
-	first, second := registry.ProgramMake(), registry.ProgramMake()
-	first.CxRunState.CxRunStateNetSource = recording
-	if second.CxRunState.CxRunStateNetSource.NetSourceMode != networkbatch.NetModeLive {
+	first, second := registry.CxAstWithoutPackagesMakeFof(), registry.CxAstWithoutPackagesMakeFof()
+	first.ProgramRun.CxIrRunState.CxRunStateNetSource = recording
+	if second.ProgramRun.CxIrRunState.CxRunStateNetSource.NetSourceMode != networkbatch.NetModeLive {
 		t.Error("the second run records too")
 	}
 	if _, problem := netSourceOf(cxCmdFlags{netRecord: "a", netReplay: "b"}); problem == "" {

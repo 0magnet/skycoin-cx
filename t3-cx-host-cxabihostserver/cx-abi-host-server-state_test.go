@@ -66,13 +66,13 @@ func serverTestStart(t *testing.T, hostStateCountMaximum int) (net.Addr, []CxAbi
 // Every offset is the position of its field in the definition table.
 func TestFunctionalServerCommandStructOffsets(t *testing.T) {
 	wants := [][]int{
-		{CxAbiHostServerAgentKeyCompareByteCountOffset, CxAbiHostServerAgentKeyCompareBytesOffset},
-		{CxAbiHostServerHostStateCreateRandomSeedOffset, CxAbiHostServerHostStateCreateClockWallStartNanosecondsOffset, CxAbiHostServerHostStateCreateHostStateGidOffset},
-		{CxAbiHostServerHostStateRemoveHostStateGidOffset},
-		{CxAbiHostServerCxIrRunStartHostStateGidOffset, CxAbiHostServerCxIrRunStartCxSourceByteCountOffset, CxAbiHostServerCxIrRunStartBytesOffset},
-		{CxAbiHostServerCxIrRunExitCodeReadHostStateGidOffset, CxAbiHostServerCxIrRunExitCodeReadExitCodeOffset},
-		{CxAbiHostServerCxIrRunPrintedBytesReadHostStateGidOffset, CxAbiHostServerCxIrRunPrintedBytesReadPrintedPositionOffset, CxAbiHostServerCxIrRunPrintedBytesReadByteCountOffset, CxAbiHostServerCxIrRunPrintedBytesReadByteCountReadOffset, CxAbiHostServerCxIrRunPrintedBytesReadBytesOffset},
-		{CxAbiHostServerCxIrRunStopHostStateGidOffset},
+		{CxAbiHostServerAgentIdentifyByAgentKeyInputAgentKeyByteCountOffset, CxAbiHostServerAgentIdentifyByAgentKeyInputAgentKeyBytesOffset},
+		{CxAbiHostServerHostStateCreateInputRandomNumberGeneratorSeedOffset, CxAbiHostServerHostStateCreateInputClockWallStartNanosecondsSince1970UtcOffset, CxAbiHostServerHostStateCreateOutputHostStateGidOffset},
+		{CxAbiHostServerHostStateRemoveInputHostStateGidOffset},
+		{CxAbiHostServerCxIrRunStartFromCxSourceInputHostStateGidOffset, CxAbiHostServerCxIrRunStartFromCxSourceInputCxSourceByteCountOffset, CxAbiHostServerCxIrRunStartFromCxSourceInputCxSourceBytesOffset},
+		{CxAbiHostServerCxIrRunWaitForExitCodeInputHostStateGidOffset, CxAbiHostServerCxIrRunWaitForExitCodeOutputCxIrRunExitCodeOffset},
+		{CxAbiHostServerCxIrRunReadPrintedBytesInputHostStateGidOffset, CxAbiHostServerCxIrRunReadPrintedBytesInputCxIrRunPrintedFirstByteOffsetFromRunOutputStartOffset, CxAbiHostServerCxIrRunReadPrintedBytesInputCxIrRunPrintedByteCountToReadOffset, CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedByteCountReadOffset, CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedBytesReadOffset},
+		{CxAbiHostServerCxIrRunStopInputHostStateGidOffset},
 	}
 	for index, definition := range CxAbiHostServerCommandStructDefinitionTable {
 		var offsets []int
@@ -112,7 +112,7 @@ func TestFunctionalServerAgentKey(t *testing.T) {
 	agent := &serverTestAgent{tcpSocket}
 	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeAgentKeyInvalid, CxAbiHostServerCommandStructTypeCodeHostStateCreate, nil, 1, 1)
 	first.serverTestAgentHostStateCreate(t)
-	first.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeAgentKeyInvalid, CxAbiHostServerCommandStructTypeCodeAgentKeyCompare, make([]byte, 32), 32)
+	first.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeAgentKeyInvalid, CxAbiHostServerCommandStructTypeCodeAgentIdentifyByAgentKey, make([]byte, 32), 32)
 }
 
 // An agent gets error 19 for every command with a gid of another agent, and the
@@ -122,7 +122,7 @@ func TestFunctionalServerHostStateAllowed(t *testing.T) {
 	owner, _ := serverTestAgentConnect(t, address, keys[0])
 	other, _ := serverTestAgentConnect(t, address, keys[1])
 	gid := owner.serverTestAgentHostStateCreate(t)
-	owner.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte("secret"), gid, 6)
+	owner.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("secret"), gid, 6)
 	for index := range CxAbiHostServerCommandStructDefinitionTable[2:] {
 		commandType := CxAbiHostServerCommandStructDefinitionTable[2+index].CxAbiCommandStructDefinitionTypeCode
 		output := other.serverTestAgentCommandRun(t, commandType, nil, gid)
@@ -131,7 +131,7 @@ func TestFunctionalServerHostStateAllowed(t *testing.T) {
 		}
 		other.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeHostStateGidInvalid, commandType, nil, 0)
 	}
-	if output := owner.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, nil, gid); output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunExitCodeReadExitCodeOffset) != 6 {
+	if output := owner.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, nil, gid); output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunWaitForExitCodeOutputCxIrRunExitCodeOffset) != 6 {
 		t.Errorf("the owner gets % x", output)
 	}
 	owner.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeHostStateRemove, nil, gid)
@@ -148,30 +148,30 @@ func TestFunctionalServerExitCodeReadWait(t *testing.T) {
 	agent, _ := serverTestAgentConnect(t, address, keys[0])
 	waiting, printing := agent.serverTestAgentHostStateCreate(t), agent.serverTestAgentHostStateCreate(t)
 	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeHostStateMngFull, CxAbiHostServerCommandStructTypeCodeHostStateCreate, nil, 1, 1)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotStarted, CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, nil, waiting)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotStarted, CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, nil, waiting)
 	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotStarted, CxAbiHostServerCommandStructTypeCodeCxIrRunStop, nil, waiting)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotStarted, CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead, nil, waiting, 0, 10)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte("wait"), waiting, 4)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotEnded, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte("wait"), waiting, 4)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte("wait"), printing, 40)
-	agent.serverTestAgentCommandSend(t, CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, nil, waiting)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunExitCodeReadWaiting, CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, nil, waiting)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte("flood"), printing, 5)
-	if output := agent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, nil, printing); output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunExitCodeReadHostStateGidOffset) != printing || output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunExitCodeReadExitCodeOffset) != 9 {
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotStarted, CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, nil, waiting, 0, 10)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("wait"), waiting, 4)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunNotEnded, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("wait"), waiting, 4)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("wait"), printing, 40)
+	agent.serverTestAgentCommandSend(t, CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, nil, waiting)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCxIrRunExitCodeReadWaiting, CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, nil, waiting)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("flood"), printing, 5)
+	if output := agent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, nil, printing); output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunWaitForExitCodeInputHostStateGidOffset) != printing || output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunWaitForExitCodeOutputCxIrRunExitCodeOffset) != 9 {
 		t.Errorf("the run that prints too much gives % x", output)
 	}
-	printed := agent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead, nil, printing, 995, 10)
-	if count := printed.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunPrintedBytesReadByteCountReadOffset); count != 5 || string(printed[CxAbiHostServerCxIrRunPrintedBytesReadBytesOffset:][:count]) != "56789" {
+	printed := agent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, nil, printing, 995, 10)
+	if count := printed.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedByteCountReadOffset); count != 5 || string(printed[CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedBytesReadOffset:][:count]) != "56789" {
 		t.Errorf("the last printed bytes are % x", printed)
 	}
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange, CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead, nil, printing, -1, 10)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange, CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead, nil, printing, 0, 1<<20)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange, CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, nil, printing, -1, 10)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange, CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, nil, printing, 0, 1<<20)
 	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeCommandUnsupported, 0x0003, nil, printing)
 	// The stop and the end of the run may come back in either order.
 	agent.serverTestAgentCommandSend(t, CxAbiHostServerCommandStructTypeCodeCxIrRunStop, nil, waiting)
 	for range 2 {
 		output := agent.serverTestAgentOutputRead(t)
-		if output.CxAbiCommandStructTypeCodeReadFof() == CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead && output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunExitCodeReadExitCodeOffset) != 9 {
+		if output.CxAbiCommandStructTypeCodeReadFof() == CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode && output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunWaitForExitCodeOutputCxIrRunExitCodeOffset) != 9 {
 			t.Errorf("the stopped run gives % x", output)
 		}
 	}
@@ -184,12 +184,12 @@ func TestFunctionalServerAgentReadsNothing(t *testing.T) {
 	silent, _ := serverTestAgentConnect(t, address, keys[0])
 	gid := silent.serverTestAgentHostStateCreate(t)
 	text := strings.Repeat("x", 1000)
-	silent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte(text), gid, 1000)
-	silent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, nil, gid)
+	silent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte(text), gid, 1000)
+	silent.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, nil, gid)
 	const commandCount = 20000
 	var commands []byte
 	for index := range commandCount {
-		commands = append(commands, serverTestCommandStruct(CxAbiHostServerCommandStructTypeCodeCxIrRunPrintedBytesRead, nil, gid, int64(index%1000), 1000)...)
+		commands = append(commands, serverTestCommandStruct(CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, nil, gid, int64(index%1000), 1000)...)
 	}
 	sent := make(chan error, 1)
 	go func() {
@@ -204,7 +204,7 @@ func TestFunctionalServerAgentReadsNothing(t *testing.T) {
 	}
 	for index := range commandCount {
 		output := silent.serverTestAgentOutputRead(t)
-		if output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunPrintedBytesReadByteCountReadOffset) != int64(1000-index%1000) {
+		if output.CxAbiCommandStructFieldReadFof(CxAbiHostServerCxIrRunReadPrintedBytesOutputCxIrRunPrintedByteCountReadOffset) != int64(1000-index%1000) {
 			t.Fatalf("output %d is % x", index, output[:64])
 		}
 	}
@@ -219,15 +219,15 @@ func TestFunctionalServerConnectionEnd(t *testing.T) {
 	address, keys, server, end := serverTestStart(t, 1)
 	agent, _ := serverTestAgentConnect(t, address, keys[0])
 	gid := agent.serverTestAgentHostStateCreate(t)
-	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte("wait"), gid, 4)
-	agent.serverTestAgentCommandSend(t, CxAbiHostServerCommandStructTypeCodeCxIrRunExitCodeRead, nil, gid)
+	agent.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("wait"), gid, 4)
+	agent.serverTestAgentCommandSend(t, CxAbiHostServerCommandStructTypeCodeCxIrRunWaitForExitCode, nil, gid)
 	agent.serverTestAgentTcpSocket.Close() //nolint:errcheck // the server sees the end
 	other, _ := serverTestAgentConnect(t, address, keys[1])
 	deadline := time.Now().Add(20 * time.Second)
 	for {
 		output := other.serverTestAgentCommandRun(t, CxAbiHostServerCommandStructTypeCodeHostStateCreate, nil, 1, 1)
 		if output.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
-			gid = output.CxAbiCommandStructFieldReadFof(CxAbiHostServerHostStateCreateHostStateGidOffset)
+			gid = output.CxAbiCommandStructFieldReadFof(CxAbiHostServerHostStateCreateOutputHostStateGidOffset)
 			break
 		}
 		if time.Now().After(deadline) {
@@ -235,9 +235,9 @@ func TestFunctionalServerConnectionEnd(t *testing.T) {
 		}
 		time.Sleep(time.Millisecond)
 	}
-	other.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStart, []byte("wait"), gid, 4)
+	other.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("wait"), gid, 4)
 	end()
-	if count := server.cxAbiHostServerStateHostStates.CxAbiHostStateLen(); count != 0 || server.cxAbiHostServerStateRunningCount != 0 {
+	if count := server.cxAbiHostServerStateHostStates.CxAbiHostStateCountReadFof(); count != 0 || server.cxAbiHostServerStateRunningCount != 0 {
 		t.Errorf("%d environments and %d runs are left", count, server.cxAbiHostServerStateRunningCount)
 	}
 }

@@ -4,13 +4,13 @@ import "encoding/binary"
 
 // The header of a command struct. Flags are always 0.
 const (
-	CxAbiCommandStructHeaderLengthOffset    = 0
-	CxAbiCommandStructHeaderTypeCodeOffset  = 4
-	CxAbiCommandStructHeaderFlagsOffset     = 6
-	CxAbiCommandStructHeaderErrorCodeOffset = 8
-	CxAbiCommandStructHeaderSizeBytes       = 16
-	CxAbiCommandStructFieldSizeBytes        = 8
-	cxAbiCommandStructAlignmentMinusOne     = 7
+	CxAbiCommandStructHeaderCommandStructByteCountOffset  = 0
+	CxAbiCommandStructHeaderTypeCodeOffset                = 4
+	CxAbiCommandStructHeaderCommandReservedZeroBitsOffset = 6
+	CxAbiCommandStructHeaderOutputErrorCodeOffset         = 8
+	CxAbiCommandStructHeaderSizeBytes                     = 16
+	CxAbiCommandStructFieldSizeBytes                      = 8
+	cxAbiCommandStructAlignmentMinusOne                   = 7
 )
 
 // CxAbiCommandStructBytes is one command struct where it lies in the ring. The host reads the
@@ -24,12 +24,12 @@ func (command CxAbiCommandStructBytes) CxAbiCommandStructTypeCodeReadFof() CxAbi
 
 // CxAbiCommandStructErrorCodeReadFof returns the error in the header, 0 for success.
 func (command CxAbiCommandStructBytes) CxAbiCommandStructErrorCodeReadFof() CxAbiCommandStructErrorCode {
-	return CxAbiCommandStructErrorCode(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructHeaderErrorCodeOffset))
+	return CxAbiCommandStructErrorCode(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructHeaderOutputErrorCodeOffset))
 }
 
 // CxAbiCommandStructErrorCodeWriteFon writes the error in the header.
 func (command CxAbiCommandStructBytes) CxAbiCommandStructErrorCodeWriteFon(commandError CxAbiCommandStructErrorCode) {
-	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructHeaderErrorCodeOffset, int64(commandError))
+	command.CxAbiCommandStructFieldWriteFon(CxAbiCommandStructHeaderOutputErrorCodeOffset, int64(commandError))
 }
 
 // CxAbiCommandStructFieldReadFof returns the i64 at offset, one of the offsets of

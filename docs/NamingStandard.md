@@ -4,11 +4,12 @@ Approved by the lead developer on 2026-12-03. The Naming section of [AGENTS.md](
 
 ## Purpose
 
-This document is the naming standard for the CX code, skycoin-cx and skycoin-cx-agents, and states the source behind each rule. A name is accepted when it passes every rule. A name that is challenged is defended by citing the rule and its source, or it is changed and the rule is corrected, so the same name is not argued twice. The document has six sections:
+This document is the naming standard for the CX code, skycoin-cx and skycoin-cx-agents, and states the source behind each rule. A name is accepted when it passes every rule. A name that is challenged is defended by citing the rule and its source, or it is changed and the rule is corrected, so the same name is not argued twice. The document has seven sections:
 
 - The sources lists each source once, with what it establishes.
 - The rules states each rule, the sources that support it, and an example from this code.
 - The structure rules states how projects, systems and objects are named, numbered and allowed to import each other.
+- The host ABI commands states how the commands and the fields of their structs are named.
 - The core concepts and the test questions names the questions that test a name.
 - The conflicts records where the sources disagree and which side this standard takes, and why.
 - The procedure describes how a name is checked before it is proposed.
@@ -77,6 +78,26 @@ These rules supersede the following.
 - The package folder form `t<N>-cx-<layer>-<subject>` and the CX file form `N00202-tui-terminal-input-line-read.cx` of NamingWorkflow.md join levels with hyphens and carry a tier number. Under R11 the levels are joined with dots and hyphens join words inside one level. Existing folders and files are renamed in their own changes, as AGENTS.md requires for renames.
 - The tier number of a package (Conventions.md, rule 1) is one plus the highest tier it imports. It is a depth, not the import order number of R15. Where the two disagree, R15 orders projects and systems.
 - R10 holds names that leave the process. The library name cxshell leaves the process, as programs import `sys/cxshell`, yet R20 renames it to shellscript by the owner's decision. The rename is a language change with its own version and changelog entry.
+
+## The host ABI commands
+
+Synth set these rules on 2026-12-29 (2138 to 2165). They hold for every command of every host ABI and of the server, and for each field of its struct. [CxHostAbi.md](CxHostAbi.md#struct) has the layout.
+
+- R21, a command is `object_verb-information`, as in os-file_open-with-read-access. The verb comes right after its object, so the verb is not last. The verb is last only in a Go function with Fof or Fon.
+- R22, a command struct has four parts in this order: HEADER, INPUT, OUTPUT, BYTES. Every field has a fixed offset. BYTES is at most one field of variable size and always the last one.
+- R23, the prefix says who writes a field. The program writes `input_` and the host writes `output_`, the error code in the header too.
+- R24, a field says of what it is. A gid, count, offset, address, index, number or time names its object, as in input_byte_buffer_gid. "position" is not used.
+- R25, an offset says which byte it means and from where it counts, as in input_os_file_read_first_byte_offset_from_file_start.
+- R26, a count says what happens with the bytes: to_read and to_write before the command, read and written after it. "requested" and "completed" are not used.
+- R27, an open file is an os_file_descriptor, the word of Linux. "handle" is not used.
+
+`make check-names` reads every table of commands and checks R21 to R27 in it. It also checks that a function of a CX library, an opcode or a library call such as osproc.CommandWithJoinedOutputExecuteFon, ends with its verb and then Fof or Fon. Functions from before that check are in naming-rule-exceptions.txt, which only shrinks. The packages gl, glfw and al keep the names of OpenGL, GLFW and OpenAL.
+
+## The Docker files
+
+Synth set this rule on 2026-12-29 (2170 to 2174). `make check-names` checks the folder and the ending of each file.
+
+- R28, Docker files are in the folder docker/ of the repository. The file name says which image it makes and ends in .dockerfile, such as docker/cx-playground-server.dockerfile. The name Dockerfile is not used, because it does not say of what. A script that belongs to one image is beside it and starts with the same name, such as docker/android-emulator-entrypoint.sh.
 
 ## The core concepts and the test questions
 

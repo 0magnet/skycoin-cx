@@ -12,13 +12,13 @@ type cxirBlock struct {
 }
 
 func (block *cxirBlock) i64() int64 {
-	operand := valuetypes.I64Read(block.memory, valuetypes.Pointer(block.at))
+	operand := valuetypes.I64Read(block.memory, valuetypes.CxMemoryAddress(block.at))
 	block.at += 8
 	return operand
 }
 
 func (block *cxirBlock) i32() int32 {
-	operand := valuetypes.I32Read(block.memory, valuetypes.Pointer(block.at))
+	operand := valuetypes.I32Read(block.memory, valuetypes.CxMemoryAddress(block.at))
 	block.at += 4
 	return operand
 }
@@ -32,9 +32,9 @@ func (block *cxirBlock) bytes() []byte {
 }
 
 func (block *cxirBlock) i64Write(operand int64) {
-	valuetypes.I64Write(block.memory, valuetypes.Pointer(block.at), operand)
+	valuetypes.I64Write(block.memory, valuetypes.CxMemoryAddress(block.at), operand)
 }
 
 func (block *cxirBlock) i32Write(operand int32) {
-	valuetypes.I32Write(block.memory, valuetypes.Pointer(block.at), operand)
+	valuetypes.I32Write(block.memory, valuetypes.CxMemoryAddress(block.at), operand)
 }

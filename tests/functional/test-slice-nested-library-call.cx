@@ -5,20 +5,20 @@ package main
 import "sys/cipher"
 import "sys/string"
 
-var globalLen i32 = len(cipher.HashOfBytes(string.BytesOfString("abc")))
+var globalLen i32 = len(cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc")))
 
 func main() { global globalLen
 	var n i32
-	n = len(cipher.HashOfBytes(string.BytesOfString("abc")))
+	n = len(cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc")))
 	i32.print(n)
-	var m i32 = len(cipher.HashOfBytes(string.BytesOfString("abc")))
+	var m i32 = len(cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc")))
 	i32.print(m)
 	i32.print(globalLen)
 	var digest []ui8
-	digest = cipher.HashOfBytes(string.BytesOfString("abc"))
-	test(cipher.HashOfBytes(string.BytesOfString("abc"))[0], digest[0], "index of a nested library call")
-	var last ui8 = cipher.HashOfBytes(string.BytesOfString("abc"))[31]
+	digest = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc"))
+	test(cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc"))[0], digest[0], "index of a nested library call")
+	var last ui8 = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc"))[31]
 	test(last, digest[31], "index of a nested library call in a var initializer")
-	i32.print(len(append(cipher.HashOfBytes(string.BytesOfString("abc")), 1UB)))
-	i32.print(len(cipher.HashOfBytes(cipher.HashOfBytes(string.BytesOfString("abc")))))
+	i32.print(len(append(cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc")), 1UB)))
+	i32.print(len(cipher.Blake3DigestOfBytesComputeFof(cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("abc")))))
 }

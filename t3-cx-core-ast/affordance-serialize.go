@@ -44,7 +44,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 		b, err := CXProgramSerialize(prgrm, true, nil)
 		return b, err == nil
 	case AffordanceKindMemory:
-		var first, last valuetypes.Pointer
+		var first, last valuetypes.CxMemoryAddress
 		switch AffordanceMemory(affordance.AffordanceValueTarget) {
 		case AffordanceMemoryData:
 			first, last = prgrm.Data.StartsAt, prgrm.Data.StartsAt+prgrm.Data.SizeBytes
@@ -80,7 +80,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 		functions := affordanceFunctionsSorted(pkg.Functions)
 		encoder.serializeEncoderLength(len(functions), false)
 		for _, index := range functions {
-			if serializeFunction(prgrm, &encoder, prgrm.CxIrState.CXFunctionMng.CXFunctionGet(index)) != nil {
+			if serializeFunction(prgrm, &encoder, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(index)) != nil {
 				return nil, false
 			}
 		}
@@ -104,7 +104,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 }
 
 // affordanceBytes copies the bytes of memory from first up to last.
-func affordanceBytes(prgrm *CXProgram, first valuetypes.Pointer, last valuetypes.Pointer) ([]byte, bool) {
+func affordanceBytes(prgrm *CXProgram, first valuetypes.CxMemoryAddress, last valuetypes.CxMemoryAddress) ([]byte, bool) {
 	if first > last || int(last) > len(prgrm.Memory) {
 		return nil, false
 	}
@@ -118,13 +118,13 @@ func affordanceVariableBytes(prgrm *CXProgram, affordance AffordanceValue) ([]by
 		return nil, false
 	}
 	variable := prgrm.CXTypeSignatureFromArrayGet(affordance.AffordanceValueVariable)
-	var framePointer valuetypes.Pointer
+	var framePointer valuetypes.CxMemoryAddress
 	if affordance.AffordanceValueKind == AffordanceKindLocal {
 		found := false
-		for call := int(prgrm.CallStackTop); call >= 0 && call < len(prgrm.CallStack); call-- {
-			operator := prgrm.CallStack[call].Function
+		for call := int(prgrm.ProgramRun.CxIrRunCallStackTop); call >= 0 && call < len(prgrm.ProgramRun.CxIrRunCallStack); call-- {
+			operator := prgrm.ProgramRun.CxIrRunCallStack[call].Function
 			if operator != CXFunctionGidNil && CXFunctionGidSlot(operator) == uint32(affordance.AffordanceValueTarget) {
-				framePointer = prgrm.CallStack[call].FramePointer
+				framePointer = prgrm.ProgramRun.CxIrRunCallStack[call].FramePointer
 				found = true
 				break
 			}

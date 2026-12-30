@@ -15,8 +15,8 @@ import (
 	interpreter "github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 )
 
-// floatParseCases are the edge cases string.ParseFloatF32 and
-// string.ParseFloatF64 are checked with against strconv.ParseFloat.
+// floatParseCases are the edge cases string.NumberStringToF32ConvertFof and
+// string.NumberStringToF64ConvertFof are checked with against strconv.ParseFloat.
 var floatParseCases = []string{
 	// Empty, signs and garbage.
 	"", "+", "-", ".", "+.", "-.", "e", "e1", "1e", "1e+", "1e-", "1.e", "1..2", "1.2.3", "--1", "+-1",
@@ -136,7 +136,7 @@ func floatParseRandomTexts(count int) []string {
 func floatParseProgramRun(t *testing.T, operation string, texts []string, arguments ...string) []string {
 	t.Helper()
 	printOperation := "f64.print"
-	if operation == "string.ParseFloatF32" {
+	if operation == "string.NumberStringToF32ConvertFof" {
 		printOperation = "f32.print"
 	}
 	var source strings.Builder
@@ -167,15 +167,16 @@ func floatParseExpected(text string, bitSize int) string {
 	return strconv.FormatFloat(number, 'g', -1, bitSize)
 }
 
-// TestFunctionalStringParseFloatAgreesWithStrconv runs string.ParseFloatF32
-// and string.ParseFloatF64 on edge cases and random inputs. A text strconv
+// TestFunctionalStringParseFloatAgreesWithStrconv runs string.NumberStringToF32ConvertFof
+// and string.NumberStringToF64ConvertFof on edge cases and random inputs. A text strconv
 // parses prints the same value, on the old loop and on vm, and a text
 // strconv refuses, as bad syntax or out of range, ends the run with a
 // runtime error.
 func TestFunctionalStringParseFloatAgreesWithStrconv(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	random := floatParseRandomTexts(3000)
 	for _, bitSize := range []int{32, 64} {
-		operation := fmt.Sprintf("string.ParseFloatF%d", bitSize)
+		operation := fmt.Sprintf("string.NumberStringToF%dConvertFof", bitSize)
 		var valid, refused []string
 		for _, text := range floatParseCases {
 			if !floatParseCaseQuoted(text) {
@@ -207,15 +208,15 @@ func TestFunctionalStringParseFloatAgreesWithStrconv(t *testing.T) {
 				}
 			}
 		}
-		initProgram()
+		initProgram(compileState)
 		for _, text := range refused {
 			discardStdout(t)
 			source := fmt.Sprintf("package main\n\nimport \"sys/string\"\n\nfunc main() {\n\tvar number f%d\n\tnumber = %s(%q)\n\tf%d.print(number)\n}\n", bitSize, operation, text, bitSize)
-			compileRunSources(t, []string{"refused.cx"}, []string{source})
-			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			compileRunSources(t, compileState, []string{"refused.cx"}, []string{source})
+			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				t.Fatalf("%s(%q): run returned %v", operation, text, err)
 			}
-			if !astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
+			if !compileState.CxCompileStateAst.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 				t.Errorf("%s(%q) ran without a runtime error, strconv refuses it", operation, text)
 			}
 		}

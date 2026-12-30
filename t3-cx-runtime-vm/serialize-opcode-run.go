@@ -11,17 +11,17 @@ import (
 // library in memory. A value or buffer is the address and size
 // the lowering wrote. A str or slice of the value lies in the first
 // programSizeBytes bytes of memory.
-func serializeOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, programSizeBytes uint32) {
+func serializeOpcodeRun(op ir.CxIrOpcode, memory []byte, offset uint32, table uint32, programSizeBytes uint32) {
 	var types []byte
 	if table < uint32(len(memory)) {
 		types = memory[table:]
 	}
 	program := memory[:min(programSizeBytes, uint32(len(memory)))]
-	at := func(delta uint32) valuetypes.Pointer { return valuetypes.Pointer(offset + delta) }
+	at := func(delta uint32) valuetypes.CxMemoryAddress { return valuetypes.CxMemoryAddress(offset + delta) }
 	const valueOffset = 2 * machinePointerSizeBytes
 	switch op {
 	case ir.OpcodeSerializeCxSerializeEncodedSizeInBytesGet:
-		valuetypes.I32Write(memory, at(8), reflecttable.TypeEncodedSizeInBytesGet(types, valuetypes.I64Read(memory, at(0))))
+		valuetypes.I32Write(memory, at(8), reflecttable.ReflectTableTypeEncodedSizeInBytesReadFof(types, valuetypes.I64Read(memory, at(0))))
 	case ir.OpcodeSerializeCxSerializeValueEncode:
 		valuetypes.I32Write(memory, at(2*valueOffset+8), reflecttable.ValueEncode(types, program, reflectBlockBytes(memory, offset), valuetypes.I64Read(memory, at(valueOffset)), reflectBlockBytes(memory, offset+valueOffset+8)))
 	case ir.OpcodeSerializeCxSerializeValueDecode:
@@ -33,9 +33,9 @@ func serializeOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32
 // stack, the data segment and the heap at its present size. table is the
 // address of the type table, where the data segment of the program ends in an
 // image without a heap.
-func (machine *Machine) programMemorySizeBytes(table uint32) uint32 {
-	if machine.MachineImage.ImageHeapSizeBytes == 0 {
+func (machine *CxIrVirtualMachine) programMemorySizeBytes(table uint32) uint32 {
+	if machine.CxIrVirtualMachineImage.CxIrImageHeapSizeBytes == 0 {
 		return table
 	}
-	return machine.machineDataEnd + uint32(machine.MachineHeapSizeBytes)
+	return machine.cxIrVirtualMachineHeapStart + uint32(machine.CxIrVirtualMachineHeapSizeBytes)
 }

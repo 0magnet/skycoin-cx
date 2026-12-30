@@ -42,8 +42,8 @@ func packageStoreText(t *testing.T, key string) string {
 	if err != nil {
 		t.Fatalf("key %s: %v", key, err)
 	}
-	var codec compression.Codec
-	if err := codec.Init(compression.Config{MaxInput: 1, MaxOutput: compression.MaxRatio*len(block) + 64}); err != nil {
+	var codec compression.Lz4BlockCodec
+	if err := codec.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 1, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: compression.MaxRatio*len(block) + 64}); err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
@@ -51,7 +51,7 @@ func packageStoreText(t *testing.T, key string) string {
 			t.Error(err)
 		}
 	}()
-	text, err := codec.Decompress(block)
+	text, err := codec.SerializedBytesDecompressFon(block)
 	if err != nil {
 		t.Fatalf("key %s: %v", key, err)
 	}
@@ -103,11 +103,11 @@ func TestIntegrationPackageLoadStoresTextForm(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := packagestore.Init(databaseFile); err != nil {
+	if err := packagestore.PackageDatabaseOpenFon(databaseFile); err != nil {
 		t.Fatal(err)
 	}
 	defer func() {
-		if err := packagestore.Close(); err != nil {
+		if err := packagestore.PackageDatabaseCloseFon(); err != nil {
 			t.Error(err)
 		}
 	}()
@@ -243,7 +243,7 @@ func packageStorePut(t *testing.T, key string, value interface{ MarshalBinary() 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := packagestore.Add(packagestore.BucketKeyText(key), encoded); err != nil {
+	if err := packagestore.PackageDatabaseBytesAddFon(packagestore.BucketKeyText(key), encoded); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -264,13 +264,13 @@ func TestIntegrationPackageSaveRefusesUnsafeNames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := packagestore.Init(databaseFile); err != nil {
+		if err := packagestore.PackageDatabaseOpenFon(databaseFile); err != nil {
 			t.Fatal(err)
 		}
 		packageStorePut(t, "file", packageloader.File{FileName: packageloader.SourceFileName(testCase.fileName), Content: []byte("package main\n")})
 		packageStorePut(t, "package", packageloader.Package{PackageName: syspackages.PackageImportPathText(testCase.packageName), Files: []string{"file"}})
 		packageStorePut(t, "P", packageloader.PackageList{Packages: []packagestore.BucketKeyText{"package"}})
-		if err := packagestore.Close(); err != nil {
+		if err := packagestore.PackageDatabaseCloseFon(); err != nil {
 			t.Fatal(err)
 		}
 		outside := t.TempDir()

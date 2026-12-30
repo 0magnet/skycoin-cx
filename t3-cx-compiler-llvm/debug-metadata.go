@@ -9,7 +9,7 @@ import (
 
 // debugMetadata builds the DWARF metadata of a module, decision D8: a
 // subprogram per function, a location per source line from ImageLines, and a
-// variable per frame variable of ImageLocals kept in an alloca, with its name
+// variable per frame variable of CxIrImageLocalVariables kept in an alloca, with its name
 // and type. Metadata !0 is the branch weights, so ids start at 1.
 type debugMetadata struct {
 	debugMeta       []debugMetadataNodeText
@@ -35,13 +35,13 @@ func (d *debugMetadata) nodeAdd(format string, args ...any) int {
 	return len(d.debugMeta)
 }
 
-func (d *debugMetadata) file(image *ir.Image, index uint32) int {
+func (d *debugMetadata) file(image *ir.CxIrImage, index uint32) int {
 	if fileNodeIndex, found := d.debugFiles[index]; found {
 		return fileNodeIndex
 	}
-	var fileName ir.ImageNameText
-	if index < uint32(len(image.ImageFileNames)) {
-		fileName = image.ImageFileNames[index]
+	var fileName ir.CxIrImageNameText
+	if index < uint32(len(image.CxIrImageFileNames)) {
+		fileName = image.CxIrImageFileNames[index]
 	}
 	fileNodeIndex := d.nodeAdd("!DIFile(filename: %s, directory: \"\")", debugString(fileName))
 	d.debugFiles[index] = fileNodeIndex
@@ -64,23 +64,23 @@ func (d *debugMetadata) location(line uint32) int {
 
 // typeOf returns the type of a variable, a basic type for a scalar and a
 // byte array named by its type name for any other.
-func (d *debugMetadata) typeOf(code valuetypes.Code, typeName ir.ImageNameText, sizeBytes uint32) int {
+func (d *debugMetadata) typeOf(code valuetypes.CxTypeCode, typeName ir.CxIrImageNameText, sizeBytes uint32) int {
 	key := debugTypeKey{debugTypeKeyCode: code, debugTypeKeyName: typeName, debugTypeKeySizeBytes: sizeBytes}
 	if typeNodeIndex, found := d.debugTypes[key]; found {
 		return typeNodeIndex
 	}
 	var typeNodeIndex int
 	switch {
-	case code == valuetypes.BOOL:
+	case code == valuetypes.CxTypeCodeBool:
 		typeNodeIndex = d.nodeAdd("!DIBasicType(name: \"bool\", size: 8, encoding: DW_ATE_boolean)")
-	case code == valuetypes.F32 || code == valuetypes.F64:
+	case code == valuetypes.CxTypeCodeF32 || code == valuetypes.CxTypeCodeF64:
 		typeNodeIndex = d.nodeAdd("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_float)", code.TypeName(), 8*typeSize(code))
 	case typeSigned(code):
 		typeNodeIndex = d.nodeAdd("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_signed)", code.TypeName(), 8*typeSize(code))
 	case typeSize(code) > 0:
 		typeNodeIndex = d.nodeAdd("!DIBasicType(name: %q, size: %d, encoding: DW_ATE_unsigned)", code.TypeName(), 8*typeSize(code))
 	default:
-		element := d.typeOf(valuetypes.UI8, "", 1)
+		element := d.typeOf(valuetypes.CxTypeCodeUi8, "", 1)
 		subrange := d.nodeAdd("!DISubrange(count: %d)", sizeBytes)
 		typeNodeIndex = d.nodeAdd("!DICompositeType(tag: DW_TAG_array_type, name: %s, baseType: !%d, size: %d, elements: !{!%d})", debugString(typeName), element, 8*sizeBytes, subrange)
 	}

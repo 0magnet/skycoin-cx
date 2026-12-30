@@ -12,27 +12,27 @@ import (
 
 func CXTypeSignatureArrayMngTestCheck(t *testing.T, manager *CXTypeSignatureArrayMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXTypeSignatureArrayLen() != wantLen || manager.CXTypeSignatureArrayCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXTypeSignatureArrayLen(), manager.CXTypeSignatureArrayCap(), wantLen, wantCap)
+	if manager.CXTypeSignatureArrayCountReadFof() != wantLen || manager.CXTypeSignatureArraySlotCountReadFof() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXTypeSignatureArrayCountReadFof(), manager.CXTypeSignatureArraySlotCountReadFof(), wantLen, wantCap)
 	}
 }
 
 func TestUnreachableAssertCXTypeSignatureArrayMngRetirement(t *testing.T) {
 	var manager CXTypeSignatureArrayMng
-	manager.CXTypeSignatureArrayMngInit(&assert.RunInvariantState{}, 2, false)
-	manager.CXTypeSignatureArrayAlloc()
+	manager.CXTypeSignatureArrayMngInitializeFon(&assert.RunInvariantState{}, 2, false)
+	manager.CXTypeSignatureArrayAllocateFon()
 	manager.CXTypeSignatureArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXTypeSignatureArrayReleaseFon(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXTypeSignatureArrayMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXTypeSignatureArrayMngRetired != 1 || len(manager.CXTypeSignatureArrayMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXTypeSignatureArrayMngRetired, len(manager.CXTypeSignatureArrayMngFree))
 	}
-	next := manager.CXTypeSignatureArrayAlloc()
+	next := manager.CXTypeSignatureArrayAllocateFon()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXTypeSignatureArrayRelease(next)
-	manager.CXTypeSignatureArrayMngTeardown()
+	manager.CXTypeSignatureArrayReleaseFon(next)
+	manager.CXTypeSignatureArrayMngArraysReleaseFon()
 	CXTypeSignatureArrayMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
@@ -42,55 +42,57 @@ var CXTypeSignatureArrayMngTestAsserts = map[string]struct {
 	run  func(manager *CXTypeSignatureArrayMng)
 	want string
 }{
-	"get nil":      {func(manager *CXTypeSignatureArrayMng) { manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGidNil) }, "is nil or negative"},
-	"get negative": {func(manager *CXTypeSignatureArrayMng) { manager.CXTypeSignatureArrayGet(-1) }, "is nil or negative"},
+	"get nil": {func(manager *CXTypeSignatureArrayMng) {
+		manager.CXTypeSignatureArrayReadFof(CXTypeSignatureArrayGidNil)
+	}, "is nil or negative"},
+	"get negative": {func(manager *CXTypeSignatureArrayMng) { manager.CXTypeSignatureArrayReadFof(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXTypeSignatureArrayMng) {
-		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
+		manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReadFof(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXTypeSignatureArrayMng) {
-		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayGet(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, 1, 1)))
+		manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReadFof(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXTypeSignatureArrayMng) {
-		gid := manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayRelease(gid)
-		manager.CXTypeSignatureArrayGet(gid)
+		gid := manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReleaseFon(gid)
+		manager.CXTypeSignatureArrayReadFof(gid)
 	}, "which is not live"},
 	"get stale": {func(manager *CXTypeSignatureArrayMng) {
-		gid := manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayRelease(gid)
-		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayGet(gid)
+		gid := manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReleaseFon(gid)
+		manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReadFof(gid)
 	}, "stale Gid"},
 	"release double": {func(manager *CXTypeSignatureArrayMng) {
-		gid := manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayRelease(gid)
-		manager.CXTypeSignatureArrayRelease(gid)
+		gid := manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReleaseFon(gid)
+		manager.CXTypeSignatureArrayReleaseFon(gid)
 	}, "a double release"},
 	"release stale": {func(manager *CXTypeSignatureArrayMng) {
-		gid := manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayRelease(gid)
-		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayRelease(gid)
+		gid := manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReleaseFon(gid)
+		manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayReleaseFon(gid)
 	}, "stale Gid"},
 	"alloc full": {func(manager *CXTypeSignatureArrayMng) {
-		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayAllocateFon()
 	}, "on a full manager"},
 	"alloc retired full": {func(manager *CXTypeSignatureArrayMng) {
-		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayAllocateFon()
 		manager.CXTypeSignatureArrayMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXTypeSignatureArrayRelease(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXTypeSignatureArrayAlloc()
+		manager.CXTypeSignatureArrayReleaseFon(CXTypeSignatureArrayGid(objmodel.GidCompose(nil, CXTypeSignatureArrayGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXTypeSignatureArrayAllocateFon()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXTypeSignatureArrayMng) {
-		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayMngInit(manager.CXTypeSignatureArrayMngRunInvariant, 1, false)
+		manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayMngInitializeFon(manager.CXTypeSignatureArrayMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXTypeSignatureArrayMng) {
-		manager.CXTypeSignatureArrayAlloc()
-		manager.CXTypeSignatureArrayMngTeardown()
+		manager.CXTypeSignatureArrayAllocateFon()
+		manager.CXTypeSignatureArrayMngArraysReleaseFon()
 	}, "invariant violated"},
 }
 
@@ -100,7 +102,7 @@ func TestUnreachableAssertCXTypeSignatureArrayMngAsserts(t *testing.T) {
 			run := &assert.RunInvariantState{}
 			objmodelTestRunInvariant(t, run, testCase.want, func() {
 				var manager CXTypeSignatureArrayMng
-				manager.CXTypeSignatureArrayMngInit(run, 1, false)
+				manager.CXTypeSignatureArrayMngInitializeFon(run, 1, false)
 				testCase.run(&manager)
 			})
 		})

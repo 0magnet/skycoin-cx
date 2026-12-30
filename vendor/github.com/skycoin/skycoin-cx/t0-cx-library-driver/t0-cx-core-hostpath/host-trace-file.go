@@ -15,7 +15,7 @@ func HostTraceFileNew(pathText string) (HostTraceFile, error) {
 	return HostTraceFile{parts: parts}, nil
 }
 
-// Text returns the path as given, or "" for the zero value, no trace.
-func (traceFile HostTraceFile) Text() string {
+// HostPathTextReadFof returns the path as given, or "" for the zero value, no trace.
+func (traceFile HostTraceFile) HostPathTextReadFof() string {
 	return traceFile.parts.text()
 }

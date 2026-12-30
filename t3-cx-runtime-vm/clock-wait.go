@@ -8,55 +8,55 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// timeSleepRun runs the wait command for time.Sleep, with its i32 milliseconds
+// timeSleepRun runs the wait command for time.ClockMonotonicMillisecondsWaitFon, with its i32 milliseconds
 // at A. A negative time is 0, as on the old loop.
-func (machine *Machine) timeSleepRun(reference *cxabi.CxAbiProgramRunHostReference, in *ir.Instr) Stop {
-	milliseconds := rI32(machine.MachineMemory, in.InstrA+machine.MachineFramePointer&-uint32(in.InstrMode&ir.InstrModeFrameA))
-	command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, 0)
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicNanosecondsWaitWaitNanosecondsOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
-	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, machine.MachineMemory) {
-		return machine.slowStop(StopCxAbiHostCommandOutputFileDifference)
+func (machine *CxIrVirtualMachine) timeSleepRun(reference *cxabi.CxAbiCxIrRunHostReference, in *ir.CxIrInstruction) CxIrRunStopCode {
+	milliseconds := rI32(machine.CxIrVirtualMachineMemory, in.CxIrInstructionA+machine.CxIrVirtualMachineFramePointer&-uint32(in.CxIrInstructionMode&ir.CxIrInstructionModeFrameA))
+	command, _ := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, 0)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicWaitNanosecondsInputClockMonotonicNanosecondsToWaitOffset, int64(max(0, milliseconds))*int64(time.Millisecond))
+	if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, machine.CxIrVirtualMachineMemory) {
+		return machine.slowStop(CxIrRunStopCodeCxAbiHostCommandOutputFileDifference)
 	}
 	return machine.clockWaitStop(reference)
 }
 
 // clockWaitRun runs the wait command, with its operands after it, and stops
-// with StopTimeWait while the host still waits. A replay goes on at once.
-func (machine *Machine) clockWaitRun(reference *cxabi.CxAbiProgramRunHostReference, in *ir.Instr, operands []ir.Instr) Stop {
-	if in.InstrM != 0 {
+// with CxIrRunStopCodeTimeWait while the host still waits. A replay goes on at once.
+func (machine *CxIrVirtualMachine) clockWaitRun(reference *cxabi.CxAbiCxIrRunHostReference, in *ir.CxIrInstruction, operands []ir.CxIrInstruction) CxIrRunStopCode {
+	if in.CxIrInstructionM != 0 {
 		return machine.timeSleepRun(reference, in)
 	}
-	machine.machineResumePc += in.InstrN
-	if stop := machine.hostAbiOperandsRun(reference, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, operands); stop != stopSlow {
+	machine.cxIrVirtualMachineResumeProgramCounter += in.CxIrInstructionN
+	if stop := machine.hostAbiOperandsRun(reference, cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, operands); stop != stopSlow {
 		return stop
 	}
 	return machine.clockWaitStop(reference)
 }
 
-// clockWaitStop returns StopTimeWait at the next instruction when the last
+// clockWaitStop returns CxIrRunStopCodeTimeWait at the next instruction when the last
 // command started a wait.
-func (machine *Machine) clockWaitStop(reference *cxabi.CxAbiProgramRunHostReference) Stop {
-	if reference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof() == 0 {
+func (machine *CxIrVirtualMachine) clockWaitStop(reference *cxabi.CxAbiCxIrRunHostReference) CxIrRunStopCode {
+	if reference.CxAbiCxIrRunHostReferenceClockWaitNanosecondsReadFof() == 0 {
 		return stopSlow
 	}
-	machine.machineTimeWaiting = true
-	return StopTimeWait
+	machine.cxIrVirtualMachineTimeWaiting = true
+	return CxIrRunStopCodeTimeWait
 }
 
-// clockWaitFinish waits for the rest of the wait after StopTimeWait. It
+// clockWaitFinish waits for the rest of the wait after CxIrRunStopCodeTimeWait. It
 // returns false when the host stopped the run.
-func (machine *Machine) clockWaitFinish() bool {
-	machine.machineTimeWaiting = false
-	machine.MachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
-	machine.MachineCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceClockWaitBlockFon()
-	return !machine.MachineStopRequested.Load()
+func (machine *CxIrVirtualMachine) clockWaitFinish() bool {
+	machine.cxIrVirtualMachineTimeWaiting = false
+	machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
+	machine.CxIrVirtualMachineCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitBlockFon()
+	return !machine.CxIrVirtualMachineStopRequested.Load()
 }
 
-// MachineTimeWaitNanosecondsRead returns the rest of the wait after
-// StopTimeWait, 0 when it is over.
-func (machine *Machine) MachineTimeWaitNanosecondsRead() int64 {
-	if !machine.machineTimeWaiting {
+// CxIrVirtualMachineTimeWaitNanosecondsReadFof returns the rest of the wait after
+// CxIrRunStopCodeTimeWait, 0 when it is over.
+func (machine *CxIrVirtualMachine) CxIrVirtualMachineTimeWaitNanosecondsReadFof() int64 {
+	if !machine.cxIrVirtualMachineTimeWaiting {
 		return 0
 	}
-	return machine.MachineCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceClockWaitNanosecondsReadFof()
+	return machine.CxIrVirtualMachineCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitNanosecondsReadFof()
 }

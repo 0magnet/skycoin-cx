@@ -55,7 +55,7 @@ func NameWords(identifierName NameDeclaredIdentifier) []NameWordText {
 // does not. The R6 representation check comes last, so a name keeps the
 // finding it had before that rule was checked.
 func NameFinding(row NameRow) NameFindingText {
-	words := NameWords(row.DeclaredName)
+	words := NameWords(row.NameRowDeclaredName)
 	if len(words) > 1 && (words[0] == "is" || words[0] == "has") {
 		return "is/has prefix"
 	}
@@ -72,8 +72,8 @@ func NameFinding(row NameRow) NameFindingText {
 			return finding
 		}
 	}
-	if NameCheckGenericNames[row.DeclaredName] {
-		return NameFindingText("generic name " + string(row.DeclaredName))
+	if NameCheckGenericNames[row.NameRowDeclaredName] {
+		return NameFindingText("generic name " + string(row.NameRowDeclaredName))
 	}
 	return NameCheckRepresentationFinding(row, words)
 }
@@ -81,18 +81,18 @@ func NameFinding(row NameRow) NameFindingText {
 // NameCheckPackageLevelFinding returns why a package level name breaks the
 // Naming rules that apply only there, or "".
 func NameCheckPackageLevelFinding(row NameRow, words []NameWordText) NameFindingText {
-	if len([]rune(row.DeclaredName)) == 1 {
+	if len([]rune(row.NameRowDeclaredName)) == 1 {
 		return "single letter"
 	}
-	if strings.Contains(strings.Trim(string(row.DeclaredName), "_"), "_") {
+	if strings.Contains(strings.Trim(string(row.NameRowDeclaredName), "_"), "_") {
 		return "underscore, not Java type name style"
 	}
-	if row.Exported && row.Kind != "field" && row.Kind != "method" && row.Kind != "interface_method" &&
-		len(words) > 1 && words[0] == NameWordText(strings.ToLower(string(row.Package))) {
+	if row.NameRowExported && row.NameRowDeclarationType != "field" && row.NameRowDeclarationType != "method" && row.NameRowDeclarationType != "interface_method" &&
+		len(words) > 1 && words[0] == NameWordText(strings.ToLower(string(row.NameRowPackage))) {
 		return "repeats the package name"
 	}
-	if row.Exported && (row.Kind == "function" || row.Kind == "method") && len(words) > 1 &&
-		NameCheckVerbs[words[0]] && !NameCheckInterfaceMethods[row.DeclaredName] {
+	if row.NameRowExported && (row.NameRowDeclarationType == "function" || row.NameRowDeclarationType == "method") && len(words) > 1 &&
+		NameCheckVerbs[words[0]] && !NameCheckInterfaceMethods[row.NameRowDeclaredName] {
 		return "verb first, the subject leads"
 	}
 	for _, word := range words {
@@ -106,26 +106,39 @@ func NameCheckPackageLevelFinding(row NameRow, words []NameWordText) NameFinding
 // NameCheckKey names a finding without its line, so an allowlist entry
 // survives edits elsewhere in the file. A package is keyed by its directory.
 func NameCheckKey(row NameRow) NameCheckKeyText {
-	if row.Kind == "package" {
-		return NameCheckKeyText(path.Dir(string(row.File)) + "|package||" + string(row.DeclaredName))
+	if row.NameRowDeclarationType == "package" {
+		return NameCheckKeyText(path.Dir(string(row.NameRowFile)) + "|package||" + string(row.NameRowDeclaredName))
 	}
-	return NameCheckKeyText(string(row.File) + "|" + string(row.Kind) + "|" + string(row.Parent) + "|" + string(row.DeclaredName))
+	return NameCheckKeyText(string(row.NameRowFile) + "|" + string(row.NameRowDeclarationType) + "|" + string(row.NameRowParent) + "|" + string(row.NameRowDeclaredName))
 }
 
-// NameCheckFindings returns the sorted keys of the Go findings outside test
-// files, each with its reason. Imports are skipped, their names are not ours.
+// NameCheckFindings returns the keys of the findings in Go names, commands and fields of a host
+// ABI, CX library functions and Docker files, outside test files, each with its reason.
 func NameCheckFindings(rows []NameRow) map[NameCheckKeyText]NameFindingText {
 	findings := map[NameCheckKeyText]NameFindingText{}
 	for _, row := range rows {
-		if row.Language != NameLanguageGo || row.Kind == "import" {
+		var stringFinding NameFindingText
+		switch {
+		case row.NameRowTestFile:
+		case strings.HasPrefix(string(row.NameRowDeclarationType), "abi_"):
+			stringFinding = NameCheckAbiFindingReadFof(row)
+		case row.NameRowDeclarationType == "opcode":
+			stringFinding = NameCheckOpcodeFindingReadFof(row)
+		case row.NameRowDeclarationType == "docker_file":
+			stringFinding = NameCheckDockerFileFindingReadFof(row)
+		}
+		if stringFinding != "" {
+			findings[NameCheckKey(row)] = stringFinding
+		}
+		if row.NameRowLanguage != NameLanguageGo || row.NameRowDeclarationType == "import" || strings.HasPrefix(string(row.NameRowDeclarationType), "abi_") {
 			continue
 		}
-		if directory := NameDirectoryName(path.Dir(string(row.File))); row.Kind == "package" && !strings.Contains(string(directory), "/") && strings.HasPrefix(string(directory), "t") {
-			if finding := NameCheckDirectoryFinding(directory, NamePackageName(strings.TrimSuffix(string(row.DeclaredName), "_test"))); finding != "" {
+		if directory := NameDirectoryName(path.Dir(string(row.NameRowFile))); row.NameRowDeclarationType == "package" && !strings.Contains(string(directory), "/") && strings.HasPrefix(string(directory), "t") {
+			if finding := NameCheckDirectoryFinding(directory, NamePackageName(strings.TrimSuffix(string(row.NameRowDeclaredName), "_test"))); finding != "" {
 				findings[NameCheckKeyText(string(directory)+"|directory||"+string(directory))] = finding
 			}
 		}
-		if row.TestFile {
+		if row.NameRowTestFile {
 			continue
 		}
 		if finding := NameFinding(row); finding != "" {
@@ -241,7 +254,7 @@ var NameCheckAbbreviations = map[NameWordText]bool{
 // NameCheckPackageLevel reports whether a row is declared at package level,
 // where a name is read far from its declaration.
 func NameCheckPackageLevel(row NameRow) bool {
-	switch row.Kind {
+	switch row.NameRowDeclarationType {
 	case "function", "method", "struct", "type", "enum", "enum_value", "constant",
 		"global_variable", "field", "interface", "interface_method", "function_type":
 		return true
@@ -304,7 +317,7 @@ var NameCheckGenericNames = map[NameDeclaredIdentifier]bool{"Get": true, "get": 
 
 // NameCheckRepresentationKinds are the kinds that hold a value, whose last
 // word names its representation (docs/NamingWorkflow.md, Names by kind).
-var NameCheckRepresentationKinds = map[NameKindName]bool{
+var NameCheckRepresentationKinds = map[NameDeclarationTypeName]bool{
 	"type": true, "field": true, "global_variable": true, "constant": true,
 	"local_variable": true, "local_constant": true, "loop_variable": true,
 	"parameter": true, "result": true,
@@ -328,7 +341,7 @@ var NameCheckRepresentationWords = map[NameWordText]NameWordText{
 // NameCheckRepresentationFinding returns why the last word of a value name
 // is a representation outside the R6 list, or "".
 func NameCheckRepresentationFinding(row NameRow, words []NameWordText) NameFindingText {
-	if !NameCheckRepresentationKinds[row.Kind] || len(words) == 0 {
+	if !NameCheckRepresentationKinds[row.NameRowDeclarationType] || len(words) == 0 {
 		return ""
 	}
 	last := words[len(words)-1]

@@ -58,13 +58,13 @@ func (host *CxAbiHostFilesInMemory) CxAbiHostCommandExecuteFon(command cxabi.CxA
 	return true
 }
 
-// CxAbiHostProgramRunStateStartFon keeps the state of the new run in the state of the
+// CxAbiHostCxIrRunStateStartFon keeps the state of the new run in the state of the
 // environment.
-func (host *CxAbiHostFilesInMemory) CxAbiHostProgramRunStateStartFon() *cxabi.CxAbiProgramRunState {
+func (host *CxAbiHostFilesInMemory) CxAbiHostCxIrRunStateStartFon() *cxabi.CxAbiCxIrRunState {
 	state := host.cxAbiHostFilesInMemoryStates.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
 	if state == nil {
 		return nil
 	}
-	state.CxAbiHostStateProgramRunState = cxabi.CxAbiProgramRunStateMakeFof()
-	return state.CxAbiHostStateProgramRunState
+	state.CxAbiHostStateCxIrRunState = cxabi.CxAbiCxIrRunStateMakeFof()
+	return state.CxAbiHostStateCxIrRunState
 }

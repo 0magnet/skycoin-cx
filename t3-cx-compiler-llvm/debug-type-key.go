@@ -8,7 +8,7 @@ import (
 // debugTypeKey is a variable type of the metadata, its type code, the type
 // name of a type that is not scalar and its size.
 type debugTypeKey struct {
-	debugTypeKeyCode      valuetypes.Code
-	debugTypeKeyName      ir.ImageNameText
+	debugTypeKeyCode      valuetypes.CxTypeCode
+	debugTypeKeyName      ir.CxIrImageNameText
 	debugTypeKeySizeBytes uint32
 }

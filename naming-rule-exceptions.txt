@@ -1,22 +1,19 @@
-# Go names that break the Naming section of AGENTS.md, one per line as
+# Go names and CX library functions that break the naming rules, one per line as
 # file|kind|parent|name. make check-names fails on a finding missing here and
 # on an entry that is fixed, so the list only shrinks. docs/NamingPlan.md has
 # the rules and the plan, skycoin-cx#569. Each name below stays because it
 # spells a name that leaves the process (rule R10 of docs/NamingStandard.md).
 #
-# Opcode constants and Op functions spell the CX function they number, as
-# every row of OpcodeLifecycleTable does: cxir.CxProgramImageDataStartGet,
-# Read and Write (rows 929 to 931, decision D153),
-# compiler.CxCompilerErrorMessageRead (row 964), and os.ReadStr and
-# os.WriteStr. CX programs call them by these names, as
-# t8-cx-command-cx/run-cxir_test.go does. The ir constants are
-# ir.OpcodeNameTable without the Opcode prefix, the text that
-# cxir.CxOpcodeNameGet returns to a program and cxir.CxOpcodeByNameGet looks
-# up.
+# The opcode constants and the IR opcode names spell the CX functions as they
+# were named before language version 2612290004, such as
+# cxir.CxProgramImageDataRead and compiler.CxCompilerErrorMessageRead. The IR
+# names are ir.OpcodeNameTable without the Opcode prefix, the text that
+# cxir.CxIrOpcodeNameGidReadFof gives to a program and
+# cxir.CxIrOpcodeByNameFindFof looks up.
 #
 # The data segment is the memory segment that mem(data) selects in CX
 # (ast.AffordanceMemoryNames), beside the stack and the heap, and the word
-# the cxir functions above spell. The ir, vm, lowering, llvm and ast names
+# the IR opcode names above spell. The ir, vm, lowering, llvm and ast names
 # keep that word, so one concept has one word in CX and Go (rule R3).
 #
 # Root under TinyGo keeps the method set of os.Root, as
@@ -26,40 +23,31 @@
 # The graphics Op functions spell the CX function they run, as every row
 # of t1-cx-core-opcodetable/opcode-definitions.go does: gl.BufferData,
 # gl.BufferSubData, gl.GetProgramInfoLog and gl.GetShaderInfoLog (rows
-# 660, 661, 677 and 679), gltext.GlyphInfo (768) and al.BufferData (785).
+# 660, 661, 677 and 679) and al.BufferData (785).
 # The cxgl functions keep the name of the OpenGL function they wrap,
 # glBufferData and so on, as every cxgl wrapper does.
 
-t0-cx-library-driver/t2-cx-host-sandboxfiles/root-directory_tinygo.go|method|Root|Name
+t0-cx-library-driver/t2-cx-host-sandboxfiles/sandbox-root-directory_tinygo.go|method|SandboxRootDirectory|Name
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCompilerCxCompilerErrorMessageRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataRead
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataStartGet
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeCxirCxProgramImageDataWrite
-t2-cx-runtime-ir/ir-opcode.go|enum_value||OpcodeCompilerCxCompilerErrorMessageRead
-t2-cx-runtime-ir/ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataRead
-t2-cx-runtime-ir/ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataStartGet
-t2-cx-runtime-ir/ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataWrite
-t2-cx-runtime-ir/ir-image.go|field|Image|ImageData
-t2-cx-runtime-ir/ir-image.go|field|Image|ImageDataStart
-t2-cx-runtime-ir/ir-image.go|function||ImageDataEnd
+t2-cx-runtime-ir/cx-ir-opcode.go|enum_value||OpcodeCompilerCxCompilerErrorMessageRead
+t2-cx-runtime-ir/cx-ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataRead
+t2-cx-runtime-ir/cx-ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataStartGet
+t2-cx-runtime-ir/cx-ir-opcode.go|enum_value||OpcodeCxirCxProgramImageDataWrite
 t3-cx-compiler-llvm/llvm-emitter.go|field|emitter|dataEnd
 t3-cx-compiler-llvm/llvm-emitter.go|method|emitter|dataRuns
 t3-cx-core-ast/affordance-memory.go|enum_value||AffordanceMemoryData
 t3-cx-core-ast/data-segment-struct.go|struct||DataSegmentStruct
 t3-cx-core-ast/cx-program_def.go|field|CXProgram|Data
-t3-cx-runtime-vm/vm-machine.go|field|Machine|machineDataEnd
 t4-cx-compiler-lower/reason-code.go|enum_value||ReasonOperandOutsideData
 t4-cx-compiler-lower/lower-state.go|field|state|stateDataEnd
 t4-cx-compiler-lower/lower-state.go|field|state|stateDataStart
-t4-cx-library-compileropcodes/compiler-opcodes.go|function||OpCxCompilerErrorMessageRead
-t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataRead
-t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataStartGet
-t4-cx-library-cxiropcodes/cxir-opcodes.go|function||OpCxProgramImageDataWrite
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferData
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglBufferSubData
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglGetProgramInfoLog
 t5-cx-library-graphics/gl-desktop-binding.go|function||cxglGetShaderInfoLog
-t5-cx-library-graphics/gltext-opcodes.go|function||OpGltextGlyphInfo
 t5-cx-library-graphics/openal-opcodes.go|function||OpAlBufferData
 t5-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferData
 t5-cx-library-graphics/opengl-opcodes.go|function||OpGlBufferSubData
@@ -139,7 +127,383 @@ t5-cx-library-graphics/gl-webgl-binding_js.go|function||cxglGetShaderInfoLog
 # of skycoin-cx#756 rename the lowest tier first.
 
 # t1
-# OpcodeFileReadStr and OpcodeFileWriteStr spell the CX functions os.ReadStr
-# and os.WriteStr that they number, as the other opcode constants do.
+# OpcodeFileReadStr and OpcodeFileWriteStr spell os.ReadStr and os.WriteStr,
+# the names of their CX functions before language version 2612290003.
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeFileReadStr
 t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeFileWriteStr
+#
+# The CX functions of the libraries from before the check of question Q7, the
+# verb last and then Fof or Fon. Each package gets new names in a pull request
+# of its own, and its lines leave this list then. gl, glfw and al keep the
+# names of OpenGL, GLFW and OpenAL and are not checked.
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||bool.and
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||bool.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||bool.not
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||bool.or
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||bool.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||bool.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.abs
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.acos
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.asin
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.atan
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.atan2
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.Bits
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.cos
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.exp
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.floor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.isnan
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.log
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.log10
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.log2
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.neg
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.OfBits
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.pow
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.sin
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.sqrt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.tan
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.tanh
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f32.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.abs
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.acos
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.asin
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.atan
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.atan2
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.Bits
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.cos
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.exp
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.floor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.isnan
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.log
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.log10
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.log2
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.neg
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.OfBits
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.pow
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.sin
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.sqrt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.tan
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.tanh
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||f64.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.abs
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.neg
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i16.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.abs
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmpeq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmpgt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmpgteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmplt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmplteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmpnotzero
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmpuneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.jmpzero
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.neg
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i32.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.abs
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.neg
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i64.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.abs
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.neg
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||i8.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ptr.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||string.PrintLine
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui16.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui32.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.ui8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui64.uneq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.add
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.bitand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.bitclear
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.bitnot
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.bitor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.bitshl
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.bitshr
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.bitxor
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.div
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.eq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.f32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.f64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.gt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.gteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.i16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.i32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.i64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.i8
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.lt
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.lteq
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.max
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.min
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.mod
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.mul
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.print
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.rand
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.str
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.sub
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.ui16
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.ui32
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.ui64
+t1-cx-core-opcodetable/opcode-lifecycle-table.go|opcode||ui8.uneq

@@ -23,49 +23,49 @@ var extensionTestRegisterOnce sync.Once
 // toycount.Twice, so a test sees which executor ran it.
 var extensionTestCalls int
 
-// extensionTestRunEnds counts the runs that ended, the LibraryRunEnd of
+// extensionTestRunEnds counts the runs that ended, the RegisteredLibraryDefinitionRunEnd of
 // toyhost.
 var extensionTestRunEnds int
 
 func extensionTestRegister(t *testing.T) {
 	t.Helper()
 	extensionTestRegisterOnce.Do(func() {
-		for _, library := range []extension.Library{
-			{LibraryFunctions: []extension.Function{{
-				FunctionName: "toycount.Twice", FunctionInputs: "i32", FunctionOutputs: "i32",
-				FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+		for _, library := range []extension.RegisteredLibraryDefinition{
+			{RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{{
+				RegisteredFunctionDefinitionName: "toycount.Twice", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32",
+				RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 					extensionTestCalls++
 					outputs[0].I32Set(prgrm, 2*inputs[0].I32Get(prgrm))
 				},
-				FunctionVmRun: func(memory []byte, block uint32) {
-					valuetypes.I32Write(memory, valuetypes.Pointer(block+4), 2*valuetypes.I32Read(memory, valuetypes.Pointer(block)))
+				RegisteredFunctionDefinitionVmRun: func(memory []byte, block uint32) {
+					valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), 2*valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block)))
 				},
 			}}},
-			{LibraryFunctions: []extension.Function{
-				extension.Bind("toybind.Upper", extension.StrToStr(strings.ToUpper)),
-				extension.Bind("toybind.Sum", extension.I32I32ToI32(func(first int32, second int32) int32 { return first + second })),
-				extension.Bind("toybind.Parse", extension.StrToI64Err(func(text string) (int64, error) { return strconv.ParseInt(text, 10, 64) })),
-				extension.Bind("toybind.Reverse", extension.BytesToBytes(func(content []byte) []byte { slices.Reverse(content); return content })),
-				extension.Bind("toybind.Nothing", extension.NoneToErr(func() error { return nil })),
+			{RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{
+				extension.RegisteredFunctionMakeFof("toybind.Upper", extension.StrToStr(strings.ToUpper)),
+				extension.RegisteredFunctionMakeFof("toybind.Sum", extension.I32I32ToI32(func(first int32, second int32) int32 { return first + second })),
+				extension.RegisteredFunctionMakeFof("toybind.Parse", extension.StrToI64Err(func(text string) (int64, error) { return strconv.ParseInt(text, 10, 64) })),
+				extension.RegisteredFunctionMakeFof("toybind.Reverse", extension.BytesToBytes(func(content []byte) []byte { slices.Reverse(content); return content })),
+				extension.RegisteredFunctionMakeFof("toybind.Nothing", extension.NoneToErr(func() error { return nil })),
 			}},
-			{LibraryName: "toyhost", LibraryRunEnd: func() { extensionTestRunEnds++ }, LibraryFunctions: []extension.Function{{
-				FunctionName: "toyhost.Greeting", FunctionInputs: "str", FunctionOutputs: "str",
-				FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+			{RegisteredLibraryDefinitionName: "toyhost", RegisteredLibraryDefinitionRunEnd: func() { extensionTestRunEnds++ }, RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{{
+				RegisteredFunctionDefinitionName: "toyhost.Greeting", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str",
+				RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 					outputs[0].StrBytesSet(prgrm, append([]byte("hello "), inputs[0].StrBytesGet(prgrm)...))
 				},
 			}}},
 		} {
-			if err := extension.LibraryRegister(library); err != nil {
+			if err := extension.LibraryRegisterFon(library); err != nil {
 				t.Fatal(err)
 			}
 		}
 	})
-	if err := extension.LibraryRegister(extension.Library{LibraryFunctions: []extension.Function{{FunctionName: "toycount.Twice", FunctionRun: func(*ast.CXProgram, []ast.CXValue, []ast.CXValue) {}}}}); err == nil {
+	if err := extension.LibraryRegisterFon(extension.RegisteredLibraryDefinition{RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{{RegisteredFunctionDefinitionName: "toycount.Twice", RegisteredFunctionDefinitionRun: func(*ast.CXProgram, []ast.CXValue, []ast.CXValue) {}}}}); err == nil {
 		t.Error("a name was registered twice")
 	}
 }
 
-// extensionTestRun runs source with args through ProgramRun and returns its
+// extensionTestRun runs source with args through SourceFilesExecuteFon and returns its
 // exit code and its output.
 func extensionTestRun(t *testing.T, source string, args ...string) (int, string) {
 	t.Helper()
@@ -75,7 +75,7 @@ func extensionTestRun(t *testing.T, source string, args ...string) (int, string)
 		t.Fatal(err)
 	}
 	var output bytes.Buffer
-	code := ProgramRun(append(append([]string{"--sandbox=" + dir}, args...), program), ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output})
+	code := SourceFilesExecuteFon(append(append([]string{"--sandbox=" + dir}, args...), program), SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output})
 	return code, output.String()
 }
 

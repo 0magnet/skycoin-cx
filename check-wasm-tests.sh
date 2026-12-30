@@ -6,7 +6,7 @@
 # Usage: check-wasm-tests.sh path/to/cx path/to/cx.wasm program...
 set -e
 cx=$1
-wasm="node $(go env GOROOT)/lib/wasm/wasm_exec_node.js $2"
+wasm="node --no-concurrent-sparkplug --no-concurrent-recompilation $(go env GOROOT)/lib/wasm/wasm_exec_node.js $2"
 shift 2
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

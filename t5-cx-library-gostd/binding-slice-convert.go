@@ -13,13 +13,13 @@ import (
 
 // sliceElementAddress returns the address of the element at index of the
 // slice object at slice, whose elements are pointers.
-func sliceElementAddress(slice valuetypes.Pointer, index int) valuetypes.Pointer {
+func sliceElementAddress(slice valuetypes.CxMemoryAddress, index int) valuetypes.CxMemoryAddress {
 	return slice + valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + valuetypes.IntToPtrCast(index)*valuetypes.PointerSizeBytes
 }
 
 // slicePointerCount returns the count of elements of the slice of pointers
 // that input holds, and the address of its slice object.
-func slicePointerCount(prgrm *ast.CXProgram, input *ast.CXValue) (valuetypes.Pointer, int) {
+func slicePointerCount(prgrm *ast.CXProgram, input *ast.CXValue) (valuetypes.CxMemoryAddress, int) {
 	slice := input.PtrGet(prgrm)
 	return slice, len(ast.SliceElementsGet(prgrm, slice, valuetypes.PointerSizeBytes)) / int(valuetypes.PointerSizeBytes)
 }

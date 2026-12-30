@@ -247,7 +247,7 @@ find a bug in CX, please do the following:
    issue. Name the test file issue-<xx>.cx, where <xx> is the actual issue
    number from step 1.
 3. Register it in `runTestCases` in `t1-cx-tools-programtest/program-test-run.go` with
-   `t.RunEx(..., runner.TestIssue, 0)` and a comment that names the issue,
+   `t.CxTestWithFlagsExecuteFon(..., runner.TestIssue, 0)` and a comment that names the issue,
    so `make test` skips it and `make test-all` runs it.
 4. Create a pull request for the new test.
 

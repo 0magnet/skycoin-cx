@@ -21,7 +21,8 @@ func globalDeferredKeyOf(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred) glo
 
 // globalDeferredReferenceKey is the key of the global that reference names in
 // file of pkg: one of an imported package, of pkg or of an import into scope.
-func globalDeferredReferenceKey(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, reference fullparsing.IdentifierReference) globalDeferredKey {
+func globalDeferredReferenceKey(compileState *astbuild.CxCompileState, pkg *ast.CXPackage, file ast.SourceFileGid, reference fullparsing.IdentifierReference) globalDeferredKey {
+	prgrm := compileState.CxCompileStateAst
 	nameGid := prgrm.CXProgramNameIntern(reference.IdentifierReferenceName)
 	source := pkg
 	if reference.IdentifierReferenceQualifier != "" {
@@ -32,7 +33,7 @@ func globalDeferredReferenceKey(prgrm *ast.CXProgram, pkg *ast.CXPackage, file a
 		}
 		return globalDeferredKey{imported, nameGid}
 	}
-	if scoped := astbuild.ImportScopedSource(prgrm, pkg, file, nameGid); scoped != nil {
+	if scoped := astbuild.ImportScopedSource(compileState, pkg, file, nameGid); scoped != nil {
 		source = scoped
 	}
 	return globalDeferredKey{ast.CXPackageIndex(source.Index), nameGid}

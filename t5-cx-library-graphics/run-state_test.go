@@ -14,7 +14,7 @@ import (
 // The events, pictures and callbacks of one run are not in another run.
 func TestFunctionalGraphicsStatePerRun(t *testing.T) {
 	first, second := &ast.CXProgram{CxIrState: &ast.CxIrState{}}, &ast.CXProgram{CxIrState: &ast.CxIrState{}}
-	EventPush(first, Event{eventType: AppStart})
+	EventPush(first, WindowEvent{windowEventType: AppStart})
 	KeyboardEventPush(first, ActionPress, 65, 30, 0)
 	if events := runStateOf(second).eventsTake(); len(events) != 0 {
 		t.Errorf("the second run polls %d events of the first", len(events))
@@ -33,7 +33,7 @@ func TestFunctionalGraphicsStatePerRun(t *testing.T) {
 		defer assert.RunInvariantCatch(func(failed *assert.RunInvariantFailure) { failure = failed })
 		cxfxGifGet(second, 1)
 	}()
-	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure != failure || first.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure != nil {
+	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure.Load() != failure || first.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure.Load() != nil {
 		t.Error("a bad handle does not end its own run only")
 	}
 }
@@ -50,7 +50,7 @@ func TestFunctionalGraphicsWindowsPerRun(t *testing.T) {
 		defer assert.RunInvariantCatch(func(failed *assert.RunInvariantFailure) { failure = failed })
 		cxfxWindowGet(second, 0)
 	}()
-	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure != failure {
+	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure.Load() != failure {
 		t.Error("the second run gets the window of the first")
 	}
 }

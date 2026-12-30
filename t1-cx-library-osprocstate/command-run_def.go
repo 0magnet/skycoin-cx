@@ -2,12 +2,12 @@
 // cx-host-abi.executable_start.
 
 // Package osprocstate holds the processes that a run started with
-// osproc.RunStart, see docs/RunState.md.
+// osproc.CommandStartFon, see docs/RunState.md.
 package osprocstate
 
 import "os/exec"
 
-// CommandRun is one process of osproc.RunStart. CommandRunDone is closed when
+// CommandRun is one process of osproc.CommandStartFon. CommandRunDone is closed when
 // the process has ended and its streams are read, after CommandRunWaitError
 // is set. The goroutine that waits holds these two and never the object.
 type CommandRun struct {

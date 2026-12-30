@@ -5,8 +5,6 @@ S0007,CXProgram,ctor-call,t7-cx-tools-repl/repl-eval.go,125,unsafeEval,cxinit.Ma
 S0008,CXProgram,drop,t7-cx-tools-repl/repl-eval.go,125,unsafeEval,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S0009,CXProgram,ctor-call,t7-cx-tools-repl/repl-eval.go,153,Eval,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S0010,CXProgram,drop,t7-cx-tools-repl/repl-eval.go,153,Eval,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
-S0011,CXProgram,ctor-call,t7-cx-tools-repl/repl-eval_test.go,24,TestMain,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
-S0012,CXProgram,drop,t7-cx-tools-repl/repl-eval_test.go,24,TestMain,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S0013,CXProgram,ctor-call,t8-cx-tools-programgenerator/program-serialize_test.go,94,generateSampleProgramFromCXEvolves,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S0014,CXPackage,arena-add,t8-cx-tools-programgenerator/program-serialize_test.go,99,generateSampleProgramFromCXEvolves,"astapi.AddEmptyPackage(cxProgram, ""main"")",state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
 S0016,CXProgram,ctor-call,t8-cx-tools-programgenerator/program-serialize-lz4_test.go,97,TestFunctionalDeserializeCompressed,"cxast.Deserialize(b, c)",state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
@@ -44,8 +42,6 @@ S0059,CXPackage,arena-add,t7-cx-command-embedding/program-compile.go,95,MainPack
 S0060,CXPackage,get-call,t7-cx-command-embedding/program-compile.go,98,MainPackageAdd,prgrm.GetPackageFromArray(modIdx),state.CXPackageMng.CXPackageGet(gid),5-gid,362,CXPackage phase 4-alloc
 S0062,CXProgram,ctor-call,t8-cx-command-cx/program-run.go,180,Run,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S0063,CXProgram,drop,t8-cx-command-cx/program-run.go,180,Run,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
-S0064,CXProgram,ctor-call,t8-cx-command-cx/program-run-setup_test.go,44,initProgram,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
-S0065,CXProgram,drop,t8-cx-command-cx/program-run-setup_test.go,44,initProgram,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S0067,CXStruct,ptr-field,t3-cx-core-ast/cx-argument_def.go,99,type CXArgument,CXArgument.StructType *CXStruct,CXStructGid,5-gid,337,CXStruct phase 4-alloc
 S0068,CXArgument,get-call,t3-cx-core-ast/cx-argument-make.go,60,CXArgument.GetAssignmentElement,prgrm.GetCXArgFromArray(arg.Fields[len(arg.Fields)-1]),state.CXArgumentMng.CXArgumentGet(gid),5-gid,327,CXArgument phase 4-alloc
 S0069,CXArgument,get-call,t3-cx-core-ast/cx-argument-make.go,72,CXArgument.GetType,prgrm.GetCXArgFromArray(arg.Fields[fieldCount-1]),state.CXArgumentMng.CXArgumentGet(gid),5-gid,327,CXArgument phase 4-alloc
@@ -118,7 +114,7 @@ S0182,CXArgument,get-call,t3-cx-core-ast/cx-package-make.go,275,CXPackage.AddGlo
 S0183,CXTypeSignature,get-call,t3-cx-core-ast/cx-package-make.go,283,CXPackage.AddGlobal,prgrm.GetCXTypeSignatureFromArray(fieldIdx),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
 S0184,CXTypeSignature,get-call,t3-cx-core-ast/cx-package-make.go,297,CXPackage.AddGlobal_TypeSignature,prgrm.GetCXTypeSignatureFromArray(typeSignatureIdx),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
 S0185,CXTypeSignature,get-call,t3-cx-core-ast/cx-package-make.go,302,CXPackage.AddGlobal_TypeSignature,prgrm.GetCXTypeSignatureFromArray(fieldIdx),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
-S0186,CXCall,value-field,t3-cx-core-ast/cx-program_def.go,28,type CXProgram,CXProgram.CallStack []CXCall,[]CXCallGid or CXCallGid,5-gid,367,CXCall phase 4-alloc
+S0186,CXCall,value-field,t3-cx-core-ast/cx-ir-run.go,28,type CxIrRun,CxIrRun.CxIrRunCallStack []CXCall,[]CXCallGid or CXCallGid,5-gid,367,CXCall phase 4-alloc
 S0187,CXExpression,value-field,t3-cx-core-ast/cx-program_def.go,51,type CXProgram,CXProgram.SysInitExprs []CXExpression,[]CXExpressionGid or CXExpressionGid,5-gid,347,CXExpression phase 4-alloc
 S0188,CXPackage,arena-add,t3-cx-core-ast/cx-program-object-access.go,40,CXProgram.AddPackage,cxprogram.AddPackageInArray(mod),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
 S0189,CXPackage,arena-append,t3-cx-core-ast/cx-program-object-access.go,53,CXProgram.AddPackageInArray,"append(cxprogram.CXPackages, *pkg)",state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
@@ -318,7 +314,6 @@ S0600,CXExpression,ctor-call,t4-cx-compiler-astbuild/assignment-statement.go,891
 S0601,CXExpression,ctor-call,t4-cx-compiler-astbuild/assignment-statement.go,896,Assignment,"ast.MakeAtomicOperatorExpression(prgrm, ast.Natives[constants.OP_BITAND])",state.CXExpressionMng.CXExpressionAlloc(),4-alloc,346,CXExpression phase 2-mng
 S0602,CXExpression,ctor-call,t4-cx-compiler-astbuild/assignment-statement.go,901,Assignment,"ast.MakeAtomicOperatorExpression(prgrm, ast.Natives[constants.OP_BITXOR])",state.CXExpressionMng.CXExpressionAlloc(),4-alloc,346,CXExpression phase 2-mng
 S0603,CXExpression,ctor-call,t4-cx-compiler-astbuild/assignment-statement.go,906,Assignment,"ast.MakeAtomicOperatorExpression(prgrm, ast.Natives[constants.OP_BITOR])",state.CXExpressionMng.CXExpressionAlloc(),4-alloc,346,CXExpression phase 2-mng
-S0604,CXProgram,ptr-global,t4-cx-compiler-astbuild/build-current-state.go,9,package var,AST *ast.CXProgram,"*CxIrState passed as a parameter, owned by main",5-gid,372,CXProgram phase 4-alloc
 S0607,CXExpression,value-field,t4-cx-compiler-astbuild/expression-build.go,19,type ReturnExpressions,ReturnExpressions.Expressions []ast.CXExpression,[]CXExpressionGid or CXExpressionGid,5-gid,347,CXExpression phase 4-alloc
 S0608,CXExpression,ctor-call,t4-cx-compiler-astbuild/expression-build.go,48,IterationExpressions,"ast.MakeCXLineExpression(prgrm, CurrentFile, LineNo, LineStr)",state.CXExpressionMng.CXExpressionAlloc(),4-alloc,346,CXExpression phase 2-mng
 S0609,CXExpression,ctor-call,t4-cx-compiler-astbuild/expression-build.go,51,IterationExpressions,"ast.MakeAtomicOperatorExpression(prgrm, jmpFn)",state.CXExpressionMng.CXExpressionAlloc(),4-alloc,346,CXExpression phase 2-mng
@@ -615,7 +610,7 @@ S1242,CXArgument,get-call,t4-cx-compiler-astbuild/variable-declare.go,436,Declar
 S1244,CXExpression,make-slice,t4-cx-compiler-astbuild/variable-declare.go,451,DeclareLocal,"[]ast.CXExpression{*declCXLine, *decl}",state.CXExpressionMng (manager storage) or []CXExpressionGid,4-alloc,346,CXExpression phase 2-mng
 S1245,CXExpression,ctor-call,t4-cx-compiler-astbuild/variable-declare.go,456,DeclareLocal,"ast.MakeAtomicOperatorExpression(prgrm, nil)",state.CXExpressionMng.CXExpressionAlloc(),4-alloc,346,CXExpression phase 2-mng
 S1246,CXExpression,make-slice,t4-cx-compiler-astbuild/variable-declare.go,464,DeclareLocal,"[]ast.CXExpression{*declCXLine, *expr}",state.CXExpressionMng (manager storage) or []CXExpressionGid,4-alloc,346,CXExpression phase 2-mng
-S1247,CXTypeSignature,get-call,t4-cx-runtime-interpreter/callback-run.go,37,Callback,cxprogram.GetCXTypeSignatureFromArray(newCallOperatorInputs[i]),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
+S1247,CXTypeSignature,get-call,t4-cx-runtime-interpreter/cx-function-in-nested-loop-execute.go,37,CxFunctionInNestedLoopExecuteFon,cxprogram.GetCXTypeSignatureFromArray(newCallOperatorInputs[i]),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
 S1249,CXCall,ctor-call,t4-cx-runtime-interpreter/program-run.go,49,runSysInitFunc,"MakeCall(cxprogram, fn)",state.CXCallMng.CXCallAlloc(),4-alloc,366,CXCall phase 2-mng
 S1250,CXCall,ctor-call,t4-cx-runtime-interpreter/program-run.go,122,RunCompiled,"MakeCall(cxprogram, fn)",state.CXCallMng.CXCallAlloc(),4-alloc,366,CXCall phase 2-mng
 S1251,CXCall,ctor-def,t4-cx-runtime-interpreter/program-run.go,159,MakeCall,func MakeCall,state.CXCallMng.CXCallAlloc(),4-alloc,366,CXCall phase 2-mng
@@ -676,7 +671,6 @@ S1388,CXArgument,get-call,t5-cx-library-fileopcodes/os-file-opcodes.go,426,getSl
 S1389,CXTypeSignatureArray,get-call,t5-cx-library-fileopcodes/os-file-opcodes.go,434,getSlice,prgrm.GetCXTypeSignatureArrayFromArray(inputs[1].TypeSignature.Meta),state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid),5-gid,317,CXTypeSignatureArray phase 4-alloc
 S1390,CXArgument,get-call,t5-cx-library-fileopcodes/os-file-opcodes.go,445,getSlice,prgrm.GetCXArgFromArray(ast.CXArgumentIndex(outputs[0].TypeSignature.Meta)),state.CXArgumentMng.CXArgumentGet(gid),5-gid,327,CXArgument phase 4-alloc
 S1391,CXTypeSignatureArray,get-call,t5-cx-library-fileopcodes/os-file-opcodes.go,452,getSlice,prgrm.GetCXTypeSignatureArrayFromArray(outputs[0].TypeSignature.Meta),state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid),5-gid,317,CXTypeSignatureArray phase 4-alloc
-S1392,CXProgram,ptr-global,t5-cx-compiler-partialparsing/cxpartialparsing.y,19,package var,Program *ast.CXProgram,"*CxIrState passed as a parameter, owned by main",5-gid,372,CXProgram phase 4-alloc
 S1394,CXArgument,ptr-field,t5-cx-compiler-partialparsing/cxpartialparsing.y,72,type yySymType,yySymType.argument *ast.CXArgument,"CXArgumentGid, the parser value stack lives across Allocs",4-alloc,326,CXArgument phase 2-mng
 S1395,CXArgument,ptr-field,t5-cx-compiler-partialparsing/cxpartialparsing.y,75,type yySymType,yySymType.arguments []*ast.CXArgument,"CXArgumentGid, the parser value stack lives across Allocs",4-alloc,326,CXArgument phase 2-mng
 S1396,CXExpression,ptr-field,t5-cx-compiler-partialparsing/cxpartialparsing.y,79,type yySymType,yySymType.expression *ast.CXExpression,"CXExpressionGid, the parser value stack lives across Allocs",4-alloc,346,CXExpression phase 2-mng
@@ -745,8 +739,6 @@ S1522,CXPackage,ctor-call,t7-cx-tools-typechecker/struct-parse.go,26,ParseStruct
 S1523,CXPackage,arena-add,t7-cx-tools-typechecker/struct-parse.go,29,ParseStructs,actions.AST.AddPackage(newPkg),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
 S1524,CXPackage,get-call,t7-cx-tools-typechecker/struct-parse.go,32,ParseStructs,actions.AST.GetPackageFromArray(pkgIdx),state.CXPackageMng.CXPackageGet(gid),5-gid,362,CXPackage phase 4-alloc
 S1525,CXStruct,ctor-call,t7-cx-tools-typechecker/struct-parse.go,47,ParseStructs,ast.MakeStruct(strct.StructName),state.CXStructMng.CXStructAlloc(),4-alloc,336,CXStruct phase 2-mng
-S1526,CXProgram,ctor-call,t7-cx-tools-typechecker/declaration-parse.go,18,ParseAllDeclarations,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
-S1527,CXProgram,drop,t7-cx-tools-typechecker/declaration-parse.go,18,ParseAllDeclarations,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S1528,CXProgram,ctor-call,t7-cx-tools-typechecker/declaration-parse_test.go,132,TestTypeChecker_ParseDeclarationSpecifier,cxinit.MakeProgram(),state.CXProgramMng.CXProgramAlloc(),4-alloc,371,CXProgram phase 2-mng
 S1529,CXProgram,drop,t7-cx-tools-typechecker/declaration-parse_test.go,132,TestTypeChecker_ParseDeclarationSpecifier,actions.AST = cxinit.MakeProgram(),state.CXProgramMng.CXProgramRelease(gid),4-alloc,371,CXProgram phase 2-mng
 S1530,CXPackage,ctor-call,t7-cx-tools-typechecker/declaration-parse_test.go,139,TestTypeChecker_ParseDeclarationSpecifier,ast.MakePackage(tc.pkgName),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng

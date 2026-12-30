@@ -22,20 +22,20 @@ func main () { global width, height
 	gl.LinkProgram(program)
 
 	var wd str
-	wd = os.GetWorkingDirectory()
+	wd = os.WorkingDirectoryPathReadFof()
 	fontFile := "fonts/roboto-light.ttf"
 
 	var handle i32
 	var closeHandle bool
-	handle = os.Open(fontFile)
+	handle = os.FileWithReadAccessOpenFon(fontFile)
 	var roboto100 i32
-	roboto100 = gltext.LoadTrueType(handle, 100, 55, 127, gltext.LeftToRight)
-	closeHandle = os.Close(handle)
+	roboto100 = gltext.FontTrueTypeFileWithFixedPipelineLoadFon(handle, 100, 55, 127, gltext.LeftToRight)
+	closeHandle = os.FileDescriptorCloseFon(handle)
 	
-	handle = os.Open(fontFile)
+	handle = os.FileWithReadAccessOpenFon(fontFile)
 	var roboto30 i32
-	roboto30 = gltext.LoadTrueType(handle, 30, 32, 127, gltext.LeftToRight)
-	closeHandle = os.Close(handle)
+	roboto30 = gltext.FontTrueTypeFileWithFixedPipelineLoadFon(handle, 30, 32, 127, gltext.LeftToRight)
+	closeHandle = os.FileDescriptorCloseFon(handle)
 
 	gl.Enable(gl.DEPTH_TEST)
 	gl.DepthFunc(gl.LESS)
@@ -47,20 +47,20 @@ func main () { global width, height
 	var width2 i32
 	var height2 i32
 	
-	width1, height1 = gltext.Metrics(roboto100, "Hello World")
+	width1, height1 = gltext.FontTextSizeInPixelsReadFof(roboto100, "Hello World")
 	printf("`Hello World` metrics\nWidth: %d\nHeight: %d\n", width1, height1)
 
-	width2, height2 = gltext.Metrics(roboto30, "I'm some text")
+	width2, height2 = gltext.FontTextSizeInPixelsReadFof(roboto30, "I'm some text")
 	printf("`I'm some text` metrics\nWidth: %d\nHeight: %d\n", width2, height2)
 
 	for bool.not(glfw.ShouldClose(window)) {
 		gl.Clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
 		gl.Color4f(0.5, 0.3, 0.8, 1.0)
-		gltext.Printf(roboto100, 0.0, 0.0, "Hello World")
+		gltext.FontTextDrawFon(roboto100, 0.0, 0.0, "Hello World")
 		gl.Color4f(0.5, 0.7, 0.5, 1.0)
 
-		gltext.Printf(roboto30, 200.0, 400.0, "I'm some text")
+		gltext.FontTextDrawFon(roboto30, 200.0, 400.0, "I'm some text")
 
 		glfw.PollEvents()
 		glfw.SwapBuffers(window)

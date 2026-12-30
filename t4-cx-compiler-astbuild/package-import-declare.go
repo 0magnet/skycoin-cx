@@ -11,21 +11,22 @@ import (
 //
 //	prgrm - a CXProgram that contains all the data and arrays of the program.
 //	pkgName - name of the package to declare.
-func PackageDeclare(prgrm *ast.CXProgram, pkgName ast.CXNameText) {
+func PackageDeclare(compileState *CxCompileState, pkgName ast.CXNameText) {
+	prgrm := compileState.CxCompileStateAst
 	pkgNameGid := prgrm.CXProgramNameIntern(pkgName)
 	// Add a new package to the program if it's not previously defined.
 	if _, err := prgrm.PackageGet(pkgNameGid); err != nil {
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now a constructor call, site S1088.
 		pkg := ast.PackageMake(pkgNameGid)
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now an arena insert, site S1089.
 		prgrm.PackageAdd(pkg)
 	}
 
 	_, err := prgrm.SelectPackage(pkgNameGid)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 }
@@ -38,18 +39,20 @@ func PackageDeclare(prgrm *ast.CXProgram, pkgName ast.CXNameText) {
 //	impName - name of the import to declare.
 //	currentFile - the current cx source code file.
 //	lineNo - the current line number from the source code.
-func ImportDeclare(prgrm *ast.CXProgram, impName syspackages.PackageImportPathText, currentFile ast.SourceFileGid, lineNo int) {
-	ImportDeclareAt(prgrm, impName, currentFile, lineNo, prgrm.CXProgramCompileErrorColumn(currentFile, lineNo))
+func ImportDeclare(compileState *CxCompileState, impName syspackages.PackageImportPathText, currentFile ast.SourceFileGid, lineNo int) {
+	prgrm := compileState.CxCompileStateAst
+	ImportDeclareAt(compileState, impName, currentFile, lineNo, prgrm.CXProgramCompileErrorColumn(currentFile, lineNo))
 }
 
 // ImportDeclareAt is ImportDeclare of the path at column, which a local
 // named like the package reports as the import it shadows (#486).
-func ImportDeclareAt(prgrm *ast.CXProgram, impName syspackages.PackageImportPathText, currentFile ast.SourceFileGid, lineNo int, column int) {
+func ImportDeclareAt(compileState *CxCompileState, impName syspackages.PackageImportPathText, currentFile ast.SourceFileGid, lineNo int, column int) {
+	prgrm := compileState.CxCompileStateAst
 	// Make sure we are inside a package
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		// FIXME: Should give a relevant error message
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 
@@ -83,17 +86,17 @@ func ImportDeclareAt(prgrm *ast.CXProgram, impName syspackages.PackageImportPath
 	// if we get here during the 2nd pass, it's either a core package or
 	// something is panic-level wrong.
 	if syspackages.PackageDefault(syspackages.PackageName(ident)) {
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now a constructor call, site S1090.
 		imp := ast.PackageMake(identGid)
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now an arena insert, site S1091.
 		impIdx := prgrm.PackageAdd(imp)
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S1092.
 		newImp, err := prgrm.PackageFromArrayGet(impIdx)
 		if err != nil {
-			CompileErrorStatementFailureAdd(prgrm, err)
+			CompileErrorStatementFailureAdd(compileState, err)
 			return
 		}
 		pkg.ImportAdd(prgrm, newImp)

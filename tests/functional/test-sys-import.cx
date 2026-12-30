@@ -5,12 +5,12 @@ import "sys/regexp"
 
 func main() {
 	var r regexp.Regexp
-	r = regexp.MustCompile("b+")
+	r = regexp.RegularExpressionWithRunFaultCompileFon("b+")
 	var found str
-	found = r.Find("abbbc")
+	found = r.FirstMatchTextFindFof("abbbc")
 	test(found, "bbb", "regexp through sys/regexp")
 
 	var dir str
-	dir = os.GetWorkingDirectory()
+	dir = os.WorkingDirectoryPathReadFof()
 	test(len(dir) > 0, true, "os through sys/os")
 }

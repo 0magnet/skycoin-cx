@@ -17,7 +17,7 @@ package opcodetable
 // number is never reused before the row's reassignable version, computed by
 // LanguageVersionReassignable. Number 0 is never assigned.
 
-// Library numbers. LibraryCount is one past the highest and sizes the per
+// LibraryDefinition numbers. LibraryCount is one past the highest and sizes the per
 // library tables.
 const (
 	LibraryCodeFile            = 1
@@ -46,14 +46,14 @@ const (
 // enables every library the program calls. Decision D17 on skycoin-cx#492.
 const LibraryPolicyEnabledWhenImported = false
 
-// LibraryTable is every system library, in number order. LibraryName is the
+// LibraryTable is every system library, in number order. LibraryDefinitionName is the
 // name --enable and --disable take. Library 3 was process until 2611290003,
 // when it became osproc (decision D170). clock, random and graphics gate
 // opcodes that always ran before (#822), so their opcode numbers did not
 // change and they carry the language version of that time. Read only.
 // CX loads no external library. Each one is wrapped by hand and gated with
 // --enable, and no --unsafe flag to load outside code is planned (#822).
-var LibraryTable = [...]Library{
+var LibraryTable = [...]LibraryDefinition{
 	{LibraryCodeFile, "file", 2611230001, false, false},
 	{LibraryCodeNet, "net", 2611230001, false, false},
 	{LibraryCodeOsproc, "osproc", 2611230001, false, false},
@@ -79,7 +79,7 @@ var LibraryTable = [...]Library{
 // 2611230001, and cipher.KeyPairGenerate was cipher.GenerateKeyPair before
 // 2611240003, see the deprecated rows of OpcodeLifecycleTable. The blocking
 // tcp functions 1 to 4 gave way to the batched net functions in 2611240004.
-// osproc.Run was os.Run before 2611290003. Read only.
+// The number 1 of osproc was os.Run before 2611290003 and osproc.Run before 2612290007. Read only.
 var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	// library, number, name, version added, version deprecated, version reassignable
 	{LibraryCodeFile, 1, "os.GetWorkingDirectory", 2611230001, 2611250005, 2711250001},
@@ -167,7 +167,7 @@ var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	{LibraryCodeNet, 17, "net.UDPReadFrom", 2611240004, 2611250004, 2711250001},
 	{LibraryCodeNet, 18, "net.UDPWriteTo", 2611240004, 2611250004, 2711250001},
 	{LibraryCodeNet, 19, "net.UDPPeerResolve", 2611240004, 2611250004, 2711250001},
-	{LibraryCodeOsproc, 1, "osproc.Run", 2611230001, 0, 0},
+	{LibraryCodeOsproc, 1, "osproc.CommandWithJoinedOutputExecuteFon", 2611230001, 0, 0},
 	{LibraryCodeCipher, 1, "cipher.HashOfBytes", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 2, "cipher.HashStateNew", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 3, "cipher.HashStateWrite", 2611240003, 2611250003, 2711250001},
@@ -177,7 +177,7 @@ var LibraryFunctionLifecycleTable = [...]LibraryFunctionLifecycle{
 	{LibraryCodeCipher, 7, "cipher.SignatureRecoverPubKey", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 8, "cipher.SignatureSign", 2611240003, 2611250003, 2711250001},
 	{LibraryCodeCipher, 9, "cipher.KeyPairGenerate", 2611240003, 2611250003, 2711250001},
-	{LibraryCodeCxshell, 1, "cxshell.Run", 2612010002, 0, 0},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecuteFon", 2612010002, 0, 0},
 }
 
 // libraryFunctionLifecycleNames holds the Name of each row of

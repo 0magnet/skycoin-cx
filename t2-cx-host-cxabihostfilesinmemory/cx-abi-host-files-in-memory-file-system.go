@@ -32,18 +32,18 @@ func errorCommandError(operation sandbox.FileOperationCode, err error) cxabi.CxA
 
 // CxAbiHostFileSystemFileOpenFon opens path. The read and write mode creates a missing file, so
 // a read only open checks before that there is one.
-func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileOpenFon(path []byte, access cxabi.CxAbiFileAccessCode, created bool) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	programPath, fileError := sandbox.PathClean(nil, path)
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileOpenFon(path []byte, access cxabi.CxAbiOsFileDescriptorAccessCode, created bool) (int64, cxabi.CxAbiCommandStructErrorCode) {
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
 	if fileError != nil {
 		return 0, fileErrorCommandError(fileError)
 	}
-	var file filetable.File
+	var file filetable.HostOpenFile
 	if created {
 		file, fileError = sandbox.FileCreate(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	} else {
 		file, fileError = sandbox.FileOpen(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	}
-	if fileError == nil && !created && access != cxabi.CxAbiFileAccessCodeRead {
+	if fileError == nil && !created && access != cxabi.CxAbiOsFileDescriptorAccessCodeRead {
 		if err := file.Close(); err != nil {
 			return 0, errorCommandError(sandbox.FileOperationOpenReadWrite, err)
 		}
@@ -107,7 +107,7 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileByteCountR
 
 // CxAbiHostFileSystemFileRemoveFon removes the file or empty directory at path.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
-	programPath, fileError := sandbox.PathClean(nil, path)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
 	if fileError == nil {
 		fileError = sandbox.FileRemove(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	}
@@ -115,7 +115,7 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileRemoveFon(
 }
 
 // fileAt returns the open file of resource, moved to position from whence.
-func (store *cxAbiHostFilesInMemoryFileSystem) fileAt(resource int64, position int64, whence int) (filetable.File, cxabi.CxAbiCommandStructErrorCode) {
+func (store *cxAbiHostFilesInMemoryFileSystem) fileAt(resource int64, position int64, whence int) (filetable.HostOpenFile, cxabi.CxAbiCommandStructErrorCode) {
 	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
 	if file == nil {
 		return nil, cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)
@@ -124,8 +124,8 @@ func (store *cxAbiHostFilesInMemoryFileSystem) fileAt(resource int64, position i
 	return file, errorCommandError(sandbox.FileOperationRead, err)
 }
 
-// CxAbiHostFileSystemFileBytesSyncFon only checks the file, as memory has no disk.
-func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileBytesSyncFon(resource int64) cxabi.CxAbiCommandStructErrorCode {
+// CxAbiHostFileSystemFileWrittenBytesSyncFon only checks the file, as memory has no disk.
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileWrittenBytesSyncFon(resource int64) cxabi.CxAbiCommandStructErrorCode {
 	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
 	if file == nil {
 		return cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)
@@ -135,7 +135,7 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileBytesSyncF
 
 // CxAbiHostFileSystemDirectoryTreeCreateFon makes the directory and each missing one above it.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryTreeCreateFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
-	programPath, fileError := sandbox.PathClean(nil, path)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
 	if fileError == nil {
 		fileError = sandbox.DirectoryCreate(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	}
@@ -144,16 +144,16 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryTreeC
 
 // CxAbiHostFileSystemDirectoryTreeRemoveFon removes path and everything below it.
 func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryTreeRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
-	programPath, fileError := sandbox.PathClean(nil, path)
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
 	if fileError == nil {
 		fileError = sandbox.DirectoryRemove(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	}
 	return fileErrorCommandError(fileError)
 }
 
-// CxAbiHostFileSystemDirectoryEntriesReadFof returns the sorted names of the entries.
-func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryEntriesReadFof(path []byte) ([]byte, cxabi.CxAbiCommandStructErrorCode) {
-	programPath, fileError := sandbox.PathClean(nil, path)
+// CxAbiHostFileSystemDirectoryEntryNamesReadFon returns the sorted names of the entries.
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryEntryNamesReadFon(path []byte) ([]byte, cxabi.CxAbiCommandStructErrorCode) {
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
 	if fileError != nil {
 		return nil, fileErrorCommandError(fileError)
 	}
@@ -161,8 +161,8 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryEntri
 	return entries, fileErrorCommandError(fileError)
 }
 
-// CxAbiHostFileSystemDirectoryWorkingPathReadFof returns no path, as the files of memory lie in no
+// CxAbiHostFileSystemWorkingDirectoryPathReadFon returns no path, as the files of memory lie in no
 // directory of the computer.
-func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryWorkingPathReadFof() []byte {
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemWorkingDirectoryPathReadFon() []byte {
 	return nil
 }

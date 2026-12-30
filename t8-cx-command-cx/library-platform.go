@@ -8,4 +8,4 @@ import (
 
 // libraryPlatformLibraries is empty outside a browser, where sys/js has no
 // page to reach.
-func libraryPlatformLibraries() []extension.Library { return nil }
+func libraryPlatformLibraries() []extension.RegisteredLibraryDefinition { return nil }

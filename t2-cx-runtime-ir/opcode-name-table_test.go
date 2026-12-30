@@ -9,9 +9,9 @@ import (
 )
 
 // TestFunctionalOpcodeNameTable fails when OpcodeNameTable is not the Opcode constants
-// of ir-opcode.go in order.
+// of cx-ir-opcode.go in order.
 func TestFunctionalOpcodeNameTable(t *testing.T) {
-	file, err := parser.ParseFile(token.NewFileSet(), "ir-opcode.go", nil, 0)
+	file, err := parser.ParseFile(token.NewFileSet(), "cx-ir-opcode.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,11 +34,11 @@ func TestFunctionalOpcodeNameTable(t *testing.T) {
 		}
 	}
 	if len(names) != int(OpcodeCount)+1 {
-		t.Fatalf("ir-opcode.go has %d opcode constants, OpcodeCount is %d", len(names)-1, OpcodeCount)
+		t.Fatalf("cx-ir-opcode.go has %d opcode constants, OpcodeCount is %d", len(names)-1, OpcodeCount)
 	}
 	for op, name := range OpcodeNameTable {
 		if want := OpcodeName(strings.TrimPrefix(names[op], "Opcode")); name != want {
-			t.Errorf("OpcodeNameTable[%d] is %q, ir-opcode.go names it %q", op, name, want)
+			t.Errorf("OpcodeNameTable[%d] is %q, cx-ir-opcode.go names it %q", op, name, want)
 		}
 	}
 }

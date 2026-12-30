@@ -11,8 +11,8 @@ the old loop can still reach, and the check that keeps the list complete.
 ## The run path
 
 The run path is `RunCxAst` in t4-cx-runtime-interpreter and every opcode handler, a
-function with the `OpcodeGoFunction` signature, and every `ProviderCommandRun`
-method, which the host opcodes call through the `hostcommand.Provider`
+function with the `OpcodeGoFunction` signature, and every `HostCommandExecutorCommandExecuteFon`
+method, which the host opcodes call through the `hostcommand.HostCommandExecutor`
 interface (docs/Sandbox.md), followed through static calls into this module.
 `t0-cx-tools-strhot` type checks the packages of the `cx` build with the
 default tags and walks those calls. Interface calls and

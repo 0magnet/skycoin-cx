@@ -39,16 +39,16 @@ func main() { global buffer
 	var i i32
 	var update i32
 	for update = 0; update < 10; update++ {
-		count = net.Update(0)
+		count = net.SocketEventBatchUpdateFon(0)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.ReadyNext()
+			handle, trigger, message, detail = net.SocketEventNextReadFon()
 			if trigger == net.TriggerData {
-				length = net.Read(handle, message, buffer, 0)
-				queued = net.Write(handle, buffer, 1)
+				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
+				queued = net.SocketSendQueueBytesAppendFon(handle, buffer, 1)
 			}
 		}
-		count = net.ReadyCount()
-		clock = net.Clock()
+		count = net.SocketEventUnreadCountReadFof()
+		clock = net.SocketEventBatchTimeInMillisecondsReadFof()
 	}
 }
 `
@@ -57,7 +57,7 @@ func main() { global buffer
 // side to plain Go peers on loopback and returns its net library and the peers.
 func runNetPeers(t *testing.T, count int) (*networkbatch.NetState, []net.Conn) {
 	t.Helper()
-	netState, err := networkbatch.NetRunStart(networkbatch.NetModeLive, hostpath.NetReplayRecordFile{})
+	netState, err := networkbatch.NetRunStart(networkbatch.NetModeLive, hostpath.NetCommandOutputFile{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func runNetPeers(t *testing.T, count int) (*networkbatch.NetState, []net.Conn) {
 	connected := 0
 	deadline := time.Now().Add(5 * time.Second)
 	for connected < count && time.Now().Before(deadline) {
-		netState.NetUpdate(20)
+		netState.NetSocketEventBatchUpdateFon(20)
 		for {
 			_, trigger, _, _ := netState.NetReadyNext()
 			if trigger == networkbatch.NetTriggerNone {
@@ -127,18 +127,19 @@ func runNetEchoed(t *testing.T, peers []net.Conn) {
 // TestFunctionalRunNetAllocs fails when an update, a ready read, a read or a write of
 // the net library allocates Go memory on the old loop (#407, #508).
 func TestFunctionalRunNetAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	netState, peers := runNetPeers(t, 4)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
-		core.LibrariesEnabledResolve(astbuild.AST)
-		astbuild.AST.ProgramNet = netState
-		interpreter.RunPrepare(astbuild.AST)
-		compiled = append(compiled, astbuild.AST)
+		compileRunProgram(t, compileState, runBenchProgram{name: "net", source: runNetSource})
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
+		core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+		compileState.CxCompileStateAst.ProgramRun.CxIrRunNet = netState
+		interpreter.RunPrepare(compileState.CxCompileStateAst)
+		compiled = append(compiled, compileState.CxCompileStateAst)
 	}
 	payload := []byte("ab")
 	next := 0
@@ -157,23 +158,24 @@ func TestFunctionalRunNetAllocs(t *testing.T) {
 
 // TestFunctionalRunVmNetAllocs is TestFunctionalRunNetAllocs on vm, which must lower the program.
 func TestFunctionalRunVmNetAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	netState, peers := runNetPeers(t, 4)
-	compileRunProgram(t, runBenchProgram{name: "net", source: runNetSource})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	compileRunProgram(t, compileState, runBenchProgram{name: "net", source: runNetSource})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
-	machine.MachineNet = netState
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
+	machine.CxIrVirtualMachineNet = netState
 	payload := []byte("ab")
 	allocs := testing.AllocsPerRun(3, func() {
 		runNetSend(netState, peers, payload)
-		machine.Reset()
-		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		machine.CxIrVirtualMachineResetFon()
+		if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})

@@ -13,36 +13,31 @@ func scopeGlobalNameText(prgrm *ast.CXProgram, globalName ScopeGlobalName) ast.C
 	return prgrm.CXProgramNameText(globalName.Package) + "." + prgrm.CXProgramNameText(globalName.GlobalName)
 }
 
-var scopeGlobals scopeGlobalsState
-
-// ScopeGlobalsInitializer is set while the compiler parses the value of a
-// global as the body of a function of its own, which declares no globals.
-var ScopeGlobalsInitializer bool
-
 // ScopeGlobalsBegin starts the global statements of the function fnIdx,
 // whose header the parser just read.
-func ScopeGlobalsBegin(fnIdx ast.CXFunctionGid) {
-	fn := AST.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
-	scopeGlobals = scopeGlobalsState{function: fnIdx, active: !ScopeGlobalsInitializer, maskingWarning: importScopedDirectiveMasking(fn.FileName, fn.FileLine), errorCountBegin: AST.CXProgramCompileErrorCount()}
-	importScopedBegin()
+func ScopeGlobalsBegin(compileState *CxCompileState, fnIdx ast.CXFunctionGid) {
+	fn := compileState.CxCompileStateAst.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
+	compileState.cxCompileStateScopeGlobals = scopeGlobalsState{function: fnIdx, active: !compileState.CxCompileStateScopeGlobalsInitializer, maskingWarning: importScopedDirectiveMasking(compileState, fn.FileName, fn.FileLine), errorCountBegin: compileState.CxCompileStateAst.CXProgramCompileErrorCount()}
+	importScopedBegin(compileState)
 }
 
 // ScopeGlobalsStatementSeen records that the function body has a statement,
 // after which a global statement is out of place.
-func ScopeGlobalsStatementSeen() {
-	scopeGlobals.statementSeen = true
+func ScopeGlobalsStatementSeen(compileState *CxCompileState) {
+	compileState.cxCompileStateScopeGlobals.statementSeen = true
 }
 
 // ScopeGlobalsDeclare records `global names` at line and column, braceDepth
 // braces deep, which must be among the first statements of the body.
-func ScopeGlobalsDeclare(prgrm *ast.CXProgram, names []ScopeGlobalName, braceDepth int, line int, column int) {
-	if !scopeGlobals.active || scopeGlobals.statementSeen || braceDepth != 1 {
-		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationPlacement, CurrentFile, line, column, ast.CompileErrorOperands{})
+func ScopeGlobalsDeclare(compileState *CxCompileState, names []ScopeGlobalName, braceDepth int, line int, column int) {
+	prgrm := compileState.CxCompileStateAst
+	if !compileState.cxCompileStateScopeGlobals.active || compileState.cxCompileStateScopeGlobals.statementSeen || braceDepth != 1 {
+		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationPlacement, compileState.CxCompileStateFile, line, column, ast.CompileErrorOperands{})
 		return
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 	for _, globalName := range names {
@@ -50,38 +45,38 @@ func ScopeGlobalsDeclare(prgrm *ast.CXProgram, names []ScopeGlobalName, braceDep
 		if globalName.Package != stringpool.StringGidNil {
 			imported, err := pkg.ImportGet(prgrm, globalName.Package)
 			if err != nil {
-				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationPackageMissing, CurrentFile, globalName.Line, globalName.Column, ast.CompileErrorOperands{int64(globalName.Package), ast.CompileErrorOperandIntern(prgrm, scopeGlobalNameText(prgrm, globalName))})
+				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationPackageMissing, compileState.CxCompileStateFile, globalName.Line, globalName.Column, ast.CompileErrorOperands{int64(globalName.Package), ast.CompileErrorOperandIntern(prgrm, scopeGlobalNameText(prgrm, globalName))})
 				continue
 			}
 			target = imported
 		}
 		// A global an import into scope brings in is declared by its name alone.
 		if globalName.Package == stringpool.StringGidNil {
-			if source := importScopedGlobalPackage(prgrm, pkg, globalName.GlobalName); source != nil {
+			if source := importScopedGlobalPackage(compileState, pkg, globalName.GlobalName); source != nil {
 				target = source
 			}
 		}
 		if _, err := target.GlobalGet(prgrm, globalName.GlobalName); err != nil {
 			if !prgrm.CXProgramImportFailed(target.NameGid) {
-				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationMissing, CurrentFile, globalName.Line, globalName.Column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, scopeGlobalNameText(prgrm, globalName)), int64(target.NameGid)})
+				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationMissing, compileState.CxCompileStateFile, globalName.Line, globalName.Column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, scopeGlobalNameText(prgrm, globalName)), int64(target.NameGid)})
 			}
 			continue
 		}
 		key := SymbolTableKey{SymbolTableKeyPackage: target.NameGid, SymbolTableKeyName: globalName.GlobalName}
-		if scopeGlobalsDeclared(key) != nil {
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationRepeated, CurrentFile, globalName.Line, globalName.Column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, scopeGlobalNameText(prgrm, globalName))})
+		if scopeGlobalsDeclared(compileState, key) != nil {
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclarationRepeated, compileState.CxCompileStateFile, globalName.Line, globalName.Column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, scopeGlobalNameText(prgrm, globalName))})
 			continue
 		}
-		scopeGlobals.declarations = append(scopeGlobals.declarations, scopeGlobalDeclaration{key: key, globalName: globalName})
+		compileState.cxCompileStateScopeGlobals.declarations = append(compileState.cxCompileStateScopeGlobals.declarations, scopeGlobalDeclaration{key: key, globalName: globalName})
 	}
 }
 
 // scopeGlobalsDeclared returns the declaration of the global key in the
 // function being parsed, nil when it has none.
-func scopeGlobalsDeclared(key SymbolTableKey) *scopeGlobalDeclaration {
-	for index := range scopeGlobals.declarations {
-		if scopeGlobals.declarations[index].key == key {
-			return &scopeGlobals.declarations[index]
+func scopeGlobalsDeclared(compileState *CxCompileState, key SymbolTableKey) *scopeGlobalDeclaration {
+	for index := range compileState.cxCompileStateScopeGlobals.declarations {
+		if compileState.cxCompileStateScopeGlobals.declarations[index].key == key {
+			return &compileState.cxCompileStateScopeGlobals.declarations[index]
 		}
 	}
 	return nil
@@ -89,37 +84,38 @@ func scopeGlobalsDeclared(key SymbolTableKey) *scopeGlobalDeclaration {
 
 // scopeGlobalsCheckBegin starts checking the uses of globals in fnIdx, when
 // the parser read its header.
-func scopeGlobalsCheckBegin(fnIdx ast.CXFunctionGid) {
-	scopeGlobals.checking = scopeGlobals.active && scopeGlobals.function == fnIdx
+func scopeGlobalsCheckBegin(compileState *CxCompileState, fnIdx ast.CXFunctionGid) {
+	compileState.cxCompileStateScopeGlobals.checking = compileState.cxCompileStateScopeGlobals.active && compileState.cxCompileStateScopeGlobals.function == fnIdx
 }
 
 // scopeGlobalsUse records that the function uses the global ident of symPkg
 // at details. A global the function did not declare is a compile error once.
 // A const needs no declaration (skycoin-cx#683).
-func scopeGlobalsUse(prgrm *ast.CXProgram, symPkg *ast.CXPackage, ident stringpool.StringGid, details ast.CXArgumentDebugGid) {
-	if !scopeGlobals.checking {
+func scopeGlobalsUse(compileState *CxCompileState, symPkg *ast.CXPackage, ident stringpool.StringGid, details ast.CXArgumentDebugGid) {
+	prgrm := compileState.CxCompileStateAst
+	if !compileState.cxCompileStateScopeGlobals.checking {
 		return
 	}
 	key := SymbolTableKey{SymbolTableKeyPackage: symPkg.NameGid, SymbolTableKeyName: ident}
-	if declaration := scopeGlobalsDeclared(key); declaration != nil {
+	if declaration := scopeGlobalsDeclared(compileState, key); declaration != nil {
 		declaration.used = true
 		return
 	}
 	if prgrm.CXProgramGlobalConstant(ast.CXPackageIndex(symPkg.Index), ident) {
 		return
 	}
-	if scopeGlobals.reported[key] {
+	if compileState.cxCompileStateScopeGlobals.reported[key] {
 		return
 	}
-	if scopeGlobals.reported == nil {
-		scopeGlobals.reported = make(map[SymbolTableKey]bool)
+	if compileState.cxCompileStateScopeGlobals.reported == nil {
+		compileState.cxCompileStateScopeGlobals.reported = make(map[SymbolTableKey]bool)
 	}
-	scopeGlobals.reported[key] = true
+	compileState.cxCompileStateScopeGlobals.reported[key] = true
 	text := prgrm.CXProgramNameText(ident)
 	if pkg, err := prgrm.CurrentPackageGet(); err == nil && pkg.NameGid != symPkg.NameGid {
 		text = prgrm.CXProgramNameText(symPkg.NameGid) + "." + text
 	}
-	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(scopeGlobals.function)
+	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(compileState.cxCompileStateScopeGlobals.function)
 	textGid := ast.CompileErrorOperandIntern(prgrm, text)
 	prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeGlobalUndeclared, details, ast.CompileErrorOperands{int64(fn.NameGid), textGid, textGid})
 }
@@ -127,24 +123,26 @@ func scopeGlobalsUse(prgrm *ast.CXProgram, symPkg *ast.CXPackage, ident stringpo
 // scopeGlobalsEnd reports the declared globals the function did not use and
 // ends its global statements. After an error in the body it reports none,
 // as an expression that failed may hold the use.
-func scopeGlobalsEnd(prgrm *ast.CXProgram) {
-	if scopeGlobals.checking {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(scopeGlobals.function)
-		bodyFailed := prgrm.CXProgramCompileErrorCount() != scopeGlobals.errorCountBegin
-		for _, declaration := range scopeGlobals.declarations {
+func scopeGlobalsEnd(compileState *CxCompileState) {
+	prgrm := compileState.CxCompileStateAst
+	if compileState.cxCompileStateScopeGlobals.checking {
+		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(compileState.cxCompileStateScopeGlobals.function)
+		bodyFailed := prgrm.CXProgramCompileErrorCount() != compileState.cxCompileStateScopeGlobals.errorCountBegin
+		for _, declaration := range compileState.cxCompileStateScopeGlobals.declarations {
 			if !declaration.used && !bodyFailed {
 				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalDeclaredUnused, fn.FileName, declaration.globalName.Line, declaration.globalName.Column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, scopeGlobalNameText(prgrm, declaration.globalName)), int64(fn.NameGid)})
 			}
 		}
-		scopeGlobals = scopeGlobalsState{}
+		compileState.cxCompileStateScopeGlobals = scopeGlobalsState{}
 	}
-	importScopedBegin()
+	importScopedBegin(compileState)
 }
 
 // scopeShadowCheck reports a local, parameter or result named like a global,
 // import, function or type of pkg, or a variable of an outer scope (#486).
-func scopeShadowCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, pkg *ast.CXPackage, typeSig *ast.CXTypeSignature) {
-	if !scopeGlobals.checking {
+func scopeShadowCheck(compileState *CxCompileState, symbolTable *SymbolTable, pkg *ast.CXPackage, typeSig *ast.CXTypeSignature) {
+	prgrm := compileState.CxCompileStateAst
+	if !compileState.cxCompileStateScopeGlobals.checking {
 		return
 	}
 	variableName := StripNameNumber(prgrm, typeSig.NameGid)
@@ -162,7 +160,7 @@ func scopeShadowCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, pkg *ast.C
 		return
 	}
 	if fnIdx, found := pkg.Functions[variableName]; found {
-		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionGet(fnIdx)
+		fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeShadowFunction, typeSig.ArgDetails, operands(fn.FileName, fn.FileLine, fn.FileColumn))
 		return
 	}
@@ -180,15 +178,5 @@ func scopeShadowCheck(prgrm *ast.CXProgram, symbolTable *SymbolTable, pkg *ast.C
 			return
 		}
 	}
-	importScopedMaskCheck(prgrm, pkg, typeSig, variableName)
-}
-
-// ScopeStateReset clears what a compile that ended early left of its function,
-// its scoped imports and its directives, before the next compile.
-func ScopeStateReset() {
-	scopeGlobals = scopeGlobalsState{}
-	ScopeGlobalsInitializer = false
-	importScoped = importScopedState{}
-	importScopedDirectives = nil
-	importScopedNamesPending = nil
+	importScopedMaskCheck(compileState, pkg, typeSig, variableName)
 }

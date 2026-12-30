@@ -15,11 +15,11 @@ import (
 
 // fileLogTestRandomOperation returns a random operation in redo-only form,
 // built from what the driver holds. It may conflict, as a real caller's can.
-func fileLogTestRandomOperation(random *rand.Rand, driver *filelogdriver.FileLogDriver) filelogre.FileLogReOperation {
+func fileLogTestRandomOperation(random *rand.Rand, driver *filelogdriver.FileLogFileTreeInMemory) filelogre.FileLogReOperation {
 	fileTree := driver.FileTreeCopy()
 	var files, directories []filelogdriver.FileLogPathText
 	for entryPath, entry := range fileTree.Entries {
-		if entry.Directory {
+		if entry.FileLogFileTreeNodeDirectory {
 			directories = append(directories, entryPath)
 		} else {
 			files = append(files, entryPath)
@@ -58,33 +58,33 @@ func fileLogTestRandomOperation(random *rand.Rand, driver *filelogdriver.FileLog
 					{RelativePathText: "inner/file", PermissionCode: 0o644, Bytes: randomText()},
 				}
 			}
-			return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindDirectoryCreate, DirectoryCreate: filelogre.FileLogReOperationDirectoryCreate{PathText: childPath(), CreatedDirectory: created}}
+			return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryCreate, DirectoryCreate: filelogre.FileLogReOperationDirectoryCreate{PathText: childPath(), CreatedDirectory: created}}
 		}
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileCreate, FileCreate: filelogre.FileLogReOperationFileCreate{PathText: childPath(), CreatedFile: filelogdriver.FileLogFileSnapshot{Bytes: randomText(), PermissionCode: permission}}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileCreate, FileCreate: filelogre.FileLogReOperationFileCreate{PathText: childPath(), CreatedFile: filelogdriver.FileLogFileSnapshot{Bytes: randomText(), PermissionCode: permission}}}
 	}
 	file := files[random.IntN(len(files))]
-	content := fileTree.Entries[file].Bytes
+	content := fileTree.Entries[file].FileLogFileTreeNodeBytes
 	switch random.IntN(9) {
 	case 0:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: file, TargetPathText: childPath()}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: file, TargetPathText: childPath()}}
 	case 1:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileTextDeltaApply, FileTextDeltaApply: filelogre.FileLogReOperationFileTextDeltaApply{PathText: file, Hunks: filelogre.FileLogTextDeltaHunksCompute(content, randomText())}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileTextDeltaApply, FileTextDeltaApply: filelogre.FileLogReOperationFileTextDeltaApply{PathText: file, Hunks: filelogre.FileLogTextDeltaHunksCompute(content, randomText())}}
 	case 2:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: file, Bytes: randomBytes(16)}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: file, Bytes: randomBytes(16)}}
 	case 3:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesInsert, FileBytesInsert: filelogre.FileLogReOperationFileBytesInsert{PathText: file, OffsetIndex: random.IntN(len(content) + 1), Bytes: randomBytes(16)}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesInsert, FileBytesInsert: filelogre.FileLogReOperationFileBytesInsert{PathText: file, OffsetIndex: random.IntN(len(content) + 1), Bytes: randomBytes(16)}}
 	case 4:
 		offset := random.IntN(len(content) + 1)
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: file, OffsetIndex: offset, RemovedByteCount: random.IntN(len(content) - offset + 1)}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: file, OffsetIndex: offset, RemovedByteCount: random.IntN(len(content) - offset + 1)}}
 	case 5:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: file}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: file}}
 	case 6:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: directories[random.IntN(len(directories))]}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: directories[random.IntN(len(directories))]}}
 	case 7:
 		every := append(files, directories...)
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: every[random.IntN(len(every))], PermissionCode: permission}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: every[random.IntN(len(every))], PermissionCode: permission}}
 	}
-	return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: file, TargetPathText: files[random.IntN(len(files))]}}
+	return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: file, TargetPathText: files[random.IntN(len(files))]}}
 }
 
 // TestFunctionalFileLogUnRandomOperations applies random operations in both sequences, then
@@ -94,18 +94,18 @@ func TestFunctionalFileLogUnRandomOperations(t *testing.T) {
 		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) {
 			random := rand.New(rand.NewPCG(seed, 1))
 			empty := filelogdriver.FileLogFileTreeEmptyCreate()
-			unDriver, err := filelogdriver.FileLogDriverCreate(empty)
+			unDriver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(empty)
 			if err != nil {
 				t.Fatal(err)
 			}
-			reDriver, err := filelogdriver.FileLogDriverCreate(empty)
+			reDriver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(empty)
 			if err != nil {
 				t.Fatal(err)
 			}
 			var unSequence FileLogUnOperationPairSequence
 			var reSequence filelogre.FileLogReOperationSequence
 			hashes := [][sha256.Size]byte{unDriver.FileTreeHashBytes()}
-			kinds := map[filelogre.FileLogReOperationKind]bool{}
+			kinds := map[filelogre.FileLogReOperationTypeCode]bool{}
 			for range 300 {
 				operation := fileLogTestRandomOperation(random, unDriver)
 				if err := unSequence.OperationApplyAppend(unDriver, operation); err != nil {
@@ -114,7 +114,7 @@ func TestFunctionalFileLogUnRandomOperations(t *testing.T) {
 				if err := reSequence.OperationApplyAppend(reDriver, operation); err != nil {
 					t.Fatal("Re sequence refused what the Un sequence took:", err)
 				}
-				kinds[operation.Kind] = true
+				kinds[operation.TypeCode] = true
 				hashes = append(hashes, unDriver.FileTreeHashBytes())
 				if random.IntN(25) == 0 {
 					reSequence.FileTreeAtOperationIndexAppend(reDriver)
@@ -160,7 +160,7 @@ func TestFunctionalFileLogUnRandomOperations(t *testing.T) {
 					t.Fatalf("replay from treeAtIndex %d at %d: %v", treeIndex, treeAtIndex.OperationIndex, err)
 				}
 			}
-			buildDriver, err := filelogdriver.FileLogDriverCreate(empty)
+			buildDriver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(empty)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -186,14 +186,14 @@ func TestFunctionalFileLogUnRandomOperations(t *testing.T) {
 func TestFunctionalFileLogUnOperationPairSequencePlayConflict(t *testing.T) {
 	driver := fileLogTestDriver(t)
 	var unSequence FileLogUnOperationPairSequence
-	if err := unSequence.OperationApplyAppend(driver, filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/log.bin", Bytes: []byte{1}}}); err != nil {
+	if err := unSequence.OperationApplyAppend(driver, filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/log.bin", Bytes: []byte{1}}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := unSequence.OperationBackwardPlay(driver); err != nil {
 		t.Fatal(err)
 	}
 	// Another writer changes the file, so the appended operation no longer fits.
-	if err := filelogre.FileLogReOperationApply(driver, filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/log.bin", Bytes: []byte{2}}}); err != nil {
+	if err := filelogre.FileLogReOperationApply(driver, filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/log.bin", Bytes: []byte{2}}}); err != nil {
 		t.Fatal(err)
 	}
 	before := driver.FileTreeHashBytes()

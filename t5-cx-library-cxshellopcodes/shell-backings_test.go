@@ -56,12 +56,12 @@ func treeHash(t *testing.T, fileSystem sandbox.FileSystem) string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		slices.SortFunc(entries, func(left, right sandbox.FileSystemEntry) int {
-			return strings.Compare(string(left.FileSystemEntryName), string(right.FileSystemEntryName))
+		slices.SortFunc(entries, func(left, right sandbox.FileSystemDirectoryEntry) int {
+			return strings.Compare(string(left.FileSystemDirectoryEntryName), string(right.FileSystemDirectoryEntryName))
 		})
 		for _, entry := range entries {
-			child := path.Join(name, string(entry.FileSystemEntryName))
-			if entry.FileSystemEntryDirectory {
+			child := path.Join(name, string(entry.FileSystemDirectoryEntryName))
+			if entry.FileSystemDirectoryEntryDirectory {
 				hash.Write([]byte("d " + child + "\n"))
 				walk(child)
 				continue
@@ -103,7 +103,7 @@ func TestFunctionalDeterministicBackings(t *testing.T) {
 	var firstStdout cxshell.RunOutputText
 	var firstHash string
 	for i, fileSystem := range backings {
-		code, stdout, stderr := cxshell.RunText(context.Background(), shellTestScript, cxshell.Options{OptionsFileSystem: fileSystem, OptionsClock: 1764547200})
+		code, stdout, stderr := cxshell.RunText(context.Background(), shellTestScript, cxshell.ShellScriptOptions{ShellScriptOptionsFileSystem: fileSystem, ShellScriptOptionsClock: 1764547200})
 		if code != 0 {
 			t.Fatalf("%s: exit %d, stderr %q", fileSystem.FileSystemName(), code, stderr)
 		}
@@ -165,7 +165,7 @@ func TestFunctionalSandboxEscape(t *testing.T) {
 		`awk 'BEGIN { system("echo x > ` + filepath.ToSlash(outside) + `/made") }'`, `awk 'BEGIN { print "x" | "cat > ` + filepath.ToSlash(outside) + `/touched" }'`,
 	}
 	for _, script := range scripts {
-		code, stdout, stderr := cxshell.RunText(context.Background(), cxshell.ScriptText(script), cxshell.Options{OptionsFileSystem: osBacking})
+		code, stdout, stderr := cxshell.RunText(context.Background(), cxshell.ScriptText(script), cxshell.ShellScriptOptions{ShellScriptOptionsFileSystem: osBacking})
 		if strings.Contains(string(stdout+stderr), "SECRET") || strings.Contains(string(stdout), "secret") {
 			t.Errorf("%s: exit %d leaked the host: stdout %q stderr %q", script, code, stdout, stderr)
 		}

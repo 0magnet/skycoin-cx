@@ -16,17 +16,17 @@ import "sys/os"
 import "sys/string"
 
 func main() {
-	var file i32 = os.Create("out.txt")
-	var done bool = os.WriteUI8Slice(file, string.BytesOfString("text\n"))
-	var position i64 = os.Seek(file, 0L, 0)
-	done = os.Sync(file)
-	done = os.Close(file)
-	text, found := os.ReadAllText("out.txt")
-	done = os.Remove("out.txt")
-	done = os.DirectoryCreate("tree/leaf")
-	names, listed := os.DirectoryList("tree")
-	done = os.DirectoryRemove("tree")
-	var directory str = os.GetWorkingDirectory()
+	var file i32 = os.FileCreateFon("out.txt")
+	var done bool = os.FileDescriptorUi8SliceWriteFon(file, string.StringToBytesConvertFof("text\n"))
+	var position i64 = os.FileDescriptorOffsetSetFon(file, 0L, 0)
+	done = os.FileDescriptorSyncFon(file)
+	done = os.FileDescriptorCloseFon(file)
+	text, found := os.FileTextReadFof("out.txt")
+	done = os.FileRemoveFon("out.txt")
+	done = os.DirectoryTreeCreateFon("tree/leaf")
+	names, listed := os.DirectoryEntryNamesReadFof("tree")
+	done = os.DirectoryTreeRemoveFon("tree")
+	var directory str = os.WorkingDirectoryPathReadFof()
 }
 `
 

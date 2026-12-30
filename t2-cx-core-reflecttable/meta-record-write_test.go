@@ -7,20 +7,20 @@ import (
 // metaTestTable is a table with the scalars i32 and i64 and the room of a
 // program that calls the meta library.
 func metaTestTable() ([]byte, int64, int64) {
-	var builder Builder
-	builder.BuilderMetaRoom = true
-	i32 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSizeBytes: 4, TypeAlignment: 4, TypeName: builder.BuilderTypeNames.NamePoolIntern("i32"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
-	i64 := builder.BuilderTypeAdd(Type{TypeKind: KindScalar, TypeSizeBytes: 8, TypeAlignment: 8, TypeName: builder.BuilderTypeNames.NamePoolIntern("i64"), TypeElement: -1, TypeElementCount: -1, TypeFunction: -1})
-	table := builder.BuilderEncode()
-	return table, TypeOfIndex(table, i32), TypeOfIndex(table, i64)
+	var builder ReflectTableBuilder
+	builder.ReflectTableBuilderMetaRoom = true
+	i32 := builder.ReflectTableBuilderTypeAddFon(ReflectTableType{ReflectTableTypeKind: CxTypeKindScalar, ReflectTableTypeSizeBytes: 4, ReflectTableTypeAlignment: 4, ReflectTableTypeName: builder.ReflectTableBuilderTypeNames.NamePoolIntern("i32"), ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1})
+	i64 := builder.ReflectTableBuilderTypeAddFon(ReflectTableType{ReflectTableTypeKind: CxTypeKindScalar, ReflectTableTypeSizeBytes: 8, ReflectTableTypeAlignment: 8, ReflectTableTypeName: builder.ReflectTableBuilderTypeNames.NamePoolIntern("i64"), ReflectTableTypeElement: -1, ReflectTableTypeElementCount: -1, ReflectTableTypeFunction: -1})
+	table := builder.ReflectTableBuilderEncodeFof()
+	return table, ReflectTableTypeByIndexReadFof(table, i32), ReflectTableTypeByIndexReadFof(table, i64)
 }
 
 // A table without room takes no record. Only a program that calls the meta
 // library gets room, so no program calls meta on a table without it.
 func TestUnreachableAssertMetaRoomMissing(t *testing.T) {
 	table := testTable()
-	i32 := TypeOfIndex(table, 0)
-	if StringPoolTextAppend(table, []byte("new")) != 0 || ArrayTypeCreate(table, i32, 7) != 0 || FunctionDefinitionBegin(table, StructFieldNameGet(table, TypeOfIndex(table, 2), 0)) != 0 {
+	i32 := ReflectTableTypeByIndexReadFof(table, 0)
+	if StringPoolTextAppend(table, []byte("new")) != 0 || ArrayTypeCreate(table, i32, 7) != 0 || ReflectTableFunctionDefinitionStartFon(table, StructFieldNameGet(table, ReflectTableTypeByIndexReadFof(table, 2), 0)) != 0 {
 		t.Error("a table without room took a record")
 	}
 }

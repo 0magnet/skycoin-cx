@@ -11,17 +11,17 @@ import (
 
 // machineHostProviderDefault gives no provider in a build without the file
 // library.
-func machineHostProviderDefault() hostcommand.Provider {
+func machineHostProviderDefault() hostcommand.HostCommandExecutor {
 	return nil
 }
 
 // fileOpcodeRun does nothing in a build without the file library, which
 // refuses a program that uses it before it runs (decision D119).
-func (machine *Machine) fileOpcodeRun(op ir.Opcode, memory []byte, offset uint32) Stop {
+func (machine *CxIrVirtualMachine) fileOpcodeRun(op ir.CxIrOpcode, memory []byte, offset uint32) CxIrRunStopCode {
 	return stopSlow
 }
 
 // fileLogOutputFlushNeeded is false in a build without a file log.
-func (machine *Machine) fileLogOutputFlushNeeded() bool {
+func (machine *CxIrVirtualMachine) fileLogOutputFlushNeeded() bool {
 	return false
 }

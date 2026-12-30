@@ -7,4 +7,6 @@ type NameLanguageName string
 const (
 	NameLanguageGo NameLanguageName = "go"
 	NameLanguageCX NameLanguageName = "cx"
+	// NameLanguageDocker is a Docker file, whose own name is checked.
+	NameLanguageDocker NameLanguageName = "docker"
 )

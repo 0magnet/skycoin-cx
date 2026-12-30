@@ -19,6 +19,7 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 // compileDamagedEnv names the source file a child of TestIntegrationCompileDamagedSource
@@ -39,14 +40,14 @@ var compileDamagedTokens = []string{
 
 // compileDamagedChild compiles the file of compileDamagedEnv and exits with
 // the exit code of cx, outside the test framework.
-func compileDamagedChild(path string) {
+func compileDamagedChild(compileState *astbuild.CxCompileState, path string) {
 	source, err := os.ReadFile(path)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(valuetypes.CXInternalError)
 	}
-	initProgram()
-	if err := compileSourceStrings([]ast.CXSourceFilePathText{ast.CXSourceFilePathText(filepath.Base(path))}, []string{string(source)}); err != nil {
+	initProgram(compileState)
+	if err := compileSourceStrings(compileState, []ast.CXSourceFilePathText{ast.CXSourceFilePathText(filepath.Base(path))}, []string{string(source)}); err != nil {
 		os.Exit(valuetypes.CXCompilationError)
 	}
 	os.Exit(valuetypes.CXSuccess)

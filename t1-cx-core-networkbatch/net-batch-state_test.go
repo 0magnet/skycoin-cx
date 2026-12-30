@@ -26,7 +26,7 @@ type testEntry struct {
 // testUpdate runs one update and returns its entries.
 func testUpdate(t *testing.T, s *NetState, waitMilliseconds int32) []testEntry {
 	t.Helper()
-	count := s.NetUpdate(waitMilliseconds)
+	count := s.NetSocketEventBatchUpdateFon(waitMilliseconds)
 	if count < 0 {
 		t.Fatal("the replay record has no more updates")
 	}
@@ -97,10 +97,10 @@ func testPayload(entries []testEntry, handle int32) string {
 
 func testRunStart(t *testing.T, mode NetMode, recordPathText string) *NetState {
 	t.Helper()
-	var recordFile hostpath.NetReplayRecordFile
+	var recordFile hostpath.NetCommandOutputFile
 	if recordPathText != "" {
 		var err error
-		if recordFile, err = hostpath.NetReplayRecordFileNew(recordPathText); err != nil {
+		if recordFile, err = hostpath.NetCommandOutputFileMakeFof(recordPathText); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -355,12 +355,12 @@ func TestIntegrationNetRecordReplayPayloadBytes(t *testing.T) {
 // replays it with the same program and compares the entries.
 func testRecordReplay(t *testing.T, request string, reply string) {
 	path := filepath.Join(t.TempDir(), "echo.netreplay")
-	s := testRunStart(t, NetModeRecord, path)
+	s := testRunStart(t, NetModeCommandOutputFileWrite, path)
 	live := testEchoPayloads(t, s, request, reply)
 	updates := s.netUpdateCount
 	s.NetRunStop()
 
-	s = testRunStart(t, NetModeReplay, path)
+	s = testRunStart(t, NetModeCommandOutputFileRead, path)
 	if s.NetReplayUpdatesLeft() != int(updates) {
 		t.Fatalf("record holds %d updates, the run made %d", s.NetReplayUpdatesLeft(), updates)
 	}
@@ -383,7 +383,7 @@ func testRecordReplay(t *testing.T, request string, reply string) {
 	if fmt.Sprint(live) != fmt.Sprint(replayed) {
 		t.Fatalf("replay differs\nlive     %+v\nreplayed %+v", live, replayed)
 	}
-	if s.NetUpdate(0) != -1 {
+	if s.NetSocketEventBatchUpdateFon(0) != -1 {
 		t.Fatal("an update past the end of the record")
 	}
 }
@@ -421,7 +421,7 @@ func testPairs(t testing.TB, s *NetState, count int) map[int32]net.Conn {
 			s.NetTCPDial([]byte(address))
 			dialing++
 		}
-		s.NetUpdate(20)
+		s.NetSocketEventBatchUpdateFon(20)
 		for {
 			handle, trigger, _, detail := s.NetReadyNext()
 			if trigger == NetTriggerNone {
@@ -452,7 +452,7 @@ func testPairs(t testing.TB, s *NetState, count int) map[int32]net.Conn {
 	for _, handle := range handles {
 		s.NetWrite(handle, []byte{byte(handle), byte(handle >> 8)})
 	}
-	s.NetUpdate(0)
+	s.NetSocketEventBatchUpdateFon(0)
 	for i := 0; i < count; i++ {
 		conn := <-accepted
 		var id [2]byte
@@ -492,8 +492,8 @@ func TestIntegrationNetUpdateWorkGrowsWithReady(t *testing.T) {
 			}
 			testReadyWait(s, ready)
 			before := s.NetUpdateWork
-			s.NetUpdate(0)
-			s.NetUpdate(0)
+			s.NetSocketEventBatchUpdateFon(0)
+			s.NetSocketEventBatchUpdateFon(0)
 			work[[2]int{count, ready}] = s.NetUpdateWork - before
 		}
 		for _, peer := range peers {
@@ -523,7 +523,7 @@ func TestIntegrationNetUpdateAllocs(t *testing.T) {
 			peer.Write(payload)
 		}
 		testReadyWait(s, len(peers))
-		s.NetUpdate(0)
+		s.NetSocketEventBatchUpdateFon(0)
 		for {
 			handle, trigger, messageID, _ := s.NetReadyNext()
 			if trigger == NetTriggerNone {
@@ -548,7 +548,7 @@ func BenchmarkNetUpdate(b *testing.B) {
 				continue
 			}
 			b.Run(fmt.Sprintf("sockets=%d/ready=%d", count, ready), func(b *testing.B) {
-				s, err := NetRunStart(NetModeLive, hostpath.NetReplayRecordFile{})
+				s, err := NetRunStart(NetModeLive, hostpath.NetCommandOutputFile{})
 				if err != nil {
 					b.Fatal(err)
 				}
@@ -569,7 +569,7 @@ func BenchmarkNetUpdate(b *testing.B) {
 					}
 					testReadyWait(s, ready)
 					b.StartTimer()
-					s.NetUpdate(0)
+					s.NetSocketEventBatchUpdateFon(0)
 				}
 				b.StopTimer()
 				for _, peer := range peers {
@@ -611,11 +611,11 @@ func TestIntegrationNetStopRequest(t *testing.T) {
 				payload := make([]byte, NetSendSizeBytes)
 				for range 1 << 14 {
 					if !stalled {
-						s.NetUpdate(60_000)
+						s.NetSocketEventBatchUpdateFon(60_000)
 						return
 					}
 					s.NetWrite(handle, payload)
-					s.NetUpdate(0)
+					s.NetSocketEventBatchUpdateFon(0)
 				}
 			}()
 			select {

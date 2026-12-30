@@ -1,7 +1,7 @@
 package cxabi
 
 // CxAbiHostCommandOutputFileDifferenceError is the runtime error of a program its CxAbiHost ended,
-// such as a replay whose output file differs. vm.StopDescriptions holds this text.
+// such as a replay whose output file differs. vm.CxIrRunStopDescriptions holds this text.
 type CxAbiHostCommandOutputFileDifferenceError struct{}
 
 func (CxAbiHostCommandOutputFileDifferenceError) Error() string {

@@ -4,59 +4,59 @@ package cxabi
 // place. It gives any other command CxAbiCommandStructErrorCodeCommandUnsupported.
 func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiCommandStructBytes, bufferMemory []byte) {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
-	case CxAbiCommandStructTypeCodeTestSumProductCalculate:
+	case CxAbiCommandStructTypeCodeCommandStructTestCalculateI64SumAndProduct:
 		testSumProduct(command)
 	case CxAbiCommandStructTypeCodeStringCreate:
 		state.stringCreate(command)
-	case CxAbiCommandStructTypeCodeStringReferenceRemove:
+	case CxAbiCommandStructTypeCodeStringRemoveReference:
 		state.stringReferenceRemove(command)
 	case CxAbiCommandStructTypeCodeByteBufferCreate:
 		state.bufferCreate(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeByteBufferReferenceAdd:
+	case CxAbiCommandStructTypeCodeByteBufferAddReference:
 		state.bufferReferenceAdd(command)
-	case CxAbiCommandStructTypeCodeByteBufferReferenceRemove:
+	case CxAbiCommandStructTypeCodeByteBufferRemoveReference:
 		state.bufferReferenceRemove(command)
-	case CxAbiCommandStructTypeCodeByteBufferBytesWrite:
+	case CxAbiCommandStructTypeCodeByteBufferWriteBytesFromCommandStruct:
 		state.bufferBytesWrite(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeByteBufferBytesRead:
+	case CxAbiCommandStructTypeCodeByteBufferReadBytesToCommandStruct:
 		state.bufferBytesRead(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeFileReadAccessOpen:
-		state.fileOpen(command, CxAbiFileAccessCodeRead, false)
-	case CxAbiCommandStructTypeCodeFileWriteAccessOpen:
-		state.fileOpen(command, CxAbiFileAccessCodeWrite, false)
-	case CxAbiCommandStructTypeCodeFileAppendAccessOpen:
-		state.fileOpen(command, CxAbiFileAccessCodeAppend, false)
-	case CxAbiCommandStructTypeCodeFileCreate:
-		state.fileOpen(command, CxAbiFileAccessCodeWrite, true)
-	case CxAbiCommandStructTypeCodeFileClose:
+	case CxAbiCommandStructTypeCodeOsFileOpenWithReadAccess:
+		state.fileOpen(command, CxAbiOsFileDescriptorAccessCodeRead, false)
+	case CxAbiCommandStructTypeCodeOsFileOpenWithWriteAccess:
+		state.fileOpen(command, CxAbiOsFileDescriptorAccessCodeWrite, false)
+	case CxAbiCommandStructTypeCodeOsFileOpenWithAppendAccess:
+		state.fileOpen(command, CxAbiOsFileDescriptorAccessCodeAppend, false)
+	case CxAbiCommandStructTypeCodeOsFileCreate:
+		state.fileOpen(command, CxAbiOsFileDescriptorAccessCodeWrite, true)
+	case CxAbiCommandStructTypeCodeOsFileDescriptorClose:
 		state.fileClose(command)
-	case CxAbiCommandStructTypeCodeFileBytesRead:
+	case CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer:
 		state.fileBytesRead(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeFileBytesWrite:
+	case CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromByteBuffer:
 		state.fileBytesWrite(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeFileByteCountRead:
+	case CxAbiCommandStructTypeCodeOsFileDescriptorReadFileByteCount:
 		state.fileSizeRead(command)
-	case CxAbiCommandStructTypeCodeFileRemove:
+	case CxAbiCommandStructTypeCodeOsFileRemove:
 		state.fileRemove(command)
-	case CxAbiCommandStructTypeCodeFileBytesSync:
-		state.fileBytesSync(command)
-	case CxAbiCommandStructTypeCodeFileReadWriteAccessOpen:
-		state.fileOpen(command, CxAbiFileAccessCodeReadWrite, false)
-	case CxAbiCommandStructTypeCodeFileDirectoryTreeCreate:
-		state.fileDirectoryTreeCreate(command)
-	case CxAbiCommandStructTypeCodeFileDirectoryTreeRemove:
-		state.fileDirectoryTreeRemove(command)
-	case CxAbiCommandStructTypeCodeFileDirectoryEntriesRead:
-		state.fileDirectoryEntriesRead(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeFileDirectoryWorkingPathRead:
-		state.fileDirectoryWorkingPathRead(command, bufferMemory)
-	case CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead:
+	case CxAbiCommandStructTypeCodeOsFileOpenWithReadWriteAccess:
+		state.fileOpen(command, CxAbiOsFileDescriptorAccessCodeReadWrite, false)
+	case CxAbiCommandStructTypeCodeOsFileDescriptorSyncWrittenBytesToDisk:
+		state.fileWrittenBytesSync(command)
+	case CxAbiCommandStructTypeCodeOsDirectoryTreeCreate:
+		state.directoryTreeCreate(command)
+	case CxAbiCommandStructTypeCodeOsDirectoryTreeRemove:
+		state.directoryTreeRemove(command)
+	case CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer:
+		state.directoryEntryNamesRead(command, bufferMemory)
+	case CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:
+		state.workingDirectoryPathRead(command, bufferMemory)
+	case CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds:
 		state.clockMonotonicNanosecondsRead(command)
-	case CxAbiCommandStructTypeCodeClockWallNanosecondsRead:
+	case CxAbiCommandStructTypeCodeClockWallReadNanoseconds:
 		state.clockWallNanosecondsRead(command)
-	case CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait:
+	case CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds:
 		state.clockMonotonicNanosecondsWait(command)
-	case CxAbiCommandStructTypeCodeRandomNumberI64Generate:
+	case CxAbiCommandStructTypeCodeRandomNumberGenerateI64:
 		state.randomI64Generate(command)
 	default:
 		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeCommandUnsupported)

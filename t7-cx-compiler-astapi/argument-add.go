@@ -8,7 +8,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild" // thin: only AST, WritePrimary; no depth gain
 )
 
-// ExpressionNativeInputAdd adds native input to an expression
+// ExpressionInputOfBasicTypeAddFon adds native input to an expression
 // in a function in cx program.
 //
 // The inputs are
@@ -27,7 +27,7 @@ import (
 //	    0.- Function: TestFunction (inputOne i32) (outputOne i16)
 //	        0.- Expression: z i16 = add(x i16)
 //
-// We use ExpressionNativeInputAdd(cxprogram, "main", "TestFunction", "y", cxtypes.I16, 0).
+// We use ExpressionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "y", cxtypes.I16, 0).
 // The Result will be:
 // 0.- Package: main
 //
@@ -36,7 +36,7 @@ import (
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the y i16 added as an input to the expression in line 0.
-func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code, expressionIndex int) error {
+func ExpressionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.CxTypeCode, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -53,17 +53,17 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 	}
 
 	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(inputName), inputType, ast.SourceFileGidNil, -1)
-	arg.TypeSet(valuetypes.Code(inputType))
+	arg.TypeSet(valuetypes.CxTypeCode(inputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1563.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
 		return err
 	}
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S1564.
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(cxprogram, cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(argIdx)))
 	cxAtomicOp.InputAdd(cxprogram, typeSigIdx)
@@ -114,7 +114,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 // 	return nil
 // }
 
-// ExpressionNativeOutputAdd adds native output to
+// ExpressionOutputOfBasicTypeAddFon adds native output to
 // an expression in a function in cx program.
 //
 // The inputs are
@@ -133,7 +133,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 //	    0.- Function: TestFunction (inputOne i32) (outputOne i16)
 //	        0.- Expression: add(x i16, y i16)
 //
-// We use ExpressionNativeOutputAdd(cxprogram, "main", "TestFunction", "z", cxtypes.I16, 0).
+// We use ExpressionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "z", cxtypes.I16, 0).
 // The Result will be:
 // 0.- Package: main
 //
@@ -142,7 +142,7 @@ func ExpressionNativeInputAdd(cxprogram *ast.CXProgram, packageName, functionNam
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the z i16 added as an output of the expression in line 0.
-func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code, expressionIndex int) error {
+func ExpressionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.CxTypeCode, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -159,17 +159,17 @@ func ExpressionNativeOutputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 	}
 
 	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(outputName), outputType, ast.SourceFileGidNil, -1)
-	arg.TypeSet(valuetypes.Code(outputType))
+	arg.TypeSet(valuetypes.CxTypeCode(outputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1568.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
 		return err
 	}
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S1569.
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(cxprogram, cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(argIdx)))
 	cxAtomicOp.OutputAdd(cxprogram, typeSigIdx)
@@ -260,17 +260,17 @@ func ExpressionInputPointerMake(cxprogram *ast.CXProgram, functionName ast.CXNam
 	if expr.Type == ast.CXOperationTypeLine {
 		return errors.New("Expression is a CXLine")
 	}
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1571.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
 		return err
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S1572.
 	cxAtomicOpInputTypeSig := cxprogram.CXTypeSignatureFromArrayGet(cxAtomicOp.InputsGet(cxprogram)[inputIndex])
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S1573.
 	ast.PointerMake(cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(cxAtomicOpInputTypeSig.Meta)))
 	return nil
@@ -316,17 +316,17 @@ func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName ast.CXNa
 	if expr.Type == ast.CXOperationTypeLine {
 		return errors.New("Expression is a CXLine")
 	}
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1574.
 	cxAtomicOp, err := cxprogram.CXAtomicOpGet(expr.Index)
 	if err != nil {
 		return err
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S1575.
 	cxAtomicOpOutputTypeSig := cxprogram.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(cxprogram)[outputIndex])
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S1576.
 	ast.PointerMake(cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(cxAtomicOpOutputTypeSig.Meta)))
 	return nil
@@ -356,7 +356,7 @@ func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName ast.CXNa
 // We then get a result of
 // 1. testGlobal i16 arg in the form of cxast.CXTypeSignature.
 // 2. x i16 arg in the form of cxast.CXTypeSignature.
-func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationName, functionName ast.CXNameText, argType valuetypes.Code) ([]*ast.CXTypeSignature, error) {
+func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationName, functionName ast.CXNameText, argType valuetypes.CxTypeCode) ([]*ast.CXTypeSignature, error) {
 	var argsList []*ast.CXTypeSignature
 
 	// Get all globals
@@ -366,20 +366,20 @@ func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationNa
 	}
 
 	for _, glblFldIdx := range pkg.Globals.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1577.
 		argsList = appendArgsByType(cxprogram, argsList, cxprogram.CXTypeSignatureFromArrayGet(glblFldIdx), argType)
 	}
 
 	for _, impIdx := range packageIndexesSorted(pkg.Imports) {
-		// OBJMODEL: state.CXPackageMng.CXPackageGet(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
 		// Now an arena getter, site S1578.
 		imp, err := cxprogram.PackageFromArrayGet(impIdx)
 		if err != nil {
 			return nil, err
 		}
 		for _, glblFldIdx := range imp.Globals.Fields {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1579.
 			argsList = appendArgsByType(cxprogram, argsList, cxprogram.CXTypeSignatureFromArrayGet(glblFldIdx), argType)
 		}
@@ -397,7 +397,7 @@ func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationNa
 			return nil, err
 		}
 		for _, inputArgIdx := range cxAtomicOp.InputsGet(cxprogram) {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S1580.
 			argsList = appendArgsByType(cxprogram, argsList, cxprogram.CXTypeSignatureFromArrayGet(inputArgIdx), argType)
 		}
@@ -408,19 +408,19 @@ func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationNa
 
 // appendArgsByType appends typeSig, or its struct fields, to argsList if
 // they are of argType. typeSig may be atomic or a deprecated CXArgument.
-func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature, typeSig *ast.CXTypeSignature, argType valuetypes.Code) []*ast.CXTypeSignature {
+func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature, typeSig *ast.CXTypeSignature, argType valuetypes.CxTypeCode) []*ast.CXTypeSignature {
 	switch typeSig.Type {
 	case ast.TypeAtomic, ast.TypePointerAtomic:
-		if valuetypes.Code(typeSig.Meta) == argType {
+		if valuetypes.CxTypeCode(typeSig.Meta) == argType {
 			argsList = append(argsList, typeSig)
 		}
 	case ast.TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1581.
 		arg := cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(typeSig.Meta))
 		if arg.StructTyped() {
 			for _, fieldIdx := range arg.StructType.Fields {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S1582.
 				argsList = appendArgsByType(cxprogram, argsList, cxprogram.CXTypeSignatureFromArrayGet(fieldIdx), argType)
 			}
@@ -431,7 +431,8 @@ func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature,
 	return argsList
 }
 
-func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText, bytes []byte, argType valuetypes.Code, expressionIndex int) error {
+func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText, bytes []byte, argType valuetypes.CxTypeCode, expressionIndex int) error {
+	compileState := astbuild.CxCompileStateMakeFof(cxprogram, nil)
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -447,8 +448,7 @@ func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 		return err
 	}
 
-	astbuild.AST = cxprogram
-	litArg := astbuild.PrimaryWrite(cxprogram, argType, bytes, false)
+	litArg := astbuild.PrimaryWrite(compileState, argType, bytes, false)
 
 	cxAtomicOp2, _, err := cxprogram.OperationGet(expr)
 	if err != nil {
@@ -457,7 +457,7 @@ func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionNa
 
 	litArg.Package = ast.CXPackageIndex(pkg.Index)
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S1583.
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(cxprogram, cxprogram.CXArgFromArrayGet(ast.CXArgumentIndex(litArg.Index)))
 	cxAtomicOp2.InputAdd(cxprogram, typeSigIdx)

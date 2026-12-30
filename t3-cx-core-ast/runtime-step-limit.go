@@ -5,7 +5,7 @@ import (
 )
 
 // RuntimeStepLimit is the value of a run that reached its step limit, the
-// ProgramStepLimit the host set.
+// CxIrRunStepLimit the host set.
 type RuntimeStepLimit struct {
 	RuntimeStepLimitSteps uint64
 }

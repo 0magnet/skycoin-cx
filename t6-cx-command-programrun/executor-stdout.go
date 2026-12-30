@@ -7,7 +7,7 @@ import (
 )
 
 // executorStdout writes to the standard output of the program that runs,
-// its ProgramStdoutWriter or the os.Stdout of the moment, which a test may
+// its CxIrRunStdoutWriter or the os.Stdout of the moment, which a test may
 // replace.
 type executorStdout struct {
 	executorStdoutProgram *ast.CXProgram

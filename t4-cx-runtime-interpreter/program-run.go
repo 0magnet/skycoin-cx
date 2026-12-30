@@ -12,9 +12,9 @@ import (
 
 // RunCxAst runs cxprogram. A runtime error ends the run with nil and is left
 // in cxprogram.RuntimeError for the printer package, see #413.
-func RunCxAst(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.Pointer) error {
+func RunCxAst(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.CxMemoryAddress) error {
 	defer ast.RuntimeError(cxprogram)
-	return runLoop(cxprogram, untilEnd, maxOps, untilCall, &cxprogram.ProgramInputValues, &cxprogram.ProgramOutputValues)
+	return runLoop(cxprogram, untilEnd, maxOps, untilCall, &cxprogram.ProgramRun.CxIrRunInputValues, &cxprogram.ProgramRun.CxIrRunOutputValues)
 }
 
 // runLoop is RunCxAst without the deferred RuntimeError. A panic goes up to
@@ -23,25 +23,25 @@ func RunCxAst(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall val
 // opcode does not, so nothing moves under that opcode.
 // GCREACH: the GC tick, at a safe point where every root is in a slot,
 // see docs/GarbageCollector.md.
-func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.Pointer, inputs *[]ast.CXValue, outputs *[]ast.CXValue) error {
+func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.CxMemoryAddress, inputs *[]ast.CXValue, outputs *[]ast.CXValue) error {
 	var opCount int = 0
-	gcTick := !untilCall.Valid()
+	gcTick := !untilCall.CxMemoryAddressValidCheckFof()
 	// fn is borrowed for the run, which has no grow boundary and releases no
 	// function, and is read again only when the call names another function.
 	var fn *ast.CXFunction
 	fnGid := ast.CXFunctionGidNil
 	// Only a frame set up before the loop can pass the stack, as callPush
 	// checks every push in it, so the stack is checked once here (#417).
-	if !cxprogram.ProgramHalted && (untilEnd || maxOps > 0) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) &&
+	if !cxprogram.ProgramRun.CxIrRunHalted && (untilEnd || maxOps > 0) && (!untilCall.CxMemoryAddressValidCheckFof() || cxprogram.ProgramRun.CxIrRunCallStackTop > untilCall) &&
 		cxprogram.Stack.Pointer > cxprogram.ProgramStackSizeOf() {
 		ast.RuntimeFaultStackOverflowRaise(cxprogram)
 		return nil
 	}
-	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() && (untilEnd || (opCount < maxOps)) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) {
-		call := &cxprogram.CallStack[cxprogram.CallStackTop]
+	for !cxprogram.ProgramRun.CxIrRunHalted && !cxprogram.ProgramStopCheck() && (untilEnd || (opCount < maxOps)) && (!untilCall.CxMemoryAddressValidCheckFof() || cxprogram.ProgramRun.CxIrRunCallStackTop > untilCall) {
+		call := &cxprogram.ProgramRun.CxIrRunCallStack[cxprogram.ProgramRun.CxIrRunCallStackTop]
 		if call.Function != fnGid {
 			fnGid = call.Function
-			fn = cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(fnGid)
+			fn = cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(fnGid)
 		}
 
 		// A line marker changes no state the loop or the GC tick reads, so a
@@ -74,21 +74,21 @@ func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valu
 // GCREACH: the GC tick of *init, see docs/GarbageCollector.md.
 func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 	defer ast.RuntimeError(cxprogram)
-	fn, err := mod.SelectFunction(cxprogram, cxprogram.CxIrState.CxIrStateNameSysInit)
+	fn, err := mod.FunctionGet(cxprogram, cxprogram.CxIrState.CxIrStateNameSysInit)
 	if err != nil {
 		return err
 	}
 
 	// *init function
-	// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+	// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 	// Now a constructor call, site S1249.
 	mainCall := CallMake(cxprogram, cxprogram.CXProgramFunctionGid(fn))
-	cxprogram.CallStack[0] = mainCall
+	cxprogram.ProgramRun.CxIrRunCallStack[0] = mainCall
 	cxprogram.Stack.Pointer = fn.FrameSizeBytes
 
-	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() {
-		call := &cxprogram.CallStack[cxprogram.CallStackTop]
-		err = call.Call(cxprogram, cxprogram.CxIrState.CXFunctionMng.CXFunctionGet(call.Function), &cxprogram.ProgramInputValues, &cxprogram.ProgramOutputValues)
+	for !cxprogram.ProgramRun.CxIrRunHalted && !cxprogram.ProgramStopCheck() {
+		call := &cxprogram.ProgramRun.CxIrRunCallStack[cxprogram.ProgramRun.CxIrRunCallStackTop]
+		err = call.Call(cxprogram, cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function), &cxprogram.ProgramRun.CxIrRunInputValues, &cxprogram.ProgramRun.CxIrRunOutputValues)
 		if err != nil {
 			return err
 		}
@@ -100,9 +100,9 @@ func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 		}
 	}
 	// we reset call state
-	cxprogram.ProgramHalted = false
-	cxprogram.CallStackTop = 0
-	cxprogram.CallStack[0].Function = ast.CXFunctionGidNil
+	cxprogram.ProgramRun.CxIrRunHalted = false
+	cxprogram.ProgramRun.CxIrRunCallStackTop = 0
+	cxprogram.ProgramRun.CxIrRunCallStack[0].Function = ast.CXFunctionGidNil
 
 	return nil
 }
@@ -110,12 +110,12 @@ func sysInitRun(cxprogram *ast.CXProgram, mod *ast.CXPackage) error {
 // GCREACH: allocates the os.Args strs and slice, which adds to
 // the GC pressure, see docs/GarbageCollector.md.
 func osArgsWrite(cxprogram *ast.CXProgram, args []string) error {
-	// SelectPackage builds an error when os is not imported, so look first.
+	// PackageGet builds an error when os is not imported, so look first.
 	if _, imported := cxprogram.Packages[cxprogram.CxIrState.CxIrStateNameOs]; !imported {
 		return nil
 	}
-	if osPkg, err := cxprogram.SelectPackage(cxprogram.CxIrState.CxIrStateNameOs); err == nil {
-		argsOffset := valuetypes.Pointer(0)
+	if osPkg, err := cxprogram.PackageGet(cxprogram.CxIrState.CxIrStateNameOs); err == nil {
+		argsOffset := valuetypes.CxMemoryAddress(0)
 		if osGlbl, err := osPkg.GlobalGet(cxprogram, cxprogram.CxIrState.CxIrStateNameOsArgs); err == nil {
 			for _, arg := range args {
 				argOffset := ast.StrAllocate(cxprogram, valuetypes.StrText(arg))
@@ -141,14 +141,14 @@ func RunPrepare(cxprogram *ast.CXProgram) {
 // RunCompiled runs cxprogram from *init and main, or goes on with the call
 // in progress, for at most maxOps steps when maxOps is not 0.
 func RunCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
-	cxprogram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInstructionsExecute)
+	cxprogram.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInstructionsExecute)
 	err := runCompiled(cxprogram, maxOps, args)
-	cxprogram.CxRunState.CxRunStateCodeSet(programRunStateCodeEnd(cxprogram, err))
+	cxprogram.ProgramRun.CxIrRunState.CxRunStateCodeSet(programRunStateCodeEnd(cxprogram, err))
 	return err
 }
 
 func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
-	if cxprogram.ProgramTimeWaiting {
+	if cxprogram.ProgramRun.CxIrRunTimeWaiting {
 		timeWaitFinish(cxprogram)
 	}
 	if code := cxprogram.CXProgramOperationRefused(); code != 0 {
@@ -164,26 +164,26 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 	// initializing program resources
 	// cxprogram.Stacks = append(cxprogram.Stacks, MakeStack(1024))
 
-	if cxprogram.CallStack[0].Function == ast.CXFunctionGidNil {
-		mod, err := cxprogram.SelectPackage(cxprogram.CxIrState.CxIrStateNameMain)
+	if cxprogram.ProgramRun.CxIrRunCallStack[0].Function == ast.CXFunctionGidNil {
+		mod, err := cxprogram.PackageGet(cxprogram.CxIrState.CxIrStateNameMain)
 		if err != nil {
 			return err
 		}
 
 		// then the program is just starting and we need to run the SysInitFunction
 		// A run cannot go on in the middle of *init, so a wait there stays in place.
-		timeWaitReturns := cxprogram.ProgramTimeWaitReturns
-		cxprogram.ProgramTimeWaitReturns = false
+		timeWaitReturns := cxprogram.ProgramRun.CxIrRunTimeWaitReturns
+		cxprogram.ProgramRun.CxIrRunTimeWaitReturns = false
 		err = sysInitRun(cxprogram, mod)
-		cxprogram.ProgramTimeWaitReturns = timeWaitReturns
+		cxprogram.ProgramRun.CxIrRunTimeWaitReturns = timeWaitReturns
 		if err != nil {
 			return err
 		}
-		if cxprogram.RuntimeError.RuntimeErrorRecordRaised || cxprogram.ProgramExitCalled || cxprogram.ProgramStopped {
+		if cxprogram.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised || cxprogram.ProgramRun.CxIrRunExitCalled || cxprogram.ProgramRun.CxIrRunStopped {
 			return nil
 		}
 
-		fn, err := mod.SelectFunction(cxprogram, cxprogram.CxIrState.CxIrStateNameMain)
+		fn, err := mod.FunctionGet(cxprogram, cxprogram.CxIrState.CxIrStateNameMain)
 		if err != nil {
 			return err
 		}
@@ -193,12 +193,12 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 		}
 
 		// main function
-		// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+		// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 		// Now a constructor call, site S1250.
 		mainCall := CallMake(cxprogram, cxprogram.CXProgramFunctionGid(fn))
 		mainCall.FramePointer = cxprogram.Stack.Pointer
 		// initializing program resources
-		cxprogram.CallStack[0] = mainCall
+		cxprogram.ProgramRun.CxIrRunCallStack[0] = mainCall
 
 		// cxprogram.Stacks = append(cxprogram.Stacks, MakeStack(1024))
 		cxprogram.Stack.Pointer += fn.FrameSizeBytes
@@ -209,25 +209,25 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 			return err
 		}
 
-		cxprogram.ProgramHalted = false
+		cxprogram.ProgramRun.CxIrRunHalted = false
 	}
 
 	if err := RunCxAst(cxprogram, untilEnd, maxOps, valuetypes.InvalidPointer); err != nil {
 		return err
 	}
-	if cxprogram.RuntimeError.RuntimeErrorRecordRaised {
+	if cxprogram.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 		return nil
 	}
 
-	if cxprogram.ProgramTimeWaiting {
-		cxprogram.ProgramHalted = false
+	if cxprogram.ProgramRun.CxIrRunTimeWaiting {
+		cxprogram.ProgramRun.CxIrRunHalted = false
 		return nil
 	}
 
-	if cxprogram.ProgramHalted {
-		cxprogram.ProgramHalted = false
-		cxprogram.CallStackTop = 0
-		cxprogram.CallStack[0].Function = ast.CXFunctionGidNil
+	if cxprogram.ProgramRun.CxIrRunHalted {
+		cxprogram.ProgramRun.CxIrRunHalted = false
+		cxprogram.ProgramRun.CxIrRunCallStackTop = 0
+		cxprogram.ProgramRun.CxIrRunCallStack[0].Function = ast.CXFunctionGidNil
 	}
 
 	// debugging memory
@@ -240,16 +240,16 @@ func runCompiled(cxprogram *ast.CXProgram, maxOps int, args []string) error {
 
 // timeWaitFinish waits for the rest of the wait at which the run returned.
 func timeWaitFinish(cxprogram *ast.CXProgram) {
-	cxprogram.ProgramTimeWaiting = false
-	previous := cxprogram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
-	cxprogram.ProgramCxAbiProgramRunHostReference.CxAbiProgramRunHostReferenceClockWaitBlockFon()
-	cxprogram.CxRunState.CxRunStateCodeSet(previous)
+	cxprogram.ProgramRun.CxIrRunTimeWaiting = false
+	previous := cxprogram.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTimeWait)
+	cxprogram.ProgramRun.CxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitBlockFon()
+	cxprogram.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
 }
 
-// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 // Now a constructor, site S1251.
 func CallMake(prgrm *ast.CXProgram, op ast.CXFunctionGid) ast.CXCall {
-	// OBJMODEL: state.CXCallMng.CXCallAlloc(), phase 4 #366.
+	// OBJMODEL: state.CXCallMng.CXCallAllocateFon(), phase 4 #366.
 	// Now a value literal, site S1252.
 	return ast.CXCall{
 		Function:        op,

@@ -21,11 +21,11 @@ func run(m *testing.M) int {
 	}
 	defer os.RemoveAll(dir)
 	testDBPath = filepath.Join(dir, "program_list.db")
-	if err := Init(testDatabaseFile(testDBPath)); err != nil {
+	if err := PackageDatabaseOpenFon(testDatabaseFile(testDBPath)); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	defer Close()
+	defer PackageDatabaseCloseFon()
 	return m.Run()
 }
 
@@ -33,6 +33,6 @@ func run(m *testing.M) int {
 // cannot import.
 type testDatabaseFile string
 
-func (databaseFile testDatabaseFile) Text() string {
+func (databaseFile testDatabaseFile) HostPathTextReadFof() string {
 	return string(databaseFile)
 }

@@ -14,7 +14,7 @@ type cxAbiLlmContext struct {
 }
 
 func (host *CxAbiHostLlmServer) contextCreate(command cxabi.CxAbiCommandStructBytes, tokenMemory []byte) {
-	tokenCount := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmContextContextCreateTokenCountOffset)
+	tokenCount := command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmContextCreateInputLlmContextTokenCountOffset)
 	index := 0
 	for index < len(host.cxAbiHostLlmServerContexts) && host.cxAbiHostLlmServerContexts[index].cxAbiLlmContextUsed {
 		index++
@@ -30,14 +30,14 @@ func (host *CxAbiHostLlmServer) contextCreate(command cxabi.CxAbiCommandStructBy
 	}
 	row := &host.cxAbiHostLlmServerContexts[index]
 	*row = cxAbiLlmContext{tokensGid, tokenCount, cxabi.CxAbiGidGenerationIncrementFof(row.cxAbiLlmContextGeneration), true}
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmContextContextCreateContextGidOffset, cxabi.CxAbiGidMakeFof(gidtag.LlmContext, index, row.cxAbiLlmContextGeneration))
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmContextContextCreateTokenAddressOffset, tokenAddress)
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmContextCreateOutputLlmContextGidOffset, cxabi.CxAbiGidMakeFof(gidtag.LlmContext, index, row.cxAbiLlmContextGeneration))
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmContextCreateOutputLlmContextFirstTokenOffsetFromTokenMemoryStartOffset, tokenAddress)
 }
 
 // contextRemove frees the tokens of the context. A decode of it goes on, because it
 // has a copy.
 func (host *CxAbiHostLlmServer) contextRemove(command cxabi.CxAbiCommandStructBytes) {
-	row := host.cxAbiLlmContextFindFof(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmContextContextRemoveContextGidOffset))
+	row := host.cxAbiLlmContextFindFof(command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructLlmContextRemoveInputLlmContextGidOffset))
 	if row == nil {
 		command.CxAbiCommandStructErrorCodeWriteFon(cxabi.CxAbiCommandStructErrorCodeLlmContextGidInvalid)
 		return

@@ -14,12 +14,15 @@ import (
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
-// programRunLoopSource prints once and then counts forever without a host
-// call, so only the stop of its run can end it.
+// programRunLoopSource prints once, writes that output, and then counts forever
+// without a host call, so only the stop of its run can end it.
 const programRunLoopSource = `package main
+
+import "sys/os"
 
 func main() {
 	printf("started\n")
+	os.StandardOutputBufferFlushFon()
 	var count i64
 	for true {
 		count = count + 1L
@@ -46,18 +49,18 @@ func TestFunctionalProgramRunStopContext(t *testing.T) {
 			dir := t.TempDir()
 			program := programRunTestProgramWrite(t, dir, "loop.cx", programRunLoopSource)
 			ctx, cancel := context.WithCancel(context.Background())
-			timer := time.AfterFunc(200*time.Millisecond, cancel)
-			defer timer.Stop()
-			var stdout, stderr bytes.Buffer
-			code := ProgramRun([]string{"--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{
-				ProgramRunOptionsStdoutWriter: &stdout,
-				ProgramRunOptionsStderrWriter: &stderr,
-				ProgramRunOptionsStopContext:  ctx,
+			defer cancel()
+			stdout := programRunStopWriter{programRunStopWriterStop: cancel}
+			var stderr bytes.Buffer
+			code := SourceFilesExecuteFon([]string{"--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{
+				SourceFilesExecuteOptionsStdoutWriter: &stdout,
+				SourceFilesExecuteOptionsStderrWriter: &stderr,
+				SourceFilesExecuteOptionsStopContext:  ctx,
 			})
 			if code != valuetypes.CXRuntimeStopped {
-				t.Fatalf("ProgramRun returned %d, want %d, stdout %q, stderr %q", code, valuetypes.CXRuntimeStopped, stdout.String(), stderr.String())
+				t.Fatalf("SourceFilesExecuteFon returned %d, want %d, stdout %q, stderr %q", code, valuetypes.CXRuntimeStopped, stdout.programRunStopWriterOutput.String(), stderr.String())
 			}
-			if got := stdout.String(); got != "started\n" {
+			if got := stdout.programRunStopWriterOutput.String(); got != "started\n" {
 				t.Errorf("stdout %q, want %q", got, "started\n")
 			}
 			if stderr.Len() != 0 {
@@ -113,7 +116,7 @@ func TestFunctionalProgramRunConcurrent(t *testing.T) {
 				go func() {
 					defer wait.Done()
 					var stdout, stderr bytes.Buffer
-					code := ProgramRun([]string{"--executor=" + executor, "--sandbox=" + dir, run.path}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsStderrWriter: &stderr})
+					code := SourceFilesExecuteFon([]string{"--executor=" + executor, "--sandbox=" + dir, run.path}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsStderrWriter: &stderr})
 					if code != valuetypes.CXSuccess || stderr.Len() != 0 {
 						t.Errorf("%s on %s returned %d, stderr %q", run.path, executor, code, stderr.String())
 					}
@@ -127,7 +130,7 @@ func TestFunctionalProgramRunConcurrent(t *testing.T) {
 	wait.Wait()
 }
 
-// Runs that call osproc.Run on several goroutines at once each get the
+// Runs that call osproc.CommandWithJoinedOutputExecuteFon on several goroutines at once each get the
 // answer of their own runner, on both loops.
 func TestFunctionalProgramRunConcurrentOsproc(t *testing.T) {
 	dir := t.TempDir()
@@ -143,7 +146,7 @@ func TestFunctionalProgramRunConcurrentOsproc(t *testing.T) {
 				return 0, int32(index), []byte(answerText)
 			}
 			var stdout, stderr bytes.Buffer
-			code := ProgramRun([]string{"--enable=osproc", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsStderrWriter: &stderr, ProgramRunOptionsOsprocCommandRun: answer})
+			code := SourceFilesExecuteFon([]string{"--enable=osproc", "--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsStderrWriter: &stderr, SourceFilesExecuteOptionsOsprocCommandRun: answer})
 			if want := fmt.Sprintf("before\n0 %d %s", index, answerText); code != 7 || stdout.String() != want || stderr.Len() != 0 {
 				t.Errorf("run %d on %s returned %d, stdout %q, want %q, stderr %q", index, executor, code, stdout.String(), want, stderr.String())
 			}
@@ -165,12 +168,12 @@ func TestFunctionalProgramRunBesideEndlessRun(t *testing.T) {
 			var loopStdout bytes.Buffer
 			loopCode := make(chan int, 1)
 			go func() {
-				loopCode <- ProgramRun([]string{"--executor=" + executor, "--sandbox=" + dir, loop}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &loopStdout, ProgramRunOptionsStopContext: ctx})
+				loopCode <- SourceFilesExecuteFon([]string{"--executor=" + executor, "--sandbox=" + dir, loop}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &loopStdout, SourceFilesExecuteOptionsStopContext: ctx})
 			}()
 			countCode := make(chan int, 1)
 			var stdout bytes.Buffer
 			go func() {
-				countCode <- ProgramRun([]string{"--executor=" + executor, "--sandbox=" + dir, count}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout})
+				countCode <- SourceFilesExecuteFon([]string{"--executor=" + executor, "--sandbox=" + dir, count}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout})
 			}()
 			select {
 			case code := <-countCode:
@@ -195,12 +198,12 @@ func TestFunctionalProgramRunAfterStop(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	var discarded bytes.Buffer
-	if code := ProgramRun([]string{"--sandbox=" + dir, loop}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &discarded, ProgramRunOptionsStopContext: ctx}); code != valuetypes.CXRuntimeStopped {
+	if code := SourceFilesExecuteFon([]string{"--sandbox=" + dir, loop}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &discarded, SourceFilesExecuteOptionsStopContext: ctx}); code != valuetypes.CXRuntimeStopped {
 		t.Fatalf("the stopped run returned %d", code)
 	}
 	count := programRunTestProgramWrite(t, dir, "count.cx", programRunCountSource("after", 10))
 	var stdout bytes.Buffer
-	if code := ProgramRun([]string{"--sandbox=" + dir, count}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout}); code != valuetypes.CXSuccess || stdout.String() != programRunCountOutput("after", 10) {
+	if code := SourceFilesExecuteFon([]string{"--sandbox=" + dir, count}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout}); code != valuetypes.CXSuccess || stdout.String() != programRunCountOutput("after", 10) {
 		t.Fatalf("the run after the stop returned %d and printed %q", code, stdout.String())
 	}
 }

@@ -44,7 +44,7 @@ func executionRecordHarnessNew(t *testing.T) executionRecordHarness {
 // directory returns the folder name runs in, the class folder of tests/
 // that holds its first program, or tests/ itself.
 func (harness executionRecordHarness) directory(name string) string {
-	return string(testrunner.ProgramDirectoryPathFind(testrunner.DirectoryPathText(harness.tests), strings.Fields(name)))
+	return string(testrunner.TestClassDirectoryPathFindFof(testrunner.DirectoryPathText(harness.tests), strings.Fields(name)))
 }
 
 // cxArguments returns the cx arguments of name with the program arguments
@@ -123,7 +123,7 @@ func (harness executionRecordHarness) native(dir string, index int, name string,
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHeapRefusal)):
 		return executionRecordFormOutcome{note: "uses the heap or a str operation, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmHostRefusal)):
-		return executionRecordFormOutcome{note: "reads the clock or calls os.Exit, which have no native form yet"}
+		return executionRecordFormOutcome{note: "reads the clock or calls os.CxIrRunExitFon, which have no native form yet"}
 	case build.exitCode != valuetypes.CXSuccess && executionRecordOldLoopOnlyRefused(build):
 		return executionRecordFormOutcome{note: executionRecordOldLoopOnlyNote}
 	case build.exitCode != valuetypes.CXSuccess && bytes.Contains(build.stderr, []byte(buildLlvmFloatMathRefusal)):

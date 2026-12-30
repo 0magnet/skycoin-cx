@@ -12,27 +12,27 @@ import (
 
 func CXCallMngTestCheck(t *testing.T, manager *CXCallMng, step string, wantLen int, wantCap int) {
 	t.Helper()
-	if manager.CXCallLen() != wantLen || manager.CXCallCap() != wantCap {
-		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXCallLen(), manager.CXCallCap(), wantLen, wantCap)
+	if manager.CXCallCountReadFof() != wantLen || manager.CXCallSlotCountReadFof() != wantCap {
+		t.Fatalf("%s: Len %d Cap %d, want %d and %d", step, manager.CXCallCountReadFof(), manager.CXCallSlotCountReadFof(), wantLen, wantCap)
 	}
 }
 
 func TestUnreachableAssertCXCallMngRetirement(t *testing.T) {
 	var manager CXCallMng
-	manager.CXCallMngInit(&assert.RunInvariantState{}, 2, false)
-	manager.CXCallAlloc()
+	manager.CXCallMngInitializeFon(&assert.RunInvariantState{}, 2, false)
+	manager.CXCallAllocateFon()
 	manager.CXCallMngGenerations[0] = objmodel.GidGenerationLast - 1
-	manager.CXCallRelease(CXCallGid(objmodel.GidCompose(nil, CXCallGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+	manager.CXCallReleaseFon(CXCallGid(objmodel.GidCompose(nil, CXCallGidTypeTag, objmodel.GidGenerationLast-1, 0)))
 	CXCallMngTestCheck(t, &manager, "retire", 0, 2)
 	if manager.CXCallMngRetired != 1 || len(manager.CXCallMngFree) != 0 {
 		t.Fatalf("retired %d free %d, want 1 and 0", manager.CXCallMngRetired, len(manager.CXCallMngFree))
 	}
-	next := manager.CXCallAlloc()
+	next := manager.CXCallAllocateFon()
 	if objmodel.GidIndex(int64(next)) != 1 {
 		t.Fatalf("Alloc after retirement took slot %d, want 1", objmodel.GidIndex(int64(next)))
 	}
-	manager.CXCallRelease(next)
-	manager.CXCallMngTeardown()
+	manager.CXCallReleaseFon(next)
+	manager.CXCallMngArraysReleaseFon()
 	CXCallMngTestCheck(t, &manager, "teardown", 0, 0)
 }
 
@@ -42,55 +42,55 @@ var CXCallMngTestAsserts = map[string]struct {
 	run  func(manager *CXCallMng)
 	want string
 }{
-	"get nil":      {func(manager *CXCallMng) { manager.CXCallGet(CXCallGidNil) }, "is nil or negative"},
-	"get negative": {func(manager *CXCallMng) { manager.CXCallGet(-1) }, "is nil or negative"},
+	"get nil":      {func(manager *CXCallMng) { manager.CXCallReadFof(CXCallGidNil) }, "is nil or negative"},
+	"get negative": {func(manager *CXCallMng) { manager.CXCallReadFof(-1) }, "is nil or negative"},
 	"get other type": {func(manager *CXCallMng) {
-		manager.CXCallAlloc()
-		manager.CXCallGet(CXCallGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
+		manager.CXCallAllocateFon()
+		manager.CXCallReadFof(CXCallGid(objmodel.GidCompose(nil, gidtag.CXProgram, 1, 0)))
 	}, "has type tag"},
 	"get index at cap": {func(manager *CXCallMng) {
-		manager.CXCallAlloc()
-		manager.CXCallGet(CXCallGid(objmodel.GidCompose(nil, CXCallGidTypeTag, 1, 1)))
+		manager.CXCallAllocateFon()
+		manager.CXCallReadFof(CXCallGid(objmodel.GidCompose(nil, CXCallGidTypeTag, 1, 1)))
 	}, "Cap is 1"},
 	"get released": {func(manager *CXCallMng) {
-		gid := manager.CXCallAlloc()
-		manager.CXCallRelease(gid)
-		manager.CXCallGet(gid)
+		gid := manager.CXCallAllocateFon()
+		manager.CXCallReleaseFon(gid)
+		manager.CXCallReadFof(gid)
 	}, "which is not live"},
 	"get stale": {func(manager *CXCallMng) {
-		gid := manager.CXCallAlloc()
-		manager.CXCallRelease(gid)
-		manager.CXCallAlloc()
-		manager.CXCallGet(gid)
+		gid := manager.CXCallAllocateFon()
+		manager.CXCallReleaseFon(gid)
+		manager.CXCallAllocateFon()
+		manager.CXCallReadFof(gid)
 	}, "stale Gid"},
 	"release double": {func(manager *CXCallMng) {
-		gid := manager.CXCallAlloc()
-		manager.CXCallRelease(gid)
-		manager.CXCallRelease(gid)
+		gid := manager.CXCallAllocateFon()
+		manager.CXCallReleaseFon(gid)
+		manager.CXCallReleaseFon(gid)
 	}, "a double release"},
 	"release stale": {func(manager *CXCallMng) {
-		gid := manager.CXCallAlloc()
-		manager.CXCallRelease(gid)
-		manager.CXCallAlloc()
-		manager.CXCallRelease(gid)
+		gid := manager.CXCallAllocateFon()
+		manager.CXCallReleaseFon(gid)
+		manager.CXCallAllocateFon()
+		manager.CXCallReleaseFon(gid)
 	}, "stale Gid"},
 	"alloc full": {func(manager *CXCallMng) {
-		manager.CXCallAlloc()
-		manager.CXCallAlloc()
+		manager.CXCallAllocateFon()
+		manager.CXCallAllocateFon()
 	}, "on a full manager"},
 	"alloc retired full": {func(manager *CXCallMng) {
-		manager.CXCallAlloc()
+		manager.CXCallAllocateFon()
 		manager.CXCallMngGenerations[0] = objmodel.GidGenerationLast - 1
-		manager.CXCallRelease(CXCallGid(objmodel.GidCompose(nil, CXCallGidTypeTag, objmodel.GidGenerationLast-1, 0)))
-		manager.CXCallAlloc()
+		manager.CXCallReleaseFon(CXCallGid(objmodel.GidCompose(nil, CXCallGidTypeTag, objmodel.GidGenerationLast-1, 0)))
+		manager.CXCallAllocateFon()
 	}, "on a full manager"},
 	"init holding objects": {func(manager *CXCallMng) {
-		manager.CXCallAlloc()
-		manager.CXCallMngInit(manager.CXCallMngRunInvariant, 1, false)
+		manager.CXCallAllocateFon()
+		manager.CXCallMngInitializeFon(manager.CXCallMngRunInvariant, 1, false)
 	}, "MngInit on a manager holding 1 objects"},
 	"teardown holding objects": {func(manager *CXCallMng) {
-		manager.CXCallAlloc()
-		manager.CXCallMngTeardown()
+		manager.CXCallAllocateFon()
+		manager.CXCallMngArraysReleaseFon()
 	}, "invariant violated"},
 }
 
@@ -100,7 +100,7 @@ func TestUnreachableAssertCXCallMngAsserts(t *testing.T) {
 			run := &assert.RunInvariantState{}
 			objmodelTestRunInvariant(t, run, testCase.want, func() {
 				var manager CXCallMng
-				manager.CXCallMngInit(run, 1, false)
+				manager.CXCallMngInitializeFon(run, 1, false)
 				testCase.run(&manager)
 			})
 		})

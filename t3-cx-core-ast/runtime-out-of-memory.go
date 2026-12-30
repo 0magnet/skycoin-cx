@@ -13,8 +13,8 @@ type RuntimeOutOfMemory struct {
 	RuntimeOutOfMemoryRequest uint64
 	// RuntimeOutOfMemoryTaken is the heap pointer, garbage included, as the
 	// collector runs only between two steps.
-	RuntimeOutOfMemoryTaken valuetypes.Pointer
-	RuntimeOutOfMemoryCap   valuetypes.Pointer
+	RuntimeOutOfMemoryTaken valuetypes.CxMemoryAddress
+	RuntimeOutOfMemoryCap   valuetypes.CxMemoryAddress
 }
 
 func (outOfMemory RuntimeOutOfMemory) Error() string {

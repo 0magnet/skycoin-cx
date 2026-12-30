@@ -42,7 +42,7 @@ func fontTrueTypeLoad(reader io.Reader, scale int32, low, high rune, direction i
 		return nil, err
 	}
 	if high < low {
-		return nil, fmt.Errorf("gltext.LoadTrueType: rune range %d to %d is empty", low, high)
+		return nil, fmt.Errorf("gltext.FontTrueTypeFileWithFixedPipelineLoadFon: rune range %d to %d is empty", low, high)
 	}
 	glyphCount := int(high-low) + 1
 	glyphRowCount := glyphCount/fontAtlasGlyphsPerRow + 1
@@ -75,11 +75,11 @@ func fontTrueTypeLoad(reader io.Reader, scale int32, low, high rune, direction i
 		character := low + rune(glyphIndex)
 		metric := parsedFont.HMetric(fixed.Int26_6(scale), parsedFont.Index(character))
 		font.FontGlyphs[glyphIndex] = FontGlyph{
-			GlyphLeft:    penLeft,
-			GlyphTop:     penTop - glyphHeight/2,
-			GlyphWidth:   glyphWidth,
-			GlyphHeight:  glyphHeight,
-			GlyphAdvance: int(metric.AdvanceWidth),
+			FontGlyphLeft:    penLeft,
+			FontGlyphTop:     penTop - glyphHeight/2,
+			FontGlyphWidth:   glyphWidth,
+			FontGlyphHeight:  glyphHeight,
+			FontGlyphAdvance: int(metric.AdvanceWidth),
 		}
 		baseline := freetype.Pt(penLeft, penTop+int(context.PointToFixed(float64(scale))>>8))
 		if _, err := context.DrawString(string(character), baseline); err != nil {
@@ -115,7 +115,7 @@ func fontPowerOfTwoCeiling(count int) int {
 // fontGlyphGet returns the atlas rectangle and the advance of a glyph.
 func fontGlyphGet(font *Font, glyphIndex int) (left, top, width, height, advance int) {
 	glyph := font.FontGlyphs[glyphIndex]
-	return glyph.GlyphLeft, glyph.GlyphTop, glyph.GlyphWidth, glyph.GlyphHeight, glyph.GlyphAdvance
+	return glyph.FontGlyphLeft, glyph.FontGlyphTop, glyph.FontGlyphWidth, glyph.FontGlyphHeight, glyph.FontGlyphAdvance
 }
 
 // Low is the first rune of the font, Font.Low of gltext.
@@ -130,7 +130,7 @@ func (font *Font) GlyphBounds() (int, int) { return font.FontGlyphWidthMax, font
 // GlyphMetrics is the advance and height of a glyph, or the width and advance
 // top to bottom, Font.GlyphMetrics of gltext.
 func (font *Font) GlyphMetrics(glyphIndex uint32) (int, int) {
-	advance := font.FontGlyphs[glyphIndex].GlyphAdvance
+	advance := font.FontGlyphs[glyphIndex].FontGlyphAdvance
 	if font.FontDirection == fontDirectionTopToBottom {
 		return font.FontGlyphWidthMax, advance
 	}
@@ -147,7 +147,7 @@ func (font *Font) Metrics(text string) (int, int) {
 		glyphIndex := int(character - font.FontLowRune)
 		switch {
 		case glyphIndex >= 0 && glyphIndex < len(font.FontGlyphs):
-			advanceTotal += font.FontGlyphs[glyphIndex].GlyphAdvance
+			advanceTotal += font.FontGlyphs[glyphIndex].FontGlyphAdvance
 		case font.FontDirection == fontDirectionTopToBottom:
 			advanceTotal += font.FontGlyphHeightMax
 		default:
@@ -179,17 +179,17 @@ func (font *Font) Printf(x, y float32, format string, arguments ...any) error {
 			continue
 		}
 		glyph := font.FontGlyphs[glyphIndex]
-		quadWidth, quadHeight := float32(glyph.GlyphWidth), float32(glyph.GlyphHeight)
-		textureLeft := float32(glyph.GlyphLeft) / atlasWidth
-		textureTop := float32(glyph.GlyphTop) / atlasHeight
-		textureRight := (float32(glyph.GlyphLeft) + quadWidth) / atlasWidth
-		textureBottom := (float32(glyph.GlyphTop) + quadHeight) / atlasHeight
+		quadWidth, quadHeight := float32(glyph.FontGlyphWidth), float32(glyph.FontGlyphHeight)
+		textureLeft := float32(glyph.FontGlyphLeft) / atlasWidth
+		textureTop := float32(glyph.FontGlyphTop) / atlasHeight
+		textureRight := (float32(glyph.FontGlyphLeft) + quadWidth) / atlasWidth
+		textureBottom := (float32(glyph.FontGlyphTop) + quadHeight) / atlasHeight
 		vertices = append(vertices,
 			penX, penY, textureLeft, textureBottom,
 			penX+quadWidth, penY, textureRight, textureBottom,
 			penX+quadWidth, penY+quadHeight, textureRight, textureTop,
 			penX, penY+quadHeight, textureLeft, textureTop)
-		advance := float32(glyph.GlyphAdvance)
+		advance := float32(glyph.FontGlyphAdvance)
 		switch font.FontDirection {
 		case fontDirectionRightToLeft:
 			penX -= advance

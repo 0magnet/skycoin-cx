@@ -96,7 +96,7 @@ func (s *NetState) netSocketIndexTake() int32 {
 // netSocketNew makes a socket of kind. A replay socket has no buffers.
 func (s *NetState) netSocketNew(kind netSocketKind) *netSocket {
 	socket := &netSocket{socketKind: kind, socketQuit: make(chan struct{})}
-	if s.netMode == NetModeReplay || kind == netSocketKindTCPListener {
+	if s.netMode == NetModeCommandOutputFileRead || kind == netSocketKindTCPListener {
 		return socket
 	}
 	socket.socketRing = make([]byte, NetRingSizeBytes)
@@ -125,7 +125,7 @@ func (s *NetState) netSocketClose(socketIndex int32, graceful bool) bool {
 	writerStarted := socket.socketWriterStart
 	s.netMutex.Unlock()
 	close(socket.socketQuit)
-	if s.netMode == NetModeReplay {
+	if s.netMode == NetModeCommandOutputFileRead {
 		return true
 	}
 	if socket.socketListener != nil {
@@ -180,7 +180,7 @@ func (s *NetState) NetTCPListen(address []byte) int32 {
 	socket := s.netSocketNew(netSocketKindTCPListener)
 	socket.socketIndex = socketIndex
 	s.netSockets[socketIndex] = socket
-	if s.netMode == NetModeReplay {
+	if s.netMode == NetModeCommandOutputFileRead {
 		return socketIndex
 	}
 	listener, err := netTCPListenerOpen(unsafe.String(unsafe.SliceData(address), len(address)))
@@ -206,7 +206,7 @@ func (s *NetState) NetTCPDial(address []byte) int32 {
 	socket := s.netSocketNew(netSocketKindTCPStream)
 	socket.socketIndex = socketIndex
 	s.netSockets[socketIndex] = socket
-	if s.netMode == NetModeReplay {
+	if s.netMode == NetModeCommandOutputFileRead {
 		return socketIndex
 	}
 	if len(address) > len(socket.socketAddress) {
@@ -244,7 +244,7 @@ func (s *NetState) netUDPOpen(address []byte, dial bool) int32 {
 	socket := s.netSocketNew(netSocketKindUDP)
 	socket.socketIndex = socketIndex
 	s.netSockets[socketIndex] = socket
-	if s.netMode == NetModeReplay {
+	if s.netMode == NetModeCommandOutputFileRead {
 		return socketIndex
 	}
 	var packet *net.UDPConn

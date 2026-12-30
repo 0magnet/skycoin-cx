@@ -22,13 +22,13 @@ const (
 
 // sliceLength lowers len. The length of an array is a constant of its type,
 // that of a slice or a str is read from its object.
-func (s *state) sliceLength(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+func (s *state) sliceLength(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) != 1 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(inputs[0])
-	kind, constant := lengthKindRefused, valuetypes.Pointer(0)
+	kind, constant := lengthKindRefused, valuetypes.CxMemoryAddress(0)
 	switch signature.Type {
 	case ast.TypeCXArgumentDeprecate:
 		kind, constant = lengthKindOfElement(prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta)).AssignmentElementGet(prgrm))
@@ -48,15 +48,15 @@ func (s *state) sliceLength(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 			kind, constant = lengthKindOfElement(prgrm.CXArgFromArrayGet(fields[len(fields)-1]).AssignmentElementGet(prgrm))
 		}
 	}
-	if kind == lengthKindRefused || constant > valuetypes.Pointer(valuetypes.MaxInt32) {
+	if kind == lengthKindRefused || constant > valuetypes.CxMemoryAddress(valuetypes.MaxInt32) {
 		return code, ReasonOperandNotScalar
 	}
 
-	in := ir.Instr{InstrOpcode: ir.OpcodeI32Constant, InstrM: uint32(constant)}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeI32Constant, CxIrInstructionM: uint32(constant)}
 	if kind != lengthKindConstant {
-		in.InstrOpcode = ir.OpcodeStrLength
+		in.CxIrInstructionOpcode = ir.OpcodeStrLength
 		if kind == lengthKindSlice {
-			in.InstrOpcode = ir.OpcodeSliceLength
+			in.CxIrInstructionOpcode = ir.OpcodeSliceLength
 			s.stateHeapUsed = true
 		}
 		var p place
@@ -81,11 +81,11 @@ func (s *state) sliceLength(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 
 // lengthKindOfElement is how OpSliceLen measures elt, an argument after
 // AssignmentElementGet.
-func lengthKindOfElement(elt *ast.CXArgument) (lengthKind, valuetypes.Pointer) {
+func lengthKindOfElement(elt *ast.CXArgument) (lengthKind, valuetypes.CxMemoryAddress) {
 	switch {
 	case elt.SliceTyped():
 		return lengthKindSlice, 0
-	case (elt.PointerTargetType == valuetypes.STR || elt.Type == valuetypes.STR) && elt.Lengths == nil:
+	case (elt.PointerTargetType == valuetypes.CxTypeCodeText || elt.Type == valuetypes.CxTypeCodeText) && elt.Lengths == nil:
 		return lengthKindStr, 0
 	case len(elt.Indexes) < len(elt.Lengths):
 		return lengthKindConstant, elt.Lengths[len(elt.Indexes)]
@@ -97,7 +97,7 @@ func lengthKindOfElement(elt *ast.CXArgument) (lengthKind, valuetypes.Pointer) {
 // output of append, and whether it is a slice, as OpSliceAppend reads them.
 // The first input takes its type from the argument and the output from its
 // element. It returns false for a type OpSliceAppend faults on.
-func (s *state) sliceAppendType(signatureIndex ast.CXTypeSignatureIndex, output bool) (valuetypes.Code, bool, bool) {
+func (s *state) sliceAppendType(signatureIndex ast.CXTypeSignatureIndex, output bool) (valuetypes.CxTypeCode, bool, bool) {
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	switch signature.Type {
@@ -109,11 +109,11 @@ func (s *state) sliceAppendType(signatureIndex ast.CXTypeSignatureIndex, output 
 		}
 		return elementTypeOf(arg), element.SliceTyped(), true
 	case ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
-		return valuetypes.Code(prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta).Meta), true, true
+		return valuetypes.CxTypeCode(prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta).Meta), true, true
 	case ast.TypeStruct, ast.TypePointerStruct:
 		fields := prgrm.CXTypeSignatureStructFromArrayGet(signature.Meta).Fields
 		if len(fields) == 0 {
-			return valuetypes.STRUCT, false, true
+			return valuetypes.CxTypeCodeStruct, false, true
 		}
 		field := prgrm.CXArgFromArrayGet(fields[len(fields)-1]).AssignmentElementGet(prgrm)
 		return elementTypeOf(field), field.SliceTyped(), true
@@ -122,8 +122,8 @@ func (s *state) sliceAppendType(signatureIndex ast.CXTypeSignatureIndex, output 
 }
 
 // elementTypeOf is the type of arg, or its target type for a pointer.
-func elementTypeOf(arg *ast.CXArgument) valuetypes.Code {
-	if arg.Type == valuetypes.POINTER {
+func elementTypeOf(arg *ast.CXArgument) valuetypes.CxTypeCode {
+	if arg.Type == valuetypes.CxTypeCodePointer {
 		return arg.PointerTargetType
 	}
 	return arg.Type
@@ -133,7 +133,7 @@ func elementTypeOf(arg *ast.CXArgument) valuetypes.Code {
 // call are made here, and a program that would fail them stays on the old
 // loop, which raises the error. The elements are copied to one block of
 // scratch when there are several.
-func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.Instr, ReasonCode) {
+func (s *state) sliceAppend(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, ReasonCode) {
 	if len(inputs) < 2 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}
@@ -145,7 +145,7 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 	}
 	for _, signatureIndex := range inputs[1:] {
 		signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
-		var elementType valuetypes.Code
+		var elementType valuetypes.CxTypeCode
 		if signature.Type == ast.TypeCXArgumentDeprecate {
 			elementType = elementTypeOf(prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta)))
 		} else {
@@ -192,7 +192,7 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 		if i == 0 {
 			elements = operand{operandOffset: s.scratch(count * elementSizeBytes), operandSizeBytes: count * elementSizeBytes}
 		}
-		move := ir.Instr{InstrOpcode: ir.OpcodeMove, InstrN: elementSizeBytes, InstrC: elements.operandOffset + uint32(i)*elementSizeBytes}
+		move := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeMove, CxIrInstructionN: elementSizeBytes, CxIrInstructionC: elements.operandOffset + uint32(i)*elementSizeBytes}
 		operandSet(s.stateProgram, &move, 0, placeOperand)
 		code = append(code, move)
 	}
@@ -200,12 +200,12 @@ func (s *state) sliceAppend(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, 
 	if reason != ReasonNone {
 		return code, reason
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeSliceAppend, InstrN: elementSizeBytes, InstrM: count}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeSliceAppend, CxIrInstructionN: elementSizeBytes, CxIrInstructionM: count}
 	operandSet(s.stateProgram, &in, 0, input)
 	operandSet(s.stateProgram, &in, 1, elements)
 	operandSet(s.stateProgram, &in, 2, destination)
 	code = writeEnd(append(code, in), store)
-	return append(code, ir.Instr{InstrOpcode: ir.OpcodeHeapCollect}), ReasonNone
+	return append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHeapCollect}), ReasonNone
 }
 
 // sliceFieldIndexed reports whether operations, the rest of the dereferences

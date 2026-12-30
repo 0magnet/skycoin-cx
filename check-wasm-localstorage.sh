@@ -14,7 +14,7 @@ trap 'rm -rf "$dir"' EXIT
 localstorage_run() {
 	storage=$1
 	shift
-	node --experimental-webstorage --localstorage-file="$storage" "$exec_node" "$wasm" --enable=file --file-system=localstorage "$@"
+	node --no-concurrent-sparkplug --no-concurrent-recompilation --experimental-webstorage --localstorage-file="$storage" "$exec_node" "$wasm" --enable=file --file-system=localstorage "$@"
 }
 
 if [ "$(node --experimental-webstorage --localstorage-file="$dir/probe" -e "console.log(typeof localStorage)" 2>/dev/null)" != object ]; then
@@ -26,8 +26,8 @@ mkdir "$dir/sandbox"
 localstorage_run "$dir/storage" tests/functional/test-file-system-backing.cx >"$dir/localstorage"
 diff "$dir/os" "$dir/localstorage"
 
-printf 'package main\nimport "sys/os"\nfunc main() {\n\tvar f i32\n\tvar ok bool\n\tf = os.Create("kept.txt")\n\tok = os.WriteStr(f, "outlives")\n\tok = os.Close(f)\n}\n' >"$dir/write.cx"
-printf 'package main\nimport "sys/os"\nfunc main() {\n\tvar f i32\n\tvar text str\n\tvar ok bool\n\tf = os.Open("kept.txt")\n\ttext, ok = os.ReadStr(f)\n\tif ok {\n\t\tprintf("%%s\\n", text)\n\t}\n}\n' >"$dir/read.cx"
+printf 'package main\nimport "sys/os"\nfunc main() {\n\tvar f i32\n\tvar ok bool\n\tf = os.FileCreateFon("kept.txt")\n\tok = os.FileDescriptorStringWithByteCountWriteFon(f, "outlives")\n\tok = os.FileDescriptorCloseFon(f)\n}\n' >"$dir/write.cx"
+printf 'package main\nimport "sys/os"\nfunc main() {\n\tvar f i32\n\tvar text str\n\tvar ok bool\n\tf = os.FileWithReadAccessOpenFon("kept.txt")\n\ttext, ok = os.FileDescriptorStringWithByteCountReadFon(f)\n\tif ok {\n\t\tprintf("%%s\\n", text)\n\t}\n}\n' >"$dir/read.cx"
 localstorage_run "$dir/kept" "$dir/write.cx"
 kept=$(localstorage_run "$dir/kept" "$dir/read.cx")
 if [ "$kept" != "outlives" ]; then

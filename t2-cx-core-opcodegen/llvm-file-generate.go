@@ -12,14 +12,14 @@ import (
 // llvmFile is the generated opcode table of the LLVM target, decision D10.
 const llvmFile generatedFilePathText = "t3-cx-compiler-llvm/llvm-opcode-facts_gen.go"
 
-// llvmScalarIdents spells each scalar type as the ir.Opcode names do.
-var llvmScalarIdents = map[valuetypes.Code]goNamePartText{
-	valuetypes.BOOL: "Bool", valuetypes.I8: "I8", valuetypes.I16: "I16", valuetypes.I32: "I32", valuetypes.I64: "I64",
-	valuetypes.UI8: "UI8", valuetypes.UI16: "UI16", valuetypes.UI32: "UI32", valuetypes.UI64: "UI64", valuetypes.F32: "F32", valuetypes.F64: "F64",
+// llvmScalarIdents spells each scalar type as the ir.CxIrOpcode names do.
+var llvmScalarIdents = map[valuetypes.CxTypeCode]goNamePartText{
+	valuetypes.CxTypeCodeBool: "Bool", valuetypes.CxTypeCodeI8: "I8", valuetypes.CxTypeCodeI16: "I16", valuetypes.CxTypeCodeI32: "I32", valuetypes.CxTypeCodeI64: "I64",
+	valuetypes.CxTypeCodeUi8: "UI8", valuetypes.CxTypeCodeUi16: "UI16", valuetypes.CxTypeCodeUi32: "UI32", valuetypes.CxTypeCodeUi64: "UI64", valuetypes.CxTypeCodeF32: "F32", valuetypes.CxTypeCodeF64: "F64",
 }
 
 // llvmOperationIdents spells each operation of the scalar opcode families of
-// the image as the ir.Opcode names do. A row whose operation is not here and
+// the image as the ir.CxIrOpcode names do. A row whose operation is not here and
 // is not a conversion has no image opcode.
 var llvmOperationIdents = map[cxOperationName]goNamePartText{
 	"add": "Add", "sub": "Sub", "mul": "Mul", "div": "Div", "mod": "Mod", "neg": "Neg", "abs": "Abs",
@@ -49,7 +49,7 @@ func llvmRows() ([]llvmRow, error) {
 		conversion := false
 		if operationIdent, known := llvmOperationIdents[operation]; known {
 			ident = irOpcodeName("Opcode" + typeIdent + operationIdent)
-		} else if target, scalar := llvmScalarIdents[operationType]; scalar && operand != valuetypes.BOOL && operationType != valuetypes.BOOL && operationType != operand {
+		} else if target, scalar := llvmScalarIdents[operationType]; scalar && operand != valuetypes.CxTypeCodeBool && operationType != valuetypes.CxTypeCodeBool && operationType != operand {
 			ident = irOpcodeName("Opcode" + typeIdent + "To" + target)
 			conversion = true
 		} else {
@@ -65,7 +65,7 @@ func llvmRows() ([]llvmRow, error) {
 		if len(inputs) < 1 || len(inputs) > 2 || len(outputs) > 1 || inputs[0] != typeName {
 			return nil, fmt.Errorf("definition %q: a scalar image opcode takes one or two %s inputs and gives at most one output", row.BuiltinName, typeName)
 		}
-		output := valuetypes.UNDEFINED
+		output := valuetypes.CxTypeCodeUndefined
 		if len(outputs) == 1 {
 			output = codes[outputs[0]]
 			if _, scalar := llvmScalarIdents[output]; !scalar {

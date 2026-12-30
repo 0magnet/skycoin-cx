@@ -37,27 +37,27 @@ func main() {
 
 	numbers[1] = 5L
 	pairs[2].last = 7L
-	sum, product, error = cx_host_abi.test_sum_product_calculate(numbers[k], pairs[k + 1].last)
+	sum, product, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(numbers[k], pairs[k + 1].last)
 	printf("%d %d %d\n", sum, product, error)
 	pointer = &numbers[1]
-	sum, product, error = cx_host_abi.test_sum_product_calculate(*pointer, 11L)
+	sum, product, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(*pointer, 11L)
 	printf("%d %d %d\n", sum, product, error)
-	globalPair.last, numbers[k], error = cx_host_abi.test_sum_product_calculate(20L, 2L)
+	globalPair.last, numbers[k], error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(20L, 2L)
 	printf("%d %d %d\n", globalPair.last, numbers[1], error)
-	*pointer, pairs[0].first, numbers[2] = cx_host_abi.test_sum_product_calculate(numbers[1], numbers[1])
+	*pointer, pairs[0].first, numbers[2] = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(numbers[1], numbers[1])
 	printf("%d %d %d\n", numbers[1], pairs[0].first, numbers[2])
 
 	i = 2L
-	i, numbers[i], error = cx_host_abi.test_sum_product_calculate(1L, 6L)
+	i, numbers[i], error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(1L, 6L)
 	printf("%d %d %d\n", i, numbers[2], numbers[3])
 	i = 3L
-	numbers[i], i, error = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	numbers[i], i, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 	printf("%d %d %d\n", i, numbers[2], numbers[3])
-	numbers[k], numbers[1], sum = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	numbers[k], numbers[1], sum = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 	printf("%d\n", numbers[1])
-	sum, sum, sum = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	sum, sum, sum = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 	printf("%d\n", sum)
-	numbers[k + 9], sum, error = cx_host_abi.test_sum_product_calculate(4L, 5L)
+	numbers[k + 9], sum, error = cx_host_abi.command_struct_test_calculate_i64_sum_and_product(4L, 5L)
 }
 `
 
@@ -77,69 +77,77 @@ func TestIntegrationHostAbiOperands(t *testing.T) {
 	}
 }
 
-// hostAbiOperandsImage is an image that ImageCheck passes: main runs one
-// test_sum-product-calculate on its frame.
-func hostAbiOperandsImage() ir.Image {
-	image := ir.Image{
-		ImageFuncs: []ir.Func{{FuncCode: []ir.Instr{
-			{InstrOpcode: ir.OpcodeHostAbiTestSumProductCalculate, InstrN: 5},
-			{InstrOpcode: ir.OpcodeCallArg, InstrA: 0, InstrC: cxabi.CxAbiCommandStructTestSumProductCalculateFirstNumberOffset, InstrN: 8, InstrMode: ir.InstrModeFrameA},
-			{InstrOpcode: ir.OpcodeCallArg, InstrA: 8, InstrC: cxabi.CxAbiCommandStructTestSumProductCalculateSecondNumberOffset, InstrN: 8, InstrMode: ir.InstrModeFrameA},
-			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructTestSumProductCalculateSumOffset, InstrC: 16, InstrN: 8, InstrMode: ir.InstrModeFrameC},
-			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructTestSumProductCalculateProductOffset, InstrC: 24, InstrN: 8, InstrMode: ir.InstrModeFrameC},
-			{InstrOpcode: ir.OpcodeCallResult, InstrA: cxabi.CxAbiCommandStructHeaderErrorCodeOffset, InstrC: 32, InstrN: 8, InstrMode: ir.InstrModeFrameC},
-			{InstrOpcode: ir.OpcodeJump, InstrM: 7},
-			{InstrOpcode: ir.OpcodeReturn},
-		}, FuncFrameSizeBytes: 40}},
-		ImageStackSizeBytes: 64, ImageDataStart: 64, ImageData: make([]byte, 16),
-		ImageEntryMain: 0, ImageEntryInit: ir.ImageFuncNone,
+// hostAbiOperandsImage is an image that CxIrImageCheckFon passes: main runs one
+// command-struct-test_calculate-i64-sum-and-product on its frame.
+func hostAbiOperandsImage() ir.CxIrImage {
+	image := ir.CxIrImage{
+		CxIrImageFunctions: []ir.CxIrFunction{{CxIrFunctionCode: []ir.CxIrInstruction{
+			{CxIrInstructionOpcode: ir.OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct, CxIrInstructionN: 5},
+			{CxIrInstructionOpcode: ir.OpcodeCallArg, CxIrInstructionA: 0, CxIrInstructionC: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64LeftOperandOffset, CxIrInstructionN: 8, CxIrInstructionMode: ir.CxIrInstructionModeFrameA},
+			{CxIrInstructionOpcode: ir.OpcodeCallArg, CxIrInstructionA: 8, CxIrInstructionC: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64RightOperandOffset, CxIrInstructionN: 8, CxIrInstructionMode: ir.CxIrInstructionModeFrameA},
+			{CxIrInstructionOpcode: ir.OpcodeCallResult, CxIrInstructionA: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductOutputI64SumOffset, CxIrInstructionC: 16, CxIrInstructionN: 8, CxIrInstructionMode: ir.CxIrInstructionModeFrameC},
+			{CxIrInstructionOpcode: ir.OpcodeCallResult, CxIrInstructionA: cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductOutputI64ProductOffset, CxIrInstructionC: 24, CxIrInstructionN: 8, CxIrInstructionMode: ir.CxIrInstructionModeFrameC},
+			{CxIrInstructionOpcode: ir.OpcodeCallResult, CxIrInstructionA: cxabi.CxAbiCommandStructHeaderOutputErrorCodeOffset, CxIrInstructionC: 32, CxIrInstructionN: 8, CxIrInstructionMode: ir.CxIrInstructionModeFrameC},
+			{CxIrInstructionOpcode: ir.OpcodeJump, CxIrInstructionM: 7},
+			{CxIrInstructionOpcode: ir.OpcodeReturn},
+		}, CxIrFunctionFrameSizeBytes: 40}},
+		CxIrImageStackSizeBytes: 64, CxIrImageInitialMemoryStart: 64, CxIrImageInitialMemory: make([]byte, 16),
+		CxIrImageEntryMain: 0, CxIrImageEntryInit: ir.CxIrImageFunctionIndexNone,
 	}
-	image.ImageOperationsEnabled.OpcodeSetAdd(ir.OpcodeLibraryOperation(ir.OpcodeHostAbiTestSumProductCalculate))
+	image.CxIrImageOperationsEnabled.OpcodeSetAdd(ir.OpcodeLibraryOperation(ir.OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct))
 	return image
 }
 
-// ImageCheck refuses a command whose operands leave its struct, its function or
+// CxIrImageCheckFon refuses a command whose operands leave its struct, its function or
 // the frame, miss an input, or can be entered by a jump.
 func TestFunctionalHostAbiOperandsImageCheck(t *testing.T) {
 	for _, broken := range []struct {
 		name   string
-		mutate func(image *ir.Image, code []ir.Instr)
-		want   ir.ImageCheckProblem
+		mutate func(image *ir.CxIrImage, code []ir.CxIrInstruction)
+		want   ir.CxIrImageCheckProblem
 	}{
-		{"valid", func(*ir.Image, []ir.Instr) {}, ir.ImageCheckProblemNone},
-		{"fewer outputs", func(_ *ir.Image, code []ir.Instr) {
-			code[0].InstrN, code[4], code[5] = 3, ir.Instr{InstrOpcode: ir.OpcodeReturn}, ir.Instr{InstrOpcode: ir.OpcodeReturn}
-		}, ir.ImageCheckProblemNone},
-		{"not enabled", func(image *ir.Image, _ []ir.Instr) { image.ImageOperationsEnabled = ir.Image{}.ImageOperationsEnabled }, ir.ImageCheckProblemOperation},
-		{"operands past the function", func(_ *ir.Image, code []ir.Instr) { code[0].InstrN = 8 }, ir.ImageCheckProblemCall},
-		{"a count that wraps", func(_ *ir.Image, code []ir.Instr) { code[0].InstrN = 1<<32 - 1 }, ir.ImageCheckProblemCall},
-		{"no operands", func(_ *ir.Image, code []ir.Instr) { code[0].InstrN = 0 }, ir.ImageCheckProblemCall},
-		{"an input missing", func(_ *ir.Image, code []ir.Instr) { code[2] = code[3] }, ir.ImageCheckProblemCall},
-		{"an input twice", func(_ *ir.Image, code []ir.Instr) { code[2] = code[1] }, ir.ImageCheckProblemCall},
-		{"an input too many", func(_ *ir.Image, code []ir.Instr) { code[3] = code[2] }, ir.ImageCheckProblemCall},
-		{"an input of 4 bytes", func(_ *ir.Image, code []ir.Instr) { code[1].InstrN = 4 }, ir.ImageCheckProblemCall},
-		{"an output past the struct", func(_ *ir.Image, code []ir.Instr) { code[3].InstrA = 48 }, ir.ImageCheckProblemCall},
-		{"an output inside a field", func(_ *ir.Image, code []ir.Instr) { code[3].InstrA = 36 }, ir.ImageCheckProblemCall},
-		{"an input as an output", func(_ *ir.Image, code []ir.Instr) { code[3].InstrA = 16 }, ir.ImageCheckProblemCall},
-		{"the length as an output", func(_ *ir.Image, code []ir.Instr) { code[3].InstrA = 0 }, ir.ImageCheckProblemCall},
-		{"an input outside the frame", func(_ *ir.Image, code []ir.Instr) { code[1].InstrA = 40 }, ir.ImageCheckProblemOperand},
-		{"an output outside the frame", func(_ *ir.Image, code []ir.Instr) { code[5].InstrC = 40 }, ir.ImageCheckProblemOperand},
-		{"an output outside the memory", func(_ *ir.Image, code []ir.Instr) { code[5].InstrC, code[5].InstrMode = 1<<32-8, 0 }, ir.ImageCheckProblemOperand},
-		{"a jump to an operand", func(_ *ir.Image, code []ir.Instr) { code[6].InstrM = 3 }, ir.ImageCheckProblemCall},
-		{"an operand without a command", func(_ *ir.Image, code []ir.Instr) { code[0] = ir.Instr{InstrOpcode: ir.OpcodeZero} }, ir.ImageCheckProblemCall},
-		{"a rand opcode", func(_ *ir.Image, code []ir.Instr) {
-			code[0] = ir.Instr{InstrOpcode: ir.OpcodeHostAbiRandomNumberI64Generate, InstrM: uint32(valuetypes.UI64)}
-		}, ir.ImageCheckProblemOperation},
-		{"a command with the type of a rand opcode", func(_ *ir.Image, code []ir.Instr) { code[0].InstrM = uint32(valuetypes.UI64) }, ir.ImageCheckProblemCall},
-		{"a command with bytes without its block", func(image *ir.Image, code []ir.Instr) {
-			code[0].InstrOpcode = ir.OpcodeHostAbiStringCreate
-			image.ImageOperationsEnabled.OpcodeSetAdd(ir.OpcodeLibraryOperation(ir.OpcodeHostAbiStringCreate))
-		}, ir.ImageCheckProblemCall},
+		{"valid", func(*ir.CxIrImage, []ir.CxIrInstruction) {}, ir.CxIrImageCheckProblemNone},
+		{"fewer outputs", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) {
+			code[0].CxIrInstructionN, code[4], code[5] = 3, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeReturn}, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeReturn}
+		}, ir.CxIrImageCheckProblemNone},
+		{"not enabled", func(image *ir.CxIrImage, _ []ir.CxIrInstruction) {
+			image.CxIrImageOperationsEnabled = ir.CxIrImage{}.CxIrImageOperationsEnabled
+		}, ir.CxIrImageCheckProblemOperation},
+		{"operands past the function", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[0].CxIrInstructionN = 8 }, ir.CxIrImageCheckProblemCall},
+		{"a count that wraps", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[0].CxIrInstructionN = 1<<32 - 1 }, ir.CxIrImageCheckProblemCall},
+		{"no operands", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[0].CxIrInstructionN = 0 }, ir.CxIrImageCheckProblemCall},
+		{"an input missing", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[2] = code[3] }, ir.CxIrImageCheckProblemCall},
+		{"an input twice", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[2] = code[1] }, ir.CxIrImageCheckProblemCall},
+		{"an input too many", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[3] = code[2] }, ir.CxIrImageCheckProblemCall},
+		{"an input of 4 bytes", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[1].CxIrInstructionN = 4 }, ir.CxIrImageCheckProblemCall},
+		{"an output past the struct", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[3].CxIrInstructionA = 48 }, ir.CxIrImageCheckProblemCall},
+		{"an output inside a field", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[3].CxIrInstructionA = 36 }, ir.CxIrImageCheckProblemCall},
+		{"an input as an output", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[3].CxIrInstructionA = 16 }, ir.CxIrImageCheckProblemCall},
+		{"the length as an output", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[3].CxIrInstructionA = 0 }, ir.CxIrImageCheckProblemCall},
+		{"an input outside the frame", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[1].CxIrInstructionA = 40 }, ir.CxIrImageCheckProblemOperand},
+		{"an output outside the frame", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[5].CxIrInstructionC = 40 }, ir.CxIrImageCheckProblemOperand},
+		{"an output outside the memory", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) {
+			code[5].CxIrInstructionC, code[5].CxIrInstructionMode = 1<<32-8, 0
+		}, ir.CxIrImageCheckProblemOperand},
+		{"a jump to an operand", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) { code[6].CxIrInstructionM = 3 }, ir.CxIrImageCheckProblemCall},
+		{"an operand without a command", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) {
+			code[0] = ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeZero}
+		}, ir.CxIrImageCheckProblemCall},
+		{"a rand opcode", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) {
+			code[0] = ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHostAbiRandomNumberGenerateI64, CxIrInstructionM: uint32(valuetypes.CxTypeCodeUi64)}
+		}, ir.CxIrImageCheckProblemOperation},
+		{"a command with the type of a rand opcode", func(_ *ir.CxIrImage, code []ir.CxIrInstruction) {
+			code[0].CxIrInstructionM = uint32(valuetypes.CxTypeCodeUi64)
+		}, ir.CxIrImageCheckProblemCall},
+		{"a command with bytes without its block", func(image *ir.CxIrImage, code []ir.CxIrInstruction) {
+			code[0].CxIrInstructionOpcode = ir.OpcodeHostAbiStringCreate
+			image.CxIrImageOperationsEnabled.OpcodeSetAdd(ir.OpcodeLibraryOperation(ir.OpcodeHostAbiStringCreate))
+		}, ir.CxIrImageCheckProblemCall},
 	} {
 		image := hostAbiOperandsImage()
-		broken.mutate(&image, image.ImageFuncs[0].FuncCode)
-		if problem := ir.ImageCheck(&image, make([]uint64, ir.ImageCheckLabelWords(&image))); problem != broken.want {
-			t.Errorf("%s: %q, want %q", broken.name, ir.ImageCheckProblemMessages[problem], ir.ImageCheckProblemMessages[broken.want])
+		broken.mutate(&image, image.CxIrImageFunctions[0].CxIrFunctionCode)
+		if problem := ir.CxIrImageCheckFon(&image, make([]uint64, ir.CxIrImageCheckLabelWordCountComputeFof(&image))); problem != broken.want {
+			t.Errorf("%s: %q, want %q", broken.name, ir.CxIrImageCheckProblemDescriptionTexts[problem], ir.CxIrImageCheckProblemDescriptionTexts[broken.want])
 		}
 	}
 }

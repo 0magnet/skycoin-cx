@@ -28,7 +28,7 @@ func (encoder *serializeEncoder) serializeEncoderBool(encoded bool) {
 	}
 }
 
-func (encoder *serializeEncoder) serializeEncoderPointer(encoded valuetypes.Pointer) {
+func (encoder *serializeEncoder) serializeEncoderPointer(encoded valuetypes.CxMemoryAddress) {
 	encoder.serializeEncoderUint(uint64(encoded))
 }
 
@@ -54,7 +54,7 @@ func (encoder *serializeEncoder) serializeEncoderInts(values []int) {
 	}
 }
 
-func (encoder *serializeEncoder) serializeEncoderPointers(values []valuetypes.Pointer) {
+func (encoder *serializeEncoder) serializeEncoderPointers(values []valuetypes.CxMemoryAddress) {
 	encoder.serializeEncoderLength(len(values), values == nil)
 	for _, encoded := range values {
 		encoder.serializeEncoderPointer(encoded)

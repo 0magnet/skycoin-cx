@@ -13,18 +13,18 @@ func TestFunctionalHashStateMng(t *testing.T) {
 	manager := &HashStateMng{}
 	var gids [HashStateMngCap]HashStateGid
 	for index := range gids {
-		gids[index] = manager.HashStateAlloc()
-		if manager.HashStateGet(gids[index]) == nil || manager.HashStateGidOfIndex(int32(index)) != gids[index] {
+		gids[index] = manager.HashStateAllocateFon()
+		if manager.HashStateReadFof(gids[index]) == nil || manager.HashStateGidOfIndexFindFof(int32(index)) != gids[index] {
 			t.Fatalf("slot %d is not live after its Alloc", index)
 		}
 	}
-	if gid := manager.HashStateAlloc(); gid != HashStateGidNil || manager.HashStateLen() != HashStateMngCap {
-		t.Fatalf("Alloc of a full manager gives %#x, Len %d", int64(gid), manager.HashStateLen())
+	if gid := manager.HashStateAllocateFon(); gid != HashStateGidNil || manager.HashStateCountReadFof() != HashStateMngCap {
+		t.Fatalf("Alloc of a full manager gives %#x, Len %d", int64(gid), manager.HashStateCountReadFof())
 	}
-	if !manager.HashStateRelease(gids[0]) || manager.HashStateRelease(gids[0]) || manager.HashStateGidOfIndex(0) != HashStateGidNil {
+	if !manager.HashStateReleaseFon(gids[0]) || manager.HashStateReleaseFon(gids[0]) || manager.HashStateGidOfIndexFindFof(0) != HashStateGidNil {
 		t.Fatal("a release frees a slot once")
 	}
-	if manager.HashStateAlloc() == gids[0] {
+	if manager.HashStateAllocateFon() == gids[0] {
 		t.Fatal("a reused slot gives the old Gid")
 	}
 	for want, gid := range map[string]HashStateGid{
@@ -33,17 +33,17 @@ func TestFunctionalHashStateMng(t *testing.T) {
 		"of type":            HashStateGid(gidtag.GidOfSlot(HashStateGidTypeTag+1, 1, 0)),
 		"has no slot":        HashStateGid(gidtag.GidOfSlot(HashStateGidTypeTag, 1, HashStateMngCap)),
 	} {
-		if text := manager.HashStateGidFault(gid).Error(); manager.HashStateGet(gid) != nil || !strings.Contains(text, want) || !strings.Contains(text, "HashState") {
+		if text := manager.HashStateGidFaultReadFof(gid).Error(); manager.HashStateReadFof(gid) != nil || !strings.Contains(text, want) || !strings.Contains(text, "HashState") {
 			t.Errorf("the fault of %#x is %q, want %q", int64(gid), text, want)
 		}
 	}
-	if manager.HashStateGidOfIndex(-1) != HashStateGidNil || manager.HashStateGidOfIndex(HashStateMngCap) != HashStateGidNil {
+	if manager.HashStateGidOfIndexFindFof(-1) != HashStateGidNil || manager.HashStateGidOfIndexFindFof(HashStateMngCap) != HashStateGidNil {
 		t.Error("an index outside the slots has a Gid")
 	}
 	// A slot at the last generation is never used again.
 	manager = &HashStateMng{}
 	manager.HashStateMngGenerations[0] = gidtag.GidGenerationLast
-	if gid := manager.HashStateAlloc(); gidtag.GidSlotIndex(int64(gid)) == 0 {
+	if gid := manager.HashStateAllocateFon(); gidtag.GidSlotIndex(int64(gid)) == 0 {
 		t.Error("Alloc reuses a slot of the last generation")
 	}
 }

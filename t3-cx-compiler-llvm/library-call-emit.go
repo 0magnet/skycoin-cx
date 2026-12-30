@@ -11,7 +11,7 @@ import (
 // native form of each system library opcode, decision D119. It takes the
 // memory, its size, the pointer size and the block at sp, the inputs and
 // then the outputs as the vm form reads them.
-var libraryRuntimeFunctions = map[ir.Opcode]SymbolName{
+var libraryRuntimeFunctions = map[ir.CxIrOpcode]SymbolName{
 	ir.OpcodeCipherHashStateNew:                        "cx_rt_cipher_hash_state_new",
 	ir.OpcodeCipherHashStateRelease:                    "cx_rt_cipher_hash_state_release",
 	ir.OpcodeNetUpdate:                                 "cx_rt_net_update",
@@ -85,23 +85,23 @@ var libraryRuntimeFunctions = map[ir.Opcode]SymbolName{
 // libraryRuntimeStops is the stop of each runtime function that can fail.
 // It returns an i32 that is not 0 when it failed, and the run stops as the
 // vm stops for that opcode.
-var libraryRuntimeStops = map[ir.Opcode]Stop{
-	ir.OpcodeCipherHashStateNew:     StopCipherHashStateTableFull,
-	ir.OpcodeCipherHashStateRelease: StopCipherHashStateInvalid,
-	ir.OpcodeNetUpdate:              StopNetReplayRecordMismatch,
+var libraryRuntimeStops = map[ir.CxIrOpcode]CxIrLlvmModuleRunStopCode{
+	ir.OpcodeCipherHashStateNew:     CxIrLlvmModuleRunStopCodeCipherHashStateTableFull,
+	ir.OpcodeCipherHashStateRelease: CxIrLlvmModuleRunStopCodeCipherHashStateInvalid,
+	ir.OpcodeNetUpdate:              CxIrLlvmModuleRunStopCodeNetCommandOutputFileDifference,
 }
 
 // instrLibrary emits a system library opcode: the arguments of the pending
 // call go to the block at sp in cx_mem, zeroed first as the vm frame is,
 // and the runtime function runs on the block. instrLibraryResult reads the
 // outputs back.
-func (e *emitter) instrLibrary(pc uint32, in *ir.Instr) error {
-	if in.InstrOpcode == ir.OpcodeExtensionCall {
-		return fmt.Errorf("registered function %d has no native form, only the old loop and vm run it", in.InstrN)
+func (e *emitter) instrLibrary(pc uint32, in *ir.CxIrInstruction) error {
+	if in.CxIrInstructionOpcode == ir.OpcodeExtensionCall {
+		return fmt.Errorf("registered function %d has no native form, only the old loop and vm run it", in.CxIrInstructionN)
 	}
-	function, found := libraryRuntimeFunctions[in.InstrOpcode]
+	function, found := libraryRuntimeFunctions[in.CxIrInstructionOpcode]
 	if !found {
-		return fmt.Errorf("library opcode %d has no runtime function", in.InstrOpcode)
+		return fmt.Errorf("library opcode %d has no runtime function", in.CxIrInstructionOpcode)
 	}
 	if !e.call.pendingCallActive {
 		return fmt.Errorf("library opcode outside a call")
@@ -118,13 +118,13 @@ func (e *emitter) instrLibrary(pc uint32, in *ir.Instr) error {
 		e.line("%s = getelementptr inbounds i8, ptr %s, i64 %d", p, block, offset)
 		e.line("store %s %s, ptr %s, align 1", valueType(e.call.pendingCallSizes[offset]), e.call.pendingCallArgs[offset], p)
 	}
-	memorySizeBytes := uint64(e.dataEnd) + uint64(e.image.ImageScratchSizeBytes)
-	if ir.OpcodeTypeTableUses(in.InstrOpcode) {
+	memorySizeBytes := uint64(e.dataEnd) + uint64(e.image.CxIrImageScratchSizeBytes)
+	if ir.OpcodeTypeTableUses(in.CxIrInstructionOpcode) {
 		// A reflect, serialize or meta function also takes the address of the type
-		// table and the type number of CxTypeOfValueGet (decision D150).
+		// table and the type number of CxValueTypeReadFof (decision D150).
 		e.declarationAdd(function, "declare void @%s(ptr, i64, i32, ptr, i32, i32) nounwind", function)
-		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s, i32 %d, i32 %d)", function, memorySizeBytes, pointerSizeBytes, block, in.InstrAux, in.InstrN)
-	} else if stop, fallible := libraryRuntimeStops[in.InstrOpcode]; fallible {
+		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s, i32 %d, i32 %d)", function, memorySizeBytes, pointerSizeBytes, block, in.CxIrInstructionAux, in.CxIrInstructionN)
+	} else if stop, fallible := libraryRuntimeStops[in.CxIrInstructionOpcode]; fallible {
 		e.declarationAdd(function, "declare i32 @%s(ptr, i64, i32, ptr) nounwind", function)
 		failed, bad := e.localNew(), e.localNew()
 		e.line("%s = call i32 @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s)", failed, function, memorySizeBytes, pointerSizeBytes, block)
@@ -142,13 +142,13 @@ func (e *emitter) instrLibrary(pc uint32, in *ir.Instr) error {
 
 // instrLibraryResult copies an output of the last library opcode from the
 // block at sp to C.
-func (e *emitter) instrLibraryResult(in *ir.Instr) error {
+func (e *emitter) instrLibraryResult(in *ir.CxIrInstruction) error {
 	block := e.libraryBlock()
 	p := e.localNew()
-	e.line("%s = getelementptr inbounds i8, ptr %s, i64 %d", p, block, in.InstrA)
+	e.line("%s = getelementptr inbounds i8, ptr %s, i64 %d", p, block, in.CxIrInstructionA)
 	v := e.localNew()
-	e.line("%s = load %s, ptr %s, align 1", v, valueType(in.InstrN), p)
-	return e.store(in, 2, valueType(in.InstrN), in.InstrN, v)
+	e.line("%s = load %s, ptr %s, align 1", v, valueType(in.CxIrInstructionN), p)
+	return e.store(in, 2, valueType(in.CxIrInstructionN), in.CxIrInstructionN, v)
 }
 
 // libraryBlock returns a pointer to the block at sp in cx_mem.

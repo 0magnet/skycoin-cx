@@ -59,18 +59,18 @@ func llvmTestClang(t *testing.T) string {
 }
 
 // llvmTestValues are the operands each scalar opcode is run on.
-func llvmTestValues(code valuetypes.Code) []uint64 {
+func llvmTestValues(code valuetypes.CxTypeCode) []uint64 {
 	bits := uint64(8 * llvmTestSize(code))
 	switch code {
-	case valuetypes.BOOL:
+	case valuetypes.CxTypeCodeBool:
 		return []uint64{0, 1}
-	case valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64:
+	case valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64:
 		min := uint64(1) << (bits - 1)
 		return []uint64{0, 1, ^uint64(0), 7, ^uint64(6), 3, min, min - 1, bits - 1, bits, bits + 1}
-	case valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64:
+	case valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64:
 		max := ^uint64(0) >> (64 - bits)
 		return []uint64{0, 1, 2, 7, max, max - 1, bits - 1, bits}
-	case valuetypes.F32:
+	case valuetypes.CxTypeCodeF32:
 		var list []uint64
 		for _, v := range []float32{0, float32(math.Copysign(0, -1)), 1.5, -2.25, 3, 100.75, float32(math.NaN()), float32(math.Inf(1)), float32(math.Inf(-1)), 1e30, 1e-7} {
 			list = append(list, uint64(math.Float32bits(v)))
@@ -84,13 +84,13 @@ func llvmTestValues(code valuetypes.Code) []uint64 {
 	return list
 }
 
-func llvmTestSize(code valuetypes.Code) uint32 {
+func llvmTestSize(code valuetypes.CxTypeCode) uint32 {
 	switch code {
-	case valuetypes.BOOL, valuetypes.I8, valuetypes.UI8:
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeUi8:
 		return 1
-	case valuetypes.I16, valuetypes.UI16:
+	case valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeUi16:
 		return 2
-	case valuetypes.I32, valuetypes.UI32, valuetypes.F32:
+	case valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeF32:
 		return 4
 	}
 	return 8
@@ -116,22 +116,22 @@ func llvmTestFiniteNonzero(bits uint64) bool {
 // the C library.
 func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 	code := fact.OpcodeFactType
-	float := code == valuetypes.F32 || code == valuetypes.F64
-	if code == valuetypes.F64 && fact.OpcodeFactTemplate == "" && llvmTestLibraryMath[fact.OpcodeFactOperation] {
+	float := code == valuetypes.CxTypeCodeF32 || code == valuetypes.CxTypeCodeF64
+	if code == valuetypes.CxTypeCodeF64 && fact.OpcodeFactTemplate == "" && llvmTestLibraryMath[fact.OpcodeFactOperation] {
 		return llvmTestFiniteNonzero(a) && (fact.OpcodeFactInputs == 1 || llvmTestFiniteNonzero(b))
 	}
-	if !float && code != valuetypes.BOOL && fact.OpcodeFactInputs == 2 && (fact.OpcodeFactOperation == "div" || fact.OpcodeFactOperation == "mod") {
+	if !float && code != valuetypes.CxTypeCodeBool && fact.OpcodeFactInputs == 2 && (fact.OpcodeFactOperation == "div" || fact.OpcodeFactOperation == "mod") {
 		return b&(^uint64(0)>>(64-8*llvmTestSize(code))) == 0
 	}
 	result := fact.OpcodeFactResult
-	if !float || fact.OpcodeFactOperation != llvm.OpcodeOperationName(result.TypeName()) || result == valuetypes.F32 || result == valuetypes.F64 {
+	if !float || fact.OpcodeFactOperation != llvm.OpcodeOperationName(result.TypeName()) || result == valuetypes.CxTypeCodeF32 || result == valuetypes.CxTypeCodeF64 {
 		return false
 	}
 	v := math.Float64frombits(a)
-	if code == valuetypes.F32 {
+	if code == valuetypes.CxTypeCodeF32 {
 		v = float64(math.Float32frombits(uint32(a)))
 	}
-	signed := result == valuetypes.I8 || result == valuetypes.I16 || result == valuetypes.I32 || result == valuetypes.I64
+	signed := result == valuetypes.CxTypeCodeI8 || result == valuetypes.CxTypeCodeI16 || result == valuetypes.CxTypeCodeI32 || result == valuetypes.CxTypeCodeI64
 	bits := 8 * llvmTestSize(result)
 	low, high := 0.0, math.Ldexp(1, int(bits))
 	if signed {
@@ -143,34 +143,34 @@ func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 // llvmTestImage builds an image whose main calls one function per scalar
 // opcode. Each runs its opcode on every pair of operands and prints the
 // result, or prints the operand for a print opcode. With readOnly set the
-// operands are literals of ImageReadOnly, which the target folds.
-func llvmTestImage(readOnly bool) *ir.Image {
+// operands are literals of CxIrImageReadOnly, which the target folds.
+func llvmTestImage(readOnly bool) *ir.CxIrImage {
 	const stack = 64
-	image := &ir.Image{ImageStackSizeBytes: stack, ImageDataStart: stack, ImageEntryInit: ir.ImageFuncNone}
+	image := &ir.CxIrImage{CxIrImageStackSizeBytes: stack, CxIrImageInitialMemoryStart: stack, CxIrImageEntryInit: ir.CxIrImageFunctionIndexNone}
 	data := make([]byte, 16)
 	result := uint32(stack)
-	offsets := map[valuetypes.Code][]uint32{}
-	for code := valuetypes.BOOL; code <= valuetypes.F64; code++ {
+	offsets := map[valuetypes.CxTypeCode][]uint32{}
+	for code := valuetypes.CxTypeCodeBool; code <= valuetypes.CxTypeCodeF64; code++ {
 		values := llvmTestValues(code)
 		for _, v := range values {
 			offsets[code] = append(offsets[code], stack+uint32(len(data)))
 			data = binary.LittleEndian.AppendUint64(data, v)[:len(data)+int(llvmTestSize(code))]
 		}
 	}
-	image.ImageData = data
+	image.CxIrImageInitialMemory = data
 	if readOnly {
-		image.ImageReadOnly = []ir.Span{{SpanStart: stack + 16, SpanEnd: stack + uint32(len(data))}}
+		image.CxIrImageReadOnly = []ir.CxIrAddressRange{{CxIrAddressRangeStart: stack + 16, CxIrAddressRangeEnd: stack + uint32(len(data))}}
 	}
 	var text bytes.Buffer
-	textOf := func(s string) ir.Instr {
-		in := ir.Instr{InstrOpcode: ir.OpcodePrintText, InstrN: uint32(text.Len()), InstrM: uint32(len(s))}
+	textOf := func(s string) ir.CxIrInstruction {
+		in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintText, CxIrInstructionN: uint32(text.Len()), CxIrInstructionM: uint32(len(s))}
 		text.WriteString(s)
 		return in
 	}
-	var mainCode []ir.Instr
+	var mainCode []ir.CxIrInstruction
 	for op := ir.OpcodeBoolNot; op < ir.OpcodeCount; op++ {
 		fact := llvm.OpcodeFactOf(op)
-		var code []ir.Instr
+		var code []ir.CxIrInstruction
 		as := llvmTestValues(fact.OpcodeFactType)
 		bs := []uint64{0}
 		if fact.OpcodeFactInputs == 2 {
@@ -182,41 +182,41 @@ func llvmTestImage(readOnly bool) *ir.Image {
 					continue
 				}
 				code = append(code, textOf(fmt.Sprintf("%s %d %d: ", fact.OpcodeFactName, i, j)))
-				in := ir.Instr{InstrOpcode: op, InstrA: offsets[fact.OpcodeFactType][i], InstrB: offsets[fact.OpcodeFactType][j], InstrC: result}
+				in := ir.CxIrInstruction{CxIrInstructionOpcode: op, CxIrInstructionA: offsets[fact.OpcodeFactType][i], CxIrInstructionB: offsets[fact.OpcodeFactType][j], CxIrInstructionC: result}
 				code = append(code, in)
-				if fact.OpcodeFactResult != valuetypes.UNDEFINED {
-					code = append(code, ir.Instr{InstrOpcode: ir.OpcodePrintValue, InstrA: result, InstrM: uint32(fact.OpcodeFactResult), InstrN: 'v'})
+				if fact.OpcodeFactResult != valuetypes.CxTypeCodeUndefined {
+					code = append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintValue, CxIrInstructionA: result, CxIrInstructionM: uint32(fact.OpcodeFactResult), CxIrInstructionN: 'v'})
 					code = append(code, textOf("\n"))
 				}
 			}
 		}
-		code = append(code, ir.Instr{InstrOpcode: ir.OpcodeReturn})
-		id := uint32(len(image.ImageFuncs))
-		image.ImageFuncs = append(image.ImageFuncs, ir.Func{FuncCode: code})
-		image.ImageFuncNames = append(image.ImageFuncNames, ir.ImageNameText(strings.ReplaceAll(string(fact.OpcodeFactName), ".", "_")))
-		mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeCallFrame}, ir.Instr{InstrOpcode: ir.OpcodeCall, InstrM: id})
+		code = append(code, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeReturn})
+		id := uint32(len(image.CxIrImageFunctions))
+		image.CxIrImageFunctions = append(image.CxIrImageFunctions, ir.CxIrFunction{CxIrFunctionCode: code})
+		image.CxIrImageFunctionNames = append(image.CxIrImageFunctionNames, ir.CxIrImageNameText(strings.ReplaceAll(string(fact.OpcodeFactName), ".", "_")))
+		mainCode = append(mainCode, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCallFrame}, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCall, CxIrInstructionM: id})
 	}
-	mainCode = append(mainCode, ir.Instr{InstrOpcode: ir.OpcodeReturn})
-	image.ImageEntryMain = uint32(len(image.ImageFuncs))
-	image.ImageFuncs = append(image.ImageFuncs, ir.Func{FuncCode: mainCode})
-	image.ImageFuncNames = append(image.ImageFuncNames, "main")
-	image.ImageText = text.Bytes()
+	mainCode = append(mainCode, ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeReturn})
+	image.CxIrImageEntryMain = uint32(len(image.CxIrImageFunctions))
+	image.CxIrImageFunctions = append(image.CxIrImageFunctions, ir.CxIrFunction{CxIrFunctionCode: mainCode})
+	image.CxIrImageFunctionNames = append(image.CxIrImageFunctionNames, "main")
+	image.CxIrImageText = text.Bytes()
 	return image
 }
 
 // llvmTestVm runs image on vm and returns its output.
-func llvmTestVm(t *testing.T, image *ir.Image) []byte {
-	machine := vm.MachineNew(image, 1<<20)
-	stop := machine.Run(image.ImageEntryMain, 0)
-	if stop != vm.StopReturn {
+func llvmTestVm(t *testing.T, image *ir.CxIrImage) []byte {
+	machine := vm.CxIrVirtualMachineMakeFof(image, 1<<20)
+	stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0)
+	if stop != vm.CxIrRunStopCodeReturn {
 		t.Fatalf("vm stopped with %d", stop)
 	}
-	return machine.MachineOutput
+	return machine.CxIrVirtualMachineOutput
 }
 
 // llvmTestNative compiles image with clang and returns what it prints.
-func llvmTestNative(t *testing.T, cc string, image *ir.Image, options llvm.Options) []byte {
-	module, _, err := llvm.Emit(image, options)
+func llvmTestNative(t *testing.T, cc string, image *ir.CxIrImage, options llvm.CxIrLlvmModuleOptions) []byte {
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(image, options)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -254,7 +254,7 @@ func TestIntegrationLlvmScalarOpcodes(t *testing.T) {
 			image := llvmTestImage(variant.readOnly)
 			want := llvmTestVm(t, image)
 			options := buildLlvmOptions()
-			options.FallbackOnly = variant.fallbackOnly
+			options.CxIrLlvmModuleOptionsFallbackOnly = variant.fallbackOnly
 			got := llvmTestNative(t, cc, image, options)
 			if !bytes.Equal(got, want) {
 				line, gotLine, wantLine := executionRecordFirstDifference(got, want)
@@ -265,11 +265,12 @@ func TestIntegrationLlvmScalarOpcodes(t *testing.T) {
 }
 
 // TestIntegrationLlvmDebug builds a program with debug information and checks that it
-// names the variables from ImageLocals and runs as vm does. It needs clang.
+// names the variables from CxIrImageLocalVariables and runs as vm does. It needs clang.
 func TestIntegrationLlvmDebug(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	cc := llvmTestClang(t)
-	initProgram()
-	compileRunSources(t, []string{"debug.cx"}, []string{`package main
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"debug.cx"}, []string{`package main
 
 func add(a i32, b i32) (c i32) {
 	var twice i32
@@ -286,13 +287,13 @@ func main() {
 	f64.print(ratio)
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	options := buildLlvmOptions()
-	options.Debug = true
-	module, _, err := llvm.Emit(&image, options)
+	options.CxIrLlvmModuleOptionsDebugMetadata = true
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, options)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -310,8 +311,9 @@ func main() {
 // mask check and any other the unsigned compare, each with its comment
 // (optimizations 0006 and 0007).
 func TestFunctionalLlvmIndexChecks(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"index.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"index.cx"}, []string{`package main
 
 func store(i i32) {
 	var p [128]i32
@@ -325,11 +327,11 @@ func main() {
 	store(3)
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	module, _, err := llvm.Emit(&image, buildLlvmOptions())
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, buildLlvmOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -390,8 +392,9 @@ func TestIntegrationLlvmCompareBenchmarks(t *testing.T) {
 // stays in cx_mem takes fp, unless the stack is too small for the deepest
 // call chain (optimizations 0002 and 0003).
 func TestIntegrationLlvmFramePointer(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"framepointer.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"framepointer.cx"}, []string{`package main
 
 func fib(n i32) (out i32) {
 	if n < 2 {
@@ -423,14 +426,14 @@ func main() {
 	i32.print(addressed(4))
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	small := image
-	small.ImageStackSizeBytes = 64
+	small.CxIrImageStackSizeBytes = 64
 	for _, c := range []struct {
-		image *ir.Image
+		image *ir.CxIrImage
 		want  []string
 	}{
 		{&image, []string{
@@ -443,13 +446,13 @@ func main() {
 			`icmp ugt i64 %t\d+, 64`,
 		}},
 	} {
-		module, _, err := llvm.Emit(c.image, buildLlvmOptions())
+		module, _, err := llvm.CxIrLlvmModuleEmitFof(c.image, buildLlvmOptions())
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, want := range c.want {
 			if !regexp.MustCompile(want).Match(module) {
-				t.Errorf("stack %d: module has no %s", c.image.ImageStackSizeBytes, want)
+				t.Errorf("stack %d: module has no %s", c.image.CxIrImageStackSizeBytes, want)
 			}
 		}
 	}
@@ -463,8 +466,9 @@ func main() {
 // function is an alloca and a global its own LLVM global, while an array or
 // global whose address is taken stays in cx_mem (optimization 0005).
 func TestIntegrationLlvmArraysGlobals(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"arrays.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"arrays.cx"}, []string{`package main
 
 var table [8]i32
 var count i32
@@ -501,11 +505,11 @@ func main() {
 	i32.print(escape(5))
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	module, _, err := llvm.Emit(&image, buildLlvmOptions())
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, buildLlvmOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -533,8 +537,9 @@ func main() {
 // takes a call depth, and that a function that cannot return without
 // recursing keeps its calls off the tail (decision D143).
 func TestIntegrationLlvmStackGuard(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"stackguard.cx"}, []string{`package main
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"stackguard.cx"}, []string{`package main
 
 func twice(n i32) (out i32) {
 	out = n * 2
@@ -572,11 +577,11 @@ func main() {
 	}
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
-	plain, _, err := llvm.Emit(&image, buildLlvmOptions())
+	plain, _, err := llvm.CxIrLlvmModuleEmitFof(&image, buildLlvmOptions())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -585,8 +590,8 @@ func main() {
 		t.Errorf("the default module checks the stack or keeps a call off the tail")
 	}
 	guardOptions := buildLlvmOptions()
-	guardOptions.StackGuard = true
-	module, _, err := llvm.Emit(&image, guardOptions)
+	guardOptions.CxIrLlvmModuleOptionsStackOverflowCheck = true
+	module, _, err := llvm.CxIrLlvmModuleEmitFof(&image, guardOptions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -663,14 +668,15 @@ func ackermannLoop(m i32, n i32) (out i32) {
 // value vm gives with the loop, while vm stops the recursion with a stack
 // overflow (decision D143).
 func TestIntegrationLlvmStackGuardAckermann(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	cc := llvmTestClang(t)
-	initProgram()
-	compileRunSources(t, []string{"ackermannloop.cx"}, []string{llvmTestAckermann + `
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"ackermannloop.cx"}, []string{llvmTestAckermann + `
 func main() {
 	i32.print(ackermannLoop(3, 8))
 }
 `})
-	loop, failures := lower.Program(astbuild.AST)
+	loop, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -678,26 +684,26 @@ func main() {
 	if string(want) != "2045\n" {
 		t.Fatalf("vm loop prints %q, want 2045", want)
 	}
-	initProgram()
-	compileRunSources(t, []string{"ackermann.cx"}, []string{llvmTestAckermann + `
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"ackermann.cx"}, []string{llvmTestAckermann + `
 func main() {
 	i32.print(ackermann(3, 8))
 }
 `})
-	recursive, failures := lower.Program(astbuild.AST)
+	recursive, failures := lower.CxAstToCxIrImageConvertFof(compileState.CxCompileStateAst)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
 	guardOptions := buildLlvmOptions()
-	guardOptions.StackGuard = true
-	for _, options := range []llvm.Options{buildLlvmOptions(), guardOptions} {
+	guardOptions.CxIrLlvmModuleOptionsStackOverflowCheck = true
+	for _, options := range []llvm.CxIrLlvmModuleOptions{buildLlvmOptions(), guardOptions} {
 		if got := llvmTestNative(t, cc, &recursive, options); !bytes.Equal(got, want) {
-			t.Errorf("guard %v: native recursion prints %q, the vm loop %q", options.StackGuard, got, want)
+			t.Errorf("guard %v: native recursion prints %q, the vm loop %q", options.CxIrLlvmModuleOptionsStackOverflowCheck, got, want)
 		}
 	}
-	machine := vm.MachineNew(&recursive, 1<<20)
-	if stop := machine.Run(recursive.ImageEntryMain, 0); stop != vm.StopStackOverflow {
-		t.Errorf("vm recursion stopped with %d, want the stack overflow %d", stop, vm.StopStackOverflow)
+	machine := vm.CxIrVirtualMachineMakeFof(&recursive, 1<<20)
+	if stop := machine.CxIrVirtualMachineFunctionExecuteFon(recursive.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeStackOverflow {
+		t.Errorf("vm recursion stopped with %d, want the stack overflow %d", stop, vm.CxIrRunStopCodeStackOverflow)
 	}
 }
 

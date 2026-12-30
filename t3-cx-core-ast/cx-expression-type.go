@@ -49,7 +49,7 @@ func (cxe CXExpression) TypeArrayLiteral() bool {
 
 // BreakOperator checks if expression type is break
 func (cxe CXExpression) BreakOperator(prgrm *CXProgram) bool {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0120.
 	expression, err := prgrm.CXAtomicOpGet(cxe.Index)
 	if err != nil {
@@ -62,7 +62,7 @@ func (cxe CXExpression) BreakOperator(prgrm *CXProgram) bool {
 
 // ContinueOperator checks if expression type is continue
 func (cxe CXExpression) ContinueOperator(prgrm *CXProgram) bool {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0122.
 	expression, err := prgrm.CXAtomicOpGet(cxe.Index)
 	if err != nil {
@@ -75,7 +75,7 @@ func (cxe CXExpression) ContinueOperator(prgrm *CXProgram) bool {
 
 // UndTyped checks if expression type is und type
 func (cxe CXExpression) UndTyped(prgrm *CXProgram) bool {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0124.
 	expression, err := prgrm.CXAtomicOpGet(cxe.Index)
 	if err != nil {
@@ -91,7 +91,7 @@ func (cxe CXExpression) UndTyped(prgrm *CXProgram) bool {
 //                             `CXExpression` Getters
 
 func (cxe CXExpression) LabelGet(prgrm *CXProgram) stringpool.StringGid {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0126.
 	expression, err := prgrm.CXAtomicOpGet(cxe.Index)
 	if err != nil {

@@ -50,7 +50,7 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateConnectionServe(tcpSocke
 	if tcpSocket.SetReadDeadline(time.Now().Add(cxAbiHostConnectionAgentKeyWait)) != nil {
 		return
 	}
-	command, err := cxAbiHostConnectionCommandStructRead(tcpSocket, CxAbiHostServerAgentKeyCompareBytesOffset+CxAbiHostServerAgentKeySizeBytes)
+	command, err := cxAbiHostConnectionCommandStructRead(tcpSocket, CxAbiHostServerAgentIdentifyByAgentKeyInputAgentKeyBytesOffset+CxAbiHostServerAgentKeySizeBytes)
 	if err != nil || tcpSocket.SetReadDeadline(time.Time{}) != nil {
 		return
 	}
@@ -97,11 +97,11 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateConnectionCommandSend(gi
 // another command or key. The time it takes does not depend on the key.
 func (server *CxAbiHostServerState) cxAbiHostServerStateAgentIndexFind(command cxabi.CxAbiCommandStructBytes) int {
 	agentIndex := -1
-	if command.CxAbiCommandStructTypeCodeReadFof() != CxAbiHostServerCommandStructTypeCodeAgentKeyCompare || len(command) != CxAbiHostServerAgentKeyCompareBytesOffset+CxAbiHostServerAgentKeySizeBytes || command.CxAbiCommandStructFieldReadFof(CxAbiHostServerAgentKeyCompareByteCountOffset) != CxAbiHostServerAgentKeySizeBytes {
+	if command.CxAbiCommandStructTypeCodeReadFof() != CxAbiHostServerCommandStructTypeCodeAgentIdentifyByAgentKey || len(command) != CxAbiHostServerAgentIdentifyByAgentKeyInputAgentKeyBytesOffset+CxAbiHostServerAgentKeySizeBytes || command.CxAbiCommandStructFieldReadFof(CxAbiHostServerAgentIdentifyByAgentKeyInputAgentKeyByteCountOffset) != CxAbiHostServerAgentKeySizeBytes {
 		return agentIndex
 	}
 	for index := range server.cxAbiHostServerStateOptions.CxAbiHostServerOptionsAgentKeys {
-		if subtle.ConstantTimeCompare(server.cxAbiHostServerStateOptions.CxAbiHostServerOptionsAgentKeys[index][:], command[CxAbiHostServerAgentKeyCompareBytesOffset:]) == 1 {
+		if subtle.ConstantTimeCompare(server.cxAbiHostServerStateOptions.CxAbiHostServerOptionsAgentKeys[index][:], command[CxAbiHostServerAgentIdentifyByAgentKeyInputAgentKeyBytesOffset:]) == 1 {
 			agentIndex = index
 		}
 	}
@@ -114,7 +114,7 @@ func cxAbiHostConnectionCommandStructRead(tcpSocket io.Reader, byteCountMaximum 
 	if _, err := io.ReadFull(tcpSocket, header[:]); err != nil {
 		return nil, err
 	}
-	byteCount := binary.LittleEndian.Uint32(header[cxabi.CxAbiCommandStructHeaderLengthOffset:])
+	byteCount := binary.LittleEndian.Uint32(header[cxabi.CxAbiCommandStructHeaderCommandStructByteCountOffset:])
 	if byteCount < cxabi.CxAbiCommandStructHeaderSizeBytes || uint64(byteCount) > uint64(byteCountMaximum) || byteCount%cxabi.CxAbiCommandStructFieldSizeBytes != 0 {
 		return nil, io.ErrShortBuffer
 	}

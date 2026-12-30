@@ -52,7 +52,7 @@ func TestFunctionalSerialize(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+			// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 			// Now a constructor call, as the other round trip tests make it.
 			deserializedCXProgram, err := ast.Deserialize(serializedBytes, codec)
 			if err != nil {
@@ -68,8 +68,8 @@ func TestFunctionalSerialize(t *testing.T) {
 			}
 
 			if tc.includeDataMemory || tc.useCompression {
-				wantDataSegmentMemory := program.Memory[program.Data.StartsAt : program.Data.StartsAt+program.Data.SizeBytes]
-				gotDataSegmentMemory := deserializedCXProgram.Memory[deserializedCXProgram.Data.StartsAt : deserializedCXProgram.Data.StartsAt+deserializedCXProgram.Data.SizeBytes]
+				wantDataSegmentMemory := program.ProgramMemoryBytesMakeFof(program.Data.StartsAt, program.Data.SizeBytes)
+				gotDataSegmentMemory := deserializedCXProgram.ProgramMemoryBytesMakeFof(deserializedCXProgram.Data.StartsAt, deserializedCXProgram.Data.SizeBytes)
 				if !reflect.DeepEqual(wantDataSegmentMemory, gotDataSegmentMemory) {
 					t.Errorf("want %v, got %v", wantDataSegmentMemory, gotDataSegmentMemory)
 				}
@@ -79,12 +79,12 @@ func TestFunctionalSerialize(t *testing.T) {
 }
 
 func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXProgram {
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0013.
-	cxProgram := registry.ProgramMake()
+	cxProgram := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(cxProgram)
 
-	// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 	// Now an arena insert, site S0014.
 	err := astapi.EmptyPackageAdd(cxProgram, "main")
 	if err != nil {
@@ -96,12 +96,12 @@ func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXP
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeInputAdd(cxProgram, "main", "TestFunction", "inputOne", valuetypes.I32)
+	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCodeI32)
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionNativeOutputAdd(cxProgram, "main", "TestFunction", "outputOne", valuetypes.I32)
+	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCodeI32)
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
@@ -116,7 +116,7 @@ func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXP
 		buf := new(bytes.Buffer)
 		var num int32 = 5
 		binary.Write(buf, binary.LittleEndian, num)
-		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.I32, 2)
+		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.CxTypeCodeI32, 2)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}

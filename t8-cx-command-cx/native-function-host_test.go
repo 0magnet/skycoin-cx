@@ -16,19 +16,20 @@ const nativeHostCode = 4096
 // A program that embeds CX adds an opcode through ast.NativeFunctionHost and
 // a wrapper of ast.OpcodeDispatch, and a CX program calls it by name.
 func TestFunctionalNativeFunctionHost(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	ast.NativeNames.NativeNameIndexAdd(nativeHostCode, "os.HostTwice")
 	ast.NativeFunctionHost = func(prgrm *ast.CXProgram, code int) *ast.CXNativeFunction {
 		if code != nativeHostCode {
 			return nil
 		}
-		return &ast.CXNativeFunction{Opcode: code, Inputs: []*ast.CXArgument{ast.Param(valuetypes.I32)}, Outputs: []*ast.CXArgument{ast.Param(valuetypes.I32)}}
+		return &ast.CXNativeFunction{Opcode: code, Inputs: []*ast.CXArgument{ast.Param(valuetypes.CxTypeCodeI32)}, Outputs: []*ast.CXArgument{ast.Param(valuetypes.CxTypeCodeI32)}}
 	}
 	defer func() { ast.NativeFunctionHost = nil }()
 	if !ast.NativeLinked(nativeHostCode) || ast.NativeLinked(nativeHostCode+1) {
 		t.Fatal("NativeLinked does not ask NativeFunctionHost")
 	}
 
-	compileRunSources(t, []string{"host.cx"}, []string{`package main
+	compileRunSources(t, compileState, []string{"host.cx"}, []string{`package main
 
 import "sys/os"
 
@@ -47,7 +48,7 @@ func main() {
 		return true
 	}
 	defer func() { ast.OpcodeDispatch = core }()
-	if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+	if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {

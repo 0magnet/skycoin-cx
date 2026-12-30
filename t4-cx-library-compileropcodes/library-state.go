@@ -10,15 +10,15 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// LibraryState is the state of the compiler library, its one global, see
+// LibraryState is the state of the compiler library in one run, see
 // D139 on #412. LibraryCompiler is nil in a build that does not link the Go
 // compiler, where every parse fails with an error.
 type LibraryState struct {
-	LibraryCompiler      Compiler
+	LibraryCompiler      CxSourceCompiler
 	LibraryOperations    opcodetable.OpcodeSet
-	LibraryOutputMode    output.Mode
+	LibraryOutputMode    output.CxIrRunOutputMode
 	LibraryTypeTable     []byte
-	LibraryImageStore    *ir.ImageStore
+	LibraryImageStore    *ir.CxIrImageStore
 	librarySourceNames   [][]byte
 	librarySourceTexts   [][]byte
 	librarySourceBytes   []byte
@@ -54,12 +54,12 @@ func (state *LibraryState) errorAdd(line int32, text []byte) {
 // SourceFileAppend keeps a copy of the first textSizeBytes bytes of text as a
 // source file named by the cxir name name, for the next parse or compile.
 // It returns the file ordinal, -1 for no name, a bad length or no room.
-func (state *LibraryState) SourceFileAppend(store *ir.ImageStore, fileNameGid int64, text []byte, textSizeBytes int32) int32 {
+func (state *LibraryState) SourceFileAppend(store *ir.CxIrImageStore, fileNameGid int64, text []byte, textSizeBytes int32) int32 {
 	if store == nil || textSizeBytes < 0 || int(textSizeBytes) > len(text) || len(state.librarySourceNames) == cap(state.librarySourceNames) {
 		return -1
 	}
 	room := state.librarySourceBytes[state.librarySourceUsed:]
-	nameSizeBytes := store.ImageStoreStringPoolTextRead(fileNameGid, room)
+	nameSizeBytes := store.CxIrImageStoreStringPoolTextReadFon(fileNameGid, room)
 	if nameSizeBytes <= 0 || int(nameSizeBytes) >= len(room) || int(nameSizeBytes)+int(textSizeBytes) > len(room) {
 		return -1
 	}
@@ -112,8 +112,8 @@ func (state *LibraryState) astOf(astGid int64) *astSlot {
 
 // SourceParse parses the appended source files into an AST and returns its
 // handle, -1 after a syntax error or when every AST is in use. A program
-// with type errors gets a handle, and ProgramTypeCheck counts them.
-func (state *LibraryState) SourceParse(store *ir.ImageStore) int64 {
+// with type errors gets a handle, and CxCompilerAstErrorCountReadFof counts them.
+func (state *LibraryState) SourceParse(store *ir.CxIrImageStore) int64 {
 	free := -1
 	for i := range state.libraryAsts {
 		if !state.libraryAsts[i].astUsed {
@@ -138,9 +138,9 @@ func (state *LibraryState) SourceParse(store *ir.ImageStore) int64 {
 	for i, pkg := range parse.CompilerParsePackages {
 		globals := make([]int64, len(pkg.CompilerPackageGlobals))
 		for j, global := range pkg.CompilerPackageGlobals {
-			globals[j] = store.ImageStoreStringPoolTextAppend(global)
+			globals[j] = store.CxIrImageStoreStringPoolTextAppendFon(global)
 		}
-		slot.astPackages[i] = astPackage{astPackageName: store.ImageStoreStringPoolTextAppend(pkg.CompilerPackageName), astPackageFunctions: pkg.CompilerPackageFunctions, astPackageStructs: pkg.CompilerPackageStructs, astPackageGlobals: globals}
+		slot.astPackages[i] = astPackage{astPackageName: store.CxIrImageStoreStringPoolTextAppendFon(pkg.CompilerPackageName), astPackageFunctions: pkg.CompilerPackageFunctions, astPackageStructs: pkg.CompilerPackageStructs, astPackageGlobals: globals}
 	}
 	if slot.astTypes != nil {
 		slot.astTypeMap = make([]int32, max(0, wordAt(slot.astTypes, reflecttable.HeaderTypeCount)))
@@ -164,9 +164,9 @@ func (state *LibraryState) AstRelease(astGid int64) int32 {
 	return 0
 }
 
-// ProgramTypeCheck returns the errors of the parse of an AST, 0 when it
+// CxCompilerAstErrorCountReadFof returns the errors of the parse of an AST, 0 when it
 // has none, -1 for no AST. The Go compiler checks types while it parses.
-func (state *LibraryState) ProgramTypeCheck(astGid int64) int32 {
+func (state *LibraryState) CxCompilerAstErrorCountReadFof(astGid int64) int32 {
 	slot := state.astOf(astGid)
 	if slot == nil {
 		return -1
@@ -176,27 +176,27 @@ func (state *LibraryState) ProgramTypeCheck(astGid int64) int32 {
 
 // programImage lowers prgrm and decodes its image file into store, -1 with
 // an error when it does not lower or fit.
-func (state *LibraryState) programImage(store *ir.ImageStore, prgrm *ast.CXProgram) int64 {
+func (state *LibraryState) programImage(store *ir.CxIrImageStore, prgrm *ast.CXProgram) int64 {
 	if store == nil {
 		state.errorAdd(0, errorTextStoreFull)
 		return -1
 	}
-	file, problem := state.LibraryCompiler.CompilerProgramLower(prgrm)
+	file, problem := state.LibraryCompiler.CxSourceCompilerAstToCxIrImageFileConvertFof(prgrm)
 	if len(problem) > 0 {
 		state.errorAdd(0, problem)
 		return -1
 	}
-	image := store.ImageStoreFileDecode(file)
+	image := store.CxIrImageStoreImageFromFileBytesDecodeFon(file)
 	if image < 0 {
 		state.errorAdd(0, errorTextStoreFull)
 	}
 	return image
 }
 
-// ProgramLower lowers an AST without errors into a new image of store and
+// CxCompilerAstToCxIrImageConvertFon lowers an AST without errors into a new image of store and
 // returns its handle, -1 for no AST, one with errors, one that does not
 // lower or a full store.
-func (state *LibraryState) ProgramLower(store *ir.ImageStore, astGid int64) int64 {
+func (state *LibraryState) CxCompilerAstToCxIrImageConvertFon(store *ir.CxIrImageStore, astGid int64) int64 {
 	state.errorsClear()
 	slot := state.astOf(astGid)
 	switch {
@@ -209,10 +209,10 @@ func (state *LibraryState) ProgramLower(store *ir.ImageStore, astGid int64) int6
 	return state.programImage(store, slot.astProgram)
 }
 
-// ProgramCompile parses, checks and lowers the appended source files into a
+// CxCompilerSourceFilesCompileFon parses, checks and lowers the appended source files into a
 // new image of store and returns its handle, -1 on any error. It keeps no
 // AST.
-func (state *LibraryState) ProgramCompile(store *ir.ImageStore) int64 {
+func (state *LibraryState) CxCompilerSourceFilesCompileFon(store *ir.CxIrImageStore) int64 {
 	parse, ok := state.sourcesParse()
 	if !ok || len(parse.CompilerParseErrors) > 0 {
 		return -1
@@ -317,7 +317,7 @@ func (state *LibraryState) AstPackageFunctionGet(table []byte, astGid int64, pkg
 	if !slot.astTypesAppend(table) || record < 0 || int(record) >= len(slot.astFunctionMap) {
 		return 0
 	}
-	return reflecttable.FunctionOfIndex(table, slot.astFunctionMap[record])
+	return reflecttable.ReflectTableFunctionByIndexReadFof(table, slot.astFunctionMap[record])
 }
 
 // AstPackageStructGet returns the reflect type handle of struct ordinal of
@@ -332,5 +332,21 @@ func (state *LibraryState) AstPackageStructGet(table []byte, astGid int64, pkg i
 	if !slot.astTypesAppend(table) || record < 0 || int(record) >= len(slot.astTypeMap) {
 		return 0
 	}
-	return reflecttable.TypeOfIndex(table, slot.astTypeMap[record])
+	return reflecttable.ReflectTableTypeByIndexReadFof(table, slot.astTypeMap[record])
+}
+
+// LibraryStateRelease drops the programs and the room of the run.
+func (state *LibraryState) LibraryStateRelease() {
+	*state = LibraryState{}
+}
+
+// LibraryStateOf returns the compiler library state of the run of prgrm, an
+// empty one when nothing prepared it.
+func LibraryStateOf(prgrm *ast.CXProgram) *LibraryState {
+	state, found := prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler].(*LibraryState)
+	if !found {
+		state = &LibraryState{}
+		prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler] = state
+	}
+	return state
 }

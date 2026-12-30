@@ -11,29 +11,29 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// imageRefusalsValid is an image that ImageCheck passes: main calls a second
+// imageRefusalsValid is an image that CxIrImageCheckFon passes: main calls a second
 // function and jumps to its return.
-func imageRefusalsValid() ir.Image {
-	return ir.Image{
-		ImageFuncs: []ir.Func{
-			{FuncCode: []ir.Instr{
-				{InstrOpcode: ir.OpcodeCallFrame, InstrN: 8},
-				{InstrOpcode: ir.OpcodeCallArg, InstrA: 0, InstrC: 0, InstrN: 4, InstrMode: ir.InstrModeFrameA},
-				{InstrOpcode: ir.OpcodeCall, InstrM: 1},
-				{InstrOpcode: ir.OpcodeCallResult, InstrA: 4, InstrC: 4, InstrN: 4, InstrMode: ir.InstrModeFrameC},
-				{InstrOpcode: ir.OpcodeJumpIf, InstrA: 0, InstrM: 5, InstrN: 5, InstrMode: ir.InstrModeFrameA},
-				{InstrOpcode: ir.OpcodeReturn},
-			}, FuncFrameSizeBytes: 8},
-			{FuncCode: []ir.Instr{{InstrOpcode: ir.OpcodeReturn}}, FuncFrameSizeBytes: 8},
+func imageRefusalsValid() ir.CxIrImage {
+	return ir.CxIrImage{
+		CxIrImageFunctions: []ir.CxIrFunction{
+			{CxIrFunctionCode: []ir.CxIrInstruction{
+				{CxIrInstructionOpcode: ir.OpcodeCallFrame, CxIrInstructionN: 8},
+				{CxIrInstructionOpcode: ir.OpcodeCallArg, CxIrInstructionA: 0, CxIrInstructionC: 0, CxIrInstructionN: 4, CxIrInstructionMode: ir.CxIrInstructionModeFrameA},
+				{CxIrInstructionOpcode: ir.OpcodeCall, CxIrInstructionM: 1},
+				{CxIrInstructionOpcode: ir.OpcodeCallResult, CxIrInstructionA: 4, CxIrInstructionC: 4, CxIrInstructionN: 4, CxIrInstructionMode: ir.CxIrInstructionModeFrameC},
+				{CxIrInstructionOpcode: ir.OpcodeJumpIf, CxIrInstructionA: 0, CxIrInstructionM: 5, CxIrInstructionN: 5, CxIrInstructionMode: ir.CxIrInstructionModeFrameA},
+				{CxIrInstructionOpcode: ir.OpcodeReturn},
+			}, CxIrFunctionFrameSizeBytes: 8},
+			{CxIrFunctionCode: []ir.CxIrInstruction{{CxIrInstructionOpcode: ir.OpcodeReturn}}, CxIrFunctionFrameSizeBytes: 8},
 		},
-		ImageStackSizeBytes: 64, ImageDataStart: 64, ImageData: make([]byte, 16),
-		ImageEntryMain: 0, ImageEntryInit: ir.ImageFuncNone,
+		CxIrImageStackSizeBytes: 64, CxIrImageInitialMemoryStart: 64, CxIrImageInitialMemory: make([]byte, 16),
+		CxIrImageEntryMain: 0, CxIrImageEntryInit: ir.CxIrImageFunctionIndexNone,
 	}
 }
 
 // cx-core-image refuses a file that is no image, is cut short, has a byte
 // past its end or comes from another version, and an image broken in each
-// way ImageCheck finds, with the message of the problem.
+// way CxIrImageCheckFon finds, with the message of the problem.
 func TestIntegrationImageCoreRefusals(t *testing.T) {
 	dir := t.TempDir()
 	runner := executionRecordImageCore(t, dir)
@@ -50,64 +50,74 @@ func TestIntegrationImageCoreRefusals(t *testing.T) {
 		return string(output)
 	}
 	valid := imageRefusalsValid()
-	file := ir.ImageFileEncode(&valid)
+	file := ir.CxIrImageToFileBytesEncodeFof(&valid)
 	if output := run(file); strings.Contains(output, "cx-core-image:") {
 		t.Fatalf("the valid image is refused: %s", output)
 	}
-	refused := func(name string, file []byte, message ir.ImageProblemDescriptionText) {
+	refused := func(name string, file []byte, message ir.CxIrImageProblemDescriptionText) {
 		t.Helper()
 		if output := run(file); output != "cx-core-image: "+string(message)+"\n" {
 			t.Errorf("%s: %q, want %q", name, output, message)
 		}
 	}
-	refused("other bytes", []byte("not an image"), ir.ImageFileProblemMessages[ir.ImageFileProblemMagic])
+	refused("other bytes", []byte("not an image"), ir.CxIrImageFileProblemDescriptionTexts[ir.CxIrImageFileProblemMagic])
 	for size := 8; size < len(file); size++ {
-		refused("cut short", file[:size], ir.ImageFileProblemMessages[ir.ImageFileProblemTruncated])
+		refused("cut short", file[:size], ir.CxIrImageFileProblemDescriptionTexts[ir.CxIrImageFileProblemTruncated])
 	}
-	refused("a byte after the end", append(append([]byte{}, file...), 0), ir.ImageFileProblemMessages[ir.ImageFileProblemTruncated])
+	refused("a byte after the end", append(append([]byte{}, file...), 0), ir.CxIrImageFileProblemDescriptionTexts[ir.CxIrImageFileProblemTruncated])
 	other := append([]byte{}, file...)
 	other[8+4]++
-	refused("another opcode count", other, ir.ImageFileProblemMessages[ir.ImageFileProblemVersion])
+	refused("another opcode count", other, ir.CxIrImageFileProblemDescriptionTexts[ir.CxIrImageFileProblemVersion])
 	for _, broken := range []struct {
 		name   string
-		mutate func(image *ir.Image)
-		want   ir.ImageCheckProblem
+		mutate func(image *ir.CxIrImage)
+		want   ir.CxIrImageCheckProblem
 	}{
-		{"data inside the stack", func(image *ir.Image) { image.ImageDataStart = 32 }, ir.ImageCheckProblemLayout},
-		{"no main", func(image *ir.Image) { image.ImageEntryMain = 7 }, ir.ImageCheckProblemEntry},
-		{"main without code", func(image *ir.Image) { image.ImageFuncs[0].FuncCode = nil }, ir.ImageCheckProblemEntry},
-		{"lines outside the table", func(image *ir.Image) { image.ImageFuncs[0].FuncLineCount = 1 }, ir.ImageCheckProblemTables},
-		{"a frame larger than the stack", func(image *ir.Image) { image.ImageFuncs[0].FuncFrameSizeBytes = 65 }, ir.ImageCheckProblemTables},
-		{"a heap opcode without a heap", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4] = ir.Instr{InstrOpcode: ir.OpcodeHeapFirst} }, ir.ImageCheckProblemOpcode},
-		{"opcode 0", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4].InstrOpcode = ir.OpcodeInvalid }, ir.ImageCheckProblemOpcode},
-		{"an opcode past the last", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4].InstrOpcode = ir.OpcodeCount }, ir.ImageCheckProblemOpcode},
-		{"no return at the end", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[5].InstrOpcode = ir.OpcodeZero }, ir.ImageCheckProblemEnd},
-		{"a jump past the end", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4].InstrN = 6 }, ir.ImageCheckProblemJump},
-		{"a call without its frame", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[0].InstrOpcode = ir.OpcodeZero }, ir.ImageCheckProblemCall},
-		{"a frame smaller than the callee", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[0].InstrN = 4 }, ir.ImageCheckProblemCall},
-		{"a jump into the call", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[4].InstrM = 2 }, ir.ImageCheckProblemCall},
-		{"a call of a function without code", func(image *ir.Image) { image.ImageFuncs[1].FuncCode = nil }, ir.ImageCheckProblemCall},
-		{"an argument outside the frame of the call", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[1].InstrC = 6 }, ir.ImageCheckProblemCall},
-		{"a result outside the frame of the call", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[3].InstrA = 8 }, ir.ImageCheckProblemCall},
-		{"an operand outside the frame", func(image *ir.Image) { image.ImageFuncs[0].FuncCode[3].InstrC = 6 }, ir.ImageCheckProblemOperand},
-		{"an operand outside the memory", func(image *ir.Image) {
-			image.ImageFuncs[0].FuncCode[4].InstrMode, image.ImageFuncs[0].FuncCode[4].InstrA = 0, 80
-		}, ir.ImageCheckProblemOperand},
-		{"text it does not hold", func(image *ir.Image) {
-			image.ImageFuncs[0].FuncCode[4] = ir.Instr{InstrOpcode: ir.OpcodePrintText, InstrN: 0, InstrM: 1}
-		}, ir.ImageCheckProblemText},
-		{"a library opcode it does not enable", func(image *ir.Image) {
-			image.ImageFuncs[0].FuncCode[2].InstrOpcode = ir.OpcodeTerminalArgCount
-			image.ImageFuncs[0].FuncCode[3].InstrA = 0
-		}, ir.ImageCheckProblemOperation},
-		{"a line naming no file", func(image *ir.Image) {
-			image.ImageFuncs[0].FuncLineCount = 1
-			image.ImageLines = []ir.Line{{LinePc: 0, LineFile: 1}}
-			image.ImageFileNames = []ir.ImageNameText{"main.cx"}
-		}, ir.ImageCheckProblemTables},
+		{"data inside the stack", func(image *ir.CxIrImage) { image.CxIrImageInitialMemoryStart = 32 }, ir.CxIrImageCheckProblemLayout},
+		{"no main", func(image *ir.CxIrImage) { image.CxIrImageEntryMain = 7 }, ir.CxIrImageCheckProblemMainFunction},
+		{"main without code", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionCode = nil }, ir.CxIrImageCheckProblemMainFunction},
+		{"lines outside the table", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionLineCount = 1 }, ir.CxIrImageCheckProblemTables},
+		{"a frame larger than the stack", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionFrameSizeBytes = 65 }, ir.CxIrImageCheckProblemTables},
+		{"a heap opcode without a heap", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[4] = ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHeapFirst}
+		}, ir.CxIrImageCheckProblemOpcode},
+		{"opcode 0", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[4].CxIrInstructionOpcode = ir.OpcodeInvalid
+		}, ir.CxIrImageCheckProblemOpcode},
+		{"an opcode past the last", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[4].CxIrInstructionOpcode = ir.OpcodeCount
+		}, ir.CxIrImageCheckProblemOpcode},
+		{"no return at the end", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[5].CxIrInstructionOpcode = ir.OpcodeZero
+		}, ir.CxIrImageCheckProblemEnd},
+		{"a jump past the end", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionCode[4].CxIrInstructionN = 6 }, ir.CxIrImageCheckProblemJump},
+		{"a call without its frame", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[0].CxIrInstructionOpcode = ir.OpcodeZero
+		}, ir.CxIrImageCheckProblemCall},
+		{"a frame smaller than the callee", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionCode[0].CxIrInstructionN = 4 }, ir.CxIrImageCheckProblemCall},
+		{"a jump into the call", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionCode[4].CxIrInstructionM = 2 }, ir.CxIrImageCheckProblemCall},
+		{"a call of a function without code", func(image *ir.CxIrImage) { image.CxIrImageFunctions[1].CxIrFunctionCode = nil }, ir.CxIrImageCheckProblemCall},
+		{"an argument outside the frame of the call", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionCode[1].CxIrInstructionC = 6 }, ir.CxIrImageCheckProblemCall},
+		{"a result outside the frame of the call", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionCode[3].CxIrInstructionA = 8 }, ir.CxIrImageCheckProblemCall},
+		{"an operand outside the frame", func(image *ir.CxIrImage) { image.CxIrImageFunctions[0].CxIrFunctionCode[3].CxIrInstructionC = 6 }, ir.CxIrImageCheckProblemOperand},
+		{"an operand outside the memory", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[4].CxIrInstructionMode, image.CxIrImageFunctions[0].CxIrFunctionCode[4].CxIrInstructionA = 0, 80
+		}, ir.CxIrImageCheckProblemOperand},
+		{"text it does not hold", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[4] = ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodePrintText, CxIrInstructionN: 0, CxIrInstructionM: 1}
+		}, ir.CxIrImageCheckProblemText},
+		{"a library opcode it does not enable", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionCode[2].CxIrInstructionOpcode = ir.OpcodeTerminalArgCount
+			image.CxIrImageFunctions[0].CxIrFunctionCode[3].CxIrInstructionA = 0
+		}, ir.CxIrImageCheckProblemOperation},
+		{"a line naming no file", func(image *ir.CxIrImage) {
+			image.CxIrImageFunctions[0].CxIrFunctionLineCount = 1
+			image.CxIrImageLines = []ir.CxIrSourceLine{{CxIrSourceLineProgramCounter: 0, CxIrSourceLineFile: 1}}
+			image.CxIrImageFileNames = []ir.CxIrImageNameText{"main.cx"}
+		}, ir.CxIrImageCheckProblemTables},
 	} {
 		image := imageRefusalsValid()
 		broken.mutate(&image)
-		refused(broken.name, ir.ImageFileEncode(&image), ir.ImageCheckProblemMessages[broken.want])
+		refused(broken.name, ir.CxIrImageToFileBytesEncodeFof(&image), ir.CxIrImageCheckProblemDescriptionTexts[broken.want])
 	}
 }

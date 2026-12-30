@@ -2,28 +2,28 @@ package cxabihostcommandoutputfile
 
 import cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 
-// bufferBytesWrittenCountOffset returns the offset of the output that counts the bytes a
-// command wrote into a buffer, 0 for a command that writes none. They follow its entry.
-func bufferBytesWrittenCountOffset(commandType cxabi.CxAbiCommandStructTypeCode) int {
+// bufferBytesReadCountOffset returns the offset of the output that counts the bytes a
+// command read into a byte buffer, 0 for a command that reads none. They follow its entry.
+func bufferBytesReadCountOffset(commandType cxabi.CxAbiCommandStructTypeCode) int {
 	switch commandType {
-	case cxabi.CxAbiCommandStructTypeCodeFileBytesRead:
-		return cxabi.CxAbiCommandStructFileBytesReadByteCountReadOffset
-	case cxabi.CxAbiCommandStructTypeCodeFileDirectoryEntriesRead:
-		return cxabi.CxAbiCommandStructFileDirectoryEntriesReadByteCountWrittenOffset
-	case cxabi.CxAbiCommandStructTypeCodeFileDirectoryWorkingPathRead:
-		return cxabi.CxAbiCommandStructFileDirectoryWorkingPathReadByteCountWrittenOffset
+	case cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer:
+		return cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferOutputOsFileByteCountReadOffset
+	case cxabi.CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer:
+		return cxabi.CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferOutputOsDirectoryEntryNamesByteCountReadOffset
+	case cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:
+		return cxabi.CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferOutputOsWorkingDirectoryPathByteCountReadOffset
 	}
 	return 0
 }
 
-// bufferGidOffset returns the offset of the buffer_gid of a command that names a buffer
-// part. Its buffer_position is the next field.
+// bufferGidOffset returns the offset of the gid of the byte buffer that a command names. The
+// offset of the first byte in that buffer is the next field.
 func bufferGidOffset(commandType cxabi.CxAbiCommandStructTypeCode) int {
 	switch commandType {
-	case cxabi.CxAbiCommandStructTypeCodeFileDirectoryEntriesRead:
-		return cxabi.CxAbiCommandStructFileDirectoryEntriesReadBufferGidOffset
-	case cxabi.CxAbiCommandStructTypeCodeFileDirectoryWorkingPathRead:
-		return cxabi.CxAbiCommandStructFileDirectoryWorkingPathReadBufferGidOffset
+	case cxabi.CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer:
+		return cxabi.CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferInputByteBufferGidOffset
+	case cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:
+		return cxabi.CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferInputByteBufferGidOffset
 	}
-	return cxabi.CxAbiCommandStructFileBytesReadBufferGidOffset
+	return cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputByteBufferGidOffset
 }

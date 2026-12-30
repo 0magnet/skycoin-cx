@@ -46,11 +46,11 @@ loading programs one after another allocates and clears them once (D106).
   with the names of the functions and built-ins it prints. `TestFunctionalRunVmPrintAllocs` requires 0 for
   `%v` of atomic values on vm, the only `%v` that lowers.
 - `TestFunctionalRunCipherAllocs` requires 0 for 100 calls of the hash functions of
-  `sys/cipher`, and for `cipher.SignatureVerify` no more than the Skycoin
+  `sys/cipher`, and for `cipher.Secp256k1SignatureVerifyFof` no more than the Skycoin
   call makes, VMALLOC-024. `TestFunctionalRunVmCipherAllocs` requires 0 for its vm
   forms.
 - `TestFunctionalRunNetAllocs` and `TestFunctionalRunVmNetAllocs` require 0 for a run of
-  `net.Update`, `net.ReadyNext`, `net.Read` and `net.Write` with data on
+  `net.SocketEventBatchUpdateFon`, `net.SocketEventNextReadFon`, `net.SocketEventBytesReadFon` and `net.SocketSendQueueBytesAppendFon` with data on
   four loopback sockets, see [Networking.md](Networking.md).
 - `TestFunctionalRunCallbackAllocs` requires 0 for a `Callback`, the nested loop
   t5-cx-library-graphics runs for an event.
@@ -81,14 +81,14 @@ allocates only when it fails, and is marked by its STRHOT E code instead
 | VMALLOC-015 | fixed | `PrintableValueAppend` and the stack dump of the debug opcode and of a runtime error append to the format buffer |
 | VMALLOC-016 | fixed | assert builds its text only when it fails |
 | VMALLOC-017 | open, boundary | regexp compile and find |
-| VMALLOC-018 | open, boundary | the file, process, profile and read opcodes, and the net functions that open a socket. `os.Sync`, `os.Seek` and `os.InputLineRead` on vm allocate nothing, `TestFunctionalRunVmLibraryLoopAllocs` in t8-cx-command-cx. The net update, ready reads, reads and writes allocate nothing, see [Networking.md](Networking.md) |
+| VMALLOC-018 | open, boundary | the file, process, profile and read opcodes, and the net functions that open a socket. `os.FileDescriptorSyncFon`, `os.FileDescriptorOffsetSetFon` and `os.StandardInputLineReadFon` on vm allocate nothing, `TestFunctionalRunVmLibraryLoopAllocs` in t8-cx-command-cx. The net update, ready reads, reads and writes allocate nothing, see [Networking.md](Networking.md) |
 | VMALLOC-019 | open, boundary | `serialize` of a selection runs the encoder of the serialized form, compiler code, `ast.AffordanceSerialize`. The aff literal is resolved at compile time and an aff value is four i32, which move without a Go allocation (D5, #500) |
 | VMALLOC-020 | not heap | CXArgument stack temporaries, #408 |
 | VMALLOC-021 | fixed but nesting | `Callback` runs its nested loop on operand buffers `RunBuffersPrepare` sizes. A callback made inside a callback sizes a set for its depth once |
 | VMALLOC-022 | open, once | a print longer than `ProgramFormatBufferSizeBytes` grows the format buffer once |
 | VMALLOC-023 | open, boundary | the serialize opcodes run the serializer |
-| VMALLOC-024 | open, boundary | `cipher.SignatureVerify`, `SignatureRecoverPubKey`, `SignatureSign`, `KeyPairGenerate`, `PubKeyOfSecKey` and `EcdhSharedSecret`, whose `secp256k1-go2` of Skycoin computes with `math/big`. The hash functions of the library allocate nothing, see [CipherLibrary.md](CipherLibrary.md) |
-| VMALLOC-025 | open, boundary | `cipher.HmacSha256OfBytes`, `ChaCha20Poly1305Seal`, `ChaCha20Poly1305Open` and the `MlKem768` functions, whose Go packages allocate their hashes, AEAD and keys. `cipher.Sha256OfBytes` allocates nothing |
+| VMALLOC-024 | open, boundary | `cipher.Secp256k1SignatureVerifyFof`, `Secp256k1PublicKeyFromSignatureRecoverFof`, `Secp256k1SignatureCreateFon`, `Secp256k1KeyPairGenerateFon`, `Secp256k1PublicKeyFromSecretKeyDeriveFof` and `Secp256k1SharedSecretDeriveFof`, whose `secp256k1-go2` of Skycoin computes with `math/big`. The hash functions of the library allocate nothing, see [CipherLibrary.md](CipherLibrary.md) |
+| VMALLOC-025 | open, boundary | `cipher.HmacSha256AuthenticationCodeComputeFof`, `ChaCha20Poly1305PlaintextEncryptFof`, `ChaCha20Poly1305CiphertextDecryptFof` and the `MlKem768` functions, whose Go packages allocate their hashes, AEAD and keys. `cipher.Sha256DigestOfBytesComputeFof` allocates nothing |
 
 ## Import depth
 

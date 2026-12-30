@@ -8,16 +8,16 @@ function, the route the standard packages take, described after it.
 ## Registered functions
 
 A binding package imports [t4-cx-runtime-extension](../t4-cx-runtime-extension)
-and describes its library as an `extension.Library`. A plain Go function of a
+and describes its library as an `extension.RegisteredLibraryDefinition`. A plain Go function of a
 common shape is bound with an adapter and needs no handler.
 
 ```go
-func Library() extension.Library {
-	return extension.Library{
+func Library() extension.RegisteredLibraryDefinition {
+	return extension.RegisteredLibraryDefinition{
 		LibraryName: "toyhost",
-		LibraryFunctions: []extension.Function{
-			extension.Bind("toyhost.Upper", extension.StrToStr(strings.ToUpper)),
-			extension.Bind("toyhost.Read", extension.StrToBytesErr(os.ReadFile)),
+		LibraryFunctions: []extension.RegisteredFunctionDefinition{
+			extension.RegisteredFunctionMakeFof("toyhost.Upper", extension.StrToStr(strings.ToUpper)),
+			extension.RegisteredFunctionMakeFof("toyhost.Read", extension.StrToBytesErr(os.ReadFile)),
 			{FunctionName: "toyhost.Odd", FunctionInputs: "i32 str", FunctionOutputs: "f64", FunctionRun: OpOdd},
 		},
 	}
@@ -59,17 +59,17 @@ func Library() extension.Library {
    adapters and `FunctionVmRun` pass no `prgrm`, so a function that uses the
    state has a handler. A program that also calls a library without the flag
    still takes turns. A library that draws takes
-   `prgrm.ProgramTerminal.ScreenHost()` when it is not nil, the screen the host
-   gave this program. A handler that waits watches `prgrm.ProgramStopRequested`,
+   `prgrm.ProgramRun.CxIrRunTerminal.ScreenHost()` when it is not nil, the screen the host
+   gave this program. A handler that waits watches `prgrm.ProgramRun.CxIrRunStopRequested`,
    so a stop ends its wait.
 
 7. **Add structs** with a `LibraryPackageRegister` that calls
    `extension.PackageRegister` and then `StructAdd`, as `PackageRegister` of
    a built-in package does. Without one each package is registered empty.
 
-`extension.LibraryRegister` registers a library before any program compiles
+`extension.LibraryRegisterFon` registers a library before any program compiles
 and fails when a name is taken or a type is unknown. There is no
-`func init`. `cx.MainWithLibraries` of t8-cx-command-cx registers libraries
+`func init`. `cx.CommandWithLibrariesExecuteFon` of t8-cx-command-cx registers libraries
 and then runs the cx command, for tests and hosts that link cx as a library.
 How a CX program gets a Go library it imports, whether cx is built with it
 as Go programs are or loads it at run time as a WebAssembly module, is being
@@ -107,7 +107,7 @@ outside the standard library is a system library instead, see
    `constants.OpcodeLifecycleTable` in
    [t1-cx-core-opcodetable/opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go), taking the next
    number after the highest, and mirror it in [opcodes.csv](opcodes.csv).
-   t4-cx-library-regexp has the `regexp.Compile` row and the rows after it. See
+   t4-cx-library-regexp has the `regexp.RegularExpressionWithErrorTextCompileFon` row and the rows after it. See
    [Conventions.md](Conventions.md) rules 7 and 8.
 
 2. **Write the handlers.** A handler is an exported function with the
@@ -121,7 +121,7 @@ outside the standard library is a system library instead, see
 3. **Define each function.** Add a row to `constants.OpcodeDefinitionTable`
    in [t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go)
    with the number, name, handler, inputs and outputs, for example
-   `{203, "regexp.Compile", "regexp.OpRegexpCompile", "str", "r:regexp.Regexp str", ""}`.
+   `{203, "regexp.RegularExpressionWithErrorTextCompileFon", "regexp.OpRegexpCompile", "str", "r:regexp.Regexp str", ""}`.
    A new handler package also needs its group in `constants.OpcodeGroup`, an
    entry in `goFunctionPackages` of t2-cx-core-opcodegen and, for a build tag,
    a pair of `opcodes_linked_*.go` files and a `dispatchGroups` entry. Run
@@ -173,7 +173,7 @@ A system library function has no opcode row. It is called through
 3. **Define it.** Add a row to `constants.LibraryFunctionDefinitionTable` in
    [t1-cx-core-opcodetable/library-function-definitions.go](../t1-cx-core-opcodetable/library-function-definitions.go),
    for example
-   `{LibraryCodeOsproc, 1, "osproc.Run", "fileopcodes.OpOsprocRun", "str i32 i32 str", "i32 i32 str"}`.
+   `{LibraryCodeOsproc, 1, "osproc.CommandWithJoinedOutputExecuteFon", "fileopcodes.OpOsprocRun", "str i32 i32 str", "i32 i32 str"}`.
    Run `make generate-opcodes`, which writes the signature tables and adds the
    handler to the switch of its library (decision D96). There is no
    registration. A new library also needs its number in `LibraryTable`, a

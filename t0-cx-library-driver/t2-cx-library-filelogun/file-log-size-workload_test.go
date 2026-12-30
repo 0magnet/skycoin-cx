@@ -30,7 +30,7 @@ var fileLogSizeWorkloads = []fileLogSizeWorkload{
 		runner.directoryCreate("/var")
 		runner.fileCreate("/var/app.log", nil)
 		for range 2000 {
-			runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/var/app.log", Bytes: runner.logEntryBytes()}})
+			runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/var/app.log", Bytes: runner.logEntryBytes()}})
 		}
 	}},
 	{"remove-heavy", func(runner *fileLogSizeWorkloadRunner) {
@@ -49,13 +49,13 @@ var fileLogSizeWorkloads = []fileLogSizeWorkload{
 			filePath := files[runner.random.IntN(len(files))]
 			file := runner.fileSnapshotRead(filePath)
 			removedCount := min(len(file.Bytes), 64+runner.random.IntN(448))
-			runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: filePath, OffsetIndex: runner.random.IntN(len(file.Bytes) - removedCount + 1), RemovedByteCount: removedCount}})
+			runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: filePath, OffsetIndex: runner.random.IntN(len(file.Bytes) - removedCount + 1), RemovedByteCount: removedCount}})
 		}
 		for _, fileIndex := range runner.random.Perm(20)[:15] {
-			runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: files[fileIndex]}})
+			runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: files[fileIndex]}})
 		}
-		runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: "/data/part1"}})
-		runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: "/data"}})
+		runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: "/data/part1"}})
+		runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: "/data"}})
 	}},
 	{"mixed", func(runner *fileLogSizeWorkloadRunner) {
 		runner.directoryCreate("/work")
@@ -75,21 +75,21 @@ var fileLogSizeWorkloads = []fileLogSizeWorkload{
 			case choice < 8:
 				runner.sourceEdit(filePath)
 			case choice < 12:
-				runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/work/app.log", Bytes: runner.logEntryBytes()}})
+				runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend{PathText: "/work/app.log", Bytes: runner.logEntryBytes()}})
 			case choice < 14:
-				runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesInsert, FileBytesInsert: filelogre.FileLogReOperationFileBytesInsert{PathText: filePath, OffsetIndex: runner.random.IntN(len(file.Bytes) + 1), Bytes: []byte("// inserted note\n")}})
+				runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesInsert, FileBytesInsert: filelogre.FileLogReOperationFileBytesInsert{PathText: filePath, OffsetIndex: runner.random.IntN(len(file.Bytes) + 1), Bytes: []byte("// inserted note\n")}})
 			case choice < 16:
 				removedCount := min(len(file.Bytes), 1+runner.random.IntN(40))
-				runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: filePath, OffsetIndex: runner.random.IntN(len(file.Bytes) - removedCount + 1), RemovedByteCount: removedCount}})
+				runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: filePath, OffsetIndex: runner.random.IntN(len(file.Bytes) - removedCount + 1), RemovedByteCount: removedCount}})
 			case choice == 16:
 				target := filelogdriver.FileLogPathText(fmt.Sprintf("/work/moved%d.go", created))
 				created++
-				runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: filePath, TargetPathText: target}})
+				runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: filePath, TargetPathText: target}})
 				files[fileIndex] = target
 			case choice == 17:
-				runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: filePath, PermissionCode: filelogdriver.FileLogPermissionCode(0o600 + runner.random.IntN(2)*0o155)}})
+				runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: filePath, PermissionCode: filelogdriver.FileLogPermissionCode(0o600 + runner.random.IntN(2)*0o155)}})
 			case choice == 18 && len(files) > 3:
-				runner.operationApply(filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: filePath}})
+				runner.operationApply(filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: filePath}})
 				files = append(files[:fileIndex], files[fileIndex+1:]...)
 			default:
 				newPath := filelogdriver.FileLogPathText(fmt.Sprintf("/work/new%d.go", created))

@@ -4,11 +4,13 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
 // Compile errors that no program of tests/ makes print their own text at
 // the place of the mistake, with no column where the column is not known.
 func TestFunctionalCompileErrorText(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	cases := []struct {
 		name   string
 		source string
@@ -20,7 +22,7 @@ func TestFunctionalCompileErrorText(t *testing.T) {
 		{"aff clause", "package main\nfunc main() {\n\tvar a aff = #{bad(x)}\n\ti32.print(len(serialize(a)))\n}\n", "error: main.cx:3:16 invalid aff literal: unknown clause 'bad', expected mem, pkg, fn, var or strct"},
 	}
 	for _, c := range cases {
-		if _, problems := sourceCompileRunOutput(t, ast.CompileTarget{}, c.source); len(problems) == 0 || problems[0] != c.want {
+		if _, problems := sourceCompileRunOutput(t, compileState, ast.CompileTarget{}, c.source); len(problems) == 0 || problems[0] != c.want {
 			t.Errorf("%s: errors %q, want %q", c.name, problems, c.want)
 		}
 	}

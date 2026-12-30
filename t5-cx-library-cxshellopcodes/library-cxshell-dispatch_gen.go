@@ -15,7 +15,7 @@ import (
 func LibraryCxshellDispatch(prgrm *ast.CXProgram, function int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch function {
 	case 1:
-		OpCxshellRun(prgrm, inputs, outputs)
+		OpCxshellShellScriptExecuteFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}

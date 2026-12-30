@@ -15,9 +15,9 @@ func TestUnreachableAssertStructFieldAddDuplicate(t *testing.T) {
 	file := prgrm.CXProgramSourceFileIntern("a.cx")
 	name := prgrm.CXProgramNameIntern("x")
 	strct := StructMake(prgrm.CXProgramNameIntern("S"))
-	_, first := FieldMake(prgrm, name, valuetypes.I32, file, 3)
+	_, first := FieldMake(prgrm, name, valuetypes.CxTypeCodeI32, file, 3)
 	strct.FieldAdd(prgrm, first)
-	_, second := FieldMake(prgrm, name, valuetypes.I32, file, 4)
+	_, second := FieldMake(prgrm, name, valuetypes.CxTypeCodeI32, file, 4)
 	strct.FieldAdd(prgrm, second)
 	if len(strct.Fields) != 1 {
 		t.Errorf("got %d fields, want 1", len(strct.Fields))

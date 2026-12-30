@@ -41,9 +41,9 @@ const coresMissingHint = "run cx cores once to build the cores into the user cac
 // --core. A field that is empty is skipped, and a directory the system
 // gives that is not a valid host path is left empty.
 type coresSources struct {
-	coresSourcesExecutableDirectory hostpath.CoreDirectory
+	coresSourcesExecutableDirectory hostpath.CxRuntimeExecutableDirectory
 	coresSourcesArchive             []byte
-	coresSourcesCacheDirectory      hostpath.Path
+	coresSourcesCacheDirectory      hostpath.HostPath
 	coresSourcesVersion             buildversion.ModuleVersionText
 }
 
@@ -70,30 +70,30 @@ func coresCacheKey(version buildversion.ModuleVersionText, suffix string) string
 
 // coresCacheDirectory returns the cores cache of the user, which holds one
 // directory per coresCacheKey.
-func coresCacheDirectory() (hostpath.Path, error) {
+func coresCacheDirectory() (hostpath.HostPath, error) {
 	cache, err := os.UserCacheDir()
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
-	return hostpath.PathNew(filepath.Join(cache, "cx", coresCacheName))
+	return hostpath.HostPathMakeFof(filepath.Join(cache, "cx", coresCacheName))
 }
 
 // coresCacheKeyDirectory returns the directory of key in the cores cache.
-func coresCacheKeyDirectory(cache hostpath.Path, key string) (hostpath.CoreDirectory, error) {
-	return hostpath.CoreDirectoryNew(filepath.Join(cache.Text(), key))
+func coresCacheKeyDirectory(cache hostpath.HostPath, key string) (hostpath.CxRuntimeExecutableDirectory, error) {
+	return hostpath.CxRuntimeExecutableDirectoryMakeFof(filepath.Join(cache.HostPathTextReadFof(), key))
 }
 
 // buildCorePath returns the core binary to use for a program that enables
 // libraries. A --core that names a file is the core, and a directory holds
 // the cores by buildCoreFileName. Without --core, cx build looks next to the
 // running cx, then in the cores cx carries, then in the cache of cx cores.
-func buildCorePath(coreGiven hostpath.Path, libraries []syspackages.PackageLibraryName) (hostpath.Path, string) {
-	if coreGiven.Text() != "" {
+func buildCorePath(coreGiven hostpath.HostPath, libraries []syspackages.PackageLibraryName) (hostpath.HostPath, string) {
+	if coreGiven.HostPathTextReadFof() != "" {
 		return buildCoreGiven(coreGiven, libraries)
 	}
 	sources := coresSources{coresSourcesArchive: buildCoresArchive(), coresSourcesVersion: buildversion.ModuleVersion()}
 	if executable, err := os.Executable(); err == nil {
-		if directory, err := hostpath.CoreDirectoryNew(filepath.Dir(executable)); err == nil {
+		if directory, err := hostpath.CxRuntimeExecutableDirectoryMakeFof(filepath.Dir(executable)); err == nil {
 			sources.coresSourcesExecutableDirectory = directory
 		}
 	}
@@ -104,74 +104,74 @@ func buildCorePath(coreGiven hostpath.Path, libraries []syspackages.PackageLibra
 }
 
 // buildCoreGiven returns the core of --core, a core or a directory of cores.
-func buildCoreGiven(coreGiven hostpath.Path, libraries []syspackages.PackageLibraryName) (hostpath.Path, string) {
-	if pathStat, err := os.Stat(coreGiven.Text()); err != nil || !pathStat.IsDir() {
+func buildCoreGiven(coreGiven hostpath.HostPath, libraries []syspackages.PackageLibraryName) (hostpath.HostPath, string) {
+	if pathStat, err := os.Stat(coreGiven.HostPathTextReadFof()); err != nil || !pathStat.IsDir() {
 		return coreGiven, ""
 	}
-	corePath, err := coreGiven.CoreDirectory().CoreFileJoin(string(buildCoreFileName(libraries)))
+	corePath, err := coreGiven.HostPathToCxRuntimeExecutableDirectoryConvertFof().CxRuntimeExecutableFilePathJoinFof(string(buildCoreFileName(libraries)))
 	if err != nil {
-		return hostpath.Path{}, fmt.Sprintf("the core %s in --core %s: %v", buildCoreFileName(libraries), coreGiven.Text(), err)
+		return hostpath.HostPath{}, fmt.Sprintf("the core %s in --core %s: %v", buildCoreFileName(libraries), coreGiven.HostPathTextReadFof(), err)
 	}
-	if _, err := os.Stat(corePath.Text()); err != nil {
-		return hostpath.Path{}, fmt.Sprintf("no core %s, which links the enabled libraries the program calls, build the cores with make build or give one with --core", corePath.Text())
+	if _, err := os.Stat(corePath.HostPathTextReadFof()); err != nil {
+		return hostpath.HostPath{}, fmt.Sprintf("no core %s, which links the enabled libraries the program calls, build the cores with make build or give one with --core", corePath.HostPathTextReadFof())
 	}
 	return corePath, ""
 }
 
 // buildCoreFind returns the core that links libraries from sources, or the
 // problem.
-func buildCoreFind(sources coresSources, libraries []syspackages.PackageLibraryName) (hostpath.Path, string) {
+func buildCoreFind(sources coresSources, libraries []syspackages.PackageLibraryName) (hostpath.HostPath, string) {
 	coreFileName := buildCoreFileName(libraries)
-	if sources.coresSourcesExecutableDirectory.Text() != "" {
-		if corePath, err := sources.coresSourcesExecutableDirectory.CoreFileJoin(string(coreFileName)); err == nil {
-			if _, err := os.Stat(corePath.Text()); err == nil {
+	if sources.coresSourcesExecutableDirectory.HostPathTextReadFof() != "" {
+		if corePath, err := sources.coresSourcesExecutableDirectory.CxRuntimeExecutableFilePathJoinFof(string(coreFileName)); err == nil {
+			if _, err := os.Stat(corePath.HostPathTextReadFof()); err == nil {
 				return corePath, ""
 			}
 		}
 	}
 	if len(sources.coresSourcesArchive) > 0 {
-		if sources.coresSourcesCacheDirectory.Text() == "" {
-			return hostpath.Path{}, fmt.Sprintf("no user cache directory to unpack the core %s that cx carries into, give a core with --core", coreFileName)
+		if sources.coresSourcesCacheDirectory.HostPathTextReadFof() == "" {
+			return hostpath.HostPath{}, fmt.Sprintf("no user cache directory to unpack the core %s that cx carries into, give a core with --core", coreFileName)
 		}
 		corePath, err := coresArchiveExtract(sources, coreFileName)
 		if err != nil {
-			return hostpath.Path{}, fmt.Sprintf("unpacking the core %s that cx carries: %v", coreFileName, err)
+			return hostpath.HostPath{}, fmt.Sprintf("unpacking the core %s that cx carries: %v", coreFileName, err)
 		}
 		return corePath, ""
 	}
-	if sources.coresSourcesCacheDirectory.Text() != "" && !moduleVersionDevel(sources.coresSourcesVersion) {
+	if sources.coresSourcesCacheDirectory.HostPathTextReadFof() != "" && !moduleVersionDevel(sources.coresSourcesVersion) {
 		if directory, err := coresCacheKeyDirectory(sources.coresSourcesCacheDirectory, coresCacheKey(sources.coresSourcesVersion, "")); err == nil {
 			if corePath, found := coresCachedVerified(directory, coreFileName, nil); found {
 				return corePath, ""
 			}
 		}
 	}
-	return hostpath.Path{}, fmt.Sprintf("no core %s, which links the enabled libraries the program calls, next to cx or in the user cache, %s", coreFileName, coresMissingHint)
+	return hostpath.HostPath{}, fmt.Sprintf("no core %s, which links the enabled libraries the program calls, next to cx or in the user cache, %s", coreFileName, coresMissingHint)
 }
 
 // coresCachedVerified returns the core name of directory when its hash is
 // the one of hashes, or of the sums file of directory when hashes is nil.
-func coresCachedVerified(directory hostpath.CoreDirectory, coreFileName corearchive.EntryFileName, hashes map[corearchive.EntryFileName]corearchive.EntryHashHexText) (hostpath.Path, bool) {
+func coresCachedVerified(directory hostpath.CxRuntimeExecutableDirectory, coreFileName corearchive.CxRuntimeExecutableArchiveFileName, hashes map[corearchive.CxRuntimeExecutableArchiveFileName]corearchive.CxRuntimeExecutableArchiveFileHashHexText) (hostpath.HostPath, bool) {
 	if hashes == nil {
-		sumsPath, err := directory.CoreFileJoin(string(corearchive.SumsFileName))
+		sumsPath, err := directory.CxRuntimeExecutableFilePathJoinFof(string(corearchive.SumsFileName))
 		if err != nil {
-			return hostpath.Path{}, false
+			return hostpath.HostPath{}, false
 		}
-		sums, err := os.ReadFile(sumsPath.Text())
+		sums, err := os.ReadFile(sumsPath.HostPathTextReadFof())
 		if err != nil {
-			return hostpath.Path{}, false
+			return hostpath.HostPath{}, false
 		}
 		if hashes, err = corearchive.SumsParse(sums); err != nil {
-			return hostpath.Path{}, false
+			return hostpath.HostPath{}, false
 		}
 	}
-	corePath, err := directory.CoreFileJoin(string(coreFileName))
+	corePath, err := directory.CxRuntimeExecutableFilePathJoinFof(string(coreFileName))
 	if err != nil {
-		return hostpath.Path{}, false
+		return hostpath.HostPath{}, false
 	}
-	core, err := os.ReadFile(corePath.Text())
+	core, err := os.ReadFile(corePath.HostPathTextReadFof())
 	if err != nil || !corearchive.SumMatches(hashes, coreFileName, core) {
-		return hostpath.Path{}, false
+		return hostpath.HostPath{}, false
 	}
 	return corePath, true
 }
@@ -179,7 +179,7 @@ func coresCachedVerified(directory hostpath.CoreDirectory, coreFileName corearch
 // coresArchiveExtract returns the core name of the archive cx carries,
 // unpacked into the cache under the version and the hash of the archive. A
 // cached core that does not match the archive is unpacked again.
-func coresArchiveExtract(sources coresSources, coreFileName corearchive.EntryFileName) (hostpath.Path, error) {
+func coresArchiveExtract(sources coresSources, coreFileName corearchive.CxRuntimeExecutableArchiveFileName) (hostpath.HostPath, error) {
 	archiveHash := digest.CxHashOfBytes(sources.coresSourcesArchive)
 	version := sources.coresSourcesVersion
 	if moduleVersionDevel(version) {
@@ -187,38 +187,38 @@ func coresArchiveExtract(sources coresSources, coreFileName corearchive.EntryFil
 	}
 	directory, err := coresCacheKeyDirectory(sources.coresSourcesCacheDirectory, coresCacheKey(version, hex.EncodeToString(archiveHash[:8])))
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
-	platform, err := corearchive.Platform(sources.coresSourcesArchive)
+	platform, err := corearchive.CxRuntimeExecutableArchivePlatformReadFof(sources.coresSourcesArchive)
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
 	if platform != corearchive.PlatformTextOf(corearchive.PlatformOperatingSystemName(runtime.GOOS), corearchive.PlatformArchitectureName(runtime.GOARCH)) {
-		return hostpath.Path{}, fmt.Errorf("cx carries the cores of %s, not of %s, rebuild cx with make build", platform, runtime.GOOS+"/"+runtime.GOARCH)
+		return hostpath.HostPath{}, fmt.Errorf("cx carries the cores of %s, not of %s, rebuild cx with make build", platform, runtime.GOOS+"/"+runtime.GOARCH)
 	}
-	hashes, err := corearchive.Sums(sources.coresSourcesArchive)
+	hashes, err := corearchive.CxRuntimeExecutableArchiveFileHashesReadFof(sources.coresSourcesArchive)
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
 	if corePath, found := coresCachedVerified(directory, coreFileName, hashes); found {
 		return corePath, nil
 	}
-	corePath, err := directory.CoreFileJoin(string(coreFileName))
+	corePath, err := directory.CxRuntimeExecutableFilePathJoinFof(string(coreFileName))
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
-	core, err := corearchive.CoreExtract(sources.coresSourcesArchive, coreFileName)
+	core, err := corearchive.CxRuntimeExecutableExtractFof(sources.coresSourcesArchive, coreFileName)
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
-	if err := os.MkdirAll(directory.Text(), 0o755); err != nil {
-		return hostpath.Path{}, err
+	if err := os.MkdirAll(directory.HostPathTextReadFof(), 0o755); err != nil {
+		return hostpath.HostPath{}, err
 	}
 	// Each cx writes its own file and renames it into place, so parallel
 	// builds never run a half written core.
-	partial, err := os.CreateTemp(directory.Text(), string(coreFileName)+".*.partial")
+	partial, err := os.CreateTemp(directory.HostPathTextReadFof(), string(coreFileName)+".*.partial")
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
 	_, writeErr := partial.Write(core)
 	closeErr := partial.Close()
@@ -229,10 +229,10 @@ func coresArchiveExtract(sources coresSources, coreFileName corearchive.EntryFil
 		writeErr = coresExecutableMark(partial.Name())
 	}
 	if writeErr == nil {
-		writeErr = os.Rename(partial.Name(), corePath.Text())
+		writeErr = os.Rename(partial.Name(), corePath.HostPathTextReadFof())
 	}
 	if writeErr != nil {
-		return hostpath.Path{}, errors.Join(writeErr, os.Remove(partial.Name()))
+		return hostpath.HostPath{}, errors.Join(writeErr, os.Remove(partial.Name()))
 	}
 	return corePath, nil
 }
@@ -267,23 +267,23 @@ func coresRun(cores *cobra.Command, args []string) int {
 	if err != nil {
 		return coresFail(err.Error())
 	}
-	fmt.Printf("cx cores: %d cores of %s %s in %s\n", len(corearchive.LibrarySets), buildversion.ModulePath, version, directory.Text())
+	fmt.Printf("cx cores: %d cores of %s %s in %s\n", len(corearchive.LibrarySets), buildversion.ModulePath, version, directory.HostPathTextReadFof())
 	return valuetypes.CXSuccess
 }
 
 // coresBuild builds every core of version with goTool from the source in the
 // module cache, into the cores cache under cache, and returns the directory.
-func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hostpath.Path) (directory hostpath.CoreDirectory, err error) {
+func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hostpath.HostPath) (directory hostpath.CxRuntimeExecutableDirectory, err error) {
 	directory, err = coresCacheKeyDirectory(cache, coresCacheKey(version, ""))
 	if err != nil {
-		return hostpath.CoreDirectory{}, err
+		return hostpath.CxRuntimeExecutableDirectory{}, err
 	}
-	if err := os.MkdirAll(cache.Text(), 0o755); err != nil {
-		return hostpath.CoreDirectory{}, err
+	if err := os.MkdirAll(cache.HostPathTextReadFof(), 0o755); err != nil {
+		return hostpath.CxRuntimeExecutableDirectory{}, err
 	}
-	scratch, err := os.MkdirTemp(cache.Text(), "build-*")
+	scratch, err := os.MkdirTemp(cache.HostPathTextReadFof(), "build-*")
 	if err != nil {
-		return hostpath.CoreDirectory{}, err
+		return hostpath.CxRuntimeExecutableDirectory{}, err
 	}
 	// After the rename into place there is nothing left to remove.
 	defer func() { err = errors.Join(err, os.RemoveAll(scratch)) }()
@@ -293,7 +293,7 @@ func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hos
 	download := exec.Command(goTool, "mod", "download", buildversion.ModulePath+"@"+string(version))
 	download.Dir, download.Env, download.Stdout, download.Stderr = scratch, environment, os.Stderr, os.Stderr
 	if err := download.Run(); err != nil {
-		return hostpath.CoreDirectory{}, fmt.Errorf("go mod download %s@%s: %v", buildversion.ModulePath, version, err)
+		return hostpath.CxRuntimeExecutableDirectory{}, fmt.Errorf("go mod download %s@%s: %v", buildversion.ModulePath, version, err)
 	}
 	// encoding/json is not used outside the t0 tools (skycoin-cx#509), so the
 	// module directory comes from go list instead of go mod download -json.
@@ -302,10 +302,10 @@ func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hos
 	listed, err := list.Output()
 	moduleDirectory := strings.TrimSpace(string(listed))
 	if err != nil || moduleDirectory == "" {
-		return hostpath.CoreDirectory{}, fmt.Errorf("go list -m %s@%s gave no module directory: %v", buildversion.ModulePath, version, err)
+		return hostpath.CxRuntimeExecutableDirectory{}, fmt.Errorf("go list -m %s@%s gave no module directory: %v", buildversion.ModulePath, version, err)
 	}
 
-	cores := map[corearchive.EntryFileName][]byte{}
+	cores := map[corearchive.CxRuntimeExecutableArchiveFileName][]byte{}
 	for _, libraries := range corearchive.LibrarySets {
 		coreFileName := buildCoreFileName(libraries)
 		tags := append([]string{"netgo", "osusergo", "cxcore"}, corearchive.LibraryTags(libraries)...)
@@ -317,22 +317,22 @@ func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hos
 		build := exec.Command(goTool, arguments...)
 		build.Dir, build.Env, build.Stdout, build.Stderr = moduleDirectory, environment, os.Stderr, os.Stderr
 		if err := build.Run(); err != nil {
-			return hostpath.CoreDirectory{}, fmt.Errorf("building the core %s: %v", coreFileName, err)
+			return hostpath.CxRuntimeExecutableDirectory{}, fmt.Errorf("building the core %s: %v", coreFileName, err)
 		}
 		core, err := os.ReadFile(filepath.Join(scratch, string(coreFileName)))
 		if err != nil {
-			return hostpath.CoreDirectory{}, err
+			return hostpath.CxRuntimeExecutableDirectory{}, err
 		}
 		cores[coreFileName] = core
 	}
 	if err := os.WriteFile(filepath.Join(scratch, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
-		return hostpath.CoreDirectory{}, err
+		return hostpath.CxRuntimeExecutableDirectory{}, err
 	}
-	if err := os.RemoveAll(directory.Text()); err != nil {
-		return hostpath.CoreDirectory{}, err
+	if err := os.RemoveAll(directory.HostPathTextReadFof()); err != nil {
+		return hostpath.CxRuntimeExecutableDirectory{}, err
 	}
-	if err := os.Rename(scratch, directory.Text()); err != nil {
-		return hostpath.CoreDirectory{}, err
+	if err := os.Rename(scratch, directory.HostPathTextReadFof()); err != nil {
+		return hostpath.CxRuntimeExecutableDirectory{}, err
 	}
 	return directory, nil
 }

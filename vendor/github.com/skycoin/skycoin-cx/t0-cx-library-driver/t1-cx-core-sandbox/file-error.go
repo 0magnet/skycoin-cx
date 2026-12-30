@@ -15,14 +15,14 @@ type FileError struct {
 	FileErrorPath      FileErrorPathText
 }
 
-// FileErrorTextOf returns the text of the failure of the path in pathText.
+// FileErrorTextOf returns the text of the failure of the path in cxProgramFilePathText.
 // VIOLATION STRHOT-358: B, the failure text for the file log and for callers that print it, #412.
 func (fileError *FileError) FileErrorTextOf(pathText []byte) FileErrorReportText {
 	switch fileError.FileErrorReason {
 	case FilePathReasonNone:
 		return fileError.FileErrorText
 	case FilePathReasonTooLong:
-		return FileErrorReportText(fmt.Sprintf("program path %q: longer than %d bytes", pathText, PathLengthMaximum))
+		return FileErrorReportText(fmt.Sprintf("program path %q: longer than %d bytes", pathText, CxProgramFilePathLengthMaximum))
 	case FilePathReasonByteOutsidePrintableAscii:
 		if index := pathByteOutsidePrintableAsciiIndexFind(pathText); index >= 0 {
 			return FileErrorReportText(fmt.Sprintf("program path %q holds byte 0x%02x at offset %d, a path holds only printable ASCII, 0x%02x to 0x%02x", pathText, pathText[index], index, pathByteAsciiPrintableFirstCode, pathByteAsciiPrintableLastCode))

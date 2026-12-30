@@ -114,9 +114,9 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 	commandLine.StringVar(&options.sandbox, "sandbox", options.sandbox, "Directory a running program's file opcodes are confined to. Program paths must be relative and stay inside it. Defaults to the working directory.")
 	commandLine.StringVar(&options.fileSystem, "file-system", options.fileSystem, "Backing of the file opcodes: os, the host directory --sandbox names, or memory, a ram disk that starts empty. Defaults to os, and to memory under js/wasm. A program gives the same results on both.")
 	commandLine.StringVar(&options.executor, "executor", options.executor, "Loop that runs the program: auto runs it on the flat vm when every function lowers and on the old loop otherwise, old and vm force one loop. vm fails on a program that does not lower.")
-	commandLine.StringVar(&options.enable, "enable", options.enable, "System libraries and library operations the program may call, a comma separated list of the libraries file, net, osproc, cipher, terminal, clock (sys/time), random (the rand functions) and graphics (sys/gl, sys/glfw, sys/gltext, sys/al) and of single operations such as cipher.HashStateNew. terminal is enabled by default. A program that uses an operation that is not enabled is refused before it runs, and a call into osproc that is not enabled is the runtime error CX_RUNTIME_LIBRARY_DISABLED. See System libraries in LanguageGuide.md.")
-	commandLine.StringVar(&options.disable, "disable", options.disable, "System libraries and library operations the program may not call, in the form of --enable, applied after it, such as terminal or terminal.InputLineRead. See System libraries in LanguageGuide.md.")
-	commandLine.StringVar(&options.outputMode, "output-mode", "batch", "How the prints of a vm run, an image or a native executable reach the terminal: batch writes when the output buffer fills, at os.OutputFlush and at exit, instant writes every print, thread hands every print to a second thread that writes it. cx build stores it in the program. The old loop writes every print. See Output modes in LanguageGuide.md.")
+	commandLine.StringVar(&options.enable, "enable", options.enable, "System libraries and library operations the program may call, a comma separated list of the libraries file, net, osproc, cipher, terminal, clock (sys/time), random (the rand functions) and graphics (sys/gl, sys/glfw, sys/gltext, sys/al) and of single operations such as cipher.Blake3HashStateCreateFon. terminal is enabled by default. A program that uses an operation that is not enabled is refused before it runs, and a call into osproc that is not enabled is the runtime error CX_RUNTIME_LIBRARY_DISABLED. See System libraries in LanguageGuide.md.")
+	commandLine.StringVar(&options.disable, "disable", options.disable, "System libraries and library operations the program may not call, in the form of --enable, applied after it, such as terminal or terminal.StandardInputLineReadFon. See System libraries in LanguageGuide.md.")
+	commandLine.StringVar(&options.outputMode, "output-mode", "batch", "How the prints of a vm run, an image or a native executable reach the terminal: batch writes when the output buffer fills, at os.StandardOutputBufferFlushFon and at exit, instant writes every print, thread hands every print to a second thread that writes it. cx build stores it in the program. The old loop writes every print. See Output modes in LanguageGuide.md.")
 	commandLine.StringVar(&options.netRecord, "net-record", options.netRecord, "Write every batch of the net library to this replay record, see docs/Networking.md")
 	commandLine.StringVar(&options.netReplay, "net-replay", options.netReplay, "Run the net library from this replay record and open no socket, see docs/Networking.md")
 	commandLine.StringVar(&options.hostAbiRecord, "host-abi-record", options.hostAbiRecord, "Write every host ABI command of the run and its answer to this file, see docs/CxHostAbi.md")
@@ -134,7 +134,7 @@ func flagsDefine(commandLine *flag.FlagSet, options *cxCmdFlags) {
 }
 
 func printVersion(stdout io.Writer) {
-	fmt.Fprintf(stdout, "CX version %v %v/%v\n", buildversion.Version(), runtime.GOOS, runtime.GOARCH)
+	fmt.Fprintf(stdout, "CX version %v %v/%v\n", buildversion.CxVersionReadFof(), runtime.GOOS, runtime.GOARCH)
 }
 
 func checkHelp(args []string) bool {
@@ -180,7 +180,7 @@ func printEnv(stdout io.Writer) {
 	fmt.Fprintln(stdout, "GOBIN: ", os.Getenv("GOBIN"))
 	fmt.Fprintln(stdout, "GO version: ", runtime.Version())
 	fmt.Fprintln(stdout, "Operating system: ", runtime.GOOS)
-	fmt.Fprintln(stdout, "CX version: ", buildversion.Version())
+	fmt.Fprintln(stdout, "CX version: ", buildversion.CxVersionReadFof())
 	fmt.Fprintln(stdout, "CX binary location: ", filepath.Dir(ex))
 }
 
@@ -193,11 +193,11 @@ func command(arg, subcommandName string) bool {
 // librariesEnabledParse returns the system libraries and the library
 // operations the --enable list names, with the libraries enabled by default,
 // or the problem with it. An entry is a library name, which enables every
-// operation of the library, or one operation, cipher.HashStateNew (decision
+// operation of the library, or one operation, cipher.Blake3HashStateCreateFon (decision
 // D119).
 func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool, operations opcodetable.OpcodeSet, problem string) {
 	for _, library := range opcodetable.LibraryTable {
-		enabled[library.LibraryCode] = library.LibraryEnabledDefault
+		enabled[library.LibraryDefinitionCode] = library.LibraryDefinitionEnabledDefault
 	}
 	for _, libraryName := range strings.Split(list, ",") {
 		libraryName = strings.TrimSpace(libraryName)
@@ -205,14 +205,17 @@ func librariesEnabledParse(list string) (enabled [opcodetable.LibraryCount]bool,
 			continue
 		}
 		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(libraryName)); found {
-			enabled[library.LibraryCode] = true
+			enabled[library.LibraryDefinitionCode] = true
 			continue
 		}
 		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(libraryName)); found {
 			operations.OpcodeSetAdd(code)
 			continue
 		}
-		return enabled, operations, fmt.Sprintf("unknown library or operation %q in --enable, the libraries are %s, and an operation is a library and a function, as cipher.HashStateNew", libraryName, strings.Join(libraryNames(), ", "))
+		if problem := libraryOperationRenamedErrorMakeFof("--enable", libraryName); problem != "" {
+			return enabled, operations, problem
+		}
+		return enabled, operations, fmt.Sprintf("unknown library or operation %q in --enable, the libraries are %s, and an operation is a library and a function, as cipher.Blake3HashStateCreateFon", libraryName, strings.Join(libraryNames(), ", "))
 	}
 	return enabled, operations, ""
 }
@@ -227,13 +230,13 @@ func netSourceOf(options cxCmdFlags) (source networkbatch.NetSource, problem str
 	case options.netRecord != "" && options.netReplay != "":
 		return source, "--net-record and --net-replay cannot both be given"
 	case options.netRecord != "":
-		mode, flagName, recordPathText = networkbatch.NetModeRecord, "--net-record", options.netRecord
+		mode, flagName, recordPathText = networkbatch.NetModeCommandOutputFileWrite, "--net-record", options.netRecord
 	case options.netReplay != "":
-		mode, flagName, recordPathText = networkbatch.NetModeReplay, "--net-replay", options.netReplay
+		mode, flagName, recordPathText = networkbatch.NetModeCommandOutputFileRead, "--net-replay", options.netReplay
 	default:
 		return source, ""
 	}
-	recordFile, err := hostpath.NetReplayRecordFileNew(recordPathText)
+	recordFile, err := hostpath.NetCommandOutputFileMakeFof(recordPathText)
 	if err != nil {
 		return source, fmt.Sprintf("%s: %v", flagName, err)
 	}
@@ -251,15 +254,15 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 			continue
 		}
 		if library, found := opcodetable.LibraryByName(syspackages.PackageLibraryName(libraryName)); found {
-			enabled[library.LibraryCode] = false
-			operations.OpcodeSetLibraryRemove(library.LibraryCode)
+			enabled[library.LibraryDefinitionCode] = false
+			operations.OpcodeSetLibraryRemove(library.LibraryDefinitionCode)
 			continue
 		}
 		if code, found := opcodetable.LibraryOperationByName(opcodetable.LibraryOperationEnableName(libraryName)); found {
 			library := opcodetable.OpcodeLibraryOf(code)
 			if enabled[library] && opcodetable.LibraryFunctionCallDefined(library) {
-				// osproc.Run is a library call, which runs only while the whole library is enabled.
-				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as osproc.Run needs all of it, so name the operations it needs in --enable instead", libraryName, opcodetable.LibraryNameOf(library))
+				// osproc.CommandWithJoinedOutputExecuteFon is a library call, which runs only while the whole library is enabled.
+				return fmt.Sprintf("%q in --disable cannot leave the rest of library %s enabled, as osproc.CommandWithJoinedOutputExecuteFon needs all of it, so name the operations it needs in --enable instead", libraryName, opcodetable.LibraryNameOf(library))
 			}
 			if enabled[library] {
 				enabled[library] = false
@@ -268,23 +271,35 @@ func librariesDisabledApply(list string, enabled *[opcodetable.LibraryCount]bool
 			operations.OpcodeSetRemove(code)
 			continue
 		}
-		return fmt.Sprintf("unknown library or operation %q in --disable, the libraries are %s, and an operation is a library and a function, as terminal.InputLineRead", libraryName, strings.Join(libraryNames(), ", "))
+		if problem := libraryOperationRenamedErrorMakeFof("--disable", libraryName); problem != "" {
+			return problem
+		}
+		return fmt.Sprintf("unknown library or operation %q in --disable, the libraries are %s, and an operation is a library and a function, as terminal.StandardInputLineReadFon", libraryName, strings.Join(libraryNames(), ", "))
 	}
 	return ""
+}
+
+// libraryOperationRenamedErrorMakeFof returns the error for a former name of an operation in flagName, or "".
+func libraryOperationRenamedErrorMakeFof(flagName, operationName string) string {
+	enableName, version, found := opcodetable.LibraryOperationRenamedFindFof(opcodetable.LibraryOperationEnableName(operationName))
+	if !found {
+		return ""
+	}
+	return fmt.Sprintf("%s in %s was renamed to %s in language version %d", operationName, flagName, enableName, version)
 }
 
 // libraryNames returns the names of every system library.
 func libraryNames() []string {
 	var names []string
 	for _, known := range opcodetable.LibraryTable {
-		names = append(names, string(known.LibraryName))
+		names = append(names, string(known.LibraryDefinitionName))
 	}
 	return names
 }
 
 // extensionLibrariesLeaveOut returns list, an --enable or --disable list,
 // without the libraries binding modules registered, which
-// extension.LibrariesEnabledSet takes.
+// extension.RegisteredLibrariesEnabledSetFon takes.
 func extensionLibrariesLeaveOut(list string) string {
 	var kept []string
 	for _, libraryName := range strings.Split(list, ",") {

@@ -43,7 +43,7 @@ func SerializedSizesOf(prgrm *CXProgram, includeMemory, wholeMemory bool) (Seria
 // Deserialize deserializes a serialized CX program back to its golang struct representation.
 // A nil codec reads b as uncompressed. A non-nil codec must be initialized.
 // The program's CompileErrorPrint is left nil for the caller to set.
-// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 // Now a constructor, site S0461.
 func Deserialize(b []byte, codec SerializeCodec) (*CXProgram, error) {
 	if codec != nil {
@@ -56,7 +56,7 @@ func Deserialize(b []byte, codec SerializeCodec) (*CXProgram, error) {
 		return nil, err
 	}
 	decoder := serializeDecoder{serializeDecoderBytes: b, serializeDecoderPosition: serializeHeaderSizeBytes}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a heap literal, site S0462.
 	prgrm := &CXProgram{CxIrState: &CxIrState{}}
 	prgrm.CxIrState.CxIrStateInit()
@@ -171,7 +171,7 @@ func serializeUnusedManagersCheck(state *CxIrState) error {
 // compressCopy compresses b with codec and copies the result out of the
 // codec's buffer.
 func compressCopy(codec SerializeCodec, b []byte) ([]byte, error) {
-	out, err := codec.Compress(b)
+	out, err := codec.SerializedBytesCompressFon(b)
 	if err != nil {
 		return nil, err
 	}
@@ -181,7 +181,7 @@ func compressCopy(codec SerializeCodec, b []byte) ([]byte, error) {
 // decompressCopy decompresses b with codec and copies the result out of the
 // codec's buffer.
 func decompressCopy(codec SerializeCodec, b []byte) ([]byte, error) {
-	out, err := codec.Decompress(b)
+	out, err := codec.SerializedBytesDecompressFon(b)
 	if err != nil {
 		return nil, err
 	}
@@ -211,7 +211,7 @@ func deserializeStructReference(prgrm *CXProgram, decoder *serializeDecoder) *CX
 	if index < 0 || decoder.serializeDecoderError != nil {
 		return nil
 	}
-	// OBJMODEL: state.CXStructMng.CXStructGet(gid), phase 5 #337.
+	// OBJMODEL: state.CXStructMng.CXStructReadFof(gid), phase 5 #337.
 	// Now a pointer into an arena, as compiled programs hold it.
 	return &prgrm.CXStructs[index]
 }
@@ -229,7 +229,7 @@ func deserializeOwnedStruct(decoder *serializeDecoder) *CXStruct {
 	if !decoder.serializeDecoderBool() {
 		return nil
 	}
-	// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 	// Now a heap literal, as compiled programs hold it.
 	strct := &CXStruct{}
 	deserializeStruct(decoder, strct)
@@ -378,20 +378,20 @@ func serializeProgramFields(prgrm *CXProgram, encoder *serializeEncoder) error {
 
 	// Only the entries up to the last one in use are written.
 	used := 0
-	for i, call := range prgrm.CallStack {
+	for i, call := range prgrm.ProgramRun.CxIrRunCallStack {
 		if call != (CXCall{}) {
 			used = i + 1
 		}
 	}
-	encoder.serializeEncoderUint(uint64(len(prgrm.CallStack)))
-	encoder.serializeEncoderPointer(prgrm.CallStackTop)
+	encoder.serializeEncoderUint(uint64(len(prgrm.ProgramRun.CxIrRunCallStack)))
+	encoder.serializeEncoderPointer(prgrm.ProgramRun.CxIrRunCallStackTop)
 	encoder.serializeEncoderUint(uint64(used))
-	for _, call := range prgrm.CallStack[:used] {
+	for _, call := range prgrm.ProgramRun.CxIrRunCallStack[:used] {
 		encoder.serializeEncoderInt(int64(call.Function))
 		encoder.serializeEncoderInt(int64(call.ExpressionIndex))
 		encoder.serializeEncoderPointer(call.FramePointer)
 	}
-	encoder.serializeEncoderBool(prgrm.ProgramHalted)
+	encoder.serializeEncoderBool(prgrm.ProgramRun.CxIrRunHalted)
 	serializeLibraries(encoder, &prgrm.ProgramLibrariesUsed)
 	serializeLibraries(encoder, &prgrm.ProgramLibrariesEnabled)
 	serializeOpcodeSet(encoder, &prgrm.ProgramOperationsEnabled)
@@ -432,7 +432,7 @@ func deserializeProgramFields(prgrm *CXProgram, decoder *serializeDecoder) []ser
 	}
 
 	callStackFrameCount := decoder.serializeDecoderUint()
-	prgrm.CallStackTop = decoder.serializeDecoderPointer()
+	prgrm.ProgramRun.CxIrRunCallStackTop = decoder.serializeDecoderPointer()
 	used := decoder.serializeDecoderUint()
 	if decoder.serializeDecoderError != nil {
 		return nil
@@ -442,15 +442,15 @@ func deserializeProgramFields(prgrm *CXProgram, decoder *serializeDecoder) []ser
 		return nil
 	}
 	// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
-	// Now a slice of objects, as cxinit.ProgramMake makes it.
-	prgrm.CallStack = make([]CXCall, callStackFrameCount)
+	// Now a slice of objects, as registry.CxAstWithoutPackagesMakeFof makes it.
+	prgrm.ProgramRun.CxIrRunCallStack = make([]CXCall, callStackFrameCount)
 	calls := make([]serializeCallReference, used)
 	for i := range calls {
 		calls[i].serializeCallReferenceOperator = decoder.serializeDecoderInt()
 		calls[i].serializeCallReferenceLine = decoder.serializeDecoderIntValue()
 		calls[i].serializeCallReferenceFramePointer = decoder.serializeDecoderPointer()
 	}
-	prgrm.ProgramHalted = decoder.serializeDecoderBool()
+	prgrm.ProgramRun.CxIrRunHalted = decoder.serializeDecoderBool()
 	deserializeLibraries(decoder, &prgrm.ProgramLibrariesUsed)
 	deserializeLibraries(decoder, &prgrm.ProgramLibrariesEnabled)
 	deserializeOpcodeSet(decoder, &prgrm.ProgramOperationsEnabled)
@@ -477,9 +477,9 @@ func deserializeCallStack(prgrm *CXProgram, decoder *serializeDecoder, calls []s
 			decoder.serializeDecoderFailWith(serializeFailureCallFunction, i, int64(operator))
 			return
 		}
-		prgrm.CallStack[i].Function = operator
-		prgrm.CallStack[i].ExpressionIndex = call.serializeCallReferenceLine
-		prgrm.CallStack[i].FramePointer = call.serializeCallReferenceFramePointer
+		prgrm.ProgramRun.CxIrRunCallStack[i].Function = operator
+		prgrm.ProgramRun.CxIrRunCallStack[i].ExpressionIndex = call.serializeCallReferenceLine
+		prgrm.ProgramRun.CxIrRunCallStack[i].FramePointer = call.serializeCallReferenceFramePointer
 	}
 }
 
@@ -694,8 +694,8 @@ func deserializeStructs(prgrm *CXProgram, decoder *serializeDecoder) {
 
 func serializeFunctions(prgrm *CXProgram, encoder *serializeEncoder) error {
 	functionMng := &prgrm.CxIrState.CXFunctionMng
-	return serializeMng(encoder, functionMng.CXFunctionMngSlot, serializeMngSlots{
-		functionMng.CXFunctionCap(), functionMng.CXFunctionMngGenerations, functionMng.CXFunctionMngLive, functionMng.CXFunctionMngFree,
+	return serializeMng(encoder, functionMng.CXFunctionMngSlotReadFof, serializeMngSlots{
+		functionMng.CXFunctionSlotCountReadFof(), functionMng.CXFunctionMngGenerations, functionMng.CXFunctionMngLive, functionMng.CXFunctionMngFree,
 		functionMng.CXFunctionMngNext, functionMng.CXFunctionMngRetired, functionMng.CXFunctionMngLen, functionMng.CXFunctionMngGrowable,
 	}, func(fn *CXFunction) error {
 		return serializeFunction(prgrm, encoder, fn)
@@ -805,7 +805,7 @@ func deserializeFunction(prgrm *CXProgram, decoder *serializeDecoder, fn *CXFunc
 		fn.ListOfPointers = make([]*CXArgument, elementCount)
 		for i := range fn.ListOfPointers {
 			if decoder.serializeDecoderBool() {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 				// Now a heap literal, as compiled programs hold the GC roots.
 				fn.ListOfPointers[i] = &CXArgument{}
 				deserializeArgument(prgrm, decoder, fn.ListOfPointers[i])
@@ -829,7 +829,7 @@ func deserializeFunction(prgrm *CXProgram, decoder *serializeDecoder, fn *CXFunc
 			slot := &fn.ListOfSlots[i]
 			slot.CXFunctionSlotOffset = decoder.serializeDecoderPointer()
 			slot.CXFunctionSlotLengths = decoder.serializeDecoderPointers()
-			slot.CXFunctionSlotType = valuetypes.Code(decoder.serializeDecoderIntValue())
+			slot.CXFunctionSlotType = valuetypes.CxTypeCode(decoder.serializeDecoderIntValue())
 			slot.CXFunctionSlotSpecifiers = decoder.serializeDecoderInts()
 			slot.CXFunctionSlotStruct = deserializeStructReference(prgrm, decoder)
 		}
@@ -869,8 +869,8 @@ func serializeExpressions(prgrm *CXProgram, encoder *serializeEncoder) error {
 		encoder.serializeEncoderInt(int64(op.ElseDelta))
 	}
 	lineMng := &prgrm.CxIrState.CXLineMng
-	return serializeMng(encoder, lineMng.CXLineMngSlot, serializeMngSlots{
-		lineMng.CXLineCap(), lineMng.CXLineMngGenerations, lineMng.CXLineMngLive, lineMng.CXLineMngFree,
+	return serializeMng(encoder, lineMng.CXLineMngSlotReadFof, serializeMngSlots{
+		lineMng.CXLineSlotCountReadFof(), lineMng.CXLineMngGenerations, lineMng.CXLineMngLive, lineMng.CXLineMngFree,
 		lineMng.CXLineMngNext, lineMng.CXLineMngRetired, lineMng.CXLineMngLen, lineMng.CXLineMngGrowable,
 	}, func(line *CXLine) error {
 		encoder.serializeEncoderInt(int64(line.FileName))
@@ -973,8 +973,8 @@ func deserializeArgument(prgrm *CXProgram, decoder *serializeDecoder, arg *CXArg
 			}
 		}
 	}
-	arg.Type = valuetypes.Code(decoder.serializeDecoderIntValue())
-	arg.PointerTargetType = valuetypes.Code(decoder.serializeDecoderIntValue())
+	arg.Type = valuetypes.CxTypeCode(decoder.serializeDecoderIntValue())
+	arg.PointerTargetType = valuetypes.CxTypeCode(decoder.serializeDecoderIntValue())
 	arg.SizeBytes = decoder.serializeDecoderPointer()
 	arg.Offset = decoder.serializeDecoderPointer()
 	arg.PassBy = decoder.serializeDecoderIntValue()
@@ -985,16 +985,16 @@ func deserializeArgument(prgrm *CXProgram, decoder *serializeDecoder, arg *CXArg
 
 func serializeArguments(prgrm *CXProgram, encoder *serializeEncoder) error {
 	arguments := &prgrm.CxIrState.CXArgumentMng
-	err := serializeMng(encoder, arguments.CXArgumentMngSlot, serializeMngSlots{
-		arguments.CXArgumentCap(), arguments.CXArgumentMngGenerations, arguments.CXArgumentMngLive, arguments.CXArgumentMngFree,
+	err := serializeMng(encoder, arguments.CXArgumentMngSlotReadFof, serializeMngSlots{
+		arguments.CXArgumentSlotCountReadFof(), arguments.CXArgumentMngGenerations, arguments.CXArgumentMngLive, arguments.CXArgumentMngFree,
 		arguments.CXArgumentMngNext, arguments.CXArgumentMngRetired, arguments.CXArgumentMngLen, arguments.CXArgumentMngGrowable,
 	}, func(arg *CXArgument) error { return serializeArgument(prgrm, encoder, arg) })
 	if err != nil {
 		return err
 	}
 	debug := &prgrm.CxIrState.CXArgumentDebugMng
-	return serializeMng(encoder, debug.CXArgumentDebugMngSlot, serializeMngSlots{
-		debug.CXArgumentDebugCap(), debug.CXArgumentDebugMngGenerations, debug.CXArgumentDebugMngLive, debug.CXArgumentDebugMngFree,
+	return serializeMng(encoder, debug.CXArgumentDebugMngSlotReadFof, serializeMngSlots{
+		debug.CXArgumentDebugSlotCountReadFof(), debug.CXArgumentDebugMngGenerations, debug.CXArgumentDebugMngLive, debug.CXArgumentDebugMngFree,
 		debug.CXArgumentDebugMngNext, debug.CXArgumentDebugMngRetired, debug.CXArgumentDebugMngLen, debug.CXArgumentDebugMngGrowable,
 	}, func(details *CXArgumentDebug) error {
 		encoder.serializeEncoderInt(int64(details.FileName))
@@ -1033,8 +1033,8 @@ func deserializeArguments(prgrm *CXProgram, decoder *serializeDecoder) {
 func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error {
 	state := prgrm.CxIrState
 	signatures := &state.CXTypeSignatureMng
-	err := serializeMng(encoder, signatures.CXTypeSignatureMngSlot, serializeMngSlots{
-		signatures.CXTypeSignatureCap(), signatures.CXTypeSignatureMngGenerations, signatures.CXTypeSignatureMngLive, signatures.CXTypeSignatureMngFree,
+	err := serializeMng(encoder, signatures.CXTypeSignatureMngSlotReadFof, serializeMngSlots{
+		signatures.CXTypeSignatureSlotCountReadFof(), signatures.CXTypeSignatureMngGenerations, signatures.CXTypeSignatureMngLive, signatures.CXTypeSignatureMngFree,
 		signatures.CXTypeSignatureMngNext, signatures.CXTypeSignatureMngRetired, signatures.CXTypeSignatureMngLen, signatures.CXTypeSignatureMngGrowable,
 	}, func(signature *CXTypeSignature) error {
 		encoder.serializeEncoderInt(int64(signature.Index))
@@ -1052,8 +1052,8 @@ func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error 
 		return err
 	}
 	arrays := &state.CXTypeSignatureArrayMng
-	err = serializeMng(encoder, arrays.CXTypeSignatureArrayMngSlot, serializeMngSlots{
-		arrays.CXTypeSignatureArrayCap(), arrays.CXTypeSignatureArrayMngGenerations, arrays.CXTypeSignatureArrayMngLive, arrays.CXTypeSignatureArrayMngFree,
+	err = serializeMng(encoder, arrays.CXTypeSignatureArrayMngSlotReadFof, serializeMngSlots{
+		arrays.CXTypeSignatureArraySlotCountReadFof(), arrays.CXTypeSignatureArrayMngGenerations, arrays.CXTypeSignatureArrayMngLive, arrays.CXTypeSignatureArrayMngFree,
 		arrays.CXTypeSignatureArrayMngNext, arrays.CXTypeSignatureArrayMngRetired, arrays.CXTypeSignatureArrayMngLen, arrays.CXTypeSignatureArrayMngGrowable,
 	}, func(array *CXTypeSignatureArray) error {
 		encoder.serializeEncoderInt(int64(array.Meta))
@@ -1068,8 +1068,8 @@ func serializeTypeSignatures(prgrm *CXProgram, encoder *serializeEncoder) error 
 		return err
 	}
 	structs := &state.CXTypeSignatureStructMng
-	return serializeMng(encoder, structs.CXTypeSignatureStructMngSlot, serializeMngSlots{
-		structs.CXTypeSignatureStructCap(), structs.CXTypeSignatureStructMngGenerations, structs.CXTypeSignatureStructMngLive, structs.CXTypeSignatureStructMngFree,
+	return serializeMng(encoder, structs.CXTypeSignatureStructMngSlotReadFof, serializeMngSlots{
+		structs.CXTypeSignatureStructSlotCountReadFof(), structs.CXTypeSignatureStructMngGenerations, structs.CXTypeSignatureStructMngLive, structs.CXTypeSignatureStructMngFree,
 		structs.CXTypeSignatureStructMngNext, structs.CXTypeSignatureStructMngRetired, structs.CXTypeSignatureStructMngLen, structs.CXTypeSignatureStructMngGrowable,
 	}, func(signature *CXTypeSignatureStruct) error {
 		encoder.serializeEncoderLength(len(signature.Fields), signature.Fields == nil)
@@ -1143,20 +1143,31 @@ func deserializeTypeSignatures(prgrm *CXProgram, decoder *serializeDecoder) {
 // serializeMemory writes the size of the memory and, when includeMemory is
 // set, the bytes from its first to its last nonzero byte.
 func serializeMemory(prgrm *CXProgram, encoder *serializeEncoder, includeMemory bool) {
-	encoder.serializeEncoderUint(uint64(len(prgrm.Memory)))
+	memorySizeBytes, start, memory := uint64(len(prgrm.Memory)), 0, prgrm.Memory
+	if memory == nil {
+		initial := &prgrm.ProgramMemoryInitial
+		memorySizeBytes, start, memory = uint64(initial.ProgramMemoryInitialSizeBytes), int(initial.ProgramMemoryInitialStart), initial.ProgramMemoryInitialBytes
+	}
+	encoder.serializeEncoderUint(memorySizeBytes)
 	encoder.serializeEncoderBool(includeMemory)
 	if !includeMemory {
 		return
 	}
-	first, last := 0, len(prgrm.Memory)
-	for first < last && prgrm.Memory[first] == 0 {
+	first, last := 0, len(memory)
+	for first < last && memory[first] == 0 {
 		first++
 	}
-	for last > first && prgrm.Memory[last-1] == 0 {
+	for last > first && memory[last-1] == 0 {
 		last--
 	}
-	encoder.serializeEncoderUint(uint64(first))
-	encoder.serializeEncoderByteSlice(prgrm.Memory[first:last])
+	address := uint64(start + first)
+	if first == last {
+		// The bytes of an empty memory are a slice of length 0, not nil.
+		address, memory = memorySizeBytes, []byte{}
+		first, last = 0, 0
+	}
+	encoder.serializeEncoderUint(address)
+	encoder.serializeEncoderByteSlice(memory[first:last])
 }
 
 func deserializeMemory(prgrm *CXProgram, decoder *serializeDecoder) {
@@ -1170,7 +1181,8 @@ func deserializeMemory(prgrm *CXProgram, decoder *serializeDecoder) {
 		decoder.serializeDecoderFailWith(serializeFailureMemorySize, memorySizeBytes, prgrm.Stack.SizeBytes, prgrm.Data.SizeBytes, prgrm.Heap.SizeBytes)
 		return
 	}
-	prgrm.Memory = make([]byte, memorySizeBytes)
+	initial := &prgrm.ProgramMemoryInitial
+	initial.ProgramMemoryInitialSizeBytes = valuetypes.CxMemoryAddress(memorySizeBytes)
 	if !included {
 		return
 	}
@@ -1183,7 +1195,8 @@ func deserializeMemory(prgrm *CXProgram, decoder *serializeDecoder) {
 		decoder.serializeDecoderFailWith(serializeFailureMemoryFit, len(stored), first, memorySizeBytes)
 		return
 	}
-	copy(prgrm.Memory[first:], stored)
+	initial.ProgramMemoryInitialStart = valuetypes.CxMemoryAddress(first)
+	initial.ProgramMemoryInitialBytes = stored
 }
 
 // serializeLibraries writes a set of system libraries as its length and one
@@ -1237,7 +1250,7 @@ func deserializeOpcodeSet(decoder *serializeDecoder, set *opcodetable.OpcodeSet)
 }
 
 // serializeFunctionGidValid reports whether gid is CXFunctionGidNil or names
-// a live function of prgrm, the checks CXFunctionGet asserts.
+// a live function of prgrm, the checks CXFunctionReadFof asserts.
 func serializeFunctionGidValid(prgrm *CXProgram, gid CXFunctionGid) bool {
 	if gid == CXFunctionGidNil {
 		return true
@@ -1250,12 +1263,12 @@ func serializeFunctionGidValid(prgrm *CXProgram, gid CXFunctionGid) bool {
 
 // deserializeOutputMode reads the output mode of a program. A mode this cx
 // does not have fails.
-func deserializeOutputMode(decoder *serializeDecoder, mode *output.Mode) {
+func deserializeOutputMode(decoder *serializeDecoder, mode *output.CxIrRunOutputMode) {
 	if modeCode := decoder.serializeDecoderUint(); decoder.serializeDecoderError == nil {
-		if modeCode >= uint64(output.ModeCount) {
-			decoder.serializeDecoderFailWith(serializeFailureOutputMode, modeCode, output.ModeCount)
+		if modeCode >= uint64(output.CxIrRunOutputModeCount) {
+			decoder.serializeDecoderFailWith(serializeFailureOutputMode, modeCode, output.CxIrRunOutputModeCount)
 			return
 		}
-		*mode = output.Mode(modeCode)
+		*mode = output.CxIrRunOutputMode(modeCode)
 	}
 }

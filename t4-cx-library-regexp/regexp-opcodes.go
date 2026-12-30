@@ -17,10 +17,10 @@ import (
 
 // LibraryStateOf returns the regexp state of the run of prgrm, made at first use.
 func LibraryStateOf(prgrm *ast.CXProgram) *LibraryState {
-	state, found := prgrm.CxRunState.CxRunStatePackages[runstate.PackageCodeRegexp].(*LibraryState)
+	state, found := prgrm.ProgramRun.CxIrRunState.CxRunStatePackages[runstate.PackageCodeRegexp].(*LibraryState)
 	if !found {
 		state = &LibraryState{}
-		prgrm.CxRunState.CxRunStatePackages[runstate.PackageCodeRegexp] = state
+		prgrm.ProgramRun.CxIrRunState.CxRunStatePackages[runstate.PackageCodeRegexp] = state
 	}
 	return state
 }
@@ -36,12 +36,12 @@ func compiledMngIndex(expression stringpool.StringGid) int {
 // held by value. The field holds the expression, which finds its compiled
 // form. exp is the only field PackageRegister gives Regexp, so it starts the
 // struct.
-func expOffset(cxValue ast.CXValue) valuetypes.Pointer {
+func expOffset(cxValue ast.CXValue) valuetypes.CxMemoryAddress {
 	return cxValue.Offset
 }
 
-// regexpCompile is a helper function for `OpRegexpMustCompile` and
-// `OpRegexpCompile`. It writes the CX structure `regexp.Regexp` and compiles
+// regexpCompile is a helper function for `OpRegexpRegularExpressionWithRunFaultCompileFon` and
+// `OpRegexpRegularExpressionWithErrorTextCompileFon`. It writes the CX structure `regexp.Regexp` and compiles
 // its expression once, interned in LibraryPool.
 // GCREACH: allocates the expression str, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
@@ -72,8 +72,8 @@ func regexpCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	return nil
 }
 
-// OpRegexpMustCompile is a wrapper for golang's `regexp`'s `MustCompile`.
-func OpRegexpMustCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+// OpRegexpRegularExpressionWithRunFaultCompileFon is a wrapper for golang's `regexp`'s `MustCompile`.
+func OpRegexpRegularExpressionWithRunFaultCompileFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	err := regexpCompile(prgrm, inputs, outputs)
 
 	if err != nil {
@@ -97,10 +97,10 @@ func regexpStderrWrite(prgrm *ast.CXProgram, text string) {
 	}
 }
 
-// OpRegexpCompile is a wrapper for golang's `regexp`'s `Compile`. Its second
+// OpRegexpRegularExpressionWithErrorTextCompileFon is a wrapper for golang's `regexp`'s `Compile`. Its second
 // output is the text of the error, empty on success.
 // VIOLATION STRHOT-143: B, Go gives the regexp error only as text, copied into the str, #412.
-func OpRegexpCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpRegexpRegularExpressionWithErrorTextCompileFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	err := regexpCompile(prgrm, inputs, outputs)
 	if prgrm.RuntimeFaultRaised() {
 		return
@@ -114,9 +114,9 @@ func OpRegexpCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 	outputs[1].StrBytesSet(prgrm, errText)
 }
 
-// OpRegexpFind is a wrapper for golang's `regexp`'s `Find`.
+// OpRegexpFirstMatchTextFindFof is a wrapper for golang's `regexp`'s `Find`.
 // VIOLATION VMALLOC-017: compiles and matches with the Go regexp package, #407.
-func OpRegexpFind(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpRegexpFirstMatchTextFindFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	exp := valuetypes.StrBytesRead(prgrm.Memory, expOffset(inputs[0]))
 	library := LibraryStateOf(prgrm)
 	expression, found := library.LibraryPool.StringPoolFind(exp)
@@ -128,10 +128,10 @@ func OpRegexpFind(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	outputs[0].StrBytesSet(prgrm, r.Find(inputs[1].StrBytesGet(prgrm)))
 }
 
-// regexpFindFailureReport writes that Find ran on a Regexp whose expression
+// regexpFindFailureReport writes that FirstMatchTextFindFof ran on a Regexp whose expression
 // exp did not compile and raises CXRuntimeError.
 // STRHOT REPORTER: builds the text from the expression bytes, #412.
 func regexpFindFailureReport(prgrm *ast.CXProgram, exp []byte) {
-	regexpStderrWrite(prgrm, fmt.Sprintf("regexp: Find on a Regexp that did not compile: %s\n", exp))
+	regexpStderrWrite(prgrm, fmt.Sprintf("regexp: FirstMatchTextFindFof on a Regexp that did not compile: %s\n", exp))
 	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 }

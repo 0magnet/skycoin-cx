@@ -8,7 +8,7 @@ A=environment-allowlist.txt
 F=$(mktemp)
 L=$(mktemp)
 find . \( -path '*/vendor' -o -path ./.git -o -path ./.claude -o -path './t*-cx-command-*' -o -path './t*-cx-tools-*' \) -prune -o -name '*.go' ! -name '*_test.go' -print |
-	xargs grep -E '(^|[^A-Za-z0-9_.])os\.(Getenv|LookupEnv|Environ)\(' | grep -v -E '^[^:]*:[[:space:]]*//' |
+	xargs grep -H -E '(^|[^A-Za-z0-9_.])os\.(Getenv|LookupEnv|Environ)\(' | grep -v -E '^[^:]*:[[:space:]]*//' |
 	cut -d: -f1 | sed 's#^\./##' | sort | uniq -c | awk '{print $2 ":" $1}' >"$F"
 rc=0
 awk 'NF < 2 { print "environment-allowlist.txt entry without a reason: " $0; bad = 1 } END { exit bad }' "$A" || rc=1

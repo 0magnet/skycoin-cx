@@ -46,7 +46,8 @@ func (file *fileSystemMemoryFile) Read(buffer []byte) (int, error) {
 	return count, nil
 }
 
-// Write writes at the position, filling a gap past the end with zeros.
+// Write writes at the position, filling a gap past the end with zeros. Without room for
+// all of buffer it writes what fits and returns the count with the error, as the OS does.
 func (file *fileSystemMemoryFile) Write(buffer []byte) (int, error) {
 	file.fileSystemMemoryFileOwner.fileSystemMemoryLock.Lock()
 	defer file.fileSystemMemoryFileOwner.fileSystemMemoryLock.Unlock()
@@ -61,12 +62,20 @@ func (file *fileSystemMemoryFile) Write(buffer []byte) (int, error) {
 	}
 	node := file.fileSystemMemoryFileNode
 	end := file.fileSystemMemoryFilePosition + int64(len(buffer))
+	var writeError error
 	if err := file.fileSystemMemoryFileOwner.fileSystemMemoryNodeGrow(node, end); err != nil {
-		return 0, &fs.PathError{Op: string(fileSystemCallWrite), Path: string(file.fileSystemMemoryFileName), Err: err}
+		writeError = &fs.PathError{Op: string(fileSystemCallWrite), Path: string(file.fileSystemMemoryFileName), Err: err}
+		end = file.fileSystemMemoryFileOwner.fileSystemMemoryNodeEndMaximum(node)
+		if end <= file.fileSystemMemoryFilePosition {
+			return 0, writeError
+		}
+		if err := file.fileSystemMemoryFileOwner.fileSystemMemoryNodeGrow(node, end); err != nil {
+			return 0, writeError
+		}
 	}
-	copy(node.fileSystemMemoryNodeContent[file.fileSystemMemoryFilePosition:], buffer)
+	count := copy(node.fileSystemMemoryNodeContent[file.fileSystemMemoryFilePosition:end], buffer)
 	file.fileSystemMemoryFilePosition = end
-	return len(buffer), nil
+	return count, writeError
 }
 
 // Seek moves the position as os.File.Seek does. A position before the start

@@ -11,25 +11,25 @@ import (
 	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 )
 
-// outputFileTestRun runs count commands test_sum-product-calculate and byte-buffer_create on host.
+// outputFileTestRun runs count commands command-struct-test_calculate-i64-sum-and-product and byte-buffer_create on host.
 func outputFileTestRun(host cxabi.CxAbiHost, count int) bool {
-	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
-	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateBufferMemoryAddress = 8
+	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
+	reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateBufferMemoryAddress = 8
 	memory := make([]byte, 8+cxabi.CxAbiBufferMemorySizeBytes)
 	for index := range count {
-		commandType, offset := cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate, cxabi.CxAbiCommandStructTestSumProductCalculateFirstNumberOffset
+		commandType, offset := cxabi.CxAbiCommandStructTypeCodeCommandStructTestCalculateI64SumAndProduct, cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64LeftOperandOffset
 		if index%2 == 1 {
-			commandType, offset = cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, cxabi.CxAbiCommandStructByteBufferCreateByteCountOffset
+			commandType, offset = cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, cxabi.CxAbiCommandStructByteBufferCreateInputByteBufferByteCountOffset
 		}
-		command, _ := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, 0)
+		command, _ := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(commandType, 0)
 		command.CxAbiCommandStructFieldWriteFon(offset, int64(index))
-		if commandType == cxabi.CxAbiCommandStructTypeCodeTestSumProductCalculate {
-			command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructTestSumProductCalculateSecondNumberOffset, 3)
+		if commandType == cxabi.CxAbiCommandStructTypeCodeCommandStructTestCalculateI64SumAndProduct {
+			command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructCommandStructTestCalculateI64SumAndProductInputI64RightOperandOffset, 3)
 		}
-		if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
+		if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, memory) {
 			return false
 		}
-		reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReleaseFon()
+		reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReleaseFon()
 	}
 	return true
 }
@@ -92,7 +92,7 @@ func TestFunctionalCommandOutputFileDamaged(t *testing.T) {
 			t.Errorf("a change of byte %d goes unnoticed", index)
 		}
 	}
-	read := binary.LittleEndian.AppendUint16([]byte(commandOutputFileHeader), uint16(cxabi.CxAbiCommandStructTypeCodeFileBytesRead))
+	read := binary.LittleEndian.AppendUint16([]byte(commandOutputFileHeader), uint16(cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer))
 	read = binary.LittleEndian.AppendUint64(append(read, make([]byte, cxAbiHostCommandOutputFileEntryHeaderSizeBytes-cxAbiHostCommandOutputFileEntryTypeSizeBytes)...), 1<<62)
 	if _, err := CxAbiHostCommandOutputFileReaderMakeFof(nil, read); err == nil {
 		t.Error("a read of more bytes than the output file has is accepted")

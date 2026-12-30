@@ -8,7 +8,7 @@ import (
 
 // cxRunStateOpcodeCodes is what a run does in each built-in opcode on the old
 // loop, and cxRunStateOpcodesShort marks the short commands. An opcode that
-// waits only sometimes, as net.Update, sets the wait itself. Read only.
+// waits only sometimes, as net.SocketEventBatchUpdateFon, sets the wait itself. Read only.
 var cxRunStateOpcodeCodes, cxRunStateOpcodesShort = cxRunStateOpcodeCodesMake()
 
 func cxRunStateOpcodeCodesMake() (codes [opcodetable.OpcodeSignatureTableSize]CxRunStateCode, short [opcodetable.OpcodeSignatureTableSize]bool) {
@@ -30,15 +30,15 @@ func cxRunStateOpcodeCodeOfRow(opcode int, builtinName opcodetable.CXBuiltinName
 	switch builtinName {
 	case "glfw.SwapBuffers":
 		return CxRunStateCodeScreenFrameWait, false
-	case "cxir.CxProgramImageRun":
+	case "cxir.CxIrImageExecuteFon":
 		return CxRunStateCodeImageEndWait, false
-	case "osproc.RunOutputSplit", "osproc.RunWait":
+	case "osproc.CommandWithSeparateOutputsExecuteFon", "osproc.CommandEndWaitFon":
 		return CxRunStateCodeHostAnswerWait, false
-	case "read", "os.InputLineRead":
+	case "read", "os.StandardInputLineReadFon":
 		return CxRunStateCodeInputWait, false
 	case "printf":
 		return CxRunStateCodeOutputWrittenWait, false
-	case "net.ReadyCount", "net.ReadyNext", "net.Clock":
+	case "net.SocketEventUnreadCountReadFof", "net.SocketEventNextReadFon", "net.SocketEventBatchTimeInMillisecondsReadFof":
 		return CxRunStateCodeHostCommandExecute, true
 	}
 	if strings.HasSuffix(string(builtinName), ".print") {

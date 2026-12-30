@@ -11,9 +11,9 @@ import (
 // host and returns its first output and its error.
 func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []byte, commandType cxabi.CxAbiCommandStructTypeCode, text string, inputs ...int64) (int64, cxabi.CxAbiCommandStructErrorCode) {
 	t.Helper()
-	reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host)
-	reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateBufferMemoryAddress = 8
-	command, taken := reference.CxAbiProgramRunHostReferenceState.CxAbiProgramRunStateCommandStructReserveFon(commandType, len(text))
+	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
+	reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateBufferMemoryAddress = 8
+	command, taken := reference.CxAbiCxIrRunHostReferenceState.CxAbiCxIrRunStateCommandStructReserveFon(commandType, len(text))
 	if !taken {
 		t.Fatal("no struct")
 	}
@@ -22,7 +22,7 @@ func sandboxMemoryTestRun(t *testing.T, host *CxAbiHostFilesInMemory, memory []b
 	}
 	fieldsEnd := cxabi.CxAbiCommandStructFixedSizeBytesTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()]
 	copy(command[fieldsEnd:], text)
-	if !reference.CxAbiProgramRunHostReferenceCommandStructSendFon(command, memory) {
+	if !reference.CxAbiCxIrRunHostReferenceCommandStructSendFon(command, memory) {
 		t.Fatal("the host ended the program")
 	}
 	output := cxabi.CxAbiCommandStructHeaderSizeBytes + cxabi.CxAbiCommandStructFieldSizeBytes*len(inputs)
@@ -39,7 +39,7 @@ func TestFunctionalSandboxMemoryHostGids(t *testing.T) {
 	states := cxabi.CxAbiHostStateMngMakeFof(2)
 	owner, other := filesInMemoryTestHost(t, states, CxAbiHostFilesInMemoryOptions{}), filesInMemoryTestHost(t, states, CxAbiHostFilesInMemoryOptions{})
 	path, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeStringCreate, "a", 1)
-	file, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeFileCreate, "", path)
+	file, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeOsFileCreate, "", path)
 	buffer, _ := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeByteBufferCreate, "", 8)
 	if path == 0 || file == 0 || buffer == 0 {
 		t.Fatalf("gids %d, %d and %d", path, file, buffer)
@@ -49,17 +49,17 @@ func TestFunctionalSandboxMemoryHostGids(t *testing.T) {
 		gid         int64
 		want        cxabi.CxAbiCommandStructErrorCode
 	}{
-		{cxabi.CxAbiCommandStructTypeCodeFileByteCountRead, file, cxabi.CxAbiCommandStructErrorCodeFileGidInvalid},
-		{cxabi.CxAbiCommandStructTypeCodeFileReadAccessOpen, path, cxabi.CxAbiCommandStructErrorCodeStringGidInvalid},
-		{cxabi.CxAbiCommandStructTypeCodeStringReferenceRemove, path, cxabi.CxAbiCommandStructErrorCodeStringGidInvalid},
-		{cxabi.CxAbiCommandStructTypeCodeByteBufferReferenceAdd, buffer, cxabi.CxAbiCommandStructErrorCodeBufferGidInvalid},
-		{cxabi.CxAbiCommandStructTypeCodeLlmContextContextCreate, 1, cxabi.CxAbiCommandStructErrorCodeCommandUnsupported},
+		{cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadFileByteCount, file, cxabi.CxAbiCommandStructErrorCodeOsFileDescriptorInvalid},
+		{cxabi.CxAbiCommandStructTypeCodeOsFileOpenWithReadAccess, path, cxabi.CxAbiCommandStructErrorCodeStringGidInvalid},
+		{cxabi.CxAbiCommandStructTypeCodeStringRemoveReference, path, cxabi.CxAbiCommandStructErrorCodeStringGidInvalid},
+		{cxabi.CxAbiCommandStructTypeCodeByteBufferAddReference, buffer, cxabi.CxAbiCommandStructErrorCodeBufferGidInvalid},
+		{cxabi.CxAbiCommandStructTypeCodeLlmContextCreate, 1, cxabi.CxAbiCommandStructErrorCodeCommandUnsupported},
 	} {
 		if _, commandError := sandboxMemoryTestRun(t, other, memory, use.commandType, "", use.gid); commandError != use.want {
 			t.Errorf("command %#x with a gid of another host: error %d, want %d", uint16(use.commandType), commandError, use.want)
 		}
 	}
-	if _, commandError := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeFileByteCountRead, "", file); commandError != cxabi.CxAbiCommandStructErrorCodeNone {
+	if _, commandError := sandboxMemoryTestRun(t, owner, memory, cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadFileByteCount, "", file); commandError != cxabi.CxAbiCommandStructErrorCodeNone {
 		t.Errorf("the owner of the file gets error %d", commandError)
 	}
 }
@@ -74,14 +74,14 @@ func TestFunctionalSandboxMemoryHostClockRandom(t *testing.T) {
 		want        int64
 		wantError   cxabi.CxAbiCommandStructErrorCode
 	}{
-		{cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate, nil, -6013934507156142119, cxabi.CxAbiCommandStructErrorCodeNone},
-		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, nil, 0, cxabi.CxAbiCommandStructErrorCodeNone},
-		{cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, nil, 1005, cxabi.CxAbiCommandStructErrorCodeNone},
-		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, []int64{-1}, 0, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange},
-		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, nil, 2000, cxabi.CxAbiCommandStructErrorCodeNone},
-		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsWait, []int64{math.MaxInt64}, 0, cxabi.CxAbiCommandStructErrorCodeNone},
-		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, nil, math.MaxInt64, cxabi.CxAbiCommandStructErrorCodeNone},
-		{cxabi.CxAbiCommandStructTypeCodeClockWallNanosecondsRead, nil, math.MaxInt64, cxabi.CxAbiCommandStructErrorCodeNone},
+		{cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, nil, -6013934507156142119, cxabi.CxAbiCommandStructErrorCodeNone},
+		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, nil, 0, cxabi.CxAbiCommandStructErrorCodeNone},
+		{cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds, nil, 1005, cxabi.CxAbiCommandStructErrorCodeNone},
+		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, []int64{-1}, 0, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange},
+		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, nil, 2000, cxabi.CxAbiCommandStructErrorCodeNone},
+		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds, []int64{math.MaxInt64}, 0, cxabi.CxAbiCommandStructErrorCodeNone},
+		{cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, nil, math.MaxInt64, cxabi.CxAbiCommandStructErrorCodeNone},
+		{cxabi.CxAbiCommandStructTypeCodeClockWallReadNanoseconds, nil, math.MaxInt64, cxabi.CxAbiCommandStructErrorCodeNone},
 	} {
 		if got, commandError := sandboxMemoryTestRun(t, host, nil, step.commandType, "", step.inputs...); got != step.want || commandError != step.wantError {
 			t.Errorf("step %d gives %d, error %d, want %d, error %d", index, got, commandError, step.want, step.wantError)
@@ -107,7 +107,7 @@ func TestFunctionalFilesInMemoryStates(t *testing.T) {
 	if _, created := CxAbiHostFilesInMemoryCreateFon(states, options); created {
 		t.Error("a full manager gives a third state")
 	}
-	commandTypes := []cxabi.CxAbiCommandStructTypeCode{cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate}
+	commandTypes := []cxabi.CxAbiCommandStructTypeCode{cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64}
 	for _, commandType := range commandTypes {
 		first, _ := sandboxMemoryTestRun(t, hosts[0], nil, commandType, "")
 		if second, _ := sandboxMemoryTestRun(t, hosts[1], nil, commandType, ""); first != second {
@@ -116,7 +116,7 @@ func TestFunctionalFilesInMemoryStates(t *testing.T) {
 	}
 	for _, host := range hosts {
 		state := states.CxAbiHostStateFindFof(host.CxAbiHostFilesInMemoryStateGid)
-		if reference := cxabi.CxAbiProgramRunHostReferenceMakeFof(host); state.CxAbiHostStateProgramRunState != reference.CxAbiProgramRunHostReferenceState {
+		if reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(host); state.CxAbiHostStateCxIrRunState != reference.CxAbiCxIrRunHostReferenceState {
 			t.Error("the state does not hold its program run")
 		}
 	}
@@ -125,17 +125,17 @@ func TestFunctionalFilesInMemoryStates(t *testing.T) {
 		t.Error("a state is not removed exactly once")
 	}
 	next := filesInMemoryTestHost(t, states, options)
-	if number, commandError := sandboxMemoryTestRun(t, removed, nil, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate, ""); number != 0 || commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
+	if number, commandError := sandboxMemoryTestRun(t, removed, nil, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, ""); number != 0 || commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
 		t.Errorf("a removed state gives %d, error %d", number, commandError)
 	}
-	if time, _ := sandboxMemoryTestRun(t, next, nil, cxabi.CxAbiCommandStructTypeCodeClockMonotonicNanosecondsRead, ""); time != 0 {
+	if time, _ := sandboxMemoryTestRun(t, next, nil, cxabi.CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds, ""); time != 0 {
 		t.Errorf("a new state starts at %d", time)
 	}
 	states.CxAbiHostStateMngTeardownFon()
-	if states.CxAbiHostStateLen() != 0 {
-		t.Errorf("%d states live after the teardown", states.CxAbiHostStateLen())
+	if states.CxAbiHostStateCountReadFof() != 0 {
+		t.Errorf("%d states live after the teardown", states.CxAbiHostStateCountReadFof())
 	}
-	if _, commandError := sandboxMemoryTestRun(t, hosts[1], nil, cxabi.CxAbiCommandStructTypeCodeRandomNumberI64Generate, ""); commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
+	if _, commandError := sandboxMemoryTestRun(t, hosts[1], nil, cxabi.CxAbiCommandStructTypeCodeRandomNumberGenerateI64, ""); commandError != cxabi.CxAbiCommandStructErrorCodeCommandUnsupported {
 		t.Errorf("a state after the teardown gives error %d", commandError)
 	}
 }

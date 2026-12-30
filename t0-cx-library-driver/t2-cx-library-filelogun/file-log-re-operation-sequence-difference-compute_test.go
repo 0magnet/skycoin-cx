@@ -15,7 +15,7 @@ func TestFunctionalFileLogReOperationSequenceDifferenceComputeRandomTrees(t *tes
 		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) {
 			random := rand.New(rand.NewPCG(seed, 3))
 			fromTree := fileLogTestRandomTreeCreate(t, random, 80)
-			driver, err := filelogdriver.FileLogDriverCreate(fromTree)
+			driver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(fromTree)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -35,7 +35,7 @@ func TestFunctionalFileLogReOperationSequenceDifferenceComputeRandomTrees(t *tes
 			if err != nil {
 				t.Fatal(err)
 			}
-			fromDriver, err := filelogdriver.FileLogDriverCreate(fromTree)
+			fromDriver, err := filelogdriver.FileLogFileTreeInMemoryMakeFof(fromTree)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -17,7 +17,7 @@ type CxAbiHostLlmServer struct {
 }
 
 // CxAbiHostLlmServerMakeFof returns a host around inner. Without a decodeExecutor every
-// decode-queue_context-add gives CxAbiCommandStructErrorCodeCommandUnsupported.
+// llm-decode-queue_add-llm-context gives CxAbiCommandStructErrorCodeCommandUnsupported.
 func CxAbiHostLlmServerMakeFof(inner cxabi.CxAbiHost, decodeExecutor cxabi.CxAbiLlmDecodeExecutor) *CxAbiHostLlmServer {
 	innerWait, _ := inner.(cxabi.CxAbiHostClockWait)
 	return &CxAbiHostLlmServer{cxAbiHostLlmServerInnerHost: inner, cxAbiHostLlmServerInnerWait: innerWait, cxAbiHostLlmServerDecodeExecutor: decodeExecutor}
@@ -26,15 +26,15 @@ func CxAbiHostLlmServerMakeFof(inner cxabi.CxAbiHost, decodeExecutor cxabi.CxAbi
 // CxAbiHostCommandExecuteFon runs command. For a command of the LLM memory is token_memory.
 func (host *CxAbiHostLlmServer) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCommandStructBytes, memory []byte) bool {
 	switch command.CxAbiCommandStructTypeCodeReadFof() {
-	case cxabi.CxAbiCommandStructTypeCodeLlmContextContextCreate:
+	case cxabi.CxAbiCommandStructTypeCodeLlmContextCreate:
 		host.contextCreate(command, memory)
-	case cxabi.CxAbiCommandStructTypeCodeLlmContextContextRemove:
+	case cxabi.CxAbiCommandStructTypeCodeLlmContextRemove:
 		host.contextRemove(command)
-	case cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextAdd:
+	case cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueAddLlmContext:
 		host.decodeQueueContextAdd(command, memory)
-	case cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeTokensRead:
+	case cxabi.CxAbiCommandStructTypeCodeLlmDecodeReadDecodedTokens:
 		host.decodeTokensRead(command, memory)
-	case cxabi.CxAbiCommandStructTypeCodeLlmAsynchronousDecodeQueueContextRemove:
+	case cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueRemoveLlmDecode:
 		host.decodeQueueContextRemove(command)
 	default:
 		return host.cxAbiHostLlmServerInnerHost.CxAbiHostCommandExecuteFon(command, memory)
@@ -42,8 +42,8 @@ func (host *CxAbiHostLlmServer) CxAbiHostCommandExecuteFon(command cxabi.CxAbiCo
 	return true
 }
 
-// CxAbiHostProgramRunStateStartFon returns the state of a new run, which the inner host
+// CxAbiHostCxIrRunStateStartFon returns the state of a new run, which the inner host
 // may keep.
-func (host *CxAbiHostLlmServer) CxAbiHostProgramRunStateStartFon() *cxabi.CxAbiProgramRunState {
-	return cxabi.CxAbiHostProgramRunStateStartFon(host.cxAbiHostLlmServerInnerHost)
+func (host *CxAbiHostLlmServer) CxAbiHostCxIrRunStateStartFon() *cxabi.CxAbiCxIrRunState {
+	return cxabi.CxAbiHostCxIrRunStateStartFon(host.cxAbiHostLlmServerInnerHost)
 }

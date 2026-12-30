@@ -3,8 +3,8 @@ package syspackages
 // PackageClass is one row of PackageClassTable.
 type PackageClass struct {
 	// PackageClassName is the import name after SysPrefix.
-	PackageClassName PackageName
-	PackageClassKind PackageKind
+	PackageClassName                PackageName
+	PackageClassHostStateAccessCode PackageHostStateAccessCode
 	// PackageClassLibraryNames are the --enable libraries of the package, as
 	// in opcodetable.LibraryTable.
 	PackageClassLibraryNames []PackageLibraryName

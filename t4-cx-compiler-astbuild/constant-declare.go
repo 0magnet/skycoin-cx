@@ -9,25 +9,27 @@ import (
 // ConstantsDeclarePassOne declares the globals of const a, b T = x, y in
 // pass one. A const is a global that its initializer sets before main and
 // that no statement assigns (skycoin-cx#683).
-func ConstantsDeclarePassOne(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXArgument, passOneValues []GlobalValue) {
+func ConstantsDeclarePassOne(compileState *CxCompileState, names []*ast.CXArgument, spec *ast.CXArgument, passOneValues []GlobalValue) {
+	prgrm := compileState.CxCompileStateAst
 	constantsMark(prgrm, names)
 	if passOneValues == nil {
-		constantsDeclareInvalid(prgrm, names, spec)
+		constantsDeclareInvalid(compileState, names, spec)
 		return
 	}
-	GlobalsDeclare(prgrm, names, spec, nil, passOneValues, true)
+	GlobalsDeclare(compileState, names, spec, nil, passOneValues, true)
 }
 
 // ConstantsDeclare declares the globals of const a, b T = x, y in pass two,
 // and refuses a const without a value or with a value that is not a constant
 // expression of literals, other consts and operators, as Go does
 // (https://go.dev/ref/spec#Constant_expressions).
-func ConstantsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression) {
+func ConstantsDeclare(compileState *CxCompileState, names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression) {
+	prgrm := compileState.CxCompileStateAst
 	constantsMark(prgrm, names)
 	if values == nil {
 		file, line, column := ast.CXArgumentDebugPosition(prgrm, names[0].ArgDetails)
 		prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, "missing init expr for const declaration")})
-		constantsDeclareInvalid(prgrm, names, spec)
+		constantsDeclareInvalid(compileState, names, spec)
 		return
 	}
 	for i, constantExpressions := range values {
@@ -37,7 +39,7 @@ func ConstantsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.C
 			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, file, line, column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, "the value of const "+ast.CompileErrorDescriptionText(prgrm.CXProgramNameText(constantArgument.NameGid))+" is not constant: "+reason)})
 		}
 	}
-	GlobalsDeclare(prgrm, names, spec, values, nil, true)
+	GlobalsDeclare(compileState, names, spec, values, nil, true)
 }
 
 // constantsMark records each name as a const of the current package.
@@ -53,11 +55,11 @@ func constantsMark(prgrm *ast.CXProgram, names []*ast.CXArgument) {
 
 // constantsDeclareInvalid declares the names of a const without a value, so
 // their uses report nothing more.
-func constantsDeclareInvalid(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXArgument) {
+func constantsDeclareInvalid(compileState *CxCompileState, names []*ast.CXArgument, spec *ast.CXArgument) {
 	if spec == nil {
-		spec = DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID)
+		spec = DeclarationSpecifiersBasic(compileState, valuetypes.CxTypeCodeInvalid)
 	}
-	GlobalsDeclare(prgrm, names, spec, nil, nil, false)
+	GlobalsDeclare(compileState, names, spec, nil, nil, false)
 }
 
 // constantOperators are the operators a constant expression may use, alone

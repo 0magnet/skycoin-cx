@@ -14,10 +14,10 @@ import (
 
 // newProgramCodec sizes a codec for the sample programs, whose whole memory
 // is about 3 MiB.
-func newProgramCodec(t *testing.T) *compression.Codec {
+func newProgramCodec(t *testing.T) *compression.Lz4BlockCodec {
 	t.Helper()
-	c := &compression.Codec{}
-	if err := c.Init(compression.Config{MaxInput: 8 << 20, MaxOutput: 8 << 20}); err != nil {
+	c := &compression.Lz4BlockCodec{}
+	if err := c.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 8 << 20, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: 8 << 20}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
@@ -39,7 +39,7 @@ func TestFunctionalCompressionLZ4ProgramGolden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, err := c.Decompress(want)
+	plain, err := c.SerializedBytesDecompressFon(want)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestFunctionalCompressionLZ4ProgramGolden(t *testing.T) {
 		t.Fatal("decompressed bytes differ from the old output")
 	}
 	plain = append([]byte(nil), plain...)
-	got, err := c.Compress(plain)
+	got, err := c.SerializedBytesCompressFon(plain)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, err := c.Decompress(b)
+	plain, err := c.SerializedBytesDecompressFon(b)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(got.Memory, prgrm.Memory) {
+	if !bytes.Equal(got.ProgramMemoryInitial.ProgramMemoryInitialBytes, bytes.Trim(prgrm.ProgramMemoryInitial.ProgramMemoryInitialBytes, "\x00")) || got.ProgramMemoryInitial.ProgramMemoryInitialSizeBytes != prgrm.ProgramMemoryInitial.ProgramMemoryInitialSizeBytes {
 		t.Fatal("compressed serialization did not keep the memory")
 	}
 
@@ -96,7 +96,7 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0016.
 	got, err := ast.Deserialize(b, c)
 	if err != nil {
@@ -110,7 +110,7 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0017.
 	if _, err := ast.Deserialize(short[:8], nil); err == nil {
 		t.Fatal("want an error for truncated input")
@@ -120,24 +120,24 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 // A codec that is not initialized or is closed is an error, not a panic.
 func TestFunctionalSerializeCodecMisuse(t *testing.T) {
 	prgrm := generateSampleProgramFromCXEvolves(t, false)
-	closed := &compression.Codec{}
-	if err := closed.Init(compression.Config{MaxInput: 1, MaxOutput: 1}); err != nil {
+	closed := &compression.Lz4BlockCodec{}
+	if err := closed.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 1, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: 1}); err != nil {
 		t.Fatal(err)
 	}
 	if err := closed.Close(); err != nil {
 		t.Fatal(err)
 	}
 	for name, tc := range map[string]struct {
-		c    *compression.Codec
+		c    *compression.Lz4BlockCodec
 		want error
 	}{
-		"before Init": {&compression.Codec{}, compression.ErrNotInitialized},
+		"before Init": {&compression.Lz4BlockCodec{}, compression.ErrNotInitialized},
 		"after Close": {closed, compression.ErrClosed},
 	} {
 		if _, err := ast.CXProgramSerialize(prgrm, false, tc.c); !errors.Is(err, tc.want) {
 			t.Errorf("%s: SerializeCXProgram: got %v, want %v", name, err, tc.want)
 		}
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 		// Now a constructor call, site S0018.
 		if _, err := ast.Deserialize([]byte{0}, tc.c); !errors.Is(err, tc.want) {
 			t.Errorf("%s: Deserialize: got %v, want %v", name, err, tc.want)
@@ -153,7 +153,7 @@ func TestFunctionalDeserializeRejectsOtherVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0019.
 	got, err := ast.Deserialize(b, nil)
 	if err != nil {
@@ -167,7 +167,7 @@ func TestFunctionalDeserializeRejectsOtherVersion(t *testing.T) {
 	if b, err = ast.CXProgramSerialize(prgrm, false, nil); err != nil {
 		t.Fatal(err)
 	}
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 	// Now a constructor call, site S0020.
 	if _, err := ast.Deserialize(b, nil); err == nil {
 		t.Fatal("want an error for a program from another version")

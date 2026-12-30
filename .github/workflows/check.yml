@@ -101,6 +101,8 @@ jobs:
       - run: make test-wasm
       - name: give the lexers and the compiler random source text
         run: make test-fuzz
+      - name: run several runs of one program under the race detector
+        run: make test-race
 
   # The TinyGo builds are an alternative to the Go builds, see
   # docs/Microcontrollers.md. This job builds them with the 0magnet TinyGo fork

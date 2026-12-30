@@ -19,7 +19,7 @@ type librariesGenerated struct {
 
 // parametersParse appends the atomic and slice parameters spelled in text
 // and returns their count. A library function takes no struct.
-func (gen *librariesGenerated) parametersParse(codes map[valuetypes.CXTypeName]valuetypes.Code, text opcodetable.DefinitionParameterTypesText) (int, error) {
+func (gen *librariesGenerated) parametersParse(codes map[valuetypes.CXTypeName]valuetypes.CxTypeCode, text opcodetable.DefinitionParameterTypesText) (int, error) {
 	typeNames := parameterTypeNames(text)
 	for _, typeName := range typeNames {
 		parameter := opcodetable.OpcodeParameter{OpcodeParameterForm: opcodetable.OpcodeParameterFormAtomic}

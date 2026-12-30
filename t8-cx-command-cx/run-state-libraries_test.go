@@ -23,7 +23,7 @@ func TestIntegrationRunStateLibrariesConcurrent(t *testing.T) {
 	}
 	run := func(program string, executor string) (int, string) {
 		var output bytes.Buffer
-		code := ProgramRun([]string{"--enable=cipher,reflect,serialize,meta,cxir", "--executor=" + executor, "--sandbox=" + filepath.Dir(program), program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output})
+		code := SourceFilesExecuteFon([]string{"--enable=cipher,reflect,serialize,meta,cxir", "--executor=" + executor, "--sandbox=" + filepath.Dir(program), program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output})
 		return code, output.String()
 	}
 	for _, executor := range []string{"old", "auto"} {
@@ -45,7 +45,7 @@ func TestIntegrationRunStateLibrariesConcurrent(t *testing.T) {
 // A run that calls these libraries does not wait for the end of another.
 func TestFunctionalRunStateLibrariesNotShared(t *testing.T) {
 	for _, library := range []int{opcodetable.LibraryCodeCipher, opcodetable.LibraryCodeReflect, opcodetable.LibraryCodeSerialize, opcodetable.LibraryCodeMeta, opcodetable.LibraryCodeCxir} {
-		prgrm := registry.ProgramMake()
+		prgrm := registry.CxAstWithoutPackagesMakeFof()
 		prgrm.ProgramLibrariesUsed[library] = true
 		if programRunStateShared(prgrm) {
 			t.Errorf("library %s holds the lock of the process", opcodetable.LibraryNameOf(library))

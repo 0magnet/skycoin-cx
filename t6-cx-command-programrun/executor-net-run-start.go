@@ -12,15 +12,15 @@ import (
 // executorNetRunStart gives prgrm a net library of its own, started in
 // the source of its run state.
 func executorNetRunStart(prgrm *ast.CXProgram) error {
-	source := &prgrm.CxRunState.CxRunStateNetSource
+	source := &prgrm.ProgramRun.CxIrRunState.CxRunStateNetSource
 	var err error
-	prgrm.ProgramNet, err = networkbatch.NetRunStart(source.NetSourceMode, source.NetSourceRecordFile)
+	prgrm.ProgramRun.CxIrRunNet, err = networkbatch.NetRunStart(source.NetSourceMode, source.NetSourceRecordFile)
 	return err
 }
 
 // executorNetRunStop closes the sockets the run of prgrm left open.
 func executorNetRunStop(prgrm *ast.CXProgram) {
-	if prgrm.ProgramNet != nil {
-		prgrm.ProgramNet.NetRunStop()
+	if prgrm.ProgramRun.CxIrRunNet != nil {
+		prgrm.ProgramRun.CxIrRunNet.NetRunStop()
 	}
 }

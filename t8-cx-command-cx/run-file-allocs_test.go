@@ -21,37 +21,37 @@ const runFileWriteReadLoopSource = `package main
 import "sys/os"
 
 func main() {
-	var file i32 = os.Create("allocs.txt")
+	var file i32 = os.FileCreateFon("allocs.txt")
 	var i i32
 	var ok bool
 	var position i64
 	var value ui32
 	for i = 0; i < COUNT; i++ {
-		position = os.Seek(file, 0L, 0)
-		ok = os.WriteUI32(file, 7U)
-		position = os.Seek(file, 0L, 0)
-		value, ok = os.ReadUI32(file)
-		ok = os.Sync(file)
-		ok = os.Close(-1)
+		position = os.FileDescriptorOffsetSetFon(file, 0L, 0)
+		ok = os.FileDescriptorUi32WriteFon(file, 7U)
+		position = os.FileDescriptorOffsetSetFon(file, 0L, 0)
+		value, ok = os.FileDescriptorUi32ReadFon(file)
+		ok = os.FileDescriptorSyncFon(file)
+		ok = os.FileDescriptorCloseFon(-1)
 	}
-	ok = os.Close(file)
+	ok = os.FileDescriptorCloseFon(file)
 }
 `
 
 // runFileLoopAllocs returns the allocations of one old loop run of source
 // with COUNT replaced by count, on a memory file system, each run on its own
 // compile as in runPrintAllocs.
-func runFileLoopAllocs(t *testing.T, count int) float64 {
+func runFileLoopAllocs(t *testing.T, compileState *astbuild.CxCompileState, count int) float64 {
 	t.Helper()
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		compileRunProgram(t, runBenchProgram{name: "file", source: strings.ReplaceAll(runFileWriteReadLoopSource, "COUNT", strconv.Itoa(count))})
-		astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
-		core.LibrariesEnabledResolve(astbuild.AST)
-		astbuild.AST.ProgramFileSystem = sandbox.FileSystemMemoryMake()
-		interpreter.RunPrepare(astbuild.AST)
-		compiled = append(compiled, astbuild.AST)
+		compileRunProgram(t, compileState, runBenchProgram{name: "file", source: strings.ReplaceAll(runFileWriteReadLoopSource, "COUNT", strconv.Itoa(count))})
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
+		core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+		compileState.CxCompileStateAst.ProgramRun.CxIrRunFileSystem = sandbox.FileSystemMemoryMake()
+		interpreter.RunPrepare(compileState.CxCompileStateAst)
+		compiled = append(compiled, compileState.CxCompileStateAst)
 	}
 	next := 0
 	return testing.AllocsPerRun(runs, func() {
@@ -67,11 +67,12 @@ func runFileLoopAllocs(t *testing.T, count int) float64 {
 // old loop. Both runs allocate the same, so the file commands allocate
 // nothing, docs/Sandbox.md section 2.
 func TestFunctionalRunFileLoopAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
-	once := runFileLoopAllocs(t, 1)
-	thousand := runFileLoopAllocs(t, 1000)
+	once := runFileLoopAllocs(t, compileState, 1)
+	thousand := runFileLoopAllocs(t, compileState, 1000)
 	if thousand != once {
 		t.Errorf("%.0f allocations a run with 1000 loops, %.0f with 1", thousand, once)
 	}

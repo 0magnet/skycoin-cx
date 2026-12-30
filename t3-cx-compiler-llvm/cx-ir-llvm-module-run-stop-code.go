@@ -1,0 +1,16 @@
+package llvm
+
+// CxIrLlvmModuleRunStopCode is a run time check of the emitted code that ends the run.
+type CxIrLlvmModuleRunStopCode uint8
+
+const (
+	CxIrLlvmModuleRunStopCodeDivideByZero CxIrLlvmModuleRunStopCode = iota
+	CxIrLlvmModuleRunStopCodeStackOverflow
+	CxIrLlvmModuleRunStopCodeIndexNegative
+	CxIrLlvmModuleRunStopCodeAddressInvalid
+	CxIrLlvmModuleRunStopCodeIndexOutOfRange
+	CxIrLlvmModuleRunStopCodeCipherHashStateInvalid
+	CxIrLlvmModuleRunStopCodeCipherHashStateTableFull
+	CxIrLlvmModuleRunStopCodeNetCommandOutputFileDifference
+	CxIrLlvmModuleRunStopCodeCount
+)

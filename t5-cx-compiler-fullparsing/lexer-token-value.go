@@ -9,35 +9,38 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-func (yylex Lexer) Error(msg string) {
+func (yylex CxSourceLexer) Error(msg string) {
+	compileState := yylex.compileState
 	yylex.stop()
 	tokenText := ""
 	if yylex.tok.yys == IDENTIFIER || yylex.tok.yys == SEMICOLON {
 		tokenText = yylex.tok.tok
 	}
-	astbuild.AST.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, astbuild.CurrentFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(astbuild.AST, ast.CompileErrorSyntaxText(msg, tokenText))})
+	compileState.CxCompileStateAst.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeSyntax, compileState.CxCompileStateFile, yylex.tok.line, yylex.tok.column, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(compileState.CxCompileStateAst, ast.CompileErrorSyntaxText(msg, tokenText))})
 }
 
-func (yylex *Lexer) Lex(lval *yySymType) int {
+func (yylex *CxSourceLexer) Lex(lval *yySymType) int {
+	compileState := yylex.compileState
 	yylex.next()
 	lval.scancopy(yylex.tok)
-	astbuild.LineNo = lval.line
-	astbuild.LineText = lval.lineText
-	astbuild.AST.CXProgramCompileErrorTokenSet(astbuild.CurrentFile, lval.line, lval.column)
+	compileState.CxCompileStateLineSourceIndex = lval.line
+	compileState.CxCompileStateLineText = lval.lineText
+	compileState.CxCompileStateAst.CXProgramCompileErrorTokenSet(compileState.CxCompileStateFile, lval.line, lval.column)
 	return lval.yys
 }
 
-func (yylex *Lexer) LexPrint(lval *yySymType) (int, int) {
+func (yylex *CxSourceLexer) LexPrint(lval *yySymType) (int, int) {
+	compileState := yylex.compileState
 	yylex.next()
 	lval.scancopy(yylex.tok)
-	astbuild.LineNo = lval.line
-	astbuild.LineText = lval.lineText
-	astbuild.AST.CXProgramCompileErrorTokenSet(astbuild.CurrentFile, lval.line, lval.column)
+	compileState.CxCompileStateLineSourceIndex = lval.line
+	compileState.CxCompileStateLineText = lval.lineText
+	compileState.CxCompileStateAst.CXProgramCompileErrorTokenSet(compileState.CxCompileStateFile, lval.line, lval.column)
 
 	return lval.yys, lval.line
 }
 
-func (yylex *Lexer) Next() int {
+func (yylex *CxSourceLexer) CxSourceLexerTokenTakeFon() int {
 	yylex.next()
 	//fmt.Println(TokenName(yylex.tok.yys))
 	return yylex.tok.yys
@@ -49,10 +52,10 @@ func (yylex *Lexer) Next() int {
  }
 */
 
-func LexerNew(rdr io.Reader) *Lexer {
-	lx := &Lexer{}
+func LexerNew(compileState *astbuild.CxCompileState, rdr io.Reader) *CxSourceLexer {
+	lx := &CxSourceLexer{compileState: compileState}
 	lx.init(rdr, func(l, c int, msg string) {
-		astbuild.AST.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, astbuild.CurrentFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(astbuild.AST, msg)})
+		compileState.CxCompileStateAst.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, compileState.CxCompileStateFile, l, c, ast.CompileErrorOperands{ast.CompileErrorOperandIntern(compileState.CxCompileStateAst, msg)})
 	})
 	return lx
 }
@@ -86,16 +89,16 @@ func (lval *yySymType) scancopy(tok *yySymType) {
 	lval.yys = tok.yys
 }
 
-// Identifiers returns the names of the expression text that can name a
+// ExpressionIdentifiersReadFof returns the names of the expression text that can name a
 // global or a function, alone or as a member of a package. The second name
 // after a period is a field, and a name before a colon is a key of a literal.
-func Identifiers(text string) []IdentifierReference {
-	lexer := LexerNew(bytes.NewBufferString(text))
+func ExpressionIdentifiersReadFof(compileState *astbuild.CxCompileState, text string) []IdentifierReference {
+	lexer := LexerNew(compileState, bytes.NewBufferString(text))
 	var references []IdentifierReference
 	var pending, qualifier ast.CXNameText
 	previous := 0
 	for {
-		kind := lexer.Next()
+		kind := lexer.CxSourceLexerTokenTakeFon()
 		if pending != "" && kind != COLON {
 			references = append(references, IdentifierReference{IdentifierReferenceName: pending})
 		}
@@ -120,4 +123,9 @@ func Identifiers(text string) []IdentifierReference {
 		pending = ""
 		previous = kind
 	}
+}
+
+// compileStateOf returns the state of the compile that yylex reads the source of.
+func compileStateOf(yylex yyLexer) *astbuild.CxCompileState {
+	return yylex.(*CxSourceLexer).compileState
 }

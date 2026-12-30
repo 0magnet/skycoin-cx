@@ -8,6 +8,6 @@ import (
 // index of the earlier step whose result resource is the handle, so the
 // script does not depend on the handles other tests hold.
 type fileScriptStep struct {
-	fileScriptStepCommand  hostcommand.Command
+	fileScriptStepCommand  hostcommand.HostCommand
 	fileScriptStepResource int
 }

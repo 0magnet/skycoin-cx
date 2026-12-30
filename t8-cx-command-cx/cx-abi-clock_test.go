@@ -17,11 +17,11 @@ import "sys/cx_host_abi"
 import "sys/time"
 
 func main() {
-	first, error1 := cx_host_abi.clock_monotonic_nanoseconds_read()
-	before := time.UnixNano()
-	wall, error2 := cx_host_abi.clock_wall_nanoseconds_read()
-	after := time.UnixNano()
-	second, error3 := cx_host_abi.clock_monotonic_nanoseconds_read()
+	first, error1 := cx_host_abi.clock_monotonic_read_nanoseconds()
+	before := time.UnixTimeInNanosecondsReadFof()
+	wall, error2 := cx_host_abi.clock_wall_read_nanoseconds()
+	after := time.UnixTimeInNanosecondsReadFof()
+	second, error3 := cx_host_abi.clock_monotonic_read_nanoseconds()
 	test(error1 + error2 + error3, 0L, "errors")
 	test(first >= 0L && second >= first, true, "monotonic order")
 	test(after < before || wall >= before && wall <= after, true, "wall clock")
@@ -33,9 +33,9 @@ const hostAbiClockRandomPrintSource = `package main
 import "sys/cx_host_abi"
 
 func main() {
-	wall, error1 := cx_host_abi.clock_wall_nanoseconds_read()
-	monotonic, error2 := cx_host_abi.clock_monotonic_nanoseconds_read()
-	number, error3 := cx_host_abi.random_number_i64_generate()
+	wall, error1 := cx_host_abi.clock_wall_read_nanoseconds()
+	monotonic, error2 := cx_host_abi.clock_monotonic_read_nanoseconds()
+	number, error3 := cx_host_abi.random_number_generate_i64()
 	printf("%d %d %d %d\n", wall, monotonic, number, error1 + error2 + error3)
 }
 `
@@ -92,7 +92,7 @@ func TestIntegrationHostAbiClockImageRefused(t *testing.T) {
 	for _, build := range []struct {
 		source string
 		code   int
-	}{{hostAbiClockSource, valuetypes.CXCompilationError}, {"package main\n\nimport \"sys/time\"\n\nfunc main() {\n\tnow := time.UnixNano()\n}\n", valuetypes.CXSuccess}} {
+	}{{hostAbiClockSource, valuetypes.CXCompilationError}, {"package main\n\nimport \"sys/time\"\n\nfunc main() {\n\tnow := time.UnixTimeInNanosecondsReadFof()\n}\n", valuetypes.CXSuccess}} {
 		cmd := exec.Command(os.Args[0], buildCommand, "--target=image", "--enable=clock", "-o", image, hostAbiProgramWrite(t, build.source))
 		cmd.Env = append(os.Environ(), "CX_TEST_RUN_MAIN=1")
 		if out, err := cmd.CombinedOutput(); cmd.ProcessState.ExitCode() != build.code {

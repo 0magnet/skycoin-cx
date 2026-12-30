@@ -11,23 +11,23 @@ import (
 )
 
 // goutf8Functions are the functions of unicode/utf8 that CX calls as sys/goutf8.
-func goutf8Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "goutf8.AppendRune", FunctionInputs: "[]ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGoutf8AppendRune},
-		{FunctionName: "goutf8.DecodeLastRune", FunctionInputs: "[]ui8", FunctionOutputs: "i32 i32", FunctionRun: opGoutf8DecodeLastRune},
-		{FunctionName: "goutf8.DecodeLastRuneInString", FunctionInputs: "str", FunctionOutputs: "i32 i32", FunctionRun: opGoutf8DecodeLastRuneInString},
-		{FunctionName: "goutf8.DecodeRune", FunctionInputs: "[]ui8", FunctionOutputs: "i32 i32", FunctionRun: opGoutf8DecodeRune},
-		{FunctionName: "goutf8.DecodeRuneInString", FunctionInputs: "str", FunctionOutputs: "i32 i32", FunctionRun: opGoutf8DecodeRuneInString},
-		{FunctionName: "goutf8.EncodeRune", FunctionInputs: "[]ui8 i32", FunctionOutputs: "i32", FunctionRun: opGoutf8EncodeRune},
-		{FunctionName: "goutf8.FullRune", FunctionInputs: "[]ui8", FunctionOutputs: "bool", FunctionRun: opGoutf8FullRune},
-		{FunctionName: "goutf8.FullRuneInString", FunctionInputs: "str", FunctionOutputs: "bool", FunctionRun: opGoutf8FullRuneInString},
-		{FunctionName: "goutf8.RuneCount", FunctionInputs: "[]ui8", FunctionOutputs: "i32", FunctionRun: opGoutf8RuneCount},
-		{FunctionName: "goutf8.RuneCountInString", FunctionInputs: "str", FunctionOutputs: "i32", FunctionRun: opGoutf8RuneCountInString},
-		{FunctionName: "goutf8.RuneLen", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGoutf8RuneLen, FunctionVmRun: vmGoutf8RuneLen},
-		{FunctionName: "goutf8.RuneStart", FunctionInputs: "ui8", FunctionOutputs: "bool", FunctionRun: opGoutf8RuneStart, FunctionVmRun: vmGoutf8RuneStart},
-		{FunctionName: "goutf8.Valid", FunctionInputs: "[]ui8", FunctionOutputs: "bool", FunctionRun: opGoutf8Valid},
-		{FunctionName: "goutf8.ValidRune", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGoutf8ValidRune, FunctionVmRun: vmGoutf8ValidRune},
-		{FunctionName: "goutf8.ValidString", FunctionInputs: "str", FunctionOutputs: "bool", FunctionRun: opGoutf8ValidString},
+func goutf8Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "goutf8.AppendRune", RegisteredFunctionDefinitionInputs: "[]ui8 i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGoutf8AppendRune},
+		{RegisteredFunctionDefinitionName: "goutf8.DecodeLastRune", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "i32 i32", RegisteredFunctionDefinitionRun: opGoutf8DecodeLastRune},
+		{RegisteredFunctionDefinitionName: "goutf8.DecodeLastRuneInString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "i32 i32", RegisteredFunctionDefinitionRun: opGoutf8DecodeLastRuneInString},
+		{RegisteredFunctionDefinitionName: "goutf8.DecodeRune", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "i32 i32", RegisteredFunctionDefinitionRun: opGoutf8DecodeRune},
+		{RegisteredFunctionDefinitionName: "goutf8.DecodeRuneInString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "i32 i32", RegisteredFunctionDefinitionRun: opGoutf8DecodeRuneInString},
+		{RegisteredFunctionDefinitionName: "goutf8.EncodeRune", RegisteredFunctionDefinitionInputs: "[]ui8 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoutf8EncodeRune},
+		{RegisteredFunctionDefinitionName: "goutf8.FullRune", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGoutf8FullRune},
+		{RegisteredFunctionDefinitionName: "goutf8.FullRuneInString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGoutf8FullRuneInString},
+		{RegisteredFunctionDefinitionName: "goutf8.RuneCount", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoutf8RuneCount},
+		{RegisteredFunctionDefinitionName: "goutf8.RuneCountInString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoutf8RuneCountInString},
+		{RegisteredFunctionDefinitionName: "goutf8.RuneLen", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoutf8RuneLen, RegisteredFunctionDefinitionVmRun: vmGoutf8RuneLen},
+		{RegisteredFunctionDefinitionName: "goutf8.RuneStart", RegisteredFunctionDefinitionInputs: "ui8", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGoutf8RuneStart, RegisteredFunctionDefinitionVmRun: vmGoutf8RuneStart},
+		{RegisteredFunctionDefinitionName: "goutf8.Valid", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGoutf8Valid},
+		{RegisteredFunctionDefinitionName: "goutf8.ValidRune", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGoutf8ValidRune, RegisteredFunctionDefinitionVmRun: vmGoutf8ValidRune},
+		{RegisteredFunctionDefinitionName: "goutf8.ValidString", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGoutf8ValidString},
 	}
 }
 
@@ -126,9 +126,9 @@ func opGoutf8RuneLen(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 
 // vmGoutf8RuneLen is the vm form of opGoutf8RuneLen.
 func vmGoutf8RuneLen(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := utf8.RuneLen(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGoutf8RuneStart is utf8.RuneStart, func(b byte) bool.
@@ -140,9 +140,9 @@ func opGoutf8RuneStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 
 // vmGoutf8RuneStart is the vm form of opGoutf8RuneStart.
 func vmGoutf8RuneStart(memory []byte, block uint32) {
-	input0 := byte(valuetypes.UI8Read(memory, valuetypes.Pointer(block+0)))
+	input0 := byte(valuetypes.UI8Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := utf8.RuneStart(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+1), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+1), output0)
 }
 
 // opGoutf8Valid is utf8.Valid, func(p []byte) bool.
@@ -162,9 +162,9 @@ func opGoutf8ValidRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 
 // vmGoutf8ValidRune is the vm form of opGoutf8ValidRune.
 func vmGoutf8ValidRune(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := utf8.ValidRune(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGoutf8ValidString is utf8.ValidString, func(s string) bool.

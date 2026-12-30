@@ -142,10 +142,10 @@ func renderFunction (world World) () {
 			displacement := world.displacement[entity]
 			
 			appearance := world.appearance[entity]
-			coords := string.Concatenation(string.Concatenation(string.Concatenation(string.Concatenation("(", i32.str(displacement.x)), ", "), i32.str(displacement.y)), ")")
+			coords := string.StringsConcatenateFof(string.StringsConcatenateFof(string.StringsConcatenateFof(string.StringsConcatenateFof("(", i32.str(displacement.x)), ", "), i32.str(displacement.y)), ")")
 			
-			string.PrintLine(string.Concatenation(string.Concatenation(appearance.name, " is at "), coords))
-			//string.PrintLine(string.Concatenation(appearance.name, " is at "))
+			string.PrintLine(string.StringsConcatenateFof(string.StringsConcatenateFof(appearance.name, " is at "), coords))
+			//string.PrintLine(string.StringsConcatenateFof(appearance.name, " is at "))
 		}
 	}
 }

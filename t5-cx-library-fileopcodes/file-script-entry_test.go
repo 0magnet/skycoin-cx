@@ -7,6 +7,6 @@ import (
 // fileScriptEntry is one step as it ran, with the handles numbered by the
 // step that opened them.
 type fileScriptEntry struct {
-	fileScriptEntryCommand hostcommand.Command
-	fileScriptEntryResult  hostcommand.CommandResult
+	fileScriptEntryCommand hostcommand.HostCommand
+	fileScriptEntryResult  hostcommand.HostCommandResult
 }

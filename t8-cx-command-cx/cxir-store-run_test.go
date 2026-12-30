@@ -29,69 +29,69 @@ func TestIntegrationCxirStoreRunningMoveAndMagic(t *testing.T) {
 	source := replacer.Replace(`package main
 import "sys/cxir"
 func textOf(text [48]ui8, length i32) (name i64) {
-	name = cxir.CxStringPoolTextAppend(text, length)
+	name = cxir.CxStringPoolTextAppendFon(text, length)
 }
 func opcodeOf(text [48]ui8, length i32) (opcode ui16) {
-	opcode = i32.ui16(cxir.CxOpcodeByNameGet(textOf(text, length)))
+	opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(textOf(text, length)))
 }
 func main() {
-	var image i64 = cxir.CxProgramImageCreate()
-	var first i32 = cxir.CxProgramFunctionAppend(image, textOf(MAIN), 0)
-	var second i32 = cxir.CxProgramFunctionAppend(image, textOf(OTHER), 0)
-	var status i32 = cxir.CxProgramImageEntryMainFunctionSet(image, first)
+	var image i64 = cxir.CxIrImageCreateFon()
+	var first i32 = cxir.CxIrFunctionAppendFon(image, textOf(MAIN), 0)
+	var second i32 = cxir.CxIrFunctionAppendFon(image, textOf(OTHER), 0)
+	var status i32 = cxir.CxIrImageMainFunctionIndexSetFon(image, first)
 	var data [12]ui8
 	var k i32
 	for k = 0; k < 8; k++ {
 		data[k] = i64.ui8((image >> i32.i64(k*8)) & 255L)
 	}
 	data[8] = i32.ui8(second)
-	status = cxir.CxProgramImageDataWrite(image, 0, data)
-	var start ui32 = i32.ui32(cxir.CxProgramImageDataStartGet(image))
+	status = cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
+	var start ui32 = i32.ui32(cxir.CxIrImageInitialMemoryStartAddressReadFof(image))
 	var in cxir.CxInstruction
 	in.Opcode = opcodeOf(CALLFRAME)
 	in.N = 16U
-	var pc i32 = cxir.CxProgramFunctionInstructionAppend(image, first, in)
+	var pc i32 = cxir.CxIrFunctionInstructionAppendFon(image, first, in)
 	in.Opcode = opcodeOf(CALLARG)
 	in.A = start
 	in.N = 8U
-	pc = cxir.CxProgramFunctionInstructionAppend(image, first, in)
+	pc = cxir.CxIrFunctionInstructionAppendFon(image, first, in)
 	in.A = start + 8U
 	in.C = 8U
 	in.N = 4U
-	pc = cxir.CxProgramFunctionInstructionAppend(image, first, in)
+	pc = cxir.CxIrFunctionInstructionAppendFon(image, first, in)
 	in.Opcode = opcodeOf(ENTRYSET)
 	in.A = 0U
 	in.C = 0U
 	in.N = 0U
-	pc = cxir.CxProgramFunctionInstructionAppend(image, first, in)
+	pc = cxir.CxIrFunctionInstructionAppendFon(image, first, in)
 	in.Opcode = opcodeOf(RETURN)
-	pc = cxir.CxProgramFunctionInstructionAppend(image, first, in)
-	pc = cxir.CxProgramFunctionInstructionAppend(image, second, in)
-	printf("run %d, main %d\n", cxir.CxProgramImageRun(image), cxir.CxProgramImageEntryMainFunctionGet(image))
+	pc = cxir.CxIrFunctionInstructionAppendFon(image, first, in)
+	pc = cxir.CxIrFunctionInstructionAppendFon(image, second, in)
+	printf("run %d, main %d\n", cxir.CxIrImageExecuteFon(image), cxir.CxIrImageMainFunctionIndexReadFof(image))
 
-	var moved i64 = cxir.CxProgramImageCreate()
-	first = cxir.CxProgramFunctionAppend(moved, textOf(MAIN), 0)
-	second = cxir.CxProgramFunctionAppend(moved, textOf(OTHER), 0)
-	status = cxir.CxProgramImageEntryMainFunctionSet(moved, first)
+	var moved i64 = cxir.CxIrImageCreateFon()
+	first = cxir.CxIrFunctionAppendFon(moved, textOf(MAIN), 0)
+	second = cxir.CxIrFunctionAppendFon(moved, textOf(OTHER), 0)
+	status = cxir.CxIrImageMainFunctionIndexSetFon(moved, first)
 	in.N = 1U
-	pc = cxir.CxProgramFunctionInstructionAppend(moved, first, in)
+	pc = cxir.CxIrFunctionInstructionAppendFon(moved, first, in)
 	in.N = 2U
-	pc = cxir.CxProgramFunctionInstructionAppend(moved, second, in)
+	pc = cxir.CxIrFunctionInstructionAppendFon(moved, second, in)
 	in.N = 3U
-	pc = cxir.CxProgramFunctionInstructionAppend(moved, first, in)
+	pc = cxir.CxIrFunctionInstructionAppendFon(moved, first, in)
 	var read cxir.CxInstruction
-	status = cxir.CxProgramFunctionInstructionRead(moved, first, 0, read)
+	status = cxir.CxIrFunctionInstructionReadFon(moved, first, 0, read)
 	printf("first %d", read.N)
-	status = cxir.CxProgramFunctionInstructionRead(moved, first, 1, read)
+	status = cxir.CxIrFunctionInstructionReadFon(moved, first, 1, read)
 	printf(" %d", read.N)
-	status = cxir.CxProgramFunctionInstructionRead(moved, second, 0, read)
+	status = cxir.CxIrFunctionInstructionReadFon(moved, second, 0, read)
 	printf(", second %d\n", read.N)
 
 	var file [1024]ui8
-	var size i32 = cxir.CxProgramImageFileEncode(moved, file)
-	var decoded i64 = cxir.CxProgramImageFileDecode(file, size)
+	var size i32 = cxir.CxIrImageToFileBytesEncodeFon(moved, file)
+	var decoded i64 = cxir.CxIrImageFromFileBytesDecodeFon(file, size)
 	file[0] = 0UB
-	printf("decoded %v, without the magic %d\n", decoded > 0L, cxir.CxProgramImageFileDecode(file, size))
+	printf("decoded %v, without the magic %d\n", decoded > 0L, cxir.CxIrImageFromFileBytesDecodeFon(file, size))
 }
 `)
 	program := filepath.Join(t.TempDir(), "store.cx")

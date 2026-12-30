@@ -16,18 +16,18 @@ func objmodelTestRunInvariant(t *testing.T, run *assert.RunInvariantState, want 
 		defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {})
 		managerCall()
 	}()
-	if run.RunInvariantStateFailure == nil || !strings.Contains(run.RunInvariantStateFailure.Error(), want) {
-		t.Errorf("the failure is %v, want %q", run.RunInvariantStateFailure, want)
+	if run.RunInvariantStateFailure.Load() == nil || !strings.Contains(run.RunInvariantStateFailure.Load().Error(), want) {
+		t.Errorf("the failure is %v, want %q", run.RunInvariantStateFailure.Load(), want)
 	}
 }
 
 func TestCxIrState(t *testing.T) {
 	var state CxIrState
 	state.CxIrStateInit()
-	if state.CXProgramMng.CXProgramCap() != 1 || state.CXProgramMng.CXProgramMngGrowable {
+	if state.CXProgramMng.CXProgramSlotCountReadFof() != 1 || state.CXProgramMng.CXProgramMngGrowable {
 		t.Fatal("the program manager must have a fixed Cap of 1")
 	}
-	if state.CXCallMng.CXCallCap() == 0 || state.CXCallMng.CXCallMngGrowable {
+	if state.CXCallMng.CXCallSlotCountReadFof() == 0 || state.CXCallMng.CXCallMngGrowable {
 		t.Fatal("the call manager must have a fixed Cap")
 	}
 	lens := state.CxIrStateMngLens()
@@ -42,22 +42,22 @@ func TestCxIrState(t *testing.T) {
 		seen[managerLen.TypeTag] = true
 	}
 
-	program := state.CXProgramMng.CXProgramAlloc()
-	state.CXProgramMng.CXProgramGet(program).Version = 1
-	argument := state.CXArgumentMng.CXArgumentAlloc()
+	program := state.CXProgramMng.CXProgramAllocateFon()
+	state.CXProgramMng.CXProgramReadFof(program).Version = 1
+	argument := state.CXArgumentMng.CXArgumentAllocateFon()
 	state.CxIrStateTeardown1()
-	if state.CXProgramMng.CXProgramLen() != 0 {
+	if state.CXProgramMng.CXProgramCountReadFof() != 0 {
 		t.Fatal("Teardown1 left the program live")
 	}
 	// Teardown1 does not walk the owners yet (#300), so release by hand.
-	state.CXArgumentMng.CXArgumentRelease(argument)
+	state.CXArgumentMng.CXArgumentReleaseFon(argument)
 	state.CxIrStateTeardown2()
 	for _, managerLen := range state.CxIrStateMngLens() {
 		if managerLen.LiveCount != 0 {
 			t.Fatalf("manager %s has Len %d after teardown", objmodel.GidTypeTagNameTable[managerLen.TypeTag], managerLen.LiveCount)
 		}
 	}
-	if state.CXProgramMng.CXProgramCap() != 0 || state.CXCallMng.CXCallCap() != 0 {
+	if state.CXProgramMng.CXProgramSlotCountReadFof() != 0 || state.CXCallMng.CXCallSlotCountReadFof() != 0 {
 		t.Fatal("Teardown2 left a manager array")
 	}
 }
@@ -65,7 +65,7 @@ func TestCxIrState(t *testing.T) {
 func TestUnreachableAssertCxIrStateTeardown(t *testing.T) {
 	var state CxIrState
 	state.CxIrStateInit()
-	state.CXLineMng.CXLineAlloc()
+	state.CXLineMng.CXLineAllocateFon()
 	state.CxIrStateTeardown1()
-	objmodelTestRunInvariant(t, &state.CxIrStateRunInvariant, "CXLineMngTeardown with 1 live objects", state.CxIrStateTeardown2)
+	objmodelTestRunInvariant(t, &state.CxIrStateRunInvariant, "CXLineMngArraysReleaseFon with 1 live objects", state.CxIrStateTeardown2)
 }

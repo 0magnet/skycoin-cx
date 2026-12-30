@@ -47,7 +47,7 @@ func fileSystemLocalStorageOpen() (sandbox.FileSystem, *sandbox.FileError) {
 				return nil, sandbox.FileErrorWrap(sandbox.FileOperationSandboxRootOpen, key, err)
 			}
 		}
-		fileSystem.FileSystemMemoryEntryWrite(sandbox.FileSystemPathText(keyPath), storedValue == "d", content)
+		fileSystem.FileSystemMemoryDirectoryEntryWriteFon(sandbox.FileSystemPathText(keyPath), storedValue == "d", content)
 	}
 	return fileSystem, nil
 }
@@ -82,13 +82,13 @@ func (fileSystem *FileSystemLocalStorage) fileSystemLocalStorageSave() {
 }
 
 // FileSystemName names the local storage backing.
-func (fileSystem *FileSystemLocalStorage) FileSystemName() sandbox.FileSystemLogName {
+func (fileSystem *FileSystemLocalStorage) FileSystemName() sandbox.FileAccessLogFileSystemName {
 	return "localstorage"
 }
 
 // FileSystemFileOpen opens programPath on the ram disk and saves a created or
 // truncated file.
-func (fileSystem *FileSystemLocalStorage) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.File, error) {
+func (fileSystem *FileSystemLocalStorage) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
 	file, err := fileSystem.FileSystemMemory.FileSystemFileOpen(programPath, flag)
 	if err != nil {
 		return nil, err

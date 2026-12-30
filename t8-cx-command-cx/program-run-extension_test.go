@@ -31,7 +31,7 @@ func programRunExtensionStateHold(prgrm *ast.CXProgram, number int32) {
 	hold := programRunExtensionStateGo[number]
 	programRunExtensionStateLock.Unlock()
 	programRunExtensionStateHeld <- number
-	for !prgrm.ProgramStopRequested.Load() {
+	for !prgrm.ProgramRun.CxIrRunStopRequested.Load() {
 		select {
 		case <-hold:
 			return
@@ -43,11 +43,11 @@ func programRunExtensionStateHold(prgrm *ast.CXProgram, number int32) {
 func programRunExtensionStateRegister(t *testing.T) {
 	t.Helper()
 	programRunExtensionStateRegisterOnce.Do(func() {
-		for _, library := range []extension.Library{
+		for _, library := range []extension.RegisteredLibraryDefinition{
 			{
-				LibraryName:               "toystate",
-				LibraryProgramsConcurrent: true,
-				LibraryProgramRunEnd: func(prgrm *ast.CXProgram) {
+				RegisteredLibraryDefinitionName:               "toystate",
+				RegisteredLibraryDefinitionProgramsConcurrent: true,
+				RegisteredLibraryDefinitionProgramRunEnd: func(prgrm *ast.CXProgram) {
 					programRunExtensionStateLock.Lock()
 					defer programRunExtensionStateLock.Unlock()
 					if number, found := programRunExtensionStateNumbers[prgrm]; found {
@@ -55,15 +55,15 @@ func programRunExtensionStateRegister(t *testing.T) {
 						programRunExtensionStateEnded <- number
 					}
 				},
-				LibraryFunctions: []extension.Function{
-					{FunctionName: "toystate.Set", FunctionInputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, _ []ast.CXValue) {
+				RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{
+					{RegisteredFunctionDefinitionName: "toystate.Set", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, _ []ast.CXValue) {
 						number := inputs[0].I32Get(prgrm)
 						programRunExtensionStateLock.Lock()
 						programRunExtensionStateNumbers[prgrm] = number
 						programRunExtensionStateLock.Unlock()
 						programRunExtensionStateHold(prgrm, number)
 					}},
-					{FunctionName: "toystate.Get", FunctionOutputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, _ []ast.CXValue, outputs []ast.CXValue) {
+					{RegisteredFunctionDefinitionName: "toystate.Get", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, _ []ast.CXValue, outputs []ast.CXValue) {
 						programRunExtensionStateLock.Lock()
 						defer programRunExtensionStateLock.Unlock()
 						outputs[0].I32Set(prgrm, programRunExtensionStateNumbers[prgrm])
@@ -71,20 +71,20 @@ func programRunExtensionStateRegister(t *testing.T) {
 				},
 			},
 			{
-				LibraryName:   "toyturn",
-				LibraryRunEnd: func() { programRunExtensionTurnNumber = 0 },
-				LibraryFunctions: []extension.Function{
-					{FunctionName: "toyturn.Set", FunctionInputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, _ []ast.CXValue) {
+				RegisteredLibraryDefinitionName:   "toyturn",
+				RegisteredLibraryDefinitionRunEnd: func() { programRunExtensionTurnNumber = 0 },
+				RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{
+					{RegisteredFunctionDefinitionName: "toyturn.Set", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, _ []ast.CXValue) {
 						programRunExtensionTurnNumber += inputs[0].I32Get(prgrm)
 						programRunExtensionStateHold(prgrm, programRunExtensionTurnNumber)
 					}},
-					{FunctionName: "toyturn.Get", FunctionOutputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, _ []ast.CXValue, outputs []ast.CXValue) {
+					{RegisteredFunctionDefinitionName: "toyturn.Get", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, _ []ast.CXValue, outputs []ast.CXValue) {
 						outputs[0].I32Set(prgrm, programRunExtensionTurnNumber)
 					}},
 				},
 			},
 		} {
-			if err := extension.LibraryRegister(library); err != nil {
+			if err := extension.LibraryRegisterFon(library); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -106,10 +106,10 @@ func programRunExtensionStateStart(t *testing.T, library string, number int32) (
 	process = &programRunExtensionProcess{programRunExtensionProcessStop: stop, programRunExtensionProcessEnd: make(chan struct{})}
 	go func() {
 		defer close(process.programRunExtensionProcessEnd)
-		process.programRunExtensionProcessCode = ProgramRun([]string{"--enable=" + library, program}, ProgramRunOptions{
-			ProgramRunOptionsStdoutWriter: &process.programRunExtensionProcessOutput,
-			ProgramRunOptionsStderrWriter: &process.programRunExtensionProcessOutput,
-			ProgramRunOptionsStopContext:  ctx,
+		process.programRunExtensionProcessCode = SourceFilesExecuteFon([]string{"--enable=" + library, program}, SourceFilesExecuteOptions{
+			SourceFilesExecuteOptionsStdoutWriter: &process.programRunExtensionProcessOutput,
+			SourceFilesExecuteOptionsStderrWriter: &process.programRunExtensionProcessOutput,
+			SourceFilesExecuteOptionsStopContext:  ctx,
 		})
 	}()
 	t.Cleanup(func() {
@@ -186,7 +186,7 @@ func TestFunctionalProgramRunExtensionProgramsTurn(t *testing.T) {
 // A library cannot ask for programs at once and for a run end that does not
 // say which program ended.
 func TestFunctionalExtensionLibraryRunEndConcurrent(t *testing.T) {
-	if err := extension.LibraryRegister(extension.Library{LibraryName: "toyboth", LibraryProgramsConcurrent: true, LibraryRunEnd: func() {}}); err == nil {
+	if err := extension.LibraryRegisterFon(extension.RegisteredLibraryDefinition{RegisteredLibraryDefinitionName: "toyboth", RegisteredLibraryDefinitionProgramsConcurrent: true, RegisteredLibraryDefinitionRunEnd: func() {}}); err == nil {
 		t.Error("the library was registered")
 	}
 }

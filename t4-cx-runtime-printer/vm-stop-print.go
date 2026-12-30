@@ -12,24 +12,24 @@ import (
 )
 
 // VmStopDescription is what vm prints after the error string for stop.
-func VmStopDescription(stop vm.Stop) vm.StopDescriptionText {
-	return vm.StopDescriptions[stop]
+func VmStopDescription(stop vm.CxIrRunStopCode) vm.CxIrRunStopDescriptionText {
+	return vm.CxIrRunStopDescriptions[stop]
 }
 
 // printerVmStopLine returns the file and line of the instruction machine
 // stopped at, "" and 0 when it has none, as PreviousCXLineGet gives them.
-func printerVmStopLine(machine *vm.Machine) (ast.CXSourceFilePathText, int) {
-	image := machine.MachineImage
-	line, found := ir.LineAt(image, machine.MachineFunction, machine.MachinePc)
+func printerVmStopLine(machine *vm.CxIrVirtualMachine) (ast.CXSourceFilePathText, int) {
+	image := machine.CxIrVirtualMachineImage
+	line, found := ir.CxIrSourceLineAtProgramCounterReadFof(image, machine.CxIrVirtualMachineFunction, machine.CxIrVirtualMachineProgramCounter)
 	if !found {
 		return "", 0
 	}
-	return ast.CXSourceFilePathText(image.ImageFileNames[line.LineFile]), int(line.LineSourceIndex)
+	return ast.CXSourceFilePathText(image.CxIrImageFileNames[line.CxIrSourceLineFile]), int(line.CxIrSourceLineSourceIndex)
 }
 
 // VmTestFailureWrite writes a failed test to out as assert in
 // t4-cx-runtime-opcodes does.
-func VmTestFailureWrite(out io.Writer, machine *vm.Machine) {
+func VmTestFailureWrite(out io.Writer, machine *vm.CxIrVirtualMachine) {
 	fileName, lineSourceIndex := printerVmStopLine(machine)
 	testDescription := machine.TestDescriptionBytes()
 	if len(testDescription) > 0 {
@@ -51,18 +51,18 @@ func printerTextWrite(out io.Writer, text string) {
 // loop prints it, the call stack included. StackPrint reads the old
 // program state, so the vm memory and frames are copied into prgrm first.
 // VIOLATION HOST-115: E, gives the Go stack to the writer of the run for --debug, no program sees it.
-func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
-	image := machine.MachineImage
+func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine, stop vm.CxIrRunStopCode) {
+	image := machine.CxIrVirtualMachineImage
 	fileName, lineSourceIndex := printerVmStopLine(machine)
-	code := int(vm.StopExitCodes[stop])
-	var stopDescription any = vm.StopDescriptions[stop]
+	code := int(vm.CxIrRunStopExitCodes[stop])
+	var stopDescription any = vm.CxIrRunStopDescriptions[stop]
 	stackPrint := true
 	switch stop {
-	case vm.StopHeapExhausted:
-		stopDescription = vm.StopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.MachineHeapRequest, RuntimeOutOfMemoryTaken: machine.MachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.Pointer(image.ImageHeapSizeBytes)}.Error())
-	case vm.StopOldLoopOperatorFault:
+	case vm.CxIrRunStopCodeHeapExhausted:
+		stopDescription = vm.CxIrRunStopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.CxIrVirtualMachineHeapRequest, RuntimeOutOfMemoryTaken: machine.CxIrVirtualMachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.CxMemoryAddress(image.CxIrImageHeapSizeBytes)}.Error())
+	case vm.CxIrRunStopCodeOldLoopOperatorFault:
 		// The operator ran on the old loop, which recorded the error.
-		record := &prgrm.RuntimeError
+		record := &prgrm.ProgramRun.CxIrRunRuntimeError
 		code, stopDescription, stackPrint = record.RuntimeErrorRecordCode, record.RuntimeErrorRecordPanicValue, record.RuntimeErrorRecordStackPrint
 	}
 	printerTextWrite(prgrm.ProgramStdoutWriterOf(), fmt.Sprintf("%s, %s, %v", ErrorHeader(fileName, lineSourceIndex), ast.ErrorString(code), stopDescription))
@@ -70,26 +70,26 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.Machine, stop vm.Stop) {
 		return
 	}
 
-	end := ir.ImageDataEnd(image)
-	if image.ImageHeapSizeBytes != 0 {
+	end := ir.CxIrImageHeapStartReadFof(image)
+	if image.CxIrImageHeapSizeBytes != 0 {
 		// The stack print reads slices and strs on the heap.
-		end += uint32(machine.MachineHeapSizeBytes)
-		prgrm.Heap.Pointer, prgrm.Heap.SizeBytes = machine.MachineHeapPointer, machine.MachineHeapSizeBytes
-		if len(prgrm.Memory) < int(end) {
-			prgrm.Memory = append(prgrm.Memory, make([]byte, int(end)-len(prgrm.Memory))...)
-		}
+		end += uint32(machine.CxIrVirtualMachineHeapSizeBytes)
+		prgrm.Heap.Pointer, prgrm.Heap.SizeBytes = machine.CxIrVirtualMachineHeapPointer, machine.CxIrVirtualMachineHeapSizeBytes
 	}
-	copy(prgrm.Memory, machine.MachineMemory[:end])
-	depth := machine.MachineDepth
+	if missing := int(end) - len(prgrm.Memory); missing > 0 {
+		prgrm.Memory = append(prgrm.Memory, make([]byte, missing)...)
+	}
+	copy(prgrm.Memory, machine.CxIrVirtualMachineMemory[:end])
+	depth := machine.CxIrVirtualMachineDepth
 	for i := uint32(0); i < depth; i++ {
-		frame := &machine.MachineFrames[i]
-		prgrm.CallStack[i].Function = prgrm.CXProgramFunctionSlotGid(frame.FrameFunction)
-		prgrm.CallStack[i].FramePointer = valuetypes.Pointer(frame.FramePointer)
+		frame := &machine.CxIrVirtualMachineFrames[i]
+		prgrm.ProgramRun.CxIrRunCallStack[i].Function = prgrm.CXProgramFunctionSlotGid(frame.CxIrVirtualMachineCallFrameFunction)
+		prgrm.ProgramRun.CxIrRunCallStack[i].FramePointer = valuetypes.CxMemoryAddress(frame.CxIrVirtualMachineCallFramePointer)
 	}
-	prgrm.CallStack[depth].Function = prgrm.CXProgramFunctionSlotGid(machine.MachineFunction)
-	prgrm.CallStack[depth].FramePointer = valuetypes.Pointer(machine.MachineFramePointer)
-	prgrm.CallStackTop = valuetypes.Pointer(depth)
-	prgrm.Stack.Pointer = valuetypes.Pointer(machine.MachineStackPointer)
+	prgrm.ProgramRun.CxIrRunCallStack[depth].Function = prgrm.CXProgramFunctionSlotGid(machine.CxIrVirtualMachineFunction)
+	prgrm.ProgramRun.CxIrRunCallStack[depth].FramePointer = valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineFramePointer)
+	prgrm.ProgramRun.CxIrRunCallStackTop = valuetypes.CxMemoryAddress(depth)
+	prgrm.Stack.Pointer = valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineStackPointer)
 	StackPrint(prgrm)
 
 	if prgrm.ProgramDebugGoStack {

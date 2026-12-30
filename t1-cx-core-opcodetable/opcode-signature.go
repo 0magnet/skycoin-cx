@@ -39,8 +39,8 @@ func (signature OpcodeSignature) OpcodeSignatureOutputs() []OpcodeParameter {
 
 // OpcodeOperatorOf returns the number of the typed form of the untyped
 // operator for operands of type typeCode, 0 when there is none.
-func OpcodeOperatorOf(typeCode valuetypes.Code, operator int) int {
-	if typeCode >= valuetypes.COUNT || operator <= StartOfOperators || operator >= EndOfOperators {
+func OpcodeOperatorOf(typeCode valuetypes.CxTypeCode, operator int) int {
+	if typeCode >= valuetypes.CxTypeCodeCount || operator <= StartOfOperators || operator >= EndOfOperators {
 		return 0
 	}
 	return int(OpcodeOperatorTable[typeCode][operator-StartOfOperators-1])
@@ -80,7 +80,7 @@ func opcodeLifecycleNamesMake() [][]byte {
 const libraryFunctionKeyShift = 16
 
 // LibraryFunctionKey returns the code of a library function in
-// NativeNameTable. It is negative, so it never meets an opcode number.
+// BuiltinFunctionNameTable. It is negative, so it never meets an opcode number.
 func LibraryFunctionKey(library int, function int) int {
 	return -(library<<libraryFunctionKeyShift | function)
 }
@@ -92,21 +92,21 @@ func LibraryFunctionKeyParts(key int) (library int, function int) {
 
 // opcodeGroupLinked says which groups this build links, by its build tags.
 var opcodeGroupLinked = [OpcodeGroupCount]bool{
-	OpcodeGroupCore:      true,
-	OpcodeGroupOsCore:    opcodeGroupOsCoreLinked,
-	OpcodeGroupRegexp:    opcodeGroupRegexpLinked,
-	OpcodeGroupCxfx:      opcodeGroupCxfxLinked,
-	OpcodeGroupCipher:    opcodeGroupCipherLinked,
-	OpcodeGroupNet:       true,
-	OpcodeGroupFile:      opcodeGroupFileLinked,
-	OpcodeGroupTerminal:  true,
-	OpcodeGroupReflect:   true,
-	OpcodeGroupSerialize: true,
-	OpcodeGroupMeta:      true,
-	OpcodeGroupCxir:      true,
-	OpcodeGroupCompiler:  true,
-	OpcodeGroupOsproc:    opcodeGroupFileLinked,
-	OpcodeGroupHostAbi:   true,
+	OpcodeGroupCxLanguage:     true,
+	OpcodeGroupOsWithoutFiles: opcodeGroupOsCoreLinked,
+	OpcodeGroupRegexp:         opcodeGroupRegexpLinked,
+	OpcodeGroupCxfx:           opcodeGroupCxfxLinked,
+	OpcodeGroupCipher:         opcodeGroupCipherLinked,
+	OpcodeGroupNet:            true,
+	OpcodeGroupFile:           opcodeGroupFileLinked,
+	OpcodeGroupTerminal:       true,
+	OpcodeGroupReflect:        true,
+	OpcodeGroupSerialize:      true,
+	OpcodeGroupMeta:           true,
+	OpcodeGroupCxir:           true,
+	OpcodeGroupCompiler:       true,
+	OpcodeGroupOsproc:         opcodeGroupFileLinked,
+	OpcodeGroupHostAbi:        true,
 }
 
 // opcodeGroupLibrary is the system library of each group whose opcodes are
@@ -129,17 +129,17 @@ var opcodeGroupLibrary = [OpcodeGroupCount]int{
 // opcodeLibraryAssignmentTable lists by hand the opcodes of the clock and random
 // libraries, whose groups hold other opcodes too (#822). It goes before the group.
 var opcodeLibraryAssignmentTable = [...]OpcodeLibraryAssignment{
-	{"time.Sleep", LibraryCodeClock}, {"time.UnixMilli", LibraryCodeClock}, {"time.UnixNano", LibraryCodeClock},
+	{"time.ClockMonotonicMillisecondsWaitFon", LibraryCodeClock}, {"time.UnixTimeInMillisecondsReadFof", LibraryCodeClock}, {"time.UnixTimeInNanosecondsReadFof", LibraryCodeClock},
 	{"i8.rand", LibraryCodeRandom}, {"i16.rand", LibraryCodeRandom}, {"i32.rand", LibraryCodeRandom}, {"i64.rand", LibraryCodeRandom},
 	{"ui8.rand", LibraryCodeRandom}, {"ui16.rand", LibraryCodeRandom}, {"ui32.rand", LibraryCodeRandom}, {"ui64.rand", LibraryCodeRandom},
 	{"f32.rand", LibraryCodeRandom}, {"f64.rand", LibraryCodeRandom},
-	{"cx-host-abi.clock-monotonic_nanoseconds-read", LibraryCodeClock}, {"cx-host-abi.clock-wall_nanoseconds-read", LibraryCodeClock},
-	{"cx-host-abi.clock-monotonic_nanoseconds-wait", LibraryCodeClock},
-	{"cx-host-abi.random-number_i64-generate", LibraryCodeRandom},
-	{"cx-host-abi-llm-context.context_create", LibraryCodeLlmContext}, {"cx-host-abi-llm-context.context_remove", LibraryCodeLlmContext},
-	{"cx-host-abi-llm-asynchronous.decode-queue_context-add", LibraryCodeLlmAsynchronous},
-	{"cx-host-abi-llm-asynchronous.decode_tokens-read", LibraryCodeLlmAsynchronous},
-	{"cx-host-abi-llm-asynchronous.decode-queue_context-remove", LibraryCodeLlmAsynchronous},
+	{"cx-host-abi.clock-monotonic_read-nanoseconds", LibraryCodeClock}, {"cx-host-abi.clock-wall_read-nanoseconds", LibraryCodeClock},
+	{"cx-host-abi.clock-monotonic_wait-nanoseconds", LibraryCodeClock},
+	{"cx-host-abi.random-number_generate-i64", LibraryCodeRandom},
+	{"cx-host-abi-llm-context.llm-context_create", LibraryCodeLlmContext}, {"cx-host-abi-llm-context.llm-context_remove", LibraryCodeLlmContext},
+	{"cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context", LibraryCodeLlmAsynchronous},
+	{"cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens", LibraryCodeLlmAsynchronous},
+	{"cx-host-abi-llm-asynchronous.llm-decode-queue_remove-llm-decode", LibraryCodeLlmAsynchronous},
 }
 
 // opcodeLibraryByCode is the library of each opcode of

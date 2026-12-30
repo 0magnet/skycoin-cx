@@ -75,7 +75,7 @@ func extensionParameters(prgrm *CXProgram, parameters []ExtensionParameter) []*C
 		case opcodetable.OpcodeParameterFormStruct:
 			args = append(args, StructParameterMake(prgrm, parameter.ExtensionParameterStructPackage, parameter.ExtensionParameterStructType, parameter.ExtensionParameterName))
 		case opcodetable.OpcodeParameterFormFunction:
-			arg := Param(valuetypes.FUNC)
+			arg := Param(valuetypes.CxTypeCodeFunction)
 			arg.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
 			arg.Inputs = prgrm.PointerArgsToCXArgsArrayAdd(extensionParameters(prgrm, parameter.ExtensionParameterFunctionInputs))
 			arg.Outputs = prgrm.PointerArgsToCXArgsArrayAdd(extensionParameters(prgrm, parameter.ExtensionParameterFunctionOutputs))
@@ -103,7 +103,7 @@ func extensionCall(prgrm *CXProgram, code int, inputs []CXValue, outputs []CXVal
 }
 
 // ProgramExtensionVmCall runs the vm form of the registered function index on the
-// block at block of memory, the vm.ExtensionCallRunner cx gives a machine. It
+// block at block of memory, the vm.ExtensionFunctionExecutor cx gives a machine. It
 // reports false when the function has no vm form or its library is not enabled.
 func (prgrm *CXProgram) ProgramExtensionVmCall(index uint32, memory []byte, block uint32) bool {
 	if int(index) >= len(ExtensionFunctions) {

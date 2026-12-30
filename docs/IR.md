@@ -31,21 +31,21 @@ numbers quoted below are the same in every build. See [Opcodes](#opcodes).
 
 The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this order.
 
-1. `actions.ConstantsInit`, `cxos.ConstantsInit` and `cxfx.ConstantsInit`
-   fill the constant tables.
-2. `cxinit.ProgramMake` (`t6-cx-library-registry/library-package-register.go`) returns an empty
-   `*ast.CXProgram` and stores it in the package variable `actions.AST`.
-   Every later stage writes into `actions.AST`.
+1. `embedding.LibrariesConstantTableMakeFof` returns the table of the constants
+   of cx and its libraries.
+2. `registry.CxAstWithoutPackagesMakeFof` (`t6-cx-library-registry/library-package-register.go`) returns an empty
+   `*ast.CXProgram`. An `astbuild.CxCompileState` holds the program and the table,
+   and every later stage of the compile takes it.
 3. `cxinit.PackagesRegister` adds the native packages and registers the
    system libraries `cipher`, `cxos` and `tcp`, and sets `ast.OpcodeDispatch`
    to the opcode switch. The opcodes are fixed when cx is compiled: their
    names, handlers and signatures are the rows of
    `constants.OpcodeDefinitionTable`, and `ast.NativeNames` is built from
-   the generated `constants.NativeNameTable` (decision D21). The compiler finds a built-in by the name Gids of
+   the generated `opcodetable.BuiltinFunctionNameTable` (decision D21). The compiler finds a built-in by the name Gids of
    its parts with `CXProgram.CXProgramNativeFind`, which compares the bytes
    of a name with the sorted names of `ast.NativeNames` once and caches the
    result by Gids in `CxIrState.CxIrStateNativeNames`. Constants such as
-   `cx.SUCCESS` are found the same way in `actions.ConstNames`.
+   `cx.SUCCESS` are found the same way in the constant table of the compile.
 4. `compileSourceStrings` (`t8-cx-command-cx/source-parse-compile.go`), which the cx command and
    the tests share, calls `cxparsing.SourceStringsParse`, which runs the
    two passes below.
@@ -88,7 +88,7 @@ A function is finished by `actions.FunctionHeader`, which adds the
 * appends the expressions with `FunctionExpressionsAdd`,
 * gives every parameter and local a frame offset through
   `FunctionParametersDeclare`, `ExpressionArgumentsResolve` and
-  `SymbolsTableUpdate`, renaming each local to `<n>:<name>`,
+  `SymbolTableSymbolAddFon`, renaming each local to `<n>:<name>`,
 * type checks each expression (`TypesCheck`, `checkOperatorOperands`) and
   replaces untyped operators with typed ones in `TypedOperatorResolve`,
   so `+` on `i32` becomes `i32.add`,
@@ -104,10 +104,11 @@ A function is finished by `actions.FunctionHeader`, which adds the
 | `Stack`, `Data`, `Heap` | `StackSegmentStruct`, `DataSegmentStruct`, `HeapSegmentStruct` | Segment bounds in `Memory`, see [Memory layout](#memory-layout) |
 | `Packages` | `map[string]CXPackageIndex` | Package name to index in `CXPackages` |
 | `ProgramInput` | `[]CXArgumentIndex` | OS arguments |
-| `Memory` | `[]byte` | Stack, data and heap segments |
+| `Memory` | `[]byte` | Stack, data and heap segments of the run, nil before it |
+| `ProgramMemoryInitial` | `ProgramMemoryInitial` | The bytes each run begins with, the data segment |
 | `CallStack` | `[]CXCall` | `constants.CALLSTACK_SIZE` (1000) frames, outside `Memory` |
-| `CallStackTop` | `types.Pointer` | Index of the running frame in `CallStack` |
-| `ProgramHalted` | `bool` | Set by `stepReturnRun` when `main` returns |
+| `CxIrRunCallStackTop` | `types.Pointer` | Index of the running frame in `CallStack` |
+| `CxIrRunHalted` | `bool` | Set by `stepReturnRun` when `main` returns |
 | `Version` | `int64` | `constants.LanguageVersionCurrent`, see [Serialized form](#serialized-form) |
 | `ProgramLibrariesUsed` | `[constants.LibraryCount]bool` | System libraries the program calls, by library number |
 | `ProgramLibrariesEnabled` | `[constants.LibraryCount]bool` | System libraries the run may call, from `--enable` |
@@ -122,10 +123,10 @@ Gid are in [GidVariants.md](GidVariants.md).
 | Arena | Element | Index type | Getter |
 | --- | --- | --- | --- |
 | `CXPackages` | `CXPackage` | `CXPackageIndex` | `PackageFromArrayGet` |
-| `CxIrState.CXFunctionMng`, was `CXFunctions` | `CXFunction` | `CXFunctionGid` | `CXFunctionMng.CXFunctionGet`, `CxIrStateFunctionGetOrNil` (nil for `CXFunctionGidNil`) |
+| `CxIrState.CXFunctionMng`, was `CXFunctions` | `CXFunction` | `CXFunctionGid` | `CXFunctionMng.CXFunctionReadFof`, `CxIrStateFunctionGetOrNil` (nil for `CXFunctionGidNil`) |
 | `CXStructs` | `CXStruct` | `CXStructIndex` | direct index |
 | `CXAtomicOps` | `CXAtomicOperator` | `int` | `CXAtomicOpGet` |
-| `CxIrState.CXLineMng`, was `CXLines` | `CXLine` | `int`, the slot index | `CXLineGet` |
+| `CxIrState.CXLineMng`, was `CXLines` | `CXLine` | `int`, the slot index | `CXLineReadFof` |
 | `CXArgs` | `CXArgument` | `CXArgumentIndex` | `CXArgGet`, `CXArgFromArrayGet` |
 | `CXTypeSignatures` | `CXTypeSignature` | `CXTypeSignatureIndex` | `CXTypeSignatureFromArrayGet` |
 | `CxIrState.CXTypeSignatureArrayMng`, was `TypeSignatureForArrays` | `CXTypeSignatureArray` | `int`, the slot index | `CXTypeSignatureArrayFromArrayGet` |
@@ -363,8 +364,8 @@ string being a pointer to a heap or data object. `AFF` is
    Stack.Size bytes     Data.Size bytes        Heap.Size bytes
 ```
 
-`cxinit.ProgramMake` allocates `constants.STACK_SIZE` plus
-`ast.MinHeapSize()` bytes and sets `Stack.Size = constants.STACK_SIZE`,
+`registry.CxAstWithoutPackagesMakeFof` sets the first size to `constants.STACK_SIZE` plus
+`ast.MinHeapSize()` bytes, and `Stack.Size = constants.STACK_SIZE`,
 `Data.StartsAt = constants.STACK_SIZE` and
 `Heap.Pointer = constants.NULL_HEAP_ADDRESS_OFFSET`. `STACK_SIZE` defaults
 to 1048576 and `INIT_HEAP_SIZE` to 2097152, and `-stack-size`,
@@ -372,6 +373,9 @@ to 1048576 and `INIT_HEAP_SIZE` to 2097152, and `-stack-size`,
 `MAX_HEAP_SIZE` (64M) or `-heap-max`, and `EnsureMinimumHeapSize` gives
 `Memory` the capacity of the stack, the data and the cap once before the
 run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
+The compile writes only `ProgramMemoryInitial`. `Memory` is allocated when a
+run begins and starts with those bytes. `ast.CXProgramRunMakeFon` makes one more run
+of a compiled program, see [RunState.md](RunState.md).
 
 * Stack. Each call gets a frame of `CXFunction.FrameSizeBytes` bytes at
   `CXCall.FramePointer`. Parameters, then outputs, then locals and
@@ -380,7 +384,7 @@ run, so the heap grows without a Go allocation (D42). `Stack.StartsAt` stays 0.
 * Data. `actions.PrimaryWrite` (`t4-cx-compiler-astbuild/primary-expression-write.go`) appends every
   literal and global to the data segment at compile time, grows
   `Data.Size` and moves `Heap.StartsAt` to `Data.StartsAt + Data.Size`.
-  `registry.ProgramMake` starts both at the stack size, so a program
+  `registry.CxAstWithoutPackagesMakeFof` starts both at the stack size, so a program
   without data has its heap right after the stack.
   A literal's `Offset` is absolute.
 * Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/program-memory-allocate.go`) allocates objects.
@@ -418,7 +422,7 @@ builds.
 4. A native fills two `[]CXValue` with the operands' type signature,
    size, final offset and type in `stepNativeRun`, calls
    `OpcodeDispatch(prgrm, Opcode, inputs, outputs)`, and increments `ExpressionIndex`.
-5. A user call (`stepCallRun`) increments `CallStackTop`,
+5. A user call (`stepCallRun`) increments `CxIrRunCallStackTop`,
    sets the new frame at `Stack.Pointer`, adds `Function.Size` to
    `Stack.Pointer`, zeroes the frame and copies the inputs into the
    callee's parameter offsets. A `PASSBY_REFERENCE` input is copied as its
@@ -466,7 +470,7 @@ types but not offsets or opcode numbers.
 ```
 
 The listing below came from a throwaway test that runs the same steps as
-`cx` (`ConstantsInit`, `ProgramMake`, `PackagesRegister`,
+`cx` (`LibrariesConstantTableMakeFof`, `CxAstWithoutPackagesMakeFof`, `PackagesRegister`,
 `SourceStringsParse`, `SysInitFunctionAdd`) and walks
 `CXFunction.Expressions`, `CXAtomicOps`, `CXLines` and `CXTypeSignatures`.
 
@@ -538,11 +542,11 @@ per-expression native copies.
 * With `includeMemory` the memory goes in too, from its first to its last
   nonzero byte. Without it `Deserialize` makes zeroed memory of the same
   size, so literals in the data segment read as zero.
-* With a non-nil `ast.SerializeCodec`, such as a `*lz4codec.Codec`
+* With a non-nil `ast.SerializeCodec`, such as a `*compression.Lz4BlockCodec`
   (`t0-cx-compiler-compression`), the memory always goes
-  in and the result is one LZ4 block from `Codec.Compress`. The block does
-  not store the original length, so `Codec.Decompress` relies on the limits
-  set in `lz4codec.Config`. `Deserialize` must be given a codec when the
+  in and the result is one LZ4 block from `Lz4BlockCodec.SerializedBytesCompressFon`. The block does
+  not store the original length, so `Lz4BlockCodec.SerializedBytesDecompressFon` relies on the limits
+  set in `compression.Lz4BlockCodecSizeLimits`. `Deserialize` must be given a codec when the
   bytes were compressed.
 * `Deserialize` leaves `CompileErrorPrint` nil. The caller sets it, as
   `printer.CompileErrorsRegister` does.
@@ -606,7 +610,7 @@ serializations of the same program are byte for byte equal
 
 | Section | Contents |
 | --- | --- |
-| program | stack, data and heap bounds, the heap cap `Heap.Max`, `Packages`, `CurrentPackage`, `ProgramInput`, the call stack length, `CallStackTop` and the entries in use, `ProgramHalted`, `ProgramLibrariesUsed` and `ProgramLibrariesEnabled` as a count and one bool per library, `SysInitExpressions` |
+| program | stack, data and heap bounds, the heap cap `Heap.Max`, `Packages`, `CurrentPackage`, `ProgramInput`, the call stack length, `CxIrRunCallStackTop` and the entries in use, `CxIrRunHalted`, `ProgramLibrariesUsed` and `ProgramLibrariesEnabled` as a count and one bool per library, `SysInitExpressions` |
 | strings | every string pool slot in order, whether the pool is frozen, the four `CxIrStateName*` Gids and `SourceFileMng` |
 | packages | `CXPackages`, with imports, functions, structs and methods by name Gid, and the globals struct |
 | structs | `CXStructs` |
@@ -648,10 +652,11 @@ after one, so a program only loads in a build with its pointer size
 
 ### What is not included
 
-* The run time fields `RuntimeError`, `CompileErrorPrint`,
-  `ProgramFileSystem`, `ProgramStdin`, `ProgramRandomSeeded`, `ProgramFormatBuffer`,
-  `ProgramInputValues`, `ProgramOutputValues`, `ProgramCallbackValues`,
-  `ProgramCallbackDepth` and `ProgramError`, and the
+* The fields of `CxIrRun` other than the call stack, its top and `CxIrRunHalted`,
+  such as `CxIrRunRuntimeError`, `CompileErrorPrint`,
+  `CxIrRunFileSystem`, `CxIrRunStdin`, `CxIrRunRandomSeeded`, `CxIrRunFormatBuffer`,
+  `CxIrRunInputValues`, `CxIrRunOutputValues`, `CxIrRunCallbackValues`,
+  `CxIrRunCallbackDepth`, and the
   collector state `Heap.Pressure`, `Heap.PressureLimit`, `Heap.Types`,
   `Heap.Roots` and `Heap.Collector`, see [GarbageCollector.md](GarbageCollector.md).
 * `CxIrState.CompileErrorList`. A program with compile errors does not
@@ -695,8 +700,8 @@ core starts. A file without the magic is no built program, and the core
 prints a message and exits with `CX_COMPILATION_ERROR`. A trailer that does
 not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 
-`core.Register` registers the opcodes of the core, the built-in ones,
-`LibraryCall` and those of `sys/regexp`, `sys/time` and `os.Exit`
+`core.CxLanguagePackagesRegisterFon` registers the opcodes of the core, the built-in ones,
+`LibraryCall` and those of `sys/regexp`, `sys/time` and `os.CxIrRunExitFon`
 (`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
 `cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t7-cx-command-core` adds its register
@@ -735,7 +740,7 @@ This document does not list the opcodes. The list is
   with its handler, signature and typed operator form. `make
   generate-opcodes` runs t2-cx-core-opcodegen, which writes the signature,
   operator and name tables of `t1-cx-core-opcodetable/opcode-signatures_gen.go` and
-  the opcode switch: `CoreOpcodeDispatch` in t5-cx-library-core, with the
+  the opcode switch: `CxLanguageOpcodeExecuteFon` in t5-cx-library-core, with the
   `nocxos` and `noregexp` groups in their own files, and `CxfxOpcodeDispatch`
   in t5-cx-library-graphics under the `cxfx` tag. Each case calls the handler directly,
   or, for a row whose handler is a call such as
@@ -743,7 +748,7 @@ This document does not list the opcodes. The list is
   at their offsets, which the simple GL and GLFW calls do (#432).
   Nothing registers an opcode at startup and a deprecated row has no case.
 * `ast.NativeParameters` makes the parameters of a signature. A typed
-  `[]T`, as the result of `string.BytesOfString`, has `Lengths` `{0}` like
+  `[]T`, as the result of `string.StringToBytesConvertFof`, has `Lengths` `{0}` like
   a declared slice, so a nested call result is a `TYPE_SLICE_ATOMIC`. A
   `[]und` has none, and the temporary result of `append`, `resize`,
   `insert` or `remove` in an expression such as `len(append(s, v))` takes
@@ -783,38 +788,38 @@ moved with build tags
 
 ## The runtime image
 
-`lower.Program` (`t4-cx-compiler-lower`) turns a compiled program into an
-`ir.Image` (`t2-cx-runtime-ir`), the flat form that `vm.Machine`
+`lower.CxAstToCxIrImageConvertFof` (`t4-cx-compiler-lower`) turns a compiled program into an
+`ir.CxIrImage` (`t2-cx-runtime-ir`), the flat form that `vm.CxIrVirtualMachine`
 (`t3-cx-runtime-vm`) runs, steps 4 and 5 of
 [#408](https://github.com/skycoin/skycoin-cx/issues/408). cx lowers every
 program after compiling it. When every function lowers it runs the image on
 vm, otherwise on the old loop. `cx --executor=old` or `--executor=vm` forces
 one loop, and vm fails on a program that does not lower.
 
-* `ir.Instr` is a fixed 32 byte record. `InstrOpcode` is an `ir.Opcode`,
+* `ir.CxIrInstruction` is a fixed 32 byte record. `InstrOpcode` is an `ir.CxIrOpcode`,
   `InstrA` to `InstrD` are operand byte offsets, `InstrN` and `InstrM` hold
   a size, a jump target or a function id, and `InstrAux` indexes a side
-  table. Bit i of `InstrMode` adds the frame pointer to operand i.
-* `ir.Opcode` numbers are dense and grouped by family, and exist only in an
+  table. Bit i of `CxIrInstructionMode` adds the frame pointer to operand i.
+* `ir.CxIrOpcode` numbers are dense and grouped by family, and exist only in an
   image. They are not the language opcode numbers above, which are sparse,
   fixed for serialized programs and have no number for moves, calls or
   returns. The lowering maps a language opcode to an image opcode by its
   live name.
-* `ir.Func` holds the code, the frame size and the input and output slots.
-  `ImageFuncs` is indexed by the slots of `CxIrState.CXFunctionMng`, so a function id is
+* `ir.CxIrFunction` holds the code, the frame size and the input and output slots.
+  `CxIrImageFunctions` is indexed by the slots of `CxIrState.CXFunctionMng`, so a function id is
   the same in both. A function that does not lower has no code.
-* `ir.Image` holds the data segment bytes and where they start, the stack
+* `ir.CxIrImage` holds the data segment bytes and where they start, the stack
   size, the ids of `*init` and `main`, and the line and name tables. It
   holds no pointer to an IR object.
 * Three side tables serve a compiler of the image, decision D8.
-  `ImageLocals` gives the offset, size, name and type of every input,
-  output and declared variable of a function, from `FuncLocalFirst`, so a
+  `CxIrImageLocalVariables` gives the offset, size, name and type of every input,
+  output and declared variable of a function, from `CxIrFunctionLocalVariableFirst`, so a
   compiler can keep a variable whose address is never taken in a register
-  and a debugger can name it. `ImageLocalNames` holds the names, without the
+  and a debugger can name it. `CxIrImageLocalVariableNames` holds the names, without the
   `n:` scope prefix. `ImageReadOnly` lists the literals of the data segment
   that no instruction writes or takes the address of, which a compiler may
   read as constants.
-* `CX_LINE` expressions become `ir.Line` entries, a pc where a source line
+* `CX_LINE` expressions become `ir.CxIrSourceLine` entries, a pc where a source line
   starts. A jump target, counted in expressions by `ThenDelta` and
   `ElseDelta`, becomes a pc. A target at or past `ExpressionCount` becomes the
   final `OpcodeReturn`.
@@ -822,12 +827,12 @@ one loop, and vm fails on a program that does not lower.
   pointer), one `OpcodeCallArg` per input, `OpcodeCall`, then one
   `OpcodeCallResult` per output the caller receives, the same copies
   `stepCallRun` and `stepReturnRun` make.
-* A call through `LibraryCall`, `osproc.Run` of the osproc library, does not
+* A call through `LibraryCall`, `osproc.CommandWithJoinedOutputExecuteFon` of the osproc library, does not
   lower, `ReasonLibraryFunctionOutsideSubset`. The image has no library call
   opcode (D119).
-* The library opcodes that run on vm, `cipher.HashStateNew`,
-  `cipher.HashStateRelease`, every function of `sys/net`, `os.Close`,
-  `os.Seek`, `os.Sync`, the three of `terminal` (D142), the 25 of
+* The library opcodes that run on vm, `cipher.Blake3HashStateCreateFon`,
+  `cipher.Blake3HashStateReleaseFon`, every function of `sys/net`, `os.FileDescriptorCloseFon`,
+  `os.FileDescriptorOffsetSetFon`, `os.FileDescriptorSyncFon`, the three of `terminal` (D142), the 25 of
   `reflect` and the three of `serialize` (D150), the 15 of `meta`
   (D151), the 35 of `cxir` (D153) and the 17 of `compiler` (D152), each
   lower to their own image opcode,
@@ -846,7 +851,7 @@ one loop, and vm fails on a program that does not lower.
   struct of the command, then one `OpcodeCallResult` per output the program
   takes, which copies a field of the struct back. The inputs find their
   addresses before the command, and an output with a computed address goes
-  through scratch. `ImageCheck` refuses any other list, and a jump into it. The
+  through scratch. `CxIrImageCheckFon` refuses any other list, and a jump into it. The
   loop hands these commands and the clock opcodes to `hostAbiOpcodeRun`, past
   the slow path. A command with bytes uses the block at sp.
 * The opcodes `i8.rand` to `f64.rand` are the random command with the type of the
@@ -880,7 +885,7 @@ package math but `rand`, conversions and print,
 `string.PrintLine`, `printf` and `sprintf` with a str literal format, str
 concatenation, equality and ordering, identity, declarations, the jumps,
 `test` and calls. Anything else gives a
-`lower.Failure` with a `ReasonCode`.
+`lower.CxIrFunctionLowerFailure` with a `ReasonCode`.
 
 * An operand may index arrays, select struct fields and dereference pointers,
   the steps `FinalOffsetGet` takes. Field offsets fold into a static offset.
@@ -909,32 +914,32 @@ after the old loop and vm. `TestIntegrationExecutionRecords` checks stdout and t
 code of both against the execution records, see
 [ExecutionRecords.md](ExecutionRecords.md).
 
-`vm.Machine` holds the memory (stack, data segment, heap, then scratch), a fixed array
-of `ir.ImageCallDepthMax` frames and an output buffer, all sized before the
-run. `Run` runs one entry function and returns a `vm.Stop` code and a pc,
+`vm.CxIrVirtualMachine` holds the memory (stack, data segment, heap, then scratch), a fixed array
+of `ir.CxIrImageCallDepthMax` frames and an output buffer, all sized before the
+run. `Run` runs one entry function and returns a `vm.CxIrRunStopCode` code and a pc,
 never a string. The caller runs `*init`, then `main` in the frame after it,
 as `execute.RunCompiled` does.
 
-* `StopOutputFull` and `StopTestFailed` are resumable. The caller writes the
+* `CxIrRunStopCodeOutputFull` and `CxIrRunStopCodeTestFailed` are resumable. The caller writes the
   output buffer, prints a failed test from the line table and
-  `Machine.TestDescriptionBytes`, the str bytes read from memory, then calls `Resume`.
+  `Machine.TestDescriptionBytes`, the str bytes read from memory, then calls `CxIrVirtualMachineRunResumeFon`.
 * A str print that does not fit the output keeps its place and stops with
-  `StopOutputFull`, and the same instruction goes on after `Resume`.
-* `OpcodeOutputHandOff` stops with `StopOutputFull` and `OpcodeOutputFlush`
-  with the resumable `StopOutputFlush`, after which the caller waits until
+  `CxIrRunStopCodeOutputFull`, and the same instruction goes on after `CxIrVirtualMachineRunResumeFon`.
+* `OpcodeOutputHandOff` stops with `CxIrRunStopCodeOutputFull` and `OpcodeOutputFlush`
+  with the resumable `CxIrRunStopCodeOutputFlush`, after which the caller waits until
   the output is written. The lowering adds a hand off after every print in
   the output modes `instant` and `thread`, and `ImageOutputMode` tells the
   caller which writer to use (decision D142).
 * An index is checked against the length of its array dimension, `Aux` of
   `OpcodeAddressIndex`, with one unsigned compare, so a negative index fails
-  the same compare (optimization 0007). `StopIndexNegative` is a negative
+  the same compare (optimization 0007). `CxIrRunStopCodeIndexNegative` is a negative
   index, `CX_RUNTIME_INVALID_CAST` as in `types.I32ToPtrCast`, and
-  `StopIndexOutOfRange` an index at or past the length,
-  `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` as for a slice. `StopAddressInvalid` is a computed address or str
+  `CxIrRunStopCodeIndexOutOfRange` an index at or past the length,
+  `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` as for a slice. `CxIrRunStopCodeAddressInvalid` is a computed address or str
   outside the stack, the data segment and the heap.
-* `StopDivideByZero` and `StopStackOverflow` end the run. `printer.VmErrorPrint` prints them as
-  the old loop does, the line from `ir.LineAt` and the call stack by copying
-  the memory and frames into the program for `StackPrint`. `vm.StopExitCodes` gives the exit code.
+* `CxIrRunStopCodeDivideByZero` and `CxIrRunStopCodeStackOverflow` end the run. `printer.VmErrorPrint` prints them as
+  the old loop does, the line from `ir.CxIrSourceLineAtProgramCounterReadFof` and the call stack by copying
+  the memory and frames into the program for `StackPrint`. `vm.CxIrRunStopExitCodes` gives the exit code.
 * The loop has no call in it. Prints, `test`, float mod, max and min, the
   float math such as `f32.sin`, address
   dereferences, loads and stores other than 4 bytes and every address error
@@ -944,21 +949,21 @@ as `execute.RunCompiled` does.
   inlining the memory accessors into it.
 * A run allocates nothing (`TestFunctionalRunVmAllocs`).
 * `Machine.MachineImageStore` holds the images of sys/cxir in an
-  `ir.ImageStore`, made by `MachineNew` with its room when the image
+  `ir.CxIrImageStore`, made by `CxIrVirtualMachineMakeFof` with its room when the image
   enables the library (D153). `OpcodeCxirCxProgramImageRun` runs an image on
-  the second machine of `vm.ImageRunner`, made at the same time, and shares
+  the second machine of `vm.CxIrImageExecutor`, made at the same time, and shares
   the output buffer, so a full output or a flush of the image stops the
   first machine at that instruction, which goes on with the image after
-  `Resume`. That machine has no runner, so an image cannot run another.
+  `CxIrVirtualMachineRunResumeFon`. That machine has no runner, so an image cannot run another.
 * `Machine.MachineCompiler` runs the opcodes of sys/compiler, a
-  `vm.CompilerOpcodeRunner` cx gives the machine, since vm does not link the
+  `vm.CompilerOpcodeExecutor` cx gives the machine, since vm does not link the
   Go compiler (D152). A machine without one stops at a compiler opcode with
-  `StopOpcodeInvalid`. The store is made for an image that enables
-  `compiler` as for `cxir`, and `vm.ImageRunner` refuses an image that
+  `CxIrRunStopCodeOpcodeInvalid`. The store is made for an image that enables
+  `compiler` as for `cxir`, and `vm.CxIrImageExecutor` refuses an image that
   enables `compiler`, so its machine never needs a runner.
-  `cxir.CxProgramImageRelease` frees a slot of the store, whose next image
+  `cxir.CxIrImageReleaseFon` frees a slot of the store, whose next image
   Gid takes the next generation.
-* The memory of a machine ends with `ir.ImageCheckTailSizeBytes` zero bytes
+* The memory of a machine ends with `ir.CxIrImageCheckTailSizeBytes` zero bytes
   after the scratch, which no instruction of a lowered program reaches.
 
 ### Heap
@@ -971,21 +976,21 @@ compares the stack, the data segment and the heap up to the heap pointer,
 once with the default heap and once with `-heap-initial 0`, where both loops
 collect after every expression that allocates.
 
-* `lower.Program` lowers the program once without a heap. When a function
+* `lower.CxAstToCxIrImageConvertFof` lowers the program once without a heap. When a function
   used the heap it lowers it again with the scratch after `ImageHeapSizeBytes`
   bytes, so a program without a heap keeps its small memory, as on a
   microcontroller.
 * `OpcodeAddressSliceIndexStatic` and `OpcodeAddressSliceIndex` read the
   slice object a slice variable points to and write the address of an
   element, after the index check of `finalOffsetSliceIndexes`. A negative
-  index is `StopIndexNegative` and an index at or past the length
-  `StopIndexOutOfRange`, the codes of the old loop.
+  index is `CxIrRunStopCodeIndexNegative` and an index at or past the length
+  `CxIrRunStopCodeIndexOutOfRange`, the codes of the old loop.
 * The compiler gives the index of a slice field, as in `t.nodes[i]`, a
   pointer step and an array step of length 0. The old loop adds the index
   unchecked and then moves into the slice object and checks it, which is the
   address and the check of `OpcodeAddressSliceIndex`, so the lowering emits
   that. A nil slice field differs: the old loop reads memory near address 0
-  with no error, and vm stops with `StopIndexOutOfRange`.
+  with no error, and vm stops with `CxIrRunStopCodeIndexOutOfRange`.
 * `OpcodeSliceLength` reads the length of a slice and `OpcodeStrLength` the
   size of a str. `len` of an array is `OpcodeI32Constant`, as its type gives
   it.
@@ -1006,12 +1011,12 @@ collect after every expression that allocates.
   collector is the `vm.HeapCollector` the host gives the machine, which
   builds the root table from its frames, see
   [GarbageCollector.md](GarbageCollector.md#the-vm).
-* An allocation past the heap cap is `StopHeapExhausted`, printed with the
+* An allocation past the heap cap is `CxIrRunStopCodeHeapExhausted`, printed with the
   message of the out of memory error of the old loop.
 * The type table of reflect lies after the heap cap, `ImageTypeTable`, as the
   heap starts where the data segment of the program ends.
 * An image file holds no root table, so `cx build --target=image` refuses a
-  program with a heap, and `ImageCheck` refuses a heap opcode in an image
+  program with a heap, and `CxIrImageCheckFon` refuses a heap opcode in an image
   without one. `cx build --target=llvm` refuses it too, as the C runtime has
   no heap yet.
 
@@ -1022,20 +1027,20 @@ segment for a literal and on the heap otherwise, as in the old loop. The
 executor tells the str operations apart by image opcode, never by a name.
 
 * `OpcodeStrEqual`, `OpcodeStrEqualByPointer` and `OpcodeStrOrdering` are
-  `string.EqualityByByteValue`, `string.EqualityByHeapPointer` and
-  `string.OrderingByByteValue`. `OpcodeTestStrEqual` is `test` of two strs,
+  `string.BytesEqualToCheckFof`, `string.HeapPointerEqualToCheckFof` and
+  `string.BytesOrderCompareFof`. `OpcodeTestStrEqual` is `test` of two strs,
   which `assert` compares by their bytes when the first input is a str.
   `OpcodeTestEqual` keeps comparing every other value by its memory.
-* `OpcodeStrConcatenation` is `string.Concatenation`. It allocates the new
+* `OpcodeStrConcatenation` is `string.StringsConcatenateFof`. It allocates the new
   str as `StrConcatSet` does, so `OpcodeHeapCollect` follows it.
-* `string.ByteLength` is `OpcodeStrLength`, `string.ByteIndexOfFirstSubstring`
-  is `OpcodeStrIndex`, and `string.ParseDecimalI32`, `string.ParseDecimalI64`
-  and `string.ParseFloatF64` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
-  and `OpcodeStrParseF64`. Text that does not parse is `StopStrParseInvalid`,
+* `string.ByteCountReadFof` is `OpcodeStrLength`, `string.SubstringFirstByteIndexFindFof`
+  is `OpcodeStrIndex`, and `string.DecimalStringToI32ConvertFof`, `string.DecimalStringToI64ConvertFof`
+  and `string.NumberStringToF64ConvertFof` are `OpcodeStrParseI32`, `OpcodeStrParseI64`
+  and `OpcodeStrParseF64`. Text that does not parse is `CxIrRunStopCodeStrParseInvalid`,
   the code and message of the old loop.
-* `string.BytesOfString` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
+* `string.StringToBytesConvertFof` is `OpcodeSliceOfStr`, a new `[]ui8` whose capacity
   is its length, or a nil slice for an empty str, as `OpStrBytesOfString`.
-* `string.SubstringByByteRange` writes its range to the format buffer with
+* `string.SubstringByByteRangeMakeFof` writes its range to the format buffer with
   `OpcodeFormatSubstr`, after the range check of `OpStrSubstr`, and
   `i32.str` and `i64.str` write the decimal text with `OpcodeFormatValue`.
   `OpcodeStrOfFormat` then makes the str, as for `sprintf`.
@@ -1048,13 +1053,13 @@ executor tells the str operations apart by image opcode, never by a name.
   leaving the bytes `StrBytesSet` would leave. Its output address is
   computed before the pieces, as the old loop computes it before it runs.
 * `%v` of a whole array, slice, struct or pointer is a print plan, the nodes
-  of `ir.PrintPlanKind` that `PrintableValueAppend` walks for the type of
+  of `ir.CxIrPrintPlanNodeTypeCode` that `PrintableValueAppend` walks for the type of
   the value, built at lower time and kept in `ImageText`.
   `OpcodePrintPlan` and `OpcodeFormatPlan` follow the plan from the address
   of the value and print what the old loop prints, with the same checks
   against the end of memory. A struct a field points back to is a
   reference to its node. A print longer than the room in the output stops
-  with `StopOutputFull` and prints the rest after the caller drains it.
+  with `CxIrRunStopCodeOutputFull` and prints the rest after the caller drains it.
 * A program that prints a plan gets a heap, so image files and
   `--target=llvm` refuse it, and `--target=llvm` refuses the other str
   opcodes, which have no native form yet.
@@ -1064,21 +1069,21 @@ executor tells the str operations apart by image opcode, never by a name.
 The calls the micro agents make to the host run on vm outside the fast loop.
 Each is its own image opcode, and the fast loop does not change.
 
-* `time.UnixNano` and `time.UnixMilli` are `OpcodeTimeUnixNano` and
+* `time.UnixTimeInNanosecondsReadFof` and `time.UnixTimeInMillisecondsReadFof` are `OpcodeTimeUnixNano` and
   `OpcodeTimeUnixMilli`, which read the host clock as the old loop does.
-  `os.Exit` is `OpcodeOsExit`, which stops with `StopProgramExit`. The host
+  `os.CxIrRunExitFon` is `OpcodeOsExit`, which stops with `CxIrRunStopCodeExit`. The host
   writes the output and ends the run with its code, also from `*init`.
   These three are the host opcodes, `ir.OpcodeHost`, and
   `cx build --target=llvm` refuses them.
-* `os.Create`, `os.ReadAllText`, `os.WriteStr`, `os.WriteUI8Slice` and
-  `os.Remove` are library opcodes on the block at sp. They clean the path
+* `os.FileCreateFon`, `os.FileTextReadFof`, `os.FileDescriptorStringWithByteCountWriteFon`, `os.FileDescriptorUi8SliceWriteFon` and
+  `os.FileRemoveFon` are library opcodes on the block at sp. They clean the path
   as the old loop does and run a host command on `MachineHostProvider`.
   `OpcodeFileReadAllText` writes its str to the heap. A failed read leaves
   the str output as it was, because the lowering copies the value of the
   variable into the block before the call.
-* `osproc.Run`, called through `LibraryCall`, is `OpcodeOsprocRun`.
+* `osproc.CommandWithJoinedOutputExecuteFon`, called through `LibraryCall`, is `OpcodeOsprocRun`.
   `MachineProgramRun` runs it, which the host sets from
-  `CXProgram.ProgramOsprocRun`, the function the old loop runs. It has no
+  `CxIrRun.CxIrRunOsprocRun`, the function the old loop runs. It has no
   language opcode of its own, so an image file or a cxir run refuses it.
 * `os.Args` is filled by `Machine.ArgumentsWrite` after `*init` and before
   `main`, as `osArgsWrite` fills it, when the image has a heap. An image
@@ -1086,18 +1091,18 @@ Each is its own image opcode, and the fast loop does not change.
 
 ### Old loop operators
 
-A program that calls `sys/gl`, `sys/glfw`, `sys/js`, `os.Open` or a similar operator
+A program that calls `sys/gl`, `sys/glfw`, `sys/js`, `os.FileWithReadAccessOpenFon` or a similar operator
 with no vm form used to run whole on the old loop. Now a run in the process
 that compiled the program lowers such a call to `OpcodeOldLoopOperatorRun`,
 and the rest of the program runs on vm.
 
-* `lower.ProgramWithOldLoopOperators` lowers an operator of the file, graphics
+* `lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof` lowers an operator of the file, graphics
   or clock library, or a registered function without a vm form, to
   `OpcodeOldLoopOperatorRun` with `InstrN` the index of its atomic operator,
   followed by `OpcodeHeapCollect`.
   `programrun.ExecutorLowerWithOldLoopOperators` uses it for
   `--executor=auto` and `vm`. `cx build`, cxir and `--target=llvm` use
-  `lower.Program`, and `ImageCheck` refuses the opcode, as an image file has
+  `lower.CxAstToCxIrImageConvertFof`, and `CxIrImageCheckFon` refuses the opcode, as an image file has
   no program whose old loop could run it.
 * The image keeps the memory layout of the old loop: the same stack size,
   data segment and heap start, and frames at the same addresses. So the slow
@@ -1113,12 +1118,12 @@ and the rest of the program runs on vm.
   loop, with the frames of vm as roots.
 * A callback the operator makes, such as a key callback of `glfw.PollEvents`,
   runs on the old loop with its frame at the stack pointer of vm, as
-  `interpreter.Callback` runs it. It reads and extends the type table in the
+  `interpreter.CxFunctionInNestedLoopExecuteFon` runs it. It reads and extends the type table in the
   memory of vm, which `ExecutorVmRunMachine` gives the reflect, serialize and
   meta libraries of the old loop for the run, and the images of sys/cxir.
 * A runtime error or a panic in the handler stops vm with
-  `StopOldLoopOperatorFault`, and the error the old loop recorded prints at
-  the line of vm with its code. `os.Exit` and a stop request in a callback
+  `CxIrRunStopCodeOldLoopOperatorFault`, and the error the old loop recorded prints at
+  the line of vm with its code. `os.CxIrRunExitFon` and a stop request in a callback
   stop vm as they do on vm.
 * Output vm buffered is written before the call, so what the operator or a
   callback writes comes after it.
@@ -1133,24 +1138,24 @@ its type.
 * The old loop reads the gid, checks it against the function arena with
   `ast.FunctionValueTarget` and calls the function as a direct call would.
   A zero or stale gid stops the run with `call of a nil function value`.
-* `lower.ProgramWithOldLoopOperators` lowers the call to
+* `lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof` lowers the call to
   `OpcodeFunctionValueCall`, with `A` the slot of the value and the inputs
   copied to the parameter slots that every function of the same signature
   shares. Two functions of that signature with other slots fail the
   lowering with `ReasonCalleeLayout`. vm runs the opcode on its slow path:
   it reads the gid, checks the slot of the function, pushes a frame as
-  `OpcodeCall` does and stops with `StopFunctionValueNil` for a bad gid.
-* `lower.Program`, used by `cx build`, cxir and `--target=llvm`, fails with
-  `ReasonFunctionValueCallImage`, and `ImageCheck` refuses the opcode, as an
+  `OpcodeCall` does and stops with `CxIrRunStopCodeFunctionValueNil` for a bad gid.
+* `lower.CxAstToCxIrImageConvertFof`, used by `cx build`, cxir and `--target=llvm`, fails with
+  `ReasonFunctionValueCallImage`, and `CxIrImageCheckFon` refuses the opcode, as an
   image keeps no table of gids to call through.
 
 ### Constant size
 
 Every record the vm reads while it runs has a size fixed before the run
-([#418](https://github.com/skycoin/skycoin-cx/issues/418)). `ir.Instr` is
-32 bytes and `vm.Frame` 12, and the build fails when either changes. The
-frames are a fixed array of `ir.ImageCallDepthMax`, and the memory and output
-buffer are sized by `MachineNew`. The sizes are checked when the program is
+([#418](https://github.com/skycoin/skycoin-cx/issues/418)). `ir.CxIrInstruction` is
+32 bytes and `vm.CxIrVirtualMachineCallFrame` 12, and the build fails when either changes. The
+frames are a fixed array of `ir.CxIrImageCallDepthMax`, and the memory and output
+buffer are sized by `CxIrVirtualMachineMakeFof`. The sizes are checked when the program is
 built or loaded, never per instruction.
 
 The old loop still reads compiler records. Each field it reads that is a
@@ -1174,7 +1179,7 @@ field or the program runs on vm.
 | VMSIZE-019, 020, 022, 023, 025 | open | `CXArgument.Lengths`, `DereferenceOperations`, `Indexes`, `Fields`, `StructType` |
 | VMSIZE-026, 027 | open | `CXValue.TypeSignature`, `Expression` |
 | VMSIZE-028 | fixed | `CXProgram.Memory` is allocated once for the heap cap before the run (D42) |
-| VMSIZE-029 | open | `CXProgram.CallStack`, a slice sized once before the run |
+| VMSIZE-029 | open | `CxIrRun.CxIrRunCallStack`, a slice sized once before the run |
 | VMSIZE-030, 031 | open | the arenas and `CxIrState` managers |
 | VMSIZE-032, 033, 034 | off the run path | `CXProgram.Packages`, `ProgramError`, `ProgramInput`, `SysInitExpressions` |
 | VMSIZE-035 | open | `CXPackage` maps and `Globals`, read at the start of a run and by aff |
@@ -1185,9 +1190,9 @@ field or the program runs on vm.
 ### The image check
 
 vm trusts its image: an operand, a jump or a call outside the image would
-make Go panic. `ir.ImageCheck` is the loader check of an image that did
+make Go panic. `ir.CxIrImageCheckFon` is the loader check of an image that did
 not come from the compiler, which `cx-core-image` runs on every file and
-`cxir.CxProgramImageRun` on every image (decision D153). It allocates
+`cxir.CxIrImageExecuteFon` on every image (decision D153). It allocates
 nothing and refuses an image when
 
 * the data segment starts inside the stack, or the memory passes 4 GiB,
@@ -1204,10 +1209,10 @@ nothing and refuses an image when
 * a print reads text outside `ImageText`, or a library opcode is not in
   `ImageOperationsEnabled` (D119).
 
-`ir.ImageCheckNames`, which `cx-core-image` runs as well, checks that every
+`ir.CxIrImageNamesCheckFof`, which `cx-core-image` runs as well, checks that every
 line and variable names an entry of its name table, which only an error
 message reads. An image of sys/cxir keeps its names as name Gids of its
-`ir.ImageStore`, not in the string tables of `ir.Image`, so the run path of
+`ir.CxIrImageStore`, not in the string tables of `ir.CxIrImage`, so the run path of
 the library has no string (D139).
 
 Every program of `tests/` that lowers passes both.

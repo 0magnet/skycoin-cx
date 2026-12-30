@@ -17,5 +17,5 @@ func OpGlfwCallI32I32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 	function := cxfxCallbackI32I32Get(prgrm, inputs[0].I32Get(prgrm))
 	cxfxCallbackInputsI32(prgrm, 0, inputs[1].I32Get(prgrm))
 	cxfxCallbackInputsI32(prgrm, 1, inputs[2].I32Get(prgrm))
-	interpreter.Callback(prgrm, function, runStateOf(prgrm).CxfxCallbackInputs[:2])
+	interpreter.CxFunctionInNestedLoopExecuteFon(prgrm, function, runStateOf(prgrm).CxfxCallbackInputs[:2])
 }

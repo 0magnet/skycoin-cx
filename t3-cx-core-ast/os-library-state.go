@@ -21,8 +21,8 @@ type OsLibraryState struct {
 	// OsLibraryCommand and OsLibraryCommandResult are the host command of
 	// the file opcode that runs and its result, kept so a call allocates no
 	// command, docs/Sandbox.md section 2.
-	OsLibraryCommand       hostcommand.Command
-	OsLibraryCommandResult hostcommand.CommandResult
+	OsLibraryCommand       hostcommand.HostCommand
+	OsLibraryCommandResult hostcommand.HostCommandResult
 	// OsLibraryWriteBuffer holds the bytes a typed write encodes, reused
 	// from call to call.
 	OsLibraryWriteBuffer []byte

@@ -36,7 +36,8 @@ const heapStartsAtNoDataOutput = "0\n0\n0\n0\n4\n"
 // A program with no data segment kept its heap at 0, inside the stack,
 // because only PrimaryWrite set Heap.StartsAt (D213).
 func TestFunctionalHeapStartsAtDataEndWithoutData(t *testing.T) {
-	prgrm := serializeCompile(t, "nodata.cx", heapStartsAtNoDataSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	prgrm := serializeCompile(t, compileState, "nodata.cx", heapStartsAtNoDataSource)
 	if prgrm.Data.SizeBytes != 0 {
 		t.Fatalf("the program has %d bytes of data, want none", prgrm.Data.SizeBytes)
 	}
@@ -52,8 +53,8 @@ func TestFunctionalHeapStartsAtDataEndWithoutData(t *testing.T) {
 		t.Errorf("the old loop printed %q, want %q", out, heapStartsAtNoDataOutput)
 	}
 
-	prgrm = serializeCompile(t, "nodata.cx", heapStartsAtNoDataSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	prgrm = serializeCompile(t, compileState, "nodata.cx", heapStartsAtNoDataSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("the program stays on the old loop: %s", outside)
 	}

@@ -4,7 +4,7 @@ package fileopcodes
 
 import opcodetable "github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 
-// The run errors osproc.Run and the osproc.Run* opcodes return, the values of
+// The run errors osproc.CommandWithJoinedOutputExecuteFon and the osproc.CommandWithJoinedOutputExecuteFon* opcodes return, the values of
 // the osproc.RUN_* constants.
 const (
 	OsprocRunSuccess = iota
@@ -23,7 +23,7 @@ const (
 const constantCodeOsprocRunFirst = 0x3FFFF
 
 // OsprocConstantsInit registers the osproc.RUN_* constants through constantAdd,
-// actions.ConstI32Add in cx, which keeps the compiler out of the cx build
+// CompilerConstantTableI32AddFon in cx, which keeps the compiler out of the cx build
 // core.
 func OsprocConstantsInit(constantAdd func(code int, constantName opcodetable.CXBuiltinName, constantI32 int32)) {
 	runErrorNames := [...]opcodetable.CXBuiltinName{"SUCCESS", "EMPTY_CMD", "PANIC", "START_FAILED", "WAIT_FAILED", "TIMEOUT", "HANDLE_INVALID", "UNSUPPORTED", "HANDLE_TABLE_FULL"}

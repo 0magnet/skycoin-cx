@@ -21,13 +21,13 @@ func oldLoopOperatorTestRegister(t *testing.T) {
 	t.Helper()
 	extensionTestRegister(t)
 	oldLoopOperatorTestRegisterOnce.Do(func() {
-		if err := extension.LibraryRegister(extension.Library{LibraryFunctions: []extension.Function{
-			{FunctionName: "toyfault.Raise", FunctionInputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+		if err := extension.LibraryRegisterFon(extension.RegisteredLibraryDefinition{RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{
+			{RegisteredFunctionDefinitionName: "toyfault.Raise", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 				if inputs[0].I32Get(prgrm) > 2 {
 					ast.RuntimeFaultRaise(prgrm, errors.New("toy fault"))
 				}
 			}},
-			{FunctionName: "toyfault.Panic", FunctionInputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+			{RegisteredFunctionDefinitionName: "toyfault.Panic", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 				if inputs[0].I32Get(prgrm) > 2 {
 					panic("toy panic")
 				}
@@ -110,7 +110,7 @@ func step(i i32) {
 }
 
 func main() {
-	time.Sleep(1)
+	time.ClockMonotonicMillisecondsWaitFon(1)
 	i32.print(i32.rand(5, 6))
 	for i := 0; i < 5; i++ {
 		i32.print(i)
@@ -158,7 +158,7 @@ func oldLoopOperatorTestRun(t *testing.T, source string, args []string) (oldCode
 	run := func(executor string) (int, string) {
 		var output bytes.Buffer
 		arguments := append(append([]string{"--sandbox=" + dir, "--executor=" + executor}, args...), program)
-		code := ProgramRun(arguments, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output})
+		code := SourceFilesExecuteFon(arguments, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output})
 		return code, output.String()
 	}
 	oldCode, oldOutput = run("old")

@@ -24,14 +24,14 @@ const (
 	CxRunStateCodeOutputRoomWait CxRunStateCode = 9
 	// CxRunStateCodeOutputWrittenWait is a wait until the last byte is written.
 	CxRunStateCodeOutputWrittenWait CxRunStateCode = 10
-	// CxRunStateCodeTurnWait is a turn of the old loop that has ended, RunCompiled
+	// CxRunStateCodeNextStepsWait is a turn of the old loop that has ended, RunCompiled
 	// with a number of steps. The caller gives the next one.
-	CxRunStateCodeTurnWait CxRunStateCode = 12
+	CxRunStateCodeNextStepsWait CxRunStateCode = 12
 	// CxRunStateCodeImageEndWait is an image of sys/cxir that runs for the program.
 	CxRunStateCodeImageEndWait CxRunStateCode = 13
-	// CxRunStateCodeLibraryTurnWait is a wait for another run that uses a library
+	// CxRunStateCodeLibraryOfOtherRunWait is a wait for another run that uses a library
 	// with one state for the process.
-	CxRunStateCodeLibraryTurnWait CxRunStateCode = 14
+	CxRunStateCodeLibraryOfOtherRunWait CxRunStateCode = 14
 	// CxRunStateCodeTestFailureReport is a failed test that the caller prints.
 	CxRunStateCodeTestFailureReport CxRunStateCode = 17
 	// A run in one of the ended states never goes on.

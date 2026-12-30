@@ -36,24 +36,24 @@ const (
 
 // buildLlvmStops maps each stop of the emitted code to the vm stop it
 // copies.
-var buildLlvmStops = [llvm.StopCount]vm.Stop{
-	llvm.StopDivideByZero:             vm.StopDivideByZero,
-	llvm.StopStackOverflow:            vm.StopStackOverflow,
-	llvm.StopIndexNegative:            vm.StopIndexNegative,
-	llvm.StopAddressInvalid:           vm.StopAddressInvalid,
-	llvm.StopIndexOutOfRange:          vm.StopIndexOutOfRange,
-	llvm.StopCipherHashStateInvalid:   vm.StopCipherHashStateInvalid,
-	llvm.StopCipherHashStateTableFull: vm.StopCipherHashStateTableFull,
-	llvm.StopNetReplayRecordMismatch:  vm.StopNetReplayRecordMismatch,
+var buildLlvmStops = [llvm.CxIrLlvmModuleRunStopCodeCount]vm.CxIrRunStopCode{
+	llvm.CxIrLlvmModuleRunStopCodeDivideByZero:                   vm.CxIrRunStopCodeDivideByZero,
+	llvm.CxIrLlvmModuleRunStopCodeStackOverflow:                  vm.CxIrRunStopCodeStackOverflow,
+	llvm.CxIrLlvmModuleRunStopCodeIndexNegative:                  vm.CxIrRunStopCodeIndexNegative,
+	llvm.CxIrLlvmModuleRunStopCodeAddressInvalid:                 vm.CxIrRunStopCodeAddressInvalid,
+	llvm.CxIrLlvmModuleRunStopCodeIndexOutOfRange:                vm.CxIrRunStopCodeIndexOutOfRange,
+	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateInvalid:         vm.CxIrRunStopCodeCipherHashStateInvalid,
+	llvm.CxIrLlvmModuleRunStopCodeCipherHashStateTableFull:       vm.CxIrRunStopCodeCipherHashStateTableFull,
+	llvm.CxIrLlvmModuleRunStopCodeNetCommandOutputFileDifference: vm.CxIrRunStopCodeNetCommandOutputFileDifference,
 }
 
 // buildLlvmOptions gives the emitted code the exit codes and messages of vm.
-func buildLlvmOptions() llvm.Options {
-	options := llvm.Options{AssertCode: valuetypes.CXAssert}
+func buildLlvmOptions() llvm.CxIrLlvmModuleOptions {
+	options := llvm.CxIrLlvmModuleOptions{CxIrLlvmModuleOptionsAssertFailureExitCode: valuetypes.CXAssert}
 	for stop, vmStop := range buildLlvmStops {
-		code := vm.StopExitCodes[vmStop]
-		options.StopCodes[stop] = code
-		options.StopLines[stop] = llvm.StopLineText(ast.ErrorString(int(code))) + ", " + llvm.StopLineText(printer.VmStopDescription(vmStop))
+		code := vm.CxIrRunStopExitCodes[vmStop]
+		options.CxIrLlvmModuleOptionsStopExitCodes[stop] = code
+		options.CxIrLlvmModuleOptionsStopLineTexts[stop] = llvm.CxIrLlvmModuleRunStopLineText(ast.ErrorString(int(code))) + ", " + llvm.CxIrLlvmModuleRunStopLineText(printer.VmStopDescription(vmStop))
 	}
 	return options
 }
@@ -63,41 +63,40 @@ func buildLlvmOptions() llvm.Options {
 // which clang compiles from the IR, written beside it with .ll in place of
 // .exe, and the C runtime. A program outside the vm subset is refused with
 // the message vm gives.
-func buildLlvm(options buildOptions) int {
-	prgrm := astbuild.AST
+func buildLlvm(compileState *astbuild.CxCompileState, options buildOptions) int {
+	prgrm := compileState.CxCompileStateAst
 	core.LibrariesEnabledResolve(prgrm)
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
-	prgrm.CxIrState.StringPool.StringPoolFreeze()
+	prgrm.CXProgramCompileEndFon()
 	llvmOptions := buildLlvmOptions()
-	llvmOptions.Debug = options.buildOptionsDebug
-	llvmOptions.StackGuard = options.buildOptionsLlvmStackGuard
+	llvmOptions.CxIrLlvmModuleOptionsDebugMetadata = options.buildOptionsDebug
+	llvmOptions.CxIrLlvmModuleOptionsStackOverflowCheck = options.buildOptionsLlvmStackGuard
 	if options.buildOptionsLlvmStackBytesText != "" {
 		stackBytes, err := strconv.ParseUint(options.buildOptionsLlvmStackBytesText, 10, 64)
 		if err != nil || stackBytes == 0 {
 			return buildFail(fmt.Sprintf("--llvm-stack-bytes %q is not a positive number of bytes", options.buildOptionsLlvmStackBytesText))
 		}
-		llvmOptions.StackBytes = stackBytes
+		llvmOptions.CxIrLlvmModuleOptionsStackSizeInBytes = stackBytes
 	}
 	linker, problem := buildLlvmLinkerChoose(options)
 	if problem != "" {
 		return buildFail(problem)
 	}
-	tinygoLink := linker == buildLlvmLinkerCodeTinygo && !strings.HasSuffix(options.buildOptionsOutput.Text(), buildLlvmExtension)
+	tinygoLink := linker == buildLlvmLinkerCodeTinygo && !strings.HasSuffix(options.buildOptionsOutput.HostPathTextReadFof(), buildLlvmExtension)
 	if tinygoLink {
-		llvmOptions.EntryName = buildLlvmTinygoEntryName
+		llvmOptions.CxIrLlvmModuleOptionsMainFunctionName = buildLlvmTinygoEntryName
 	}
 	image, _, outside := programrun.ExecutorLower(prgrm)
 	if code := core.OperationRefused(prgrm); code != 0 {
 		// The program is refused before it runs, as cx refuses it, so its
 		// code needs no native form.
-		llvmOptions.RefusalLine, llvmOptions.RefusalCode = core.OperationRefusalLine(prgrm, code), valuetypes.CXRuntimeLibraryDisabled
-		image, outside = ir.Image{ImageEntryInit: ir.ImageFuncNone, ImageEntryMain: ir.ImageFuncNone}, ""
+		llvmOptions.CxIrLlvmModuleOptionsRefusalLineText, llvmOptions.CxIrLlvmModuleOptionsRefusalExitCode = core.OperationRefusalLine(prgrm, code), valuetypes.CXRuntimeLibraryDisabled
+		image, outside = ir.CxIrImage{CxIrImageEntryInit: ir.CxIrImageFunctionIndexNone, CxIrImageEntryMain: ir.CxIrImageFunctionIndexNone}, ""
 	}
 	if outside != "" {
 		fmt.Fprintf(os.Stderr, "cx build: cannot run on vm: %s\n", outside)
 		return valuetypes.CXRuntimeNotImplemented
 	}
-	if tinygoLink && image.ImageOperationsEnabled.OpcodeSetLibraryAny(opcodetable.LibraryCodeNet) {
+	if tinygoLink && image.CxIrImageOperationsEnabled.OpcodeSetLibraryAny(opcodetable.LibraryCodeNet) {
 		return buildFail("the program uses the net library, which --llvm-linker=tinygo leaves out")
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCompiler) {
@@ -109,7 +108,7 @@ func buildLlvm(options buildOptions) int {
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeCxir) {
 		return buildFail(buildLlvmCxirRefusal)
 	}
-	if image.ImageHeapSizeBytes != 0 || buildLlvmOpcodeUsed(&image, ir.OpcodeStr) {
+	if image.CxIrImageHeapSizeBytes != 0 || buildLlvmOpcodeUsed(&image, ir.OpcodeStr) {
 		return buildFail(buildLlvmHeapRefusal)
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeHost) {
@@ -118,14 +117,14 @@ func buildLlvm(options buildOptions) int {
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeFloatMathGo) {
 		return buildFail(buildLlvmFloatMathRefusal)
 	}
-	if llvmOptions.RefusalLine == "" {
+	if llvmOptions.CxIrLlvmModuleOptionsRefusalLineText == "" {
 		report, recursive := buildCallGraphReport(&image, options.buildOptionsDepthQuiet, options.buildOptionsRecursionRefuse)
 		fmt.Fprint(os.Stderr, report)
 		if recursive && options.buildOptionsRecursionRefuse {
 			return valuetypes.CXCompilationError
 		}
 	}
-	module, stats, err := llvm.Emit(&image, llvmOptions)
+	module, stats, err := llvm.CxIrLlvmModuleEmitFof(&image, llvmOptions)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "cx build: cannot build for llvm: %v\n", err)
 		return valuetypes.CXRuntimeNotImplemented
@@ -134,23 +133,23 @@ func buildLlvm(options buildOptions) int {
 		buildLlvmStatsPrint(stats)
 	}
 	output := options.buildOptionsOutput
-	if strings.HasSuffix(output.Text(), buildLlvmExtension) {
-		if err := os.WriteFile(output.Text(), module, 0o644); err != nil {
+	if strings.HasSuffix(output.HostPathTextReadFof(), buildLlvmExtension) {
+		if err := os.WriteFile(output.HostPathTextReadFof(), module, 0o644); err != nil {
 			return buildFail(err.Error())
 		}
 		return valuetypes.CXSuccess
 	}
-	modulePath, err := hostpath.BuiltProgramFileNew(strings.TrimSuffix(output.Text(), ".exe") + buildLlvmExtension)
+	modulePath, err := hostpath.CxBuildOutputFileMakeFof(strings.TrimSuffix(output.HostPathTextReadFof(), ".exe") + buildLlvmExtension)
 	if err != nil {
-		return buildFail(fmt.Sprintf("the LLVM module beside -o %s: %v", output.Text(), err))
+		return buildFail(fmt.Sprintf("the LLVM module beside -o %s: %v", output.HostPathTextReadFof(), err))
 	}
-	if err := os.WriteFile(modulePath.Text(), module, 0o644); err != nil {
+	if err := os.WriteFile(modulePath.HostPathTextReadFof(), module, 0o644); err != nil {
 		return buildFail(err.Error())
 	}
 	if tinygoLink {
 		return buildLlvmTinygoNative(modulePath, output, options.buildOptionsLlvmTinygoTarget, options.buildOptionsDebug)
 	}
-	return buildLlvmNative(modulePath, output, options.buildOptionsDebug, buildLlvmOutputThread(image.ImageOutputMode))
+	return buildLlvmNative(modulePath, output, options.buildOptionsDebug, buildLlvmOutputThread(image.CxIrImageOutputMode))
 }
 
 // buildLlvmExtension ends the file name of LLVM IR.
@@ -176,30 +175,30 @@ func buildLlvmClang() string {
 // buildLlvmTemporaryDirectoryMake makes a directory for the files of one
 // native build under the temporary directory of the system, named by
 // pattern, and refuses one that is not a valid host path.
-func buildLlvmTemporaryDirectoryMake(pattern string) (hostpath.Path, error) {
+func buildLlvmTemporaryDirectoryMake(pattern string) (hostpath.HostPath, error) {
 	directoryText, err := os.MkdirTemp("", pattern)
 	if err != nil {
-		return hostpath.Path{}, err
+		return hostpath.HostPath{}, err
 	}
-	directory, err := hostpath.PathNew(directoryText)
+	directory, err := hostpath.HostPathMakeFof(directoryText)
 	if err != nil {
-		return hostpath.Path{}, errors.Join(fmt.Errorf("temporary directory: %w", err), os.RemoveAll(directoryText))
+		return hostpath.HostPath{}, errors.Join(fmt.Errorf("temporary directory: %w", err), os.RemoveAll(directoryText))
 	}
 	return directory, nil
 }
 
 // buildLlvmNative compiles the module at modulePath and links it with the
 // C runtime into the executable output.
-func buildLlvmNative(modulePath hostpath.BuiltProgramFile, output hostpath.BuiltProgramFile, debug bool, thread bool) int {
+func buildLlvmNative(modulePath hostpath.CxBuildOutputFile, output hostpath.CxBuildOutputFile, debug bool, thread bool) int {
 	clang := buildLlvmClang()
 	if clang == "" {
-		return buildFail(fmt.Sprintf("wrote %s but found no clang to compile it into %s, install clang or TinyGo, set %s or give an output ending in .ll", modulePath.Text(), output.Text(), buildLlvmClangEnv))
+		return buildFail(fmt.Sprintf("wrote %s but found no clang to compile it into %s, install clang or TinyGo, set %s or give an output ending in .ll", modulePath.HostPathTextReadFof(), output.HostPathTextReadFof(), buildLlvmClangEnv))
 	}
 	directory, err := buildLlvmTemporaryDirectoryMake("cx-llvm-")
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	defer os.RemoveAll(directory.Text())
+	defer os.RemoveAll(directory.HostPathTextReadFof())
 	var defines []string
 	if thread && runtime.GOOS != "windows" {
 		// The writing thread of thread mode, see runtime.c.txt. Windows
@@ -210,7 +209,7 @@ func buildLlvmNative(modulePath hostpath.BuiltProgramFile, output hostpath.Built
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	args := append([]string{"-O2", "-w", "-o", output.Text(), modulePath.Text(), runtimePath}, defines...)
+	args := append([]string{"-O2", "-w", "-o", output.HostPathTextReadFof(), modulePath.HostPathTextReadFof(), runtimePath}, defines...)
 	if debug {
 		args = append(args, "-g")
 	}
@@ -231,12 +230,12 @@ func buildLlvmNative(modulePath hostpath.BuiltProgramFile, output hostpath.Built
 
 // buildLlvmStatsPrint lists each scalar opcode of the module by how it was
 // emitted, inline or as a runtime call, then the totals.
-func buildLlvmStatsPrint(stats llvm.Stats) {
-	seen := map[ir.Opcode]bool{}
-	for op := range stats.StatsInline {
+func buildLlvmStatsPrint(stats llvm.CxIrLlvmModuleInstructionCounts) {
+	seen := map[ir.CxIrOpcode]bool{}
+	for op := range stats.CxIrLlvmModuleInstructionCountsInline {
 		seen[op] = true
 	}
-	for op := range stats.StatsFallback {
+	for op := range stats.CxIrLlvmModuleInstructionCountsFallback {
 		seen[op] = true
 	}
 	ops := make([]int, 0, len(seen))
@@ -246,13 +245,13 @@ func buildLlvmStatsPrint(stats llvm.Stats) {
 	sort.Ints(ops)
 	inline, fallback := 0, 0
 	for _, op := range ops {
-		o := ir.Opcode(op)
-		inline += stats.StatsInline[o]
-		fallback += stats.StatsFallback[o]
-		fmt.Fprintf(os.Stderr, "llvm %s inline %d runtime %d\n", llvm.OpcodeName(o), stats.StatsInline[o], stats.StatsFallback[o])
+		o := ir.CxIrOpcode(op)
+		inline += stats.CxIrLlvmModuleInstructionCountsInline[o]
+		fallback += stats.CxIrLlvmModuleInstructionCountsFallback[o]
+		fmt.Fprintf(os.Stderr, "llvm %s inline %d runtime %d\n", llvm.OpcodeName(o), stats.CxIrLlvmModuleInstructionCountsInline[o], stats.CxIrLlvmModuleInstructionCountsFallback[o])
 	}
 	fmt.Fprintf(os.Stderr, "llvm scalar inline %d runtime %d, other runtime calls %d, frame regions alloca %d memory %d\n",
-		inline, fallback, stats.StatsRuntime, stats.StatsAlloca, stats.StatsShadow)
+		inline, fallback, stats.CxIrLlvmModuleInstructionCountsRuntime, stats.CxIrLlvmModuleInstructionCountsAlloca, stats.CxIrLlvmModuleInstructionCountsShadow)
 }
 
 // buildLlvmRuntime returns the C runtime compiled by clang, an object kept in
@@ -260,8 +259,8 @@ func buildLlvmStatsPrint(stats llvm.Stats) {
 // only the first native build compiles it. Without a cache, or with one that
 // is not a valid host path, it returns the C source written to directory,
 // which clang then compiles with the module.
-func buildLlvmRuntime(clang string, directory hostpath.Path, defines []string) (string, error) {
-	source := filepath.Join(directory.Text(), llvm.RuntimeFileName)
+func buildLlvmRuntime(clang string, directory hostpath.HostPath, defines []string) (string, error) {
+	source := filepath.Join(directory.HostPathTextReadFof(), llvm.RuntimeFileName)
 	if err := os.WriteFile(source, llvm.RuntimeC, 0o644); err != nil {
 		return "", err
 	}
@@ -274,14 +273,14 @@ func buildLlvmRuntime(clang string, directory hostpath.Path, defines []string) (
 		key = append(append(key, define...), 0)
 	}
 	hash := digest.CxHashOfBytes(append(key, llvm.RuntimeC...))
-	runtimeObjectPath, err := hostpath.PathNew(filepath.Join(cache, "cx", "llvm-runtime-"+hex.EncodeToString(hash[:8])+".o"))
+	runtimeObjectPath, err := hostpath.HostPathMakeFof(filepath.Join(cache, "cx", "llvm-runtime-"+hex.EncodeToString(hash[:8])+".o"))
 	if err != nil {
 		return source, nil
 	}
-	if _, err := os.Stat(runtimeObjectPath.Text()); err == nil {
-		return runtimeObjectPath.Text(), nil
+	if _, err := os.Stat(runtimeObjectPath.HostPathTextReadFof()); err == nil {
+		return runtimeObjectPath.HostPathTextReadFof(), nil
 	}
-	runtimeObjectDirectoryText := filepath.Dir(runtimeObjectPath.Text())
+	runtimeObjectDirectoryText := filepath.Dir(runtimeObjectPath.HostPathTextReadFof())
 	if err := os.MkdirAll(runtimeObjectDirectoryText, 0o755); err != nil {
 		return source, nil
 	}
@@ -299,17 +298,17 @@ func buildLlvmRuntime(clang string, directory hostpath.Path, defines []string) (
 		os.Remove(partial)
 		return "", fmt.Errorf("%s: compiling the runtime: %v", clang, err)
 	}
-	if err := os.Rename(partial, runtimeObjectPath.Text()); err != nil {
+	if err := os.Rename(partial, runtimeObjectPath.HostPathTextReadFof()); err != nil {
 		os.Remove(partial)
 		return source, nil
 	}
-	return runtimeObjectPath.Text(), nil
+	return runtimeObjectPath.HostPathTextReadFof(), nil
 }
 
 // buildLlvmOutputThread reports whether mode writes the output from a
 // second thread, which a native program starts (decision D142).
-func buildLlvmOutputThread(mode output.Mode) bool {
-	return mode == output.ModeThread
+func buildLlvmOutputThread(mode output.CxIrRunOutputMode) bool {
+	return mode == output.CxIrRunOutputModeThread
 }
 
 // buildLlvmCxirRefusal is why a program that calls sys/cxir has no native
@@ -325,9 +324,9 @@ const buildLlvmHostAbiRefusal = "the program uses the cx-host-abi library, which
 // form yet: the C runtime has no heap, append, collector or len of a str.
 const buildLlvmHeapRefusal = "the program uses the heap or a str operation, which have no native form yet, run it with cx"
 
-// buildLlvmHostRefusal is why a program that reads the clock or calls os.Exit
+// buildLlvmHostRefusal is why a program that reads the clock or calls os.CxIrRunExitFon
 // has no native program yet.
-const buildLlvmHostRefusal = "the program reads the clock or calls os.Exit, which have no native form yet, run it with cx"
+const buildLlvmHostRefusal = "the program reads the clock or calls os.CxIrRunExitFon, which have no native form yet, run it with cx"
 
 // buildLlvmFloatMathRefusal is why a program that calls float math such as
 // f64.sin has no native form yet: the C library can differ from Go's math in
@@ -341,10 +340,10 @@ const buildLlvmCompilerRefusal = "the program uses the compiler library, which h
 
 // buildLlvmOpcodeUsed reports whether image has an opcode of library, which
 // reports whether an opcode is one of its own.
-func buildLlvmOpcodeUsed(image *ir.Image, library func(ir.Opcode) bool) bool {
-	for i := range image.ImageFuncs {
-		for _, in := range image.ImageFuncs[i].FuncCode {
-			if library(in.InstrOpcode) {
+func buildLlvmOpcodeUsed(image *ir.CxIrImage, library func(ir.CxIrOpcode) bool) bool {
+	for i := range image.CxIrImageFunctions {
+		for _, in := range image.CxIrImageFunctions[i].CxIrFunctionCode {
+			if library(in.CxIrInstructionOpcode) {
 				return true
 			}
 		}

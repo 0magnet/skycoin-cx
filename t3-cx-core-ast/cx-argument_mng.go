@@ -26,8 +26,8 @@ type CXArgumentMng struct {
 	CXArgumentMngRunInvariant     *assert.RunInvariantState // the run a failed check ends
 }
 
-// CXArgumentMngInit sets the Cap and whether the manager may grow.
-func (manager *CXArgumentMng) CXArgumentMngInit(run *assert.RunInvariantState, capacity int, growable bool) {
+// CXArgumentMngInitializeFon sets the Cap and whether the manager may grow.
+func (manager *CXArgumentMng) CXArgumentMngInitializeFon(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.CXArgumentMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(run, CXArgumentGidTypeTag, manager.CXArgumentMngLen, capacity)
 	}
@@ -40,37 +40,37 @@ func (manager *CXArgumentMng) CXArgumentMngInit(run *assert.RunInvariantState, c
 	}
 }
 
-// CXArgumentAlloc returns the Gid of a new zero CXArgument. It never moves an
+// CXArgumentAllocateFon returns the Gid of a new zero CXArgument. It never moves an
 // object, so a Get pointer stays valid until the next grow boundary. A full
 // growable manager adds an overflow page, a full fixed one asserts.
-func (manager *CXArgumentMng) CXArgumentAlloc() CXArgumentGid {
+func (manager *CXArgumentMng) CXArgumentAllocateFon() CXArgumentGid {
 	var index uint32
 	if free := len(manager.CXArgumentMngFree); free > 0 {
 		index = manager.CXArgumentMngFree[free-1]
 		manager.CXArgumentMngFree = manager.CXArgumentMngFree[:free-1]
 	} else {
 		if int(manager.CXArgumentMngNext) == len(manager.CXArgumentMngGenerations) {
-			manager.CXArgumentMngOverflowAdd()
+			manager.CXArgumentMngOverflowPageAddFon()
 		}
 		index = manager.CXArgumentMngNext
 		manager.CXArgumentMngNext++
 		manager.CXArgumentMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	*manager.CXArgumentMngSlot(index) = CXArgument{}
+	*manager.CXArgumentMngSlotReadFof(index) = CXArgument{}
 	manager.CXArgumentMngLive[index] = true
 	manager.CXArgumentMngLen++
 	if manager.CXArgumentMngLen != int(manager.CXArgumentMngNext)-len(manager.CXArgumentMngFree)-int(manager.CXArgumentMngRetired) {
-		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentAlloc: Len %d is not the live slot count", manager.CXArgumentMngLen)))
+		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentAllocateFon: Len %d is not the live slot count", manager.CXArgumentMngLen)))
 	}
 	return CXArgumentGid(objmodel.GidCompose(manager.CXArgumentMngRunInvariant, CXArgumentGidTypeTag, manager.CXArgumentMngGenerations[index], index))
 }
 
-// CXArgumentMngOverflowAdd adds an overflow page to a full manager. A fixed
+// CXArgumentMngOverflowPageAddFon adds an overflow page to a full manager. A fixed
 // manager or one at objmodel.GidCapMax asserts.
-func (manager *CXArgumentMng) CXArgumentMngOverflowAdd() {
+func (manager *CXArgumentMng) CXArgumentMngOverflowPageAddFon() {
 	capacity := len(manager.CXArgumentMngGenerations)
 	if !manager.CXArgumentMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentAlloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentAllocateFon on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXArgumentMngOverflow) == 0 {
 		manager.CXArgumentMngOverflowPageSize = max(len(manager.CXArgumentMngObjects)/4, 16)
@@ -82,36 +82,36 @@ func (manager *CXArgumentMng) CXArgumentMngOverflowAdd() {
 	manager.CXArgumentMngLive = append(manager.CXArgumentMngLive, make([]bool, slots)...)
 }
 
-// CXArgumentMngSlot returns the object in slot index, below the Cap, without
+// CXArgumentMngSlotReadFof returns the object in slot index, below the Cap, without
 // checking that it is live.
-func (manager *CXArgumentMng) CXArgumentMngSlot(index uint32) *CXArgument {
+func (manager *CXArgumentMng) CXArgumentMngSlotReadFof(index uint32) *CXArgument {
 	if objects := manager.CXArgumentMngObjects; uint64(index) < uint64(len(objects)) {
 		return &objects[index]
 	}
-	return manager.CXArgumentMngOverflowSlot(index)
+	return manager.CXArgumentMngOverflowPageSlotReadFof(index)
 }
 
-// CXArgumentMngOverflowSlot returns the object in slot index of an overflow page.
-func (manager *CXArgumentMng) CXArgumentMngOverflowSlot(index uint32) *CXArgument {
+// CXArgumentMngOverflowPageSlotReadFof returns the object in slot index of an overflow page.
+func (manager *CXArgumentMng) CXArgumentMngOverflowPageSlotReadFof(index uint32) *CXArgument {
 	offset := int(index) - len(manager.CXArgumentMngObjects)
 	pageSize := manager.CXArgumentMngOverflowPageSize
 	return &manager.CXArgumentMngOverflow[offset/pageSize][offset%pageSize]
 }
 
-// CXArgumentRelease zeroes the object and frees its slot. The slot's
+// CXArgumentReleaseFon zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
-func (manager *CXArgumentMng) CXArgumentRelease(gid CXArgumentGid) {
+func (manager *CXArgumentMng) CXArgumentReleaseFon(gid CXArgumentGid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXArgumentGidTypeTag || uint64(index) >= uint64(len(manager.CXArgumentMngLive)) ||
 		!manager.CXArgumentMngLive[index] || manager.CXArgumentMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(manager.CXArgumentMngRunInvariant, int64(gid), CXArgumentGidTypeTag, len(manager.CXArgumentMngLive))
 		if !manager.CXArgumentMngLive[index] {
-			assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentRelease of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentReleaseFon of slot %d, which is not live, a double release", index)))
 		}
-		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXArgumentMngGenerations[index])))
+		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentReleaseFon of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXArgumentMngGenerations[index])))
 	}
-	*manager.CXArgumentMngSlot(index) = CXArgument{}
+	*manager.CXArgumentMngSlotReadFof(index) = CXArgument{}
 	manager.CXArgumentMngLive[index] = false
 	manager.CXArgumentMngGenerations[index]++
 	if manager.CXArgumentMngGenerations[index] == objmodel.GidGenerationLast {
@@ -121,37 +121,37 @@ func (manager *CXArgumentMng) CXArgumentRelease(gid CXArgumentGid) {
 	}
 	manager.CXArgumentMngLen--
 	if manager.CXArgumentMngLen < 0 || manager.CXArgumentMngLen != int(manager.CXArgumentMngNext)-len(manager.CXArgumentMngFree)-int(manager.CXArgumentMngRetired) {
-		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentRelease: Len %d is not the live slot count", manager.CXArgumentMngLen)))
+		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentReleaseFon: Len %d is not the live slot count", manager.CXArgumentMngLen)))
 	}
 }
 
-// CXArgumentGet returns a borrowed pointer to the object. It is stale after the
+// CXArgumentReadFof returns a borrowed pointer to the object. It is stale after the
 // next grow boundary or a Release of gid.
-func (manager *CXArgumentMng) CXArgumentGet(gid CXArgumentGid) *CXArgument {
+func (manager *CXArgumentMng) CXArgumentReadFof(gid CXArgumentGid) *CXArgument {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXArgumentGidTypeTag || uint64(index) >= uint64(len(manager.CXArgumentMngLive)) ||
 		!manager.CXArgumentMngLive[index] || manager.CXArgumentMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidGetFailureReport(manager.CXArgumentMngRunInvariant, int64(gid), CXArgumentGidTypeTag, len(manager.CXArgumentMngLive), manager.CXArgumentMngLive, manager.CXArgumentMngGenerations)
 	}
-	return manager.CXArgumentMngSlot(index)
+	return manager.CXArgumentMngSlotReadFof(index)
 }
 
-// CXArgumentLen is the number of live objects.
-func (manager *CXArgumentMng) CXArgumentLen() int {
+// CXArgumentCountReadFof is the number of live objects.
+func (manager *CXArgumentMng) CXArgumentCountReadFof() int {
 	return manager.CXArgumentMngLen
 }
 
-// CXArgumentCap is the number of slots, retired ones and overflow pages
+// CXArgumentSlotCountReadFof is the number of slots, retired ones and overflow pages
 // included.
-func (manager *CXArgumentMng) CXArgumentCap() int {
+func (manager *CXArgumentMng) CXArgumentSlotCountReadFof() int {
 	return len(manager.CXArgumentMngGenerations)
 }
 
-// CXArgumentMngGrowBoundary merges the overflow pages into one array that
+// CXArgumentMngOverflowPagesMergeFon merges the overflow pages into one array that
 // holds every slot used so far plus a quarter more, and returns the old and
 // new len of the array. It moves the array, so it runs only where no Get
 // pointer is held.
-func (manager *CXArgumentMng) CXArgumentMngGrowBoundary() (int, int) {
+func (manager *CXArgumentMng) CXArgumentMngOverflowPagesMergeFon() (int, int) {
 	stored := len(manager.CXArgumentMngObjects)
 	if len(manager.CXArgumentMngOverflow) == 0 {
 		return stored, stored
@@ -175,11 +175,11 @@ func (manager *CXArgumentMng) CXArgumentMngGrowBoundary() (int, int) {
 	return stored, int(grown)
 }
 
-// CXArgumentMngTeardown asserts that Len is 0 and drops the arrays, which leaves
+// CXArgumentMngArraysReleaseFon asserts that Len is 0 and drops the arrays, which leaves
 // Cap at 0.
-func (manager *CXArgumentMng) CXArgumentMngTeardown() {
+func (manager *CXArgumentMng) CXArgumentMngArraysReleaseFon() {
 	if manager.CXArgumentMngLen != 0 {
-		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentMngTeardown with %d live objects, a leak", manager.CXArgumentMngLen)))
+		assert.RunInvariantTrue(manager.CXArgumentMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXArgumentMngArraysReleaseFon with %d live objects, a leak", manager.CXArgumentMngLen)))
 	}
 	*manager = CXArgumentMng{}
 }

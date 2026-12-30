@@ -11,7 +11,7 @@ import (
 )
 
 // fileSystemBacking is the websh file backing over the sandbox backing of
-// the run. Every name passes sandbox.PathClean before it reaches the backing,
+// the run. Every name passes sandbox.CxProgramFilePathInBufferMakeFon before it reaches the backing,
 // so no name leaves its root, and the OS backing resolves it in an os.Root,
 // which keeps symlinks inside too.
 type fileSystemBacking struct {
@@ -23,11 +23,11 @@ func fileSystemBackingPath(relativePath string) (sandbox.FileSystemPathText, err
 	if relativePath == "." {
 		return sandbox.FileSystemPathText(relativePath), nil
 	}
-	cleaned, fileError := sandbox.PathClean(nil, []byte(relativePath))
+	cleaned, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, []byte(relativePath))
 	if fileError != nil {
 		return "", &fs.PathError{Op: "open", Path: "/" + relativePath, Err: fs.ErrPermission}
 	}
-	return sandbox.FileSystemPathText(cleaned.Text()), nil
+	return sandbox.FileSystemPathText(cleaned.CxProgramFilePathTextReadFof()), nil
 }
 
 // FileOpen opens relativePath in the sandbox backing.
@@ -78,7 +78,7 @@ func (backing fileSystemBacking) DirectoryEntriesRead(relativePath string) ([]ba
 	}
 	backingEntries := make([]backingfs.Entry, len(entries))
 	for i, entry := range entries {
-		backingEntries[i] = backingfs.Entry{Name: string(entry.FileSystemEntryName), Directory: entry.FileSystemEntryDirectory}
+		backingEntries[i] = backingfs.Entry{Name: string(entry.FileSystemDirectoryEntryName), Directory: entry.FileSystemDirectoryEntryDirectory}
 	}
 	return backingEntries, nil
 }

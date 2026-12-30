@@ -11,12 +11,12 @@ import (
 )
 
 // programRunStateWait reads the state of a run until it is code.
-func programRunStateWait(t *testing.T, reader *ProgramRunStateReader, code runstate.CxRunStateCode) {
+func programRunStateWait(t *testing.T, reader *SourceFilesExecuteStateReader, code runstate.CxRunStateCode) {
 	t.Helper()
 	deadline := time.Now().Add(30 * time.Second)
-	for reader.ProgramRunStateReaderCodeRead() != code {
+	for reader.SourceFilesExecuteStateReaderCodeReadFof() != code {
 		if time.Now().After(deadline) {
-			t.Fatalf("the run is in state %q, want %q", runstate.CxRunStateCodeNameOf(reader.ProgramRunStateReaderCodeRead()), runstate.CxRunStateCodeNameOf(code))
+			t.Fatalf("the run is in state %q, want %q", runstate.CxRunStateCodeNameOf(reader.SourceFilesExecuteStateReaderCodeReadFof()), runstate.CxRunStateCodeNameOf(code))
 		}
 		time.Sleep(100 * time.Microsecond)
 	}
@@ -44,17 +44,17 @@ import "sys/net"
 
 func main() {
 	printf("held\n")
-	os.OutputFlush()
+	os.StandardOutputBufferFlushFon()
 	var line [16]ui8
 	var lineSizeBytes i32
-	lineSizeBytes = os.InputLineRead(line)
+	lineSizeBytes = os.StandardInputLineReadFon(line)
 	var runError i32
 	var exitCode i32
 	var output str
-	runError, exitCode, output = osproc.Run("held", 0, 0, "")
+	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("held", 0, 0, "")
 	var count i32
 	for true {
-		count = net.Update(1000)
+		count = net.SocketEventBatchUpdateFon(1000)
 	}
 }
 `)
@@ -63,20 +63,20 @@ func main() {
 			osprocEnd := make(chan struct{})
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			var reader ProgramRunStateReader
-			if code := reader.ProgramRunStateReaderCodeRead(); code != runstate.CxRunStateCodeNotStarted {
+			var reader SourceFilesExecuteStateReader
+			if code := reader.SourceFilesExecuteStateReaderCodeReadFof(); code != runstate.CxRunStateCodeNotStarted {
 				t.Fatalf("state %d before the run", code)
 			}
 			ended := make(chan int, 1)
 			var stderr bytes.Buffer
 			go func() {
-				ended <- ProgramRun([]string{"--executor=" + executor, "--enable=net,osproc,terminal", "--sandbox=" + dir, program}, ProgramRunOptions{
-					ProgramRunOptionsStdinReader:  stdin,
-					ProgramRunOptionsStdoutWriter: stdout,
-					ProgramRunOptionsStderrWriter: &stderr,
-					ProgramRunOptionsStopContext:  ctx,
-					ProgramRunOptionsStateReader:  &reader,
-					ProgramRunOptionsOsprocCommandRun: func([]byte, int32, int32, []byte) (int32, int32, []byte) {
+				ended <- SourceFilesExecuteFon([]string{"--executor=" + executor, "--enable=net,osproc,terminal", "--sandbox=" + dir, program}, SourceFilesExecuteOptions{
+					SourceFilesExecuteOptionsStdinReader:  stdin,
+					SourceFilesExecuteOptionsStdoutWriter: stdout,
+					SourceFilesExecuteOptionsStderrWriter: &stderr,
+					SourceFilesExecuteOptionsStopContext:  ctx,
+					SourceFilesExecuteOptionsStateReader:  &reader,
+					SourceFilesExecuteOptionsOsprocCommandRun: func([]byte, int32, int32, []byte) (int32, int32, []byte) {
 						<-osprocEnd
 						return 0, 0, nil
 					},
@@ -113,17 +113,17 @@ func TestFunctionalProgramRunStateReaderEnds(t *testing.T) {
 	}{
 		{"return", `printf("done\n")`, runstate.CxRunStateCodeEndedReturn},
 		{"test failed", `test(1, 2, "")`, runstate.CxRunStateCodeEndedReturn},
-		{"exit", `os.Exit(3)`, runstate.CxRunStateCodeEndedExit},
+		{"exit", `os.CxIrRunExitFon(3)`, runstate.CxRunStateCodeEndedExit},
 		{"fault", "var zero i32\n\tprintf(\"%d\\n\", 1 / zero)", runstate.CxRunStateCodeEndedFault},
 	} {
 		for _, executor := range []string{"old", "vm"} {
 			t.Run(end.name+" "+executor, func(t *testing.T) {
 				dir := t.TempDir()
 				program := programRunTestProgramWrite(t, dir, "end.cx", "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\t"+end.body+"\n}\n")
-				var reader ProgramRunStateReader
+				var reader SourceFilesExecuteStateReader
 				var output bytes.Buffer
-				ProgramRun([]string{"--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsStateReader: &reader})
-				if code := reader.ProgramRunStateReaderCodeRead(); code != end.code {
+				SourceFilesExecuteFon([]string{"--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output, SourceFilesExecuteOptionsStateReader: &reader})
+				if code := reader.SourceFilesExecuteStateReaderCodeReadFof(); code != end.code {
 					t.Errorf("state %q, want %q, output %q", runstate.CxRunStateCodeNameOf(code), runstate.CxRunStateCodeNameOf(end.code), output.String())
 				}
 			})
@@ -132,9 +132,9 @@ func TestFunctionalProgramRunStateReaderEnds(t *testing.T) {
 	t.Run("assert auto", func(t *testing.T) {
 		dir := t.TempDir()
 		program := programRunTestProgramWrite(t, dir, "end.cx", "package main\n\nfunc main() {\n\tpanicIf(true, \"stop\")\n}\n")
-		var reader ProgramRunStateReader
-		ProgramRun([]string{"--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: io.Discard, ProgramRunOptionsStderrWriter: io.Discard, ProgramRunOptionsStateReader: &reader})
-		if code := reader.ProgramRunStateReaderCodeRead(); code != runstate.CxRunStateCodeEndedAssert {
+		var reader SourceFilesExecuteStateReader
+		SourceFilesExecuteFon([]string{"--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: io.Discard, SourceFilesExecuteOptionsStderrWriter: io.Discard, SourceFilesExecuteOptionsStateReader: &reader})
+		if code := reader.SourceFilesExecuteStateReaderCodeReadFof(); code != runstate.CxRunStateCodeEndedAssert {
 			t.Errorf("state %q", runstate.CxRunStateCodeNameOf(code))
 		}
 	})

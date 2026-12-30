@@ -19,13 +19,13 @@ const printSpecifiersMax = 16
 const printValueInvalid = "<invalid address>"
 
 // printMemoryFits reports whether sizeBytes bytes at addr are inside memory.
-func printMemoryFits(memory []byte, addr, sizeBytes valuetypes.Pointer) bool {
+func printMemoryFits(memory []byte, addr, sizeBytes valuetypes.CxMemoryAddress) bool {
 	memorySizeBytes := valuetypes.IntToPtrCast(len(memory))
 	return addr <= memorySizeBytes && sizeBytes <= memorySizeBytes-addr
 }
 
 // appendPointerAt appends the pointer stored at addr as appendPointer does.
-func appendPointerAt(dst []byte, memory []byte, addr valuetypes.Pointer) []byte {
+func appendPointerAt(dst []byte, memory []byte, addr valuetypes.CxMemoryAddress) []byte {
 	if !printMemoryFits(memory, addr, valuetypes.PointerSizeBytes) {
 		return append(dst, printValueInvalid...)
 	}
@@ -34,7 +34,7 @@ func appendPointerAt(dst []byte, memory []byte, addr valuetypes.Pointer) []byte 
 
 // appendStrAt appends the str whose pointer is at addr. A nil str is empty,
 // and a pointer to no whole object in memory prints printValueInvalid.
-func appendStrAt(dst []byte, memory []byte, addr valuetypes.Pointer) []byte {
+func appendStrAt(dst []byte, memory []byte, addr valuetypes.CxMemoryAddress) []byte {
 	obj := valuetypes.PtrRead(memory, addr)
 	if obj == 0 {
 		return dst
@@ -52,9 +52,9 @@ func appendStrAt(dst []byte, memory []byte, addr valuetypes.Pointer) []byte {
 // appendValueAt appends the value of type typ with dimensions dims at addr. A
 // zero dimension is a slice, which holds a pointer to its object. The
 // elements of a multi dimensional collection are separated by spaces.
-func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ valuetypes.Code, elementSizeBytes valuetypes.Pointer, structType *CXStruct, dims []valuetypes.Pointer, spaced bool) []byte {
+func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemoryAddress, typ valuetypes.CxTypeCode, elementSizeBytes valuetypes.CxMemoryAddress, structType *CXStruct, dims []valuetypes.CxMemoryAddress, spaced bool) []byte {
 	if len(dims) == 0 {
-		if typ == valuetypes.POINTER {
+		if typ == valuetypes.CxTypeCodePointer {
 			return appendPointerAt(dst, prgrm.Memory, addr)
 		}
 		if structType != nil {
@@ -90,7 +90,7 @@ func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ va
 		return append(dst, printValueInvalid...)
 	}
 	dst = append(dst, '[')
-	for c := valuetypes.Pointer(0); c < n; c++ {
+	for c := valuetypes.CxMemoryAddress(0); c < n; c++ {
 		if c > 0 {
 			if spaced {
 				dst = append(dst, ' ')
@@ -105,11 +105,11 @@ func appendValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typ va
 
 // appendStructAt appends the fields of the struct instance at addr as
 // {name: value, ...}.
-func appendStructAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, strct *CXStruct) []byte {
+func appendStructAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemoryAddress, strct *CXStruct) []byte {
 	dst = append(dst, '{')
-	off := valuetypes.Pointer(0)
+	off := valuetypes.CxMemoryAddress(0)
 	for c, fldIdx := range strct.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0487.
 		fld := prgrm.CXTypeSignatureFromArrayGet(fldIdx)
 		if c > 0 {
@@ -124,22 +124,22 @@ func appendStructAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, strct
 }
 
 // appendTypeSignatureAt appends the value of the struct field typeSig at addr.
-func appendTypeSignatureAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, typeSig *CXTypeSignature) []byte {
+func appendTypeSignatureAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemoryAddress, typeSig *CXTypeSignature) []byte {
 	switch typeSig.Type {
 	case TypeAtomic:
-		return appendAtomic(dst, prgrm.Memory, valuetypes.Code(typeSig.Meta), addr)
+		return appendAtomic(dst, prgrm.Memory, valuetypes.CxTypeCode(typeSig.Meta), addr)
 	case TypeArrayAtomic, TypeSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0488.
 		arr := prgrm.CXTypeSignatureArrayFromArrayGet(typeSig.Meta)
-		eltType := valuetypes.Code(arr.Meta)
-		return appendValueAt(dst, prgrm, addr, eltType, eltType.Size(), nil, arr.Lengths, len(arr.Lengths) > 1)
+		eltType := valuetypes.CxTypeCode(arr.Meta)
+		return appendValueAt(dst, prgrm, addr, eltType, eltType.CxTypeCodeSizeInBytesReadFof(), nil, arr.Lengths, len(arr.Lengths) > 1)
 	case TypeStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0490.
 		return appendStructAt(dst, prgrm, addr, prgrm.CXTypeSignatureStructFromArrayGet(typeSig.Meta).StructType)
 	case TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0491.
 		return appendArgValueAt(dst, prgrm, addr, prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSig.Meta)))
 	}
@@ -148,13 +148,13 @@ func appendTypeSignatureAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer
 }
 
 // appendAddress appends p in hexadecimal with 0x, as fmt prints %#x.
-func appendAddress(dst []byte, p valuetypes.Pointer) []byte {
+func appendAddress(dst []byte, p valuetypes.CxMemoryAddress) []byte {
 	return strconv.AppendUint(append(dst, '0', 'x'), uint64(p), 16)
 }
 
 // appendPointer appends the pointer p as Go prints it, its address, or <nil>
 // when it is nil.
-func appendPointer(dst []byte, p valuetypes.Pointer) []byte {
+func appendPointer(dst []byte, p valuetypes.CxMemoryAddress) []byte {
 	if p == 0 {
 		return append(dst, '<', 'n', 'i', 'l', '>')
 	}
@@ -163,7 +163,7 @@ func appendPointer(dst []byte, p valuetypes.Pointer) []byte {
 
 // appendStructPointerAt appends the pointer to a struct strct stored at addr
 // as Go prints a pointer to a struct that it is given, &{...}, or <nil>.
-func appendStructPointerAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, strct *CXStruct) []byte {
+func appendStructPointerAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemoryAddress, strct *CXStruct) []byte {
 	if !printMemoryFits(prgrm.Memory, addr, valuetypes.PointerSizeBytes) {
 		return append(dst, printValueInvalid...)
 	}
@@ -198,37 +198,37 @@ func printSpecifiers(elt *CXArgument, specs []int) []int {
 
 // appendAtomic appends the value of the atomic type typ at offset in memory
 // as fmt prints it with %v. Other types append nothing.
-func appendAtomic(dst []byte, memory []byte, typ valuetypes.Code, offset valuetypes.Pointer) []byte {
+func appendAtomic(dst []byte, memory []byte, typ valuetypes.CxTypeCode, offset valuetypes.CxMemoryAddress) []byte {
 	switch typ {
-	case valuetypes.BOOL, valuetypes.STR, valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64, valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64, valuetypes.F32, valuetypes.F64:
-		if !printMemoryFits(memory, offset, typ.Size()) {
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeText, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64, valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64, valuetypes.CxTypeCodeF32, valuetypes.CxTypeCodeF64:
+		if !printMemoryFits(memory, offset, typ.CxTypeCodeSizeInBytesReadFof()) {
 			return append(dst, printValueInvalid...)
 		}
 	}
 	switch typ {
-	case valuetypes.BOOL:
+	case valuetypes.CxTypeCodeBool:
 		return strconv.AppendBool(dst, valuetypes.BoolRead(memory, offset))
-	case valuetypes.STR:
+	case valuetypes.CxTypeCodeText:
 		return appendStrAt(dst, memory, offset)
-	case valuetypes.I8:
+	case valuetypes.CxTypeCodeI8:
 		return strconv.AppendInt(dst, int64(valuetypes.I8Read(memory, offset)), 10)
-	case valuetypes.I16:
+	case valuetypes.CxTypeCodeI16:
 		return strconv.AppendInt(dst, int64(valuetypes.I16Read(memory, offset)), 10)
-	case valuetypes.I32:
+	case valuetypes.CxTypeCodeI32:
 		return strconv.AppendInt(dst, int64(valuetypes.I32Read(memory, offset)), 10)
-	case valuetypes.I64:
+	case valuetypes.CxTypeCodeI64:
 		return strconv.AppendInt(dst, valuetypes.I64Read(memory, offset), 10)
-	case valuetypes.UI8:
+	case valuetypes.CxTypeCodeUi8:
 		return strconv.AppendUint(dst, uint64(valuetypes.UI8Read(memory, offset)), 10)
-	case valuetypes.UI16:
+	case valuetypes.CxTypeCodeUi16:
 		return strconv.AppendUint(dst, uint64(valuetypes.UI16Read(memory, offset)), 10)
-	case valuetypes.UI32:
+	case valuetypes.CxTypeCodeUi32:
 		return strconv.AppendUint(dst, uint64(valuetypes.UI32Read(memory, offset)), 10)
-	case valuetypes.UI64:
+	case valuetypes.CxTypeCodeUi64:
 		return strconv.AppendUint(dst, valuetypes.UI64Read(memory, offset), 10)
-	case valuetypes.F32:
+	case valuetypes.CxTypeCodeF32:
 		return strconv.AppendFloat(dst, float64(valuetypes.F32Read(memory, offset)), 'g', -1, 32)
-	case valuetypes.F64:
+	case valuetypes.CxTypeCodeF64:
 		return strconv.AppendFloat(dst, valuetypes.F64Read(memory, offset), 'g', -1, 64)
 	}
 	return dst
@@ -236,7 +236,7 @@ func appendAtomic(dst []byte, memory []byte, typ valuetypes.Code, offset valuety
 
 // appendArgValueAt appends the value that elt, the last element of an
 // argument's field path, names at addr after its indexes and dereferences.
-func appendArgValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, elt *CXArgument) []byte {
+func appendArgValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemoryAddress, elt *CXArgument) []byte {
 	typ := elt.Type
 	if elt.PointerTyped() {
 		for _, op := range elt.DereferenceOperations {
@@ -255,14 +255,14 @@ func appendArgValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, elt
 	if direct, behind := elt.DirectDimensions(); behind && len(elt.Indexes) <= direct {
 		// The elements of [N]*[M]T are pointers.
 		dims = elt.Lengths[len(elt.Indexes):direct]
-		return appendValueAt(dst, prgrm, addr, valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dims, len(dims) > 1)
+		return appendValueAt(dst, prgrm, addr, valuetypes.CxTypeCodePointer, valuetypes.PointerSizeBytes, nil, dims, len(dims) > 1)
 	}
 	if len(specs) > 1 && specs[1] == opcodetable.DeclarationPointer && (len(dims) > 0 || len(specs) == 2) {
 		if len(dims) == 0 && elt.StructType != nil {
 			return appendStructPointerAt(dst, prgrm, addr, elt.StructType)
 		}
 		// A pointer, or an array or slice of pointers, prints addresses.
-		return appendValueAt(dst, prgrm, addr, valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dims, len(dims) > 1)
+		return appendValueAt(dst, prgrm, addr, valuetypes.CxTypeCodePointer, valuetypes.PointerSizeBytes, nil, dims, len(dims) > 1)
 	}
 	if len(dims) == 0 && len(specs) > 2 && specs[len(specs)-1] == opcodetable.DeclarationPointer {
 		return appendPointerAt(dst, prgrm.Memory, addr)
@@ -272,10 +272,10 @@ func appendArgValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.Pointer, elt
 
 // PrintableValueAppend appends the value of argTypeSig in the frame at fp to
 // dst as printf prints it with %v.
-func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeSignature) []byte {
+func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.CxMemoryAddress, argTypeSig *CXTypeSignature) []byte {
 	switch argTypeSig.Type {
 	case TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0493.
 		arg := prgrm.CXArgFromArrayGet(CXArgumentIndex(argTypeSig.Meta))
 		elt := arg.AssignmentElementGet(prgrm)
@@ -292,17 +292,17 @@ func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.Pointer, a
 		if argTypeSig.PassBy == opcodetable.PassByReference {
 			return appendAddress(dst, FinalOffsetGet(prgrm, fp, nil, argTypeSig))
 		}
-		return appendAtomic(dst, prgrm.Memory, valuetypes.Code(argTypeSig.Meta), FinalOffsetGet(prgrm, fp, nil, argTypeSig))
+		return appendAtomic(dst, prgrm.Memory, valuetypes.CxTypeCode(argTypeSig.Meta), FinalOffsetGet(prgrm, fp, nil, argTypeSig))
 	case TypePointerAtomic:
 		if argTypeSig.Deref {
-			return appendAtomic(dst, prgrm.Memory, valuetypes.Code(argTypeSig.Meta), FinalOffsetGet(prgrm, fp, nil, argTypeSig))
+			return appendAtomic(dst, prgrm.Memory, valuetypes.CxTypeCode(argTypeSig.Meta), FinalOffsetGet(prgrm, fp, nil, argTypeSig))
 		}
 		return appendPointerAt(dst, prgrm.Memory, FinalOffsetGet(prgrm, fp, nil, argTypeSig))
 	case TypeArrayAtomic, TypePointerArrayAtomic, TypeSliceAtomic, TypePointerSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0494.
 		arr := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta)
-		eltType := valuetypes.Code(arr.Meta)
+		eltType := valuetypes.CxTypeCode(arr.Meta)
 		dims := arr.Lengths
 		if len(arr.Indexes) <= len(dims) {
 			dims = dims[len(arr.Indexes):]
@@ -312,9 +312,9 @@ func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.Pointer, a
 		if pointer && !argTypeSig.Deref {
 			return appendPointerAt(dst, prgrm.Memory, addr)
 		}
-		return appendValueAt(dst, prgrm, addr, eltType, eltType.Size(), nil, dims, len(dims) > 1)
+		return appendValueAt(dst, prgrm, addr, eltType, eltType.CxTypeCodeSizeInBytesReadFof(), nil, dims, len(dims) > 1)
 	case TypeStruct, TypePointerStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0496.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
 		addr := FinalOffsetGet(prgrm, fp, nil, argTypeSig)
@@ -325,7 +325,7 @@ func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.Pointer, a
 			return appendStructAt(append(dst, '&'), prgrm, addr, structDetails.StructType)
 		}
 		if n := len(structDetails.Fields); n > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0497.
 			return appendArgValueAt(dst, prgrm, addr, prgrm.CXArgFromArrayGet(structDetails.Fields[n-1]))
 		}

@@ -6,9 +6,7 @@ package assert
 func RunInvariantTrue(run *RunInvariantState, condition bool, violationText ViolationText) {
 	if !condition {
 		failure := &RunInvariantFailure{violationText, violationLocation(), goroutineStack()}
-		if run.RunInvariantStateFailure == nil {
-			run.RunInvariantStateFailure = failure
-		}
+		run.RunInvariantStateFailure.CompareAndSwap(nil, failure)
 		panic(failure)
 	}
 }

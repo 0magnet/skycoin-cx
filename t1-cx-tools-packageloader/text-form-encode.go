@@ -15,12 +15,12 @@ import (
 // textFormEncode returns sections as an LZ4 block of their text form.
 func textFormEncode(sections []textsections.TextSection) ([]byte, error) {
 	text := textsections.TextSectionsWrite(nil, sections)
-	var codec compression.Codec
-	if err := codec.Init(compression.Config{MaxInput: len(text), MaxOutput: len(text)}); err != nil {
+	var codec compression.Lz4BlockCodec
+	if err := codec.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: len(text), Lz4BlockCodecSizeLimitsOutputMaximumInBytes: len(text)}); err != nil {
 		return nil, err
 	}
 	defer codec.Close()
-	block, err := codec.Compress(text)
+	block, err := codec.SerializedBytesCompressFon(text)
 	if err != nil {
 		return nil, err
 	}
@@ -49,9 +49,9 @@ func textFormSection(sections []textsections.TextSection, sectionName textsectio
 	columns := len(section.TextSectionColumns)
 	rows := make([][]string, 0, len(section.TextSectionEntries))
 	for _, entry := range section.TextSectionEntries {
-		row := strings.SplitN(string(entry.TextSectionEntryText), " ", columns)
+		row := strings.SplitN(string(entry.TextSectionLineText), " ", columns)
 		if len(row) != columns {
-			return nil, fmt.Errorf("line %d: want %d columns: %q", entry.TextSectionEntryLine, columns, entry.TextSectionEntryText)
+			return nil, fmt.Errorf("line %d: want %d columns: %q", entry.TextSectionLineIndexInFileFromOne, columns, entry.TextSectionLineText)
 		}
 		rows = append(rows, row)
 	}
@@ -59,10 +59,10 @@ func textFormSection(sections []textsections.TextSection, sectionName textsectio
 }
 
 // textFormEntries returns entries, each its columns joined by spaces.
-func textFormEntries(rows ...[]string) []textsections.TextSectionEntry {
-	entries := make([]textsections.TextSectionEntry, len(rows))
+func textFormEntries(rows ...[]string) []textsections.TextSectionLine {
+	entries := make([]textsections.TextSectionLine, len(rows))
 	for index, row := range rows {
-		entries[index].TextSectionEntryText = textsections.TextSectionEntryLineText(strings.Join(row, " "))
+		entries[index].TextSectionLineText = textsections.TextSectionLineText(strings.Join(row, " "))
 	}
 	return entries
 }
@@ -78,12 +78,12 @@ func textFormUnquote(text string) (string, error) {
 
 // textFormText returns the text form in an LZ4 block textFormEncode wrote.
 func textFormText(block []byte) ([]byte, error) {
-	var codec compression.Codec
-	if err := codec.Init(compression.Config{MaxInput: 1, MaxOutput: compression.MaxRatio*len(block) + 64}); err != nil {
+	var codec compression.Lz4BlockCodec
+	if err := codec.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 1, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: compression.MaxRatio*len(block) + 64}); err != nil {
 		return nil, err
 	}
 	defer codec.Close()
-	text, err := codec.Decompress(block)
+	text, err := codec.SerializedBytesDecompressFon(block)
 	if err != nil {
 		return nil, err
 	}

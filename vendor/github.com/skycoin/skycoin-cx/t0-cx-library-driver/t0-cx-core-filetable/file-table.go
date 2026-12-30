@@ -7,13 +7,13 @@ package filetable
 // same time each have their own, so an index names a file of its program
 // only. The zero value holds no files.
 type FileTable struct {
-	fileTableFiles       []File
+	fileTableFiles       []HostOpenFile
 	fileTableIndexesFree []int32
 }
 
 // FileGet returns the open file of fileIndex, nil for an index that is not
 // open and for a nil table.
-func (table *FileTable) FileGet(fileIndex int32) File {
+func (table *FileTable) FileGet(fileIndex int32) HostOpenFile {
 	if table != nil && fileIndex >= 0 && fileIndex < int32(len(table.fileTableFiles)) {
 		return table.fileTableFiles[fileIndex]
 	}
@@ -22,7 +22,7 @@ func (table *FileTable) FileGet(fileIndex int32) File {
 
 // FileIndexTake gives file the lowest freed file index, or a new one.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func (table *FileTable) FileIndexTake(file File) int32 {
+func (table *FileTable) FileIndexTake(file HostOpenFile) int32 {
 	var fileIndex int32
 	if count := len(table.fileTableIndexesFree); count > 0 {
 		fileIndex = table.fileTableIndexesFree[count-1]

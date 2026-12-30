@@ -78,24 +78,24 @@ func TestIntegrationHostAbiFileStaysInSandbox(t *testing.T) {
 	for index, path := range rejected {
 		number := strconv.Itoa(index)
 		source.WriteString("\tpath, error = cx_host_abi.string_create(" + sandboxCxQuote(path) + ")\n\ttest(error, 0L, \"string_create " + number + "\")\n")
-		for _, operation := range []string{"file_read_access_open", "file_write_access_open", "file_append_access_open", "file_read_write_access_open", "file_create"} {
+		for _, operation := range []string{"os_file_open_with_read_access", "os_file_open_with_write_access", "os_file_open_with_append_access", "os_file_open_with_read_write_access", "os_file_create"} {
 			source.WriteString("\tfile, error = cx_host_abi." + operation + "(path)\n\ttest(file, 0L, \"" + operation + " " + number + "\")\n\ttest(error > 1000L, true, \"" + operation + " error " + number + "\")\n")
 		}
-		for _, operation := range []string{"file_remove", "file_directory_tree_create", "file_directory_tree_remove"} {
+		for _, operation := range []string{"os_file_remove", "os_directory_tree_create", "os_directory_tree_remove"} {
 			source.WriteString("\ttest(cx_host_abi." + operation + "(path) > 1000L, true, \"" + operation + " " + number + "\")\n")
 		}
-		source.WriteString("\tfile, written, error = cx_host_abi.file_directory_entries_read(path, buffer, 0L, 100L)\n\ttest(error > 1000L && file == 0L, true, \"file_directory_entries_read " + number + "\")\n")
+		source.WriteString("\tfile, written, error = cx_host_abi.os_directory_read_entry_names_to_byte_buffer(path, buffer, 0L, 100L)\n\ttest(error > 1000L && file == 0L, true, \"os_directory_read_entry_names_to_byte_buffer " + number + "\")\n")
 	}
 	if symlinkErr == nil {
-		// Only the link itself is in the sandbox, so file_remove may take it.
+		// Only the link itself is in the sandbox, so os-file_remove may take it.
 		source.WriteString("\tpath, error = cx_host_abi.string_create(\"link.txt\")\n")
-		for _, operation := range []string{"file_read_access_open", "file_write_access_open", "file_append_access_open", "file_read_write_access_open", "file_create"} {
+		for _, operation := range []string{"os_file_open_with_read_access", "os_file_open_with_write_access", "os_file_open_with_append_access", "os_file_open_with_read_write_access", "os_file_create"} {
 			source.WriteString("\tfile, error = cx_host_abi." + operation + "(path)\n\ttest(file, 0L, \"" + operation + " link.txt\")\n")
 		}
 	}
 	if symlinkErr == nil {
 		// This removes the link and nothing behind it, which the end of the test checks.
-		source.WriteString("\tpath, error = cx_host_abi.string_create(\"linkdir\")\n\terror = cx_host_abi.file_directory_tree_remove(path)\n")
+		source.WriteString("\tpath, error = cx_host_abi.string_create(\"linkdir\")\n\terror = cx_host_abi.os_directory_tree_remove(path)\n")
 	}
 	source.WriteString("}\n")
 	program := filepath.Join(dir, "p.cx")
@@ -127,7 +127,7 @@ func TestIntegrationHostAbiFileStaysInSandbox(t *testing.T) {
 func TestIntegrationHostAbiFileNeedsLibraryFile(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "p.cx")
-	source := "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tpath, stored := cx_host_abi.string_create(\"made.txt\")\n\tfile, error := cx_host_abi.file_create(path)\n}\n"
+	source := "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tpath, stored := cx_host_abi.string_create(\"made.txt\")\n\tfile, error := cx_host_abi.os_file_create(path)\n}\n"
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -149,7 +149,7 @@ func TestIntegrationHostAbiFileNeedsLibraryFile(t *testing.T) {
 func TestIntegrationHostAbiFileLogOrder(t *testing.T) {
 	dir := t.TempDir()
 	program := filepath.Join(dir, "p.cx")
-	source := "package main\n\nimport \"sys/cx_host_abi\"\nimport \"sys/os\"\n\nfunc main() {\n\tos.LogFile(true)\n\tprintf(\"before\\n\")\n\tpath, stored := cx_host_abi.string_create(\"../refused.txt\")\n\tfile, error := cx_host_abi.file_read_access_open(path)\n\tprintf(\"after %d\\n\", error)\n}\n"
+	source := "package main\n\nimport \"sys/cx_host_abi\"\nimport \"sys/os\"\n\nfunc main() {\n\tos.FileAccessLogEnabledSetFon(true)\n\tprintf(\"before\\n\")\n\tpath, stored := cx_host_abi.string_create(\"../refused.txt\")\n\tfile, error := cx_host_abi.os_file_open_with_read_access(path)\n\tprintf(\"after %d\\n\", error)\n}\n"
 	if err := os.WriteFile(program, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}

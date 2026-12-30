@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation generate-hostdefects check-hostdefects check-packagestate check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation generate-hostdefects check-hostdefects check-packagestate check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -140,24 +140,33 @@ test-fuzz: ## Give the two lexers and the whole compile random source text for F
 	go test -run=^$$ -fuzz=^FuzzLexer$$ -fuzztime=$(FUZZ_TIME) ./t5-cx-compiler-fullparsing
 	go test -run=^$$ -fuzz=^FuzzProgramCompile$$ -fuzztime=$(FUZZ_TIME) ./t7-cx-command-embedding
 
+# Node 24 can hang when it exits after a wasm program (nodejs/node#64274). go_js_wasm_exec
+# takes no flags, so test-wasm calls node itself, with the same stack size.
+WASM_NODE_FLAGS := --no-concurrent-sparkplug --no-concurrent-recompilation
+
+test-race: ## Run several runs of one compiled program at the same time under the race detector (needs cgo)
+	go test -race -count=1 -run ^TestFunctionalProgramRunsConcurrent$$ ./t7-cx-command-embedding
+
 test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js test under Node and check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=js tests/javascript/test-javascript-library.cx | diff tests/javascript/test-javascript-library.out -
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=old tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=vm tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm tests/examples/hello-world.cx | grep -qx "Hello World!"
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=js tests/javascript/test-javascript-library.cx | diff tests/javascript/test-javascript-library.out -
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --executor=old tests/javascript/test-gostd-atoi-range.cx | diff tests/javascript/test-gostd-atoi-range.out -
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --executor=vm tests/javascript/test-gostd-atoi-range.cx | diff tests/javascript/test-gostd-atoi-range.out -
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=old tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=clock --executor=vm tests/functional/test-host-abi-clock-wait.cx | grep -qx "done"
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
 	./bin/$(CXEXE) --enable=file --file-system=os --sandbox "$$sandbox" tests/functional/test-file-system-backing.cx > "$$sandbox.os" && \
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/functional/test-file-system-backing.cx > "$$sandbox.wasm" && \
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/functional/test-file-system-backing.cx > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
 	./bin/$(CXEXE) shell --file-system=os --sandbox "$$sandbox" tests/integration/cxshell-determinism.sh > "$$sandbox.os" && \
-	node "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/integration/cxshell-determinism.sh > "$$sandbox.wasm" && \
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/integration/cxshell-determinism.sh > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	./check-wasm-localstorage.sh ./bin/$(CXEXE) ./bin/cx.wasm
 	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)
-	GOOS=js GOARCH=wasm go test -tags="$(TAGS)" -exec="$$(go env GOROOT)/lib/wasm/go_js_wasm_exec" $(WASM_GO_TESTS)
+	GOOS=js GOARCH=wasm go test -tags="$(TAGS)" -exec="node $(WASM_NODE_FLAGS) --stack-size=8192 $$(go env GOROOT)/lib/wasm/wasm_exec_node.js" $(WASM_GO_TESTS)
 
 # The TinyGo targets are opt in, the Go builds stay the default, see
 # docs/Microcontrollers.md.
@@ -342,10 +351,10 @@ generate-hostabi: ## Regenerate the struct offsets of t1-cx-core-cxabi and the t
 check-hostabi: ## Check that the struct offsets and tables of the host ABI are up to date with CxAbiCommandStructDefinitionCxHostAbiTable
 	go run ./t2-cx-tools-cxabicommandstructoffsets -check
 
-generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.Table, see docs/GidVariants.md
+generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.GidTagTable, see docs/GidVariants.md
 	go run ./t1-cx-tools-gidtaggen
 
-check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to date with gidtag.Table
+check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to date with gidtag.GidTagTable
 	go run ./t1-cx-tools-gidtaggen -check
 
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md

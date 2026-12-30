@@ -12,23 +12,23 @@ import (
 // terminalOpcodeRun runs the terminal opcode op of terminalState on the block at offset,
 // decision D142. A buffer is the address and size the lowering wrote, empty
 // when it lies outside memory.
-func terminalOpcodeRun(terminalState *terminal.ProgramState, op ir.Opcode, memory []byte, offset uint32) {
+func terminalOpcodeRun(terminalState *terminal.CxIrRunTerminalState, op ir.CxIrOpcode, memory []byte, offset uint32) {
 	switch op {
 	case ir.OpcodeTerminalArgCount:
-		valuetypes.I32Write(memory, valuetypes.Pointer(offset), terminalState.ArgCount())
+		valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(offset), terminalState.ArgCount())
 	case ir.OpcodeTerminalArgRead:
 		buffer := terminalBuffer(memory, offset+4)
-		valuetypes.I32Write(memory, valuetypes.Pointer(offset+4+2*machinePointerSizeBytes), terminalState.ArgRead(valuetypes.I32Read(memory, valuetypes.Pointer(offset)), buffer))
+		valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(offset+4+2*machinePointerSizeBytes), terminalState.ArgRead(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(offset)), buffer))
 	case ir.OpcodeTerminalInputLineRead:
 		buffer := terminalBuffer(memory, offset)
-		valuetypes.I32Write(memory, valuetypes.Pointer(offset+2*machinePointerSizeBytes), terminalState.InputLineRead(buffer))
+		valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(offset+2*machinePointerSizeBytes), terminalState.InputLineRead(buffer))
 	}
 }
 
 // terminalBuffer returns the ui8 array whose address and size are at offset.
 func terminalBuffer(memory []byte, offset uint32) []byte {
-	address := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(offset)))
-	bufferSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(offset+machinePointerSizeBytes)))
+	address := uint64(valuetypes.PtrRead(memory, valuetypes.CxMemoryAddress(offset)))
+	bufferSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.CxMemoryAddress(offset+machinePointerSizeBytes)))
 	if address+bufferSizeBytes > uint64(len(memory)) {
 		return nil
 	}

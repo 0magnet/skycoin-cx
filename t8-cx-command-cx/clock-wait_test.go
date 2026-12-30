@@ -21,7 +21,7 @@ const clockWaitSource = `package main
 import "sys/cx_host_abi"
 
 func waitMilliseconds(milliseconds i64) (error i64) {
-	error = cx_host_abi.clock_monotonic_nanoseconds_wait(milliseconds * 1000000L)
+	error = cx_host_abi.clock_monotonic_wait_nanoseconds(milliseconds * 1000000L)
 }
 
 var initError i64 = waitMilliseconds(20L)
@@ -33,12 +33,12 @@ func main() {
 	var error i64
 	printf("init %d\n", initError)
 	for i := 0; i < 3; i++ {
-		start, error = cx_host_abi.clock_monotonic_nanoseconds_read()
+		start, error = cx_host_abi.clock_monotonic_read_nanoseconds()
 		error = waitMilliseconds(30L)
-		end, error = cx_host_abi.clock_monotonic_nanoseconds_read()
+		end, error = cx_host_abi.clock_monotonic_read_nanoseconds()
 		printf("%d waited %v\n", i, end - start >= 30000000L)
 	}
-	error = cx_host_abi.clock_monotonic_nanoseconds_wait(-5L)
+	error = cx_host_abi.clock_monotonic_wait_nanoseconds(-5L)
 	printf("error %d\n", error)
 }
 `
@@ -46,12 +46,12 @@ func main() {
 const clockWaitOutput = "init 0\n0 waited true\n1 waited true\n2 waited true\nerror 2\n"
 
 // clockWaitProgramCompile returns the compiled source with a plan for executor.
-func clockWaitProgramCompile(t *testing.T, source string, executor ast.CompileTargetExecutorName, stdout *bytes.Buffer) (*ast.CXProgram, programrun.ExecutorRunPlan) {
+func clockWaitProgramCompile(t *testing.T, compileState *astbuild.CxCompileState, source string, executor ast.CompileTargetExecutorName, stdout *bytes.Buffer) (*ast.CXProgram, programrun.ExecutorRunPlan) {
 	t.Helper()
-	initProgram()
-	compileRunSources(t, []string{"wait.cx"}, []string{source})
-	prgrm := astbuild.AST
-	prgrm.ProgramStdoutWriter = stdout
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"wait.cx"}, []string{source})
+	prgrm := compileState.CxCompileStateAst
+	prgrm.ProgramRun.CxIrRunStdoutWriter = stdout
 	for _, library := range []int{opcodetable.LibraryCodeClock, opcodetable.LibraryCodeHostAbi} {
 		prgrm.ProgramLibrariesEnabled[library] = true
 		prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAdd(library)
@@ -62,21 +62,22 @@ func clockWaitProgramCompile(t *testing.T, source string, executor ast.CompileTa
 // The caller gets the run back at each wait of main and goes on with it, and
 // a call before the time is over waits for the rest, on both loops.
 func TestFunctionalClockWaitProgress(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		t.Run(string(executor), func(t *testing.T) {
 			var stdout bytes.Buffer
-			prgrm, plan := clockWaitProgramCompile(t, clockWaitSource, executor, &stdout)
+			prgrm, plan := clockWaitProgramCompile(t, compileState, clockWaitSource, executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			waitCount := 0
 			for {
-				code, ended := progress.ExecutorRunProgressContinue()
+				code, ended := progress.ExecutorRunProgressRunResumeFon()
 				if ended {
 					if code != valuetypes.CXSuccess || progress.ExecutorRunProgressWaitNanosecondsRead() != 0 {
 						t.Errorf("exit code %d", code)
 					}
 					break
 				}
-				if state := prgrm.CxRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeTimeWait {
+				if state := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeTimeWait {
 					t.Errorf("state %q in a wait", runstate.CxRunStateCodeNameOf(state))
 				}
 				waitCount++
@@ -98,12 +99,13 @@ func TestFunctionalClockWaitProgress(t *testing.T) {
 // A caller that waits itself loses no time inside the run, and it ends a run in
 // the middle of a long wait.
 func TestFunctionalClockWaitProgressStop(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		t.Run(string(executor), func(t *testing.T) {
 			var stdout bytes.Buffer
-			prgrm, plan := clockWaitProgramCompile(t, "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tprintf(\"before\\n\")\n\terror := cx_host_abi.clock_monotonic_nanoseconds_wait(3600000000000L)\n\tprintf(\"after\\n\")\n}\n", executor, &stdout)
+			prgrm, plan := clockWaitProgramCompile(t, compileState, "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\tprintf(\"before\\n\")\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n\tprintf(\"after\\n\")\n}\n", executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
-			if _, ended := progress.ExecutorRunProgressContinue(); ended {
+			if _, ended := progress.ExecutorRunProgressRunResumeFon(); ended {
 				t.Fatal("the run ended")
 			}
 			if rest := progress.ExecutorRunProgressWaitNanosecondsRead(); rest < int64(59*time.Minute) {
@@ -113,30 +115,30 @@ func TestFunctionalClockWaitProgressStop(t *testing.T) {
 				t.Errorf("printed %q before the wait", stdout.String())
 			}
 			prgrm.ProgramStopRequest()
-			code, ended := progress.ExecutorRunProgressContinue()
+			code, ended := progress.ExecutorRunProgressRunResumeFon()
 			if !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "before\n" {
 				t.Errorf("exit code %d, ended %t, printed %q", code, ended, stdout.String())
 			}
-			if state := prgrm.CxRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeEndedStopRequest {
+			if state := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeEndedStopRequest {
 				t.Errorf("state %q after the stop", runstate.CxRunStateCodeNameOf(state))
 			}
 		})
 	}
 }
 
-// ProgramRun waits in place. Another goroutine reads time-wait and stops the
+// SourceFilesExecuteFon waits in place. Another goroutine reads time-wait and stops the
 // run during it.
 func TestFunctionalClockWaitProgramRunStop(t *testing.T) {
 	for _, executor := range []string{"old", "vm"} {
 		t.Run(executor, func(t *testing.T) {
 			dir := t.TempDir()
-			program := programRunTestProgramWrite(t, dir, "wait.cx", "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\terror := cx_host_abi.clock_monotonic_nanoseconds_wait(3600000000000L)\n}\n")
+			program := programRunTestProgramWrite(t, dir, "wait.cx", "package main\n\nimport \"sys/cx_host_abi\"\n\nfunc main() {\n\terror := cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)\n}\n")
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			var reader ProgramRunStateReader
+			var reader SourceFilesExecuteStateReader
 			ended := make(chan int, 1)
 			go func() {
-				ended <- ProgramRun([]string{"--executor=" + executor, "--enable=clock", "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStopContext: ctx, ProgramRunOptionsStateReader: &reader})
+				ended <- SourceFilesExecuteFon([]string{"--executor=" + executor, "--enable=clock", "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStopContext: ctx, SourceFilesExecuteOptionsStateReader: &reader})
 			}()
 			programRunStateWait(t, &reader, runstate.CxRunStateCodeTimeWait)
 			cancel()
@@ -170,26 +172,27 @@ const timeSleepSource = `package main
 import "sys/time"
 
 func main() {
-	start := time.UnixNano()
-	time.Sleep(30)
-	printf("slept %v\n", time.UnixNano() - start >= 25000000L)
-	time.Sleep(-1)
-	time.Sleep(0)
-	time.Sleep(3600000)
+	start := time.UnixTimeInNanosecondsReadFof()
+	time.ClockMonotonicMillisecondsWaitFon(30)
+	printf("slept %v\n", time.UnixTimeInNanosecondsReadFof() - start >= 25000000L)
+	time.ClockMonotonicMillisecondsWaitFon(-1)
+	time.ClockMonotonicMillisecondsWaitFon(0)
+	time.ClockMonotonicMillisecondsWaitFon(3600000)
 	printf("after an hour\n")
 }
 `
 
-// time.Sleep gives the run back to the caller and a stop ends it. A negative
+// time.ClockMonotonicMillisecondsWaitFon gives the run back to the caller and a stop ends it. A negative
 // time and 0 do not wait.
 func TestFunctionalClockWaitTimeSleep(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		t.Run(string(executor), func(t *testing.T) {
 			var stdout bytes.Buffer
-			prgrm, plan := clockWaitProgramCompile(t, timeSleepSource, executor, &stdout)
+			prgrm, plan := clockWaitProgramCompile(t, compileState, timeSleepSource, executor, &stdout)
 			progress := programrun.ExecutorRunProgressStart(prgrm, &plan, nil)
 			for _, maximum := range []time.Duration{30 * time.Millisecond, time.Hour} {
-				if _, ended := progress.ExecutorRunProgressContinue(); ended {
+				if _, ended := progress.ExecutorRunProgressRunResumeFon(); ended {
 					t.Fatal("the run ended")
 				}
 				if rest := time.Duration(progress.ExecutorRunProgressWaitNanosecondsRead()); rest > maximum || maximum == time.Hour && rest < 59*time.Minute {
@@ -197,7 +200,7 @@ func TestFunctionalClockWaitTimeSleep(t *testing.T) {
 				}
 			}
 			prgrm.ProgramStopRequest()
-			if code, ended := progress.ExecutorRunProgressContinue(); !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "slept true\n" {
+			if code, ended := progress.ExecutorRunProgressRunResumeFon(); !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "slept true\n" {
 				t.Errorf("exit code %d, ended %t, printed %q", code, ended, stdout.String())
 			}
 		})

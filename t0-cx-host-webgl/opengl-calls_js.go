@@ -7,9 +7,9 @@ import (
 	"syscall/js"
 )
 
-// ContextCurrentProperty is the property of globalThis where
+// BrowserWebglContextCurrentPropertyName is the property of globalThis where
 // t0-cx-host-glfw puts the WebGL2 context of the window made current.
-const ContextCurrentProperty = "cxfxContextCurrent"
+const BrowserWebglContextCurrentPropertyName = "cxfxContextCurrent"
 
 // The capabilities glEnable passes to WebGL2. TEXTURE_2D is kept here for the
 // fixed pipeline and the others, such as LINE_SMOOTH, have no WebGL form.
@@ -29,11 +29,11 @@ var enableCapabilities = map[uint32]bool{
 // Init is gl.Init: it takes the context of the current window and sets up
 // the fixed pipeline. It fails without a current WebGL2 context.
 func Init() error {
-	context := js.Global().Get(ContextCurrentProperty)
+	context := js.Global().Get(BrowserWebglContextCurrentPropertyName)
 	if context.IsUndefined() || context.IsNull() {
 		return errors.New("gl.Init: no WebGL2 context is current, call glfw.CreateWindow and glfw.MakeContextCurrent first")
 	}
-	webglState = ContextState{
+	webglState = BrowserWebglContextState{
 		WebglContext:                    context,
 		WebglShaderKinds:                map[uint32]uint32{},
 		WebglProgramsLinked:             map[uint32]bool{},

@@ -26,9 +26,9 @@ import (
 
 // goFunctionPackages maps the package of a GoFunction to its group.
 var goFunctionPackages = map[goPackageName]opcodetable.OpcodeGroup{
-	"opcodes":          opcodetable.OpcodeGroupCore,
-	"printer":          opcodetable.OpcodeGroupCore,
-	"osopcodes":        opcodetable.OpcodeGroupOsCore,
+	"opcodes":          opcodetable.OpcodeGroupCxLanguage,
+	"printer":          opcodetable.OpcodeGroupCxLanguage,
+	"osopcodes":        opcodetable.OpcodeGroupOsWithoutFiles,
 	"regexp":           opcodetable.OpcodeGroupRegexp,
 	"graphics":         opcodetable.OpcodeGroupCxfx,
 	"cipher":           opcodetable.OpcodeGroupCipher,
@@ -47,7 +47,7 @@ func main() {
 	rootText := flag.String("root", "..", "the repository root")
 	check := flag.Bool("check", false, "fail when a generated file is out of date")
 	flag.Parse()
-	root, err := hostpath.PathNew(*rootText)
+	root, err := hostpath.HostPathMakeFof(*rootText)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "opcodegen: -root:", err)
 		os.Exit(1)
@@ -90,20 +90,20 @@ func main() {
 			fmt.Fprintln(os.Stderr, "opcodegen:", path, err)
 			os.Exit(1)
 		}
-		full, err := hostpath.PathNew(filepath.Join(root.Text(), string(path)))
+		full, err := hostpath.HostPathMakeFof(filepath.Join(root.HostPathTextReadFof(), string(path)))
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "opcodegen:", err)
 			os.Exit(1)
 		}
 		if *check {
-			old, _ := os.ReadFile(full.Text())
+			old, _ := os.ReadFile(full.HostPathTextReadFof())
 			if !bytes.Equal(old, source) {
 				fmt.Fprintf(os.Stderr, "opcodegen: %s is out of date, run make generate-opcodes\n", path)
 				failed = true
 			}
 			continue
 		}
-		if err := os.WriteFile(full.Text(), source, 0o644); err != nil {
+		if err := os.WriteFile(full.HostPathTextReadFof(), source, 0o644); err != nil {
 			fmt.Fprintln(os.Stderr, "opcodegen:", err)
 			os.Exit(1)
 		}
@@ -114,9 +114,9 @@ func main() {
 }
 
 // typeCodes maps a type name, as types.Code.Name spells it, to its code.
-func typeCodes() map[valuetypes.CXTypeName]valuetypes.Code {
-	codes := map[valuetypes.CXTypeName]valuetypes.Code{}
-	for code := valuetypes.BOOL; code < valuetypes.COUNT; code++ {
+func typeCodes() map[valuetypes.CXTypeName]valuetypes.CxTypeCode {
+	codes := map[valuetypes.CXTypeName]valuetypes.CxTypeCode{}
+	for code := valuetypes.CxTypeCodeBool; code < valuetypes.CxTypeCodeCount; code++ {
 		codes[code.TypeName()] = code
 	}
 	return codes
@@ -145,7 +145,7 @@ func parameterTypeNames(text opcodetable.DefinitionParameterTypesText) []valuety
 func generate() (*generated, error) {
 	gen := &generated{
 		signatures: map[int]opcodetable.OpcodeSignature{},
-		operators:  map[valuetypes.Code]map[int]int{},
+		operators:  map[valuetypes.CxTypeCode]map[int]int{},
 		nameRows:   map[int]int{},
 	}
 	codes := typeCodes()
@@ -161,11 +161,11 @@ func generate() (*generated, error) {
 		}
 		previous = row.Code
 		defined[row.Code] = true
-		signature := opcodetable.OpcodeSignature{OpcodeSignatureGroup: opcodetable.OpcodeGroupCore}
+		signature := opcodetable.OpcodeSignature{OpcodeSignatureGroup: opcodetable.OpcodeGroupCxLanguage}
 		if row.GoFunction != "" {
 			_, function, ok := goFunctionSplit(row.GoFunction)
 			group, known := definitionGroup(row)
-			if ok && known && group != opcodetable.OpcodeGroupCore && goFunctionInline(function) {
+			if ok && known && group != opcodetable.OpcodeGroupCxLanguage && goFunctionInline(function) {
 				if _, err := inlineCase(row, function); err != nil {
 					return nil, err
 				}
@@ -206,34 +206,41 @@ func generate() (*generated, error) {
 			gen.codeCount = row.Code + 1
 		}
 		if defined[row.Code] {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: nativeNameOf(row.BuiltinName), NativeNameCode: row.Code})
+			gen.names = append(gen.names, opcodetable.BuiltinFunctionNameTableRow{BuiltinFunctionNameTableRowText: opcodetable.OpcodeNameInCxSourceMakeFof(row.BuiltinName), BuiltinFunctionNameTableRowCode: row.Code})
 		}
 	}
 	for _, row := range opcodetable.LibraryFunctionLifecycleTable {
 		if row.VersionDeprecated == 0 {
-			gen.names = append(gen.names, opcodetable.NativeName{NativeNameText: row.BuiltinName, NativeNameCode: opcodetable.LibraryFunctionKey(row.LibraryCode, row.FunctionCode)})
+			gen.names = append(gen.names, opcodetable.BuiltinFunctionNameTableRow{BuiltinFunctionNameTableRowText: row.BuiltinName, BuiltinFunctionNameTableRowCode: opcodetable.LibraryFunctionKey(row.LibraryCode, row.FunctionCode)})
 		}
 	}
 	sort.Slice(gen.names, func(left int, right int) bool {
-		return gen.names[left].NativeNameText < gen.names[right].NativeNameText
+		return gen.names[left].BuiltinFunctionNameTableRowText < gen.names[right].BuiltinFunctionNameTableRowText
 	})
 	for i := 1; i < len(gen.names); i++ {
-		if gen.names[i].NativeNameText == gen.names[i-1].NativeNameText {
-			return nil, fmt.Errorf("built-in name %q is used twice", gen.names[i].NativeNameText)
+		if gen.names[i].BuiltinFunctionNameTableRowText == gen.names[i-1].BuiltinFunctionNameTableRowText {
+			return nil, fmt.Errorf("built-in name %q is used twice", gen.names[i].BuiltinFunctionNameTableRowText)
 		}
 	}
 	return gen, nil
 }
 
 // typeConstant returns the name of the types constant for code.
-func typeConstant(code valuetypes.Code) goConstantName {
+func typeConstant(code valuetypes.CxTypeCode) goConstantName {
 	switch code {
-	case valuetypes.POINTER:
-		return "valuetypes.POINTER"
-	case valuetypes.UNDEFINED:
-		return "valuetypes.UNDEFINED"
+	case valuetypes.CxTypeCodePointer:
+		return "valuetypes.CxTypeCodePointer"
+	case valuetypes.CxTypeCodeUndefined:
+		return "valuetypes.CxTypeCodeUndefined"
+	case valuetypes.CxTypeCodeAffordance:
+		return "valuetypes.CxTypeCodeAffordance"
+	case valuetypes.CxTypeCodeFunction:
+		return "valuetypes.CxTypeCodeFunction"
+	case valuetypes.CxTypeCodeText:
+		return "valuetypes.CxTypeCodeText"
 	}
-	return goConstantName("valuetypes." + strings.ToUpper(string(code.TypeName())))
+	typeName := string(code.TypeName())
+	return goConstantName("valuetypes.CxTypeCode" + strings.ToUpper(typeName[:1]) + typeName[1:])
 }
 
 var parameterForms = map[opcodetable.OpcodeParameterForm]goConstantName{
@@ -243,21 +250,21 @@ var parameterForms = map[opcodetable.OpcodeParameterForm]goConstantName{
 }
 
 var groupNames = map[opcodetable.OpcodeGroup]goConstantName{
-	opcodetable.OpcodeGroupCore:      "OpcodeGroupCore",
-	opcodetable.OpcodeGroupOsCore:    "OpcodeGroupOsCore",
-	opcodetable.OpcodeGroupRegexp:    "OpcodeGroupRegexp",
-	opcodetable.OpcodeGroupCxfx:      "OpcodeGroupCxfx",
-	opcodetable.OpcodeGroupCipher:    "OpcodeGroupCipher",
-	opcodetable.OpcodeGroupNet:       "OpcodeGroupNet",
-	opcodetable.OpcodeGroupFile:      "OpcodeGroupFile",
-	opcodetable.OpcodeGroupTerminal:  "OpcodeGroupTerminal",
-	opcodetable.OpcodeGroupReflect:   "OpcodeGroupReflect",
-	opcodetable.OpcodeGroupSerialize: "OpcodeGroupSerialize",
-	opcodetable.OpcodeGroupMeta:      "OpcodeGroupMeta",
-	opcodetable.OpcodeGroupCxir:      "OpcodeGroupCxir",
-	opcodetable.OpcodeGroupCompiler:  "OpcodeGroupCompiler",
-	opcodetable.OpcodeGroupOsproc:    "OpcodeGroupOsproc",
-	opcodetable.OpcodeGroupHostAbi:   "OpcodeGroupHostAbi",
+	opcodetable.OpcodeGroupCxLanguage:     "OpcodeGroupCxLanguage",
+	opcodetable.OpcodeGroupOsWithoutFiles: "OpcodeGroupOsWithoutFiles",
+	opcodetable.OpcodeGroupRegexp:         "OpcodeGroupRegexp",
+	opcodetable.OpcodeGroupCxfx:           "OpcodeGroupCxfx",
+	opcodetable.OpcodeGroupCipher:         "OpcodeGroupCipher",
+	opcodetable.OpcodeGroupNet:            "OpcodeGroupNet",
+	opcodetable.OpcodeGroupFile:           "OpcodeGroupFile",
+	opcodetable.OpcodeGroupTerminal:       "OpcodeGroupTerminal",
+	opcodetable.OpcodeGroupReflect:        "OpcodeGroupReflect",
+	opcodetable.OpcodeGroupSerialize:      "OpcodeGroupSerialize",
+	opcodetable.OpcodeGroupMeta:           "OpcodeGroupMeta",
+	opcodetable.OpcodeGroupCxir:           "OpcodeGroupCxir",
+	opcodetable.OpcodeGroupCompiler:       "OpcodeGroupCompiler",
+	opcodetable.OpcodeGroupOsproc:         "OpcodeGroupOsproc",
+	opcodetable.OpcodeGroupHostAbi:        "OpcodeGroupHostAbi",
 }
 
 // definitionGroup returns the group of the handler of row, by the package of
@@ -270,10 +277,4 @@ func definitionGroup(row opcodetable.OpcodeDefinition) (opcodetable.OpcodeGroup,
 		group = opcodetable.OpcodeGroupOsproc
 	}
 	return group, known
-}
-
-// nativeNameOf returns the name a program calls the opcode by. A CX name has
-// no hyphen, so cx-host-abi.test_sum-product-calculate is cx_host_abi.test_sum_product_calculate.
-func nativeNameOf(opcodeName opcodetable.CXBuiltinName) opcodetable.CXBuiltinName {
-	return opcodetable.CXBuiltinName(strings.ReplaceAll(string(opcodeName), "-", "_"))
 }

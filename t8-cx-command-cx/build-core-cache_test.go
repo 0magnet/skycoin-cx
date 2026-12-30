@@ -25,7 +25,7 @@ import (
 func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
 	t.Helper()
 	directoryText := t.TempDir()
-	directory, err := hostpath.CoreDirectoryNew(directoryText)
+	directory, err := hostpath.CxRuntimeExecutableDirectoryMakeFof(directoryText)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,16 +36,16 @@ func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
 		}
 	}
 	var archive bytes.Buffer
-	if err := corearchive.Write(&archive, directory, corearchive.PlatformOperatingSystemName(goos), corearchive.PlatformArchitectureName(goarch)); err != nil {
+	if err := corearchive.CxRuntimeExecutableArchiveWriteFon(&archive, directory, corearchive.PlatformOperatingSystemName(goos), corearchive.PlatformArchitectureName(goarch)); err != nil {
 		t.Fatal(err)
 	}
 	return archive.Bytes()
 }
 
 // coresTestDirectory returns directoryText as a core directory.
-func coresTestDirectory(t *testing.T, directoryText string) hostpath.CoreDirectory {
+func coresTestDirectory(t *testing.T, directoryText string) hostpath.CxRuntimeExecutableDirectory {
 	t.Helper()
-	directory, err := hostpath.CoreDirectoryNew(directoryText)
+	directory, err := hostpath.CxRuntimeExecutableDirectoryMakeFof(directoryText)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,9 +53,9 @@ func coresTestDirectory(t *testing.T, directoryText string) hostpath.CoreDirecto
 }
 
 // coresTestCache returns cacheText as the cores cache.
-func coresTestCache(t *testing.T, cacheText string) hostpath.Path {
+func coresTestCache(t *testing.T, cacheText string) hostpath.HostPath {
 	t.Helper()
-	cache, err := hostpath.PathNew(cacheText)
+	cache, err := hostpath.HostPathMakeFof(cacheText)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,12 +63,12 @@ func coresTestCache(t *testing.T, cacheText string) hostpath.Path {
 }
 
 // coresTestRead returns the content of the core at path, or the problem.
-func coresTestRead(t *testing.T, path hostpath.Path, problem string) string {
+func coresTestRead(t *testing.T, path hostpath.HostPath, problem string) string {
 	t.Helper()
 	if problem != "" {
 		t.Fatalf("no core: %s", problem)
 	}
-	content, err := os.ReadFile(path.Text())
+	content, err := os.ReadFile(path.HostPathTextReadFof())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,8 +100,8 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	if err := os.MkdirAll(built, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cores := map[corearchive.EntryFileName][]byte{corearchive.EntryFileName(name): []byte("built " + name)}
-	if err := os.WriteFile(filepath.Join(built, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+	cores := map[corearchive.CxRuntimeExecutableArchiveFileName][]byte{corearchive.CxRuntimeExecutableArchiveFileName(name): []byte("built " + name)}
+	if err := os.WriteFile(filepath.Join(built, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(built, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
@@ -122,14 +122,14 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	if got := coresTestRead(t, path, problem); got != "archived "+name {
 		t.Fatalf("with an archive, got %q", got)
 	}
-	if !strings.HasPrefix(path.Text(), cache) || !strings.Contains(filepath.Base(filepath.Dir(path.Text())), "v0.9.1-"+runtime.GOOS+"-"+runtime.GOARCH+"-") {
-		t.Fatalf("unpacked to %s, want a directory of v0.9.1 and the archive hash in %s", path.Text(), cache)
+	if !strings.HasPrefix(path.HostPathTextReadFof(), cache) || !strings.Contains(filepath.Base(filepath.Dir(path.HostPathTextReadFof())), "v0.9.1-"+runtime.GOOS+"-"+runtime.GOARCH+"-") {
+		t.Fatalf("unpacked to %s, want a directory of v0.9.1 and the archive hash in %s", path.HostPathTextReadFof(), cache)
 	}
-	if pathStat, err := os.Stat(path.Text()); err != nil || runtime.GOOS != "windows" && pathStat.Mode().Perm()&0o100 == 0 {
-		t.Fatalf("unpacked core %s is not executable: %v", path.Text(), err)
+	if pathStat, err := os.Stat(path.HostPathTextReadFof()); err != nil || runtime.GOOS != "windows" && pathStat.Mode().Perm()&0o100 == 0 {
+		t.Fatalf("unpacked core %s is not executable: %v", path.HostPathTextReadFof(), err)
 	}
 	// A damaged unpacked core is unpacked again.
-	if err := os.WriteFile(path.Text(), []byte("damaged"), 0o755); err != nil {
+	if err := os.WriteFile(path.HostPathTextReadFof(), []byte("damaged"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if got := coresTestFound(t, sources, libraries); got != "archived "+name {
@@ -171,7 +171,7 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(directory, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(directory, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(directory, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
@@ -187,8 +187,8 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	sources.coresSourcesVersion = "(devel)"
 	sources.coresSourcesArchive = archive
 	path, problem = buildCoreFind(sources, libraries)
-	if problem != "" || !strings.HasPrefix(filepath.Base(filepath.Dir(path.Text())), "devel-"+platform+"-") {
-		t.Errorf("a checkout cx unpacked its archive to %s, problem %q", path.Text(), problem)
+	if problem != "" || !strings.HasPrefix(filepath.Base(filepath.Dir(path.HostPathTextReadFof())), "devel-"+platform+"-") {
+		t.Errorf("a checkout cx unpacked its archive to %s, problem %q", path.HostPathTextReadFof(), problem)
 	}
 	sources.coresSourcesArchive = nil
 
@@ -202,7 +202,7 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	if err := os.MkdirAll(longBuilt, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(longBuilt, name), cores[corearchive.EntryFileName(name)], 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(longBuilt, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(longBuilt, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
@@ -379,8 +379,8 @@ func TestFunctionalCoresBuildVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(cache, coresCacheKey("v0.9.1", "")); directory.Text() != want {
-		t.Errorf("the cores are in %s, want %s", directory.Text(), want)
+	if want := filepath.Join(cache, coresCacheKey("v0.9.1", "")); directory.HostPathTextReadFof() != want {
+		t.Errorf("the cores are in %s, want %s", directory.HostPathTextReadFof(), want)
 	}
 	calls, err := os.ReadFile(log)
 	if err != nil {
@@ -393,7 +393,7 @@ func TestFunctionalCoresBuildVersion(t *testing.T) {
 		}
 	}
 	for _, libraries := range corearchive.LibrarySets {
-		if _, err := os.Stat(filepath.Join(directory.Text(), string(buildCoreFileName(libraries)))); err != nil {
+		if _, err := os.Stat(filepath.Join(directory.HostPathTextReadFof(), string(buildCoreFileName(libraries)))); err != nil {
 			t.Errorf("no core %s: %v", buildCoreFileName(libraries), err)
 		}
 	}

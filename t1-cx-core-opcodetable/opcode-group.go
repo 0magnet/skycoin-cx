@@ -7,11 +7,11 @@ type OpcodeGroup uint8
 // Opcode groups. OpcodeGroupNone is a number without a definition row.
 const (
 	OpcodeGroupNone OpcodeGroup = iota
-	// OpcodeGroupCore is t4-cx-runtime-opcodes and t4-cx-runtime-printer, and the rows
+	// OpcodeGroupCxLanguage is t4-cx-runtime-opcodes and t4-cx-runtime-printer, and the rows
 	// without a handler.
-	OpcodeGroupCore
-	// OpcodeGroupOsCore is t4-cx-library-osopcodes, left out by the nocxos tag.
-	OpcodeGroupOsCore
+	OpcodeGroupCxLanguage
+	// OpcodeGroupOsWithoutFiles is t4-cx-library-osopcodes, left out by the nocxos tag.
+	OpcodeGroupOsWithoutFiles
 	// OpcodeGroupRegexp is t4-cx-library-regexp, left out by the noregexp tag.
 	OpcodeGroupRegexp
 	// OpcodeGroupCxfx is t5-cx-library-graphics, linked only with the cxfx tag.

@@ -33,11 +33,11 @@ func sandboxMemoryTestRun(t *testing.T, options cxabihostfilesinmemory.CxAbiHost
 func sandboxMemoryHostTestRun(t *testing.T, host *cxabihostfilesinmemory.CxAbiHostFilesInMemory, fileSystem *sandbox.FileSystemMemory, directory string, path string, arguments ...string) executionRecordRun {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
-	code := ProgramRun(append(append([]string{"--sandbox=" + directory}, arguments...), path), ProgramRunOptions{
-		ProgramRunOptionsStdoutWriter: &stdout,
-		ProgramRunOptionsStderrWriter: &stderr,
-		ProgramRunOptionsFileSystem:   fileSystem,
-		ProgramRunOptionsCxAbiHost:    host,
+	code := SourceFilesExecuteFon(append(append([]string{"--sandbox=" + directory}, arguments...), path), SourceFilesExecuteOptions{
+		SourceFilesExecuteOptionsStdoutWriter: &stdout,
+		SourceFilesExecuteOptionsStderrWriter: &stderr,
+		SourceFilesExecuteOptionsFileSystem:   fileSystem,
+		SourceFilesExecuteOptionsCxAbiHost:    host,
 	})
 	if entries, err := os.ReadDir(directory); err != nil || len(entries) != 0 {
 		t.Errorf("the run left %d files in the directory, %v", len(entries), err)
@@ -69,18 +69,18 @@ func main() {
 	var number i64
 	var error i64
 	for i := 0; i < 3; i++ {
-		monotonic, error = cx_host_abi.clock_monotonic_nanoseconds_read()
-		wall, error = cx_host_abi.clock_wall_nanoseconds_read()
-		number, error = cx_host_abi.random_number_i64_generate()
+		monotonic, error = cx_host_abi.clock_monotonic_read_nanoseconds()
+		wall, error = cx_host_abi.clock_wall_read_nanoseconds()
+		number, error = cx_host_abi.random_number_generate_i64()
 		printf("%d %d %d\n", monotonic, wall, number)
-		error = cx_host_abi.clock_monotonic_nanoseconds_wait(3600000000000L)
+		error = cx_host_abi.clock_monotonic_wait_nanoseconds(3600000000000L)
 	}
-	time.Sleep(1000)
-	printf("%d %d\n", time.UnixNano(), i64.rand(0L, 1000000L))
+	time.ClockMonotonicMillisecondsWaitFon(1000)
+	printf("%d %d\n", time.UnixTimeInNanosecondsReadFof(), i64.rand(0L, 1000000L))
 	path, error1 := cx_host_abi.string_create("a.txt")
-	file, error2 := cx_host_abi.file_create(path)
+	file, error2 := cx_host_abi.os_file_create(path)
 	buffer, address, error3 := cx_host_abi.byte_buffer_create(8L)
-	count, error4 := cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 8L)
+	count, error4 := cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(file, 0L, buffer, 0L, 8L)
 	printf("%d %d %d %d %d %d\n", path, file, buffer, address, count, error1 + error2 + error3 + error4)
 }
 `
@@ -129,29 +129,30 @@ func main() {
 	var path i64
 	var files [4]i64
 	for i := 0; i < 4; i++ {
-		path, error = cx_host_abi.string_create(string.Concatenation("file", i32.str(i)))
-		files[i], error = cx_host_abi.file_create(path)
+		path, error = cx_host_abi.string_create(string.StringsConcatenateFof("file", i32.str(i)))
+		files[i], error = cx_host_abi.os_file_create(path)
 		printf("create %d: error %d, no file %v\n", i, error, files[i] == 0L)
 	}
 	buffer, address, error1 := cx_host_abi.byte_buffer_create(8192L)
-	count, error2 := cx_host_abi.file_bytes_write(files[0], 0L, buffer, 0L, 6000L)
+	count, error2 := cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(files[0], 0L, buffer, 0L, 6000L)
 	printf("write %d, error %d\n", count, error2)
-	count, error2 = cx_host_abi.file_bytes_write(files[1], 0L, buffer, 0L, 4001L)
+	count, error2 = cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(files[1], 0L, buffer, 0L, 4001L)
 	printf("write %d, error %d\n", count, error2)
-	count, error2 = cx_host_abi.file_bytes_write(files[1], 4611686018427387904L, buffer, 0L, 1L)
+	count, error2 = cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(files[1], 4611686018427387904L, buffer, 0L, 1L)
 	printf("write %d, error %d\n", count, error2)
-	size, error3 := cx_host_abi.file_byte_count_read(files[1])
+	size, error3 := cx_host_abi.os_file_descriptor_read_file_byte_count(files[1])
 	printf("size %d, error %d\n", size, error3)
-	count, error2 = cx_host_abi.file_bytes_write(files[1], 0L, buffer, 0L, 4000L)
+	count, error2 = cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(files[1], 0L, buffer, 0L, 4000L)
 	printf("write %d, error %d\n", count, error2)
 }
 `
 
-// A command over a limit gives an error, changes nothing and the run goes on.
+// A command over a limit gives an error and the run goes on. A write takes the bytes that
+// fit and returns their count, as TestIntegrationHostAbiFileDiskFull wants it of the disk.
 func TestIntegrationSandboxMemoryLimits(t *testing.T) {
 	program := hostAbiProgramWrite(t, sandboxMemoryLimitsSource)
 	const want = "create 0: error 0, no file false\ncreate 1: error 0, no file false\ncreate 2: error 0, no file false\ncreate 3: error 1011, no file true\n" +
-		"write 6000, error 0\nwrite 0, error 1012\nwrite 0, error 1012\nsize 0, error 0\nwrite 4000, error 0\n"
+		"write 6000, error 0\nwrite 4000, error 1012\nwrite 0, error 1012\nsize 4000, error 0\nwrite 4000, error 0\n"
 	for _, executor := range []string{"old", "vm"} {
 		options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsFileCountMaximum: 3, CxAbiHostFilesInMemoryOptionsFileByteCountMaximum: 10000}
 		if run := sandboxMemoryTestRun(t, options, t.TempDir(), program, "--executor="+executor, "--enable="+hostAbiTargetLibraries); run.exitCode != valuetypes.CXSuccess || string(run.stdout) != want {
@@ -168,34 +169,34 @@ import "sys/cx_host_abi"
 import "sys/os"
 
 func main() {
-	global cx_host_abi.buffer_memory
+	global cx_host_abi.byte_buffer_memory
 	var file i64
 	var count i64
 	var error i64
 	var errors i64
 	other, error1 := cx_host_abi.string_create("other-OTHER")
-	missing, error2 := cx_host_abi.file_read_access_open(other)
+	missing, error2 := cx_host_abi.os_file_open_with_read_access(other)
 	path, error3 := cx_host_abi.string_create("same")
 	own, error4 := cx_host_abi.string_create("other-NUMBER")
 	buffer, address, error5 := cx_host_abi.byte_buffer_create(1L)
-	number, error6 := cx_host_abi.random_number_i64_generate()
+	number, error6 := cx_host_abi.random_number_generate_i64()
 	printf("errors %d %d %d %d %d, number %d\n", error1, error2, error3, error4, error5 + error6, number)
-	file, error = cx_host_abi.file_create(own)
+	file, error = cx_host_abi.os_file_create(own)
 	errors = error
 	for i := 0; i < 200; i++ {
-		cx_host_abi.buffer_memory[address] = NUMBERUB
-		file, error = cx_host_abi.file_create(path)
+		cx_host_abi.byte_buffer_memory[address] = NUMBERUB
+		file, error = cx_host_abi.os_file_create(path)
 		errors = errors + error
-		count, error = cx_host_abi.file_bytes_write(file, 0L, buffer, 0L, 1L)
-		errors = errors + error + cx_host_abi.file_close(file)
-		cx_host_abi.buffer_memory[address] = 0UB
-		file, error = cx_host_abi.file_read_access_open(path)
+		count, error = cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer(file, 0L, buffer, 0L, 1L)
+		errors = errors + error + cx_host_abi.os_file_descriptor_close(file)
+		cx_host_abi.byte_buffer_memory[address] = 0UB
+		file, error = cx_host_abi.os_file_open_with_read_access(path)
 		errors = errors + error
-		count, error = cx_host_abi.file_bytes_read(file, 0L, buffer, 0L, 1L)
-		errors = errors + error + cx_host_abi.file_close(file)
-		test(cx_host_abi.buffer_memory[address], NUMBERUB, "the byte of another program")
+		count, error = cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer(file, 0L, buffer, 0L, 1L)
+		errors = errors + error + cx_host_abi.os_file_descriptor_close(file)
+		test(cx_host_abi.byte_buffer_memory[address], NUMBERUB, "the byte of another program")
 	}
-	printf("errors %d, sys/os has the file %v\n", errors, os.Open("same") >= 0)
+	printf("errors %d, sys/os has the file %v\n", errors, os.FileWithReadAccessOpenFon("same") >= 0)
 }
 `
 

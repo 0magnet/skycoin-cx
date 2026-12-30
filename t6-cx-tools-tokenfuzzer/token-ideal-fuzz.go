@@ -235,7 +235,7 @@ func main() {
 	commandLine.IntVar(&tbits, "b", tbits, "how to chunk the generator")
 	commandLine.IntVar(&tchunks, "c", tchunks, "how many chunks to perform")
 	commandLine.Parse(os.Args[1:])
-	outputPath, err := hostpath.PathNew(outfile)
+	outputPath, err := hostpath.HostPathMakeFof(outfile)
 	if err != nil {
 		fmt.Printf("invalid -o: %v\n", err)
 		os.Exit(-1)
@@ -273,7 +273,7 @@ func main() {
 	for i := 0; i <= sidx; i++ {
 		src2 += src[i]
 	}
-	if err := os.WriteFile(outputPath.Text(), []byte(src2), 0644); err != nil {
+	if err := os.WriteFile(outputPath.HostPathTextReadFof(), []byte(src2), 0644); err != nil {
 		fmt.Printf("cannot write -o: %v\n", err)
 		os.Exit(-1)
 	}

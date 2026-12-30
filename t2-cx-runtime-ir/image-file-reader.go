@@ -58,18 +58,18 @@ func (reader *imageFileReader) bytesRead() []byte {
 	return reader.take(uint64(reader.countRead(1)))
 }
 
-func (reader *imageFileReader) slotsRead() []Slot {
-	slots := make([]Slot, reader.countRead(8))
+func (reader *imageFileReader) slotsRead() []CxIrFunctionSlot {
+	slots := make([]CxIrFunctionSlot, reader.countRead(8))
 	for i := range slots {
-		slots[i] = Slot{SlotOffset: reader.uint32Read(), SlotSizeBytes: reader.uint32Read()}
+		slots[i] = CxIrFunctionSlot{CxIrFunctionSlotOffset: reader.uint32Read(), CxIrFunctionSlotSizeBytes: reader.uint32Read()}
 	}
 	return slots
 }
 
-func (reader *imageFileReader) stringsRead() []ImageNameText {
-	strs := make([]ImageNameText, reader.countRead(4))
+func (reader *imageFileReader) stringsRead() []CxIrImageNameText {
+	strs := make([]CxIrImageNameText, reader.countRead(4))
 	for i := range strs {
-		strs[i] = ImageNameText(reader.bytesRead())
+		strs[i] = CxIrImageNameText(reader.bytesRead())
 	}
 	return strs
 }

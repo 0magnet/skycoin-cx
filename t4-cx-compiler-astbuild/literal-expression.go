@@ -14,14 +14,14 @@ import (
 //		prgrm - a CXProgram that contains all the data and arrays of the program.
 //	 typeCode - type code of the slice.
 //	 exprs - array of expressions that make up the slice literal expression.
-func SliceLiteralExpression(prgrm *ast.CXProgram, typeCode valuetypes.Code, exprs []ast.CXExpression) []ast.CXExpression {
-	return sliceLiteralExpressionOf(prgrm, typeCode, nil, nil, exprs)
+func SliceLiteralExpression(compileState *CxCompileState, typeCode valuetypes.CxTypeCode, exprs []ast.CXExpression) []ast.CXExpression {
+	return sliceLiteralExpressionOf(compileState, typeCode, nil, nil, exprs)
 }
 
 // sliceLiteralSetType gives arg the element type of a slice literal, the
 // struct strct when it is set, or the type of template when that is set.
 // Only a declaration names the struct type and the dimensions of template.
-func sliceLiteralSetType(prgrm *ast.CXProgram, arg *ast.CXArgument, typeCode valuetypes.Code, strct *ast.CXStruct, template *ast.CXArgument, declaration bool) {
+func sliceLiteralSetType(prgrm *ast.CXProgram, arg *ast.CXArgument, typeCode valuetypes.CxTypeCode, strct *ast.CXStruct, template *ast.CXArgument, declaration bool) {
 	if template != nil {
 		arg.Type, arg.PointerTargetType = template.Type, template.PointerTargetType
 		arg.StructType, arg.SizeBytes = template.StructType, template.SizeBytes
@@ -30,7 +30,7 @@ func sliceLiteralSetType(prgrm *ast.CXProgram, arg *ast.CXArgument, typeCode val
 			arg.Lengths = append(arg.Lengths, template.Lengths...)
 		} else {
 			// A use of the slice, which an array literal gives its own lengths.
-			arg.Lengths = append([]valuetypes.Pointer{0}, template.Lengths...)
+			arg.Lengths = append([]valuetypes.CxMemoryAddress{0}, template.Lengths...)
 		}
 		return
 	}
@@ -38,7 +38,7 @@ func sliceLiteralSetType(prgrm *ast.CXProgram, arg *ast.CXArgument, typeCode val
 		arg.TypeSet(typeCode)
 		return
 	}
-	arg.Type = valuetypes.STRUCT
+	arg.Type = valuetypes.CxTypeCodeStruct
 	arg.StructType = strct
 	arg.SizeBytes = strct.StructSizeGet(prgrm)
 	if declaration {
@@ -48,30 +48,31 @@ func sliceLiteralSetType(prgrm *ast.CXProgram, arg *ast.CXArgument, typeCode val
 
 // sliceLiteralExpressionOf is SliceLiteralExpression for elements of type
 // typeCode, or of the struct strct when it is set.
-func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, strct *ast.CXStruct, template *ast.CXArgument, exprs []ast.CXExpression) []ast.CXExpression {
+func sliceLiteralExpressionOf(compileState *CxCompileState, typeCode valuetypes.CxTypeCode, strct *ast.CXStruct, template *ast.CXArgument, exprs []ast.CXExpression) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	var literalExpressions []ast.CXExpression
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
-	symName := temporaryVariableNameGenerate(prgrm, opcodetable.SliceLiteralPrefix)
+	symName := temporaryVariableNameGenerate(compileState, opcodetable.SliceLiteralPrefix)
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S0980.
-	slcVarExprCXLine := CXLineExpressionCurrentMake(prgrm)
+	slcVarExprCXLine := CXLineExpressionCurrentMake(compileState)
 	// adding the declaration
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S0981.
 	slcVarExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	slcVarExprAtomicOpIdx := slcVarExpr.Index
 
 	prgrm.CXAtomicOps[slcVarExprAtomicOpIdx].Package = ast.CXPackageIndex(pkg.Index)
-	_, slcVar := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
+	_, slcVar := ast.ArgumentMake(prgrm, symName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	sliceLiteralSetType(prgrm, slcVar, typeCode, strct, template, true)
-	slcVar = DeclarationSpecifiers(slcVar, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+	slcVar = DeclarationSpecifiers(slcVar, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 	slcVar.Package = ast.CXPackageIndex(pkg.Index)
 	slcVar.PreviouslyDeclared = true
 
@@ -85,11 +86,11 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 		if expr.Type == ast.CXOperationTypeLine {
 			continue
 		}
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 		// Now an arena getter, site S0984.
 		exprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			CompileErrorStatementFailureAdd(prgrm, err)
+			CompileErrorStatementFailureAdd(compileState, err)
 			return nil
 		}
 		exprAtomicOpOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(exprAtomicOp.Callee)
@@ -100,30 +101,30 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 			expr.ExpressionType = ast.CXExpressionTypeUnused
 			if exprAtomicOpOperator == nil && len(exprAtomicOp.OutputsGet(prgrm)) == 0 {
 				// An element with no value, such as T{} in a []i32.
-				prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeInvalidExpression, CurrentFile, LineNo, ast.CompileErrorOperands{})
+				prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeInvalidExpression, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex, ast.CompileErrorOperands{})
 				continue
 			}
 
-			_, symInp := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
+			_, symInp := ast.ArgumentMake(prgrm, symName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 			sliceLiteralSetType(prgrm, symInp, typeCode, strct, template, false)
 			symInp.Package = ast.CXPackageIndex(pkg.Index)
 			// The slice the element is appended to is at the element, where the type
 			// errors of the append print.
 			if exprCXLine.LineSourceIndex > 0 && symInp.ArgDetails != ast.CXArgumentDebugGidNil {
-				details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(symInp.ArgDetails)
+				details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(symInp.ArgDetails)
 				details.FileName, details.FileLine, details.FileColumn = exprCXLine.FileName, exprCXLine.LineSourceIndex, exprCXLine.LineColumn
 			}
 
-			_, symOut := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
+			_, symOut := ast.ArgumentMake(prgrm, symName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 			sliceLiteralSetType(prgrm, symOut, typeCode, strct, template, false)
 			symOut.Package = ast.CXPackageIndex(pkg.Index)
 
 			endPointsCounter++
 
-			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+			// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 			// Now a constructor call, site S0988.
-			symExprExprCXLine := CXLineExpressionCurrentMake(prgrm)
-			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+			symExprExprCXLine := CXLineExpressionCurrentMake(compileState)
+			// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 			// Now a constructor call, site S0989.
 			symExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 			symExprAtomicOpIdx := symExpr.Index
@@ -146,9 +147,9 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 				// nested expressions. Then use that variable as part of the slice literal.
 
 				if len(exprAtomicOp.OutputsGet(prgrm)) == 0 && len(exprAtomicOpOperator.OutputsGet(prgrm)) == 0 {
-					outputlessCallInvalidate(prgrm, exprAtomicOp, exprAtomicOpOperator, exprCXLine.FileName, exprCXLine.LineSourceIndex)
+					outputlessCallInvalidate(compileState, exprAtomicOp, exprAtomicOpOperator, exprCXLine.FileName, exprCXLine.LineSourceIndex)
 				}
-				outTypeSig := getOutputType(prgrm, &expr)
+				outTypeSig := getOutputType(compileState, &expr)
 				if outputs := exprAtomicOp.OutputsGet(prgrm); len(outputs) > 0 {
 					// A nested slice literal, whose output has its full type.
 					outTypeSig = prgrm.CXTypeSignatureFromArrayGet(outputs[0])
@@ -156,11 +157,11 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 				var outArg *ast.CXArgument
 				var outTypeSigIdx ast.CXTypeSignatureIndex
 				if outTypeSig.Type == ast.TypeCXArgumentDeprecate {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S0993.
 					outArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outTypeSig.Meta))
 
-					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
+					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
 					out.TypeSet(outArg.Type)
 					out.DeclarationSpecifiers = append(out.DeclarationSpecifiers[:0], outArg.DeclarationSpecifiers...)
 					out.Lengths = outArg.Lengths
@@ -173,13 +174,13 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 					outTypeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 				} else if outTypeSig.Type == ast.TypeAtomic || outTypeSig.Type == ast.TypePointerAtomic {
 					_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(outTypeSig)
-					newTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+					newTypeSig.NameGid = temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix)
 					newTypeSig.Package = ast.CXPackageIndex(pkg.Index)
 					outTypeSigIdx = newTypeSig.Index
 				} else if outTypeSig.Type == ast.TypeSliceAtomic {
 					arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outTypeSig.Meta)
-					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
-					out.TypeSet(valuetypes.Code(arrDetails.Meta))
+					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
+					out.TypeSet(valuetypes.CxTypeCode(arrDetails.Meta))
 					out.DeclarationSpecifiers = declarationSpecifiersSlice(len(arrDetails.Lengths))
 					out.Lengths = arrDetails.Lengths
 					out.PreviouslyDeclared = true
@@ -188,23 +189,23 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 				} else if outTypeSig.Type == ast.TypeArrayAtomic {
 					// An array literal element of a slice of arrays, as in [][2]i32{{1, 2}}.
 					arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(outTypeSig.Meta)
-					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
-					out.TypeSet(valuetypes.Code(arrDetails.Meta))
+					_, out := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix), exprCXLine.FileName, exprCXLine.LineSourceIndex)
+					out.TypeSet(valuetypes.CxTypeCode(arrDetails.Meta))
 					out = DeclarationSpecifiers(out, arrDetails.Lengths, opcodetable.DeclarationArray)
 					out.PreviouslyDeclared = true
 					out.Package = ast.CXPackageIndex(pkg.Index)
 					outTypeSigIdx = ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 				} else {
-					CompileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(compileState, "type is not known")
 					return nil
 				}
 
 				// AtomicOperatorExpressionMake above may have grown CXAtomicOps, so refetch.
-				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 				// Now an arena getter, site S0999.
 				exprAtomicOp, err = prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					CompileErrorStatementFailureAdd(prgrm, err)
+					CompileErrorStatementFailureAdd(compileState, err)
 					return nil
 				}
 
@@ -227,29 +228,29 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 		}
 	}
 
-	symNameOutput := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+	symNameOutput := temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix)
 
-	_, symOutput := ast.ArgumentMake(prgrm, symNameOutput, CurrentFile, LineNo)
+	_, symOutput := ast.ArgumentMake(prgrm, symNameOutput, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	sliceLiteralSetType(prgrm, symOutput, typeCode, strct, template, true)
-	symOutput = DeclarationSpecifiers(symOutput, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+	symOutput = DeclarationSpecifiers(symOutput, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 	symOutput.Package = ast.CXPackageIndex(pkg.Index)
 	symOutput.PreviouslyDeclared = true
 
-	_, symInput := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
+	_, symInput := ast.ArgumentMake(prgrm, symName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	sliceLiteralSetType(prgrm, symInput, typeCode, strct, template, false)
 	symInput.Package = ast.CXPackageIndex(pkg.Index)
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1004.
-	symExprExprCXLine := CXLineExpressionCurrentMake(prgrm)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	symExprExprCXLine := CXLineExpressionCurrentMake(compileState)
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1005.
 	symExpr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpIdentity))
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1006.
 	symExprAtomicOp, err := prgrm.CXAtomicOpGet(symExpr.Index)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
@@ -270,15 +271,16 @@ func sliceLiteralExpressionOf(prgrm *ast.CXProgram, typeCode valuetypes.Code, st
 // An element with no expressions, T{}, gets an expression with no output. A
 // column above 0 puts a line at line and column, where the element starts,
 // before the last expression, and the append of the element takes it.
-func SliceLiteralElement(prgrm *ast.CXProgram, element []ast.CXExpression, line int, column int) []ast.CXExpression {
+func SliceLiteralElement(compileState *CxCompileState, element []ast.CXExpression, line int, column int) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	if len(element) == 0 {
 		element = []ast.CXExpression{*ast.AtomicOperatorExpressionMake(prgrm, nil)}
 	}
 	last := len(element) - 1
 	element[last].ExpressionType = ast.CXExpressionTypeArrayLiteral
 	if column > 0 {
-		cxLine := ast.CXLineExpressionMake(prgrm, CurrentFile, line, prgrm.CXProgramSourceLineIntern(LineText))
-		if position, err := prgrm.CXLineGet(cxLine.Index); err == nil {
+		cxLine := ast.CXLineExpressionMake(prgrm, compileState.CxCompileStateFile, line, prgrm.CXProgramSourceLineIntern(compileState.CxCompileStateLineText))
+		if position, err := prgrm.CXLineReadFof(cxLine.Index); err == nil {
 			position.LineColumn = column
 		}
 		element = append(element[:last:last], *cxLine, element[last])
@@ -289,27 +291,27 @@ func SliceLiteralElement(prgrm *ast.CXProgram, element []ast.CXExpression, line 
 // SliceLiteralStructExpression handles a slice literal of the struct
 // structName, `[]T{T{x: 1}, t}`, as SliceLiteralExpression does for []i32. A
 // structPackage other than "" names the import of a struct of another package.
-func SliceLiteralStructExpression(prgrm *ast.CXProgram, structPackage ast.CXNameText, structName ast.CXNameText, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
+func SliceLiteralStructExpression(compileState *CxCompileState, structPackage ast.CXNameText, structName ast.CXNameText, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
 	if column == 0 {
-		line = LineNo
+		line = compileState.CxCompileStateLineSourceIndex
 	}
-	elt := DeclarationSpecifiersStruct(prgrm, structName, structPackage, structPackage != "", CurrentFile, line, column)
+	elt := DeclarationSpecifiersStruct(compileState, structName, structPackage, structPackage != "", compileState.CxCompileStateFile, line, column)
 	if elt.StructType == nil {
-		return structLiteralInvalid(prgrm)
+		return structLiteralInvalid(compileState)
 	}
-	return sliceLiteralExpressionOf(prgrm, valuetypes.STRUCT, elt.StructType, nil, sliceLiteralStructElements(prgrm, elt.StructType, exprs, opcodetable.ElementPrefix))
+	return sliceLiteralExpressionOf(compileState, valuetypes.CxTypeCodeStruct, elt.StructType, nil, sliceLiteralStructElements(compileState, elt.StructType, exprs, opcodetable.ElementPrefix))
 }
 
 // sliceLiteralStructElements gives each element of a literal of the struct strct
 // its own variable named with prefix, as sliceLiteralStructElement does.
-func sliceLiteralStructElements(prgrm *ast.CXProgram, strct *ast.CXStruct, exprs []ast.CXExpression, prefix ast.CXNameText) []ast.CXExpression {
+func sliceLiteralStructElements(compileState *CxCompileState, strct *ast.CXStruct, exprs []ast.CXExpression, prefix ast.CXNameText) []ast.CXExpression {
 	var elements []ast.CXExpression
 	start := 0
 	for i := range exprs {
 		if exprs[i].Type == ast.CXOperationTypeLine || !exprs[i].TypeArrayLiteral() {
 			continue
 		}
-		elements = append(elements, sliceLiteralStructElement(prgrm, strct, exprs[start:i+1], prefix)...)
+		elements = append(elements, sliceLiteralStructElement(compileState, strct, exprs[start:i+1], prefix)...)
 		start = i + 1
 	}
 	return elements
@@ -317,26 +319,27 @@ func sliceLiteralStructElements(prgrm *ast.CXProgram, strct *ast.CXStruct, exprs
 
 // sliceLiteralStructElement assigns one element of a []strct literal to a new
 // variable and ends with that variable, so it is appended like a literal.
-func sliceLiteralStructElement(prgrm *ast.CXProgram, strct *ast.CXStruct, element []ast.CXExpression, prefix ast.CXNameText) []ast.CXExpression {
+func sliceLiteralStructElement(compileState *CxCompileState, strct *ast.CXStruct, element []ast.CXExpression, prefix ast.CXNameText) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	if sliceLiteralStructInner(prgrm, element) {
 		return element
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
-	elementName := temporaryVariableNameGenerate(prgrm, prefix)
+	elementName := temporaryVariableNameGenerate(compileState, prefix)
 	elementArg := func(declaration bool) ast.CXTypeSignatureIndex {
-		_, arg := ast.ArgumentMake(prgrm, elementName, CurrentFile, LineNo)
-		sliceLiteralSetType(prgrm, arg, valuetypes.STRUCT, strct, nil, declaration)
+		_, arg := ast.ArgumentMake(prgrm, elementName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
+		sliceLiteralSetType(prgrm, arg, valuetypes.CxTypeCodeStruct, strct, nil, declaration)
 		arg.Package = ast.CXPackageIndex(pkg.Index)
 		arg.PreviouslyDeclared = true
 		// A named signature lets the symbols table take the declaration as a temp.
 		return ast.CXTypeSignatureOfCXArgDeprecateAlloc(prgrm, arg)
 	}
 
-	declCXLine := CXLineExpressionCurrentMake(prgrm)
+	declCXLine := CXLineExpressionCurrentMake(compileState)
 	decl := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	prgrm.CXAtomicOps[decl.Index].Package = ast.CXPackageIndex(pkg.Index)
 	prgrm.CXAtomicOps[decl.Index].OutputAdd(prgrm, elementArg(true))
@@ -352,7 +355,7 @@ func sliceLiteralStructElement(prgrm *ast.CXProgram, strct *ast.CXStruct, elemen
 		output := elementArg(false)
 		if elementCXLine, _ := prgrm.PreviousCXLineGet(element, last); elementCXLine != nil && elementCXLine.LineSourceIndex > 0 {
 			if details := prgrm.CXTypeSignatureFromArrayGet(output).ArgDetails; details != ast.CXArgumentDebugGidNil {
-				debug := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(details)
+				debug := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(details)
 				debug.FileName, debug.FileLine, debug.FileColumn = elementCXLine.FileName, elementCXLine.LineSourceIndex, elementCXLine.LineColumn
 			}
 		}
@@ -388,31 +391,33 @@ func sliceLiteralStructElement(prgrm *ast.CXProgram, strct *ast.CXStruct, elemen
 // to a new zeroed variable, which the last expression gives as the value. A
 // missing struct is an error at line and column, where its name is, or at the
 // token the parser is at for a column of 0.
-func PrimaryStructLiteral(prgrm *ast.CXProgram, structName ast.CXNameText, line int, column int, structFields []ast.CXExpression) []ast.CXExpression {
+func PrimaryStructLiteral(compileState *CxCompileState, structName ast.CXNameText, line int, column int, structFields []ast.CXExpression) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	if len(prgrm.ImportScoped) > 0 {
 		pkg, err := prgrm.CurrentPackageGet()
 		if err != nil {
-			CompileErrorStatementFailureAdd(prgrm, err)
+			CompileErrorStatementFailureAdd(compileState, err)
 			return nil
 		}
 		structNameGid := prgrm.CXProgramNameIntern(structName)
-		if source := ImportScopedSource(prgrm, pkg, CurrentFile, structNameGid); source != nil {
+		if source := ImportScopedSource(compileState, pkg, compileState.CxCompileStateFile, structNameGid); source != nil {
 			if _, found := source.Structs[structNameGid]; found {
-				return PrimaryStructLiteralExternal(prgrm, prgrm.CXProgramNameText(source.NameGid), structName, line, column, structFields)
+				return PrimaryStructLiteralExternal(compileState, prgrm.CXProgramNameText(source.NameGid), structName, line, column, structFields)
 			}
 		}
 	}
-	literalName := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
-	writes, strct := primaryStructLiteralWrites(prgrm, structName, line, column, literalName, structFields)
+	literalName := temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix)
+	writes, strct := primaryStructLiteralWrites(compileState, structName, line, column, literalName, structFields)
 	if strct == nil {
-		return structLiteralInvalid(prgrm)
+		return structLiteralInvalid(compileState)
 	}
-	return structLiteralValue(prgrm, strct, literalName, writes)
+	return structLiteralValue(compileState, strct, literalName, writes)
 }
 
 // primaryStructLiteralWrites makes each field write of a struct literal of
 // structName write outputName.field, and returns the struct.
-func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText, line int, column int, outputName stringpool.StringGid, structFields []ast.CXExpression) ([]ast.CXExpression, *ast.CXStruct) {
+func primaryStructLiteralWrites(compileState *CxCompileState, structName ast.CXNameText, line int, column int, outputName stringpool.StringGid, structFields []ast.CXExpression) ([]ast.CXExpression, *ast.CXStruct) {
+	prgrm := compileState.CxCompileStateAst
 	var writeExpressions []ast.CXExpression
 	var structResult *ast.CXStruct
 	var fieldNames []stringpool.StringGid
@@ -431,69 +436,69 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 					continue
 				}
 				structLiteralFieldRepeatedCheck(prgrm, &fieldNames, expr)
-				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 				// Now an arena getter, site S1009.
 				cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					CompileErrorStatementFailureAdd(prgrm, err)
+					CompileErrorStatementFailureAdd(compileState, err)
 					return nil, nil
 				}
 
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S1010.
 				cxAtomicOpOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(prgrm)[0])
 				if cxAtomicOpOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 					cxAtomicOpOutputIdx := cxAtomicOpOutputTypeSig.Meta
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1741.
 					outputArgumentName := prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid
 					structLiteralValueTypeSet(prgrm, strct, prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)), outputArgumentName)
 
-					_, field := ast.ArgumentMake(prgrm, outputArgumentName, CurrentFile, LineNo)
+					_, field := ast.ArgumentMake(prgrm, outputArgumentName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 					argumentDebugPositionCopy(prgrm, field.ArgDetails, cxAtomicOpOutputTypeSig.ArgDetails)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1742.
 					field.Type = prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Type
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1743.
 					field.PointerTargetType = prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).PointerTargetType
 					field.StructType = strct
 
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1744.
 					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Package = ast.CXPackageIndex(pkg.Index)
 
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1745.
 					if prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).StructType == nil {
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S1746.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).StructType = strct
 					}
 
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1747.
 					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).SizeBytes = strct.StructSizeGet(prgrm)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1748.
 					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid = outputName
 					cxAtomicOpOutputTypeSig.NameGid = outputName
 
 					fieldIdx := ast.CXArgumentIndex(field.Index)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1749.
 					prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Fields = append(prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Fields, fieldIdx)
 				} else if cxAtomicOpOutputTypeSig.Type == ast.TypeAtomic {
 					// TODO: give proper change when we implement type_structs
 					// Looks like we have to convert the arg to type cx arg deprecate again
-					argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-					argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
-					argDetails.FileName = CurrentFile
-					argDetails.FileLine = LineNo
+					argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+					argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(argDetailsGid)
+					argDetails.FileName = compileState.CxCompileStateFile
+					argDetails.FileLine = compileState.CxCompileStateLineSourceIndex
 					argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-					_, newCXArg := prgrm.CXArgumentAlloc()
+					_, newCXArg := prgrm.CXArgumentAllocateFon()
 					newCXArg.ArgDetails = argDetailsGid
-					newCXArg.Type = valuetypes.Code(cxAtomicOpOutputTypeSig.Meta)
+					newCXArg.Type = valuetypes.CxTypeCode(cxAtomicOpOutputTypeSig.Meta)
 					newCXArg.Package = ast.CXPackageIndex(pkg.Index)
 					newCXArg.Offset = cxAtomicOpOutputTypeSig.Offset
 
@@ -501,9 +506,9 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 					newCXArg.SizeBytes = strct.StructSizeGet(prgrm)
 					newCXArg.NameGid = outputName
 
-					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, CurrentFile, LineNo)
+					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 					argumentDebugPositionCopy(prgrm, field.ArgDetails, cxAtomicOpOutputTypeSig.ArgDetails)
-					field.Type = valuetypes.Code(cxAtomicOpOutputTypeSig.Meta)
+					field.Type = valuetypes.CxTypeCode(cxAtomicOpOutputTypeSig.Meta)
 					field.StructType = strct
 					fieldIdx := ast.CXArgumentIndex(field.Index)
 
@@ -516,14 +521,14 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 				} else if cxAtomicOpOutputTypeSig.Type == ast.TypePointerAtomic {
 					// TODO: give proper change when we implement type_structs
 					// Looks like we have to convert the arg to type cx arg deprecate again
-					argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAlloc()
-					argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(argDetailsGid)
-					argDetails.FileName = CurrentFile
-					argDetails.FileLine = LineNo
+					argDetailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
+					argDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(argDetailsGid)
+					argDetails.FileName = compileState.CxCompileStateFile
+					argDetails.FileLine = compileState.CxCompileStateLineSourceIndex
 					argDetails.FileColumn = prgrm.CXProgramCompileErrorColumn(argDetails.FileName, argDetails.FileLine)
-					_, newCXArg := prgrm.CXArgumentAlloc()
+					_, newCXArg := prgrm.CXArgumentAllocateFon()
 					newCXArg.ArgDetails = argDetailsGid
-					newCXArg.Type = valuetypes.Code(cxAtomicOpOutputTypeSig.Meta)
+					newCXArg.Type = valuetypes.CxTypeCode(cxAtomicOpOutputTypeSig.Meta)
 					newCXArg.Package = ast.CXPackageIndex(pkg.Index)
 					newCXArg.Offset = cxAtomicOpOutputTypeSig.Offset
 					newCXArg.DeclarationSpecifiers = []int{opcodetable.DeclarationBasic, opcodetable.DerefPointer}
@@ -532,9 +537,9 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 					newCXArg.SizeBytes = strct.StructSizeGet(prgrm)
 					newCXArg.NameGid = outputName
 
-					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, CurrentFile, LineNo)
+					_, field := ast.ArgumentMake(prgrm, cxAtomicOpOutputTypeSig.NameGid, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 					argumentDebugPositionCopy(prgrm, field.ArgDetails, cxAtomicOpOutputTypeSig.ArgDetails)
-					field.Type = valuetypes.Code(cxAtomicOpOutputTypeSig.Meta)
+					field.Type = valuetypes.CxTypeCode(cxAtomicOpOutputTypeSig.Meta)
 					field.StructType = strct
 					fieldIdx := ast.CXArgumentIndex(field.Index)
 
@@ -545,7 +550,7 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 					cxAtomicOpOutputTypeSig.Type = ast.TypeCXArgumentDeprecate
 					cxAtomicOpOutputTypeSig.Meta = int(newCXArgIdx)
 				} else {
-					CompileErrorStatementAdd(prgrm, "type is not known")
+					CompileErrorStatementAdd(compileState, "type is not known")
 					return nil, nil
 				}
 
@@ -553,10 +558,10 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 				writeExpressions = append(writeExpressions, expr)
 			}
 		} else {
-			structLiteralMissing(prgrm, line, column, err)
+			structLiteralMissing(compileState, line, column, err)
 		}
 	} else {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil, nil
 	}
 
@@ -565,18 +570,19 @@ func primaryStructLiteralWrites(prgrm *ast.CXProgram, structName ast.CXNameText,
 
 // PrimaryStructLiteralExternal creates a value of the struct literal
 // importName.structName{...}, as PrimaryStructLiteral does.
-func PrimaryStructLiteralExternal(prgrm *ast.CXProgram, importName ast.CXNameText, structName ast.CXNameText, line int, column int, structFields []ast.CXExpression) []ast.CXExpression {
-	literalName := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
-	writes, strct := primaryStructLiteralExternalWrites(prgrm, importName, structName, line, column, literalName, structFields)
+func PrimaryStructLiteralExternal(compileState *CxCompileState, importName ast.CXNameText, structName ast.CXNameText, line int, column int, structFields []ast.CXExpression) []ast.CXExpression {
+	literalName := temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix)
+	writes, strct := primaryStructLiteralExternalWrites(compileState, importName, structName, line, column, literalName, structFields)
 	if strct == nil {
-		return structLiteralInvalid(prgrm)
+		return structLiteralInvalid(compileState)
 	}
-	return structLiteralValue(prgrm, strct, literalName, writes)
+	return structLiteralValue(compileState, strct, literalName, writes)
 }
 
 // primaryStructLiteralExternalWrites is primaryStructLiteralWrites for a
 // struct of the package importName.
-func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName ast.CXNameText, structName ast.CXNameText, line int, column int, outputName stringpool.StringGid, structFields []ast.CXExpression) ([]ast.CXExpression, *ast.CXStruct) {
+func primaryStructLiteralExternalWrites(compileState *CxCompileState, importName ast.CXNameText, structName ast.CXNameText, line int, column int, outputName stringpool.StringGid, structFields []ast.CXExpression) ([]ast.CXExpression, *ast.CXStruct) {
+	prgrm := compileState.CxCompileStateAst
 	var writeExpressions []ast.CXExpression
 	var structResult *ast.CXStruct
 	var fieldNames []stringpool.StringGid
@@ -595,54 +601,54 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName ast.CXN
 						continue
 					}
 					structLiteralFieldRepeatedCheck(prgrm, &fieldNames, expr)
-					// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+					// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 					// Now an arena getter, site S1023.
 					cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 					if err != nil {
-						CompileErrorStatementFailureAdd(prgrm, err)
+						CompileErrorStatementFailureAdd(compileState, err)
 						return nil, nil
 					}
 
-					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+					// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 					// Now an arena getter, site S1024.
 					cxAtomicOpOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(prgrm)[0])
 					if cxAtomicOpOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 						cxAtomicOpOutputIdx := cxAtomicOpOutputTypeSig.Meta
-						_, field := ast.ArgumentMake(prgrm, stringpool.StringGidNil, CurrentFile, LineNo)
+						_, field := ast.ArgumentMake(prgrm, stringpool.StringGidNil, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 						argumentDebugPositionCopy(prgrm, field.ArgDetails, cxAtomicOpOutputTypeSig.ArgDetails)
-						field.TypeSet(valuetypes.IDENTIFIER)
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						field.TypeSet(valuetypes.CxTypeCodeIdentifier)
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S1750.
 						field.NameGid = prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid
 						structLiteralValueTypeSet(prgrm, strct, prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)), field.NameGid)
 
 						expr.ExpressionType = ast.CXExpressionTypeStructLiteral
 
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S1751.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Package = ast.CXPackageIndex(pkg.Index)
 						// expr.ProgramOutput[0].Program = prgrm
 
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S1752.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).StructType = strct
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S1753.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).SizeBytes = strct.StructSizeGet(prgrm)
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S1754.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).NameGid = outputName
 						cxAtomicOpOutputTypeSig.NameGid = outputName
 
 						fieldIdx := ast.CXArgumentIndex(field.Index)
-						// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 						// Now an arena getter, site S1755.
 						prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Fields = append(prgrm.CXArgGet(ast.CXArgumentIndex(cxAtomicOpOutputIdx)).Fields, fieldIdx)
 					} else if cxAtomicOpOutputTypeSig.Type == ast.TypeAtomic || cxAtomicOpOutputTypeSig.Type == ast.TypePointerAtomic {
-						CompileErrorStatementAdd(prgrm, "type signature is type atomic")
+						CompileErrorStatementAdd(compileState, "type signature is type atomic")
 						return nil, nil
 					} else {
-						CompileErrorStatementAdd(prgrm, "type is not known")
+						CompileErrorStatementAdd(compileState, "type is not known")
 						return nil, nil
 					}
 
@@ -650,14 +656,14 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName ast.CXN
 				}
 			} else if !prgrm.CXProgramImportFailed(importNameGid) {
 				// A package whose import failed has no types, and its import is the error.
-				structLiteralMissing(prgrm, line, column, err)
+				structLiteralMissing(compileState, line, column, err)
 			}
 		} else {
 			// A struct literal of a package the file does not import.
-			structLiteralMissing(prgrm, line, column, err)
+			structLiteralMissing(compileState, line, column, err)
 		}
 	} else {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil, nil
 	}
 
@@ -675,46 +681,47 @@ func primaryStructLiteralExternalWrites(prgrm *ast.CXProgram, importName ast.CXN
 //	 line, column - where the literal starts, or a column of 0 for the token the
 //					 parser is at, where its errors are.
 //	 exprs - the array of expressions composing the array literal expression.
-func ArrayLiteralExpression(prgrm *ast.CXProgram, arraySizes []valuetypes.Pointer, typeCode valuetypes.Code, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
-	return arrayLiteralExpressionOf(prgrm, arraySizes, typeCode, nil, nil, line, column, exprs)
+func ArrayLiteralExpression(compileState *CxCompileState, arraySizes []valuetypes.CxMemoryAddress, typeCode valuetypes.CxTypeCode, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
+	return arrayLiteralExpressionOf(compileState, arraySizes, typeCode, nil, nil, line, column, exprs)
 }
 
 // ArrayLiteralStructExpression handles an array literal of the struct
 // structName, `[2]T{T{x: 1}, t}`, as ArrayLiteralExpression does for [2]i32.
-func ArrayLiteralStructExpression(prgrm *ast.CXProgram, arraySizes []valuetypes.Pointer, structName ast.CXNameText, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
+func ArrayLiteralStructExpression(compileState *CxCompileState, arraySizes []valuetypes.CxMemoryAddress, structName ast.CXNameText, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
 	if column == 0 {
-		line = LineNo
+		line = compileState.CxCompileStateLineSourceIndex
 	}
-	elt := DeclarationSpecifiersStruct(prgrm, structName, "", false, CurrentFile, line, column)
+	elt := DeclarationSpecifiersStruct(compileState, structName, "", false, compileState.CxCompileStateFile, line, column)
 	if elt.StructType == nil {
-		return structLiteralInvalid(prgrm)
+		return structLiteralInvalid(compileState)
 	}
-	return arrayLiteralExpressionOf(prgrm, arraySizes, valuetypes.STRUCT, elt.StructType, nil, line, column, sliceLiteralStructElements(prgrm, elt.StructType, exprs, opcodetable.ArrayElementPrefix))
+	return arrayLiteralExpressionOf(compileState, arraySizes, valuetypes.CxTypeCodeStruct, elt.StructType, nil, line, column, sliceLiteralStructElements(compileState, elt.StructType, exprs, opcodetable.ArrayElementPrefix))
 }
 
 // arrayLiteralExpressionOf is ArrayLiteralExpression for elements of type
 // typeCode, or of the struct strct when it is set.
-func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Pointer, typeCode valuetypes.Code, strct *ast.CXStruct, template *ast.CXArgument, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
+func arrayLiteralExpressionOf(compileState *CxCompileState, arraySizes []valuetypes.CxMemoryAddress, typeCode valuetypes.CxTypeCode, strct *ast.CXStruct, template *ast.CXArgument, line int, column int, exprs []ast.CXExpression) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	var literalExpressions []ast.CXExpression
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
-	symName := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+	symName := temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix)
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1027.
-	arrVarExprCXLine := CXLineExpressionCurrentMake(prgrm)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	arrVarExprCXLine := CXLineExpressionCurrentMake(compileState)
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1028.
 	arrVarExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	arrVarExprAtomicOpIdx := arrVarExpr.Index
 
 	prgrm.CXAtomicOps[arrVarExprAtomicOpIdx].Package = ast.CXPackageIndex(pkg.Index)
-	_, arrVar := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
+	_, arrVar := ast.ArgumentMake(prgrm, symName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	sliceLiteralSetType(prgrm, arrVar, typeCode, strct, template, true)
 	arrVar = DeclarationSpecifiers(arrVar, arraySizes, opcodetable.DeclarationArray)
 	arrVar.Package = ast.CXPackageIndex(pkg.Index)
@@ -727,7 +734,7 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 
 	for i := range exprs {
 		if exprs[i].Type != ast.CXOperationTypeLine && exprs[i].TypeArrayLiteral() {
-			outputlessValueCheck(prgrm, exprs[:i+1])
+			outputlessValueCheck(compileState, exprs[:i+1])
 		}
 	}
 	var endPointsCounter int
@@ -735,11 +742,11 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 		if expr.Type == ast.CXOperationTypeLine {
 			continue
 		}
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 		// Now an arena getter, site S1031.
 		expression, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			CompileErrorStatementFailureAdd(prgrm, err)
+			CompileErrorStatementFailureAdd(compileState, err)
 			return nil
 		}
 		expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
@@ -747,16 +754,16 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 		if expr.TypeArrayLiteral() {
 			expr.ExpressionType = ast.CXExpressionTypeUnused
 
-			_, sym := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
+			_, sym := ast.ArgumentMake(prgrm, symName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 			sliceLiteralSetType(prgrm, sym, typeCode, strct, template, false)
 			sym.Package = ast.CXPackageIndex(pkg.Index)
 			sym.PreviouslyDeclared = true
 
-			idxArg := PrimaryWrite(prgrm, valuetypes.I32, valuetypes.LiteralBytes(int32(endPointsCounter)), false)
+			idxArg := PrimaryWrite(compileState, valuetypes.CxTypeCodeI32, valuetypes.LiteralBytes(int32(endPointsCounter)), false)
 			// index is always i32
 			// hence, always an atomic type
 
-			_, indexTypeSignature := prgrm.CXTypeSignatureAlloc()
+			_, indexTypeSignature := prgrm.CXTypeSignatureAllocateFon()
 			indexTypeSignature.NameGid = idxArg.NameGid
 			indexTypeSignature.Type = ast.TypeAtomic
 			indexTypeSignature.Meta = int(idxArg.Type)
@@ -781,10 +788,10 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 				}
 			}
 
-			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+			// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 			// Now a constructor call, site S1036.
-			symExprCXLine := CXLineExpressionCurrentMake(prgrm)
-			// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+			symExprCXLine := CXLineExpressionCurrentMake(compileState)
+			// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 			// Now a constructor call, site S1037.
 			symExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 			symExprAtomicOpIdx := symExpr.Index
@@ -804,11 +811,11 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 				typeSigIdx := ast.CXTypeSignatureOfCXArgAlloc(prgrm, sym)
 				// hack to get the correct lengths below
 				// AtomicOperatorExpressionMake above may have grown CXAtomicOps, so refetch.
-				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+				// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 				// Now an arena getter, site S1041.
 				expression, err = prgrm.CXAtomicOpGet(expr.Index)
 				if err != nil {
-					CompileErrorStatementFailureAdd(prgrm, err)
+					CompileErrorStatementFailureAdd(compileState, err)
 					return nil
 				}
 				expression.OutputAdd(prgrm, typeSigIdx)
@@ -820,33 +827,33 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 		}
 	}
 
-	if len(arraySizes) > 0 && valuetypes.Pointer(endPointsCounter) > arraySizes[0] {
+	if len(arraySizes) > 0 && valuetypes.CxMemoryAddress(endPointsCounter) > arraySizes[0] {
 		operands := ast.CompileErrorOperands{int64(arraySizes[0]), int64(endPointsCounter)}
 		if column == 0 {
-			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeArrayLiteralLength, CurrentFile, LineNo, operands)
+			prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeArrayLiteralLength, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex, operands)
 		} else {
-			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeArrayLiteralLength, CurrentFile, line, column, operands)
+			prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeArrayLiteralLength, compileState.CxCompileStateFile, line, column, operands)
 		}
 	}
 
-	symNameOutput := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+	symNameOutput := temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix)
 
-	_, symOutput := ast.ArgumentMake(prgrm, symNameOutput, CurrentFile, LineNo)
+	_, symOutput := ast.ArgumentMake(prgrm, symNameOutput, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	sliceLiteralSetType(prgrm, symOutput, typeCode, strct, template, true)
 	symOutput = DeclarationSpecifiers(symOutput, arraySizes, opcodetable.DeclarationArray)
 	symOutput.Package = ast.CXPackageIndex(pkg.Index)
 	symOutput.PreviouslyDeclared = true
 
-	_, symInput := ast.ArgumentMake(prgrm, symName, CurrentFile, LineNo)
+	_, symInput := ast.ArgumentMake(prgrm, symName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	sliceLiteralSetType(prgrm, symInput, typeCode, strct, template, false)
 	symInput.Lengths = literalTemplateLengths(arraySizes, template)
 	symInput.Package = ast.CXPackageIndex(pkg.Index)
 	symInput.PreviouslyDeclared = true
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1044.
-	symExprCXLine := CXLineExpressionCurrentMake(prgrm)
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	symExprCXLine := CXLineExpressionCurrentMake(compileState)
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1045.
 	symExpr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpIdentity))
 	symExprAtomicOpIdx := symExpr.Index
@@ -874,29 +881,30 @@ func arrayLiteralExpressionOf(prgrm *ast.CXProgram, arraySizes []valuetypes.Poin
 //
 //	prgrm - a CXProgram that contains all the data and arrays of the program.
 //	structName - name of the struct.
-func StructLiteralFields(prgrm *ast.CXProgram, structName ast.CXNameText, line int, column int) ast.CXExpression {
+func StructLiteralFields(compileState *CxCompileState, structName ast.CXNameText, line int, column int) ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return ast.CXExpression{}
 	}
 
-	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, CurrentFile, LineNo)
+	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	// The errors of the field are at its name.
-	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails)
+	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails)
 	details.FileLine, details.FileColumn = line, column
-	arg.TypeSet(valuetypes.IDENTIFIER)
+	arg.TypeSet(valuetypes.CxTypeCodeIdentifier)
 	arg.NameGid = prgrm.CXProgramNameIntern(structName)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1049.
 	expr := ast.AtomicOperatorExpressionMake(prgrm, nil)
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S1050.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return ast.CXExpression{}
 	}
 
@@ -910,7 +918,7 @@ func StructLiteralFields(prgrm *ast.CXProgram, structName ast.CXNameText, line i
 // structLiteralValueTypeSet types a struct literal field value that an
 // operator such as -1 leaves untyped with the declared type of the field.
 func structLiteralValueTypeSet(prgrm *ast.CXProgram, strct *ast.CXStruct, fieldArgument *ast.CXArgument, fieldName stringpool.StringGid) {
-	if fieldArgument.Type != valuetypes.UNDEFINED {
+	if fieldArgument.Type != valuetypes.CxTypeCodeUndefined {
 		return
 	}
 	if fieldSig, err := strct.FieldGet(prgrm, fieldName); err == nil {
@@ -925,17 +933,18 @@ func structLiteralValueTypeSet(prgrm *ast.CXProgram, strct *ast.CXStruct, fieldA
 // StructLiteralField writes value to the field fieldName of a struct literal,
 // marked so PrimaryStructLiteral can tell the write from the value. The name
 // is at line and column.
-func StructLiteralField(prgrm *ast.CXProgram, fieldName ast.CXNameText, line int, column int, fieldExpressions []ast.CXExpression) []ast.CXExpression {
+func StructLiteralField(compileState *CxCompileState, fieldName ast.CXNameText, line int, column int, fieldExpressions []ast.CXExpression) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	fieldExpressions = ShortCircuitStrip(prgrm, fieldExpressions)
-	outputlessValueCheck(prgrm, fieldExpressions)
+	outputlessValueCheck(compileState, fieldExpressions)
 	// OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
 	// Now a slice of objects, sites S1482 S1483 S1484 S1485.
-	field := []ast.CXExpression{StructLiteralFields(prgrm, fieldName, line, column)}
+	field := []ast.CXExpression{StructLiteralFields(compileState, fieldName, line, column)}
 	var assignExpressions []ast.CXExpression
 	if structLiteralReference(fieldExpressions) {
-		assignExpressions = StructLiteralAssignment(prgrm, field, fieldExpressions)
+		assignExpressions = StructLiteralAssignment(compileState, field, fieldExpressions)
 	} else {
-		assignExpressions = Assignment(prgrm, field, "=", fieldExpressions)
+		assignExpressions = AssignmentExpressionsMakeFon(compileState, field, "=", fieldExpressions)
 	}
 	for i := len(assignExpressions) - 1; i >= 0; i-- {
 		if assignExpressions[i].Type != ast.CXOperationTypeLine {
@@ -959,14 +968,15 @@ func structLiteralReference(fieldExpressions []ast.CXExpression) bool {
 
 // structLiteralVariable is a signature of the struct variable name, the
 // declaration when declaration is set.
-func structLiteralVariable(prgrm *ast.CXProgram, strct *ast.CXStruct, variableName stringpool.StringGid, declaration bool) ast.CXTypeSignatureIndex {
+func structLiteralVariable(compileState *CxCompileState, strct *ast.CXStruct, variableName stringpool.StringGid, declaration bool) ast.CXTypeSignatureIndex {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return 0
 	}
-	_, arg := ast.ArgumentMake(prgrm, variableName, CurrentFile, LineNo)
-	sliceLiteralSetType(prgrm, arg, valuetypes.STRUCT, strct, nil, declaration)
+	_, arg := ast.ArgumentMake(prgrm, variableName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
+	sliceLiteralSetType(prgrm, arg, valuetypes.CxTypeCodeStruct, strct, nil, declaration)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	arg.PreviouslyDeclared = true
 	// A named signature lets the symbols table take the declaration as a temp.
@@ -975,16 +985,17 @@ func structLiteralVariable(prgrm *ast.CXProgram, strct *ast.CXStruct, variableNa
 
 // structLiteralValue declares the variable name, which zeroes it, then runs
 // writes and ends with an expression that gives the variable.
-func structLiteralValue(prgrm *ast.CXProgram, strct *ast.CXStruct, variableName stringpool.StringGid, writes []ast.CXExpression) []ast.CXExpression {
+func structLiteralValue(compileState *CxCompileState, strct *ast.CXStruct, variableName stringpool.StringGid, writes []ast.CXExpression) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
-	declCXLine := CXLineExpressionCurrentMake(prgrm)
+	declCXLine := CXLineExpressionCurrentMake(compileState)
 	decl := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	prgrm.CXAtomicOps[decl.Index].Package = ast.CXPackageIndex(pkg.Index)
-	prgrm.CXAtomicOps[decl.Index].OutputAdd(prgrm, structLiteralVariable(prgrm, strct, variableName, true))
+	prgrm.CXAtomicOps[decl.Index].OutputAdd(prgrm, structLiteralVariable(compileState, strct, variableName, true))
 	literalExpressions := []ast.CXExpression{*declCXLine, *decl}
 
 	for i := range writes {
@@ -1000,7 +1011,7 @@ func structLiteralValue(prgrm *ast.CXProgram, strct *ast.CXStruct, variableName 
 
 	use := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	prgrm.CXAtomicOps[use.Index].Package = ast.CXPackageIndex(pkg.Index)
-	prgrm.CXAtomicOps[use.Index].OutputAdd(prgrm, structLiteralVariable(prgrm, strct, variableName, false))
+	prgrm.CXAtomicOps[use.Index].OutputAdd(prgrm, structLiteralVariable(compileState, strct, variableName, false))
 	return append(literalExpressions, *use)
 }
 
@@ -1040,39 +1051,41 @@ func sliceLiteralStructInner(prgrm *ast.CXProgram, element []ast.CXExpression) b
 
 // PrimaryStructLiteralExternalOf creates pkg.T{...}, where pkgExprs is the
 // expression pkg, as PrimaryStructLiteralExternal does.
-func PrimaryStructLiteralExternalOf(prgrm *ast.CXProgram, pkgExprs []ast.CXExpression, structName ast.CXNameText, line int, column int, structFields []ast.CXExpression) []ast.CXExpression {
+func PrimaryStructLiteralExternalOf(compileState *CxCompileState, pkgExprs []ast.CXExpression, structName ast.CXNameText, line int, column int, structFields []ast.CXExpression) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	cxAtomicOp, err := prgrm.CXAtomicOpFromExpressionsGet(pkgExprs, 0)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 	if len(cxAtomicOp.OutputsGet(prgrm)) == 0 {
-		CompileErrorStatementAdd(prgrm, "a struct literal of a package that is not imported")
+		CompileErrorStatementAdd(compileState, "a struct literal of a package that is not imported")
 		return nil
 	}
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S1492.
 	importName := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOp.OutputsGet(prgrm)[0]).NameGid
-	return PrimaryStructLiteralExternal(prgrm, prgrm.CXProgramNameText(importName), structName, line, column, structFields)
+	return PrimaryStructLiteralExternal(compileState, prgrm.CXProgramNameText(importName), structName, line, column, structFields)
 }
 
 // structLiteralInvalid is the value of a literal of a struct that does not
 // exist, whose error is recorded. Its uses report nothing more.
-func structLiteralInvalid(prgrm *ast.CXProgram) []ast.CXExpression {
+func structLiteralInvalid(compileState *CxCompileState) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
-	literalName := temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
+	literalName := temporaryVariableNameGenerate(compileState, opcodetable.LocalPrefix)
 	variable := func(declaration bool) ast.CXTypeSignatureIndex {
-		_, arg := ast.ArgumentMake(prgrm, literalName, CurrentFile, LineNo)
-		arg.TypeSet(valuetypes.INVALID)
+		_, arg := ast.ArgumentMake(prgrm, literalName, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
+		arg.TypeSet(valuetypes.CxTypeCodeInvalid)
 		arg.Package = ast.CXPackageIndex(pkg.Index)
 		arg.PreviouslyDeclared = !declaration
 		return ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, arg)
 	}
-	declCXLine := CXLineExpressionCurrentMake(prgrm)
+	declCXLine := CXLineExpressionCurrentMake(compileState)
 	decl := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	prgrm.CXAtomicOps[decl.Index].Package = ast.CXPackageIndex(pkg.Index)
 	prgrm.CXAtomicOps[decl.Index].OutputAdd(prgrm, variable(true))
@@ -1085,13 +1098,14 @@ func structLiteralInvalid(prgrm *ast.CXProgram) []ast.CXExpression {
 // structLiteralMissing records err, the struct of a literal that does not
 // exist, at line and column, where its name is, or at the token the parser
 // is at for a column of 0.
-func structLiteralMissing(prgrm *ast.CXProgram, line int, column int, err error) {
+func structLiteralMissing(compileState *CxCompileState, line int, column int, err error) {
+	prgrm := compileState.CxCompileStateAst
 	operands := ast.CompileErrorOperands{ast.CompileErrorOperandIntern(prgrm, err.Error())}
 	if column == 0 {
-		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, CurrentFile, LineNo, operands)
+		prgrm.CXProgramCompileErrorAdd(ast.CompileErrorCodeText, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex, operands)
 		return
 	}
-	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, CurrentFile, line, column, operands)
+	prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeText, compileState.CxCompileStateFile, line, column, operands)
 }
 
 // argumentDebugPositionCopy gives the debug record details the position of
@@ -1101,6 +1115,6 @@ func argumentDebugPositionCopy(prgrm *ast.CXProgram, details ast.CXArgumentDebug
 		return
 	}
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, from)
-	record := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(details)
+	record := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(details)
 	record.FileName, record.FileLine, record.FileColumn = file, line, column
 }

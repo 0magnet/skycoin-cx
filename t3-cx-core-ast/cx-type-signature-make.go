@@ -10,22 +10,22 @@ import (
 // ----------------------------------------------------------------
 //                             `CXTypeSignature` Handlers
 
-func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableUpdate bool) valuetypes.Pointer {
+func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableUpdate bool) valuetypes.CxMemoryAddress {
 	switch typeSignature.Type {
 	case TypeAtomic:
-		return valuetypes.Code(typeSignature.Meta).Size()
+		return valuetypes.CxTypeCode(typeSignature.Meta).CxTypeCodeSizeInBytesReadFof()
 	case TypePointerAtomic:
 		if typeSignature.Deref {
-			return valuetypes.Code(typeSignature.Meta).Size()
+			return valuetypes.CxTypeCode(typeSignature.Meta).CxTypeCodeSizeInBytesReadFof()
 		}
 
-		return valuetypes.POINTER.Size()
+		return valuetypes.CxTypeCodePointer.CxTypeCodeSizeInBytesReadFof()
 	case TypeArrayAtomic:
 		if forSymbolsTableUpdate {
 			return typeSignature.ArraySizeGet(prgrm)
 		}
 
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0273.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		if len(arrDetails.Indexes) > 0 {
@@ -34,7 +34,7 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 
 		return typeSignature.ArraySizeGet(prgrm)
 	case TypePointerArrayAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0274.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		if typeSignature.Deref && len(arrDetails.Indexes) > 0 {
@@ -43,9 +43,9 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 			return typeSignature.ArraySizeGet(prgrm)
 		}
 
-		return valuetypes.POINTER.Size()
+		return valuetypes.CxTypeCodePointer.CxTypeCodeSizeInBytesReadFof()
 	case TypeSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0275.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 
@@ -53,13 +53,13 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 			return indexedValueSize(sliceDetails)
 		}
 		if typeSignature.Deref {
-			return valuetypes.Code(sliceDetails.Meta).Size()
+			return valuetypes.CxTypeCode(sliceDetails.Meta).CxTypeCodeSizeInBytesReadFof()
 		}
 
 		return valuetypes.PointerSizeBytes
 	case TypePointerSliceAtomic:
 
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0276.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		if len(sliceDetails.Indexes) > 0 {
@@ -67,27 +67,27 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 		}
 
 		// *p without an index is the slice header pointer, like p itself.
-		return valuetypes.POINTER.Size()
+		return valuetypes.CxTypeCodePointer.CxTypeCodeSizeInBytesReadFof()
 	case TypeStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0277.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 
 		lenFlds := len(structDetails.Fields)
 		if lenFlds > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0278.
 			return ArgSizeGet(prgrm, prgrm.CXArgGet(CXArgumentIndex(structDetails.Fields[lenFlds-1])))
 		}
 		return structDetails.StructType.StructSizeGet(prgrm)
 	case TypePointerStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0279.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 
 		lenFlds := len(structDetails.Fields)
 		if lenFlds > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0280.
 			return ArgSizeGet(prgrm, prgrm.CXArgGet(CXArgumentIndex(structDetails.Fields[lenFlds-1])))
 		}
@@ -96,7 +96,7 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 			return structDetails.StructType.StructSizeGet(prgrm)
 		}
 
-		return valuetypes.POINTER.Size()
+		return valuetypes.CxTypeCodePointer.CxTypeCodeSizeInBytesReadFof()
 	case TypeArrayStruct:
 	case TypePointerArrayStruct:
 	case TypeSliceStruct:
@@ -111,7 +111,7 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 
 	case TypeCXArgumentDeprecate:
 		argIdx := typeSignature.Meta
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0281.
 		return ArgSizeGet(prgrm, prgrm.CXArgGet(CXArgumentIndex(argIdx)))
 	}
@@ -119,10 +119,10 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 	return 0
 }
 
-func (typeSignature *CXTypeSignature) ArrayLengthGet(prgrm *CXProgram) valuetypes.Pointer {
+func (typeSignature *CXTypeSignature) ArrayLengthGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	switch typeSignature.Type {
 	case TypeArrayAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0282.
 		typeSignatureForArray := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		return valuetypes.TotalLength(typeSignatureForArray.Lengths)
@@ -131,79 +131,79 @@ func (typeSignature *CXTypeSignature) ArrayLengthGet(prgrm *CXProgram) valuetype
 	return 0
 }
 
-func (typeSignature *CXTypeSignature) ArraySizeGet(prgrm *CXProgram) valuetypes.Pointer {
+func (typeSignature *CXTypeSignature) ArraySizeGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	switch typeSignature.Type {
 	case TypeArrayAtomic, TypePointerArrayAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0283.
 		typeSignatureForArray := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		arrType := valuetypes.Code(typeSignatureForArray.Meta)
-		return valuetypes.TotalLength(typeSignatureForArray.Lengths) * arrType.Size()
+		arrType := valuetypes.CxTypeCode(typeSignatureForArray.Meta)
+		return valuetypes.TotalLength(typeSignatureForArray.Lengths) * arrType.CxTypeCodeSizeInBytesReadFof()
 	}
 
 	return 0
 }
 
-func (typeSignature *CXTypeSignature) TypeGet(prgrm *CXProgram) valuetypes.Code {
-	var atomicType valuetypes.Code
+func (typeSignature *CXTypeSignature) TypeGet(prgrm *CXProgram) valuetypes.CxTypeCode {
+	var atomicType valuetypes.CxTypeCode
 	switch typeSignature.Type {
 	case TypeAtomic:
-		atomicType = valuetypes.Code(typeSignature.Meta)
+		atomicType = valuetypes.CxTypeCode(typeSignature.Meta)
 	case TypePointerAtomic:
-		atomicType = valuetypes.Code(typeSignature.Meta)
+		atomicType = valuetypes.CxTypeCode(typeSignature.Meta)
 	case TypeArrayAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0284.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		atomicType = valuetypes.Code(arrDetails.Meta)
+		atomicType = valuetypes.CxTypeCode(arrDetails.Meta)
 	case TypePointerArrayAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0285.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		atomicType = valuetypes.Code(arrDetails.Meta)
+		atomicType = valuetypes.CxTypeCode(arrDetails.Meta)
 	case TypeSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0286.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		atomicType = valuetypes.Code(sliceDetails.Meta)
+		atomicType = valuetypes.CxTypeCode(sliceDetails.Meta)
 	case TypePointerSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0287.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		atomicType = valuetypes.Code(sliceDetails.Meta)
+		atomicType = valuetypes.CxTypeCode(sliceDetails.Meta)
 	case TypeStruct:
-		atomicType = valuetypes.STRUCT
+		atomicType = valuetypes.CxTypeCodeStruct
 
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0288.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 		fieldCount := len(structDetails.Fields)
 		if fieldCount > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0289.
 			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
 
 			atomicType = fld.Type
-			if fld.Type == valuetypes.POINTER {
+			if fld.Type == valuetypes.CxTypeCodePointer {
 				atomicType = fld.PointerTargetType
 			}
 		}
 	case TypePointerStruct:
-		atomicType = valuetypes.STRUCT
+		atomicType = valuetypes.CxTypeCodeStruct
 
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0290.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 		fieldCount := len(structDetails.Fields)
 		if fieldCount > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0291.
 			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1])
 			fld = fld.AssignmentElementGet(prgrm)
 
 			atomicType = fld.Type
-			if fld.Type == valuetypes.POINTER {
+			if fld.Type == valuetypes.CxTypeCodePointer {
 				atomicType = fld.PointerTargetType
 			}
 		}
@@ -216,39 +216,39 @@ func (typeSignature *CXTypeSignature) TypeGet(prgrm *CXProgram) valuetypes.Code 
 
 // typeNameOf returns what names the type of typeSignature, the name Gid of a
 // struct when named is true and the type code otherwise.
-func (typeSignature *CXTypeSignature) typeNameOf(prgrm *CXProgram) (code valuetypes.Code, typeName stringpool.StringGid, named bool) {
+func (typeSignature *CXTypeSignature) typeNameOf(prgrm *CXProgram) (code valuetypes.CxTypeCode, typeName stringpool.StringGid, named bool) {
 	switch typeSignature.Type {
 	case TypeAtomic, TypePointerAtomic:
-		return valuetypes.Code(typeSignature.Meta), stringpool.StringGidNil, false
+		return valuetypes.CxTypeCode(typeSignature.Meta), stringpool.StringGidNil, false
 	case TypeArrayAtomic, TypePointerArrayAtomic, TypeSliceAtomic, TypePointerSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, sites S0292 S0293 S0294.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		return valuetypes.Code(arrDetails.Meta), stringpool.StringGidNil, false
+		return valuetypes.CxTypeCode(arrDetails.Meta), stringpool.StringGidNil, false
 	case TypeStruct, TypePointerStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, sites S0295 S0297.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 		fieldCount := len(structDetails.Fields)
 		if fieldCount == 0 {
-			return valuetypes.UNDEFINED, structDetails.StructType.NameGid, true
+			return valuetypes.CxTypeCodeUndefined, structDetails.StructType.NameGid, true
 		}
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, sites S0296 S0298.
 		elt := prgrm.CXArgFromArrayGet(structDetails.Fields[fieldCount-1]).AssignmentElementGet(prgrm)
 		return argumentTypeNameOf(elt)
 	}
 	prgrm.RunInvariantTypeReport()
-	return valuetypes.UNDEFINED, stringpool.StringGidNil, false
+	return valuetypes.CxTypeCodeUndefined, stringpool.StringGidNil, false
 }
 
 // argumentTypeNameOf returns what names the type of elt, its struct or, for a
 // pointer, the type it points to.
-func argumentTypeNameOf(elt *CXArgument) (code valuetypes.Code, typeName stringpool.StringGid, named bool) {
+func argumentTypeNameOf(elt *CXArgument) (code valuetypes.CxTypeCode, typeName stringpool.StringGid, named bool) {
 	if elt.StructType != nil {
-		return valuetypes.UNDEFINED, elt.StructType.NameGid, true
+		return valuetypes.CxTypeCodeUndefined, elt.StructType.NameGid, true
 	}
-	if elt.Type == valuetypes.POINTER {
+	if elt.Type == valuetypes.CxTypeCodePointer {
 		return elt.PointerTargetType, stringpool.StringGidNil, false
 	}
 	return elt.Type, stringpool.StringGidNil, false
@@ -284,29 +284,29 @@ func (typeSignature *CXTypeSignature) ValueTypeNameGet(prgrm *CXProgram) valuety
 	return code.TypeName()
 }
 
-func (typeSignature *CXTypeSignature) valueTypeNameOf(prgrm *CXProgram) (code valuetypes.Code, typeName stringpool.StringGid, named bool) {
+func (typeSignature *CXTypeSignature) valueTypeNameOf(prgrm *CXProgram) (code valuetypes.CxTypeCode, typeName stringpool.StringGid, named bool) {
 	switch typeSignature.Type {
 	case TypeCXArgumentDeprecate:
 		element := prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSignature.Meta)).AssignmentElementGet(prgrm)
 		if element.StructType != nil {
-			return valuetypes.UNDEFINED, element.StructType.NameGid, true
+			return valuetypes.CxTypeCodeUndefined, element.StructType.NameGid, true
 		}
 		return element.Type, stringpool.StringGidNil, false
 	case TypeAtomic, TypePointerAtomic, TypeArrayAtomic, TypePointerArrayAtomic,
 		TypeSliceAtomic, TypePointerSliceAtomic, TypeStruct, TypePointerStruct:
 		return typeSignature.typeNameOf(prgrm)
 	}
-	return valuetypes.UNDEFINED, stringpool.StringGidNil, false
+	return valuetypes.CxTypeCodeUndefined, stringpool.StringGidNil, false
 }
 
 func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgument {
 	// MISUSE: builds an IR argument for the garbage collector, which needs only
 	// the offset, types and declaration specifiers of a field, see #423.
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 	// Now a heap literal, site S0299.
 	var arg *CXArgument = &CXArgument{}
 	if typeSignature.Type == TypeAtomic {
-		arg.Type = valuetypes.Code(typeSignature.Meta)
+		arg.Type = valuetypes.CxTypeCode(typeSignature.Meta)
 		arg.StructType = nil
 		arg.SizeBytes = typeSignature.SizeGet(prgrm, false)
 
@@ -318,10 +318,10 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 		}
 
 	} else if typeSignature.Type == TypePointerAtomic {
-		arg.Type = valuetypes.POINTER
-		arg.PointerTargetType = valuetypes.Code(typeSignature.Meta)
+		arg.Type = valuetypes.CxTypeCodePointer
+		arg.PointerTargetType = valuetypes.CxTypeCode(typeSignature.Meta)
 		arg.StructType = nil
-		arg.SizeBytes = valuetypes.POINTER.Size()
+		arg.SizeBytes = valuetypes.CxTypeCodePointer.CxTypeCodeSizeInBytesReadFof()
 
 		// TODO: this should not be needed.
 		if len(arg.DeclarationSpecifiers) > 0 {
@@ -330,10 +330,10 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 			arg.DeclarationSpecifiers = []int{opcodetable.DeclarationPointer}
 		}
 	} else if typeSignature.Type == TypeArrayAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0300.
 		typeSignatureArray := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		arg.Type = valuetypes.Code(typeSignatureArray.Meta)
+		arg.Type = valuetypes.CxTypeCode(typeSignatureArray.Meta)
 		arg.StructType = nil
 		arg.SizeBytes = typeSignature.SizeGet(prgrm, false)
 		arg.Lengths = typeSignatureArray.Lengths
@@ -347,12 +347,12 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 		}
 
 	} else if typeSignature.Type == TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0301.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		arg.Type = valuetypes.Code(sliceDetails.Meta)
+		arg.Type = valuetypes.CxTypeCode(sliceDetails.Meta)
 		arg.StructType = nil
-		arg.SizeBytes = valuetypes.Code(sliceDetails.Meta).Size()
+		arg.SizeBytes = valuetypes.CxTypeCode(sliceDetails.Meta).CxTypeCodeSizeInBytesReadFof()
 		arg.Lengths = sliceDetails.Lengths
 
 		// TODO: this should not be needed.
@@ -365,8 +365,8 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 		arg.DereferenceOperations = append([]int{opcodetable.DerefPointer}, arg.DereferenceOperations...)
 
 	} else if typeSignature.Type == TypeStruct {
-		arg.Type = valuetypes.STRUCT
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		arg.Type = valuetypes.CxTypeCodeStruct
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0302.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 		arg.StructType = structDetails.StructType
@@ -378,8 +378,8 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 		}
 
 	} else if typeSignature.Type == TypePointerStruct {
-		arg.Type = valuetypes.POINTER
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		arg.Type = valuetypes.CxTypeCodePointer
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0303.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta)
 		arg.StructType = structDetails.StructType
@@ -401,7 +401,7 @@ func (typeSignature *CXTypeSignature) CXArgFormatGet(prgrm *CXProgram) *CXArgume
 func (typeSignature *CXTypeSignature) InnerReference(prgrm *CXProgram) bool {
 	switch typeSignature.Type {
 	case TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0304.
 		arg := prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSignature.Meta))
 
@@ -443,7 +443,7 @@ func fillCXTypeSignatureOfCXArgForStructs(prgrm *CXProgram, newCXTypeSignature *
 		newCXTypeSignature.Offset = cxArgument.Offset
 
 		newCXTypeSignature.Meta = int(cxArgument.Type)
-		if cxArgument.Type == valuetypes.STR || cxArgument.StructType != nil {
+		if cxArgument.Type == valuetypes.CxTypeCodeText || cxArgument.StructType != nil {
 			newCXTypeSignature.Meta = int(cxArgument.PointerTargetType)
 		}
 
@@ -452,8 +452,8 @@ func fillCXTypeSignatureOfCXArgForStructs(prgrm *CXProgram, newCXTypeSignature *
 
 		newCXTypeSignature.Type = TypeArrayAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(fieldType)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -465,8 +465,8 @@ func fillCXTypeSignatureOfCXArgForStructs(prgrm *CXProgram, newCXTypeSignature *
 
 		newCXTypeSignature.Type = TypePointerArrayAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(fieldType)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -478,8 +478,8 @@ func fillCXTypeSignatureOfCXArgForStructs(prgrm *CXProgram, newCXTypeSignature *
 
 		newCXTypeSignature.Type = TypeSliceAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(cxArgument.Type)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -490,8 +490,8 @@ func fillCXTypeSignatureOfCXArgForStructs(prgrm *CXProgram, newCXTypeSignature *
 
 		newCXTypeSignature.Type = TypePointerSliceAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(cxArgument.Type)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -501,8 +501,8 @@ func fillCXTypeSignatureOfCXArgForStructs(prgrm *CXProgram, newCXTypeSignature *
 		// If type is struct
 		newCXTypeSignature.Type = TypeStruct
 
-		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAlloc()
-		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructGet(structGid)
+		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAllocateFon()
+		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(structGid)
 		typeSignatureForStruct.Fields = cxArgument.Fields
 		typeSignatureForStruct.StructType = cxArgument.StructType
 
@@ -511,8 +511,8 @@ func fillCXTypeSignatureOfCXArgForStructs(prgrm *CXProgram, newCXTypeSignature *
 		// If type is struct
 		newCXTypeSignature.Type = TypePointerStruct
 
-		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAlloc()
-		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructGet(structGid)
+		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAllocateFon()
+		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(structGid)
 		typeSignatureForStruct.Fields = cxArgument.Fields
 		typeSignatureForStruct.StructType = cxArgument.StructType
 
@@ -543,15 +543,15 @@ func fillCXTypeSignatureOfCXArg(prgrm *CXProgram, newCXTypeSignature *CXTypeSign
 		newCXTypeSignature.Offset = cxArgument.Offset
 
 		newCXTypeSignature.Meta = int(cxArgument.Type)
-		if cxArgument.Type == valuetypes.STR || cxArgument.StructType != nil {
+		if cxArgument.Type == valuetypes.CxTypeCodeText || cxArgument.StructType != nil {
 			newCXTypeSignature.Meta = int(cxArgument.PointerTargetType)
 		}
 	} else if CXArgumentTypeArrayAtomic(cxArgument) {
 		// If simple array atomic type, i.e. [5]i32, [2]f64, etc.
 		newCXTypeSignature.Type = TypeArrayAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(cxArgument.Type)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -562,8 +562,8 @@ func fillCXTypeSignatureOfCXArg(prgrm *CXProgram, newCXTypeSignature *CXTypeSign
 
 		newCXTypeSignature.Type = TypePointerArrayAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(cxArgument.Type)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -574,8 +574,8 @@ func fillCXTypeSignatureOfCXArg(prgrm *CXProgram, newCXTypeSignature *CXTypeSign
 
 		newCXTypeSignature.Type = TypeSliceAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(cxArgument.Type)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -586,8 +586,8 @@ func fillCXTypeSignatureOfCXArg(prgrm *CXProgram, newCXTypeSignature *CXTypeSign
 
 		newCXTypeSignature.Type = TypePointerSliceAtomic
 
-		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+		arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+		typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 		typeSignatureForArray.Meta = int(cxArgument.Type)
 		typeSignatureForArray.Lengths = cxArgument.Lengths
 		typeSignatureForArray.Indexes = cxArgument.Indexes
@@ -597,8 +597,8 @@ func fillCXTypeSignatureOfCXArg(prgrm *CXProgram, newCXTypeSignature *CXTypeSign
 		// If type is struct
 		newCXTypeSignature.Type = TypeStruct
 
-		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAlloc()
-		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructGet(structGid)
+		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAllocateFon()
+		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(structGid)
 		typeSignatureForStruct.Fields = cxArgument.Fields
 		typeSignatureForStruct.StructType = cxArgument.StructType
 
@@ -607,8 +607,8 @@ func fillCXTypeSignatureOfCXArg(prgrm *CXProgram, newCXTypeSignature *CXTypeSign
 		// If type is struct
 		newCXTypeSignature.Type = TypePointerStruct
 
-		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAlloc()
-		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructGet(structGid)
+		structGid := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructAllocateFon()
+		typeSignatureForStruct := prgrm.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(structGid)
 		typeSignatureForStruct.Fields = cxArgument.Fields
 		typeSignatureForStruct.StructType = cxArgument.StructType
 
@@ -624,7 +624,7 @@ func fillCXTypeSignatureOfCXArg(prgrm *CXProgram, newCXTypeSignature *CXTypeSign
 // A field with no signature type of its own is named by the signature, and a
 // heap field is copied in first.
 func CXTypeSignatureOfCXArgForStructsAlloc(prgrm *CXProgram, cxArgument *CXArgument) CXTypeSignatureIndex {
-	_, newCXTypeSignature := prgrm.CXTypeSignatureAlloc()
+	_, newCXTypeSignature := prgrm.CXTypeSignatureAllocateFon()
 	if !fillCXTypeSignatureOfCXArgForStructs(prgrm, newCXTypeSignature, cxArgument) {
 		// All are TypeCXArgumentDeprecate for now. The CXArg slot is in Meta.
 		newCXTypeSignature.Type = TypeCXArgumentDeprecate
@@ -649,7 +649,7 @@ func RetypeCXTypeSignatureOfCXArg(prgrm *CXProgram, typeSig *CXTypeSignature, cx
 // signature type of its own is named by the signature, and a heap argument
 // that has no slot yet is copied in first.
 func CXTypeSignatureOfCXArgAlloc(prgrm *CXProgram, cxArgument *CXArgument) CXTypeSignatureIndex {
-	_, newCXTypeSignature := prgrm.CXTypeSignatureAlloc()
+	_, newCXTypeSignature := prgrm.CXTypeSignatureAllocateFon()
 	if !fillCXTypeSignatureOfCXArg(prgrm, newCXTypeSignature, cxArgument) {
 		// TypeCXArgumentDeprecate, the CXArg slot is in Meta.
 		newCXTypeSignature.Type = TypeCXArgumentDeprecate
@@ -664,7 +664,7 @@ func CXTypeSignatureOfCXArgAlloc(prgrm *CXProgram, cxArgument *CXArgument) CXTyp
 // on the heap, for the callers that still copy it in with
 // CXTypeSignatureInArrayAdd, the natives, serialization and tests.
 func CXTypeSignatureRepresentationOfCXArgGet(prgrm *CXProgram, cxArgument *CXArgument) *CXTypeSignature {
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAlloc(), phase 4 #331.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureAllocateFon(), phase 4 #331.
 	// Now a value literal, site S0319.
 	newCXTypeSignature := CXTypeSignature{}
 	if !fillCXTypeSignatureOfCXArg(prgrm, &newCXTypeSignature, cxArgument) {
@@ -690,7 +690,7 @@ func CXTypeSignatureOfCXArgBuilderAlloc(prgrm *CXProgram, cxArgument *CXArgument
 // CXTypeSignatureOfCXArgDeprecateAlloc allocates a TypeCXArgumentDeprecate
 // signature that names cxArgument, whatever its type.
 func CXTypeSignatureOfCXArgDeprecateAlloc(prgrm *CXProgram, cxArgument *CXArgument) CXTypeSignatureIndex {
-	_, typeSig := prgrm.CXTypeSignatureAlloc()
+	_, typeSig := prgrm.CXTypeSignatureAllocateFon()
 	typeSig.NameGid = cxArgument.NameGid
 	typeSig.Package = cxArgument.Package
 	typeSig.PassBy = cxArgument.PassBy
@@ -706,11 +706,11 @@ func CXTypeSignatureOfCXArgDeprecateAlloc(prgrm *CXProgram, cxArgument *CXArgume
 func (typeSignature *CXTypeSignature) StructTypeGet(prgrm *CXProgram) *CXStruct {
 	switch typeSignature.Type {
 	case TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1784.
 		return prgrm.CXArgGet(CXArgumentIndex(typeSignature.Meta)).StructType
 	case TypeStruct, TypePointerStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0255.
 		return prgrm.CXTypeSignatureStructFromArrayGet(typeSignature.Meta).StructType
 	}
@@ -719,9 +719,9 @@ func (typeSignature *CXTypeSignature) StructTypeGet(prgrm *CXProgram) *CXStruct 
 
 // OffsetGet returns the offset of the value typeSignature names. A signature
 // that names an argument has the offset of the argument.
-func (typeSignature *CXTypeSignature) OffsetGet(prgrm *CXProgram) valuetypes.Pointer {
+func (typeSignature *CXTypeSignature) OffsetGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	if typeSignature.Type == TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0260.
 		return prgrm.CXArgGet(CXArgumentIndex(typeSignature.Meta)).Offset
 	}
@@ -739,9 +739,9 @@ func CXTypeSignaturePassBy(prgrm *CXProgram, sig *CXTypeSignature) int {
 
 // indexedValueSize returns the size of the value an indexed array or slice
 // reads. r[1] of a [2][3]i32 is a [3]i32 and m[0] of a [][]i32 a slice.
-func indexedValueSize(details *CXTypeSignatureArray) valuetypes.Pointer {
+func indexedValueSize(details *CXTypeSignatureArray) valuetypes.CxMemoryAddress {
 	if len(details.Indexes) >= len(details.Lengths) {
-		return valuetypes.Code(details.Meta).Size()
+		return valuetypes.CxTypeCode(details.Meta).CxTypeCodeSizeInBytesReadFof()
 	}
-	return ValueSizeOfLengths(details.Lengths[len(details.Indexes):], valuetypes.Code(details.Meta).Size())
+	return ValueSizeOfLengths(details.Lengths[len(details.Indexes):], valuetypes.CxTypeCode(details.Meta).CxTypeCodeSizeInBytesReadFof())
 }

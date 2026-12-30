@@ -20,8 +20,8 @@ func TestTraceOffWrapsNothing(t *testing.T) {
 	prgrm := &ast.CXProgram{}
 	stop, problem := traceStart(prgrm, "")
 	defer stop()
-	if problem != "" || prgrm.ProgramHostProvider != nil || prgrm.ProgramOsprocTraceSink != nil {
-		t.Fatalf("traceStart without a file: problem %q, provider %T, osproc sink %T", problem, prgrm.ProgramHostProvider, prgrm.ProgramOsprocTraceSink)
+	if problem != "" || prgrm.ProgramRun.CxIrRunHostCommandExecutor != nil || prgrm.ProgramRun.CxIrRunOsprocTraceSink != nil {
+		t.Fatalf("traceStart without a file: problem %q, provider %T, osproc sink %T", problem, prgrm.ProgramRun.CxIrRunHostCommandExecutor, prgrm.ProgramRun.CxIrRunOsprocTraceSink)
 	}
 }
 
@@ -41,12 +41,12 @@ import "sys/osproc"
 import "sys/string"
 
 func main() {
-	var h i32 = os.Create("out.txt")
-	var written bool = os.WriteUI8Slice(h, string.BytesOfString("new\n"))
-	var closed bool = os.Close(h)
-	text, found := os.ReadAllText("out.txt")
+	var h i32 = os.FileCreateFon("out.txt")
+	var written bool = os.FileDescriptorUi8SliceWriteFon(h, string.StringToBytesConvertFof("new\n"))
+	var closed bool = os.FileDescriptorCloseFon(h)
+	text, found := os.FileTextReadFof("out.txt")
 	printf("%s", text)
-	runError, code, output := osproc.Run("sh -c 'echo hi; exit 3'", 0, 0, ".")
+	runError, code, output := osproc.CommandWithJoinedOutputExecuteFon("sh -c 'echo hi; exit 3'", 0, 0, ".")
 	printf("%s", output)
 }
 `
@@ -83,7 +83,7 @@ func main() {
 		"file\tFileRead\t0\t-\t0\t4\tout.txt",
 		"proc\t0\t3\tsh -c 'echo hi; exit 3'\t.\thi\\n\t",
 	}
-	if hosttrace.TraceHeaderText(lines[0]+"\n") != hosttrace.TraceTextHeader || len(lines) != len(want)+1 {
+	if hosttrace.HostTraceHeaderText(lines[0]+"\n") != hosttrace.HostTraceTextHeader || len(lines) != len(want)+1 {
 		t.Fatalf("trace:\n%s", content)
 	}
 	for i, line := range lines[1:] {

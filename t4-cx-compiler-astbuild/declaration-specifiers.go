@@ -20,15 +20,15 @@ import (
 //	declSpec:     The incoming type
 //	arrayLengths: The lengths of the array if `opTyp` = cxcore.DeclarationArray
 //	opTyp:        The type of modification to `declSpec` (array of, pointer to, ...)
-func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.Pointer, opTyp int) *ast.CXArgument {
+func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.CxMemoryAddress, opTyp int) *ast.CXArgument {
 	switch opTyp {
 	case opcodetable.DeclarationPointer:
 		declSpec.DeclarationSpecifiers = append(declSpec.DeclarationSpecifiers, opcodetable.DeclarationPointer)
 		declSpec.SizeBytes = valuetypes.PointerSizeBytes
 
-		if declSpec.Type == valuetypes.STR || declSpec.StructType != nil {
+		if declSpec.Type == valuetypes.CxTypeCodeText || declSpec.StructType != nil {
 			declSpec.PointerTargetType = declSpec.Type
-			declSpec.Type = valuetypes.POINTER
+			declSpec.Type = valuetypes.CxTypeCodePointer
 		}
 
 		return declSpec
@@ -38,13 +38,13 @@ func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.P
 		}
 		// Lengths are outermost first, as written: [2][3]i32 is {2, 3}.
 		arg := declSpec
-		arg.Lengths = append(append([]valuetypes.Pointer{}, arrayLengths...), arg.Lengths...)
+		arg.Lengths = append(append([]valuetypes.CxMemoryAddress{}, arrayLengths...), arg.Lengths...)
 
 		return arg
 	case opcodetable.DeclarationSlice:
 		arg := declSpec
 		arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationSlice)
-		arg.Lengths = append([]valuetypes.Pointer{0}, arg.Lengths...)
+		arg.Lengths = append([]valuetypes.CxMemoryAddress{0}, arg.Lengths...)
 
 		return arg
 	case opcodetable.DeclarationBasic:
@@ -59,7 +59,7 @@ func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.P
 			declSpec.DeclarationSpecifiers = declSpec.DeclarationSpecifiers[:last]
 		}
 		declSpec.DeclarationSpecifiers = append(declSpec.DeclarationSpecifiers, opcodetable.DeclarationFunc)
-		declSpec.SizeBytes = valuetypes.FUNC.Size()
+		declSpec.SizeBytes = valuetypes.CxTypeCodeFunction.CxTypeCodeSizeInBytesReadFof()
 		return declSpec
 	}
 
@@ -67,20 +67,22 @@ func DeclarationSpecifiers(declSpec *ast.CXArgument, arrayLengths []valuetypes.P
 }
 
 // DeclarationSpecifiersBasic() returns a type specifier created from one of the builtin types.
-func DeclarationSpecifiersBasic(prgrm *ast.CXProgram, typeCode valuetypes.Code) *ast.CXArgument {
-	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, CurrentFile, LineNo)
+func DeclarationSpecifiersBasic(compileState *CxCompileState, typeCode valuetypes.CxTypeCode) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
+	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)
 	arg.TypeSet(typeCode)
-	return DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationBasic)
+	return DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationBasic)
 }
 
 // DeclarationSpecifiersStruct() declares a struct. The errors of a missing
 // struct or package are at currentFile, lineNo and column, where the type
 // name starts, or at the token the parser is at for a column of 0.
-func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkgName ast.CXNameText,
+func DeclarationSpecifiersStruct(compileState *CxCompileState, ident ast.CXNameText, pkgName ast.CXNameText,
 	external bool, currentFile ast.SourceFileGid, lineNo int, column int) *ast.CXArgument {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 	if column == 0 {
@@ -113,7 +115,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkg
 		// custom type in the current package, or one an import into scope brings in
 		strct, err = prgrm.StructGet(identGid, pkg.NameGid)
 		if err != nil {
-			if scopedStruct := importScopedStruct(prgrm, pkg, currentFile, identGid); scopedStruct != nil {
+			if scopedStruct := importScopedStruct(compileState, pkg, currentFile, identGid); scopedStruct != nil {
 				strct, err = scopedStruct, nil
 			}
 		}
@@ -125,7 +127,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkg
 	}
 
 	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, currentFile, lineNo)
-	arg.Type = valuetypes.STRUCT
+	arg.Type = valuetypes.CxTypeCodeStruct
 	arg.StructType = strct
 	arg.SizeBytes = strct.StructSizeGet(prgrm)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
@@ -139,7 +141,7 @@ func DeclarationSpecifiersStruct(prgrm *ast.CXProgram, ident ast.CXNameText, pkg
 // uses report nothing more.
 func declarationSpecifiersMissing(prgrm *ast.CXProgram, currentFile ast.SourceFileGid, lineNo int) *ast.CXArgument {
 	placeholder := declarationSpecifiersPlaceholder(prgrm, currentFile, lineNo)
-	placeholder.Type = valuetypes.INVALID
+	placeholder.Type = valuetypes.CxTypeCodeInvalid
 	return placeholder
 }
 
@@ -147,7 +149,7 @@ func declarationSpecifiersMissing(prgrm *ast.CXProgram, currentFile ast.SourceFi
 // after its compile error is recorded, so parsing goes on without a nil.
 func declarationSpecifiersPlaceholder(prgrm *ast.CXProgram, currentFile ast.SourceFileGid, lineNo int) *ast.CXArgument {
 	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, currentFile, lineNo)
-	arg.TypeSet(valuetypes.UNDEFINED)
+	arg.TypeSet(valuetypes.CxTypeCodeUndefined)
 	arg.SizeBytes = 0
 	return arg
 }
@@ -158,7 +160,7 @@ const declarationSizeLimit = uint64(valuetypes.MaxUint32)
 
 // declarationArgSize returns the bytes a declaration of arg takes, and false
 // when they pass declarationSizeLimit. It follows ast.ArgSizeGet.
-func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
+func declarationArgSize(arg *ast.CXArgument) (valuetypes.CxMemoryAddress, bool) {
 	// The last specifier is the outermost, so [3]*i32 is an array of pointers.
 	for i := len(arg.DeclarationSpecifiers) - 1; i >= 0; i-- {
 		switch arg.DeclarationSpecifiers[i] {
@@ -176,7 +178,7 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 				}
 				total = low
 			}
-			return valuetypes.Pointer(total), true
+			return valuetypes.CxMemoryAddress(total), true
 		case opcodetable.DeclarationPointer:
 			return arg.SizeBytes, true
 		case opcodetable.DeclarationSlice:
@@ -188,6 +190,6 @@ func declarationArgSize(arg *ast.CXArgument) (valuetypes.Pointer, bool) {
 
 // declarationSizeSumFits reports whether sizeBytes more after used stay
 // within declarationSizeLimit.
-func declarationSizeSumFits(used valuetypes.Pointer, sizeBytes valuetypes.Pointer) bool {
+func declarationSizeSumFits(used valuetypes.CxMemoryAddress, sizeBytes valuetypes.CxMemoryAddress) bool {
 	return uint64(used)+uint64(sizeBytes) <= declarationSizeLimit
 }

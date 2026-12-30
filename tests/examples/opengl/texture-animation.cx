@@ -46,7 +46,7 @@ func display () { global gameWindow, frame
 
 func init () () { global texture
 	var wd str
-	wd = os.GetWorkingDirectory()
+	wd = os.WorkingDirectoryPathReadFof()
 	texture = append(texture, gl.NewTexture("textures/adventurer_walk1.png"))
 	texture = append(texture, gl.NewTexture("textures/adventurer_walk2.png"))
 }

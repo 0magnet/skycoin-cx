@@ -17,7 +17,7 @@ the C runtime (decision D9). `CX_CLANG` names the clang to run, `clang` on
 the `PATH` by default. `--llvm-stats` prints how each scalar opcode of the
 program was emitted. `--llvm-debug` adds DWARF debug information: a subprogram
 per function, the source line of each instruction, and the name and type of
-each variable kept in a register, from `ImageLocals`, so a debugger such as
+each variable kept in a register, from `CxIrImageLocalVariables`, so a debugger such as
 gdb or lldb shows CX names.
 
 Without a clang, or with `--llvm-linker=tinygo`, cx build links with
@@ -29,7 +29,7 @@ adds flags after it, so `CX_TINYGO_FLAGS=-no-debug=false` keeps the DWARF.
 
 ## What it compiles
 
-`t3-cx-compiler-llvm` reads the `ir.Image` that `lower.Program` makes, see
+`t3-cx-compiler-llvm` reads the `ir.CxIrImage` that `lower.CxAstToCxIrImageConvertFof` makes, see
 [IR.md](IR.md#the-runtime-image), and its three side tables. It is pure Go
 and links no LLVM.
 
@@ -38,7 +38,7 @@ and links no LLVM.
   function takes a call depth.
 * Memory is one global, `cx_mem`, laid out as the vm memory: the stack, the
   data segment, then the scratch. The data segment starts as the image data.
-* A frame variable of `ImageLocals` whose address is never taken becomes an
+* A frame variable of `CxIrImageLocalVariables` whose address is never taken becomes an
   alloca, which LLVM keeps in registers, named after the variable. A variable
   whose address is taken stays in `cx_mem` at its vm offset from the frame
   pointer, so every pointer keeps its vm value and the address checks of vm
@@ -136,7 +136,7 @@ cache and links the object with each program.
 
 * A program outside the vm subset, with the message vm gives:
   `cx build: cannot run on vm: opcode outside subset append in main`.
-* A program that calls `osproc.Run` of the osproc library, which is still
+* A program that calls `osproc.CommandWithJoinedOutputExecuteFon` of the osproc library, which is still
   called through `LibraryCall` (795). It never lowers, as it takes and
   returns a `str`, so vm refuses it first. The osproc opcodes 978 to 983
   take or return a `str` too and never lower either.
@@ -144,7 +144,7 @@ cache and links the object with each program.
 ## System libraries
 
 A function of a system library that is its own opcode and runs on vm, such
-as `cipher.HashStateNew` (decision D119), has a native form: a C function
+as `cipher.Blake3HashStateCreateFon` (decision D119), has a native form: a C function
 of `runtime.c.txt` that takes the block at sp, its inputs then its outputs,
 as the vm form does, `cx_rt_cipher_hash_state_new` and so on. It is
 compiled into the executable with the rest of the runtime, so nothing is
@@ -157,7 +157,7 @@ entry passes to `cx_rt_start`, and standard input with `getchar`. Linked
 by TinyGo they call back into the Go side for `os.Args` and `os.Stdin`.
 
 The reflect functions take two more arguments, the address of the type
-table in `cx_mem` and the type number of `CxTypeOfValueGet`, and read the
+table in `cx_mem` and the type number of `CxValueTypeReadFof`, and read the
 table as `t2-cx-core-reflecttable` does. They need nothing from the Go
 side, so a TinyGo build links the same C.
 
@@ -255,5 +255,5 @@ The default was faster in each of the five builds of all three. Without the
 guard `ackermann` has no side effect, so LLVM moves the call with constant
 arguments out of the loop of 350 rounds and runs it once, as it would in C.
 The guard, a possible stop, prevents that. The third row passes
-`5 + os.ArgCount() * round`, which is 5 at run time but unknown to LLVM, so
+`5 + os.CommandLineArgumentCountReadFof() * round`, which is 5 at run time but unknown to LLVM, so
 all 350 calls run and only the cost per call differs.

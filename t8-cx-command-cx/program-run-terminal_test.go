@@ -24,13 +24,13 @@ import "sys/os"
 func main() {
 	var argument [16]ui8
 	var line [16]ui8
-	var length i32 = os.ArgRead(0, argument)
-	var lineLength i32 = os.InputLineRead(line)
+	var length i32 = os.CommandLineArgumentBytesReadFon(0, argument)
+	var lineLength i32 = os.StandardInputLineReadFon(line)
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalSizeGet()
-	printf("size %d %d raw %v\n", columns, rows, os.TerminalRawSet(true))
-	for os.TerminalKeyRead() != 113 {
+	columns, rows = os.TerminalWindowSizeReadFof()
+	printf("size %d %d raw %v\n", columns, rows, os.TerminalRawInputModeSetFon(true))
+	for os.TerminalPressedKeyCodeReadFon() != 113 {
 		length = length + 0
 	}
 	printf("argument %d %d line %d %d\n", length, ui8.i32(argument[0]), lineLength, ui8.i32(line[0]))
@@ -79,7 +79,7 @@ func TestFunctionalProgramRunTerminal(t *testing.T) {
 			screen := &programRunTerminalScreen{programRunTerminalScreenColumns: int32(80 + index), programRunTerminalScreensRaw: &raw}
 			var output bytes.Buffer
 			argument := strings.Repeat(string(rune('a'+index)), index+1)
-			code := ProgramRun([]string{"--enable=terminal", program, "++" + argument}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsStdinReader: strings.NewReader(argument + argument + "\n"), ProgramRunOptionsScreen: screen, ProgramRunOptionsStopContext: ctx})
+			code := SourceFilesExecuteFon([]string{"--enable=terminal", program, "++" + argument}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output, SourceFilesExecuteOptionsStdinReader: strings.NewReader(argument + argument + "\n"), SourceFilesExecuteOptionsScreen: screen, SourceFilesExecuteOptionsStopContext: ctx})
 			want := fmt.Sprintf("size %d 24 raw true\nargument %d %d line %d %d\n", 80+index, index+1, 'a'+index, 2*(index+1), 'a'+index)
 			if code != valuetypes.CXSuccess || output.String() != want || screen.programRunTerminalScreenRaw.Load() {
 				ended <- fmt.Sprintf("program %d returned %d, printed %q, want %q, raw %v", index, code, output.String(), want, screen.programRunTerminalScreenRaw.Load())
@@ -110,9 +110,9 @@ var (
 func TestFunctionalProgramRunExtensionBesideNet(t *testing.T) {
 	programRunExtensionBlock = make(chan struct{})
 	programRunExtensionRegisterOnce.Do(func() {
-		if err := extension.LibraryRegister(extension.Library{LibraryName: "toyblock", LibraryRunEnd: func() { programRunExtensionRunEnds.Add(1) }, LibraryFunctions: []extension.Function{{
-			FunctionName: "toyblock.Wait",
-			FunctionRun: func(*ast.CXProgram, []ast.CXValue, []ast.CXValue) {
+		if err := extension.LibraryRegisterFon(extension.RegisteredLibraryDefinition{RegisteredLibraryDefinitionName: "toyblock", RegisteredLibraryDefinitionRunEnd: func() { programRunExtensionRunEnds.Add(1) }, RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{{
+			RegisteredFunctionDefinitionName: "toyblock.Wait",
+			RegisteredFunctionDefinitionRun: func(*ast.CXProgram, []ast.CXValue, []ast.CXValue) {
 				programRunExtensionRunning <- struct{}{}
 				<-programRunExtensionBlock
 			},
@@ -125,7 +125,7 @@ func TestFunctionalProgramRunExtensionBesideNet(t *testing.T) {
 		code := make(chan int, 1)
 		go func() {
 			var output bytes.Buffer
-			code <- ProgramRun([]string{"--enable=toyblock", program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &output, ProgramRunOptionsStderrWriter: &output, ProgramRunOptionsStopContext: ctx})
+			code <- SourceFilesExecuteFon([]string{"--enable=toyblock", program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &output, SourceFilesExecuteOptionsStderrWriter: &output, SourceFilesExecuteOptionsStopContext: ctx})
 		}()
 		return code
 	}

@@ -10,8 +10,8 @@ program: text, math, encoding, hashing, ciphers, compression, parsing, or
 reading and changing the program itself.
 
 The classification is data in code, `syspackages.PackageClassTable` in
-`t0-cx-core-syspackages/package-kind-class.go`, which the compiler can read with
-`syspackages.PackageKindOf`. Its tests fail when a built-in package or a
+`t0-cx-core-syspackages/package-class-table.go`, which the compiler can read with
+`syspackages.PackageHostStateAccessCodeReadFof`. Its tests fail when a built-in package or a
 `LibraryTable` library has no row, and when a Go package of a utility
 imports a system package, the host command layer
 (`t0-cx-core-hostcommand`) or a host package of the Go standard library
@@ -33,7 +33,7 @@ those of docs/Sandbox.md section 2.
 |---|---|---|---|---|---|
 | `sys/os`, files | system | `file` (1) | `cxcorelibraryfile`, `nocxos` drops | file 101 to 111 | no |
 | `sys/os`, args, stdin, screen | system | `terminal` (5), on | every core | terminal 501 to 507 | no |
-| `sys/os`, `os.Exit` | system | none | `nocxos` drops | none | no |
+| `sys/os`, `os.CxIrRunExitFon` | system | none | `nocxos` drops | none | no |
 | `sys/net` (`t1-cx-core-networkbatch`) | system | `net` (2) | `cxcorelibrarynet` | net 201 to 210 | no |
 | `sys/osproc` | system | `osproc` (3) | `cxcorelibraryosproc`, `nocxos` drops | program 301 to 305, environment 1001 | no |
 | `sys/cxshell` | system | `cxshell` (11) | none, `cx build` refuses | shell 401 | no |
@@ -68,14 +68,14 @@ That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx f
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
 `i8.rand` to `f64.rand` opcodes are the `random` library (13), off unless
 `--enable=random`, and ask the host with the host ABI command
-`random-number_i64-generate`, so a record holds the numbers.
+`random-number_generate-i64`, so a record holds the numbers.
 
 Discouraged, because they break self-containment (#822). Each is off by
 default and has a deterministic alternative.
 
 | library | why | instead |
 |---|---|---|
-| `clock` | reads the host clock, nothing is recorded | take the time as a program argument, or read `net.Clock` under `--net-replay` |
+| `clock` | reads the host clock, nothing is recorded | take the time as a program argument, or read `net.SocketEventBatchTimeInMillisecondsReadFof` under `--net-replay` |
 | `random` | draws from `math/rand` unless the run seeds it | a generator written in CX from a seed argument. Chain mode seeds it and allows it |
 | `graphics` | opens host windows and reads host input, nothing is recorded | the `terminal` library for a text interface |
 | `js` | reaches the page, its network, camera and microphone, nothing is recorded | none, it is for programs that run in a browser on purpose, see [JavascriptLibrary.md](JavascriptLibrary.md) |
@@ -98,15 +98,15 @@ Not libraries of skycoin-cx:
 
 Utilities that still read the host:
 
-- `cipher.KeyPairGenerate`, `cipher.SignatureSign` (secp256k1 with a random
-  nonce), `cipher.MlKem768KeyPairGenerate` and `cipher.MlKem768Encapsulate`
+- `cipher.Secp256k1KeyPairGenerateFon`, `cipher.Secp256k1SignatureCreateFon` (secp256k1 with a random
+  nonce), `cipher.MlKem768KeyPairGenerateFon` and `cipher.MlKem768SharedKeyEncapsulateFon`
   draw host entropy through Go.
 - `cxir` writes its text to `os.Stdout` and `regexp` reports a bad
   expression on `os.Stderr`, past the terminal output. Both are in
   `packagekind-allowlist.txt`.
 
 The core vm (`t3-cx-runtime-vm`) imports `t1-cx-core-networkbatch` for
-`net.Update`. That goes away when `NetUpdate` becomes a command (T55f).
+`net.SocketEventBatchUpdateFon`. That goes away when `NetUpdate` becomes a command (T55f).
 
 ## 2. Proposal
 
@@ -119,8 +119,8 @@ their names are reserved. The full table is in skycoin-cx#698 and in
 
 | today | proposed |
 |---|---|
-| `sys/os` | `sys/fs`, `sys/term`, and `os.Exit` in `sys/proc` |
-| `sys/osproc` | `sys/proc`, and `EnvironmentVariableRead` in `sys/env` |
+| `sys/os` | `sys/fs`, `sys/term`, and `os.CxIrRunExitFon` in `sys/proc` |
+| `sys/osproc` | `sys/proc`, and `EnvironmentVariableReadFof` in `sys/env` |
 | `sys/cxshell` | `sys/shell` |
 | `sys/net`, `sys/time` | unchanged |
 | `sys/gl`, `sys/gltext`, `sys/glfw`, `sys/al` | `sys/gpu`, `sys/gputext`, `sys/window`, `sys/audio`, optional |

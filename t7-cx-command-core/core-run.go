@@ -52,7 +52,7 @@ var coreLibraryOpcodesLinked = [opcodetable.LibraryCount]bool{
 // coreOpcodeDispatch is the opcode switch of this core, the switch of
 // t5-cx-library-core and then the switches of the libraries it links.
 func coreOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
-	return core.CoreOpcodeDispatch(prgrm, code, inputs, outputs) || coreOpcodeDispatchCipher(prgrm, code, inputs, outputs) || coreOpcodeDispatchNet(prgrm, code, inputs, outputs) || coreOpcodeDispatchFile(prgrm, code, inputs, outputs) || coreOpcodeDispatchOsproc(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs) || cxabiopcodes.CxAbiOpcodeDispatchFon(prgrm, code, inputs, outputs)
+	return core.CxLanguageOpcodeExecuteFon(prgrm, code, inputs, outputs) || coreOpcodeDispatchCipher(prgrm, code, inputs, outputs) || coreOpcodeDispatchNet(prgrm, code, inputs, outputs) || coreOpcodeDispatchFile(prgrm, code, inputs, outputs) || coreOpcodeDispatchOsproc(prgrm, code, inputs, outputs) || reflectopcodes.ReflectOpcodeDispatch(prgrm, code, inputs, outputs) || serializeopcodes.SerializeOpcodeDispatch(prgrm, code, inputs, outputs) || metaopcodes.MetaOpcodeDispatch(prgrm, code, inputs, outputs) || cxiropcodes.CxirOpcodeDispatch(prgrm, code, inputs, outputs) || cxabiopcodes.CxAbiOpcodeDispatchFon(prgrm, code, inputs, outputs)
 }
 
 func main() {
@@ -76,7 +76,7 @@ func coreRun(args []string) (code int32) {
 		return valuetypes.CXCompilationError
 	}
 
-	core.Register(core.ProgramMake(), coreLibraryRegisters...)
+	core.CxLanguagePackagesRegisterFon(core.CxAstForLibraryRegistrationMakeFof(), coreLibraryRegisters...)
 	ast.OpcodeDispatch = coreOpcodeDispatch
 	prgrm, err := ast.Deserialize(program, nil)
 	if err != nil {
@@ -105,7 +105,7 @@ func coreRun(args []string) (code int32) {
 			return valuetypes.CXCompilationError
 		}
 		defer sandboxfiles.FileSystemClose(fileSystem)
-		prgrm.ProgramFileSystem = fileSystem
+		prgrm.ProgramRun.CxIrRunFileSystem = fileSystem
 	}
 	if problem := coreNetSourceSet(prgrm); problem != "" {
 		fmt.Fprintln(os.Stderr, "cx-core:", problem)
@@ -113,7 +113,7 @@ func coreRun(args []string) (code int32) {
 	}
 	printer.CompileErrorsRegister(prgrm)
 	prgrm.ProgramStdinInit(os.Stdin)
-	prgrm.ProgramTerminal.ArgsSet(args)
+	prgrm.ProgramRun.CxIrRunTerminal.ArgsSet(args)
 	return programrun.ExecutorRun(prgrm, programrun.ExecutorAuto, args)
 }
 

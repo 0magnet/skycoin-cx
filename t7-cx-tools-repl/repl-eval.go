@@ -14,12 +14,11 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"            // thin: only ProgramMemoryRelease, SourceFileGidNil; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter" // thin: only RunCompiled; no depth gain
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-printer"     // thin: only CompileErrorsPrint, RuntimeErrorPrint; no depth gain
-	core "github.com/skycoin/skycoin-cx/t5-cx-library-core"   // thin: only CxAbiProgramRunStateStartFon; no depth gain
+	core "github.com/skycoin/skycoin-cx/t5-cx-library-core"   // thin: only CxAbiCxIrRunStateStartFon; no depth gain
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"    // thin: only MakeProgram, RegisterPackages; no depth gain
 
-	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"       // thin: only AST, LineNo; no depth gain
-	"github.com/skycoin/skycoin-cx/t5-cx-compiler-partialparsing" // thin: only CurrentFile, Program; no depth gain
-	"github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"        // thin: only SourceStringsParse, SysInitFunctionAdd, ErrCompilation; could move SysInitFunctionAdd to t4-cx-compiler-astbuild
+	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild" // thin: only CxCompileState; no depth gain
+	"github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"  // thin: only SourceStringsParse, SysInitFunctionAdd, ErrCompilation; could move SysInitFunctionAdd to t4-cx-compiler-astbuild
 )
 
 // TargetFunctionName is the function a line typed at the REPL is added to.
@@ -28,23 +27,23 @@ var TargetFunctionName ast.CXNameText
 
 // programReset makes a fresh program for the next evaluation, keeping the
 // --debug-go-stack setting of the one before.
-func programReset(debugGoStack bool) {
+func programReset(compileState *astbuild.CxCompileState, debugGoStack bool) {
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0001 S0002.
-	compileHost, compileTarget := astbuild.AST.CxIrState.CxIrStateCompileHost, astbuild.AST.CxIrState.CxIrStateCompileTarget
-	astbuild.AST = registry.ProgramMake()
-	registry.PackagesRegister(astbuild.AST)
-	astbuild.AST.ProgramDebugGoStack = debugGoStack
-	astbuild.AST.CxIrState.CxIrStateCompileHost, astbuild.AST.CxIrState.CxIrStateCompileTarget = compileHost, compileTarget
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0001 S0002.
+	compileHost, compileTarget := compileState.CxCompileStateAst.CxIrState.CxIrStateCompileHost, compileState.CxCompileStateAst.CxIrState.CxIrStateCompileTarget
+	*compileState = *astbuild.CxCompileStateMakeFof(registry.CxAstWithoutPackagesMakeFof(), compileState.CxCompileStateConstants)
+	registry.PackagesRegister(compileState.CxCompileStateAst)
+	compileState.CxCompileStateAst.ProgramDebugGoStack = debugGoStack
+	compileState.CxCompileStateAst.CxIrState.CxIrStateCompileHost, compileState.CxCompileStateAst.CxIrState.CxIrStateCompileTarget = compileHost, compileTarget
 }
 
 // programEvaluate compiles sources, named by sourceNames, as one CX program
 // and runs it, or prints its syntax tree when printTree is set. It returns
 // what the program printed, or the error, and whether it compiled and ran
 // without an error. A runtime error is in the output and ends nothing more.
-func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, printTree bool) (outputText string, succeeded bool) {
-	debugGoStack := astbuild.AST.ProgramDebugGoStack
+func programEvaluate(compileState *astbuild.CxCompileState, sources []string, sourceNames []ast.CXSourceFilePathText, printTree bool) (outputText string, succeeded bool) {
+	debugGoStack := compileState.CxCompileStateAst.ProgramDebugGoStack
 
 	// storing strings sent to standard output
 	old := os.Stdout
@@ -76,53 +75,43 @@ func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, p
 
 	defer func() {
 		if r := recover(); r != nil {
-			printer.CompileErrorsPrint(astbuild.AST)
+			printer.CompileErrorsPrint(compileState.CxCompileStateAst)
 			restore()
 			outputText, succeeded = fmt.Sprintf("%v", r), false
 		}
 	}()
 
-	astbuild.LineNo = 0
-	// A file Gid of an earlier program is stale.
-	astbuild.CurrentFile = ast.SourceFileGidNil
-	partialparsing.CurrentFile = ast.SourceFileGidNil
+	programReset(compileState, debugGoStack)
 
-	programReset(debugGoStack)
-	astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed = false
-	astbuild.AST.Heap.GlobalsOffset = 0
-	astbuild.TemporaryVariableCounter = 0
-	astbuild.ScopeStateReset()
-
-	parseError := parsing.SourceStringsParse(sources, sourceNames)
+	parseError := parsing.SourceStringsParse(compileState, sources, sourceNames)
 	if parseError == nil {
-		parseError = parsing.SysInitFunctionAdd(astbuild.AST)
+		parseError = parsing.SysInitFunctionAdd(compileState)
 	}
 	// SysInitFunctionAdd records initialization cycles and global type errors (#519).
-	if parseError == nil && astbuild.AST.CxIrState.CompileErrorList.CompileErrorListFailed {
+	if parseError == nil && compileState.CxCompileStateAst.CxIrState.CompileErrorList.CompileErrorListFailed {
 		parseError = parsing.ErrCompilation
 	}
-	printer.CompileErrorsPrint(astbuild.AST)
+	printer.CompileErrorsPrint(compileState.CxCompileStateAst)
 	if parseError != nil {
 		restore()
-		programReset(debugGoStack)
+		programReset(compileState, debugGoStack)
 		return parseError.Error(), false
 	}
 
-	astbuild.AST.CxIrState.CxIrStateMngGrowBoundary(astbuild.AST.ProgramStderrWriterOf())
-	astbuild.AST.CxIrState.StringPool.StringPoolFreeze()
+	compileState.CxCompileStateAst.CXProgramCompileEndFon()
 	succeeded = true
 	if printTree {
-		astbuild.AST.ProgramPrint()
+		compileState.CxCompileStateAst.ProgramPrint()
 	} else {
-		core.CxAbiProgramRunStateStartFon(astbuild.AST)
-		err = interpreter.RunCompiled(astbuild.AST, 0, nil)
-		if astbuild.AST.ProgramExitCalled {
-			// os.Exit in the REPL also ends the REPL.
+		core.CxAbiCxIrRunStateStartFon(compileState.CxCompileStateAst)
+		err = interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil)
+		if compileState.CxCompileStateAst.ProgramRun.CxIrRunExitCalled {
+			// os.CxIrRunExitFon in the REPL also ends the REPL.
 			fmt.Print(restore())
-			os.Exit(int(astbuild.AST.ProgramExitCode))
+			os.Exit(int(compileState.CxCompileStateAst.ProgramRun.CxIrRunExitCode))
 		}
-		if astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
-			printer.RuntimeErrorPrint(astbuild.AST)
+		if compileState.CxCompileStateAst.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
+			printer.RuntimeErrorPrint(compileState.CxCompileStateAst)
 			succeeded = false
 		}
 	}
@@ -135,17 +124,17 @@ func programEvaluate(sources []string, sourceNames []ast.CXSourceFilePathText, p
 	}
 
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-	// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0007 S0008.
-	astbuild.AST.ProgramFilesClose()
-	ast.ProgramMemoryRelease(astbuild.AST)
-	programReset(debugGoStack)
+	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0007 S0008.
+	compileState.CxCompileStateAst.ProgramFilesClose()
+	ast.ProgramMemoryRelease(compileState.CxCompileStateAst)
+	programReset(compileState, debugGoStack)
 	return outputText, succeeded
 }
 
 // programEvaluateTimed is programEvaluate that gives up after 20 seconds.
-func programEvaluateTimed(sources []string, sourceNames []ast.CXSourceFilePathText, printTree bool) (string, bool) {
-	debugGoStack := astbuild.AST.ProgramDebugGoStack
+func programEvaluateTimed(compileState *astbuild.CxCompileState, sources []string, sourceNames []ast.CXSourceFilePathText, printTree bool) (string, bool) {
+	debugGoStack := compileState.CxCompileStateAst.ProgramDebugGoStack
 	runtime.GOMAXPROCS(2)
 	type evaluation struct {
 		outputText string
@@ -154,7 +143,7 @@ func programEvaluateTimed(sources []string, sourceNames []ast.CXSourceFilePathTe
 	ch := make(chan evaluation, 1)
 
 	go func() {
-		outputText, succeeded := programEvaluate(sources, sourceNames, printTree)
+		outputText, succeeded := programEvaluate(compileState, sources, sourceNames, printTree)
 		ch <- evaluation{outputText, succeeded}
 	}()
 
@@ -166,28 +155,28 @@ func programEvaluateTimed(sources []string, sourceNames []ast.CXSourceFilePathTe
 		return finishedEvaluation.outputText, finishedEvaluation.succeeded
 	case <-timer.C:
 		// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramRelease(gid), phase 4 #371. Site S0009 S0010.
-		programReset(debugGoStack)
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+		// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0009 S0010.
+		programReset(compileState, debugGoStack)
 		return "Timed out.", false
 	}
 }
 
-// Eval runs code as a CX program and returns its output. The caller must
-// first run the init in t8-cx-command-cx Run: ConstantsInit, ProgramMake, PackagesRegister.
-func Eval(code string) string {
-	outputText, _ := programEvaluateTimed([]string{code}, []ast.CXSourceFilePathText{""}, false)
+// CxSourceInReplExecuteFon runs code as a CX program and returns its output. The caller must
+// first run the init in CommandWithArgumentsExecuteFon of t8-cx-command-cx: the constant table, CxAstWithoutPackagesMakeFof, PackagesRegister.
+func CxSourceInReplExecuteFon(compileState *astbuild.CxCompileState, code string) string {
+	outputText, _ := programEvaluateTimed(compileState, []string{code}, []ast.CXSourceFilePathText{""}, false)
 	return outputText
 }
 
-// Repl reads CX from stdin, a line or a block with open braces at a time,
+// StandardInputInReplExecuteFon reads CX from stdin, a line or a block with open braces at a time,
 // and adds it to the session, see sessionInputRun.
-func Repl() {
-	fmt.Println("CX", buildversion.Version())
+func StandardInputInReplExecuteFon(compileState *astbuild.CxCompileState) {
+	fmt.Println("CX", buildversion.CxVersionReadFof())
 	fmt.Println("More information about CX is available at https://github.com/skycoin/skycoin-cx")
 
 	fi := bufio.NewReader(os.Stdin)
-	astbuild.AST.ProgramStdinInit(fi)
+	compileState.CxCompileStateAst.ProgramStdinInit(fi)
 	session := sessionStart()
 
 	for {
@@ -210,7 +199,7 @@ func Repl() {
 			fmt.Printf("\nBye!\n")
 			break
 		}
-		fmt.Print(session.sessionInputRun(inp))
+		fmt.Print(session.sessionInputRun(compileState, inp))
 	}
 }
 

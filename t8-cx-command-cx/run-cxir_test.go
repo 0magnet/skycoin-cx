@@ -31,28 +31,28 @@ func add(a i32, b i32) (c i32) {
 }
 
 func main() {
-	var image i64 = cxir.CxProgramImageCurrentGet()
-	var count i32 = cxir.CxProgramImageFunctionCountGet(image)
+	var image i64 = cxir.CxIrImageRunningReadFof()
+	var count i32 = cxir.CxIrImageFunctionCountReadFof(image)
 	var name [3]ui8
 	name[0] = 97UB
 	name[1] = 100UB
 	name[2] = 100UB
-	var target i64 = cxir.CxStringPoolTextAppend(name, 3)
+	var target i64 = cxir.CxStringPoolTextAppendFon(name, 3)
 	var found i32 = -1
 	var i i32
 	for i = 0; i < count; i++ {
-		if cxir.CxProgramFunctionNameGet(image, i) == target {
+		if cxir.CxIrFunctionNameGidReadFof(image, i) == target {
 			found = i
 		}
 	}
-	printf("functions %d main %d init %d add %d\n", count, cxir.CxProgramImageEntryMainFunctionGet(image), cxir.CxProgramImageEntryInitFunctionGet(image), found)
+	printf("functions %d main %d init %d add %d\n", count, cxir.CxIrImageMainFunctionIndexReadFof(image), cxir.CxIrImageInitializationFunctionIndexReadFof(image), found)
 	var in cxir.CxInstruction
 	var line cxir.CxSourceLine
 	var status i32
 	var pc i32
-	for pc = 0; pc < cxir.CxProgramFunctionInstructionCountGet(image, found); pc++ {
-		status = cxir.CxProgramFunctionInstructionRead(image, found, pc, in)
-		status = cxir.CxSourceLineAtProgramCounterRead(image, found, pc, line) + status
+	for pc = 0; pc < cxir.CxIrFunctionInstructionCountReadFof(image, found); pc++ {
+		status = cxir.CxIrFunctionInstructionReadFon(image, found, pc, in)
+		status = cxir.CxIrFunctionSourceLineAtProgramCounterReadFon(image, found, pc, line) + status
 		printf("%d %d %d %d %d %d %d %d %d %d line %d status %d\n", pc, in.Opcode, in.Mode, in.A, in.B, in.C, in.D, in.N, in.M, in.Aux, line.Number, status)
 	}
 	printf("sum %d\n", add(2, 3))
@@ -62,52 +62,53 @@ func main() {
 // TestFunctionalRunCxirCurrentMatchesBuiltImage checks what a program reads of its
 // running image on vm against the image cx build --target=image writes.
 func TestFunctionalRunCxirCurrentMatchesBuiltImage(t *testing.T) {
-	initProgram()
-	runCxirCompile(t, runCxirReadSource)
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	runCxirCompile(t, compileState, runCxirReadSource)
 	path := filepath.Join(t.TempDir(), "read.cximage")
-	outputFile, err := hostpath.BuiltProgramFileNew(path)
+	outputFile, err := hostpath.CxBuildOutputFileMakeFof(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if code := buildImage(buildOptions{buildOptionsOutput: outputFile, buildOptionsDepthQuiet: true}); code != 0 {
+	if code := buildImage(compileState, buildOptions{buildOptionsOutput: outputFile, buildOptionsDepthQuiet: true}); code != 0 {
 		t.Fatalf("cx build --target=image exits %d", code)
 	}
 	file, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	built, problem := ir.ImageFileDecode(file)
-	if problem != ir.ImageFileProblemNone {
-		t.Fatal(ir.ImageFileProblemMessages[problem])
+	built, problem := ir.CxIrImageFromFileBytesDecodeFof(file)
+	if problem != ir.CxIrImageFileProblemNone {
+		t.Fatal(ir.CxIrImageFileProblemDescriptionTexts[problem])
 	}
-	store := ir.ImageStoreNew(ir.ImageStoreRoomDefault)
+	store := ir.CxIrImageStoreMakeFof(ir.CxIrImageStoreRoomDefault)
 	again := make([]byte, len(file))
-	if size := store.ImageStoreFileEncode(nil, store.ImageStoreFileDecode(file), again); size != int32(len(file)) || string(again) != string(file) {
+	if size := store.CxIrImageStoreImageToFileBytesEncodeFon(nil, store.CxIrImageStoreImageFromFileBytesDecodeFon(file), again); size != int32(len(file)) || string(again) != string(file) {
 		t.Errorf("the built image decoded into a store encodes to %d bytes that differ from its %d", size, len(file))
 	}
 	add := -1
-	for i, name := range built.ImageFuncNames {
+	for i, name := range built.CxIrImageFunctionNames {
 		if name == "add" {
 			add = i
 		}
 	}
-	want := fmt.Sprintf("functions %d main %d init %d add %d\n", len(built.ImageFuncs), int32(built.ImageEntryMain), int32(built.ImageEntryInit), add)
-	for pc, in := range built.ImageFuncs[add].FuncCode {
-		line, _ := ir.LineAt(&built, uint32(add), uint32(pc))
-		want += fmt.Sprintf("%d %d %d %d %d %d %d %d %d %d line %d status 0\n", pc, in.InstrOpcode, in.InstrMode, in.InstrA, in.InstrB, in.InstrC, in.InstrD, in.InstrN, in.InstrM, in.InstrAux, line.LineSourceIndex)
+	want := fmt.Sprintf("functions %d main %d init %d add %d\n", len(built.CxIrImageFunctions), int32(built.CxIrImageEntryMain), int32(built.CxIrImageEntryInit), add)
+	for pc, in := range built.CxIrImageFunctions[add].CxIrFunctionCode {
+		line, _ := ir.CxIrSourceLineAtProgramCounterReadFof(&built, uint32(add), uint32(pc))
+		want += fmt.Sprintf("%d %d %d %d %d %d %d %d %d %d line %d status 0\n", pc, in.CxIrInstructionOpcode, in.CxIrInstructionMode, in.CxIrInstructionA, in.CxIrInstructionB, in.CxIrInstructionC, in.CxIrInstructionD, in.CxIrInstructionN, in.CxIrInstructionM, in.CxIrInstructionAux, line.CxIrSourceLineSourceIndex)
 	}
 	want += "sum 5\n"
 
-	runCxirCompile(t, runCxirReadSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	runCxirCompile(t, compileState, runCxirReadSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
-	if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
+	if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 		t.Fatalf("stop %d", stop)
 	}
-	if got := string(machine.MachineOutput); got != want {
+	if got := string(machine.CxIrVirtualMachineOutput); got != want {
 		t.Errorf("the program reads\n%s\nthe built image holds\n%s", got, want)
 	}
 	if !strings.Contains(want, "line ") || add < 0 {
@@ -137,60 +138,61 @@ func main() {
 	var line cxir.CxSourceLine
 	var total i32
 	var i i32
-	var mainName i64 = cxir.CxStringPoolTextAppend(name, 4)
-	var current i64 = cxir.CxProgramImageCurrentGet()
-	var image i64 = cxir.CxProgramImageCreate()
-	var function i32 = cxir.CxProgramFunctionAppend(image, mainName, 0)
-	var spare i32 = cxir.CxProgramFunctionAppend(image, mainName, 0)
-	total = cxir.CxProgramImageEntryMainFunctionSet(image, function) + cxir.CxProgramImageDataWrite(image, 0, data)
-	in.Opcode = i32.ui16(cxir.CxOpcodeByNameGet(cxir.CxStringPoolTextAppend([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
-	in.A = i32.ui32(cxir.CxProgramImageDataStartGet(image))
-	total = total + cxir.CxProgramFunctionInstructionAppend(image, function, in)
+	var mainName i64 = cxir.CxStringPoolTextAppendFon(name, 4)
+	var current i64 = cxir.CxIrImageRunningReadFof()
+	var image i64 = cxir.CxIrImageCreateFon()
+	var function i32 = cxir.CxIrFunctionAppendFon(image, mainName, 0)
+	var spare i32 = cxir.CxIrFunctionAppendFon(image, mainName, 0)
+	total = cxir.CxIrImageMainFunctionIndexSetFon(image, function) + cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
+	in.Opcode = i32.ui16(cxir.CxIrOpcodeByNameFindFof(cxir.CxStringPoolTextAppendFon([8]ui8{73UB, 51UB, 50UB, 80UB, 114UB, 105UB, 110UB, 116UB}, 8)))
+	in.A = i32.ui32(cxir.CxIrImageInitialMemoryStartAddressReadFof(image))
+	total = total + cxir.CxIrFunctionInstructionAppendFon(image, function, in)
 	in.Opcode = 1UH
 	in.A = 0U
-	total = total + cxir.CxProgramFunctionInstructionAppend(image, function, in)
+	total = total + cxir.CxIrFunctionInstructionAppendFon(image, function, in)
 	for i = 0; i < 100; i++ {
-		total = total + cxir.CxProgramImageFunctionCountGet(current) + cxir.CxProgramImageEntryMainFunctionGet(current) + cxir.CxProgramImageEntryInitFunctionGet(current)
-		total = total + cxir.CxProgramImageStackSizeInBytesGet(image) + cxir.CxProgramImageDataStartGet(current) + cxir.CxProgramImageDataRead(image, 0, data)
-		total = total + cxir.CxProgramImageDataWrite(image, 0, data)
-		total = total + cxir.CxProgramFunctionFrameSizeInBytesGet(current, 0) + cxir.CxProgramFunctionInputCountGet(current, 0) + cxir.CxProgramFunctionOutputCountGet(current, 0) + cxir.CxProgramFunctionLocalCountGet(current, 0)
-		total = total + cxir.CxProgramFunctionInputSlotRead(current, 0, 0, slot) + cxir.CxProgramFunctionOutputSlotRead(current, 0, 0, slot) + cxir.CxProgramFunctionLocalRead(current, 0, 0, local)
-		total = total + cxir.CxProgramFunctionInstructionCountGet(current, 0) + cxir.CxProgramFunctionInstructionRead(image, function, 1, in)
-		total = total + cxir.CxProgramFunctionInstructionWrite(image, function, 1, in) + cxir.CxProgramFunctionInstructionAppend(image, spare, in)
-		total = total + cxir.CxProgramFunctionAppend(image, mainName, 8) + cxir.CxSourceLineAtProgramCounterRead(current, 0, 0, line)
-		if cxir.CxProgramFunctionNameGet(current, 0) == cxir.CxSourceFileNameGet(current, 0) || cxir.CxProgramLocalNameGet(current, 0) == 0L || cxir.CxOpcodeLibraryRequiredGet(1) {
+		total = total + cxir.CxIrImageFunctionCountReadFof(current) + cxir.CxIrImageMainFunctionIndexReadFof(current) + cxir.CxIrImageInitializationFunctionIndexReadFof(current)
+		total = total + cxir.CxIrImageStackSizeInBytesReadFof(image) + cxir.CxIrImageInitialMemoryStartAddressReadFof(current) + cxir.CxIrImageInitialMemoryBytesReadFon(image, 0, data)
+		total = total + cxir.CxIrImageInitialMemoryBytesWriteFon(image, 0, data)
+		total = total + cxir.CxIrFunctionFrameSizeInBytesReadFof(current, 0) + cxir.CxIrFunctionInputCountReadFof(current, 0) + cxir.CxIrFunctionOutputCountReadFof(current, 0) + cxir.CxIrFunctionLocalVariableCountReadFof(current, 0)
+		total = total + cxir.CxIrFunctionInputSlotReadFon(current, 0, 0, slot) + cxir.CxIrFunctionOutputSlotReadFon(current, 0, 0, slot) + cxir.CxIrFunctionLocalVariableReadFon(current, 0, 0, local)
+		total = total + cxir.CxIrFunctionInstructionCountReadFof(current, 0) + cxir.CxIrFunctionInstructionReadFon(image, function, 1, in)
+		total = total + cxir.CxIrFunctionInstructionWriteFon(image, function, 1, in) + cxir.CxIrFunctionInstructionAppendFon(image, spare, in)
+		total = total + cxir.CxIrFunctionAppendFon(image, mainName, 8) + cxir.CxIrFunctionSourceLineAtProgramCounterReadFon(current, 0, 0, line)
+		if cxir.CxIrFunctionNameGidReadFof(current, 0) == cxir.CxIrImageSourceFileNameGidReadFof(current, 0) || cxir.CxIrImageLocalVariableNameGidReadFof(current, 0) == 0L || cxir.CxIrOpcodeLibraryRequiredCheckFof(1) {
 			total = total + 1
 		}
-		total = total + cxir.CxStringPoolTextRead(mainName, name) + cxir.CxOpcodeByNameGet(mainName)
-		total = total + cxir.CxProgramImageFileEncode(image, file)
-		if cxir.CxProgramImageFileDecode(file, 320) == 0L {
+		total = total + cxir.CxStringPoolTextReadFon(mainName, name) + cxir.CxIrOpcodeByNameFindFof(mainName)
+		total = total + cxir.CxIrImageToFileBytesEncodeFon(image, file)
+		if cxir.CxIrImageFromFileBytesDecodeFon(file, 320) == 0L {
 			total = total + 1
 		}
-		total = total + cxir.CxProgramImageRun(image)
+		total = total + cxir.CxIrImageExecuteFon(image)
 	}
 	printf("%d\n", total)
 }
 `
 
 // runCxirCompile compiles source with the cxir library enabled.
-func runCxirCompile(tb testing.TB, source string) *ast.CXProgram {
-	compileRunProgram(tb, runBenchProgram{name: "cxir", source: source})
-	astbuild.AST.ProgramLibrariesEnabled[opcodetable.LibraryCodeCxir] = true
-	core.LibrariesEnabledResolve(astbuild.AST)
-	return astbuild.AST
+func runCxirCompile(tb testing.TB, compileState *astbuild.CxCompileState, source string) *ast.CXProgram {
+	compileRunProgram(tb, compileState, runBenchProgram{name: "cxir", source: source})
+	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeCxir] = true
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	return compileState.CxCompileStateAst
 }
 
 // TestFunctionalRunCxirAllocs fails when a cxir function, a run of an image among
 // them, allocates Go memory on the old loop. The store, its room and the
 // machine of a run are made before the run (D153).
 func TestFunctionalRunCxirAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
+	initProgram(compileState)
 	discardStdout(t)
 	const runs = 3
 	var compiled []*ast.CXProgram
 	for i := 0; i <= runs; i++ {
-		prgrm := runCxirCompile(t, runCxirSource)
+		prgrm := runCxirCompile(t, compileState, runCxirSource)
 		image, _, outside := programrun.ExecutorLower(prgrm)
 		if outside != "" {
 			t.Fatalf("does not lower: %s", outside)
@@ -214,24 +216,25 @@ func TestFunctionalRunCxirAllocs(t *testing.T) {
 // TestFunctionalRunVmCxirAllocs fails when the cxir functions do not lower or
 // allocate on vm, the run of an image included.
 func TestFunctionalRunVmCxirAllocs(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	initProgram()
-	runCxirCompile(t, runCxirSource)
-	image, _, outside := programrun.ExecutorLower(astbuild.AST)
+	initProgram(compileState)
+	runCxirCompile(t, compileState, runCxirSource)
+	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {
 		t.Fatalf("does not lower: %s", outside)
 	}
-	machine := vm.MachineNew(&image, programrun.ExecutorOutputSizeBytes)
+	machine := vm.CxIrVirtualMachineMakeFof(&image, programrun.ExecutorOutputSizeBytes)
 	allocs := testing.AllocsPerRun(3, func() {
-		machine.Reset()
-		if stop := machine.Run(image.ImageEntryMain, 0); stop != vm.StopReturn {
+		machine.CxIrVirtualMachineResetFon()
+		if stop := machine.CxIrVirtualMachineFunctionExecuteFon(image.CxIrImageEntryMain, 0); stop != vm.CxIrRunStopCodeReturn {
 			t.Fatalf("stop %d", stop)
 		}
 	})
 	if allocs != 0 {
 		t.Errorf("%.0f allocations per run, want 0", allocs)
 	}
-	if lines := strings.Count(string(machine.MachineOutput), "42\n"); lines != 100 {
+	if lines := strings.Count(string(machine.CxIrVirtualMachineOutput), "42\n"); lines != 100 {
 		t.Errorf("the image printed %d times in the last run, want 100", lines)
 	}
 }

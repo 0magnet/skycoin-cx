@@ -26,15 +26,15 @@ func (writer *traceFileWriter) lineWrite() {
 	}
 }
 
-func (writer *traceFileWriter) TraceEntryWrite(entry *hosttrace.TraceEntry) {
+func (writer *traceFileWriter) HostTraceHostCommandWriteFon(entry *hosttrace.HostTraceHostCommand) {
 	writer.traceFileWriterSequence++
-	writer.traceFileWriterLine = hosttrace.TraceEntryTextAppend(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, entry)
+	writer.traceFileWriterLine = hosttrace.HostTraceHostCommandTextAppendFon(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, entry)
 	writer.lineWrite()
 }
 
-func (writer *traceFileWriter) TraceProgramRunWrite(run *hosttrace.TraceProgramRun) {
+func (writer *traceFileWriter) HostTraceOsCommandWriteFon(run *hosttrace.HostTraceOsCommand) {
 	writer.traceFileWriterSequence++
-	writer.traceFileWriterLine = hosttrace.TraceProgramRunTextAppend(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, run)
+	writer.traceFileWriterLine = hosttrace.HostTraceOsCommandTextAppendFon(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, run)
 	writer.lineWrite()
 }
 
@@ -49,19 +49,19 @@ func traceStart(prgrm *ast.CXProgram, traceText string) (stop func(), problem st
 	if err != nil {
 		return nil, fmt.Sprintf("cannot open the --trace file: %v", err)
 	}
-	file, err := os.OpenFile(traceFile.Text(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	file, err := os.OpenFile(traceFile.HostPathTextReadFof(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, fmt.Sprintf("cannot open the --trace file: %v", err)
 	}
 	writer := &traceFileWriter{traceFileWriterFile: file}
 	if status, err := file.Stat(); err == nil && status.Size() == 0 {
-		writer.traceFileWriterLine = append(writer.traceFileWriterLine[:0], hosttrace.TraceTextHeader...)
+		writer.traceFileWriterLine = append(writer.traceFileWriterLine[:0], hosttrace.HostTraceTextHeader...)
 		writer.lineWrite()
 	}
-	prgrm.ProgramHostProvider = hosttrace.TraceProviderMake(prgrm.ProgramHostProviderOf(), writer)
-	prgrm.ProgramOsprocTraceSink = writer
+	prgrm.ProgramRun.CxIrRunHostCommandExecutor = hosttrace.HostTraceCommandExecutorMakeFof(prgrm.ProgramHostProviderOf(), writer)
+	prgrm.ProgramRun.CxIrRunOsprocTraceSink = writer
 	return func() {
-		prgrm.ProgramOsprocTraceSink = nil
+		prgrm.ProgramRun.CxIrRunOsprocTraceSink = nil
 		if err := file.Close(); err != nil && writer.traceFileWriterError == nil {
 			writer.traceFileWriterError = err
 		}

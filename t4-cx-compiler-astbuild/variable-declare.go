@@ -8,7 +8,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-func globalInitializerResolve(prgrm *ast.CXProgram, initializer []ast.CXExpression, glblIdx ast.CXTypeSignatureIndex) {
+func globalInitializerResolve(compileState *CxCompileState, initializer []ast.CXExpression, glblIdx ast.CXTypeSignatureIndex) {
+	prgrm := compileState.CxCompileStateAst
 	start := len(prgrm.SysInitExpressions)
 	glbl := prgrm.CXTypeSignatureFromArrayGet(glblIdx)
 	defer prgrm.CXProgramGlobalInitializerAdd(prgrm.CurrentPackage, glbl.NameGid, start)
@@ -30,14 +31,14 @@ func globalInitializerResolve(prgrm *ast.CXProgram, initializer []ast.CXExpressi
 	} else {
 		// then it's an expression
 		if initializer[len(initializer)-1].TypeStructLiteral() {
-			// OBJMODEL: state.CXStructMng.CXStructAlloc(), phase 4 #336.
+			// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
 			// Now a heap literal, site S1211.
 			outputStruct := &ast.CXStruct{}
 			outputStruct.FieldTypeSignatureAdd(prgrm, glblIdx)
-			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAlloc(), phase 4 #341.
+			// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
 			// Now a heap literal, site S1212 S1213.
 			index := prgrm.CXAtomicOpAdd(&ast.CXAtomicOperator{Outputs: outputStruct})
-			initializer = StructLiteralAssignment(prgrm,
+			initializer = StructLiteralAssignment(compileState,
 				// OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
 				// Now a slice of objects, site S1214.
 				[]ast.CXExpression{
@@ -72,14 +73,15 @@ func globalInitializerResolve(prgrm *ast.CXProgram, initializer []ast.CXExpressi
 //	initializer - if doesInitialize is true then this contains the initial
 //				  value of the global.
 //	doesInitialize - true if global is initialized or given a value.
-func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
+func GlobalInPackageDeclare(compileState *CxCompileState, pkg *ast.CXPackage,
 	declarator *ast.CXArgument, declaration_specifiers *ast.CXArgument,
 	initializer []ast.CXExpression, doesInitialize bool) {
+	prgrm := compileState.CxCompileStateAst
 	if pkg == nil {
 		var err error
 		pkg, err = prgrm.CurrentPackageGet()
 		if err != nil {
-			CompileErrorStatementFailureAdd(prgrm, err)
+			CompileErrorStatementFailureAdd(compileState, err)
 			return
 		}
 	}
@@ -110,15 +112,15 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 
 		// if offset is not valid, assign new offset
 		// The offset and pass-by of the new data, zero when the offset is valid.
-		var glblArgOffset valuetypes.Pointer
+		var glblArgOffset valuetypes.CxMemoryAddress
 		var glblArgPassBy int
-		if !glbl.Offset.Valid() {
+		if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 			var glblArg *ast.CXArgument
 			if declaration_specifiers.SliceTyped() { // TODO:PTR move branch in WritePrimary
-				glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type,
+				glblArg = PrimaryWrite(compileState, declaration_specifiers.Type,
 					make([]byte, valuetypes.PointerSizeBytes), true)
 			} else {
-				glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type,
+				glblArg = PrimaryWrite(compileState, declaration_specifiers.Type,
 					make([]byte, totalSizeBytes), true)
 			}
 			glblArgOffset = glblArg.Offset
@@ -129,7 +131,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		if ast.CXArgumentTypeAtomic(declaration_specifiers) {
 			glbl.Type = ast.TypeAtomic
 			glbl.Meta = int(declaration_specifiers.Type)
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 
@@ -137,7 +139,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		} else if ast.CXArgumentTypePointerAtomic(declaration_specifiers) {
 			glbl.Type = ast.TypePointerAtomic
 			glbl.Meta = int(declaration_specifiers.Type)
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 
@@ -145,8 +147,8 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		} else if ast.CXArgumentTypeArrayAtomic(declaration_specifiers) {
 			glbl.Type = ast.TypeArrayAtomic
 
-			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 			typeSignatureForArray.Meta = int(declaration_specifiers.Type)
 			typeSignatureForArray.Lengths = declaration_specifiers.Lengths
 			typeSignatureForArray.Indexes = declaration_specifiers.Indexes
@@ -155,21 +157,21 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else if ast.CXArgumentTypePointerArrayAtomic(declaration_specifiers) {
 			glbl.Type = ast.TypePointerArrayAtomic
 
-			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 			typeSignatureForArray.Meta = int(declaration_specifiers.Type)
 			typeSignatureForArray.Lengths = declaration_specifiers.Lengths
 			typeSignatureForArray.Indexes = declaration_specifiers.Indexes
 			glbl.Meta = int(objmodel.GidIndex(int64(arrayGid)))
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else if ast.CXArgumentTypeSliceAtomic(declaration_specifiers) {
@@ -177,15 +179,15 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 
 			glbl.Type = ast.TypeSliceAtomic
 
-			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 			typeSignatureForArray.Meta = int(declaration_specifiers.Type)
 			typeSignatureForArray.Lengths = declaration_specifiers.Lengths
 			typeSignatureForArray.Indexes = declaration_specifiers.Indexes
 			glbl.Meta = int(objmodel.GidIndex(int64(arrayGid)))
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else if ast.CXArgumentTypePointerSliceAtomic(declaration_specifiers) {
@@ -193,15 +195,15 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 
 			glbl.Type = ast.TypePointerSliceAtomic
 
-			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAlloc()
-			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(arrayGid)
+			arrayGid := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayAllocateFon()
+			typeSignatureForArray := prgrm.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(arrayGid)
 			typeSignatureForArray.Meta = int(declaration_specifiers.Type)
 			typeSignatureForArray.Lengths = declaration_specifiers.Lengths
 			typeSignatureForArray.Indexes = declaration_specifiers.Indexes
 			glbl.Meta = int(objmodel.GidIndex(int64(arrayGid)))
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else {
@@ -210,40 +212,40 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 			var glblCXArg *ast.CXArgument
 			if glbl.Type == ast.TypeCXArgumentDeprecate {
 				glblIdx = glbl.Meta
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1225.
 				glblCXArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(glblIdx))
 			} else {
-				CompileErrorStatementAdd(prgrm, "type is not type cx argument deprecate")
+				CompileErrorStatementAdd(compileState, "type is not type cx argument deprecate")
 				return
 			}
 
 			if glblCXArg.SizeBytes == 0 || totalSizeBytes == 0 {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1763.
 				prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).Offset = glblArgOffset
-				// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1764.
 				prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).PassBy = glblArgPassBy
 			}
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1765.
 			declaration_specifiers.NameGid = prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).NameGid
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1766.
 			declaration_specifiers.Offset = prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).Offset
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1767.
 			declaration_specifiers.PassBy = prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).PassBy
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1768.
 			declaration_specifiers.Package = prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).Package
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAlloc(), phase 4 #326.
-			// Now an object copy, site S1226. Also CXArgumentGet, phase 5 #327, site S1770.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// Now an object copy, site S1226. Also CXArgumentReadFof, phase 5 #327, site S1770.
 			*prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)) = *declaration_specifiers
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1771.
 			prgrm.CXArgGet(ast.CXArgumentIndex(glblIdx)).Index = glblIdx
 
@@ -264,21 +266,21 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		// If `initializer` is `nil`, this means that an expression
 		// equivalent to nil was used, such as `[]i32{}`.
 		if doesInitialize && initializer != nil {
-			globalInitializerResolve(prgrm, initializer, glbl.Index)
+			globalInitializerResolve(compileState, initializer, glbl.Index)
 		}
 	} else {
 		// then it hasn't been defined
 		var glblArg *ast.CXArgument
 		if declaration_specifiers.SliceTyped() { // TODO:PTR move branch in WritePrimary
-			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, valuetypes.PointerSizeBytes), true)
+			glblArg = PrimaryWrite(compileState, declaration_specifiers.Type, make([]byte, valuetypes.PointerSizeBytes), true)
 		} else {
-			glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type, make([]byte, totalSizeBytes), true)
+			glblArg = PrimaryWrite(compileState, declaration_specifiers.Type, make([]byte, totalSizeBytes), true)
 		}
 
 		declaration_specifiers.NameGid = declarator.NameGid
 		// The second name of var a, b T is declared first here, at its own position.
 		declaratorFile, declaratorLine, declaratorColumn := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
-		declaratorDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(declaration_specifiers.ArgDetails)
+		declaratorDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(declaration_specifiers.ArgDetails)
 		declaratorDetails.FileName, declaratorDetails.FileLine, declaratorDetails.FileColumn = declaratorFile, declaratorLine, declaratorColumn
 		declaration_specifiers.Offset = glblArg.Offset
 		declaration_specifiers.SizeBytes = glblArg.SizeBytes
@@ -293,7 +295,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		// If `initializer` is `nil`, this means that an expression
 		// equivalent to nil was used, such as `[]i32{}`.
 		if doesInitialize && initializer != nil {
-			globalInitializerResolve(prgrm, initializer, typeSignatureIdx)
+			globalInitializerResolve(compileState, initializer, typeSignatureIdx)
 		}
 	}
 
@@ -303,10 +305,11 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 	}
 }
 
-func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initializer *[]ast.CXExpression, localVarIdx ast.CXTypeSignatureIndex, declSpecIdx ast.CXArgumentIndex) {
+func localInitializationResolve(compileState *CxCompileState, pkg *ast.CXPackage, initializer *[]ast.CXExpression, localVarIdx ast.CXTypeSignatureIndex, declSpecIdx ast.CXArgumentIndex) {
+	prgrm := compileState.CxCompileStateAst
 	initializerExpression, err := prgrm.CXAtomicOpFromExpressionsGet(*initializer, len(*initializer)-1)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 
@@ -314,24 +317,24 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 	if initializerExpressionOperator == nil {
 		// THEN it's a literal, e.g. var foo i32 = 10;
 
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S1230.
-		exprCXLine := CXLineExpressionCurrentMake(prgrm)
+		exprCXLine := CXLineExpressionCurrentMake(compileState)
 
 		// we need to create an expression that links the initializer expressions
 		// with the declared variable
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S1231.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpIdentity))
 		cxExprAtomicOpIdx := expr.Index
 		prgrm.CXAtomicOps[cxExprAtomicOpIdx].Package = ast.CXPackageIndex(pkg.Index)
 
 		var initOutTypeSigIdx ast.CXTypeSignatureIndex
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S1232.
 		initializerExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(initializerExpression.OutputsGet(prgrm)[0])
 		if initializerExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1233.
 			initializerExpressionOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(initializerExpressionOutputTypeSig.Meta))
 			initOut := initializerExpressionOutputArg
@@ -340,11 +343,11 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 			// CX checks the output of an expression to determine if it's being passed
 			// by value or by reference, so we copy this property from the initializer's
 			// output, in case of something like var foo *i32 = &bar
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1772.
 			prgrm.CXArgGet(ast.CXArgumentIndex(declSpecIdx)).PassBy = initOut.PassBy
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1234.
 			initOutTypeSigIdx = ast.CXTypeSignatureOfCXArgAlloc(prgrm, prgrm.CXArgFromArrayGet(initOutIdx))
 		} else if initializerExpressionOutputTypeSig.Type == ast.TypeAtomic || initializerExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
@@ -353,14 +356,14 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 			// A slice result read whole or by index, as in var c ui8 = f()[1].
 			initOutTypeSigIdx = initializerExpression.OutputsGet(prgrm)[0]
 		} else {
-			CompileErrorStatementAdd(prgrm, "type is not known")
+			CompileErrorStatementAdd(compileState, "type is not known")
 			return
 		}
 
 		prgrm.CXAtomicOps[cxExprAtomicOpIdx].OutputAdd(prgrm, localVarIdx)
 		prgrm.CXAtomicOps[cxExprAtomicOpIdx].InputAdd(prgrm, initOutTypeSigIdx)
 
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now an object copy, site S1236.
 		(*initializer)[len(*initializer)-1] = *exprCXLine
 		(*initializer) = append(*initializer, *expr)
@@ -369,11 +372,11 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 		// ELSE it's an expression with an operator
 
 		expr := (*initializer)[len(*initializer)-1]
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorGet(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 		// Now an arena getter, site S1237.
 		cxExprAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
-			CompileErrorStatementFailureAdd(prgrm, err)
+			CompileErrorStatementFailureAdd(compileState, err)
 			return
 		}
 
@@ -382,7 +385,7 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 		// ELSE we simply add it using `OutputAdd`
 		if len(cxExprAtomicOp.OutputsGet(prgrm)) > 0 {
 			// declSpecIdx := prgrm.CXArgInArrayAdd(declarationSpecifiers)
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureRelease(gid), phase 4 #331.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReleaseFon(gid), phase 4 #331.
 			// Now a dropped object, site S1238.
 			cxExprAtomicOp.Outputs.Fields = nil
 
@@ -403,8 +406,9 @@ func localInitializationResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, initia
 //	initializer - if doesInitialize is true then this contains the initial
 //				  value of the var.
 //	doesInitialize - true if var is initialized or given a value.
-func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationSpecifiers *ast.CXArgument,
+func LocalDeclare(compileState *CxCompileState, declarator *ast.CXArgument, declarationSpecifiers *ast.CXArgument,
 	initializer []ast.CXExpression, doesInitialize bool) []ast.CXExpression {
+	prgrm := compileState.CxCompileStateAst
 	if _, fits := declarationArgSize(declarationSpecifiers); !fits {
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeDeclarationTooLarge, declarator.ArgDetails, ast.CompileErrorOperands{int64(declarator.NameGid)})
 	}
@@ -412,24 +416,24 @@ func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationS
 	currFn, err := prgrm.CurrentFunctionGet()
 	if err != nil {
 		// TODO: improve error handling
-		CompileErrorStatementAdd(prgrm, "error getting current function")
+		CompileErrorStatementAdd(compileState, "error getting current function")
 		return nil
 	}
 	currFn.LocalVariableNameAdd(declarator.NameGid)
 
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return nil
 	}
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1239.
-	declCXLine := CXLineExpressionCurrentMake(prgrm)
+	declCXLine := CXLineExpressionCurrentMake(compileState)
 	// Declaration expression to handle the inline initialization.
 	// For example, `var foo i32 = 11` needs to be divided into two expressions:
 	// one that declares `foo`, and another that assigns 11 to `foo`
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 	// Now a constructor call, site S1240.
 	decl := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	expressionIdx := decl.Index
@@ -437,13 +441,13 @@ func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationS
 
 	declarationSpecifiers.NameGid = declarator.NameGid
 	_, declaratorLine, declaratorColumn := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
-	declaratorDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(declarationSpecifiers.ArgDetails)
+	declaratorDetails := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(declarationSpecifiers.ArgDetails)
 	declaratorDetails.FileLine, declaratorDetails.FileColumn = declaratorLine, declaratorColumn
 	declarationSpecifiers.Package = ast.CXPackageIndex(pkg.Index)
 	declarationSpecifiers.PreviouslyDeclared = true
 	declSpecIdx := ast.CXArgumentIndex(declarationSpecifiers.Index)
 
-	// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 	// Now an arena getter, site S1242.
 	localVarTypeSigIdx := ast.CXTypeSignatureOfCXArgAlloc(prgrm, prgrm.CXArgFromArrayGet(declSpecIdx))
 	prgrm.CXAtomicOps[expressionIdx].OutputAdd(prgrm, localVarTypeSigIdx)
@@ -455,8 +459,8 @@ func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationS
 	// If `initializer` is `nil`, this means that an expression
 	// equivalent to nil was used, such as `[]i32{}`.
 	if doesInitialize && initializer != nil {
-		outputlessValueCheck(prgrm, initializer)
-		localInitializationResolve(prgrm, pkg, &initializer, localVarTypeSigIdx, declSpecIdx)
+		outputlessValueCheck(compileState, initializer)
+		localInitializationResolve(compileState, pkg, &initializer, localVarTypeSigIdx, declSpecIdx)
 		prgrm.CXArgUnlessNamedRelease(declarationSpecifiers, localVarTypeSigIdx)
 
 		// OBJMODEL: state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346.
@@ -464,7 +468,7 @@ func LocalDeclare(prgrm *ast.CXProgram, declarator *ast.CXArgument, declarationS
 		return append([]ast.CXExpression{*declCXLine, *decl}, initializer...)
 	} else {
 		// There is no initialization.
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAlloc(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
 		// Now a constructor call, site S1245.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 		cxAtomicOpIdx := expr.Index
@@ -496,11 +500,11 @@ func GlobalRedeclarationCheck(prgrm *ast.CXProgram, declarator *ast.CXArgument) 
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
 	firstFile, firstLine, firstColumn := ast.CXArgumentDebugPosition(prgrm, glbl.ArgDetails)
 	if glbl.ArgDetails == ast.CXArgumentDebugGidNil {
-		if !glbl.Offset.Valid() {
+		if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 			return false
 		}
 	} else if firstLine == 0 {
-		details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(glbl.ArgDetails)
+		details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(glbl.ArgDetails)
 		details.FileName, details.FileLine, details.FileColumn = file, line, column
 		return false
 	} else if firstFile == file && firstLine == line && firstColumn == column {
@@ -514,7 +518,7 @@ func GlobalRedeclarationCheck(prgrm *ast.CXProgram, declarator *ast.CXArgument) 
 // of a literal or types.UNDEFINED, and the positions of its start and of the
 // token after it.
 type GlobalValue struct {
-	GlobalValueType        valuetypes.Code
+	GlobalValueType        valuetypes.CxTypeCode
 	GlobalValueStartLine   int
 	GlobalValueStartColumn int
 	GlobalValueEndLine     int
@@ -526,14 +530,15 @@ type GlobalValue struct {
 // spec without a type, var a, b = x, y, takes the type of each literal value
 // in pass one, and the inference pass of t6-cx-compiler-parsing gives the others the
 // type of their value. Pass two then only adds the initializer.
-func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression, passOneValues []GlobalValue, initialized bool) {
+func GlobalsDeclare(compileState *CxCompileState, names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression, passOneValues []GlobalValue, initialized bool) {
+	prgrm := compileState.CxCompileStateAst
 	count := len(values)
 	if passOneValues != nil {
 		count = len(passOneValues)
 	}
 	// A literal is one value, which only a call of several results is not.
-	if initialized && count == 1 && len(names) > 1 && (passOneValues == nil || spec != nil || passOneValues[0].GlobalValueType == valuetypes.UNDEFINED) {
-		globalsDeclareResults(prgrm, names, spec, values, passOneValues)
+	if initialized && count == 1 && len(names) > 1 && (passOneValues == nil || spec != nil || passOneValues[0].GlobalValueType == valuetypes.CxTypeCodeUndefined) {
+		globalsDeclareResults(compileState, names, spec, values, passOneValues)
 		return
 	}
 	if initialized && count != len(names) {
@@ -544,7 +549,7 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 			// The names are invalid, so their uses report nothing more.
 			for _, globalArgument := range names {
 				if !GlobalRedeclarationCheck(prgrm, globalArgument) {
-					GlobalInPackageDeclare(prgrm, nil, globalArgument, DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID), nil, false)
+					GlobalInPackageDeclare(compileState, nil, globalArgument, DeclarationSpecifiersBasic(compileState, valuetypes.CxTypeCodeInvalid), nil, false)
 				}
 			}
 			return
@@ -557,23 +562,23 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 		}
 		if nameSpec == nil && passOneValues != nil {
 			code := passOneValues[i].GlobalValueType
-			if code == valuetypes.UNDEFINED {
+			if code == valuetypes.CxTypeCodeUndefined {
 				if !GlobalRedeclarationCheck(prgrm, globalArgument) {
-					globalDeferredAdd(prgrm, globalArgument, passOneValues[i], 0, 0)
+					globalDeferredAdd(compileState, globalArgument, passOneValues[i], 0, 0)
 				}
 				continue
 			}
-			nameSpec = DeclarationSpecifiersBasic(prgrm, code)
+			nameSpec = DeclarationSpecifiersBasic(compileState, code)
 		} else if nameSpec == nil {
 			glbl := globalDeclared(prgrm, globalArgument)
 			if glbl == nil {
 				file, line, column := ast.CXArgumentDebugPosition(prgrm, globalArgument.ArgDetails)
 				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(globalArgument.NameGid)})
 				// Its uses report nothing more.
-				nameSpec = DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID)
+				nameSpec = DeclarationSpecifiersBasic(compileState, valuetypes.CxTypeCodeInvalid)
 			} else {
 				if !GlobalRedeclarationCheck(prgrm, globalArgument) && initialized && values[i] != nil {
-					globalInitializerResolve(prgrm, values[i], glbl.Index)
+					globalInitializerResolve(compileState, values[i], glbl.Index)
 				}
 				prgrm.CXArgBuilderRelease(globalArgument)
 				continue
@@ -586,7 +591,7 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 		if initialized && values != nil {
 			initializer = values[i]
 		}
-		GlobalInPackageDeclare(prgrm, nil, globalArgument, nameSpec, initializer, initialized && values != nil)
+		GlobalInPackageDeclare(compileState, nil, globalArgument, nameSpec, initializer, initialized && values != nil)
 	}
 }
 
@@ -594,27 +599,28 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 // a, b T = f(), each of which takes one result of f. Pass one declares them,
 // with the inference pass for a value without a type, and pass two makes the
 // call write every global, which the count of its results checks.
-func globalsDeclareResults(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression, passOneValues []GlobalValue) {
+func globalsDeclareResults(compileState *CxCompileState, names []*ast.CXArgument, spec *ast.CXArgument, values [][]ast.CXExpression, passOneValues []GlobalValue) {
+	prgrm := compileState.CxCompileStateAst
 	if passOneValues != nil {
 		for i, globalArgument := range names {
 			if GlobalRedeclarationCheck(prgrm, globalArgument) {
 				continue
 			}
 			if spec == nil {
-				globalDeferredAdd(prgrm, globalArgument, passOneValues[0], i, len(names))
+				globalDeferredAdd(compileState, globalArgument, passOneValues[0], i, len(names))
 				continue
 			}
 			nameSpec := spec
 			if i < len(names)-1 {
 				nameSpec = argumentCopy(prgrm, spec)
 			}
-			GlobalInPackageDeclare(prgrm, nil, globalArgument, nameSpec, nil, false)
+			GlobalInPackageDeclare(compileState, nil, globalArgument, nameSpec, nil, false)
 		}
 		return
 	}
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 	var globalIdxs []ast.CXTypeSignatureIndex
@@ -657,10 +663,11 @@ func globalsDeclareResults(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *
 // globalDeferredAdd records the global name of var name = value, whose value
 // is not a literal, for the inference pass of t6-cx-compiler-parsing. The global of
 // var a, b = f() takes the result at result of f, which has results.
-func globalDeferredAdd(prgrm *ast.CXProgram, globalArgument *ast.CXArgument, globalValue GlobalValue, resultIndex int, results int) {
+func globalDeferredAdd(compileState *CxCompileState, globalArgument *ast.CXArgument, globalValue GlobalValue, resultIndex int, results int) {
+	prgrm := compileState.CxCompileStateAst
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return
 	}
 	file, _, _ := ast.CXArgumentDebugPosition(prgrm, globalArgument.ArgDetails)
@@ -689,10 +696,10 @@ func globalDeclared(prgrm *ast.CXProgram, globalArgument *ast.CXArgument) *ast.C
 		return nil
 	}
 	if glbl.Type == ast.TypeCXArgumentDeprecate {
-		if !prgrm.CXArgGet(ast.CXArgumentIndex(glbl.Meta)).Offset.Valid() {
+		if !prgrm.CXArgGet(ast.CXArgumentIndex(glbl.Meta)).Offset.CxMemoryAddressValidCheckFof() {
 			return nil
 		}
-	} else if !glbl.Offset.Valid() {
+	} else if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 		return nil
 	}
 	return glbl
@@ -712,7 +719,7 @@ func globalPlaceholderAdd(prgrm *ast.CXProgram, pkg *ast.CXPackage, declarator *
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
 	_, arg := ast.ArgumentMake(prgrm, declarator.NameGid, file, line)
 	if arg.ArgDetails != ast.CXArgumentDebugGidNil {
-		prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(arg.ArgDetails).FileColumn = column
+		prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn = column
 	}
 	arg.Offset = valuetypes.InvalidPointer
 	arg.Package = ast.CXPackageIndex(pkg.Index)

@@ -15,8 +15,8 @@ func SourceFileNew(pathText string) (SourceFile, error) {
 	return SourceFile{parts: parts}, nil
 }
 
-// Text returns the path as given.
-func (sourceFile SourceFile) Text() string {
+// HostPathTextReadFof returns the path as given.
+func (sourceFile SourceFile) HostPathTextReadFof() string {
 	return sourceFile.parts.text()
 }
 
@@ -29,7 +29,7 @@ func SourceFileInDirectoryNew(directoryText string, pathText string) (SourceFile
 	if directoryText == "" {
 		return SourceFileNew(pathText)
 	}
-	if _, refusal := pathDirectorySplit(directoryText, BaseKindProject); refusal != nil {
+	if _, refusal := pathDirectorySplit(directoryText, HostPathBaseDirectoryTypeCodeProject); refusal != nil {
 		return SourceFile{}, refusal
 	}
 	return SourceFileNew(pathText)

@@ -11,136 +11,136 @@ import (
 
 // FileLogUnOperationPairCapture reads from the driver what a Re operation
 // would destroy, changing nothing, and returns the Un operation with its undo.
-func FileLogUnOperationPairCapture(driver *filelogdriver.FileLogDriver, operation filelogre.FileLogReOperation) (FileLogUnOperationPair, error) {
-	switch operation.Kind {
-	case filelogre.FileLogReOperationKindFileCreate:
+func FileLogUnOperationPairCapture(driver *filelogdriver.FileLogFileTreeInMemory, operation filelogre.FileLogReOperation) (FileLogUnOperationPair, error) {
+	switch operation.TypeCode {
+	case filelogre.FileLogReOperationTypeCodeFileCreate:
 		create := FileLogUnOperationFileCreate(operation.FileCreate)
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileCreate, FileCreate: create},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileRemove, FileRemove: FileLogUnOperationFileRemove{PathText: create.PathText, RemovedFile: create.CreatedFile}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileCreate, FileCreate: create},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileRemove, FileRemove: FileLogUnOperationFileRemove{PathText: create.PathText, RemovedFile: create.CreatedFile}},
 		}, nil
-	case filelogre.FileLogReOperationKindFileMove:
+	case filelogre.FileLogReOperationTypeCodeFileMove:
 		move := FileLogUnOperationFileMove{SourcePathText: operation.FileMove.SourcePathText, TargetPathText: operation.FileMove.TargetPathText}
 		if overwritten, err := driver.FileSnapshotRead(move.TargetPathText); err == nil {
 			move.TargetOverwrittenFile = &overwritten
 		}
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileMove, FileMove: move},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileMove, FileMove: FileLogUnOperationFileMove{
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileMove, FileMove: move},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileMove, FileMove: FileLogUnOperationFileMove{
 				SourcePathText:        move.TargetPathText,
 				TargetPathText:        move.SourcePathText,
 				SourceReplacementFile: move.TargetOverwrittenFile,
 			}},
 		}, nil
-	case filelogre.FileLogReOperationKindFileTextDeltaApply:
+	case filelogre.FileLogReOperationTypeCodeFileTextDeltaApply:
 		delta := FileLogUnOperationFileTextDeltaApply(operation.FileTextDeltaApply)
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileTextDeltaApply, FileTextDeltaApply: delta},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileTextDeltaApply, FileTextDeltaApply: FileLogUnOperationFileTextDeltaApply{
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileTextDeltaApply, FileTextDeltaApply: delta},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileTextDeltaApply, FileTextDeltaApply: FileLogUnOperationFileTextDeltaApply{
 				PathText: delta.PathText,
 				Hunks:    filelogre.FileLogTextDeltaHunksInvert(delta.Hunks),
 			}},
 		}, nil
-	case filelogre.FileLogReOperationKindFileBytesAppend:
+	case filelogre.FileLogReOperationTypeCodeFileBytesAppend:
 		appended := FileLogUnOperationFileBytesAppend(operation.FileBytesAppend)
 		byteCount, err := driver.FileByteCountRead(appended.PathText)
 		if err != nil {
 			return FileLogUnOperationPair{}, err
 		}
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileBytesAppend, FileBytesAppend: appended},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileBytesRemove, FileBytesRemove: FileLogUnOperationFileBytesRemove{PathText: appended.PathText, OffsetIndex: byteCount, RemovedBytes: appended.Bytes}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileBytesAppend, FileBytesAppend: appended},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileBytesRemove, FileBytesRemove: FileLogUnOperationFileBytesRemove{PathText: appended.PathText, OffsetIndex: byteCount, RemovedBytes: appended.Bytes}},
 		}, nil
-	case filelogre.FileLogReOperationKindFileBytesInsert:
+	case filelogre.FileLogReOperationTypeCodeFileBytesInsert:
 		insert := FileLogUnOperationFileBytesInsert(operation.FileBytesInsert)
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileBytesInsert, FileBytesInsert: insert},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileBytesRemove, FileBytesRemove: FileLogUnOperationFileBytesRemove{PathText: insert.PathText, OffsetIndex: insert.OffsetIndex, RemovedBytes: insert.Bytes}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileBytesInsert, FileBytesInsert: insert},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileBytesRemove, FileBytesRemove: FileLogUnOperationFileBytesRemove{PathText: insert.PathText, OffsetIndex: insert.OffsetIndex, RemovedBytes: insert.Bytes}},
 		}, nil
-	case filelogre.FileLogReOperationKindFileBytesRemove:
+	case filelogre.FileLogReOperationTypeCodeFileBytesRemove:
 		remove := operation.FileBytesRemove
 		removed, err := driver.FileBytesRead(remove.PathText, remove.OffsetIndex, remove.RemovedByteCount)
 		if err != nil {
 			return FileLogUnOperationPair{}, err
 		}
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileBytesRemove, FileBytesRemove: FileLogUnOperationFileBytesRemove{PathText: remove.PathText, OffsetIndex: remove.OffsetIndex, RemovedBytes: removed}},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileBytesInsert, FileBytesInsert: FileLogUnOperationFileBytesInsert{PathText: remove.PathText, OffsetIndex: remove.OffsetIndex, Bytes: removed}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileBytesRemove, FileBytesRemove: FileLogUnOperationFileBytesRemove{PathText: remove.PathText, OffsetIndex: remove.OffsetIndex, RemovedBytes: removed}},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileBytesInsert, FileBytesInsert: FileLogUnOperationFileBytesInsert{PathText: remove.PathText, OffsetIndex: remove.OffsetIndex, Bytes: removed}},
 		}, nil
-	case filelogre.FileLogReOperationKindFileRemove:
+	case filelogre.FileLogReOperationTypeCodeFileRemove:
 		filePath := operation.FileRemove.PathText
 		removed, err := driver.FileSnapshotRead(filePath)
 		if err != nil {
 			return FileLogUnOperationPair{}, err
 		}
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileRemove, FileRemove: FileLogUnOperationFileRemove{PathText: filePath, RemovedFile: removed}},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileCreate, FileCreate: FileLogUnOperationFileCreate{PathText: filePath, CreatedFile: removed}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileRemove, FileRemove: FileLogUnOperationFileRemove{PathText: filePath, RemovedFile: removed}},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileCreate, FileCreate: FileLogUnOperationFileCreate{PathText: filePath, CreatedFile: removed}},
 		}, nil
-	case filelogre.FileLogReOperationKindDirectoryCreate:
+	case filelogre.FileLogReOperationTypeCodeDirectoryCreate:
 		create := FileLogUnOperationDirectoryCreate(operation.DirectoryCreate)
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindDirectoryCreate, DirectoryCreate: create},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindDirectoryRemove, DirectoryRemove: FileLogUnOperationDirectoryRemove{PathText: create.PathText, RemovedDirectory: create.CreatedDirectory}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeDirectoryCreate, DirectoryCreate: create},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeDirectoryRemove, DirectoryRemove: FileLogUnOperationDirectoryRemove{PathText: create.PathText, RemovedDirectory: create.CreatedDirectory}},
 		}, nil
-	case filelogre.FileLogReOperationKindDirectoryRemove:
+	case filelogre.FileLogReOperationTypeCodeDirectoryRemove:
 		directoryPath := operation.DirectoryRemove.PathText
 		removed, err := driver.DirectorySnapshotRead(directoryPath)
 		if err != nil {
 			return FileLogUnOperationPair{}, err
 		}
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindDirectoryRemove, DirectoryRemove: FileLogUnOperationDirectoryRemove{PathText: directoryPath, RemovedDirectory: removed}},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindDirectoryCreate, DirectoryCreate: FileLogUnOperationDirectoryCreate{PathText: directoryPath, CreatedDirectory: removed}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeDirectoryRemove, DirectoryRemove: FileLogUnOperationDirectoryRemove{PathText: directoryPath, RemovedDirectory: removed}},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeDirectoryCreate, DirectoryCreate: FileLogUnOperationDirectoryCreate{PathText: directoryPath, CreatedDirectory: removed}},
 		}, nil
-	case filelogre.FileLogReOperationKindFileModeSet:
+	case filelogre.FileLogReOperationTypeCodeFileModeSet:
 		modeSet := operation.FileModeSet
-		previous, err := driver.EntryPermissionCodeRead(modeSet.PathText)
+		previous, err := driver.FileLogFileTreeInMemoryPermissionCodeReadFof(modeSet.PathText)
 		if err != nil {
 			return FileLogUnOperationPair{}, err
 		}
 		return FileLogUnOperationPair{
-			Redo: FileLogUnOperation{Kind: FileLogUnOperationKindFileModeSet, FileModeSet: FileLogUnOperationFileModeSet{PathText: modeSet.PathText, PermissionCode: modeSet.PermissionCode, PreviousPermissionCode: previous}},
-			Undo: FileLogUnOperation{Kind: FileLogUnOperationKindFileModeSet, FileModeSet: FileLogUnOperationFileModeSet{PathText: modeSet.PathText, PermissionCode: previous, PreviousPermissionCode: modeSet.PermissionCode}},
+			Redo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileModeSet, FileModeSet: FileLogUnOperationFileModeSet{PathText: modeSet.PathText, PermissionCode: modeSet.PermissionCode, PreviousPermissionCode: previous}},
+			Undo: FileLogUnOperation{TypeCode: FileLogUnOperationTypeCodeFileModeSet, FileModeSet: FileLogUnOperationFileModeSet{PathText: modeSet.PathText, PermissionCode: previous, PreviousPermissionCode: modeSet.PermissionCode}},
 		}, nil
 	}
-	return FileLogUnOperationPair{}, fmt.Errorf("%w: unknown operation kind %d", filelogdriver.FileLogOperationInvalidError, int(operation.Kind))
+	return FileLogUnOperationPair{}, fmt.Errorf("%w: unknown operation kind %d", filelogdriver.FileLogOperationInvalidError, int(operation.TypeCode))
 }
 
 // ReOperationConvert returns the operation without what it destroys. A
 // FileMove loses its SourceReplacementFile, which only an undo sets.
 func (operation FileLogUnOperation) ReOperationConvert() filelogre.FileLogReOperation {
-	switch operation.Kind {
-	case FileLogUnOperationKindFileCreate:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileCreate, FileCreate: filelogre.FileLogReOperationFileCreate(operation.FileCreate)}
-	case FileLogUnOperationKindFileMove:
+	switch operation.TypeCode {
+	case FileLogUnOperationTypeCodeFileCreate:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileCreate, FileCreate: filelogre.FileLogReOperationFileCreate(operation.FileCreate)}
+	case FileLogUnOperationTypeCodeFileMove:
 		move := operation.FileMove
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: move.SourcePathText, TargetPathText: move.TargetPathText}}
-	case FileLogUnOperationKindFileTextDeltaApply:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileTextDeltaApply, FileTextDeltaApply: filelogre.FileLogReOperationFileTextDeltaApply(operation.FileTextDeltaApply)}
-	case FileLogUnOperationKindFileBytesAppend:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend(operation.FileBytesAppend)}
-	case FileLogUnOperationKindFileBytesInsert:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesInsert, FileBytesInsert: filelogre.FileLogReOperationFileBytesInsert(operation.FileBytesInsert)}
-	case FileLogUnOperationKindFileBytesRemove:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileMove, FileMove: filelogre.FileLogReOperationFileMove{SourcePathText: move.SourcePathText, TargetPathText: move.TargetPathText}}
+	case FileLogUnOperationTypeCodeFileTextDeltaApply:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileTextDeltaApply, FileTextDeltaApply: filelogre.FileLogReOperationFileTextDeltaApply(operation.FileTextDeltaApply)}
+	case FileLogUnOperationTypeCodeFileBytesAppend:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesAppend, FileBytesAppend: filelogre.FileLogReOperationFileBytesAppend(operation.FileBytesAppend)}
+	case FileLogUnOperationTypeCodeFileBytesInsert:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesInsert, FileBytesInsert: filelogre.FileLogReOperationFileBytesInsert(operation.FileBytesInsert)}
+	case FileLogUnOperationTypeCodeFileBytesRemove:
 		remove := operation.FileBytesRemove
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: remove.PathText, OffsetIndex: remove.OffsetIndex, RemovedByteCount: len(remove.RemovedBytes)}}
-	case FileLogUnOperationKindFileRemove:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: operation.FileRemove.PathText}}
-	case FileLogUnOperationKindDirectoryCreate:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindDirectoryCreate, DirectoryCreate: filelogre.FileLogReOperationDirectoryCreate(operation.DirectoryCreate)}
-	case FileLogUnOperationKindDirectoryRemove:
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: operation.DirectoryRemove.PathText}}
-	case FileLogUnOperationKindFileModeSet:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileBytesRemove, FileBytesRemove: filelogre.FileLogReOperationFileBytesRemove{PathText: remove.PathText, OffsetIndex: remove.OffsetIndex, RemovedByteCount: len(remove.RemovedBytes)}}
+	case FileLogUnOperationTypeCodeFileRemove:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileRemove, FileRemove: filelogre.FileLogReOperationFileRemove{PathText: operation.FileRemove.PathText}}
+	case FileLogUnOperationTypeCodeDirectoryCreate:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryCreate, DirectoryCreate: filelogre.FileLogReOperationDirectoryCreate(operation.DirectoryCreate)}
+	case FileLogUnOperationTypeCodeDirectoryRemove:
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeDirectoryRemove, DirectoryRemove: filelogre.FileLogReOperationDirectoryRemove{PathText: operation.DirectoryRemove.PathText}}
+	case FileLogUnOperationTypeCodeFileModeSet:
 		modeSet := operation.FileModeSet
-		return filelogre.FileLogReOperation{Kind: filelogre.FileLogReOperationKindFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: modeSet.PathText, PermissionCode: modeSet.PermissionCode}}
+		return filelogre.FileLogReOperation{TypeCode: filelogre.FileLogReOperationTypeCodeFileModeSet, FileModeSet: filelogre.FileLogReOperationFileModeSet{PathText: modeSet.PathText, PermissionCode: modeSet.PermissionCode}}
 	}
 	return filelogre.FileLogReOperation{}
 }
 
 // FileLogUnOperationApply applies a Un operation when what it says it
 // destroys is what the driver holds, else changes nothing and returns a conflict.
-func FileLogUnOperationApply(driver *filelogdriver.FileLogDriver, operation FileLogUnOperation) (FileLogUnOperationPair, error) {
+func FileLogUnOperationApply(driver *filelogdriver.FileLogFileTreeInMemory, operation FileLogUnOperation) (FileLogUnOperationPair, error) {
 	captured, err := fileLogUnOperationPairRecapture(driver, operation)
 	if err != nil {
 		return FileLogUnOperationPair{}, err
@@ -153,9 +153,9 @@ func FileLogUnOperationApply(driver *filelogdriver.FileLogDriver, operation File
 
 // fileLogUnOperationPairRecapture captures the pair of a Un operation again
 // from the driver, keeping the SourceReplacementFile of a move.
-func fileLogUnOperationPairRecapture(driver *filelogdriver.FileLogDriver, operation FileLogUnOperation) (FileLogUnOperationPair, error) {
+func fileLogUnOperationPairRecapture(driver *filelogdriver.FileLogFileTreeInMemory, operation FileLogUnOperation) (FileLogUnOperationPair, error) {
 	pair, err := FileLogUnOperationPairCapture(driver, operation.ReOperationConvert())
-	if err != nil || operation.Kind != FileLogUnOperationKindFileMove || operation.FileMove.SourceReplacementFile == nil {
+	if err != nil || operation.TypeCode != FileLogUnOperationTypeCodeFileMove || operation.FileMove.SourceReplacementFile == nil {
 		return pair, err
 	}
 	pair.Redo.FileMove.SourceReplacementFile = operation.FileMove.SourceReplacementFile
@@ -165,9 +165,9 @@ func fileLogUnOperationPairRecapture(driver *filelogdriver.FileLogDriver, operat
 
 // fileLogUnOperationMutate changes the driver by a Un operation, or changes
 // nothing and returns the error.
-func fileLogUnOperationMutate(driver *filelogdriver.FileLogDriver, operation FileLogUnOperation) error {
+func fileLogUnOperationMutate(driver *filelogdriver.FileLogFileTreeInMemory, operation FileLogUnOperation) error {
 	replacement := operation.FileMove.SourceReplacementFile
-	if operation.Kind != FileLogUnOperationKindFileMove || replacement == nil {
+	if operation.TypeCode != FileLogUnOperationTypeCodeFileMove || replacement == nil {
 		return filelogre.FileLogReOperationApply(driver, operation.ReOperationConvert())
 	}
 	if err := replacement.PermissionCode.RangeCheck(); err != nil {

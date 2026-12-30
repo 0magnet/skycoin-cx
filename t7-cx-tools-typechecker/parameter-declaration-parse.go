@@ -16,7 +16,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 )
 
-func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterDeclarationText []byte, pkg *ast.CXPackage, fileName ast.SourceFileGid, lineno int) (*ast.CXArgument, error) {
+func ParameterDeclarationParse(compileState *astbuild.CxCompileState, parameterDeclarationText []byte, pkg *ast.CXPackage, fileName ast.SourceFileGid, lineno int) (*ast.CXArgument, error) {
+	prgrm := compileState.CxCompileStateAst
 	var parameterDeclaration *ast.CXArgument
 	reParameterDeclaration := regexp.MustCompile(`(\w+)\s+(.+)`)
 	parameterDeclarationTokens := reParameterDeclaration.FindSubmatch(parameterDeclarationText)
@@ -28,19 +29,19 @@ func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterDeclarationText []
 
 	// Set the declarator or the name of the param
 	_, declarator := ast.ArgumentMake(prgrm, stringpool.StringGidNil, fileName, lineno)
-	declarator.TypeSet(valuetypes.UNDEFINED)
+	declarator.TypeSet(valuetypes.CxTypeCodeUndefined)
 	declarator.Package = ast.CXPackageIndex(pkg.Index)
 	declarator.NameGid = prgrm.CxIrState.StringPool.StringPoolIntern(parameterDeclarationTokens[1])
 
 	//Set the decalaration type
-	parameterDeclaration, err := DeclarationSpecifierParse(prgrm, parameterDeclarationTokens[2], fileName, lineno, parameterDeclaration)
+	parameterDeclaration, err := DeclarationSpecifierParse(compileState, parameterDeclarationTokens[2], fileName, lineno, parameterDeclaration)
 	if err != nil {
 		prgrm.CXArgBuilderRelease(declarator)
 		return nil, err
 	}
 
 	// Merge both CXArgs
-	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugGet(parameterDeclaration.ArgDetails)
+	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(parameterDeclaration.ArgDetails)
 	details.FileName, details.FileLine = fileName, lineno
 	parameterDeclaration.NameGid = declarator.NameGid
 	parameterDeclaration.Package = declarator.Package
@@ -49,7 +50,8 @@ func ParameterDeclarationParse(prgrm *ast.CXProgram, parameterDeclarationText []
 	return parameterDeclaration, nil
 }
 
-func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []byte, fileName ast.SourceFileGid, lineno int, declarationSpecifier *ast.CXArgument) (*ast.CXArgument, error) {
+func DeclarationSpecifierParse(compileState *astbuild.CxCompileState, declarationSpecifierByte []byte, fileName ast.SourceFileGid, lineno int, declarationSpecifier *ast.CXArgument) (*ast.CXArgument, error) {
+	prgrm := compileState.CxCompileStateAst
 	// Base case if all parts are parsed
 	if declarationSpecifierByte == nil || len(declarationSpecifierByte) == 0 {
 		return declarationSpecifier, nil
@@ -74,24 +76,24 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 
 			// Types like i32, str, aff, etc...
 			if val, ok := TypesMap[string(typeWordParts[0])]; ok {
-				newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersBasic(prgrm, val)
-				return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
+				newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersBasic(compileState, val)
+				return DeclarationSpecifierParse(compileState, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 			}
 
 			// Structs
-			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(typeWordParts[0]), "", false, fileName, lineno, 0)
-			return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
+			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(compileState, ast.CXNameText(typeWordParts[0]), "", false, fileName, lineno, 0)
+			return DeclarationSpecifierParse(compileState, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 		}
 
 		// External types
 		if val, ok := TypesMap[string(typeWordParts[0])]; ok {
-			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(typeWordParts[1]), ast.CXNameText(val.TypeName()), true, fileName, lineno, 0)
-			return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
+			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(compileState, ast.CXNameText(typeWordParts[1]), ast.CXNameText(val.TypeName()), true, fileName, lineno, 0)
+			return DeclarationSpecifierParse(compileState, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 		}
 
 		// External structs
-		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(typeWordParts[1]), ast.CXNameText(typeWordParts[0]), true, fileName, lineno, 0)
-		return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
+		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiersStruct(compileState, ast.CXNameText(typeWordParts[1]), ast.CXNameText(typeWordParts[0]), true, fileName, lineno, 0)
+		return DeclarationSpecifierParse(compileState, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 	}
 
 	if lastByte == ']' {
@@ -111,21 +113,21 @@ func DeclarationSpecifierParse(prgrm *ast.CXProgram, declarationSpecifierByte []
 			}
 
 			// Parsed right to left, so each length goes in front: outermost first.
-			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.Pointer{valuetypes.Pointer(byteToInt)}, opcodetable.DeclarationArray)
-			return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
+			newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.CxMemoryAddress{valuetypes.CxMemoryAddress(byteToInt)}, opcodetable.DeclarationArray)
+			return DeclarationSpecifierParse(compileState, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 		}
 
 		// Slices
-		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
-		return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
+		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
+		return DeclarationSpecifierParse(compileState, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 	}
 
 	// Pointer
 	if lastByte == '*' {
 		newLastIdx := bytes.LastIndex(declarationSpecifierByte, []byte("*"))
 		newDeclarationSpecifierByte := declarationSpecifierByte[:newLastIdx]
-		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
-		return DeclarationSpecifierParse(prgrm, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
+		newDeclarationSpecifierArg := astbuild.DeclarationSpecifiers(declarationSpecifier, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
+		return DeclarationSpecifierParse(compileState, newDeclarationSpecifierByte, fileName, lineno, newDeclarationSpecifierArg)
 
 	}
 

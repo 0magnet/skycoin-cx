@@ -11,22 +11,22 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-terminal"
 )
 
-// Screen is the terminal of the process, standard output and standard
+// TerminalOsScreen is the terminal of the process, standard output and standard
 // input, which cx sets. Where standard output is no terminal, as in a pipe
 // or under Node, it has no size and no raw mode, and its control sequences
 // still reach standard output.
-type Screen struct {
-	screenState *term.State
-	screenInput chan []byte
+type TerminalOsScreen struct {
+	terminalOsScreenState *term.State
+	terminalOsScreenInput chan []byte
 }
 
 // ScreenNew is the terminal of the process.
-func ScreenNew() *Screen {
-	return &Screen{}
+func ScreenNew() *TerminalOsScreen {
+	return &TerminalOsScreen{}
 }
 
 // ScreenSizeGet returns the size of the terminal of standard output.
-func (backing *Screen) ScreenSizeGet() (int32, int32) {
+func (backing *TerminalOsScreen) ScreenSizeGet() (int32, int32) {
 	columns, rows, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil {
 		return 0, 0
@@ -36,42 +36,42 @@ func (backing *Screen) ScreenSizeGet() (int32, int32) {
 
 // ScreenWrite writes sequence to standard output, where the old loop
 // writes its prints.
-func (backing *Screen) ScreenWrite(sequence []byte) {
+func (backing *TerminalOsScreen) ScreenWrite(sequence []byte) {
 	terminal.ScreenStdoutWrite(sequence)
 }
 
 // ScreenRawSet puts standard input in raw mode, or back as it was. The first
 // raw mode starts a reader of standard input, which ScreenInputRead drains.
-func (backing *Screen) ScreenRawSet(raw bool) bool {
+func (backing *TerminalOsScreen) ScreenRawSet(raw bool) bool {
 	descriptor := int(os.Stdin.Fd())
 	if !raw {
-		if backing.screenState == nil {
+		if backing.terminalOsScreenState == nil {
 			return true
 		}
-		err := term.Restore(descriptor, backing.screenState)
-		backing.screenState = nil
+		err := term.Restore(descriptor, backing.terminalOsScreenState)
+		backing.terminalOsScreenState = nil
 		return err == nil
 	}
-	if backing.screenState != nil {
+	if backing.terminalOsScreenState != nil {
 		return true
 	}
 	state, err := term.MakeRaw(descriptor)
 	if err != nil {
 		return false
 	}
-	backing.screenState = state
-	if backing.screenInput == nil {
-		backing.screenInput = make(chan []byte, 64)
-		go screenInputRun(backing.screenInput)
+	backing.terminalOsScreenState = state
+	if backing.terminalOsScreenInput == nil {
+		backing.terminalOsScreenInput = make(chan []byte, 64)
+		go screenInputRun(backing.terminalOsScreenInput)
 	}
 	return true
 }
 
 // ScreenInputRead copies the bytes the reader of standard input has read
 // into buffer, without waiting.
-func (backing *Screen) ScreenInputRead(buffer []byte) int {
+func (backing *TerminalOsScreen) ScreenInputRead(buffer []byte) int {
 	select {
-	case bytes := <-backing.screenInput:
+	case bytes := <-backing.terminalOsScreenInput:
 		return copy(buffer, bytes)
 	default:
 		return 0

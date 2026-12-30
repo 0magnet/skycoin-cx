@@ -52,7 +52,7 @@ its started processes. Some of it is kept in one variable for the whole cx
 process, and some of it is kept in the program although it belongs to the host.
 Two programs in one process then share it, and one changes what the other sees.
 
-**Example.** `HOST-121`. The processes that `osproc.RunStart` starts were kept in
+**Example.** `HOST-121`. The processes that `osproc.CommandStartFon` starts were kept in
 one table of 16 rows. When one program filled it, another could start none.
 Each run now has a table of its own.
 
@@ -77,7 +77,7 @@ the source text from the caller and opens nothing.
 **What is wrong.** The time is different in every run. When a program reads it
 directly, the run cannot be repeated.
 
-**Example.** `HOST-109`, removed. `time.Sleep` waited on the clock of the computer,
+**Example.** `HOST-109`, removed. `time.ClockMonotonicMillisecondsWaitFon` waited on the clock of the computer,
 and a replay waited as long as the first run did.
 
 **Repair.** The program asks with a clock command. The host answers with the
@@ -124,7 +124,7 @@ commands of the host ABI.
 whole cx process. When two programs run in one process, an error in one of them
 ends both.
 
-**Example.** `HOST-106`. `os.Exit` of a CX program ended the process that ran it.
+**Example.** `HOST-106`. `os.CxIrRunExitFon` of a CX program ended the process that ran it.
 It now ends only the run.
 
 **Repair.** An error ends the run only. The caller gets the error and the exit
@@ -212,33 +212,33 @@ The text of a removed place says what was wrong before.
 |---|---|---|---|---|
 | HOST-009 | `t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go` `baseTable` | one table of host paths for all programs, it reads the working directory and warns on stderr | equal runs | open |
 | HOST-043 | `t1-cx-core-networkbatch/net-batch-state.go` `NetRunMode` | one record or replay mode for all programs of the process | replay | removed |
-| HOST-070 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramFileSystem` | the program holds the files of the host | replay, limits | open |
-| HOST-071 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramHostProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
-| HOST-072 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
-| HOST-073 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStdoutWriter` | the program holds the output streams of the host | replay | open |
-| HOST-074 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.Exit ends the process, it must always end only the run | limits | removed |
-| HOST-075 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
-| HOST-076 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocTraceSink` | the program holds the trace of the host | none | open |
-| HOST-077 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.programFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
-| HOST-078 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStdin` | the program holds the stdin of the host | equal runs, replay | open |
-| HOST-079 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramTerminal` | the program holds the terminal of the host | equal runs, replay | open |
-| HOST-080 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramNet` | the program holds the sockets of the host | equal runs, replay | open |
+| HOST-070 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunFileSystem` | the program holds the files of the host | replay, limits | open |
+| HOST-071 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunHostCommandExecutor` | the program holds the old command layer beside the ABI | replay, limits | open |
+| HOST-072 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
+| HOST-073 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStdoutWriter` | the program holds the output streams of the host | replay | open |
+| HOST-074 | `t3-cx-core-ast/cx-ir-run.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.CxIrRunExitFon ends the process, it must always end only the run | limits | removed |
+| HOST-075 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
+| HOST-076 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocTraceSink` | the program holds the trace of the host | none | open |
+| HOST-077 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.cxIrRunFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
+| HOST-078 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStdin` | the program holds the stdin of the host | equal runs, replay | open |
+| HOST-079 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunTerminal` | the program holds the terminal of the host | equal runs, replay | open |
+| HOST-080 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunNet` | the program holds the sockets of the host | equal runs, replay | open |
 | HOST-081 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramRandomSource` | the program holds a random source, and without one the numbers cannot be repeated | equal runs, replay | removed |
 | HOST-082 | `t3-cx-core-ast/os-library-state.go` | the state of the file opcodes holds commands of the old layer | replay | open |
 | HOST-083 | `t3-cx-core-ast/program-file-state.go` | the program holds the open files and the file log | replay, limits | open |
 | HOST-084 | `t3-cx-core-ast/program-file-state_nocxcorelibraryfile.go` | the program holds the open files and the file log | none | open |
 | HOST-085 | `t3-cx-core-ast/program-net-state.go` | the program holds the sockets of the host | equal runs, replay | open |
 | HOST-091 | `t3-cx-runtime-vm/file-opcode-run_nocxos.go` | the executor names the old command layer | none | open |
-| HOST-092 | `t3-cx-runtime-vm/image-runner.go` `ImageRunner.ImageRunnerRun` | gives an image a terminal state of the host | none | open |
-| HOST-093 | `t3-cx-runtime-vm/machine-file-state.go` | the machine holds the open files and the file log | replay, limits | open |
-| HOST-096 | `t3-cx-runtime-vm/machine-net-state.go` | the machine holds the sockets of the host | equal runs, replay | open |
-| HOST-099 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineHostProvider` | the machine holds the old command layer beside the ABI | replay, limits | open |
-| HOST-100 | `t3-cx-runtime-vm/vm-machine.go` `Machine.machineCommand` | the machine holds a command of the old layer | none | open |
-| HOST-101 | `t3-cx-runtime-vm/vm-machine.go` `Machine.machineCommandResult` | the machine holds a result of the old layer | none | open |
-| HOST-102 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
-| HOST-103 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineTerminal` | the machine holds the terminal of the host | equal runs, replay | open |
-| HOST-104 | `t3-cx-runtime-vm/vm-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
-| HOST-105 | `t3-cx-runtime-vm/vm-machine.go` `MachineNew` | makes a terminal state of the host for every machine | none | open |
+| HOST-092 | `t3-cx-runtime-vm/cx-ir-image-executor.go` `CxIrImageExecutor.CxIrImageExecuteFon` | gives an image a terminal state of the host | none | open |
+| HOST-093 | `t3-cx-runtime-vm/cx-ir-virtual-machine-file-state.go` | the machine holds the open files and the file log | replay, limits | open |
+| HOST-096 | `t3-cx-runtime-vm/cx-ir-virtual-machine-net-state.go` | the machine holds the sockets of the host | equal runs, replay | open |
+| HOST-099 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineHostProvider` | the machine holds the old command layer beside the ABI | replay, limits | open |
+| HOST-100 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.machineCommand` | the machine holds a command of the old layer | none | open |
+| HOST-101 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.machineCommandResult` | the machine holds a result of the old layer | none | open |
+| HOST-102 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
+| HOST-103 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineTerminal` | the machine holds the terminal of the host | equal runs, replay | open |
+| HOST-104 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
+| HOST-105 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `CxIrVirtualMachineMakeFof` | makes a terminal state of the host for every machine | none | open |
 | HOST-121 | `t5-cx-library-fileopcodes/osproc-library-state.go` `osprocCommandRunSlots` | one table of processes for all programs of the process | equal runs, limits | removed |
 | HOST-126 | `t5-cx-library-graphics/cxfx-state.go` `cxfxState` | one text buffer for the GL calls of all programs of the process | equal runs | open |
 | HOST-127 | `t5-cx-library-graphics/event-queue.go` `events` | one queue of window events for all programs of the process | equal runs, replay | removed |
@@ -275,14 +275,14 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-040 | `t1-cx-core-hosttrace/trace-provider.go` `TraceProvider.ProviderCommandRun` | reads the clock of the host to time a command | none | open |
+| HOST-040 | `t1-cx-core-hosttrace/host-trace-command-executor.go` `HostTraceCommandExecutor.HostCommandExecutorCommandExecuteFon` | reads the clock of the host to time a command | none | open |
 | HOST-042 | `t1-cx-core-networkbatch/net-batch-state.go` | reads the clock and waits on a timer and a channel | equal runs, replay | open |
 | HOST-094 | `t3-cx-runtime-vm/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | removed |
 | HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
 | HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
 | HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
 | HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
-| HOST-130 | `t5-cx-library-graphics/graphics-event.go` | reads the clock of the host for an event | equal runs, replay | open |
+| HOST-130 | `t5-cx-library-graphics/window-event.go` | reads the clock of the host for an event | equal runs, replay | open |
 | HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
 | HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | removed |
 | HOST-145 | `t2-cx-library-hostabilive/clock-commands.go` | the live host reads the clocks of the real computer | equal runs, replay | removed |
@@ -313,8 +313,8 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-007 | `t0-cx-core-terminal/screen-stdout.go` `ScreenStdoutWrite` | writes to the stdout of the host | equal runs, replay, limits | open |
-| HOST-008 | `t0-cx-core-terminal/terminal-argument-input.go` `ProgramState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
+| HOST-007 | `t0-cx-core-terminal/character-screen-stdout.go` `ScreenStdoutWrite` | writes to the stdout of the host | equal runs, replay, limits | open |
+| HOST-008 | `t0-cx-core-terminal/terminal-argument-input.go` `CxIrRunTerminalState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
 | HOST-054 | `t1-cx-library-terminalos/screen-raw-terminal.go` | the terminal of the host and a goroutine that reads its keys | equal runs, replay | removed |
 | HOST-064 | `t3-cx-compiler-llvm/runtime.c.txt` | the C runtime calls files, sockets, the clock, threads and stdin of the host itself | equal runs, replay, limits | open |
 | HOST-069 | `t3-cx-core-ast/cx-ir-state.go` `cxIrStateGrowWarn` | writes a warning to the stderr of the host, needs a writer that the caller gives | none | removed |
@@ -335,7 +335,7 @@ The text of a removed place says what was wrong before.
 | HOST-059 | `t1-cx-runtime-profiling/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
 | HOST-060 | `t1-cx-runtime-profiling/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
 | HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
-| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsExit` | os.Exit ends the process, needs the exit code in the result of the run | limits | removed |
+| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.CxIrRunExitFon ends the process, needs the exit code in the result of the run | limits | removed |
 | HOST-116 | `t1-cx-library-osprocstate/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
 | HOST-119 | `t5-cx-library-fileopcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
 | HOST-122 | `t5-cx-library-fileopcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |
@@ -367,7 +367,7 @@ The text of a removed place says what was wrong before.
 | HOST-125 | `t5-cx-library-graphics/cxfx-opcode-dispatch_gen.go` | calls OpenGL from the switch over the opcodes | equal runs, replay | open |
 | HOST-128 | `t5-cx-library-graphics/font-gltext.go` | draws text with a library that calls OpenGL | none | open |
 | HOST-129 | `t5-cx-library-graphics/gl-desktop-binding.go` | names the constants and functions of OpenGL | none | open |
-| HOST-131 | `t5-cx-library-graphics/graphics-state.go` | pins memory of CX for the graphics processor | none | open |
+| HOST-131 | `t5-cx-library-graphics/cxfx-host-state.go` | pins memory of CX for the graphics processor | none | open |
 | HOST-132 | `t5-cx-library-graphics/openal-opcodes.go` | calls the OpenAL library | none | open |
 | HOST-133 | `t5-cx-library-graphics/opengl-opcodes.go` | calls OpenGL with addresses of memory of CX | equal runs, replay | open |
 
@@ -381,7 +381,7 @@ The text of a removed place says what was wrong before.
 | HOST-067 | `t3-cx-compiler-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
 | HOST-089 | `t3-cx-core-ast/runtime-error-record.go` `runtimeErrorRecordSet` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
 | HOST-115 | `t4-cx-runtime-printer/vm-stop-print.go` `VmErrorPrint` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
-| HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsGetWorkingDirectory` | adds the path separator of the host, needs always a slash | equal runs | open |
+| HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsWorkingDirectoryPathReadFof` | adds the path separator of the host, needs always a slash | equal runs | open |
 | HOST-118 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
 | HOST-120 | `t5-cx-library-fileopcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |
 | HOST-136 | `t6-cx-compiler-parsing/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | removed |

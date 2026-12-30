@@ -26,8 +26,8 @@ type CXNativeFunctionMng struct {
 	CXNativeFunctionMngRunInvariant     *assert.RunInvariantState // the run a failed check ends
 }
 
-// CXNativeFunctionMngInit sets the Cap and whether the manager may grow.
-func (manager *CXNativeFunctionMng) CXNativeFunctionMngInit(run *assert.RunInvariantState, capacity int, growable bool) {
+// CXNativeFunctionMngInitializeFon sets the Cap and whether the manager may grow.
+func (manager *CXNativeFunctionMng) CXNativeFunctionMngInitializeFon(run *assert.RunInvariantState, capacity int, growable bool) {
 	if manager.CXNativeFunctionMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
 		objmodel.GidMngInitFailureReport(run, CXNativeFunctionGidTypeTag, manager.CXNativeFunctionMngLen, capacity)
 	}
@@ -40,37 +40,37 @@ func (manager *CXNativeFunctionMng) CXNativeFunctionMngInit(run *assert.RunInvar
 	}
 }
 
-// CXNativeFunctionAlloc returns the Gid of a new zero CXNativeFunction. It never moves an
+// CXNativeFunctionAllocateFon returns the Gid of a new zero CXNativeFunction. It never moves an
 // object, so a Get pointer stays valid until the next grow boundary. A full
 // growable manager adds an overflow page, a full fixed one asserts.
-func (manager *CXNativeFunctionMng) CXNativeFunctionAlloc() CXNativeFunctionGid {
+func (manager *CXNativeFunctionMng) CXNativeFunctionAllocateFon() CXNativeFunctionGid {
 	var index uint32
 	if free := len(manager.CXNativeFunctionMngFree); free > 0 {
 		index = manager.CXNativeFunctionMngFree[free-1]
 		manager.CXNativeFunctionMngFree = manager.CXNativeFunctionMngFree[:free-1]
 	} else {
 		if int(manager.CXNativeFunctionMngNext) == len(manager.CXNativeFunctionMngGenerations) {
-			manager.CXNativeFunctionMngOverflowAdd()
+			manager.CXNativeFunctionMngOverflowPageAddFon()
 		}
 		index = manager.CXNativeFunctionMngNext
 		manager.CXNativeFunctionMngNext++
 		manager.CXNativeFunctionMngGenerations[index] = objmodel.GidGenerationFirst
 	}
-	*manager.CXNativeFunctionMngSlot(index) = CXNativeFunction{}
+	*manager.CXNativeFunctionMngSlotReadFof(index) = CXNativeFunction{}
 	manager.CXNativeFunctionMngLive[index] = true
 	manager.CXNativeFunctionMngLen++
 	if manager.CXNativeFunctionMngLen != int(manager.CXNativeFunctionMngNext)-len(manager.CXNativeFunctionMngFree)-int(manager.CXNativeFunctionMngRetired) {
-		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionAlloc: Len %d is not the live slot count", manager.CXNativeFunctionMngLen)))
+		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionAllocateFon: Len %d is not the live slot count", manager.CXNativeFunctionMngLen)))
 	}
 	return CXNativeFunctionGid(objmodel.GidCompose(manager.CXNativeFunctionMngRunInvariant, CXNativeFunctionGidTypeTag, manager.CXNativeFunctionMngGenerations[index], index))
 }
 
-// CXNativeFunctionMngOverflowAdd adds an overflow page to a full manager. A fixed
+// CXNativeFunctionMngOverflowPageAddFon adds an overflow page to a full manager. A fixed
 // manager or one at objmodel.GidCapMax asserts.
-func (manager *CXNativeFunctionMng) CXNativeFunctionMngOverflowAdd() {
+func (manager *CXNativeFunctionMng) CXNativeFunctionMngOverflowPageAddFon() {
 	capacity := len(manager.CXNativeFunctionMngGenerations)
 	if !manager.CXNativeFunctionMngGrowable || uint64(capacity) >= objmodel.GidCapMax {
-		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionAlloc on a full manager, Cap %d", capacity)))
+		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionAllocateFon on a full manager, Cap %d", capacity)))
 	}
 	if len(manager.CXNativeFunctionMngOverflow) == 0 {
 		manager.CXNativeFunctionMngOverflowPageSize = max(len(manager.CXNativeFunctionMngObjects)/4, 16)
@@ -82,36 +82,36 @@ func (manager *CXNativeFunctionMng) CXNativeFunctionMngOverflowAdd() {
 	manager.CXNativeFunctionMngLive = append(manager.CXNativeFunctionMngLive, make([]bool, slots)...)
 }
 
-// CXNativeFunctionMngSlot returns the object in slot index, below the Cap, without
+// CXNativeFunctionMngSlotReadFof returns the object in slot index, below the Cap, without
 // checking that it is live.
-func (manager *CXNativeFunctionMng) CXNativeFunctionMngSlot(index uint32) *CXNativeFunction {
+func (manager *CXNativeFunctionMng) CXNativeFunctionMngSlotReadFof(index uint32) *CXNativeFunction {
 	if objects := manager.CXNativeFunctionMngObjects; uint64(index) < uint64(len(objects)) {
 		return &objects[index]
 	}
-	return manager.CXNativeFunctionMngOverflowSlot(index)
+	return manager.CXNativeFunctionMngOverflowPageSlotReadFof(index)
 }
 
-// CXNativeFunctionMngOverflowSlot returns the object in slot index of an overflow page.
-func (manager *CXNativeFunctionMng) CXNativeFunctionMngOverflowSlot(index uint32) *CXNativeFunction {
+// CXNativeFunctionMngOverflowPageSlotReadFof returns the object in slot index of an overflow page.
+func (manager *CXNativeFunctionMng) CXNativeFunctionMngOverflowPageSlotReadFof(index uint32) *CXNativeFunction {
 	offset := int(index) - len(manager.CXNativeFunctionMngObjects)
 	pageSize := manager.CXNativeFunctionMngOverflowPageSize
 	return &manager.CXNativeFunctionMngOverflow[offset/pageSize][offset%pageSize]
 }
 
-// CXNativeFunctionRelease zeroes the object and frees its slot. The slot's
+// CXNativeFunctionReleaseFon zeroes the object and frees its slot. The slot's
 // generation goes up by one, and a slot reaching objmodel.GidGenerationLast
 // is retired instead of reused.
-func (manager *CXNativeFunctionMng) CXNativeFunctionRelease(gid CXNativeFunctionGid) {
+func (manager *CXNativeFunctionMng) CXNativeFunctionReleaseFon(gid CXNativeFunctionGid) {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXNativeFunctionGidTypeTag || uint64(index) >= uint64(len(manager.CXNativeFunctionMngLive)) ||
 		!manager.CXNativeFunctionMngLive[index] || manager.CXNativeFunctionMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidAssertFailure(manager.CXNativeFunctionMngRunInvariant, int64(gid), CXNativeFunctionGidTypeTag, len(manager.CXNativeFunctionMngLive))
 		if !manager.CXNativeFunctionMngLive[index] {
-			assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionRelease of slot %d, which is not live, a double release", index)))
+			assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionReleaseFon of slot %d, which is not live, a double release", index)))
 		}
-		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionRelease of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXNativeFunctionMngGenerations[index])))
+		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionReleaseFon of a stale Gid %#x, slot %d is at generation %d", int64(gid), index, manager.CXNativeFunctionMngGenerations[index])))
 	}
-	*manager.CXNativeFunctionMngSlot(index) = CXNativeFunction{}
+	*manager.CXNativeFunctionMngSlotReadFof(index) = CXNativeFunction{}
 	manager.CXNativeFunctionMngLive[index] = false
 	manager.CXNativeFunctionMngGenerations[index]++
 	if manager.CXNativeFunctionMngGenerations[index] == objmodel.GidGenerationLast {
@@ -121,37 +121,37 @@ func (manager *CXNativeFunctionMng) CXNativeFunctionRelease(gid CXNativeFunction
 	}
 	manager.CXNativeFunctionMngLen--
 	if manager.CXNativeFunctionMngLen < 0 || manager.CXNativeFunctionMngLen != int(manager.CXNativeFunctionMngNext)-len(manager.CXNativeFunctionMngFree)-int(manager.CXNativeFunctionMngRetired) {
-		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionRelease: Len %d is not the live slot count", manager.CXNativeFunctionMngLen)))
+		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionReleaseFon: Len %d is not the live slot count", manager.CXNativeFunctionMngLen)))
 	}
 }
 
-// CXNativeFunctionGet returns a borrowed pointer to the object. It is stale after the
+// CXNativeFunctionReadFof returns a borrowed pointer to the object. It is stale after the
 // next grow boundary or a Release of gid.
-func (manager *CXNativeFunctionMng) CXNativeFunctionGet(gid CXNativeFunctionGid) *CXNativeFunction {
+func (manager *CXNativeFunctionMng) CXNativeFunctionReadFof(gid CXNativeFunctionGid) *CXNativeFunction {
 	index := objmodel.GidIndex(int64(gid))
 	if objmodel.GidTypeTag(int64(gid)) != CXNativeFunctionGidTypeTag || uint64(index) >= uint64(len(manager.CXNativeFunctionMngLive)) ||
 		!manager.CXNativeFunctionMngLive[index] || manager.CXNativeFunctionMngGenerations[index] != objmodel.GidGeneration(int64(gid)) {
 		objmodel.GidGetFailureReport(manager.CXNativeFunctionMngRunInvariant, int64(gid), CXNativeFunctionGidTypeTag, len(manager.CXNativeFunctionMngLive), manager.CXNativeFunctionMngLive, manager.CXNativeFunctionMngGenerations)
 	}
-	return manager.CXNativeFunctionMngSlot(index)
+	return manager.CXNativeFunctionMngSlotReadFof(index)
 }
 
-// CXNativeFunctionLen is the number of live objects.
-func (manager *CXNativeFunctionMng) CXNativeFunctionLen() int {
+// CXNativeFunctionCountReadFof is the number of live objects.
+func (manager *CXNativeFunctionMng) CXNativeFunctionCountReadFof() int {
 	return manager.CXNativeFunctionMngLen
 }
 
-// CXNativeFunctionCap is the number of slots, retired ones and overflow pages
+// CXNativeFunctionSlotCountReadFof is the number of slots, retired ones and overflow pages
 // included.
-func (manager *CXNativeFunctionMng) CXNativeFunctionCap() int {
+func (manager *CXNativeFunctionMng) CXNativeFunctionSlotCountReadFof() int {
 	return len(manager.CXNativeFunctionMngGenerations)
 }
 
-// CXNativeFunctionMngGrowBoundary merges the overflow pages into one array that
+// CXNativeFunctionMngOverflowPagesMergeFon merges the overflow pages into one array that
 // holds every slot used so far plus a quarter more, and returns the old and
 // new len of the array. It moves the array, so it runs only where no Get
 // pointer is held.
-func (manager *CXNativeFunctionMng) CXNativeFunctionMngGrowBoundary() (int, int) {
+func (manager *CXNativeFunctionMng) CXNativeFunctionMngOverflowPagesMergeFon() (int, int) {
 	stored := len(manager.CXNativeFunctionMngObjects)
 	if len(manager.CXNativeFunctionMngOverflow) == 0 {
 		return stored, stored
@@ -175,11 +175,11 @@ func (manager *CXNativeFunctionMng) CXNativeFunctionMngGrowBoundary() (int, int)
 	return stored, int(grown)
 }
 
-// CXNativeFunctionMngTeardown asserts that Len is 0 and drops the arrays, which leaves
+// CXNativeFunctionMngArraysReleaseFon asserts that Len is 0 and drops the arrays, which leaves
 // Cap at 0.
-func (manager *CXNativeFunctionMng) CXNativeFunctionMngTeardown() {
+func (manager *CXNativeFunctionMng) CXNativeFunctionMngArraysReleaseFon() {
 	if manager.CXNativeFunctionMngLen != 0 {
-		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionMngTeardown with %d live objects, a leak", manager.CXNativeFunctionMngLen)))
+		assert.RunInvariantTrue(manager.CXNativeFunctionMngRunInvariant, false, assert.ViolationText(fmt.Sprintf("CXNativeFunctionMngArraysReleaseFon with %d live objects, a leak", manager.CXNativeFunctionMngLen)))
 	}
 	*manager = CXNativeFunctionMng{}
 }

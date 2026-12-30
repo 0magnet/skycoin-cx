@@ -14,14 +14,14 @@ func TestFunctionalASTAPIExpressions(t *testing.T) {
 	var cxprogram *ast.CXProgram
 
 	t.Run("make program", func(t *testing.T) {
-		// OBJMODEL: state.CXProgramMng.CXProgramAlloc(), phase 4 #371.
+		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
 		// Now a constructor call, site S1598.
-		cxprogram = registry.ProgramMake()
+		cxprogram = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(cxprogram)
 	})
 
 	t.Run("add empty package", func(t *testing.T) {
-		// OBJMODEL: state.CXPackageMng.CXPackageAlloc(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
 		// Now an arena insert, site S1599.
 		err := astapi.EmptyPackageAdd(cxprogram, "main")
 		if err != nil {
@@ -37,35 +37,35 @@ func TestFunctionalASTAPIExpressions(t *testing.T) {
 	})
 
 	t.Run("add input to function", func(t *testing.T) {
-		err := astapi.FunctionNativeInputAdd(cxprogram, "main", "TestFunction", "inputOne", valuetypes.I32)
+		err := astapi.FunctionInputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCodeI32)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add output to function", func(t *testing.T) {
-		err := astapi.FunctionNativeOutputAdd(cxprogram, "main", "TestFunction", "outputOne", valuetypes.I16)
+		err := astapi.FunctionOutputOfBasicTypeAddFon(cxprogram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCodeI16)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add first expression to function", func(t *testing.T) {
-		err := astapi.FunctionNativeExpressionAdd(cxprogram, "TestFunction", opcodetable.OpAdd)
+		err := astapi.FunctionBuiltinExpressionAddFon(cxprogram, "TestFunction", opcodetable.OpAdd)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add second expression to function", func(t *testing.T) {
-		err := astapi.FunctionNativeExpressionAdd(cxprogram, "TestFunction", opcodetable.OpSub)
+		err := astapi.FunctionBuiltinExpressionAddFon(cxprogram, "TestFunction", opcodetable.OpSub)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
 	})
 
 	t.Run("add an expression to function on a line number", func(t *testing.T) {
-		err := astapi.FunctionNativeExpressionAddAtLine(cxprogram, "TestFunction", opcodetable.OpDiv, 1)
+		err := astapi.FunctionBuiltinExpressionAtIndexAddFon(cxprogram, "TestFunction", opcodetable.OpDiv, 1)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}
@@ -76,7 +76,7 @@ func TestFunctionalASTAPIExpressions(t *testing.T) {
 	})
 
 	t.Run("remove expression from a function", func(t *testing.T) {
-		// OBJMODEL: state.CXExpressionMng.CXExpressionRelease(gid), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionReleaseFon(gid), phase 4 #346.
 		// Now a release, site S1601.
 		err := astapi.FunctionExpressionRemove(cxprogram, "TestFunction", 2)
 		if err != nil {

@@ -34,13 +34,13 @@ func main() {
 }
 
 var runInvariantTestLibraryRegister = sync.OnceValue(func() error {
-	return extension.LibraryRegister(extension.Library{
-		LibraryName:               "toyassert",
-		LibraryProgramsConcurrent: true,
-		LibraryFunctions: []extension.Function{
-			{FunctionName: "toyassert.ObjectRead", FunctionInputs: "i32", FunctionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, _ []ast.CXValue) {
+	return extension.LibraryRegisterFon(extension.RegisteredLibraryDefinition{
+		RegisteredLibraryDefinitionName:               "toyassert",
+		RegisteredLibraryDefinitionProgramsConcurrent: true,
+		RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{
+			{RegisteredFunctionDefinitionName: "toyassert.ObjectRead", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: func(prgrm *ast.CXProgram, inputs []ast.CXValue, _ []ast.CXValue) {
 				if inputs[0].I32Get(prgrm) == 1 {
-					prgrm.CxIrState.CXFunctionMng.CXFunctionGet(ast.CXFunctionGidNil)
+					prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(ast.CXFunctionGidNil)
 				}
 			}},
 		},
@@ -60,7 +60,7 @@ func TestFunctionalRunInvariantEndsOneOfManyRuns(t *testing.T) {
 		program := programRunTestProgramWrite(t, dir, fmt.Sprintf("run%d.cx", index), runInvariantTestSource(limit, broken))
 		runs.Go(func() {
 			var stdout, stderr bytes.Buffer
-			code := ProgramRun([]string{"--enable=toyassert", "--executor=" + executor, "--sandbox=" + dir, program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &stdout, ProgramRunOptionsStderrWriter: &stderr})
+			code := SourceFilesExecuteFon([]string{"--enable=toyassert", "--executor=" + executor, "--sandbox=" + dir, program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsStderrWriter: &stderr})
 			if broken == 1 {
 				if code != assert.ExitCode || stdout.Len() != 0 || !strings.Contains(stderr.String(), "run invariant violated at ") || !strings.Contains(stderr.String(), "CXFunction Gid 0x0 is nil or negative") {
 					t.Errorf("run %d on %s returned %d, stdout %q, stderr %q", index, executor, code, stdout.String(), stderr.String())

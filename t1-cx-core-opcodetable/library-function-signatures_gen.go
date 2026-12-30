@@ -11,17 +11,17 @@ const LibraryFunctionTableSize = 2
 
 // LibraryParameterTable holds the parameters of every library function signature. Read only.
 var LibraryParameterTable = [...]OpcodeParameter{
-	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
-	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
-	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
-	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
-	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
-	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
-	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
-	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
-	{OpcodeParameterFormAtomic, valuetypes.I32, 0},
-	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
-	{OpcodeParameterFormAtomic, valuetypes.STR, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeText, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeText, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeText, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeText, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI32, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeText, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeText, 0},
 }
 
 // LibraryFunctionSignatureTable is the signature of each library function by

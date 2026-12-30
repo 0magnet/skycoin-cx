@@ -16,60 +16,57 @@ every run and ends the server.
 
 | | sent by | way | example |
 |---|---|---|---|
-| commands of `cx-host-abi` | CX code in an environment | a function call inside of the process | `file_bytes-read` |
-| commands of `cx-abi-host-server` | an agent | a struct over TCP on 127.0.0.1 | `cx-ir-run_start` |
+| commands of `cx-host-abi` | CX code in an environment | a function call inside of the process | `os-file-descriptor_read-bytes-to-byte-buffer` |
+| commands of `cx-abi-host-server` | an agent | a struct over TCP on 127.0.0.1 | `cx-ir-run_start-from-cx-source` |
 
 CX code has no opcode for the commands of the server, and an agent cannot send a
-command of `cx-host-abi`. There is no shared memory and no futex.
+command of `cx-host-abi`.
 
 ## Structs
 
-A struct has the header of [CxHostAbi.md](CxHostAbi.md#struct), 16 bytes with the
-length, the type and the error. Every field after it is an `i64`, first the
-inputs, then the outputs, all little endian. Then come the bytes of a command with
-variable size. The length counts the whole struct and is a multiple of 8. The agent
-sends the outputs as 0. The server fills them in and sends the struct back.
+A struct has the four parts of [CxHostAbi.md](CxHostAbi.md#struct). The agent sends the
+outputs as 0. The server writes them and sends the struct back.
 
-| type | command | inputs | outputs | bytes |
+| type | command | INPUT | OUTPUT | BYTES |
 |---|---|---|---|---|
-| `0x8201` | `agent-key_compare` | `byte_count` at 16, always 32 | | the key, at 24 |
-| `0x0202` | `host-state_create` | `random_seed` at 16, `clock_wall_start_nanoseconds` at 24 | `host_state_gid` at 32 | |
-| `0x0203` | `host-state_remove` | `host_state_gid` at 16 | | |
-| `0x8204` | `cx-ir-run_start` | `host_state_gid` at 16, `cx_source_byte_count` at 24 | | the CX source, at 32 |
-| `0x0205` | `cx-ir-run_exit-code-read` | `host_state_gid` at 16 | `exit_code` at 24 | |
-| `0x8206` | `cx-ir-run_printed-bytes-read` | `host_state_gid` at 16, `printed_position` at 24, `byte_count` at 32 | `byte_count_read` at 40 | what the run printed, at 48 |
-| `0x0207` | `cx-ir-run_stop` | `host_state_gid` at 16 | | |
+| `0x8201` | `agent_identify-by-agent-key` | 16 `input_agent_key_byte_count` | none | 24 `input_agent_key_bytes` |
+| `0x0202` | `host-state_create` | 16 `input_random_number_generator_seed`, 24 `input_clock_wall_start_nanoseconds_since_1970_utc` | 32 `output_host_state_gid` | none |
+| `0x0203` | `host-state_remove` | 16 `input_host_state_gid` | none | none |
+| `0x8204` | `cx-ir-run_start-from-cx-source` | 16 `input_host_state_gid`, 24 `input_cx_source_byte_count` | none | 32 `input_cx_source_bytes` |
+| `0x0205` | `cx-ir-run_wait-for-exit-code` | 16 `input_host_state_gid` | 24 `output_cx_ir_run_exit_code` | none |
+| `0x8206` | `cx-ir-run_read-printed-bytes` | 16 `input_host_state_gid`, 24 `input_cx_ir_run_printed_first_byte_offset_from_run_output_start`, 32 `input_cx_ir_run_printed_byte_count_to_read` | 40 `output_cx_ir_run_printed_byte_count_read` | 48 `output_cx_ir_run_printed_bytes_read` |
+| `0x0207` | `cx-ir-run_stop` | 16 `input_host_state_gid` | none | none |
 
-- `agent-key_compare` comes first on a connection. With a wrong key, or when it does
+- `agent_identify-by-agent-key` comes first on a connection. With a wrong key, or when it does
   not come within 10 seconds, the server closes the connection.
-- `host-state_create` makes an environment. The 8 bytes of `random_seed` are the first
-  bytes of the random seed, the other 24 are 0. Equal inputs and equal CX code give
-  equal output.
-- `cx-ir-run_start` compiles one CX source and starts it. The source is named `main.cx`
-  and imports only the packages of `sys/`. An environment has one run at a time. The
+- `host-state_create` makes an environment. The 8 bytes of
+  `input_random_number_generator_seed` are the first bytes of the random seed, the other
+  24 are 0. Equal inputs and equal CX code give equal output.
+- `cx-ir-run_start-from-cx-source` compiles one CX source and starts it. The source is
+  named `main.cx` and imports only the packages of `sys/`. An environment has one run at a time. The
   next one finds the files, clock and random numbers as the last one left them.
-- `cx-ir-run_exit-code-read` gets its output when the run ends. One may wait for each
+- `cx-ir-run_wait-for-exit-code` gets its output when the run ends. One may wait for each
   environment. A compile error is exit code 1.
-- `cx-ir-run_printed-bytes-read` reads what the run and the compiler printed, also
+- `cx-ir-run_read-printed-bytes` reads what the run and the compiler printed, also
   while the run goes on. The struct that comes back is as long as the bytes it holds.
 - `cx-ir-run_stop` ends the run. Its exit code is then that of a stopped run.
 
 An agent may send many commands without a wait. The outputs come back in the order
-of the commands. Only `cx-ir-run_exit-code-read` can come later, and the agent knows
-it by its type and `host_state_gid`.
+of the commands. Only `cx-ir-run_wait-for-exit-code` can come later, and the agent knows
+it by its type and `input_host_state_gid`.
 
 ## Errors
 
 | error | meaning |
 |---|---|
 | 0 | success |
-| 2 | a position or byte count is out of range, or the struct is too short |
+| 2 | an offset or byte count is out of range, or the struct is too short |
 | 9 | the server has no such command |
 | 19 | the gid names no environment of this agent |
 | 20 | too many environments |
 | 21 | the last run has not ended |
 | 22 | the environment had no run yet |
-| 23 | another read of the exit code waits |
+| 23 | another command waits for the exit code already |
 | 24 | the caller gave no agent this key |
 | 25 | the agent with this key is connected already |
 
@@ -78,8 +75,8 @@ not known.
 
 ## State
 
-`CxAbiHostServerState` is the only state. One goroutine changes it and waits only
-for the next event, which is a new agent, a command, or the end of a run.
+One goroutine changes `CxAbiHostServerState`, the only state. It waits only for the
+next event, which is a new agent, a command, or the end of a run.
 
 - `CxAbiHostStateMng` holds the array of `CxAbiHostState`, one for each environment.
 - `CxAbiHostConnectionMng` holds the array of `CxAbiHostConnection`, one for each agent

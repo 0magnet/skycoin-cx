@@ -11,18 +11,18 @@ import (
 )
 
 // goadler32Functions are the functions of hash/adler32 that CX calls as sys/goadler32.
-func goadler32Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "goadler32.Checksum", FunctionInputs: "[]ui8", FunctionOutputs: "ui32", FunctionRun: opGoadler32Checksum},
-		{FunctionName: "goadler32.New", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGoadler32New},
-		{FunctionName: "goadler32.Hash32BlockSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGoadler32Hash32BlockSize},
-		{FunctionName: "goadler32.Hash32Reset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGoadler32Hash32Reset},
-		{FunctionName: "goadler32.Hash32Size", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGoadler32Hash32Size},
-		{FunctionName: "goadler32.Hash32Sum", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGoadler32Hash32Sum},
-		{FunctionName: "goadler32.Hash32Sum32", FunctionInputs: "i32", FunctionOutputs: "ui32", FunctionRun: opGoadler32Hash32Sum32},
-		{FunctionName: "goadler32.Hash32Write", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoadler32Hash32Write},
-		{FunctionName: "goadler32.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "goadler32.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func goadler32Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "goadler32.Checksum", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "ui32", RegisteredFunctionDefinitionRun: opGoadler32Checksum},
+		{RegisteredFunctionDefinitionName: "goadler32.New", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoadler32New},
+		{RegisteredFunctionDefinitionName: "goadler32.Hash32BlockSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoadler32Hash32BlockSize},
+		{RegisteredFunctionDefinitionName: "goadler32.Hash32Reset", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGoadler32Hash32Reset},
+		{RegisteredFunctionDefinitionName: "goadler32.Hash32Size", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoadler32Hash32Size},
+		{RegisteredFunctionDefinitionName: "goadler32.Hash32Sum", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGoadler32Hash32Sum},
+		{RegisteredFunctionDefinitionName: "goadler32.Hash32Sum32", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "ui32", RegisteredFunctionDefinitionRun: opGoadler32Hash32Sum32},
+		{RegisteredFunctionDefinitionName: "goadler32.Hash32Write", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoadler32Hash32Write},
+		{RegisteredFunctionDefinitionName: "goadler32.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "goadler32.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

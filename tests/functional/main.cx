@@ -43,7 +43,7 @@ func prettyOsCode(code i32) (out str) {
 	} else if (code == osproc.RUN_TIMEOUT) {
 		out = "osproc.RUN_TIMEOUT"
 	} else {
-		out = "unknown osproc.Run exit code"
+		out = "unknown osproc.CommandWithJoinedOutputExecuteFon exit code"
 	}
 }
 
@@ -60,9 +60,9 @@ func runTestEx(cmd str, exitCode i32, desc str, filter i32, timeoutMs i32) () { 
 		} else if (g_testCount < 100) {
 			padding = " "
 		}
-		var start i64 = time.UnixMilli()
-		runError, cmdError, stdOut = osproc.Run(cmd, 2048, timeoutMs, g_workingDir)
-		var end i64 = time.UnixMilli()
+		var start i64 = time.UnixTimeInMillisecondsReadFof()
+		runError, cmdError, stdOut = osproc.CommandWithJoinedOutputExecuteFon(cmd, 2048, timeoutMs, g_workingDir)
+		var end i64 = time.UnixTimeInMillisecondsReadFof()
 		var timing str
 		timing = "na"
 		if (g_log & LOG_TIME) == LOG_TIME {
@@ -72,7 +72,7 @@ func runTestEx(cmd str, exitCode i32, desc str, filter i32, timeoutMs i32) () { 
 
 		if (runError != 0 && (runError != osproc.RUN_TIMEOUT || timeoutMs <= 0)) {
 			if ((g_log & LOG_FAIL) == LOG_FAIL) {
-				printf("#%s%d | FAILED  | %s | '%s' | osproc.Run exited with code %s (%d) | %s\n",
+				printf("#%s%d | FAILED  | %s | '%s' | osproc.CommandWithJoinedOutputExecuteFon exited with code %s (%d) | %s\n",
 					padding, g_testCount, timing, cmd, prettyOsCode(runError), runError, desc)
 			}
 			if ((g_log & LOG_STDERR) == LOG_STDERR) {
@@ -114,7 +114,7 @@ func help (message str, exitCode i32) {
 	printf("++log           : Enable log set (all, success, stderr, fail, skip, time).\n")
 	printf("++cxpath        : Set cx directory\n")
 	printf("++wdir          : Set working directory\n")
-	os.Exit(exitCode)
+	os.CxIrRunExitFon(exitCode)
 }
 
 func main ()() { global TEST_ALL, TEST_STABLE, TEST_ISSUE, TEST_GUI, LOG_ALL, LOG_SUCCESS, LOG_STDERR, LOG_FAIL, LOG_SKIP, LOG_TIME, os.Args, g_workingDir, g_cxPath, g_enabledTests, LOG_NONE, g_log, g_testCount, g_testSuccess, g_testSkipped
@@ -199,7 +199,7 @@ func main ()() { global TEST_ALL, TEST_STABLE, TEST_ISSUE, TEST_GUI, LOG_ALL, LO
 	printf("\n")
 
 	var start i64
-	start = time.UnixMilli()
+	start = time.UnixTimeInMillisecondsReadFof()
 
 	// tests
 	runTest("test-i8.cx", cx.SUCCESS, "i32")
@@ -239,7 +239,7 @@ func main ()() { global TEST_ALL, TEST_STABLE, TEST_ISSUE, TEST_GUI, LOG_ALL, LO
 	runTestEx("-heap-initial 0 test-gc.cx", cx.SUCCESS, "Stress-testing the garbage collector", TEST_ISSUE, 0)
 	runTest("../lib/args.cx test-args.cx", cx.SUCCESS, "Error in args lib.")
 	// runTest("test-regexp-must-compile-fail.cx", cx.RUNTIME_ERROR, "Error in regexp lib - MustCompile should have thrown an error.")
-	// runTest("test-regexp-compile-fail.cx", cx.SUCCESS, "Error in regexp lib - error thrown by regexp.Compile does not matches expected error.")
+	// runTest("test-regexp-compile-fail.cx", cx.SUCCESS, "Error in regexp lib - error thrown by regexp.RegularExpressionWithErrorTextCompileFon does not matches expected error.")
 	// runTest("test-regexp.cx", cx.SUCCESS, "Error in regexp lib.")
 	// runTest("test-cipher.cx", cx.SUCCESS, "Error in cipher lib.")
 	// runTestEx("test-regexp.cx", cx.COMPILATION_ERROR, "Panic when calling gl.BindBuffer with only one argument.", TEST_GUI | TEST_STABLE, 0)
@@ -405,7 +405,7 @@ func main ()() { global TEST_ALL, TEST_STABLE, TEST_ISSUE, TEST_GUI, LOG_ALL, LO
 	runTestEx("issue-521.cx", cx.SUCCESS, "Compilation error when declaring array of struct defined in other package", TEST_ISSUE, 0)
 
 	var end i64
-	end = time.UnixMilli()
+	end = time.UnixTimeInMillisecondsReadFof()
 
 	if (g_log & LOG_TIME) == LOG_TIME {
 		printf("\nTests finished after %d milliseconds", i64.sub(end, start))
@@ -417,6 +417,6 @@ func main ()() { global TEST_ALL, TEST_STABLE, TEST_ISSUE, TEST_GUI, LOG_ALL, LO
 	printf("%d skipped\n", g_testSkipped)
 
 	if g_testCount == 0 || (g_testSuccess != g_testCount) {
-		os.Exit(cx.PANIC)
+		os.CxIrRunExitFon(cx.PANIC)
 	}
 }

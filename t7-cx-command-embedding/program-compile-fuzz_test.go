@@ -19,11 +19,10 @@ func FuzzProgramCompile(f *testing.F) {
 	for _, source := range programFuzzSources {
 		f.Add(source)
 	}
-	LibrariesPrepare()
 	f.Fuzz(func(t *testing.T, source string) {
-		prgrm := ProgramNew()
+		prgrm := CxAstWithPackagesMakeFof()
 		prgrm.ProgramLibrariesEnabled = LibrariesDefault()
-		if _, err := ProgramCompile(prgrm, []ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
+		if _, err := CxSourcesIntoCxAstCompileFon(prgrm, LibrariesConstantTableMakeFof(), []ast.CXSourceFilePathText{"main.cx"}, []string{source}); err != nil {
 			t.Log(err)
 		}
 	})
@@ -31,7 +30,6 @@ func FuzzProgramCompile(f *testing.F) {
 
 // A function without a result has no value to index.
 func TestFunctionalIndexOfNoValue(t *testing.T) {
-	LibrariesPrepare()
 	for _, source := range programFuzzSources[:2] {
 		lines, code, _ := embeddingRun(t, []ast.CXSourceFilePathText{"main.cx"}, []string{source})
 		if code == 0 || !strings.Contains(strings.Join(lines, "\n"), "index of an expression without a value") {
@@ -43,7 +41,6 @@ func TestFunctionalIndexOfNoValue(t *testing.T) {
 // A compile that ends inside a function leaves nothing for the next one, which
 // checked the globals of the function before with names of its own.
 func TestFunctionalCompileAfterUnfinishedFunction(t *testing.T) {
-	LibrariesPrepare()
 	broken := `package main
 type T struct {
 }
@@ -52,7 +49,7 @@ func churn(n i32) {
 }
 func main() { global gt
 	for i = 0; i < 1; i++ {
-		if !string.EqualityByByteValue(w[i%2][i/2], string.Concatenation/("w", i32.str(i))) {
+		if !string.BytesEqualToCheckFof(w[i%2][i/2], string.StringsConcatenateFof/("w", i32.str(i))) {
 		}
 	}
 }

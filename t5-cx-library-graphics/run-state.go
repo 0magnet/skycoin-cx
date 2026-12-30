@@ -26,7 +26,7 @@ type RunState struct {
 	CxfxCallbackI32I32Count int32
 
 	// CxfxAppCallbackTable is the callback of each event type.
-	CxfxAppCallbackTable [AppEventCount]Callback
+	CxfxAppCallbackTable [AppEventCount]WindowEventCallback
 
 	// CxfxCallbackInputs are views of CxfxCallbackInputBytes that a callback
 	// passes to execute.Callback, so an event allocates nothing.
@@ -40,13 +40,13 @@ type RunState struct {
 	// CxfxEvents are the events since the last glfw.PollEvents and
 	// CxfxEventsPolled the ones it gives to the callbacks.
 	CxfxEventsLock   sync.Mutex
-	CxfxEvents       []Event
-	CxfxEventsPolled []Event
+	CxfxEvents       []WindowEvent
+	CxfxEventsPolled []WindowEvent
 }
 
 // runStateOf returns the graphics state of the run of prgrm, made at first use.
 func runStateOf(prgrm *ast.CXProgram) *RunState {
-	library := &prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeGraphics]
+	library := &prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeGraphics]
 	state, found := (*library).(*RunState)
 	if !found {
 		state = &RunState{}
@@ -66,7 +66,7 @@ func (state *RunState) LibraryStateRelease() {
 	state.CxfxFontTable = [FontCountMax]*Font{}
 	state.CxfxTexturePixelsTable = [TexturePixelsCountMax]TexturePixels{}
 	state.CxfxGifTable = [GifCountMax]*gif.GIF{}
-	state.CxfxAppCallbackTable = [AppEventCount]Callback{}
+	state.CxfxAppCallbackTable = [AppEventCount]WindowEventCallback{}
 	state.CxfxCallbackI32I32Count = 0
 	state.CxfxEventsLock.Lock()
 	defer state.CxfxEventsLock.Unlock()

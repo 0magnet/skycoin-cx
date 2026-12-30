@@ -14,7 +14,7 @@ func ProfileFileNew(pathText string) (ProfileFile, error) {
 	return ProfileFile{parts: parts}, nil
 }
 
-// Path returns the profile as a host path, for the file log.
-func (profileFile ProfileFile) Path() Path {
-	return Path(profileFile)
+// ProfileFileHostPathReadFof returns the profile as a host path, for the file log.
+func (profileFile ProfileFile) ProfileFileHostPathReadFof() HostPath {
+	return HostPath(profileFile)
 }

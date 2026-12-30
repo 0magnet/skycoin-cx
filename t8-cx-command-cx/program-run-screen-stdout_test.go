@@ -16,17 +16,17 @@ import "sys/os"
 func main() {
 	var columns i32
 	var rows i32
-	columns, rows = os.TerminalSizeGet()
+	columns, rows = os.TerminalWindowSizeReadFof()
 	printf("size %d %d\n", columns, rows)
-	os.TerminalCursorMove(4, 2)
-	printf("raw %v\n", os.TerminalRawSet(true))
-	printf("key %d\n", os.TerminalKeyRead())
-	printf("cooked %v\n", os.TerminalRawSet(false))
+	os.TerminalCursorMoveFon(4, 2)
+	printf("raw %v\n", os.TerminalRawInputModeSetFon(true))
+	printf("key %d\n", os.TerminalPressedKeyCodeReadFon())
+	printf("cooked %v\n", os.TerminalRawInputModeSetFon(false))
 }
 `
 
 // programRunScreenStdoutChildEnv makes the test binary run the program
-// through ProgramRun and print its output after the screen writes.
+// through SourceFilesExecuteFon and print its output after the screen writes.
 const programRunScreenStdoutChildEnv = "CX_TEST_SCREEN_STDOUT_CHILD"
 
 // programRunScreenStdoutMarker separates what the screen wrote to the
@@ -34,7 +34,7 @@ const programRunScreenStdoutChildEnv = "CX_TEST_SCREEN_STDOUT_CHILD"
 const programRunScreenStdoutMarker = "\n--- printed ---\n"
 
 // An embedding host, such as the wasm playground, runs a program through
-// ProgramRun without setting a screen. The terminal library then has no
+// SourceFilesExecuteFon without setting a screen. The terminal library then has no
 // size, raw mode or keys, and the control sequences go to the standard
 // output of the process. The run is a child process, so no earlier run in
 // this process has set a screen.
@@ -45,7 +45,7 @@ func TestIntegrationProgramRunHostScreenStdout(t *testing.T) {
 			t.Fatal(err)
 		}
 		var printed bytes.Buffer
-		code := ProgramRun([]string{program}, ProgramRunOptions{ProgramRunOptionsStdoutWriter: &printed, ProgramRunOptionsStderrWriter: &printed})
+		code := SourceFilesExecuteFon([]string{program}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsStdoutWriter: &printed, SourceFilesExecuteOptionsStderrWriter: &printed})
 		if _, err := os.Stdout.WriteString(programRunScreenStdoutMarker + printed.String()); err != nil {
 			t.Fatal(err)
 		}

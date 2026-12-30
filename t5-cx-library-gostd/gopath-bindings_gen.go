@@ -10,17 +10,17 @@ import (
 )
 
 // gopathFunctions are the functions of path that CX calls as sys/gopath.
-func gopathFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gopath.Base", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGopathBase},
-		{FunctionName: "gopath.Clean", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGopathClean},
-		{FunctionName: "gopath.Dir", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGopathDir},
-		{FunctionName: "gopath.ErrBadPatternError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGopathErrBadPatternError},
-		{FunctionName: "gopath.Ext", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGopathExt},
-		{FunctionName: "gopath.IsAbs", FunctionInputs: "str", FunctionOutputs: "bool", FunctionRun: opGopathIsAbs},
-		{FunctionName: "gopath.Join", FunctionInputs: "[]str", FunctionOutputs: "str", FunctionRun: opGopathJoin},
-		{FunctionName: "gopath.Match", FunctionInputs: "str str", FunctionOutputs: "bool str", FunctionRun: opGopathMatch},
-		{FunctionName: "gopath.Split", FunctionInputs: "str", FunctionOutputs: "str str", FunctionRun: opGopathSplit},
+func gopathFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gopath.Base", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGopathBase},
+		{RegisteredFunctionDefinitionName: "gopath.Clean", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGopathClean},
+		{RegisteredFunctionDefinitionName: "gopath.Dir", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGopathDir},
+		{RegisteredFunctionDefinitionName: "gopath.ErrBadPatternError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGopathErrBadPatternError},
+		{RegisteredFunctionDefinitionName: "gopath.Ext", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGopathExt},
+		{RegisteredFunctionDefinitionName: "gopath.IsAbs", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGopathIsAbs},
+		{RegisteredFunctionDefinitionName: "gopath.Join", RegisteredFunctionDefinitionInputs: "[]str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGopathJoin},
+		{RegisteredFunctionDefinitionName: "gopath.Match", RegisteredFunctionDefinitionInputs: "str str", RegisteredFunctionDefinitionOutputs: "bool str", RegisteredFunctionDefinitionRun: opGopathMatch},
+		{RegisteredFunctionDefinitionName: "gopath.Split", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str str", RegisteredFunctionDefinitionRun: opGopathSplit},
 	}
 }
 

@@ -45,9 +45,9 @@ func benchContext(b *testing.B) {
 
 // benchCode returns the opcode named name.
 func benchCode(b *testing.B, name string) int {
-	for _, entry := range opcodetable.NativeNameTable {
-		if string(entry.NativeNameText) == name {
-			return entry.NativeNameCode
+	for _, entry := range opcodetable.BuiltinFunctionNameTable {
+		if string(entry.BuiltinFunctionNameTableRowText) == name {
+			return entry.BuiltinFunctionNameTableRowCode
 		}
 	}
 	b.Fatalf("no opcode %q", name)
@@ -59,15 +59,15 @@ func benchCode(b *testing.B, name string) int {
 func BenchmarkCxfxOpcodeDispatch(b *testing.B) {
 	benches := []struct {
 		name   string
-		inputs []valuetypes.Pointer
+		inputs []valuetypes.CxMemoryAddress
 		output bool
 	}{
-		{"gl.Color3f", []valuetypes.Pointer{0, 4, 8}, false},
-		{"gl.Normal3f", []valuetypes.Pointer{0, 4, 8}, false},
-		{"gl.TexCoord2f", []valuetypes.Pointer{0, 4}, false},
+		{"gl.Color3f", []valuetypes.CxMemoryAddress{0, 4, 8}, false},
+		{"gl.Normal3f", []valuetypes.CxMemoryAddress{0, 4, 8}, false},
+		{"gl.TexCoord2f", []valuetypes.CxMemoryAddress{0, 4}, false},
 		{"gl.GetError", nil, true},
 		{"glfw.GetTime", nil, true},
-		{"glfw.ShouldClose", []valuetypes.Pointer{16}, true},
+		{"glfw.ShouldClose", []valuetypes.CxMemoryAddress{16}, true},
 	}
 	for _, bench := range benches {
 		b.Run(bench.name, func(b *testing.B) {

@@ -12,7 +12,7 @@ import (
 // LibraryPrepare builds the type table of prgrm when it calls the reflect,
 // the serialize or the meta library, before the old loop runs it, so no opcode builds anything.
 func LibraryPrepare(prgrm *ast.CXProgram) {
-	prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect] = nil
+	prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect] = nil
 	if ast.ReflectTableUsed(prgrm) {
 		prgrm.ProgramReflectTableSet(ast.ReflectTableBuild(prgrm))
 	}
@@ -32,108 +32,108 @@ func table(prgrm *ast.CXProgram) []byte {
 	return prgrm.ProgramReflectTableOf().ReflectTableBytes
 }
 
-// OpCxTypeOfValueGet writes the type the compiler found for the value.
-func OpCxTypeOfValueGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+// OpCxValueTypeReadFof writes the type the compiler found for the value.
+func OpCxValueTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	index, found := prgrm.ProgramReflectTableOf().ReflectTableTypes[inputs[0].TypeSignature.Index]
 	if !found {
 		outputs[0].I64Set(prgrm, 0)
 		return
 	}
-	outputs[0].I64Set(prgrm, reflecttable.TypeOfIndex(table(prgrm), index))
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableTypeByIndexReadFof(table(prgrm), index))
 }
 
-func OpCxStructFieldValueRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructFieldBytesReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructFieldValueRead(table(prgrm), cxValueBytes(prgrm, &inputs[0]), inputs[1].I64Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
-func OpCxStructFieldValueWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructFieldBytesWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructFieldValueWrite(table(prgrm), cxValueBytes(prgrm, &inputs[0]), inputs[1].I64Get(prgrm), inputs[2].I32Get(prgrm), cxValueBytes(prgrm, &inputs[3])))
 }
 
-func OpCxStringPoolTextRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStringPoolTextReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.NameTextRead(table(prgrm), inputs[0].I64Get(prgrm), cxValueBytes(prgrm, &inputs[1])))
 }
 
-func OpCxTypeKindGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.TypeKindGet(table(prgrm), inputs[0].I64Get(prgrm)))
+func OpCxTypeKindReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, reflecttable.CxTypeKindReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxTypeNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.TypeNameGet(table(prgrm), inputs[0].I64Get(prgrm)))
+func OpCxTypeNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableTypeNameGidReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxTypeSizeInBytesGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.TypeSizeInBytesGet(table(prgrm), inputs[0].I64Get(prgrm)))
+func OpCxTypeSizeInBytesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableTypeSizeInBytesReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxTypeAlignmentInBytesGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.TypeAlignmentInBytesGet(table(prgrm), inputs[0].I64Get(prgrm)))
+func OpCxTypeAlignmentInBytesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableTypeAlignmentInBytesReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxStructFieldCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructFieldCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructFieldCountGet(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxStructMethodCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructMethodCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructMethodCountGet(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxArrayLengthGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxArrayElementCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.ArrayLengthGet(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxArrayElementTypeGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxArrayElementTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.ArrayElementTypeGet(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxSliceElementTypeGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxSliceElementTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.SliceElementTypeGet(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxPointerElementTypeGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxPointerTargetTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.PointerElementTypeGet(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxFunctionNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.FunctionNameGet(table(prgrm), inputs[0].I64Get(prgrm)))
+func OpCxFunctionNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionNameGidReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxFunctionInputCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.FunctionInputCountGet(table(prgrm), inputs[0].I64Get(prgrm)))
+func OpCxFunctionInputCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionInputCountReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxFunctionOutputCountGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, reflecttable.FunctionOutputCountGet(table(prgrm), inputs[0].I64Get(prgrm)))
+func OpCxFunctionOutputCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionOutputCountReadFof(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxStructFieldNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructFieldNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.StructFieldNameGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxStructFieldTypeGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructFieldTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.StructFieldTypeGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxStructFieldOffsetInBytesGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructFieldOffsetInBytesFromStructStartReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructFieldOffsetInBytesGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxStructMethodNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructMethodNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.StructMethodNameGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxStructMethodFunctionGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructMethodFunctionReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.StructMethodFunctionGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxFunctionInputTypeGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.FunctionInputTypeGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+func OpCxFunctionInputTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionInputTypeReadFof(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxFunctionOutputTypeGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, reflecttable.FunctionOutputTypeGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
+func OpCxFunctionOutputTypeReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionOutputTypeReadFof(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxStructFieldOrdinalByNameGet(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructFieldOrdinalByNameFindFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructFieldOrdinalByNameGet(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm)))
 }

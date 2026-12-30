@@ -14,22 +14,22 @@ import (
 
 // strConcatenate runs OpcodeStrConcatenation as StrConcatSet: a new object
 // holding the str at a and then the str at b, whose pointer goes to c.
-func (machine *Machine) strConcatenate(a uint32, b uint32, c uint32) Stop {
-	mem := machine.MachineMemory
-	first, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+func (machine *CxIrVirtualMachine) strConcatenate(a uint32, b uint32, c uint32) CxIrRunStopCode {
+	mem := machine.CxIrVirtualMachineMemory
+	first, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 	if !valid {
-		return machine.slowStop(StopAddressInvalid)
+		return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 	}
-	second, valid := memoryStrRead(mem, b, machine.machineHeapEnd)
+	second, valid := memoryStrRead(mem, b, machine.cxIrVirtualMachineHeapEnd)
 	if !valid {
-		return machine.slowStop(StopAddressInvalid)
+		return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 	}
 	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
 	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 	if !allocated {
-		return machine.slowStop(StopHeapExhausted)
+		return machine.slowStop(CxIrRunStopCodeHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	valuetypes.ObjectSizeWrite(mem, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 	payload := mem[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+uint32(objectSizeBytes)]
 	copy(payload[copy(payload, first):], second)
 	wPointer(mem, c, heapObjectAddress)
@@ -40,37 +40,37 @@ func (machine *Machine) strConcatenate(a uint32, b uint32, c uint32) Stop {
 // lie where the payload of the next heap object goes, so OpcodeStrOfFormat
 // allocates the str around them without a copy. Bytes past the heap cap
 // are counted and not written, and that allocation then fails.
-func (machine *Machine) formatAppend(text []byte) {
-	at := uint64(machine.machineDataEnd) + uint64(machine.MachineHeapPointer) + uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(machine.machineFormatSizeBytes)
-	if at+uint64(len(text)) <= uint64(machine.machineHeapEnd) {
-		copy(machine.MachineMemory[at:], text)
+func (machine *CxIrVirtualMachine) formatAppend(text []byte) {
+	at := uint64(machine.cxIrVirtualMachineHeapStart) + uint64(machine.CxIrVirtualMachineHeapPointer) + uint64(valuetypes.ObjectHeaderSizeBytes) + uint64(machine.cxIrVirtualMachineFormatSizeBytes)
+	if at+uint64(len(text)) <= uint64(machine.cxIrVirtualMachineHeapEnd) {
+		copy(machine.CxIrVirtualMachineMemory[at:], text)
 	}
-	machine.machineFormatSizeBytes += uint32(len(text))
+	machine.cxIrVirtualMachineFormatSizeBytes += uint32(len(text))
 }
 
 // strOfFormat runs OpcodeStrOfFormat as sprintf runs StrBytesSet: the
 // formatted bytes become a new str whose pointer goes to c.
-func (machine *Machine) strOfFormat(c uint32) Stop {
-	formatSizeBytes := machine.machineFormatSizeBytes
-	machine.machineFormatSizeBytes = 0
-	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(formatSizeBytes)
-	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, valuetypes.Pointer(formatSizeBytes))
+func (machine *CxIrVirtualMachine) strOfFormat(c uint32) CxIrRunStopCode {
+	formatSizeBytes := machine.cxIrVirtualMachineFormatSizeBytes
+	machine.cxIrVirtualMachineFormatSizeBytes = 0
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.CxMemoryAddress(formatSizeBytes)
+	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, valuetypes.CxMemoryAddress(formatSizeBytes))
 	if !allocated {
-		return machine.slowStop(StopHeapExhausted)
+		return machine.slowStop(CxIrRunStopCodeHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
-	wPointer(machine.MachineMemory, c, heapObjectAddress)
+	valuetypes.ObjectSizeWrite(machine.CxIrVirtualMachineMemory, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
+	wPointer(machine.CxIrVirtualMachineMemory, c, heapObjectAddress)
 	return stopSlow
 }
 
 // sliceOfStr runs OpcodeSliceOfStr as OpStrBytesOfString: a new []ui8 of
 // capacity and length the size of the str at a, whose pointer goes to c. An
 // empty str gives a nil slice and allocates nothing.
-func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
-	mem := machine.MachineMemory
-	strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+func (machine *CxIrVirtualMachine) sliceOfStr(a uint32, c uint32) CxIrRunStopCode {
+	mem := machine.CxIrVirtualMachineMemory
+	strText, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 	if !valid {
-		return machine.slowStop(StopAddressInvalid)
+		return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 	}
 	if len(strText) == 0 {
 		wPointer(mem, c, 0)
@@ -78,15 +78,15 @@ func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 	}
 	count, fits := machine.sliceCapacityGrow(0, valuetypes.IntToPtrCast(len(strText)), 1)
 	if !fits {
-		return machine.slowStop(StopHeapExhausted)
+		return machine.slowStop(CxIrRunStopCodeHeapExhausted)
 	}
 	const header = uint32(valuetypes.ObjectHeaderSizeBytes)
 	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + count
 	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 	if !allocated {
-		return machine.slowStop(StopHeapExhausted)
+		return machine.slowStop(CxIrRunStopCodeHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	valuetypes.ObjectSizeWrite(mem, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 	wPointer(mem, heapObjectAddress+header, uint32(count))
 	wPointer(mem, heapObjectAddress+header+machinePointerSizeBytes, uint32(count))
 	copy(mem[heapObjectAddress+header+uint32(opcodetable.SliceHeaderSizeBytes):], strText)
@@ -96,15 +96,15 @@ func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 
 // formatSubstr runs OpcodeFormatSubstr: bytes i32 b to i32 c of the str at a
 // go to the format buffer, after the range check of OpStrSubstr.
-func (machine *Machine) formatSubstr(a uint32, b uint32, c uint32) Stop {
-	mem := machine.MachineMemory
-	strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+func (machine *CxIrVirtualMachine) formatSubstr(a uint32, b uint32, c uint32) CxIrRunStopCode {
+	mem := machine.CxIrVirtualMachineMemory
+	strText, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 	if !valid {
-		return machine.slowStop(StopAddressInvalid)
+		return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 	}
 	begin, end := rI32(mem, b), rI32(mem, c)
 	if begin < 0 || end < begin || int(end) > len(strText) {
-		return machine.slowStop(StopIndexOutOfRange)
+		return machine.slowStop(CxIrRunStopCodeIndexOutOfRange)
 	}
 	machine.formatAppend(strText[begin:end])
 	return stopSlow
@@ -112,12 +112,12 @@ func (machine *Machine) formatSubstr(a uint32, b uint32, c uint32) Stop {
 
 // strParse runs OpcodeStrParseI32, OpcodeStrParseI64 and OpcodeStrParseF64 as
 // OpStrToI32, OpStrToI64 and OpStrToF64: the number the str at a holds goes
-// to c, and text that is not one is StopStrParseInvalid.
-func (machine *Machine) strParse(op ir.Opcode, a uint32, c uint32) Stop {
-	mem := machine.MachineMemory
-	strText, valid := memoryStrRead(mem, a, machine.machineHeapEnd)
+// to c, and text that is not one is CxIrRunStopCodeStrParseInvalid.
+func (machine *CxIrVirtualMachine) strParse(op ir.CxIrOpcode, a uint32, c uint32) CxIrRunStopCode {
+	mem := machine.CxIrVirtualMachineMemory
+	strText, valid := memoryStrRead(mem, a, machine.cxIrVirtualMachineHeapEnd)
 	if !valid {
-		return machine.slowStop(StopAddressInvalid)
+		return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 	}
 	parsed := false
 	switch op {
@@ -139,7 +139,7 @@ func (machine *Machine) strParse(op ir.Opcode, a uint32, c uint32) Stop {
 		}
 	}
 	if !parsed {
-		return machine.slowStop(StopStrParseInvalid)
+		return machine.slowStop(CxIrRunStopCodeStrParseInvalid)
 	}
 	return stopSlow
 }

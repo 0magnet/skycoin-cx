@@ -29,7 +29,7 @@ const buildCommand = "build"
 
 // buildCoreName starts the file name of every core binary, see
 // buildCoreFileName.
-const buildCoreName = string(corearchive.CoreName)
+const buildCoreName = string(corearchive.CxRuntimeExecutableFileNamePrefix)
 
 // buildTargetTexts are the --target spellings of the codes.
 var buildTargetTexts = [...]string{
@@ -42,6 +42,7 @@ var buildTargetTexts = [...]string{
 // the exit code. Every failure is CXCompilationError with a message on
 // stderr.
 func buildRun(command *cobra.Command, args []string) int {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	options, problem := buildOptionsParse(args)
 	if options.buildOptionsHelp {
 		commandHelpOf(command)
@@ -50,7 +51,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if problem != "" {
 		return buildFail(problem + ", see cx build --help")
 	}
-	compileOptions, cxArgs, sourceCode, sourceFiles, start := runStart(options.buildOptionsCompile)
+	compileOptions, cxArgs, sourceCode, sourceFiles, start := runStart(compileState, options.buildOptionsCompile)
 	if !start {
 		return valuetypes.CXSuccess
 	}
@@ -60,7 +61,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	if len(sourceCode) == 0 {
 		return buildFail("no source files, see cx build --help")
 	}
-	if options.buildOptionsOutput == (hostpath.BuiltProgramFile{}) {
+	if options.buildOptionsOutput == (hostpath.CxBuildOutputFile{}) {
 		output, problem := buildOutputDefault(commandLine.Args())
 		if problem != "" {
 			return buildFail("no output file, " + problem + ", give one with -o, see cx build --help")
@@ -68,64 +69,64 @@ func buildRun(command *cobra.Command, args []string) int {
 		if options.buildOptionsTarget == buildTargetCodeImage {
 			output = strings.TrimSuffix(output, ".exe") + buildImageExtension
 		}
-		outputFile, err := hostpath.BuiltProgramFileNew(output)
+		outputFile, err := hostpath.CxBuildOutputFileMakeFof(output)
 		if err != nil {
 			return buildFail("no output file, " + err.Error() + ", give one with -o, see cx build --help")
 		}
 		options.buildOptionsOutput = outputFile
 	}
 	if options.buildOptionsTarget == buildTargetCodeLlvm {
-		astbuild.AST.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
+		compileState.CxCompileStateAst.CxIrState.CxIrStateCompileTarget.CompileTargetExecutor = "llvm"
 	}
-	if !parseProgram(compileOptions, sourceFilesCompileNames(sourceFiles), sourceCode) {
+	if !parseProgram(compileState, compileOptions, sourceFilesCompileNames(sourceFiles), sourceCode) {
 		return valuetypes.CXCompilationError
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCxshell] {
+	if compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeCxshell] {
 		return buildFail(buildCxshellRefusal)
 	}
 	if options.buildOptionsTarget == buildTargetCodeImage {
-		return buildImage(options)
+		return buildImage(compileState, options)
 	}
 	if options.buildOptionsTarget == buildTargetCodeLlvm {
-		return buildLlvm(options)
+		return buildLlvm(compileState, options)
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
+	if compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeCompiler] {
 		return buildFail(buildCoreCompilerRefusal)
 	}
-	if astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || astbuild.AST.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
+	if compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || compileState.CxCompileStateAst.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
 		return buildFail(buildCoreLlmRefusal)
 	}
 
-	if missing := core.OpcodesMissingListJoin(astbuild.AST); missing != "" {
+	if missing := core.OpcodesMissingListJoin(compileState.CxCompileStateAst); missing != "" {
 		return buildFail(fmt.Sprintf("the core has no module outside the Go standard library, and the program uses opcodes it does not include: %s", missing))
 	}
-	program, err := buildProgramImage()
+	program, err := buildProgramImage(compileState)
 	if err != nil {
 		return buildFail(err.Error())
 	}
-	active := core.LibrariesActive(astbuild.AST)
-	for library, used := range astbuild.AST.ProgramLibrariesUsed {
-		active[library] = active[library] && used && !opcodetable.LibraryLinkedEveryCoreOf(library)
+	active := core.LibrariesActive(compileState.CxCompileStateAst)
+	for library, used := range compileState.CxCompileStateAst.ProgramLibrariesUsed {
+		active[library] = active[library] && used && !opcodetable.LibraryInEveryCxRuntimeExecutableCheckFof(library)
 	}
 	libraries := core.LibraryNames(active)
 	corePath, problem := buildCorePath(options.buildOptionsCore, libraries)
 	if problem != "" {
 		return buildFail(problem)
 	}
-	if buildPathSame(corePath.Text(), options.buildOptionsOutput.Text()) {
-		return buildFail(fmt.Sprintf("the output %s is the core binary", options.buildOptionsOutput.Text()))
+	if buildPathSame(corePath.HostPathTextReadFof(), options.buildOptionsOutput.HostPathTextReadFof()) {
+		return buildFail(fmt.Sprintf("the output %s is the core binary", options.buildOptionsOutput.HostPathTextReadFof()))
 	}
-	coreBinary, err := os.ReadFile(corePath.Text())
+	coreBinary, err := os.ReadFile(corePath.HostPathTextReadFof())
 	if err != nil {
-		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationRead, corePath.Text(), err))
+		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationRead, corePath.HostPathTextReadFof(), err))
 	}
 	if len(coreBinary) >= programrun.TrailerSizeBytes {
 		if _, found, _ := programrun.TrailerDecode(coreBinary[len(coreBinary)-programrun.TrailerSizeBytes:], uint64(len(coreBinary))); found {
-			return buildFail(fmt.Sprintf("%s is a built program, not a core binary", corePath.Text()))
+			return buildFail(fmt.Sprintf("%s is a built program, not a core binary", corePath.HostPathTextReadFof()))
 		}
 	}
 
-	output := options.buildOptionsOutput.Text()
+	output := options.buildOptionsOutput.HostPathTextReadFof()
 	if err := os.WriteFile(output, programrun.TrailerAppend(coreBinary, program), 0o755); err != nil {
 		return buildFileFail(sandbox.FileErrorWrap(sandbox.FileOperationWrite, output, err))
 	}
@@ -139,21 +140,21 @@ func buildRun(command *cobra.Command, args []string) int {
 // buildProgramImage keeps the enabled libraries the compiled program calls
 // and returns the program as cx build appends it to the core. Its hash is
 // the program hash of an execution record, see docs/ExecutionRecords.md.
-func buildProgramImage() ([]byte, error) {
-	core.LibrariesEnabledResolve(astbuild.AST)
-	for library, enabled := range astbuild.AST.ProgramLibrariesEnabled {
-		astbuild.AST.ProgramLibrariesEnabled[library] = enabled && astbuild.AST.ProgramLibrariesUsed[library]
-		if !astbuild.AST.ProgramLibrariesUsed[library] {
-			astbuild.AST.ProgramOperationsEnabled.OpcodeSetLibraryRemove(library)
+func buildProgramImage(compileState *astbuild.CxCompileState) ([]byte, error) {
+	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
+	for library, enabled := range compileState.CxCompileStateAst.ProgramLibrariesEnabled {
+		compileState.CxCompileStateAst.ProgramLibrariesEnabled[library] = enabled && compileState.CxCompileStateAst.ProgramLibrariesUsed[library]
+		if !compileState.CxCompileStateAst.ProgramLibrariesUsed[library] {
+			compileState.CxCompileStateAst.ProgramOperationsEnabled.OpcodeSetLibraryRemove(library)
 		}
 	}
-	return ast.CXProgramSerialize(astbuild.AST, true, nil)
+	return ast.CXProgramSerialize(compileState.CxCompileStateAst, true, nil)
 }
 
 // buildOutputDefault names the output of cx build without -o in the working
 // directory as go build does, after the first source file without .cx or
 // after the one source directory, with .exe on Windows. sources are the
-// arguments that sourceargs.Parse reads. It returns a problem when they
+// arguments that sourceargs.SourceFileArgumentsParseFof reads. It returns a problem when they
 // give no single name.
 func buildOutputDefault(sources []string) (string, string) {
 	var files, directories []string
@@ -163,7 +164,7 @@ func buildOutputDefault(sources []string) (string, string) {
 			skip = false
 			continue
 		}
-		// sourceargs.Parse skips flags and the value of a flag without =.
+		// sourceargs.SourceFileArgumentsParseFof skips flags and the value of a flag without =.
 		if len(arg) > 1 && arg[0] == '-' {
 			skip = !strings.Contains(arg, "=")
 			continue
@@ -172,8 +173,8 @@ func buildOutputDefault(sources []string) (string, string) {
 			continue
 		}
 		argumentDirectory := false
-		if argumentPath, err := hostpath.PathNew(filepath.Clean(arg)); err == nil {
-			pathStat, err := filelog.Stat(argumentPath)
+		if argumentPath, err := hostpath.HostPathMakeFof(filepath.Clean(arg)); err == nil {
+			pathStat, err := filelog.HostFileAttributesReadFof(argumentPath)
 			argumentDirectory = err == nil && pathStat.IsDir()
 		}
 		if argumentDirectory {
@@ -214,7 +215,7 @@ func buildOutputDefault(sources []string) (string, string) {
 // buildCoreFileName returns the file name of the core that links exactly
 // libraries, in number order: cx-core, then -<library> for each, so
 // cx-core-file-net links file and net. make build builds every one.
-func buildCoreFileName(libraries []syspackages.PackageLibraryName) corearchive.EntryFileName {
+func buildCoreFileName(libraries []syspackages.PackageLibraryName) corearchive.CxRuntimeExecutableArchiveFileName {
 	return corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(runtime.GOOS))
 }
 
@@ -277,4 +278,4 @@ const buildCxshellRefusal = "the program uses the cxshell library, which no cx b
 
 // buildCoreLlmRefusal is why cx build makes no executable of a program of the host
 // ABIs of the LLM: a core has no LLM executor.
-const buildCoreLlmRefusal = "the program uses a host ABI of the LLM, which no cx build core links, run it from a Go program with cx.ProgramRun"
+const buildCoreLlmRefusal = "the program uses a host ABI of the LLM, which no cx build core links, run it from a Go program with cx.SourceFilesExecuteFon"

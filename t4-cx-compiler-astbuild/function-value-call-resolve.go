@@ -32,13 +32,14 @@ func functionValueNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, symbolName str
 // callee becomes an OpFunctionValueCall native whose inputs are the value and
 // the inputs of the type and whose outputs are its outputs, so TypesCheck
 // compares x with them.
-func functionValueCallResolve(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, function *ast.CXArgument, symbolTable *SymbolTable) bool {
+func functionValueCallResolve(compileState *CxCompileState, expression *ast.CXAtomicOperator, function *ast.CXArgument, symbolTable *SymbolTable) bool {
+	prgrm := compileState.CxCompileStateAst
 	functionPkg, err := prgrm.PackageFromArrayGet(function.Package)
 	if err != nil {
-		CompileErrorStatementFailureAdd(prgrm, err)
+		CompileErrorStatementFailureAdd(compileState, err)
 		return false
 	}
-	GlobalSymbolGet(prgrm, symbolTable, functionPkg, function.NameGid, function.ArgDetails)
+	GlobalSymbolGet(compileState, symbolTable, functionPkg, function.NameGid, function.ArgDetails)
 	symbolTypeSig, err := lookupSymbol(prgrm, functionPkg.NameGid, function.NameGid, symbolTable)
 	if err != nil {
 		prgrm.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeIdentifierMissing, function.ArgDetails, ast.CompileErrorOperands{int64(function.NameGid)})
@@ -72,7 +73,7 @@ func functionTypeElement(declared *ast.CXArgument, indexCount int) bool {
 // of the function type of declared, a variable, parameter, field or element,
 // named calleeName in the errors of the call.
 func functionValueCalleeSet(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, declared *ast.CXArgument, calleeName stringpool.StringGid) bool {
-	functionArgument := ast.Param(valuetypes.FUNC)
+	functionArgument := ast.Param(valuetypes.CxTypeCodeFunction)
 	functionArgument.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
 	functionArgument.Inputs, functionArgument.Outputs = declared.Inputs, declared.Outputs
 	inputs := []*ast.CXArgument{functionArgument}
@@ -119,11 +120,11 @@ func shortDeclarationFunctionTypeSet(prgrm *ast.CXProgram, target *ast.CXArgumen
 	default:
 		return
 	}
-	if source.Type != valuetypes.FUNC {
+	if source.Type != valuetypes.CxTypeCodeFunction {
 		return
 	}
 	target.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
-	target.SizeBytes = valuetypes.FUNC.Size()
+	target.SizeBytes = valuetypes.CxTypeCodeFunction.CxTypeCodeSizeInBytesReadFof()
 	if functionTypeDeclared(source) {
 		target.Inputs, target.Outputs = source.Inputs, source.Outputs
 		return

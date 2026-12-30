@@ -10,19 +10,19 @@ import (
 // VIOLATION: state outside State. Owner: t0-cx-tools-packagestore; moves to PackageDBMng in phase 2.
 var db *bolt.DB
 
-// Init is init 1 of the package loader tools. It opens databaseFile,
+// PackageDatabaseOpenFon is init 1 of the package loader tools. It opens databaseFile,
 // creating it and the program bucket if needed, and keeps it open until
 // Close. There is no default path, the caller chooses where the file lives.
-func Init[DatabaseFile validatedDatabaseFile](databaseFile DatabaseFile) error {
-	if databaseFile.Text() == "" {
+func PackageDatabaseOpenFon[DatabaseFile validatedDatabaseFile](databaseFile DatabaseFile) error {
+	if databaseFile.HostPathTextReadFof() == "" {
 		return errors.New("bolt: empty database path")
 	}
 	if db != nil {
 		return fmt.Errorf("bolt: %s is already open, call Close first", db.Path())
 	}
-	opened, err := bolt.Open(databaseFile.Text(), 0644, nil)
+	opened, err := bolt.Open(databaseFile.HostPathTextReadFof(), 0644, nil)
 	if err != nil {
-		return fmt.Errorf("bolt: open %s: %w", databaseFile.Text(), err)
+		return fmt.Errorf("bolt: open %s: %w", databaseFile.HostPathTextReadFof(), err)
 	}
 	err = opened.Update(func(tx *bolt.Tx) error {
 		_, err := tx.CreateBucketIfNotExists([]byte("program"))
@@ -30,14 +30,14 @@ func Init[DatabaseFile validatedDatabaseFile](databaseFile DatabaseFile) error {
 	})
 	if err != nil {
 		opened.Close()
-		return fmt.Errorf("bolt: create bucket in %s: %w", databaseFile.Text(), err)
+		return fmt.Errorf("bolt: create bucket in %s: %w", databaseFile.HostPathTextReadFof(), err)
 	}
 	db = opened
 	return nil
 }
 
-// Close closes the database opened by Init.
-func Close() error {
+// PackageDatabaseCloseFon closes the database opened by Init.
+func PackageDatabaseCloseFon() error {
 	if db == nil {
 		return errors.New("bolt: database is not open")
 	}
@@ -53,8 +53,8 @@ func open() (*bolt.DB, error) {
 	return db, nil
 }
 
-// Add stores programBytes under key in the program bucket.
-func Add(key BucketKeyText, programBytes []byte) error {
+// PackageDatabaseBytesAddFon stores programBytes under key in the program bucket.
+func PackageDatabaseBytesAddFon(key BucketKeyText, programBytes []byte) error {
 	if key == "" {
 		return errors.New("bolt: put: empty key")
 	}

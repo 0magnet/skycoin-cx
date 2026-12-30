@@ -11,31 +11,31 @@ import (
 // target of another length is not used.
 func TestFunctionalFileReadTarget(t *testing.T) {
 	provider := fileProviderOsMake(t)
-	var commandResult hostcommand.CommandResult
-	run := func(command hostcommand.Command) {
-		provider.ProviderCommandRun(&command, &commandResult)
+	var commandResult hostcommand.HostCommandResult
+	run := func(command hostcommand.HostCommand) {
+		provider.HostCommandExecutorCommandExecuteFon(&command, &commandResult)
 	}
-	run(hostcommand.CommandFileOpenMake([]byte("a"), hostcommand.CommandFileOpenModeReadWrite))
-	resource := commandResult.CommandResultResource
-	run(hostcommand.CommandFileWriteMake(resource, []byte("hello")))
-	run(hostcommand.CommandFileSeekMake(resource, 0, 0))
+	run(hostcommand.HostCommandFileOpenMakeFof([]byte("a"), hostcommand.HostCommandFileOpenModeReadWrite))
+	resource := commandResult.HostCommandResultResource
+	run(hostcommand.HostCommandFileWriteMakeFof(resource, []byte("hello")))
+	run(hostcommand.HostCommandFileSeekMakeFof(resource, 0, 0))
 	target := []byte("........")
-	read := hostcommand.CommandFileReadMake(resource, 3)
-	read.CommandTarget = target[1:4]
+	read := hostcommand.HostCommandFileReadMakeFof(resource, 3)
+	read.HostCommandTarget = target[1:4]
 	run(read)
-	if string(target) != ".hel...." || &commandResult.CommandResultBytes[0] != &target[1] {
+	if string(target) != ".hel...." || &commandResult.HostCommandResultBytes[0] != &target[1] {
 		t.Errorf("target is %q", target)
 	}
-	read = hostcommand.CommandFileReadMake(resource, 1)
-	read.CommandTarget = target
+	read = hostcommand.HostCommandFileReadMakeFof(resource, 1)
+	read.HostCommandTarget = target
 	run(read)
-	if string(target) != ".hel...." || string(commandResult.CommandResultBytes) != "l" {
-		t.Errorf("a target of another length is %q, result %q", target, commandResult.CommandResultBytes)
+	if string(target) != ".hel...." || string(commandResult.HostCommandResultBytes) != "l" {
+		t.Errorf("a target of another length is %q, result %q", target, commandResult.HostCommandResultBytes)
 	}
-	read = hostcommand.CommandFileReadMake(resource, 4)
-	read.CommandTarget = target[4:]
+	read = hostcommand.HostCommandFileReadMakeFof(resource, 4)
+	read.HostCommandTarget = target[4:]
 	run(read)
-	if string(target) != ".helo..." || commandResult.CommandResultCode != int32(sandbox.FileErrorCodeEndOfFile) || commandResult.CommandResultIntegers[0] != 1 {
-		t.Errorf("a read over the end gives %q, code %d, count %d", target, commandResult.CommandResultCode, commandResult.CommandResultIntegers[0])
+	if string(target) != ".helo..." || commandResult.HostCommandResultCode != int32(sandbox.FileErrorCodeEndOfFile) || commandResult.HostCommandResultIntegers[0] != 1 {
+		t.Errorf("a read over the end gives %q, code %d, count %d", target, commandResult.HostCommandResultCode, commandResult.HostCommandResultIntegers[0])
 	}
 }

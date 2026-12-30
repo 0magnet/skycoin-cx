@@ -23,11 +23,11 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	signatureName := signature.NameGid
-	code := valuetypes.UNDEFINED
+	code := valuetypes.CxTypeCodeUndefined
 	var typeName valuetypes.CXTypeName
 	switch signature.Type {
 	case ast.TypeAtomic:
-		code = valuetypes.Code(signature.Meta)
+		code = valuetypes.CxTypeCode(signature.Meta)
 		typeName = code.TypeName()
 	case ast.TypeCXArgumentDeprecate:
 		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
@@ -44,14 +44,14 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 		}
 	}
 	if !localScalar(code) {
-		code = valuetypes.UNDEFINED
+		code = valuetypes.CxTypeCodeUndefined
 	}
-	s.stateLocals = append(s.stateLocals, ir.Local{
-		LocalOffset:    offset,
-		LocalSizeBytes: sizeBytes,
-		LocalName:      s.localName(prgrm, signatureName),
-		LocalTypeName:  s.localNameText(ir.ImageNameText(typeName)),
-		LocalType:      code,
+	s.stateLocals = append(s.stateLocals, ir.CxIrLocalVariable{
+		CxIrLocalVariableOffset:    offset,
+		CxIrLocalVariableSizeBytes: sizeBytes,
+		CxIrLocalVariableName:      s.localName(prgrm, signatureName),
+		CxIrLocalVariableTypeName:  s.localNameText(ir.CxIrImageNameText(typeName)),
+		CxIrLocalVariableType:      code,
 	})
 }
 
@@ -63,7 +63,7 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) valuetypes
 		text += "[" + valuetypes.CXTypeName(strconv.FormatUint(uint64(elementCount), 10)) + "]"
 	}
 	element := arg.Type
-	if arg.Type == valuetypes.POINTER {
+	if arg.Type == valuetypes.CxTypeCodePointer {
 		text += "*"
 		element = arg.PointerTargetType
 	}
@@ -74,10 +74,10 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) valuetypes
 }
 
 // localScalar reports whether code is a bool, integer or float type.
-func localScalar(code valuetypes.Code) bool {
+func localScalar(code valuetypes.CxTypeCode) bool {
 	switch code {
-	case valuetypes.BOOL, valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64,
-		valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64, valuetypes.F32, valuetypes.F64:
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64,
+		valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64, valuetypes.CxTypeCodeF32, valuetypes.CxTypeCodeF64:
 		return true
 	}
 	return false
@@ -88,43 +88,43 @@ func (s *state) localName(prgrm *ast.CXProgram, nameGid stringpool.StringGid) ui
 		return s.localNameText("")
 	}
 	// A local variable is n:name, see actions.StripNameNumber.
-	text := ir.ImageNameText(prgrm.CXProgramNameText(nameGid))
+	text := ir.CxIrImageNameText(prgrm.CXProgramNameText(nameGid))
 	if index := bytes.IndexByte(prgrm.CXProgramNameBytes(nameGid), ':'); index >= 0 {
 		text = text[index+1:]
 	}
 	return s.localNameText(text)
 }
 
-// localNameText returns the index of text in ImageLocalNames, adding it when
+// localNameText returns the index of text in CxIrImageLocalVariableNames, adding it when
 // new.
-func (s *state) localNameText(text ir.ImageNameText) uint32 {
+func (s *state) localNameText(text ir.CxIrImageNameText) uint32 {
 	if index, found := s.stateLocalNames[text]; found {
 		return index
 	}
-	index := uint32(len(s.stateImage.ImageLocalNames))
-	s.stateImage.ImageLocalNames = append(s.stateImage.ImageLocalNames, text)
+	index := uint32(len(s.stateImage.CxIrImageLocalVariableNames))
+	s.stateImage.CxIrImageLocalVariableNames = append(s.stateImage.CxIrImageLocalVariableNames, text)
 	s.stateLocalNames[text] = index
 	return index
 }
 
 // localsEnd adds the variables of the current function to the image, sorted
 // by offset with repeats of one variable left out, and empties the list.
-func (s *state) localsEnd(lowered *ir.Func) {
+func (s *state) localsEnd(lowered *ir.CxIrFunction) {
 	locals := s.stateLocals
 	sort.SliceStable(locals, func(i, j int) bool {
-		if locals[i].LocalOffset != locals[j].LocalOffset {
-			return locals[i].LocalOffset < locals[j].LocalOffset
+		if locals[i].CxIrLocalVariableOffset != locals[j].CxIrLocalVariableOffset {
+			return locals[i].CxIrLocalVariableOffset < locals[j].CxIrLocalVariableOffset
 		}
-		return locals[i].LocalSizeBytes < locals[j].LocalSizeBytes
+		return locals[i].CxIrLocalVariableSizeBytes < locals[j].CxIrLocalVariableSizeBytes
 	})
-	lowered.FuncLocalFirst = uint32(len(s.stateImage.ImageLocals))
+	lowered.CxIrFunctionLocalVariableFirst = uint32(len(s.stateImage.CxIrImageLocalVariables))
 	for i, local := range locals {
 		if i > 0 && local == locals[i-1] {
 			continue
 		}
-		s.stateImage.ImageLocals = append(s.stateImage.ImageLocals, local)
+		s.stateImage.CxIrImageLocalVariables = append(s.stateImage.CxIrImageLocalVariables, local)
 	}
-	lowered.FuncLocalCount = uint32(len(s.stateImage.ImageLocals)) - lowered.FuncLocalFirst
+	lowered.CxIrFunctionLocalVariableCount = uint32(len(s.stateImage.CxIrImageLocalVariables)) - lowered.CxIrFunctionLocalVariableFirst
 	s.stateLocals = s.stateLocals[:0]
 }
 
@@ -149,10 +149,10 @@ func (s *state) readOnlyAdd(signatureIndex ast.CXTypeSignatureIndex, p place) {
 	if signatureName != stringpool.StringGidNil {
 		return
 	}
-	s.stateReadOnly = append(s.stateReadOnly, ir.Span{SpanStart: p.placeOffset, SpanEnd: p.placeOffset + p.placeSizeBytes})
+	s.stateReadOnly = append(s.stateReadOnly, ir.CxIrAddressRange{CxIrAddressRangeStart: p.placeOffset, CxIrAddressRangeEnd: p.placeOffset + p.placeSizeBytes})
 }
 
-// readOnlyEnd sorts and joins the literal spans into ImageReadOnly. It takes
+// readOnlyEnd sorts and joins the literal spans into CxIrImageReadOnly. It takes
 // out every byte an instruction writes at an absolute address and every run
 // of literals whose address an instruction takes, so the table holds only
 // data no instruction changes.
@@ -160,12 +160,12 @@ func (s *state) readOnlyEnd() {
 	start, end := s.stateDataStart, s.stateDataEnd
 	marks := make([]bool, end-start)
 	for _, span := range s.stateReadOnly {
-		for address := max(span.SpanStart, start); address < span.SpanEnd && address < end; address++ {
+		for address := max(span.CxIrAddressRangeStart, start); address < span.CxIrAddressRangeEnd && address < end; address++ {
 			marks[address-start] = true
 		}
 	}
-	for functionIndex := range s.stateImage.ImageFuncs {
-		code := s.stateImage.ImageFuncs[functionIndex].FuncCode
+	for functionIndex := range s.stateImage.CxIrImageFunctions {
+		code := s.stateImage.CxIrImageFunctions[functionIndex].CxIrFunctionCode
 		for pc := range code {
 			if address, found := instrAbsoluteAddress(&code[pc]); found && address >= start && address < end {
 				for low := address - start; low < uint32(len(marks)) && marks[low]; low-- {
@@ -189,7 +189,7 @@ func (s *state) readOnlyEnd() {
 			}
 		}
 	}
-	var spans []ir.Span
+	var spans []ir.CxIrAddressRange
 	for i := 0; i < len(marks); i++ {
 		if !marks[i] {
 			continue
@@ -198,10 +198,10 @@ func (s *state) readOnlyEnd() {
 		for j < len(marks) && marks[j] {
 			j++
 		}
-		spans = append(spans, ir.Span{SpanStart: start + uint32(i), SpanEnd: start + uint32(j)})
+		spans = append(spans, ir.CxIrAddressRange{CxIrAddressRangeStart: start + uint32(i), CxIrAddressRangeEnd: start + uint32(j)})
 		i = j
 	}
-	s.stateImage.ImageReadOnly = spans
+	s.stateImage.CxIrImageReadOnly = spans
 }
 
 // instrAbsoluteWriteMax is the most bytes a scalar opcode writes, an i64,
@@ -211,31 +211,31 @@ const instrAbsoluteWriteMax = 8
 // instrAbsoluteWrite returns the operand in writes at an absolute address
 // and an upper bound of its size. A write through a computed address is not
 // one, the lowering only computes addresses of variables.
-func instrAbsoluteWrite(in *ir.Instr) (uint32, uint32, bool) {
-	if ir.OpcodeLibrary(in.InstrOpcode) {
+func instrAbsoluteWrite(in *ir.CxIrInstruction) (uint32, uint32, bool) {
+	if ir.OpcodeLibrary(in.CxIrInstructionOpcode) {
 		return 0, 0, false
 	}
-	switch in.InstrOpcode {
+	switch in.CxIrInstructionOpcode {
 	case ir.OpcodeZero:
-		return in.InstrA, in.InstrN, in.InstrMode&ir.InstrModeFrameA == 0
+		return in.CxIrInstructionA, in.CxIrInstructionN, in.CxIrInstructionMode&ir.CxIrInstructionModeFrameA == 0
 	case ir.OpcodeReturn, ir.OpcodeJump, ir.OpcodeJumpIf, ir.OpcodeCallFrame, ir.OpcodeCallArg, ir.OpcodeCall,
 		ir.OpcodeTestEqual, ir.OpcodeAddressStore, ir.OpcodePrintText, ir.OpcodePrintValue, ir.OpcodePrintStr:
 		return 0, 0, false
 	}
 	sizeBytes := uint32(instrAbsoluteWriteMax)
-	switch in.InstrOpcode {
+	switch in.CxIrInstructionOpcode {
 	case ir.OpcodeMove, ir.OpcodeCallResult, ir.OpcodeAddressLoad:
-		sizeBytes = in.InstrN
+		sizeBytes = in.CxIrInstructionN
 	}
-	return in.InstrC, sizeBytes, in.InstrMode&ir.InstrModeFrameC == 0
+	return in.CxIrInstructionC, sizeBytes, in.CxIrInstructionMode&ir.CxIrInstructionModeFrameC == 0
 }
 
 // instrAbsoluteAddress returns the absolute address whose value in takes as
 // a pointer or as the base of an index.
-func instrAbsoluteAddress(in *ir.Instr) (uint32, bool) {
-	switch in.InstrOpcode {
+func instrAbsoluteAddress(in *ir.CxIrInstruction) (uint32, bool) {
+	switch in.CxIrInstructionOpcode {
 	case ir.OpcodeAddressOf, ir.OpcodeAddressIndexStatic:
-		return in.InstrA, in.InstrMode&ir.InstrModeFrameA == 0
+		return in.CxIrInstructionA, in.CxIrInstructionMode&ir.CxIrInstructionModeFrameA == 0
 	}
 	return 0, false
 }

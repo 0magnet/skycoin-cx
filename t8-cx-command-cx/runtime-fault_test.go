@@ -20,8 +20,8 @@ var runtimeFaultPrograms = []runtimeFaultProgram{
 	{"slice-index-out-of-range", "package main\nfunc main() { var s []i32; s = append(s, 1); var i i32; i = 5; i32.print(s[i]) }\n", valuetypes.CXRuntimeSliceIndexOutOfRange, 0},
 	{"array-index-negative", "package main\nfunc main() { var a [3]i32; var i i32; i = -1; a[i] = 5; i32.print(a[0]) }\n", valuetypes.CXRuntimeInvalidCast, 0},
 	{"slice-insert-negative", "package main\nfunc main() { var s []i32; s = append(s, 1); s = insert(s, -1, 2); i32.print(len(s)) }\n", valuetypes.CXRuntimeInvalidCast, 0},
-	{"str-substr-out-of-range", "package main\nimport \"sys/string\"\nfunc main() { string.PrintLine(string.SubstringByByteRange(\"abc\", 1, 9)) }\n", valuetypes.CXRuntimeSliceIndexOutOfRange, 0},
-	{"str-parse-invalid", "package main\nimport \"sys/string\"\nfunc main() { i32.print(string.ParseDecimalI32(\"x1\")) }\n", valuetypes.CXRuntimeError, 0},
+	{"str-substr-out-of-range", "package main\nimport \"sys/string\"\nfunc main() { string.PrintLine(string.SubstringByByteRangeMakeFof(\"abc\", 1, 9)) }\n", valuetypes.CXRuntimeSliceIndexOutOfRange, 0},
+	{"str-parse-invalid", "package main\nimport \"sys/string\"\nfunc main() { i32.print(string.DecimalStringToI32ConvertFof(\"x1\")) }\n", valuetypes.CXRuntimeError, 0},
 	{"stack-overflow", "package main\nfunc f(n i32) (r i32) { r = f(n + 1) }\nfunc main() { i32.print(f(0)) }\n", valuetypes.CXRuntimeStackOverflowError, 0},
 	{"heap-exhausted", "package main\nfunc main() { var s []i32; for i := 0; i < 100000000; i++ { s = append(s, i) } }\n", valuetypes.CXRuntimeHeapExhaustedError, 8 << 20},
 	{"assert", "package main\nfunc main() { panic(1, 2, \"one is not two\") }\n", valuetypes.CXAssert, 0},
@@ -31,7 +31,8 @@ var runtimeFaultPrograms = []runtimeFaultProgram{
 // with the runtime error recorded, and the error never reaches the recover
 // of the run boundary, which only a Go panic, a bug, reaches.
 func TestFunctionalRuntimeFaultRaised(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	for _, p := range runtimeFaultPrograms {
 		// A failed assert also clears a flag of the process that other tests read.
 		if p.exitCode == valuetypes.CXAssert {
@@ -44,12 +45,12 @@ func TestFunctionalRuntimeFaultRaised(t *testing.T) {
 				opcodetable.HeapSizeMaxBytes = p.heapCap
 			}
 			defer func() { opcodetable.HeapSizeMaxBytes = heapCap }()
-			compileRunSources(t, []string{p.name + ".cx"}, []string{p.source})
-			prgrm := astbuild.AST
+			compileRunSources(t, compileState, []string{p.name + ".cx"}, []string{p.source})
+			prgrm := compileState.CxCompileStateAst
 			if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
 				t.Fatalf("run returned %v, want a recorded runtime error", err)
 			}
-			record := prgrm.RuntimeError
+			record := prgrm.ProgramRun.CxIrRunRuntimeError
 			if !record.RuntimeErrorRecordRaised {
 				t.Fatal("the run ended without a runtime error")
 			}
@@ -95,20 +96,20 @@ func TestIntegrationRuntimeFaultExitCode(t *testing.T) {
 }
 
 const (
-	runtimeFaultCipherRelease = "package main\nimport \"sys/cipher\"\nfunc main() { cipher.HashStateRelease(5); i32.print(1) }\n"
-	runtimeFaultCipherFull    = "package main\nimport \"sys/cipher\"\nfunc main() { var h i32; for i := 0; i < 65; i++ { h = cipher.HashStateNew() }; i32.print(h) }\n"
-	runtimeFaultNetUpdate     = "package main\nimport \"sys/net\"\nfunc main() { i32.print(7); i32.print(net.Update(0)) }\n"
+	runtimeFaultCipherRelease = "package main\nimport \"sys/cipher\"\nfunc main() { cipher.Blake3HashStateReleaseFon(5); i32.print(1) }\n"
+	runtimeFaultCipherFull    = "package main\nimport \"sys/cipher\"\nfunc main() { var h i32; for i := 0; i < 65; i++ { h = cipher.Blake3HashStateCreateFon() }; i32.print(h) }\n"
+	runtimeFaultNetUpdate     = "package main\nimport \"sys/net\"\nfunc main() { i32.print(7); i32.print(net.SocketEventBatchUpdateFon(0)) }\n"
 	runtimeFaultReplayEmpty   = "[format] version\n1\n\n[updates] kind fields\n"
 )
 
 var runtimeFaultLibraryPrograms = []runtimeFaultLibraryProgram{
 	{"cipher-release-invalid-old", runtimeFaultCipherRelease, []string{"--enable=cipher", "--executor=old"}, "", "cipher hash state is out of range"},
 	{"cipher-release-invalid-vm", runtimeFaultCipherRelease, []string{"--enable=cipher", "--executor=vm"}, "", "cipher hash state is out of range"},
-	{"cipher-write-invalid-old", "package main\nimport \"sys/cipher\"\nfunc main() { var b []ui8; cipher.HashStateWrite(7, b); i32.print(1) }\n", []string{"--enable=cipher", "--executor=old"}, "", "cipher hash state is out of range"},
+	{"cipher-write-invalid-old", "package main\nimport \"sys/cipher\"\nfunc main() { var b []ui8; cipher.Blake3HashStateBytesAppendFon(7, b); i32.print(1) }\n", []string{"--enable=cipher", "--executor=old"}, "", "cipher hash state is out of range"},
 	{"cipher-table-full-old", runtimeFaultCipherFull, []string{"--enable=cipher", "--executor=old"}, "", "cipher hash state table is full"},
 	{"cipher-table-full-vm", runtimeFaultCipherFull, []string{"--enable=cipher", "--executor=vm"}, "", "cipher hash state table is full"},
-	{"net-buffer-not-ui8", "package main\nimport \"sys/net\"\nvar buffer [8]i32\nfunc main() { global buffer\n\ti32.print(net.Read(1, 1, buffer, 0)) }\n", []string{"--enable=net", "--executor=old"}, "", "a net buffer must be a ui8 array"},
-	{"terminal-buffer-not-ui8", "package main\nimport \"sys/os\"\nvar buffer [8]i32\nfunc main() { global buffer\n\ti32.print(os.ArgRead(0, buffer)) }\n", []string{"--enable=terminal", "--executor=old"}, "", "a terminal buffer must be a ui8 array"},
+	{"net-buffer-not-ui8", "package main\nimport \"sys/net\"\nvar buffer [8]i32\nfunc main() { global buffer\n\ti32.print(net.SocketEventBytesReadFon(1, 1, buffer, 0)) }\n", []string{"--enable=net", "--executor=old"}, "", "a net buffer must be a ui8 array"},
+	{"terminal-buffer-not-ui8", "package main\nimport \"sys/os\"\nvar buffer [8]i32\nfunc main() { global buffer\n\ti32.print(os.CommandLineArgumentBytesReadFon(0, buffer)) }\n", []string{"--enable=terminal", "--executor=old"}, "", "a terminal buffer must be a ui8 array"},
 	{"net-replay-mismatch-old", runtimeFaultNetUpdate, []string{"--enable=net", "--executor=old"}, runtimeFaultReplayEmpty, "the net replay record has no such update"},
 	{"net-replay-mismatch-vm", runtimeFaultNetUpdate, []string{"--enable=net", "--executor=vm"}, runtimeFaultReplayEmpty, "the net replay record has no such update"},
 }

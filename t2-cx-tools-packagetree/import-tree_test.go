@@ -10,11 +10,11 @@ import (
 
 func TestFunctionalTree(t *testing.T) {
 	const want = "main\n|--sys/os\n|--testimport2\n|  |--testimport1\n|  |  `--sys/gl\n|  `--testimport3\n|     `--testimport1\n|        `--sys/gl\n`--testimport1\n   `--sys/gl\n"
-	_, _, sourceCodes, perr := sourceargs.Parse([]string{"test_tree"}, true, hostpath.SourceFileNew)
+	_, _, sourceCodes, perr := sourceargs.SourceFileArgumentsParseFof([]string{"test_tree"}, true, hostpath.SourceFileNew)
 	if perr != nil {
 		t.Fatal(perr)
 	}
-	if err := packageloader.CXProgramLoad("TestTree", sourceCodes); err != nil {
+	if err := packageloader.StoredPackagesFromSourceFilesWriteFon("TestTree", sourceCodes); err != nil {
 		t.Fatal(err)
 	}
 	output, err := ImportTreeGet("TestTree")

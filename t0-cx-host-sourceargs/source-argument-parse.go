@@ -11,12 +11,12 @@ import (
 // validatedSourceFile is hostpath.SourceFile. Both packages are tier 0, so
 // this one cannot import it, and the caller passes hostpath.SourceFileNew.
 type validatedSourceFile interface {
-	Text() string
+	HostPathTextReadFof() string
 }
 
-// Parse is ProjectDirectoryParse with a sourceFileNew that does not take
+// SourceFileArgumentsParseFof is ProjectDirectoryParse with a sourceFileNew that does not take
 // the directory argument a file was found in.
-func Parse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
+func SourceFileArgumentsParseFof[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
 	return ProjectDirectoryParse(args, alsoSubdirs, func(_ string, pathText string) (SourceFile, error) { return sourceFileNew(pathText) })
 }
 
@@ -89,9 +89,9 @@ func ProjectDirectoryParse[SourceFile validatedSourceFile](args []string, alsoSu
 			return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: not a regular file or directory", arg)
 		}
 		for _, sourceFile := range argumentSourceFiles {
-			file, err := os.Open(sourceFile.Text())
+			file, err := os.Open(sourceFile.HostPathTextReadFof())
 			if err != nil {
-				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: open source file: %w", sourceFile.Text(), err)
+				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: open source file: %w", sourceFile.HostPathTextReadFof(), err)
 			}
 			sourceFiles = append(sourceFiles, sourceFile)
 			sourceCode = append(sourceCode, file)

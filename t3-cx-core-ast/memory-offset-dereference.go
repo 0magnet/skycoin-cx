@@ -7,8 +7,8 @@ import (
 
 type DereferenceStruct struct {
 	pointerTyped  bool
-	baseOffset    valuetypes.Pointer
-	sizeofElement valuetypes.Pointer
+	baseOffset    valuetypes.CxMemoryAddress
+	sizeofElement valuetypes.CxMemoryAddress
 	derefPointer  bool
 	indexCounter  int
 	// sliceIndexed is set once a slice index is applied.
@@ -18,16 +18,16 @@ type DereferenceStruct struct {
 	// Site S0366.
 	// VIOLATION VMSIZE-040: a pointer read for every indexed operand, #418.
 	arg         *CXArgument
-	finalOffset valuetypes.Pointer
-	fp          valuetypes.Pointer
+	finalOffset valuetypes.CxMemoryAddress
+	fp          valuetypes.CxMemoryAddress
 	// fault records the CX error code of a bad index, 0 while there is none.
 	fault *int
 }
 
 // SizeGet ...
-func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
+func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.CxMemoryAddress {
 	if len(arg.Fields) > 0 {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0367.
 		return ArgSizeGet(prgrm, prgrm.CXArgFromArrayGet(arg.Fields[len(arg.Fields)-1]))
 	}
@@ -48,7 +48,7 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 			}
 			return arg.SizeBytes
 		case opcodetable.DerefPointer:
-			return arg.Type.Size()
+			return arg.Type.CxTypeCodeSizeInBytesReadFof()
 		}
 	}
 
@@ -72,7 +72,7 @@ func ArgSizeGet(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 }
 
 // DerefSizeGet ...
-func DerefSizeGet(prgrm *CXProgram, arg *CXArgument, index int, derefPointer bool, derefArray bool) valuetypes.Pointer {
+func DerefSizeGet(prgrm *CXProgram, arg *CXArgument, index int, derefPointer bool, derefArray bool) valuetypes.CxMemoryAddress {
 	if direct, behind := arg.DirectDimensions(); behind && index < direct {
 		// The elements of the dimensions before a pointer, as in [2]*[3]T,
 		// are pointers.
@@ -92,7 +92,7 @@ func DerefSizeGet(prgrm *CXProgram, arg *CXArgument, index int, derefPointer boo
 }
 
 // getDerefElementSize returns the size of the innermost elements of arg.
-func getDerefElementSize(prgrm *CXProgram, arg *CXArgument, derefPointer bool) valuetypes.Pointer {
+func getDerefElementSize(prgrm *CXProgram, arg *CXArgument, derefPointer bool) valuetypes.CxMemoryAddress {
 	if arg.StructType != nil && !cxArgumentElementPointer(arg) {
 		return arg.StructType.StructSizeGet(prgrm)
 	}
@@ -103,15 +103,15 @@ func getDerefElementSize(prgrm *CXProgram, arg *CXArgument, derefPointer bool) v
 		if cxArgumentElementPointer(arg) {
 			return valuetypes.PointerSizeBytes
 		}
-		return arg.Type.Size()
+		return arg.Type.CxTypeCodeSizeInBytesReadFof()
 	}
 	return arg.SizeBytes
 }
 
 // DerefSizeSliceGet returns the element size of the slice typeSignature names.
-func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuetypes.Pointer {
+func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuetypes.CxMemoryAddress {
 	if typeSignature.Type == TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0368.
 		arg := prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSignature.Meta))
 		return derefSizeSliceOfArg(prgrm, arg.AssignmentElementGet(prgrm))
@@ -123,22 +123,22 @@ func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuety
 			return derefSizeSliceOfArg(prgrm, fld.AssignmentElementGet(prgrm))
 		}
 	} else if typeSignature.Type == TypeSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0369.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		if len(sliceDetails.Lengths) > 1 && (len(sliceDetails.Lengths)-len(sliceDetails.Indexes)) > 1 {
 			return valuetypes.PointerSizeBytes
 		}
-		return valuetypes.Code(sliceDetails.Meta).Size()
+		return valuetypes.CxTypeCode(sliceDetails.Meta).CxTypeCodeSizeInBytesReadFof()
 	} else if typeSignature.Type == TypePointerSliceAtomic {
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0370.
 		sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
 		if len(sliceDetails.Lengths) > 1 && (len(sliceDetails.Lengths)-len(sliceDetails.Indexes)) > 1 {
 			return valuetypes.PointerSizeBytes
 		}
 
-		return valuetypes.Code(sliceDetails.Meta).Size()
+		return valuetypes.CxTypeCode(sliceDetails.Meta).CxTypeCodeSizeInBytesReadFof()
 	}
 
 	return typeSignature.SizeGet(prgrm, false)
@@ -146,7 +146,7 @@ func DerefSizeSliceGet(prgrm *CXProgram, typeSignature *CXTypeSignature) valuety
 
 // FinalOffsetGet returns the address of the value argTypeSig names in the
 // frame at fp. A negative or out of range index raises its CX runtime error.
-func FinalOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgument, argTypeSig *CXTypeSignature) valuetypes.Pointer {
+func FinalOffsetGet(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, oldArg *CXArgument, argTypeSig *CXTypeSignature) valuetypes.CxMemoryAddress {
 	var fault int
 	offset := finalOffsetCompute(prgrm, fp, oldArg, argTypeSig, &fault)
 	if fault != 0 {
@@ -157,7 +157,7 @@ func FinalOffsetGet(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgument,
 
 // FinalOffsetChecked is FinalOffsetGet that returns false where it would
 // raise a runtime error, so the call stack of a runtime error can print the other values.
-func FinalOffsetChecked(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXTypeSignature) (valuetypes.Pointer, bool) {
+func FinalOffsetChecked(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, argTypeSig *CXTypeSignature) (valuetypes.CxMemoryAddress, bool) {
 	var fault int
 	offset := finalOffsetCompute(prgrm, fp, nil, argTypeSig, &fault)
 	return offset, fault == 0
@@ -165,12 +165,12 @@ func FinalOffsetChecked(prgrm *CXProgram, fp valuetypes.Pointer, argTypeSig *CXT
 
 // offsetIndexFromI32 is types.I32ToPtrCast for an index. A negative index
 // records CXRuntimeInvalidCast in *fault and counts as 0.
-func offsetIndexFromI32(requestedIndex int32, fault *int) valuetypes.Pointer {
+func offsetIndexFromI32(requestedIndex int32, fault *int) valuetypes.CxMemoryAddress {
 	if requestedIndex < 0 {
 		offsetFaultSet(fault, valuetypes.CXRuntimeInvalidCast)
 		return 0
 	}
-	return valuetypes.Pointer(requestedIndex)
+	return valuetypes.CxMemoryAddress(requestedIndex)
 }
 
 // offsetFaultSet records code in *fault unless an earlier fault is there.
@@ -183,9 +183,9 @@ func offsetFaultSet(fault *int, code int) {
 // offsetArrayIndex is value as an index of an array dimension of elementCount
 // elements. Outside it, it records its CX error in *fault. An elementCount of 0
 // is a slice field, which the slice check after it checks.
-func offsetArrayIndex(requestedIndex int32, elementCount valuetypes.Pointer, fault *int) valuetypes.Pointer {
-	if valuetypes.Pointer(uint32(requestedIndex)) < elementCount || (elementCount == 0 && requestedIndex >= 0) {
-		return valuetypes.Pointer(requestedIndex)
+func offsetArrayIndex(requestedIndex int32, elementCount valuetypes.CxMemoryAddress, fault *int) valuetypes.CxMemoryAddress {
+	if valuetypes.CxMemoryAddress(uint32(requestedIndex)) < elementCount || (elementCount == 0 && requestedIndex >= 0) {
+		return valuetypes.CxMemoryAddress(requestedIndex)
 	}
 	if requestedIndex < 0 {
 		return offsetIndexFromI32(requestedIndex, fault)
@@ -204,14 +204,14 @@ func offsetSliceIndexCheck(valid bool, fault *int) {
 
 // finalOffsetCompute is FinalOffsetGet. It records the CX error of a bad
 // index in *fault.
-func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgument, argTypeSig *CXTypeSignature, fault *int) valuetypes.Pointer {
-	var finalOffset valuetypes.Pointer
+func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, oldArg *CXArgument, argTypeSig *CXTypeSignature, fault *int) valuetypes.CxMemoryAddress {
+	var finalOffset valuetypes.CxMemoryAddress
 
 	var arg *CXArgument
 	if oldArg != nil {
 		arg = oldArg
 	} else if argTypeSig.Type == TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0372.
 		arg = prgrm.CXArgGet(CXArgumentIndex(argTypeSig.Meta))
 	} else if argTypeSig.Type == TypeAtomic {
@@ -234,7 +234,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 			finalOffset += fp
 		}
 
-		if finalOffset.Valid() && finalOffset >= prgrm.Heap.StartsAt {
+		if finalOffset.CxMemoryAddressValidCheckFof() && finalOffset >= prgrm.Heap.StartsAt {
 			// then it's an object
 			finalOffset += valuetypes.ObjectHeaderSizeBytes
 		}
@@ -243,20 +243,20 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 	} else if argTypeSig.Type == TypeArrayAtomic {
 		argTypeSigOffset := frameAddress(prgrm, fp, argTypeSig.Offset)
 
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0373.
 		arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta)
 		indexCount := len(arrDetails.Indexes)
 
 		for i := 0; i < indexCount; i++ {
-			var subarrayElementCount = valuetypes.Pointer(1)
+			var subarrayElementCount = valuetypes.CxMemoryAddress(1)
 			for _, elementCount := range arrDetails.Lengths[i+1:] {
 				subarrayElementCount *= elementCount
 			}
 
-			sizeToUse := valuetypes.Code(arrDetails.Meta).Size()
+			sizeToUse := valuetypes.CxTypeCode(arrDetails.Meta).CxTypeCodeSizeInBytesReadFof()
 			sizeOfElement := subarrayElementCount * sizeToUse
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 			// Now an arena getter, site S0374.
 			argTypeSigOffset += offsetArrayIndex(valuetypes.I32Read(prgrm.Memory, finalOffsetCompute(prgrm, fp, nil, prgrm.CXTypeSignatureFromArrayGet(arrDetails.Indexes[i]), fault)), arrDetails.Lengths[i], fault) * sizeOfElement
 		}
@@ -268,26 +268,26 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 		if argTypeSig.Deref {
 			finalOffset = valuetypes.PtrRead(prgrm.Memory, finalOffset)
 
-			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+			// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 			// Now an arena getter, site S0375.
 			arrDetails := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta)
 			indexCount := len(arrDetails.Indexes)
 
 			for i := 0; i < indexCount; i++ {
-				var subarrayElementCount = valuetypes.Pointer(1)
+				var subarrayElementCount = valuetypes.CxMemoryAddress(1)
 				for _, elementCount := range arrDetails.Lengths[i+1:] {
 					subarrayElementCount *= elementCount
 				}
 
-				sizeToUse := valuetypes.Code(arrDetails.Meta).Size()
+				sizeToUse := valuetypes.CxTypeCode(arrDetails.Meta).CxTypeCodeSizeInBytesReadFof()
 				sizeOfElement := subarrayElementCount * sizeToUse
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 				// Now an arena getter, site S0376.
 				finalOffset += offsetArrayIndex(valuetypes.I32Read(prgrm.Memory, finalOffsetCompute(prgrm, fp, nil, prgrm.CXTypeSignatureFromArrayGet(arrDetails.Indexes[i]), fault)), arrDetails.Lengths[i], fault) * sizeOfElement
 			}
 		}
 
-		if argTypeSig.Deref && finalOffset.Valid() && finalOffset >= prgrm.Heap.StartsAt {
+		if argTypeSig.Deref && finalOffset.CxMemoryAddressValidCheckFof() && finalOffset >= prgrm.Heap.StartsAt {
 			// then it's an object
 			finalOffset += valuetypes.ObjectHeaderSizeBytes
 		}
@@ -296,7 +296,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 	} else if argTypeSig.Type == TypeSliceAtomic {
 		argTypeSigOffset := frameAddress(prgrm, fp, argTypeSig.Offset)
 
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayGet(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
 		// Now an arena getter, site S0377.
 		return finalOffsetSliceIndexes(prgrm, fp, argTypeSigOffset, prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta), fault)
 	} else if argTypeSig.Type == TypePointerSliceAtomic {
@@ -304,7 +304,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 		if argTypeSig.Deref {
 			argTypeSigOffset = valuetypes.PtrRead(prgrm.Memory, argTypeSigOffset)
-			if argTypeSigOffset.Valid() && argTypeSigOffset >= prgrm.Heap.StartsAt {
+			if argTypeSigOffset.CxMemoryAddressValidCheckFof() && argTypeSigOffset >= prgrm.Heap.StartsAt {
 				// p points to a slice variable in a heap object.
 				argTypeSigOffset += valuetypes.ObjectHeaderSizeBytes
 			}
@@ -320,11 +320,11 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 	} else if argTypeSig.Type == TypeStruct {
 		argTypeSigOffset := frameAddress(prgrm, fp, argTypeSig.Offset)
 
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0379.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
 		for _, fldIdx := range structDetails.Fields {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0380.
 			fld := prgrm.CXArgFromArrayGet(fldIdx)
 			argTypeSigOffset += fld.Offset
@@ -337,17 +337,17 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 		if argTypeSig.Deref {
 			argTypeSigOffset = valuetypes.PtrRead(prgrm.Memory, argTypeSigOffset)
-			if argTypeSigOffset.Valid() && argTypeSigOffset >= prgrm.Heap.StartsAt {
+			if argTypeSigOffset.CxMemoryAddressValidCheckFof() && argTypeSigOffset >= prgrm.Heap.StartsAt {
 				// then it's an object
 				argTypeSigOffset += valuetypes.ObjectHeaderSizeBytes
 			}
 		}
 
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructGet(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
 		// Now an arena getter, site S0381.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
 		for _, fldIdx := range structDetails.Fields {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0382.
 			fld := prgrm.CXArgFromArrayGet(fldIdx)
 			argTypeSigOffset += fld.Offset
@@ -375,7 +375,7 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 	finalOffset = calculateDereferencesCompute(prgrm, arg, finalOffset, fp, fault)
 	for _, fldIdx := range arg.Fields {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentGet(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S0383.
 		fld := prgrm.CXArgFromArrayGet(fldIdx)
 		// elt = fld
@@ -388,8 +388,8 @@ func finalOffsetCompute(prgrm *CXProgram, fp valuetypes.Pointer, oldArg *CXArgum
 
 // finalOffsetSliceIndexes applies the indexes of sliceDetails to the slice
 // variable at offset and returns the address of the element.
-func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset valuetypes.Pointer, sliceDetails *CXTypeSignatureArray, fault *int) valuetypes.Pointer {
-	elementSizeBytes := valuetypes.Code(sliceDetails.Meta).Size()
+func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, offset valuetypes.CxMemoryAddress, sliceDetails *CXTypeSignatureArray, fault *int) valuetypes.CxMemoryAddress {
+	elementSizeBytes := valuetypes.CxTypeCode(sliceDetails.Meta).CxTypeCodeSizeInBytesReadFof()
 	for i := 0; i < len(sliceDetails.Indexes); i++ {
 		// The elements of an outer slice are pointers to the inner slices.
 		sizeToUse := elementSizeBytes
@@ -403,7 +403,7 @@ func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset val
 		offset += valuetypes.ObjectHeaderSizeBytes
 		offset += opcodetable.SliceHeaderSizeBytes
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0378.
 		indexOffset := finalOffsetCompute(prgrm, fp, nil, prgrm.CXTypeSignatureFromArrayGet(sliceDetails.Indexes[i]), fault)
 		indexValue := valuetypes.I32Read(prgrm.Memory, indexOffset)
@@ -416,7 +416,7 @@ func finalOffsetSliceIndexes(prgrm *CXProgram, fp valuetypes.Pointer, offset val
 }
 
 func DereferenceSliceCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) {
-	if drfsStruct.pointerTyped && drfsStruct.finalOffset.Valid() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt {
+	if drfsStruct.pointerTyped && drfsStruct.finalOffset.CxMemoryAddressValidCheckFof() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt {
 		// A slice behind a pointer into a heap object, as in (*s[i])[j] on a
 		// []*[]T, see PointerOfAddress.
 		drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
@@ -433,7 +433,7 @@ func DereferenceSliceCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 	sizeToUse := DerefSizeGet(prgrm, drfsStruct.arg, drfsStruct.indexCounter, drfsStruct.derefPointer, false) //TODO: is always arg.Size unless arg.StructType != nil
 	drfsStruct.derefPointer = false
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0384.
 	indexOffset := finalOffsetCompute(prgrm, drfsStruct.fp, nil, prgrm.CXTypeSignatureFromArrayGet(drfsStruct.arg.Indexes[drfsStruct.indexCounter]), drfsStruct.fault)
 	indexValue := valuetypes.I32Read(prgrm.Memory, indexOffset)
@@ -450,7 +450,7 @@ func DereferenceArrayCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 		offsetFaultSet(drfsStruct.fault, valuetypes.CXRuntimeSliceIndexOutOfRange)
 		return
 	}
-	var subarrayElementCount = valuetypes.Pointer(1)
+	var subarrayElementCount = valuetypes.CxMemoryAddress(1)
 	elementSlice := false
 	lengths := drfsStruct.arg.Lengths[drfsStruct.indexCounter+1:]
 	if direct, behind := drfsStruct.arg.DirectDimensions(); behind && drfsStruct.indexCounter < direct {
@@ -474,14 +474,14 @@ func DereferenceArrayCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) 
 	drfsStruct.baseOffset = drfsStruct.finalOffset
 	drfsStruct.sizeofElement = subarrayElementCount * sizeToUse
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureGet(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0385.
 	drfsStruct.finalOffset += offsetArrayIndex(valuetypes.I32Read(prgrm.Memory, finalOffsetCompute(prgrm, drfsStruct.fp, nil, prgrm.CXTypeSignatureFromArrayGet(drfsStruct.arg.Indexes[drfsStruct.indexCounter]), drfsStruct.fault)), drfsStruct.arg.Lengths[drfsStruct.indexCounter], drfsStruct.fault) * drfsStruct.sizeofElement // TODO:PTR Use Read_ptr
 	drfsStruct.indexCounter++
 }
 
 func DereferencePointerCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct) {
-	if drfsStruct.pointerTyped && drfsStruct.finalOffset.Valid() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt {
+	if drfsStruct.pointerTyped && drfsStruct.finalOffset.CxMemoryAddressValidCheckFof() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt {
 		// A pointer read from a heap object, as in **pp.
 		drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
 	}
@@ -492,7 +492,7 @@ func DereferencePointerCalculate(prgrm *CXProgram, drfsStruct *DereferenceStruct
 
 // calculateDereferencesCompute applies the index and pointer dereferences of
 // arg to finalOffset. See finalOffsetCompute for fault.
-func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset valuetypes.Pointer, fp valuetypes.Pointer, fault *int) valuetypes.Pointer {
+func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset valuetypes.CxMemoryAddress, fp valuetypes.CxMemoryAddress, fault *int) valuetypes.CxMemoryAddress {
 	drfsStruct := &DereferenceStruct{
 		indexCounter: 0,
 		arg:          arg,
@@ -516,7 +516,7 @@ func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset
 		}
 	}
 
-	if drfsStruct.finalOffset.Valid() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt && drfsStruct.pointerTyped {
+	if drfsStruct.finalOffset.CxMemoryAddressValidCheckFof() && drfsStruct.finalOffset >= prgrm.Heap.StartsAt && drfsStruct.pointerTyped {
 		// then it's an object
 		drfsStruct.finalOffset += valuetypes.ObjectHeaderSizeBytes
 		// An element of a slice, as ps[i] is, is not the slice. The Lengths of
@@ -531,7 +531,7 @@ func calculateDereferencesCompute(prgrm *CXProgram, arg *CXArgument, finalOffset
 }
 
 // derefSizeSliceOfArg returns the element size of the slice arg.
-func derefSizeSliceOfArg(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
+func derefSizeSliceOfArg(prgrm *CXProgram, arg *CXArgument) valuetypes.CxMemoryAddress {
 	if len(arg.Lengths) > 1 && (len(arg.Lengths)-len(arg.Indexes)) > 1 {
 		if rest := arg.Lengths[len(arg.Indexes)+1:]; rest[0] != 0 {
 			return ValueSizeOfLengths(rest, derefSizeSliceElement(prgrm, arg))
@@ -542,7 +542,7 @@ func derefSizeSliceOfArg(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
 }
 
 // derefSizeSliceElement returns the size of the innermost elements of arg.
-func derefSizeSliceElement(prgrm *CXProgram, arg *CXArgument) valuetypes.Pointer {
+func derefSizeSliceElement(prgrm *CXProgram, arg *CXArgument) valuetypes.CxMemoryAddress {
 	if arg.StructType != nil && !cxArgumentElementPointer(arg) {
 		return arg.StructType.StructSizeGet(prgrm)
 	}

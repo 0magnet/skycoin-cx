@@ -13,7 +13,7 @@ import (
 )
 
 // versionDependencyFiles are the files of skycoin-cx that a program printing
-// buildversion.Version needs, keyed by slash separated path.
+// buildversion.CxVersionReadFof needs, keyed by slash separated path.
 func versionDependencyFiles(t *testing.T) map[string][]byte {
 	files := map[string][]byte{
 		"go.mod": []byte("module " + buildversion.ModulePath + "\n\ngo 1.24\n"),
@@ -123,7 +123,7 @@ func TestIntegrationVersionCxAsDependency(t *testing.T) {
 			if linked.replace != "" {
 				module += "\nreplace " + buildversion.ModulePath + " => " + linked.replace + "\n"
 			}
-			source := "package main\n\nimport (\n\t\"fmt\"\n\n\t\"" + buildversion.ModulePath + "/t0-cx-runtime-buildversion\"\n)\n\nfunc main() {\n\tfmt.Println(buildversion.Version())\n}\n"
+			source := "package main\n\nimport (\n\t\"fmt\"\n\n\t\"" + buildversion.ModulePath + "/t0-cx-runtime-buildversion\"\n)\n\nfunc main() {\n\tfmt.Println(buildversion.CxVersionReadFof())\n}\n"
 			for name, content := range map[string]string{"go.mod": module, "main.go": source} {
 				if err := os.WriteFile(filepath.Join(program, name), []byte(content), 0o644); err != nil {
 					t.Fatal(err)

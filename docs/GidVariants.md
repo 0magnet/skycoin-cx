@@ -6,14 +6,14 @@ and a tag check work on every handle. Bits 32 to 55 differ by variant
 (decision D154). Tag `0x00` is `GidNil` and bit 63 stays 0, so every valid
 handle is positive.
 
-The tags are one table, `gidtag.Table` in
+The tags are one table, `gidtag.GidTagTable` in
 [t0-cx-core-gidtag/gid-tag-table.go](../t0-cx-core-gidtag/gid-tag-table.go). Each row has a
 name, a value, a variant, a range and the package that owns it.
-`make generate-gidtags` writes a constant per tag and `gidtag.NameTable`
+`make generate-gidtags` writes a constant per tag and `gidtag.GidTagNameTable`
 into `gid-tag-constants_gen.go`, and `make check-gidtags`, part of `make check`, fails
 when that file is stale. `TestFunctionalTableTags` fails when two tags share a value
 or a tag lies outside its range. A package declares its tag constant from
-the table, `ImageTag uint8 = gidtag.CxirImage`, and never as a number.
+the table, `CxIrImageTag uint8 = gidtag.CxirImage`, and never as a number.
 
 * [Variants](#variants)
 * [Tag ranges](#tag-ranges)
@@ -54,9 +54,9 @@ released.
 
 The type handle of sys/reflect (decision D153), tag `ReflectType`. The
 index is the type number in the reflect table, the kind byte is the
-`reflecttable.Kind*` of the type, so it is read with a shift and a mask,
+`reflecttable.CxTypeKind*` of the type, so it is read with a shift and a mask,
 and the 16 bit generation stays 1 because types are never released.
-`reflecttable.TypeGidCompose` builds one, and `reflecttable.TypeIndex`
+`reflecttable.ReflectTableTypeGidMakeFof` builds one, and `reflecttable.ReflectTableTypeIndexReadFof`
 refuses a handle whose kind byte differs from its record.
 
 ### Library resource handle
@@ -64,7 +64,7 @@ refuses a handle whose kind byte differs from its record.
 The object layout, for a resource a system library frees. The generation
 starts at 1 and goes up on each release, and after `0xFFFFFF` it starts
 again at 1 instead of retiring the slot. In use for the images of
-sys/cxir, the ASTs of sys/compiler and the processes of `osproc.RunStart`. The running image is index 0,
+sys/cxir, the ASTs of sys/compiler and the processes of `osproc.CommandStartFon`. The running image is index 0,
 generation 1, and a writable image is its store slot plus 1.
 
 Files, sockets and cxfx windows are not Gids today. They are `i32` handles
@@ -108,21 +108,21 @@ type, interned and library resource handles.
 | `0x0E` | `CXCall` | object | t3-cx-core-ast | `CXCallGid` |
 | `0x0F` | `String` | interned | t2-cx-core-stringpool | `stringpool.StringGid`, and the member names of sys/reflect |
 | `0x10` | `SourceFile` | interned | t3-cx-core-ast | `SourceFileGid` |
-| `0x11` | `ReflectTypeName` | interned | t2-cx-core-reflecttable | type name, `reflect.CxTypeNameGet` |
+| `0x11` | `ReflectTypeName` | interned | t2-cx-core-reflecttable | type name, `reflect.CxTypeNameGidReadFof` |
 | `0x12` | `CxirName` | interned | t2-cx-runtime-ir | name of the sys/cxir image store |
-| `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.RunStart` |
+| `0x20` | `CommandRun` | library resource | t5-cx-library-fileopcodes | process, `osproc.CommandStartFon` |
 | `0x21` | `HostAbiString` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.string_create` |
 | `0x22` | `HostAbiBuffer` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.byte-buffer_create` |
-| `0x23` | `HostAbiFile` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.file_read-access-open` |
-| `0x25` | `LlmContext` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-context.context_create` |
-| `0x26` | `LlmDecode` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-asynchronous.decode-queue_context-add` |
+| `0x23` | `HostAbiOsFileDescriptor` | library resource | t1-cx-core-cxabi | process, `cx-host-abi.os-file_open-with-read-access` |
+| `0x25` | `LlmContext` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-context.llm-context_create` |
+| `0x26` | `LlmDecode` | library resource | t2-cx-host-cxabihostllmserver | process, `cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context` |
 | `0x27` | `CxAbiHostState` | object | t1-cx-core-cxabi | server, one environment of `CxAbiHostStateMng` |
 | `0x28` | `CxAbiHostConnection` | object | t3-cx-host-cxabihostserver | server, one agent that is connected |
-| `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxTypeOfValueGet` |
-| `0x41` | `ReflectFunction` | interned | t2-cx-core-reflecttable | function, `reflect.CxStructMethodFunctionGet`, `meta.CxFunctionDefinitionBegin` |
-| `0x42` | `MetaPackage` | interned | t2-cx-core-reflecttable | package, `meta.CxPackageDefinitionBegin` |
-| `0x43` | `CxirImage` | library resource | t2-cx-runtime-ir | image, `cxir.CxProgramImageCurrentGet`, `cxir.CxProgramImageCreate` |
-| `0x44` | `CompilerAst` | library resource | t4-cx-library-compileropcodes | AST, `compiler.CxCompilerSourceParse` |
+| `0x40` | `ReflectType` | type | t2-cx-core-reflecttable | type, `reflect.CxValueTypeReadFof` |
+| `0x41` | `ReflectFunction` | interned | t2-cx-core-reflecttable | function, `reflect.CxStructMethodFunctionReadFof`, `meta.CxFunctionDefinitionStartFon` |
+| `0x42` | `MetaPackage` | interned | t2-cx-core-reflecttable | package, `meta.CxPackageDefinitionStartFon` |
+| `0x43` | `CxirImage` | library resource | t2-cx-runtime-ir | image, `cxir.CxIrImageRunningReadFof`, `cxir.CxIrImageCreateFon` |
+| `0x44` | `CompilerAst` | library resource | t4-cx-library-compileropcodes | AST, `compiler.CxCompilerSourceFilesParseFon` |
 
 The member names of sys/reflect, fields, methods, functions and packages,
 carry the `String` tag but index the member name pool of the reflect
@@ -131,6 +131,6 @@ with the same index name different strings.
 
 ## Adding a tag
 
-Take the next free value of the range, add a row to `gidtag.Table`, run
+Take the next free value of the range, add a row to `gidtag.GidTagTable`, run
 `make generate-gidtags`, and declare the constant of the owning package as
 `gidtag.<Name>`. A tag is fixed forever, and a removed handle keeps its tag.

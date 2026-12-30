@@ -14,9 +14,9 @@ import (
 // VIOLATION VMALLOC-018: reads a line into Go memory, #407.
 func OpReadStdin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var line []byte
-	if prgrm.ProgramStdin != nil {
+	if prgrm.ProgramRun.CxIrRunStdin != nil {
 		var err error
-		line, err = prgrm.ProgramStdin.ReadBytes('\n')
+		line, err = prgrm.ProgramRun.CxIrRunStdin.ReadBytes('\n')
 		if err != nil && err != io.EOF {
 			ast.RuntimeFaultRaise(prgrm, valuetypes.CXInternalError)
 			return
@@ -32,7 +32,7 @@ func OpReadStdin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	outputs[0].StrBytesSet(prgrm, kept)
 }
 
-// OpOsOutputFlush writes the buffered output. The old loop writes every
+// OpOsStandardOutputBufferFlushFon writes the buffered output. The old loop writes every
 // print as it runs, so it has nothing to write (decision D142).
-func OpOsOutputFlush(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsStandardOutputBufferFlushFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 }

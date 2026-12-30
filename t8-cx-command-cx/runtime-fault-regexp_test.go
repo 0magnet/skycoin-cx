@@ -29,15 +29,16 @@ func runtimeFaultRegexpPoolLimit(prgrm *ast.CXProgram, room int) {
 // expressions than the regexp pool has room for. The run returns with the
 // runtime error recorded, where an assert ended the process.
 func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
-	initProgram()
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
 	discardStdout(t)
-	compileRunSources(t, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.MustCompile(sprintf(\"pool%dfull\", i)) } }\n"})
-	runtimeFaultRegexpPoolLimit(astbuild.AST, 4)
-	prgrm := astbuild.AST
+	compileRunSources(t, compileState, []string{"regexp-pool.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 8; i++ { r = regexp.RegularExpressionWithRunFaultCompileFon(sprintf(\"pool%dfull\", i)) } }\n"})
+	runtimeFaultRegexpPoolLimit(compileState.CxCompileStateAst, 4)
+	prgrm := compileState.CxCompileStateAst
 	if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
 		t.Fatalf("run returned %v, want a recorded runtime error", err)
 	}
-	record := prgrm.RuntimeError
+	record := prgrm.ProgramRun.CxIrRunRuntimeError
 	if !record.RuntimeErrorRecordRaised || record.RuntimeErrorRecordBackstop || record.RuntimeErrorRecordCode != valuetypes.CXRuntimeError {
 		t.Fatalf("runtime error %+v, want CXRuntimeError raised without the backstop", record)
 	}
@@ -50,14 +51,15 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 // pool and compiles an expression it holds, which still compiles. Only the
 // next new expression is the runtime error.
 func TestFunctionalRuntimeFaultRegexpPoolFullExistingExpression(t *testing.T) {
-	initProgram()
-	compileRunSources(t, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.MustCompile(sprintf(\"existing%dheld\", i)) }; r = regexp.MustCompile(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.MustCompile(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
-	runtimeFaultRegexpPoolLimit(astbuild.AST, 4)
-	prgrm := astbuild.AST
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
+	initProgram(compileState)
+	compileRunSources(t, compileState, []string{"regexp-existing.cx"}, []string{"package main\nimport \"sys/regexp\"\nfunc main() { var r regexp.Regexp; for i := 0; i < 4; i++ { r = regexp.RegularExpressionWithRunFaultCompileFon(sprintf(\"existing%dheld\", i)) }; r = regexp.RegularExpressionWithRunFaultCompileFon(\"existing0held\"); printf(\"existing compiled\\n\"); r = regexp.RegularExpressionWithRunFaultCompileFon(\"existing4new\"); printf(\"new compiled\\n\") }\n"})
+	runtimeFaultRegexpPoolLimit(compileState.CxCompileStateAst, 4)
+	prgrm := compileState.CxCompileStateAst
 	var runError error
 	printed := captureStdout(t, func() { runError = interpreter.RunCompiled(prgrm, 0, nil) })
-	if runError != nil || !prgrm.RuntimeError.RuntimeErrorRecordRaised {
-		t.Fatalf("run returned %v, runtime error %+v, want a recorded runtime error", runError, prgrm.RuntimeError)
+	if runError != nil || !prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
+		t.Fatalf("run returned %v, runtime error %+v, want a recorded runtime error", runError, prgrm.ProgramRun.CxIrRunRuntimeError)
 	}
 	if !strings.Contains(printed, "existing compiled\n") || strings.Contains(printed, "new compiled") {
 		t.Fatalf("printed %q, want the existing expression compiled and the new one refused", printed)

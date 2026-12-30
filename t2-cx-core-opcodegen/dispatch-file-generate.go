@@ -24,7 +24,7 @@ type dispatchGroup struct {
 }
 
 var dispatchGroups = []dispatchGroup{
-	{opcodetable.OpcodeGroupOsCore, "t5-cx-library-core/core-opcode-dispatch-os-core", "core", "coreOpcodeDispatchOsCore", "!nocxos", "nocxos", "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes", "osopcodes"},
+	{opcodetable.OpcodeGroupOsWithoutFiles, "t5-cx-library-core/core-opcode-dispatch-os-core", "core", "coreOpcodeDispatchOsCore", "!nocxos", "nocxos", "github.com/skycoin/skycoin-cx/t4-cx-library-osopcodes", "osopcodes"},
 	{opcodetable.OpcodeGroupRegexp, "t5-cx-library-core/core-opcode-dispatch-regexp", "core", "coreOpcodeDispatchRegexp", "!noregexp", "noregexp", "github.com/skycoin/skycoin-cx/t4-cx-library-regexp", "regexp"},
 	{opcodetable.OpcodeGroupTerminal, "t5-cx-library-core/core-opcode-dispatch-terminal", "core", "coreOpcodeDispatchTerminal", "", "", "github.com/skycoin/skycoin-cx/t4-cx-library-terminalopcodes", "terminalopcodes"},
 	{opcodetable.OpcodeGroupCxfx, "t5-cx-library-graphics/cxfx-opcode-dispatch", "graphics", "CxfxOpcodeDispatch", "cxfx && !js", "!cxfx", "", ""},
@@ -45,7 +45,7 @@ var dispatchGroups = []dispatchGroup{
 // t0-cx-host-webgl where the desktop switch calls go-gl.
 const cxfxDispatchWebglPath generatedFilePathText = "t5-cx-library-graphics/cxfx-opcode-dispatch-webgl"
 
-// coreImports are the handler packages of OpcodeGroupCore.
+// coreImports are the handler packages of OpcodeGroupCxLanguage.
 var coreImports = map[goPackageName]goImportPathText{
 	"opcodes": "github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes",
 	"printer": "github.com/skycoin/skycoin-cx/t4-cx-runtime-printer",
@@ -55,7 +55,7 @@ const astImport goSourceText = "\t// GCREACH: t3-cx-core-ast owns the heap. The 
 
 const dispatchParameters goSourceText = "(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool"
 
-// dispatchFiles returns the switch files: CoreOpcodeDispatch for the core
+// dispatchFiles returns the switch files: CxLanguageOpcodeExecuteFon for the core
 // group, with the opcodes of the tagged core groups in their own files, and
 // CxfxOpcodeDispatch in t5-cx-library-graphics.
 func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
@@ -66,11 +66,11 @@ func (gen *generated) dispatchFiles() map[generatedFilePathText][]byte {
 	for _, packageName := range []goPackageName{"opcodes", "printer"} {
 		fmt.Fprintf(&b, "\t%s %q\n", packageName, coreImports[packageName])
 	}
-	b.WriteString(")\n\n// CoreOpcodeDispatch runs opcode code of the core on its operands, the\n// handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for\n// an opcode the core does not link (decision D21).\n")
-	b.WriteString("func CoreOpcodeDispatch" + string(dispatchParameters) + " {\n\tswitch code {\n")
+	b.WriteString(")\n\n// CxLanguageOpcodeExecuteFon runs opcode code of the core on its operands, the\n// handler of its row of opcodetable.OpcodeDefinitionTable, and reports false for\n// an opcode the core does not link (decision D21).\n")
+	b.WriteString("func CxLanguageOpcodeExecuteFon" + string(dispatchParameters) + " {\n\tswitch code {\n")
 	for _, row := range opcodetable.OpcodeDefinitionTable {
 		pkg, function, _ := goFunctionSplit(row.GoFunction)
-		if goFunctionPackages[pkg] == opcodetable.OpcodeGroupCore && row.GoFunction != "" {
+		if goFunctionPackages[pkg] == opcodetable.OpcodeGroupCxLanguage && row.GoFunction != "" {
 			fmt.Fprintf(&b, "\tcase %d:\n\t\t%s.%s(prgrm, inputs, outputs)\n", row.Code, pkg, function)
 		}
 	}

@@ -8,9 +8,9 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// timeSleep lowers time.Sleep to the wait command with the type of its i32
+// timeSleep lowers time.ClockMonotonicMillisecondsWaitFon to the wait command with the type of its i32
 // milliseconds in InstrM. False leaves the call to the old loop.
-func (s *state) timeSleep(code []ir.Instr, inputs []ast.CXTypeSignatureIndex) ([]ir.Instr, bool) {
+func (s *state) timeSleep(code []ir.CxIrInstruction, inputs []ast.CXTypeSignatureIndex) ([]ir.CxIrInstruction, bool) {
 	if len(inputs) != 1 {
 		return code, false
 	}
@@ -18,7 +18,7 @@ func (s *state) timeSleep(code []ir.Instr, inputs []ast.CXTypeSignatureIndex) ([
 	if reason != ReasonNone {
 		return code, false
 	}
-	in := ir.Instr{InstrOpcode: ir.OpcodeHostAbiClockMonotonicNanosecondsWait, InstrM: uint32(valuetypes.I32)}
+	in := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeHostAbiClockMonotonicWaitNanoseconds, CxIrInstructionM: uint32(valuetypes.CxTypeCodeI32)}
 	operandSet(s.stateProgram, &in, 0, milliseconds)
 	return append(lowered, in), true
 }

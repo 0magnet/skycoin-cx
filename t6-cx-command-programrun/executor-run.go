@@ -35,53 +35,53 @@ const ExecutorOutputSizeBytes = 64 << 10
 // every function lowered, there is a main function, and the frames of *init
 // and main fit the stack, which the old loop checks only for main. Otherwise
 // it returns why not.
-func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failure, outside ExecutorVmRefusalText) {
-	image, failures = lower.Program(prgrm)
+func ExecutorLower(prgrm *ast.CXProgram) (image ir.CxIrImage, failures []lower.CxIrFunctionLowerFailure, outside ExecutorVmRefusalText) {
+	image, failures = lower.CxAstToCxIrImageConvertFof(prgrm)
 	return executorLowerCheck(prgrm, image, failures)
 }
 
 // ExecutorLowerWithOldLoopOperators is ExecutorLower for a run of prgrm in
-// this process, with lower.ProgramWithOldLoopOperators. The image may run
+// this process, with lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof. The image may run
 // operators of prgrm on the old loop, so only ExecutorVmRunMachine with prgrm
 // runs it.
-func ExecutorLowerWithOldLoopOperators(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failure, outside ExecutorVmRefusalText) {
-	image, failures = lower.ProgramWithOldLoopOperators(prgrm)
+func ExecutorLowerWithOldLoopOperators(prgrm *ast.CXProgram) (image ir.CxIrImage, failures []lower.CxIrFunctionLowerFailure, outside ExecutorVmRefusalText) {
+	image, failures = lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof(prgrm)
 	return executorLowerCheck(prgrm, image, failures)
 }
 
 // executorLowerCheck is the check of ExecutorLower on a lowered image.
-func executorLowerCheck(prgrm *ast.CXProgram, image ir.Image, failures []lower.Failure) (ir.Image, []lower.Failure, ExecutorVmRefusalText) {
+func executorLowerCheck(prgrm *ast.CXProgram, image ir.CxIrImage, failures []lower.CxIrFunctionLowerFailure) (ir.CxIrImage, []lower.CxIrFunctionLowerFailure, ExecutorVmRefusalText) {
 	switch {
 	case len(failures) > 0:
 		return image, failures, executorFailureDescribe(prgrm, failures[0])
-	case image.ImageEntryMain == ir.ImageFuncNone:
+	case image.CxIrImageEntryMain == ir.CxIrImageFunctionIndexNone:
 		return image, failures, "no main function"
 	}
-	entries := uint64(image.ImageFuncs[image.ImageEntryMain].FuncFrameSizeBytes)
-	if image.ImageEntryInit != ir.ImageFuncNone {
-		entries += uint64(image.ImageFuncs[image.ImageEntryInit].FuncFrameSizeBytes)
+	entries := uint64(image.CxIrImageFunctions[image.CxIrImageEntryMain].CxIrFunctionFrameSizeBytes)
+	if image.CxIrImageEntryInit != ir.CxIrImageFunctionIndexNone {
+		entries += uint64(image.CxIrImageFunctions[image.CxIrImageEntryInit].CxIrFunctionFrameSizeBytes)
 	}
-	if entries > uint64(image.ImageStackSizeBytes) {
+	if entries > uint64(image.CxIrImageStackSizeBytes) {
 		return image, failures, "the frames of *init and main do not fit the stack"
 	}
 	return image, failures, ""
 }
 
 // executorFailureDescribe names the reason and function of a failure.
-func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) ExecutorVmRefusalText {
-	description := ExecutorVmRefusalText(lower.ReasonNames[failure.FailureReason])
-	if failure.FailureReason == lower.ReasonOperationRefused {
-		return description + ", " + ExecutorVmRefusalText(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
+func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.CxIrFunctionLowerFailure) ExecutorVmRefusalText {
+	description := ExecutorVmRefusalText(lower.ReasonNames[failure.CxIrFunctionLowerFailureReason])
+	if failure.CxIrFunctionLowerFailureReason == lower.ReasonOperationRefused {
+		return description + ", " + ExecutorVmRefusalText(opcodetable.LibraryOperationName(int(failure.CxIrFunctionLowerFailureOpcode)))
 	}
-	if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
-		if function := ast.ExtensionFunctionOf(int(failure.FailureOpcode)); function != nil {
+	if failure.CxIrFunctionLowerFailureReason == lower.ReasonOpcodeOutsideSubset {
+		if function := ast.ExtensionFunctionOf(int(failure.CxIrFunctionLowerFailureOpcode)); function != nil {
 			description += " " + ExecutorVmRefusalText(function.ExtensionFunctionName)
 		}
-		if row, found := opcodetable.OpcodeLifecycleLiveByCode(int(failure.FailureOpcode)); found {
+		if row, found := opcodetable.OpcodeLifecycleLiveByCode(int(failure.CxIrFunctionLowerFailureOpcode)); found {
 			description += " " + ExecutorVmRefusalText(row.BuiltinName)
 		}
 	}
-	return description + " in " + ExecutorVmRefusalText(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionGet(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid))
+	return description + " in " + ExecutorVmRefusalText(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(prgrm.CXProgramFunctionSlotGid(failure.CxIrFunctionLowerFailureFunction)).NameGid))
 }
 
 // ExecutorVmRun runs image on vm as execute.RunCompiled and runProgram run
@@ -89,29 +89,29 @@ func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) Execut
 // CXAssert after a failed test, or the code of a runtime error, which it
 // prints like printer.RuntimeErrorPrint.
 // cxArgs become os.Args before main, as on the old loop.
-func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) int32 {
+func ExecutorVmRun(prgrm *ast.CXProgram, image *ir.CxIrImage, cxArgs []string) int32 {
 	return ExecutorVmRunMachine(prgrm, executorVmMachineMake(prgrm, image, cxArgs))
 }
 
 // executorVmMachineMake returns a machine for image with cxArgs as os.Args.
-func executorVmMachineMake(prgrm *ast.CXProgram, image *ir.Image, cxArgs []string) *vm.Machine {
-	machine := vm.MachineNew(image, ExecutorOutputSizeBytes)
-	if image.ImageHeapSizeBytes != 0 {
+func executorVmMachineMake(prgrm *ast.CXProgram, image *ir.CxIrImage, cxArgs []string) *vm.CxIrVirtualMachine {
+	machine := vm.CxIrVirtualMachineMakeFof(image, ExecutorOutputSizeBytes)
+	if image.CxIrImageHeapSizeBytes != 0 {
 		// os.Args lives on the heap, so only an image with one reads it.
-		machine.MachineArgumentsAddress = lower.OsArgsAddress(prgrm)
+		machine.CxIrVirtualMachineArgumentsAddress = lower.OsArgsAddress(prgrm)
 		for _, argument := range cxArgs {
-			machine.MachineArguments = append(machine.MachineArguments, []byte(argument))
+			machine.CxIrVirtualMachineArguments = append(machine.CxIrVirtualMachineArguments, []byte(argument))
 		}
 	}
-	if ir.ImageCompilerEnabled(image) {
-		machine.MachineCompiler = compileropcodes.VmOpcodeRun
+	if ir.CxIrImageCompilerPackageEnabledCheckFof(image) {
+		machine.CxIrVirtualMachineCompiler = compileropcodes.LibraryStateOf(prgrm).VmOpcodeRun
 	}
 	return machine
 }
 
 // ExecutorVmRunMachine runs the image of machine from a reset machine, see
 // ExecutorVmRun. A wait for a time blocks the caller.
-func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
+func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine) int32 {
 	progress := ExecutorRunProgress{executorRunProgressProgram: prgrm, executorRunProgressMachine: machine}
 	progress.executorRunProgressVmPrepare()
 	if progress.executorRunProgressLibrariesEnd != nil {
@@ -127,61 +127,61 @@ func ExecutorVmRunMachine(prgrm *ast.CXProgram, machine *vm.Machine) int32 {
 // executorHeapCollector collects the heap of a vm run of prgrm with the roots
 // the old loop would use: the globals and the frames of the machine.
 func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
-	var machine *vm.Machine
+	var machine *vm.CxIrVirtualMachine
 	frameAt := func(i int) (uint32, uint32) {
-		if uint32(i) < machine.MachineDepth {
-			frame := &machine.MachineFrames[i]
-			return frame.FrameFunction, frame.FramePointer
+		if uint32(i) < machine.CxIrVirtualMachineDepth {
+			frame := &machine.CxIrVirtualMachineFrames[i]
+			return frame.CxIrVirtualMachineCallFrameFunction, frame.CxIrVirtualMachineCallFramePointer
 		}
-		return machine.MachineFunction, machine.MachineFramePointer
+		return machine.CxIrVirtualMachineFunction, machine.CxIrVirtualMachineFramePointer
 	}
-	return func(running *vm.Machine) valuetypes.Pointer {
+	return func(running *vm.CxIrVirtualMachine) valuetypes.CxMemoryAddress {
 		machine = running
-		image := running.MachineImage
-		heapStart := ir.ImageDataEnd(image)
-		memory := running.MachineMemory[:heapStart+image.ImageHeapSizeBytes]
-		return ast.GarbageCollectorVmCollect(prgrm, memory, valuetypes.Pointer(heapStart), running.MachineHeapPointer, int(running.MachineDepth)+1, frameAt)
+		image := running.CxIrVirtualMachineImage
+		heapStart := ir.CxIrImageHeapStartReadFof(image)
+		memory := running.CxIrVirtualMachineMemory[:heapStart+image.CxIrImageHeapSizeBytes]
+		return ast.GarbageCollectorVmCollect(prgrm, memory, valuetypes.CxMemoryAddress(heapStart), running.CxIrVirtualMachineHeapPointer, int(running.CxIrVirtualMachineDepth)+1, frameAt)
 	}
 }
 
 // executorVmStopServe serves stop. A full output is handed to writer, and every
 // other stop waits until the output is written, so an error or a failed test
-// prints after it. ended is an os.Exit or a stop of the run, which end it with
+// prints after it. ended is an os.CxIrRunExitFon or a stop of the run, which end it with
 // its code. Any other code than CXSuccess ends the run too.
-func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.Machine, writer *output.Writer, stop vm.Stop) (code int32, ended bool) {
-	if stop == vm.StopOutputFull {
-		writer.WriterHandOff(machine.MachineOutput)
+func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine, writer *output.CxIrRunOutputWriter, stop vm.CxIrRunStopCode) (code int32, ended bool) {
+	if stop == vm.CxIrRunStopCodeOutputFull {
+		writer.CxIrRunOutputWriterBytesWriteFon(machine.CxIrVirtualMachineOutput)
 	} else {
-		writer.WriterFlush(machine.MachineOutput)
+		writer.CxIrRunOutputWriterFlushFon(machine.CxIrVirtualMachineOutput)
 	}
-	machine.MachineOutput = machine.MachineOutput[:0]
+	machine.CxIrVirtualMachineOutput = machine.CxIrVirtualMachineOutput[:0]
 	switch {
-	case stop == vm.StopReturn:
+	case stop == vm.CxIrRunStopCodeReturn:
 		return valuetypes.CXSuccess, false
-	case stop == vm.StopProgramExit:
-		return machine.MachineExitCode, true
-	case stop == vm.StopProgramStopped:
+	case stop == vm.CxIrRunStopCodeExit:
+		return machine.CxIrVirtualMachineExitCode, true
+	case stop == vm.CxIrRunStopCodeStopRequest:
 		return valuetypes.CXRuntimeStopped, true
-	case stop == vm.StopTestFailed:
+	case stop == vm.CxIrRunStopCodeTestFailed:
 		printer.VmTestFailureWrite(prgrm.ProgramStdoutWriterOf(), machine)
-	case stop == vm.StopOldLoopOperatorFault:
-		prgrm.CxRunState.CxRunStateCodeSet(prgrm.RuntimeErrorRunStateCode())
+	case stop == vm.CxIrRunStopCodeOldLoopOperatorFault:
+		prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(prgrm.RuntimeErrorRunStateCode())
 		printer.VmErrorPrint(prgrm, machine, stop)
-		return int32(prgrm.RuntimeError.RuntimeErrorRecordCode), true
-	case !vm.Resumable(stop):
+		return int32(prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordCode), true
+	case !vm.CxIrRunStopCodeResumableCheckFof(stop):
 		printer.VmErrorPrint(prgrm, machine, stop)
-		return vm.StopExitCodes[stop], true
+		return vm.CxIrRunStopExitCodes[stop], true
 	}
 	return valuetypes.CXSuccess, false
 }
 
 // executorWriter returns the writer of mode for a run of prgrm, made at the
 // first run of prgrm in mode, so a run allocates nothing (decision D142).
-func executorWriter(prgrm *ast.CXProgram, mode output.Mode) *output.Writer {
-	if prgrm.ProgramVmOutputWriters[mode] == nil {
-		prgrm.ProgramVmOutputWriters[mode] = output.WriterNew(&executorStdout{executorStdoutProgram: prgrm}, mode)
+func executorWriter(prgrm *ast.CXProgram, mode output.CxIrRunOutputMode) *output.CxIrRunOutputWriter {
+	if prgrm.ProgramRun.CxIrRunVmOutputWriters[mode] == nil {
+		prgrm.ProgramRun.CxIrRunVmOutputWriters[mode] = output.CxIrRunOutputWriterMakeFon(&executorStdout{executorStdoutProgram: prgrm}, mode)
 	}
-	return prgrm.ProgramVmOutputWriters[mode]
+	return prgrm.ProgramRun.CxIrRunVmOutputWriters[mode]
 }
 
 // ExecutorMemoryLimitsClamp keeps the heap and stack sizes below
@@ -212,7 +212,7 @@ func ExecutorRun(prgrm *ast.CXProgram, executor ast.CompileTargetExecutorName, c
 // to the image cx build --target=image writes, which the compiler library
 // builds too (decision D152). When the program has no image it returns why
 // and the exit code of cx build.
-func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorImageRefusalText, code int32) {
+func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.CxIrImage, problem ExecutorImageRefusalText, code int32) {
 	core.LibrariesEnabledResolve(prgrm)
 	for library, enabled := range prgrm.ProgramLibrariesEnabled {
 		prgrm.ProgramLibrariesEnabled[library] = enabled && prgrm.ProgramLibrariesUsed[library]
@@ -220,8 +220,7 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorI
 			prgrm.ProgramOperationsEnabled.OpcodeSetLibraryRemove(library)
 		}
 	}
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
-	prgrm.CxIrState.StringPool.StringPoolFreeze()
+	prgrm.CXProgramCompileEndFon()
 	if refused := core.OperationRefused(prgrm); refused != 0 {
 		return image, ExecutorImageRefusalText(core.OperationRefusalLine(prgrm, refused)), valuetypes.CXRuntimeLibraryDisabled
 	}
@@ -229,7 +228,7 @@ func ExecutorImageBuild(prgrm *ast.CXProgram) (image ir.Image, problem ExecutorI
 	if outside != "" {
 		return image, "cannot run on vm: " + ExecutorImageRefusalText(outside), valuetypes.CXRuntimeNotImplemented
 	}
-	if image.ImageHeapSizeBytes != 0 {
+	if image.CxIrImageHeapSizeBytes != 0 {
 		return image, ExecutorImageHeapRefusal, valuetypes.CXRuntimeNotImplemented
 	}
 	return image, "", valuetypes.CXSuccess
@@ -243,13 +242,13 @@ func LibrariesPrepare(prgrm *ast.CXProgram) {
 	reflectopcodes.LibraryPrepare(prgrm)
 	if core.LibrariesActive(prgrm)[opcodetable.LibraryCodeCxir] || compilerActive {
 		// The old loop reads the image vm would run, lowered once here (D153).
-		var current *ir.Image
+		var current *ir.CxIrImage
 		if image, _, outside := ExecutorLower(prgrm); outside == "" {
 			current = &image
 		}
 		cxiropcodes.LibraryPrepare(prgrm, current, &prgrm.ProgramOperationsEnabled)
 	}
 	if compilerActive {
-		compileropcodes.LibraryPrepare(&prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, prgrm.ProgramReflectTableOf().ReflectTableBytes, cxiropcodes.LibraryStateOf(prgrm).LibraryImageStore)
+		compileropcodes.LibraryPrepare(prgrm, &prgrm.ProgramOperationsEnabled, prgrm.ProgramOutputMode, prgrm.ProgramReflectTableOf().ReflectTableBytes, cxiropcodes.LibraryStateOf(prgrm).LibraryImageStore)
 	}
 }

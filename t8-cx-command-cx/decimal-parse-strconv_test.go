@@ -12,7 +12,7 @@ import (
 	interpreter "github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 )
 
-// decimalParseCases are the texts the string.ParseDecimal operations are
+// decimalParseCases are the texts the decimal string conversions are
 // checked with against strconv.ParseInt and strconv.ParseUint.
 var decimalParseCases = []string{
 	"", "0", "7", "-7", "+7", "-", "+", "--1", "1_000", "0x10", " 1", "1 ", "12a", "007", "-0", "1:", "/1",
@@ -22,7 +22,7 @@ var decimalParseCases = []string{
 	"18446744073709551615", "18446744073709551616", "99999999999999999999999",
 }
 
-// decimalParseOperation is one string.ParseDecimal operation, the CX type it
+// decimalParseOperation is one decimal string conversion, the CX type it
 // returns, its size in bits and whether it is signed.
 type decimalParseOperation struct {
 	operationTypeName string
@@ -36,9 +36,9 @@ var decimalParseOperations = []decimalParseOperation{
 }
 
 // decimalParseOperationName returns the CX name of the operation, such as
-// string.ParseDecimalUI16.
+// string.DecimalStringToUi16ConvertFof.
 func decimalParseOperationName(operation decimalParseOperation) string {
-	return "string.ParseDecimal" + strings.ToUpper(operation.operationTypeName)
+	return "string.DecimalStringTo" + strings.ToUpper(operation.operationTypeName[:1]) + operation.operationTypeName[1:] + "ConvertFof"
 }
 
 // decimalParseExpected returns the text strconv parses text to for the
@@ -53,10 +53,11 @@ func decimalParseExpected(operation decimalParseOperation, text string) (string,
 }
 
 // TestFunctionalStringParseDecimalAgreesWithStrconv runs each
-// string.ParseDecimal operation on edge cases. A text strconv parses prints
+// decimal string conversion on edge cases. A text strconv parses prints
 // the same number, on the old loop and, for i32 and i64, on vm. A text
 // strconv refuses ends the run with a runtime error.
 func TestFunctionalStringParseDecimalAgreesWithStrconv(t *testing.T) {
+	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	for _, operation := range decimalParseOperations {
 		operationName := decimalParseOperationName(operation)
 		var valid, want, refused []string
@@ -98,15 +99,15 @@ func TestFunctionalStringParseDecimalAgreesWithStrconv(t *testing.T) {
 				}
 			}
 		}
-		initProgram()
+		initProgram(compileState)
 		for _, text := range refused {
 			discardStdout(t)
 			refusedSource := fmt.Sprintf("package main\n\nimport \"sys/string\"\n\nfunc main() {\n\t%s.print(%s(%q))\n}\n", operation.operationTypeName, operationName, text)
-			compileRunSources(t, []string{"refused.cx"}, []string{refusedSource})
-			if err := interpreter.RunCompiled(astbuild.AST, 0, nil); err != nil {
+			compileRunSources(t, compileState, []string{"refused.cx"}, []string{refusedSource})
+			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				t.Fatalf("%s(%q): run returned %v", operationName, text, err)
 			}
-			if !astbuild.AST.RuntimeError.RuntimeErrorRecordRaised {
+			if !compileState.CxCompileStateAst.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 				t.Errorf("%s(%q) ran without a runtime error, strconv refuses it", operationName, text)
 			}
 		}
