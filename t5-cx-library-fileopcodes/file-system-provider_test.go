@@ -67,6 +67,17 @@ func fileScriptSteps() []fileScriptStep {
 		{hostcommand.HostCommandFileRemoveMakeFof([]byte("d")), none},
 		{hostcommand.HostCommandWorkingDirectoryReadMakeFof(), none},
 		{hostcommand.HostCommand{HostCommandTypeCode: hostcommand.HostCommandTypeCodeNetSocketEventBatchUpdate}, none},
+		{hostcommand.HostCommandFileOpenMakeFof([]byte("offset"), hostcommand.HostCommandFileOpenModeCreate), none},
+		{hostcommand.HostCommandFileWriteMakeFof(0, []byte("ab")), 38},
+		{hostcommand.HostCommandFileWriteAtOffsetMakeFof(0, 4, []byte("ef")), 38},
+		{hostcommand.HostCommandFileReadAtOffsetMakeFof(0, 0, make([]byte, 6)), 38},
+		{hostcommand.HostCommandFileReadAtOffsetMakeFof(0, 5, make([]byte, 6)), 38},
+		{hostcommand.HostCommandFileReadAtOffsetMakeFof(0, 6, make([]byte, 6)), 38},
+		{hostcommand.HostCommandFileReadAtOffsetMakeFof(0, -1, make([]byte, 6)), 38},
+		{hostcommand.HostCommandFileWriteAtOffsetMakeFof(0, -1, []byte("x")), 38},
+		{hostcommand.HostCommandFileSeekMakeFof(0, 0, io.SeekCurrent), 38},
+		{hostcommand.HostCommandFileCloseMakeFof(0), 38},
+		{hostcommand.HostCommandFileWriteAtOffsetMakeFof(0, 0, []byte("x")), 38},
 	}
 }
 
@@ -144,6 +155,9 @@ func TestFunctionalFileSystemProviderBackingsAgree(t *testing.T) {
 		"FileRead worked=true resource=0 integers=[0 0 0 0] bytes=\"hello\\r\\nworld\\a\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n",
 		"DirectoryEntriesRead worked=true resource=0 integers=[0 0 0 0] bytes=\"a.bin\\ne/\\n\"\n",
 		"FileSeek worked=true resource=0 integers=[20 0 0 0] bytes=\"\"\n",
+		"FileReadAtOffset worked=true resource=0 integers=[6 0 0 0] bytes=\"ab\\x00\\x00ef\"\n",
+		"FileReadAtOffset worked=false resource=0 integers=[1 0 0 0] bytes=\"f\"\n",
+		"FileSeek worked=true resource=0 integers=[2 0 0 0] bytes=\"\"\n",
 	} {
 		if !strings.Contains(want, line) {
 			t.Errorf("the transcript lacks %q:\n%s", line, want)

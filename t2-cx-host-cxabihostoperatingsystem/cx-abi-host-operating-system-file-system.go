@@ -51,12 +51,7 @@ func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileCloseFon
 
 // CxAbiHostFileSystemFileBytesReadFon reads from position on into target in place.
 func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileBytesReadFon(resource int64, position int64, target []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	if commandError := store.commandRun(hostcommand.HostCommandFileSeekMakeFof(resource, position, io.SeekStart)); commandError != cxabi.CxAbiCommandStructErrorCodeNone {
-		return 0, commandError
-	}
-	read := hostcommand.HostCommandFileReadMakeFof(resource, int64(len(target)))
-	read.HostCommandTarget = target
-	commandError := store.commandRun(read)
+	commandError := store.commandRun(hostcommand.HostCommandFileReadAtOffsetMakeFof(resource, position, target))
 	if commandError == fileErrorEndOfFile {
 		commandError = cxabi.CxAbiCommandStructErrorCodeNone
 	}
@@ -65,16 +60,13 @@ func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileBytesRea
 
 // CxAbiHostFileSystemFileBytesWriteFon writes content from position on.
 func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileBytesWriteFon(resource int64, position int64, content []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	return store.bytesWrite(resource, position, io.SeekStart, content)
+	commandError := store.commandRun(hostcommand.HostCommandFileWriteAtOffsetMakeFof(resource, position, content))
+	return store.cxAbiHostOperatingSystemFileSystemResult.HostCommandResultIntegers[0], commandError
 }
 
 // CxAbiHostFileSystemFileBytesAppendFon writes content at the end of the file.
 func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileBytesAppendFon(resource int64, content []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	return store.bytesWrite(resource, 0, io.SeekEnd, content)
-}
-
-func (store *cxAbiHostOperatingSystemFileSystem) bytesWrite(resource int64, position int64, whence int64, content []byte) (int64, cxabi.CxAbiCommandStructErrorCode) {
-	if commandError := store.commandRun(hostcommand.HostCommandFileSeekMakeFof(resource, position, whence)); commandError != cxabi.CxAbiCommandStructErrorCodeNone {
+	if commandError := store.commandRun(hostcommand.HostCommandFileSeekMakeFof(resource, 0, io.SeekEnd)); commandError != cxabi.CxAbiCommandStructErrorCodeNone {
 		return 0, commandError
 	}
 	commandError := store.commandRun(hostcommand.HostCommandFileWriteMakeFof(resource, content))

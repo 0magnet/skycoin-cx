@@ -135,7 +135,13 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
 - A file opened with append access is written at its end, and
   `input_os_file_write_first_byte_offset_from_file_start` must be 0.
 - A program holds at most 256 of these files open. They close when it ends.
-- `sys/os` has other numbers for its open files. Do not pass one of them to a command.
+- `sys/os` has other numbers for its open files. Do not pass one of them to a command, and
+  no OS file descriptor to `sys/os`.
+- A command takes its offset from its struct and does not use the position that
+  `os.FileDescriptorOffsetSetFon` sets. A read or write at an offset leaves this position as it
+  is. `os-file-descriptor_read-file-byte-count` and a write to a file opened with append access
+  move it to the end. Only a program that guesses the number of `sys/os` for the file sees
+  this.
 - `os-file-descriptor_sync-written-bytes-to-disk` returns when the disk has the bytes that were
   written. For files in memory it only checks the descriptor.
 

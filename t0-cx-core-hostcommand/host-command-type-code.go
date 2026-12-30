@@ -20,6 +20,10 @@ const (
 	HostCommandTypeCodeDirectoryTreeRemove  HostCommandTypeCode = 109
 	HostCommandTypeCodeDirectoryEntriesRead HostCommandTypeCode = 110
 	HostCommandTypeCodeWorkingDirectoryRead HostCommandTypeCode = 111
+	// HostCommandTypeCodeFileReadAtOffset and HostCommandTypeCodeFileWriteAtOffset leave the
+	// position of the file as it is.
+	HostCommandTypeCodeFileReadAtOffset  HostCommandTypeCode = 112
+	HostCommandTypeCodeFileWriteAtOffset HostCommandTypeCode = 113
 
 	HostCommandTypeCodeNetSocketEventBatchUpdate HostCommandTypeCode = 201
 	HostCommandTypeCodeNetTCPListen              HostCommandTypeCode = 202

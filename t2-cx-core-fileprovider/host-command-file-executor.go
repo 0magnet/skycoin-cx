@@ -88,13 +88,21 @@ func (provider *HostCommandFileExecutor) HostCommandExecutorCommandExecuteFon(co
 			return
 		}
 		provider.fileRead(command, commandResult)
-	case hostcommand.HostCommandTypeCodeFileWrite:
+	case hostcommand.HostCommandTypeCodeFileReadAtOffset:
+		provider.fileRead(command, commandResult)
+	case hostcommand.HostCommandTypeCodeFileWrite, hostcommand.HostCommandTypeCodeFileWriteAtOffset:
 		_, file := provider.hostCommandFileExecutorFileOf(command.HostCommandResource)
 		if file == nil {
 			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeResourceNotOpen)
 			return
 		}
-		written, err := file.Write(command.HostCommandBytes)
+		var written int
+		var err error
+		if command.HostCommandTypeCode == hostcommand.HostCommandTypeCodeFileWrite {
+			written, err = file.Write(command.HostCommandBytes)
+		} else {
+			written, err = fileWriteAtOffset(file, command.HostCommandBytes, command.HostCommandIntegers[0])
+		}
 		commandResult.HostCommandResultIntegers[0] = int64(written)
 		if err != nil {
 			hostCommandFileExecutorFail(commandResult, sandbox.FileErrorCodeFileSystemCallFailure)
@@ -194,7 +202,7 @@ func (provider *HostCommandFileExecutor) fileReadWhole(command *hostcommand.Host
 }
 
 // fileRead reads exactly the count of command, as binary.Read did before
-// commands: io.ReadFull, so a short read fails.
+// commands, so a short read fails. A read at an offset gives the same.
 func (provider *HostCommandFileExecutor) fileRead(command *hostcommand.HostCommand, commandResult *hostcommand.HostCommandResult) {
 	_, file := provider.hostCommandFileExecutorFileOf(command.HostCommandResource)
 	if file == nil {
@@ -216,7 +224,13 @@ func (provider *HostCommandFileExecutor) fileRead(command *hostcommand.HostComma
 		buffer = make([]byte, hostCommandFileExecutorReadKeep)
 		provider.hostCommandFileExecutorRead = buffer
 	}
-	read, err := io.ReadFull(file, buffer[:count])
+	var read int
+	var err error
+	if command.HostCommandTypeCode == hostcommand.HostCommandTypeCodeFileRead {
+		read, err = io.ReadFull(file, buffer[:count])
+	} else {
+		read, err = file.ReadAt(buffer[:count], command.HostCommandIntegers[1])
+	}
 	commandResult.HostCommandResultIntegers[0] = int64(read)
 	commandResult.HostCommandResultBytes = buffer[:read]
 	switch {

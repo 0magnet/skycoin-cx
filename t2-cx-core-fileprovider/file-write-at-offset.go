@@ -1,0 +1,28 @@
+package fileprovider
+
+import (
+	"io"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+)
+
+// fileWriteAtOffset writes content at offset and leaves the position of file. WriteAt of Go does
+// not count the bytes before an error, such as a full disk, so a failed one is written again.
+func fileWriteAtOffset(file filetable.HostOpenFile, content []byte, offset int64) (int, error) {
+	written, writeError := file.WriteAt(content, offset)
+	if writeError == nil {
+		return written, nil
+	}
+	position, err := file.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return written, writeError
+	}
+	if _, err := file.Seek(offset, io.SeekStart); err != nil {
+		return written, writeError
+	}
+	written, writeError = file.Write(content)
+	if _, err := file.Seek(position, io.SeekStart); writeError == nil {
+		writeError = err
+	}
+	return written, writeError
+}

@@ -31,9 +31,9 @@ func HostTraceHostCommandTextAppendFon(buffer []byte, sequence uint64, entry *Ho
 	switch command.HostCommandTypeCode {
 	case hostcommand.HostCommandTypeCodeFileOpen:
 		mode, resource = command.HostCommandIntegers[0], entryResult.HostCommandResultResource
-	case hostcommand.HostCommandTypeCodeFileRead:
+	case hostcommand.HostCommandTypeCodeFileRead, hostcommand.HostCommandTypeCodeFileReadAtOffset:
 		count, resourceNamed = int64(len(entryResult.HostCommandResultBytes)), len(command.HostCommandBytes) == 0
-	case hostcommand.HostCommandTypeCodeFileWrite:
+	case hostcommand.HostCommandTypeCodeFileWrite, hostcommand.HostCommandTypeCodeFileWriteAtOffset:
 		count = int64(len(command.HostCommandBytes))
 	case hostcommand.HostCommandTypeCodeFileClose, hostcommand.HostCommandTypeCodeFileSeek, hostcommand.HostCommandTypeCodeFileSync:
 	default:
