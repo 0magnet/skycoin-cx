@@ -13,8 +13,7 @@ A CX name cannot hold a hyphen, so the package is `cx_host_abi` and
 
 A function takes the inputs of its command in order and returns the outputs and then
 the error. The bytes of `string_create` are a `str`, which gives their count too. Those of
-a command whose name ends in `command-struct` are a `ui8` array or slice. A function with a
-slice there runs on the old loop.
+a command whose name ends in `command-struct` are a `ui8` array or a `[]ui8` slice.
 
 ## Struct
 
@@ -227,6 +226,9 @@ it printed in the run that wrote the file.
 A replay stops with a runtime error at the first command that differs, and says
 which one. It fails as well when the program ends before the file does. A
 file that was cut off, because its run was killed, is refused.
+
+`--host-abi-record` creates the file when the program starts. A program that does not
+compile, or that `--executor=vm` refuses, leaves no file and does not change an older one.
 
 Only commands of the host ABI are in the file. A program that also calls `sys/os`,
 `sys/time` or the `rand` functions, or reads its input with `read()` or
