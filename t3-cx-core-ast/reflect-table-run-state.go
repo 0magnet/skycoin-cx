@@ -15,7 +15,7 @@ func (state *ReflectTableRunState) LibraryStateRelease() {
 
 // ProgramReflectTableSet gives the run of prgrm its type table.
 func (prgrm *CXProgram) ProgramReflectTableSet(table ReflectTable) {
-	library := &prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect]
+	library := &prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect]
 	state, found := (*library).(*ReflectTableRunState)
 	if !found {
 		state = &ReflectTableRunState{}
@@ -27,7 +27,7 @@ func (prgrm *CXProgram) ProgramReflectTableSet(table ReflectTable) {
 // ProgramReflectTableOf returns the type table of the run of prgrm, an empty
 // one when it has none.
 func (prgrm *CXProgram) ProgramReflectTableOf() ReflectTable {
-	state, found := prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect].(*ReflectTableRunState)
+	state, found := prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect].(*ReflectTableRunState)
 	if !found {
 		return ReflectTable{}
 	}

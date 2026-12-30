@@ -217,7 +217,7 @@ Five error records exist.
   `CompileErrorCodeNil` and `CompileErrorCodeEnd` is one past the last code.
   The records are kept in a `CompileErrorList` in `CxIrState.CompileErrorList`.
 - `RuntimeErrorRecord` in `t3-cx-core-ast/runtime-error-record.go` holds the runtime error of the
-  old loop in `CXProgram.RuntimeError`. Its code is a `CX_RUNTIME_*` or
+  old loop in `CxIrRun.CxIrRunRuntimeError`. Its code is a `CX_RUNTIME_*` or
   `CX_ASSERT` exit code from `t0-cx-core-valuetypes`, and it also keeps the panic value,
   the call stack position and the expression index.
 - `CXProgramLookupError` in `t3-cx-core-ast/cx-program-lookup-error.go` is a
@@ -389,7 +389,7 @@ or lexer message that has no code of its own is the operand of
 
 A runtime error is data until the run has returned. The old loop records the
 exit code, the panic value and the call stack position in a
-`RuntimeErrorRecord` in `CXProgram.RuntimeError`, and vm returns a `Stop`. Package
+`RuntimeErrorRecord` in `CxIrRun.CxIrRunRuntimeError`, and vm returns a `Stop`. Package
 `t4-cx-runtime-printer` then prints the text and the caller exits with the
 code, see #413. The old loop raises a runtime error with
 `ast.RuntimeFaultRaise`, which records it, and the opcode returns. The loop

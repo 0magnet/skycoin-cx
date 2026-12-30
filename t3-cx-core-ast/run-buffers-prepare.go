@@ -1,6 +1,6 @@
 package ast
 
-// ProgramFormatBufferSizeBytes is the capacity ProgramFormatBuffer starts with. A
+// ProgramFormatBufferSizeBytes is the capacity CxIrRunFormatBuffer starts with. A
 // longer print grows it once, and the program keeps the larger buffer.
 const ProgramFormatBufferSizeBytes = 4096
 
@@ -17,18 +17,18 @@ type CXCallbackValues struct {
 // format buffer ProgramFormatBufferSizeBytes bytes.
 func (cxprogram *CXProgram) RunBuffersPrepare() {
 	inputCount, outputCount := cxprogram.runBuffersArity()
-	if len(cxprogram.ProgramInputValues) < inputCount {
-		cxprogram.ProgramInputValues = make([]CXValue, inputCount)
+	if len(cxprogram.ProgramRun.CxIrRunInputValues) < inputCount {
+		cxprogram.ProgramRun.CxIrRunInputValues = make([]CXValue, inputCount)
 	}
-	if len(cxprogram.ProgramOutputValues) < outputCount {
-		cxprogram.ProgramOutputValues = make([]CXValue, outputCount)
+	if len(cxprogram.ProgramRun.CxIrRunOutputValues) < outputCount {
+		cxprogram.ProgramRun.CxIrRunOutputValues = make([]CXValue, outputCount)
 	}
-	if len(cxprogram.ProgramCallbackValues) == 0 {
-		cxprogram.ProgramCallbackValues = make([]CXCallbackValues, 1)
+	if len(cxprogram.ProgramRun.CxIrRunCallbackValues) == 0 {
+		cxprogram.ProgramRun.CxIrRunCallbackValues = make([]CXCallbackValues, 1)
 	}
-	cxprogram.ProgramCallbackValues[0].callbackValuesSize(inputCount, outputCount)
-	if cap(cxprogram.ProgramFormatBuffer) < ProgramFormatBufferSizeBytes {
-		cxprogram.ProgramFormatBuffer = make([]byte, 0, ProgramFormatBufferSizeBytes)
+	cxprogram.ProgramRun.CxIrRunCallbackValues[0].callbackValuesSize(inputCount, outputCount)
+	if cap(cxprogram.ProgramRun.CxIrRunFormatBuffer) < ProgramFormatBufferSizeBytes {
+		cxprogram.ProgramRun.CxIrRunFormatBuffer = make([]byte, 0, ProgramFormatBufferSizeBytes)
 	}
 }
 
@@ -59,11 +59,11 @@ func (values *CXCallbackValues) callbackValuesSize(inputCount, outputCount int) 
 // adds a set for its depth the first time, which the program keeps.
 // VIOLATION VMALLOC-021: a callback inside a callback sizes the set of its depth once, #407.
 func (cxprogram *CXProgram) RunCallbackValues(depth int) *CXCallbackValues {
-	for len(cxprogram.ProgramCallbackValues) <= depth {
+	for len(cxprogram.ProgramRun.CxIrRunCallbackValues) <= depth {
 		inputCount, outputCount := cxprogram.runBuffersArity()
 		var values CXCallbackValues
 		values.callbackValuesSize(inputCount, outputCount)
-		cxprogram.ProgramCallbackValues = append(cxprogram.ProgramCallbackValues, values)
+		cxprogram.ProgramRun.CxIrRunCallbackValues = append(cxprogram.ProgramRun.CxIrRunCallbackValues, values)
 	}
-	return &cxprogram.ProgramCallbackValues[depth]
+	return &cxprogram.ProgramRun.CxIrRunCallbackValues[depth]
 }

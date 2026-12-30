@@ -343,10 +343,10 @@ func (state *LibraryState) LibraryStateRelease() {
 // LibraryStateOf returns the compiler library state of the run of prgrm, an
 // empty one when nothing prepared it.
 func LibraryStateOf(prgrm *ast.CXProgram) *LibraryState {
-	state, found := prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler].(*LibraryState)
+	state, found := prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler].(*LibraryState)
 	if !found {
 		state = &LibraryState{}
-		prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler] = state
+		prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeCompiler] = state
 	}
 	return state
 }

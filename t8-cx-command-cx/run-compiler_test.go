@@ -389,7 +389,7 @@ func TestFunctionalRunCompilerStatePerRun(t *testing.T) {
 	}
 	second.SourceFileAppend(secondStore, secondStore.CxIrImageStoreStringPoolTextAppendFon([]byte("ast.cx")), []byte(runCompilerAstSource), int32(len(runCompilerAstSource)))
 	secondAst := second.SourceParse(secondStore)
-	firstProgram.CxRunState.CxRunStateRelease()
+	firstProgram.ProgramRun.CxIrRunState.CxRunStateRelease()
 	if secondAst <= 0 || second.CxCompilerAstErrorCountReadFof(secondAst) != 0 {
 		t.Fatalf("the program of the second run has %d errors after the first run ended, want 0", second.CxCompilerAstErrorCountReadFof(secondAst))
 	}

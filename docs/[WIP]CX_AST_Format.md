@@ -117,7 +117,7 @@ The CX Runtime consists mainly of a [CXProgram](../t3-cx-core-ast/cx-program_def
 * Additionally, a CXProgram stores two arrays of CXArguments - Inputs and Outputs - which represent OS arguments and outputs.
 * A Version string and a CurrentPackage, used by the REPL and by the compiler
 * The full array of Packages (CXPackage) in the program (essentially the AST/IR)
-* ProgramHalted - is the program terminated?
+* CxIrRunHalted - is the program terminated?
 * CurrentPackage - the currently active package in the program. Used by REPL, Compiler.
 * AtomicOps  - Array of AtomicOp.
 * CxArgs - Array of CXArg.

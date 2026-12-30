@@ -59,8 +59,8 @@ func Library() extension.RegisteredLibraryDefinition {
    adapters and `FunctionVmRun` pass no `prgrm`, so a function that uses the
    state has a handler. A program that also calls a library without the flag
    still takes turns. A library that draws takes
-   `prgrm.ProgramTerminal.ScreenHost()` when it is not nil, the screen the host
-   gave this program. A handler that waits watches `prgrm.ProgramStopRequested`,
+   `prgrm.ProgramRun.CxIrRunTerminal.ScreenHost()` when it is not nil, the screen the host
+   gave this program. A handler that waits watches `prgrm.ProgramRun.CxIrRunStopRequested`,
    so a stop ends its wait.
 
 7. **Add structs** with a `LibraryPackageRegister` that calls

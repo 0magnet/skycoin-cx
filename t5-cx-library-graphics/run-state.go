@@ -46,7 +46,7 @@ type RunState struct {
 
 // runStateOf returns the graphics state of the run of prgrm, made at first use.
 func runStateOf(prgrm *ast.CXProgram) *RunState {
-	library := &prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeGraphics]
+	library := &prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeGraphics]
 	state, found := (*library).(*RunState)
 	if !found {
 		state = &RunState{}

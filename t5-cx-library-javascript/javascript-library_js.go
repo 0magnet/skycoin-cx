@@ -332,9 +332,9 @@ func opPromiseAwait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 		return nil
 	})
 	js.Global().Get("Promise").Call("resolve", valueOfReference(inputs[0].I32Get(prgrm))).Call("then", onFulfilled, onRejected)
-	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait)
+	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait)
 	<-settled
-	prgrm.CxRunState.CxRunStateCodeSet(previous)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
 	onFulfilled.Release()
 	onRejected.Release()
 	outputs[0].I32Set(prgrm, valueReferenceAdd(callResult))
@@ -359,9 +359,9 @@ func opFrameWait(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	} else {
 		js.Global().Call("setTimeout", callback, 16)
 	}
-	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeScreenFrameWait)
+	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeScreenFrameWait)
 	milliseconds := <-frame
-	prgrm.CxRunState.CxRunStateCodeSet(previous)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
 	callback.Release()
 	outputs[0].F64Set(prgrm, milliseconds)
 }

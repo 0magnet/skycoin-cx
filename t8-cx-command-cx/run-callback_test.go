@@ -45,8 +45,8 @@ func runCallbackPrepare(t testing.TB, compileState *astbuild.CxCompileState) (*a
 	prgrm := compileState.CxCompileStateAst
 	interpreter.RunPrepare(prgrm)
 	mainFn := runCallbackFunction(t, prgrm, "main")
-	prgrm.CallStack[0] = interpreter.CallMake(prgrm, prgrm.CXProgramFunctionGid(mainFn))
-	prgrm.CallStackTop = 0
+	prgrm.ProgramRun.CxIrRunCallStack[0] = interpreter.CallMake(prgrm, prgrm.CXProgramFunctionGid(mainFn))
+	prgrm.ProgramRun.CxIrRunCallStackTop = 0
 	prgrm.Stack.Pointer = mainFn.FrameSizeBytes
 	inputs := [][]byte{make([]byte, 4), make([]byte, 4)}
 	binary.LittleEndian.PutUint32(inputs[0], 3)
@@ -69,8 +69,8 @@ func TestFunctionalRunCallbackAllocs(t *testing.T) {
 	if allocs != 0 {
 		t.Errorf("%.0f allocations per callback, want 0", allocs)
 	}
-	if prgrm.CallStackTop != 0 || prgrm.Stack.Pointer != stackPointer || prgrm.ProgramCallbackDepth != 0 {
-		t.Errorf("after the callbacks: call %d, stack pointer %d, depth %d, want 0, %d, 0", prgrm.CallStackTop, prgrm.Stack.Pointer, prgrm.ProgramCallbackDepth, stackPointer)
+	if prgrm.ProgramRun.CxIrRunCallStackTop != 0 || prgrm.Stack.Pointer != stackPointer || prgrm.ProgramRun.CxIrRunCallbackDepth != 0 {
+		t.Errorf("after the callbacks: call %d, stack pointer %d, depth %d, want 0, %d, 0", prgrm.ProgramRun.CxIrRunCallStackTop, prgrm.Stack.Pointer, prgrm.ProgramRun.CxIrRunCallbackDepth, stackPointer)
 	}
 }
 

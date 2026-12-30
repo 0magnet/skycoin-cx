@@ -65,10 +65,10 @@ func (progress *ExecutorRunProgress) ExecutorRunProgressRunResumeFon() (exitCode
 // waits, 0 when it can go on.
 func (progress *ExecutorRunProgress) ExecutorRunProgressWaitNanosecondsRead() int64 {
 	prgrm := progress.executorRunProgressProgram
-	if progress.executorRunProgressEnded || prgrm.ProgramCxAbiCxIrRunHostReference == nil {
+	if progress.executorRunProgressEnded || prgrm.ProgramRun.CxIrRunHostReference == nil {
 		return 0
 	}
-	return prgrm.ProgramCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitNanosecondsReadFof()
+	return prgrm.ProgramRun.CxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitNanosecondsReadFof()
 }
 
 // executorRunProgressEnd keeps the exit code and closes what the run opened.
@@ -83,21 +83,21 @@ func (progress *ExecutorRunProgress) executorRunProgressEnd(exitCode int32) {
 
 func (progress *ExecutorRunProgress) executorRunProgressOldLoopContinue() {
 	prgrm := progress.executorRunProgressProgram
-	prgrm.ProgramTimeWaitReturns = true
+	prgrm.ProgramRun.CxIrRunTimeWaitReturns = true
 	err := interpreter.RunCompiled(prgrm, 0, progress.executorRunProgressArguments)
-	prgrm.ProgramTimeWaitReturns = false
+	prgrm.ProgramRun.CxIrRunTimeWaitReturns = false
 	switch {
 	case err != nil:
 		fmt.Fprintln(prgrm.ProgramStderrWriterOf(), "error:", err) //nolint:errcheck // the run has ended
 		progress.executorRunProgressEnd(valuetypes.CXInternalError)
-	case prgrm.ProgramExitCalled:
-		progress.executorRunProgressEnd(prgrm.ProgramExitCode)
-	case prgrm.ProgramStopped:
+	case prgrm.ProgramRun.CxIrRunExitCalled:
+		progress.executorRunProgressEnd(prgrm.ProgramRun.CxIrRunExitCode)
+	case prgrm.ProgramRun.CxIrRunStopped:
 		progress.executorRunProgressEnd(valuetypes.CXRuntimeStopped)
-	case prgrm.RuntimeError.RuntimeErrorRecordRaised:
+	case prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised:
 		progress.executorRunProgressEnd(int32(printer.RuntimeErrorPrint(prgrm)))
-	case prgrm.ProgramTimeWaiting:
-	case prgrm.ProgramAssertFailed:
+	case prgrm.ProgramRun.CxIrRunTimeWaiting:
+	case prgrm.ProgramRun.CxIrRunAssertFailed:
 		progress.executorRunProgressEnd(valuetypes.CXAssert)
 	default:
 		progress.executorRunProgressEnd(valuetypes.CXSuccess)

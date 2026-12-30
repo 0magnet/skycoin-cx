@@ -32,10 +32,10 @@ func commandRunSupported() bool {
 // VIOLATION STRHOT-368: B, the command words and directory to exec.Command as Go strings, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func commandRunMake(prgrm *ast.CXProgram, command *ast.CXValue, dir *ast.CXValue) (*exec.Cmd, int32) {
-	pool := &prgrm.ProgramOsprocCallPool
+	pool := &prgrm.ProgramRun.CxIrRunOsprocCallPool
 	pool.StringPoolReset()
-	words, closed := osprocCommandSplit(pool, command.StrBytesGet(prgrm), prgrm.ProgramOsprocCommandWords[:0])
-	prgrm.ProgramOsprocCommandWords = words
+	words, closed := osprocCommandSplit(pool, command.StrBytesGet(prgrm), prgrm.ProgramRun.CxIrRunOsprocCommandWords[:0])
+	prgrm.ProgramRun.CxIrRunOsprocCommandWords = words
 	if !closed {
 		return nil, OsprocRunStartFailed
 	}
@@ -96,7 +96,7 @@ func commandRunWaitTimed(cmd *exec.Cmd, done chan struct{}, timeoutMilliseconds 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsprocCommandWithSeparateOutputsExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var stdout, stderr bytes.Buffer
-	sink := prgrm.ProgramOsprocTraceSink
+	sink := prgrm.ProgramRun.CxIrRunOsprocTraceSink
 	var start time.Time
 	if sink != nil {
 		start = time.Now()

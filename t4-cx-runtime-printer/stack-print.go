@@ -111,12 +111,12 @@ func StackPrint(cxprogram *ast.CXProgram) {
 	// we're going backwards in the stack
 	fp := cxprogram.Stack.Pointer
 
-	for c := cxprogram.CallStackTop; c != valuetypes.InvalidPointer; c-- {
-		op := cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(cxprogram.CallStack[c].Function)
+	for c := cxprogram.ProgramRun.CxIrRunCallStackTop; c != valuetypes.InvalidPointer; c-- {
+		op := cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(cxprogram.ProgramRun.CxIrRunCallStack[c].Function)
 		fp -= op.FrameSizeBytes
 		opName := cxprogram.CXProgramNameBytes(op.NameGid)
 
-		text := cxprogram.ProgramFormatBuffer[:0]
+		text := cxprogram.ProgramRun.CxIrRunFormatBuffer[:0]
 		text = append(text, ">>> "...)
 		text = append(text, opName...)
 		text = append(text, "()\n"...)
@@ -191,6 +191,6 @@ func StackPrint(cxprogram *ast.CXProgram) {
 		}
 
 		cxprogram.ProgramStdoutWriterOf().Write(text)
-		cxprogram.ProgramFormatBuffer = text[:0]
+		cxprogram.ProgramRun.CxIrRunFormatBuffer = text[:0]
 	}
 }

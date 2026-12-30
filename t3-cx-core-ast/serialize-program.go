@@ -378,20 +378,20 @@ func serializeProgramFields(prgrm *CXProgram, encoder *serializeEncoder) error {
 
 	// Only the entries up to the last one in use are written.
 	used := 0
-	for i, call := range prgrm.CallStack {
+	for i, call := range prgrm.ProgramRun.CxIrRunCallStack {
 		if call != (CXCall{}) {
 			used = i + 1
 		}
 	}
-	encoder.serializeEncoderUint(uint64(len(prgrm.CallStack)))
-	encoder.serializeEncoderPointer(prgrm.CallStackTop)
+	encoder.serializeEncoderUint(uint64(len(prgrm.ProgramRun.CxIrRunCallStack)))
+	encoder.serializeEncoderPointer(prgrm.ProgramRun.CxIrRunCallStackTop)
 	encoder.serializeEncoderUint(uint64(used))
-	for _, call := range prgrm.CallStack[:used] {
+	for _, call := range prgrm.ProgramRun.CxIrRunCallStack[:used] {
 		encoder.serializeEncoderInt(int64(call.Function))
 		encoder.serializeEncoderInt(int64(call.ExpressionIndex))
 		encoder.serializeEncoderPointer(call.FramePointer)
 	}
-	encoder.serializeEncoderBool(prgrm.ProgramHalted)
+	encoder.serializeEncoderBool(prgrm.ProgramRun.CxIrRunHalted)
 	serializeLibraries(encoder, &prgrm.ProgramLibrariesUsed)
 	serializeLibraries(encoder, &prgrm.ProgramLibrariesEnabled)
 	serializeOpcodeSet(encoder, &prgrm.ProgramOperationsEnabled)
@@ -432,7 +432,7 @@ func deserializeProgramFields(prgrm *CXProgram, decoder *serializeDecoder) []ser
 	}
 
 	callStackFrameCount := decoder.serializeDecoderUint()
-	prgrm.CallStackTop = decoder.serializeDecoderPointer()
+	prgrm.ProgramRun.CxIrRunCallStackTop = decoder.serializeDecoderPointer()
 	used := decoder.serializeDecoderUint()
 	if decoder.serializeDecoderError != nil {
 		return nil
@@ -443,14 +443,14 @@ func deserializeProgramFields(prgrm *CXProgram, decoder *serializeDecoder) []ser
 	}
 	// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
 	// Now a slice of objects, as registry.CxAstWithoutPackagesMakeFof makes it.
-	prgrm.CallStack = make([]CXCall, callStackFrameCount)
+	prgrm.ProgramRun.CxIrRunCallStack = make([]CXCall, callStackFrameCount)
 	calls := make([]serializeCallReference, used)
 	for i := range calls {
 		calls[i].serializeCallReferenceOperator = decoder.serializeDecoderInt()
 		calls[i].serializeCallReferenceLine = decoder.serializeDecoderIntValue()
 		calls[i].serializeCallReferenceFramePointer = decoder.serializeDecoderPointer()
 	}
-	prgrm.ProgramHalted = decoder.serializeDecoderBool()
+	prgrm.ProgramRun.CxIrRunHalted = decoder.serializeDecoderBool()
 	deserializeLibraries(decoder, &prgrm.ProgramLibrariesUsed)
 	deserializeLibraries(decoder, &prgrm.ProgramLibrariesEnabled)
 	deserializeOpcodeSet(decoder, &prgrm.ProgramOperationsEnabled)
@@ -477,9 +477,9 @@ func deserializeCallStack(prgrm *CXProgram, decoder *serializeDecoder, calls []s
 			decoder.serializeDecoderFailWith(serializeFailureCallFunction, i, int64(operator))
 			return
 		}
-		prgrm.CallStack[i].Function = operator
-		prgrm.CallStack[i].ExpressionIndex = call.serializeCallReferenceLine
-		prgrm.CallStack[i].FramePointer = call.serializeCallReferenceFramePointer
+		prgrm.ProgramRun.CxIrRunCallStack[i].Function = operator
+		prgrm.ProgramRun.CxIrRunCallStack[i].ExpressionIndex = call.serializeCallReferenceLine
+		prgrm.ProgramRun.CxIrRunCallStack[i].FramePointer = call.serializeCallReferenceFramePointer
 	}
 }
 

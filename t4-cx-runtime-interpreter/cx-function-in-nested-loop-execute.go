@@ -18,10 +18,10 @@ func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFuncti
 	if !ast.CallPushCheck(cxprogram, fn) {
 		return 0
 	}
-	line := cxprogram.CallStack[cxprogram.CallStackTop].ExpressionIndex
-	previousCall := cxprogram.CallStackTop
-	cxprogram.CallStackTop++
-	newCall := &cxprogram.CallStack[cxprogram.CallStackTop]
+	line := cxprogram.ProgramRun.CxIrRunCallStack[cxprogram.ProgramRun.CxIrRunCallStackTop].ExpressionIndex
+	previousCall := cxprogram.ProgramRun.CxIrRunCallStackTop
+	cxprogram.ProgramRun.CxIrRunCallStackTop++
+	newCall := &cxprogram.ProgramRun.CxIrRunCallStack[cxprogram.ProgramRun.CxIrRunCallStackTop]
 	newCall.Function = gid
 	newCall.ExpressionIndex = 0
 	newCall.FramePointer = cxprogram.Stack.Pointer
@@ -45,12 +45,12 @@ func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFuncti
 
 	// The nested loop has its own operand buffers, sized before the run, as
 	// the outer loop is in the middle of an opcode with its own (#407).
-	values := cxprogram.RunCallbackValues(cxprogram.ProgramCallbackDepth)
-	cxprogram.ProgramCallbackDepth++
-	previous := cxprogram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInstructionsExecute)
+	values := cxprogram.RunCallbackValues(cxprogram.ProgramRun.CxIrRunCallbackDepth)
+	cxprogram.ProgramRun.CxIrRunCallbackDepth++
+	previous := cxprogram.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInstructionsExecute)
 	err := runLoop(cxprogram, true, maxOps, previousCall, &values.CallbackValuesInputs, &values.CallbackValuesOutputs)
-	cxprogram.CxRunState.CxRunStateCodeSet(previous)
-	cxprogram.ProgramCallbackDepth--
+	cxprogram.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
+	cxprogram.ProgramRun.CxIrRunCallbackDepth--
 	if err != nil {
 		ast.RuntimeFaultRaise(cxprogram, valuetypes.CXInternalError)
 	}
@@ -59,7 +59,7 @@ func CxFunctionInNestedLoopExecuteFon(cxprogram *ast.CXProgram, gid ast.CXFuncti
 		return newFP
 	}
 
-	cxprogram.CallStackTop = previousCall
-	cxprogram.CallStack[cxprogram.CallStackTop].ExpressionIndex = line
+	cxprogram.ProgramRun.CxIrRunCallStackTop = previousCall
+	cxprogram.ProgramRun.CxIrRunCallStack[cxprogram.ProgramRun.CxIrRunCallStackTop].ExpressionIndex = line
 	return newFP
 }

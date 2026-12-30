@@ -74,7 +74,7 @@ the host.
 
 `sandbox.FileSystem` in `t0-cx-library-driver/t1-cx-core-sandbox/file-system.go` is the one
 interception point of every file opcode, set by the host as
-`CXProgram.ProgramFileSystem`. Backings are `os` (a host directory opened
+`CxIrRun.CxIrRunFileSystem`. Backings are `os` (a host directory opened
 with `os.Root`, `--sandbox` names it), `memory` (a ram disk that starts
 empty) and `localstorage` (the ram disk kept in browser localStorage under
 js/wasm). `sandbox.CxProgramFilePathInBufferMakeFon` rejects absolute paths and paths that leave the
@@ -145,9 +145,9 @@ host ABI and `time.ClockMonotonicMillisecondsWaitFon` with `clock-monotonic_wait
 holds them and a replay does not wait. The rand opcodes are the `random` library and ask with
 `random-number_generate-i64`. A host that needs the same numbers on every run gives
 `CXProgram.ProgramHostAbiHost` a host with a seeded source and sets
-`ProgramRandomSeeded`, and the program may then draw without
-`--enable=random`. `CXProgram.ProgramStepCount`
-and `ProgramStepLimit` count old-loop steps, and only chains set a limit.
+`CxIrRunRandomSeeded`, and the program may then draw without
+`--enable=random`. `CxIrRun.CxIrRunStepCount`
+and `CxIrRunStepLimit` count old-loop steps, and only chains set a limit.
 `osproc.EnvironmentVariableReadFof` is the one way to read the host
 environment. `t2-cx-core-environment/globals.go` still reads `CXPATH` at
 init, and it is being removed.
@@ -226,9 +226,9 @@ Each kind has a constructor that names its fields, such as
 `HostCommandFileOpenMakeFof(path []byte, mode int64)`, and a row in
 `HostCommandTypeTable` with its name, its class (section 4), its policy scope
 (section 3) and the library operation it belongs to. The provider is a field
-of the program, `CXProgram.ProgramHostProvider`, set by the host before the
-run like `ProgramFileSystem`. When it is nil, `CXProgram.ProgramHostProviderOf`
-gives the file provider over `ProgramFileSystem`, so a host that only sets
+of the program, `CxIrRun.CxIrRunHostCommandExecutor`, set by the host before the
+run like `CxIrRunFileSystem`. When it is nil, `CXProgram.ProgramHostProviderOf`
+gives the file provider over `CxIrRunFileSystem`, so a host that only sets
 the file system, such as the Android playground, keeps working. That nil
 check is in the library call, not in the vm loop, so the hot path gains no
 conditional (D149). Recording is a wrapping provider chosen at
@@ -311,7 +311,7 @@ are two, the length and then the bytes, as the two `binary` calls were.
 is `host` on `os`, `memory` on the ram disk, `localstorage` under js/wasm
 and `none` without a backing, and its file kinds are pure on `memory` and
 `none` and host state otherwise. The open files and the file log switch are
-`CXProgram.ProgramFiles`, by handle, which the old loop, the vm and an image
+`CxIrRun.CxIrRunFiles`, by handle, which the old loop, the vm and an image
 the program runs share. `cx.SourceFilesExecuteFon` runs programs that use the file
 library at the same time. Each opens its first file as handle 0, reaches only
 its own handles and sandbox, and has its files closed when it ends or is
@@ -404,8 +404,8 @@ T55c needs no change to an opcode. A recorder is a `hostcommand.HostCommandExecu
 that wraps another, and the host installs it before the run:
 
 ```go
-inner := prgrm.ProgramHostProviderOf() // the file provider over ProgramFileSystem
-prgrm.ProgramHostProvider = recorder   // wraps inner
+inner := prgrm.ProgramHostProviderOf() // the file provider over CxIrRunFileSystem
+prgrm.ProgramRun.CxIrRunHostCommandExecutor = recorder   // wraps inner
 ```
 
 `ExecutorVmRunMachine` copies `ProgramHostProviderOf()` into
@@ -413,7 +413,7 @@ prgrm.ProgramHostProvider = recorder   // wraps inner
 recorder. In `HostCommandExecutorCommandExecuteFon` the recorder runs `inner` and asks
 `inner.HostCommandExecutorCommandClassReadFof(command.HostCommandTypeCode)` for the class, and then
 appends the entry, as the removed record writer did (#753), of
-`(prgrm.ProgramStepCount, class, command, result)`. It must write
+`(prgrm.ProgramRun.CxIrRunStepCount, class, command, result)`. It must write
 the entry before it returns, because `HostCommandResultBytes` may point into
 the inner provider until the next command, and `HostCommandBytes` into program
 memory. A replay provider
@@ -432,7 +432,7 @@ provider of the run and hands every command, its result and its time to a
 `HostTraceSink`. For a file the run creates or writes it reads the content
 before the open and after the close, so a viewer can show the change. The
 osproc library hands each `osproc.CommandWithJoinedOutputExecuteFon` and `osproc.CommandWithSeparateOutputsExecuteFon` to the
-same sink through `CXProgram.ProgramOsprocTraceSink`, so each program
+same sink through `CxIrRun.CxIrRunOsprocTraceSink`, so each program
 of the process traces to its own sink.
 
 `cx --trace=FILE` installs both and appends the text form of
@@ -639,7 +639,7 @@ vm at 0 allocations after every task.
   moved to `t1-cx-runtime-hostrecord` in T55b and deleted in #753.
   Accepted when encode and decode round trip for every kind.
 - T55b, done. The provider interface and the `host` and `memory` providers for file
-  kinds, with every file opcode going through `ProgramHostProvider` over the
+  kinds, with every file opcode going through `CxIrRunHostCommandExecutor` over the
   T31 backings. Accepted when the execution records and
   `TestIntegrationFileSystemBackingsDeterministic` are unchanged and the vm still allocates 0.
 - T55c The `recorder` and `replay` providers and `cx --record` and

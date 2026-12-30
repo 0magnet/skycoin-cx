@@ -13,7 +13,7 @@ type ProgramNetState = networkbatch.NetState
 
 // programNetStop ends the wait of a net.SocketEventBatchUpdateFon of prgrm.
 func programNetStop(prgrm *CXProgram) {
-	if prgrm.ProgramNet != nil {
-		prgrm.ProgramNet.NetStopRequest()
+	if prgrm.ProgramRun.CxIrRunNet != nil {
+		prgrm.ProgramRun.CxIrRunNet.NetStopRequest()
 	}
 }

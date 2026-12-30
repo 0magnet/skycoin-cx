@@ -73,7 +73,7 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 		assertFailurePrint(prgrm, inputs[2].StrBytesGet(prgrm))
 	}
 
-	prgrm.ProgramAssertFailed = prgrm.ProgramAssertFailed || !same
+	prgrm.ProgramRun.CxIrRunAssertFailed = prgrm.ProgramRun.CxIrRunAssertFailed || !same
 	return same
 }
 
@@ -92,9 +92,9 @@ func assertFailurePrint(prgrm *ast.CXProgram, testDescription []byte) {
 		line = append(line, testDescription...)
 	}
 	line = append(line, '\n')
-	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTestFailureReport)
+	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeTestFailureReport)
 	prgrm.ProgramStdoutWriterOf().Write(line)
-	prgrm.CxRunState.CxRunStateCodeSet(previous)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
 	formatBufferKeep(prgrm, line)
 }
 
@@ -117,8 +117,8 @@ func OpPanic(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) 
 func panicIf(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue, condition bool) {
 	if inputs[0].BoolGet(prgrm) == condition {
 		// The printer prints the line and the message after the loop.
-		prgrm.RuntimeError.RuntimeErrorRecordAssertLine = true
-		prgrm.RuntimeError.RuntimeErrorRecordAssertTextPointer = inputs[1].PtrGet(prgrm)
+		prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordAssertLine = true
+		prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordAssertTextPointer = inputs[1].PtrGet(prgrm)
 		ast.RuntimeFaultRaise(prgrm, valuetypes.CXAssert)
 	}
 }

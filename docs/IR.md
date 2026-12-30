@@ -106,8 +106,8 @@ A function is finished by `actions.FunctionHeader`, which adds the
 | `ProgramInput` | `[]CXArgumentIndex` | OS arguments |
 | `Memory` | `[]byte` | Stack, data and heap segments |
 | `CallStack` | `[]CXCall` | `constants.CALLSTACK_SIZE` (1000) frames, outside `Memory` |
-| `CallStackTop` | `types.Pointer` | Index of the running frame in `CallStack` |
-| `ProgramHalted` | `bool` | Set by `stepReturnRun` when `main` returns |
+| `CxIrRunCallStackTop` | `types.Pointer` | Index of the running frame in `CallStack` |
+| `CxIrRunHalted` | `bool` | Set by `stepReturnRun` when `main` returns |
 | `Version` | `int64` | `constants.LanguageVersionCurrent`, see [Serialized form](#serialized-form) |
 | `ProgramLibrariesUsed` | `[constants.LibraryCount]bool` | System libraries the program calls, by library number |
 | `ProgramLibrariesEnabled` | `[constants.LibraryCount]bool` | System libraries the run may call, from `--enable` |
@@ -418,7 +418,7 @@ builds.
 4. A native fills two `[]CXValue` with the operands' type signature,
    size, final offset and type in `stepNativeRun`, calls
    `OpcodeDispatch(prgrm, Opcode, inputs, outputs)`, and increments `ExpressionIndex`.
-5. A user call (`stepCallRun`) increments `CallStackTop`,
+5. A user call (`stepCallRun`) increments `CxIrRunCallStackTop`,
    sets the new frame at `Stack.Pointer`, adds `Function.Size` to
    `Stack.Pointer`, zeroes the frame and copies the inputs into the
    callee's parameter offsets. A `PASSBY_REFERENCE` input is copied as its
@@ -606,7 +606,7 @@ serializations of the same program are byte for byte equal
 
 | Section | Contents |
 | --- | --- |
-| program | stack, data and heap bounds, the heap cap `Heap.Max`, `Packages`, `CurrentPackage`, `ProgramInput`, the call stack length, `CallStackTop` and the entries in use, `ProgramHalted`, `ProgramLibrariesUsed` and `ProgramLibrariesEnabled` as a count and one bool per library, `SysInitExpressions` |
+| program | stack, data and heap bounds, the heap cap `Heap.Max`, `Packages`, `CurrentPackage`, `ProgramInput`, the call stack length, `CxIrRunCallStackTop` and the entries in use, `CxIrRunHalted`, `ProgramLibrariesUsed` and `ProgramLibrariesEnabled` as a count and one bool per library, `SysInitExpressions` |
 | strings | every string pool slot in order, whether the pool is frozen, the four `CxIrStateName*` Gids and `SourceFileMng` |
 | packages | `CXPackages`, with imports, functions, structs and methods by name Gid, and the globals struct |
 | structs | `CXStructs` |
@@ -648,10 +648,11 @@ after one, so a program only loads in a build with its pointer size
 
 ### What is not included
 
-* The run time fields `RuntimeError`, `CompileErrorPrint`,
-  `ProgramFileSystem`, `ProgramStdin`, `ProgramRandomSeeded`, `ProgramFormatBuffer`,
-  `ProgramInputValues`, `ProgramOutputValues`, `ProgramCallbackValues`,
-  `ProgramCallbackDepth` and `ProgramError`, and the
+* The fields of `CxIrRun` other than the call stack, its top and `CxIrRunHalted`,
+  such as `CxIrRunRuntimeError`, `CompileErrorPrint`,
+  `CxIrRunFileSystem`, `CxIrRunStdin`, `CxIrRunRandomSeeded`, `CxIrRunFormatBuffer`,
+  `CxIrRunInputValues`, `CxIrRunOutputValues`, `CxIrRunCallbackValues`,
+  `CxIrRunCallbackDepth`, and the
   collector state `Heap.Pressure`, `Heap.PressureLimit`, `Heap.Types`,
   `Heap.Roots` and `Heap.Collector`, see [GarbageCollector.md](GarbageCollector.md).
 * `CxIrState.CompileErrorList`. A program with compile errors does not
@@ -1078,7 +1079,7 @@ Each is its own image opcode, and the fast loop does not change.
   variable into the block before the call.
 * `osproc.CommandWithJoinedOutputExecuteFon`, called through `LibraryCall`, is `OpcodeOsprocRun`.
   `MachineProgramRun` runs it, which the host sets from
-  `CXProgram.ProgramOsprocRun`, the function the old loop runs. It has no
+  `CxIrRun.CxIrRunOsprocRun`, the function the old loop runs. It has no
   language opcode of its own, so an image file or a cxir run refuses it.
 * `os.Args` is filled by `Machine.ArgumentsWrite` after `*init` and before
   `main`, as `osArgsWrite` fills it, when the image has a heap. An image
@@ -1174,7 +1175,7 @@ field or the program runs on vm.
 | VMSIZE-019, 020, 022, 023, 025 | open | `CXArgument.Lengths`, `DereferenceOperations`, `Indexes`, `Fields`, `StructType` |
 | VMSIZE-026, 027 | open | `CXValue.TypeSignature`, `Expression` |
 | VMSIZE-028 | fixed | `CXProgram.Memory` is allocated once for the heap cap before the run (D42) |
-| VMSIZE-029 | open | `CXProgram.CallStack`, a slice sized once before the run |
+| VMSIZE-029 | open | `CxIrRun.CxIrRunCallStack`, a slice sized once before the run |
 | VMSIZE-030, 031 | open | the arenas and `CxIrState` managers |
 | VMSIZE-032, 033, 034 | off the run path | `CXProgram.Packages`, `ProgramError`, `ProgramInput`, `SysInitExpressions` |
 | VMSIZE-035 | open | `CXPackage` maps and `Globals`, read at the start of a run and by aff |

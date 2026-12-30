@@ -31,11 +31,11 @@ func OpOsprocCommandWithJoinedOutputExecuteFon(prgrm *ast.CXProgram, inputs []as
 }
 
 // OsCommandExecuteFon runs osproc.CommandWithJoinedOutputExecuteFon for prgrm on both loops: by its
-// ProgramOsprocCommandRun when the host set one, its output cut to
+// CxIrRunOsprocCommandRun when the host set one, its output cut to
 // outputSizeMaxBytes, otherwise by starting a process as OsprocRunBytes does.
 // The trace records either the same way.
 func OsCommandExecuteFon(prgrm *ast.CXProgram, command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte) {
-	return osprocRunTraced(prgrm, prgrm.ProgramOsprocCommandRun, command, outputSizeMaxBytes, timeoutMilliseconds, directory)
+	return osprocRunTraced(prgrm, prgrm.ProgramRun.CxIrRunOsprocCommandRun, command, outputSizeMaxBytes, timeoutMilliseconds, directory)
 }
 
 // OsprocRunBytes runs osproc.CommandWithJoinedOutputExecuteFon on the bytes of its inputs by starting a
@@ -54,8 +54,8 @@ func osprocRunTraced(prgrm *ast.CXProgram, run ast.OsprocCommandRunFunction, com
 	var pool *stringpool.StringPool
 	var words []stringpool.StringGid
 	if prgrm != nil {
-		sink = prgrm.ProgramOsprocTraceSink
-		pool, words = &prgrm.ProgramOsprocCallPool, prgrm.ProgramOsprocCommandWords
+		sink = prgrm.ProgramRun.CxIrRunOsprocTraceSink
+		pool, words = &prgrm.ProgramRun.CxIrRunOsprocCallPool, prgrm.ProgramRun.CxIrRunOsprocCommandWords
 	} else if run == nil {
 		pool = new(stringpool.StringPool)
 	}
@@ -69,7 +69,7 @@ func osprocRunTraced(prgrm *ast.CXProgram, run ast.OsprocCommandRunFunction, com
 		runError, exitCode, output = run(command, outputSizeMaxBytes, timeoutMilliseconds, directory)
 	}
 	if prgrm != nil {
-		prgrm.ProgramOsprocCommandWords = words
+		prgrm.ProgramRun.CxIrRunOsprocCommandWords = words
 	}
 	if outputSizeMaxBytes > 0 && len(output) > int(outputSizeMaxBytes) {
 		output = output[:outputSizeMaxBytes]

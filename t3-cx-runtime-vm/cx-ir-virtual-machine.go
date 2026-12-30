@@ -43,7 +43,7 @@ type CxIrVirtualMachine struct {
 	// compiler is not linked and for an image CxIrImageExecuteFon runs.
 	CxIrVirtualMachineCompiler CompilerOpcodeExecutor
 	// CxIrVirtualMachineHostProvider runs the file commands of the slow path, set by
-	// the host as CXProgram.ProgramHostProvider is, docs/Sandbox.md.
+	// the host as CxIrRun.CxIrRunHostCommandExecutor is, docs/Sandbox.md.
 	// VIOLATION HOST-099: H, the machine holds the old command layer beside the ABI. It moves to a host package.
 	CxIrVirtualMachineHostProvider hostcommand.HostCommandExecutor
 	// CxIrVirtualMachineFiles holds the open files and the file log of the program, which

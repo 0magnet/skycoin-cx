@@ -67,8 +67,8 @@ func CxAstWithoutPackagesMakeFof() *ast.CXProgram {
 		CurrentPackage: -1,
 		// OBJMODEL: state.CXCallMng (manager storage) or []CXCallGid, phase 4 #366.
 		// Now a slice of objects, site S1463.
-		CallStack: make([]ast.CXCall, opcodetable.CallStackFrameCount),
-		Memory:    make([]byte, opcodetable.StackSizeBytes+heapSizeMinBytes),
+		ProgramRun: ast.CxIrRun{CxIrRunCallStack: make([]ast.CXCall, opcodetable.CallStackFrameCount)},
+		Memory:     make([]byte, opcodetable.StackSizeBytes+heapSizeMinBytes),
 		Stack: ast.StackSegmentStruct{
 			SizeBytes: opcodetable.StackSizeBytes,
 		},

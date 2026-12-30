@@ -137,7 +137,7 @@ func TestFunctionalRunNetAllocs(t *testing.T) {
 		compileRunProgram(t, compileState, runBenchProgram{name: "net", source: runNetSource})
 		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeNet] = true
 		core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
-		compileState.CxCompileStateAst.ProgramNet = netState
+		compileState.CxCompileStateAst.ProgramRun.CxIrRunNet = netState
 		interpreter.RunPrepare(compileState.CxCompileStateAst)
 		compiled = append(compiled, compileState.CxCompileStateAst)
 	}

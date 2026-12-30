@@ -82,7 +82,7 @@ func main() {
 `, terminalScreenKeyCount)
 	compileRunSources(t, compileState, []string{"screen.cx"}, []string{source})
 	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
-	compileState.CxCompileStateAst.ProgramTerminal.ScreenSet(screen)
+	compileState.CxCompileStateAst.ProgramRun.CxIrRunTerminal.ScreenSet(screen)
 	var code int32
 	printed := captureStdout(t, func() { code = programrun.ExecutorRun(compileState.CxCompileStateAst, programrun.ExecutorOld, nil) })
 

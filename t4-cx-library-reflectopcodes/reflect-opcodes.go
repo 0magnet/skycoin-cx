@@ -12,7 +12,7 @@ import (
 // LibraryPrepare builds the type table of prgrm when it calls the reflect,
 // the serialize or the meta library, before the old loop runs it, so no opcode builds anything.
 func LibraryPrepare(prgrm *ast.CXProgram) {
-	prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect] = nil
+	prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeReflect] = nil
 	if ast.ReflectTableUsed(prgrm) {
 		prgrm.ProgramReflectTableSet(ast.ReflectTableBuild(prgrm))
 	}

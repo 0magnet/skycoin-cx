@@ -62,7 +62,7 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine, stop vm.
 		stopDescription = vm.CxIrRunStopDescriptionText(ast.RuntimeOutOfMemory{RuntimeOutOfMemoryRequest: machine.CxIrVirtualMachineHeapRequest, RuntimeOutOfMemoryTaken: machine.CxIrVirtualMachineHeapPointer, RuntimeOutOfMemoryCap: valuetypes.CxMemoryAddress(image.CxIrImageHeapSizeBytes)}.Error())
 	case vm.CxIrRunStopCodeOldLoopOperatorFault:
 		// The operator ran on the old loop, which recorded the error.
-		record := &prgrm.RuntimeError
+		record := &prgrm.ProgramRun.CxIrRunRuntimeError
 		code, stopDescription, stackPrint = record.RuntimeErrorRecordCode, record.RuntimeErrorRecordPanicValue, record.RuntimeErrorRecordStackPrint
 	}
 	printerTextWrite(prgrm.ProgramStdoutWriterOf(), fmt.Sprintf("%s, %s, %v", ErrorHeader(fileName, lineSourceIndex), ast.ErrorString(code), stopDescription))
@@ -83,12 +83,12 @@ func VmErrorPrint(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine, stop vm.
 	depth := machine.CxIrVirtualMachineDepth
 	for i := uint32(0); i < depth; i++ {
 		frame := &machine.CxIrVirtualMachineFrames[i]
-		prgrm.CallStack[i].Function = prgrm.CXProgramFunctionSlotGid(frame.CxIrVirtualMachineCallFrameFunction)
-		prgrm.CallStack[i].FramePointer = valuetypes.CxMemoryAddress(frame.CxIrVirtualMachineCallFramePointer)
+		prgrm.ProgramRun.CxIrRunCallStack[i].Function = prgrm.CXProgramFunctionSlotGid(frame.CxIrVirtualMachineCallFrameFunction)
+		prgrm.ProgramRun.CxIrRunCallStack[i].FramePointer = valuetypes.CxMemoryAddress(frame.CxIrVirtualMachineCallFramePointer)
 	}
-	prgrm.CallStack[depth].Function = prgrm.CXProgramFunctionSlotGid(machine.CxIrVirtualMachineFunction)
-	prgrm.CallStack[depth].FramePointer = valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineFramePointer)
-	prgrm.CallStackTop = valuetypes.CxMemoryAddress(depth)
+	prgrm.ProgramRun.CxIrRunCallStack[depth].Function = prgrm.CXProgramFunctionSlotGid(machine.CxIrVirtualMachineFunction)
+	prgrm.ProgramRun.CxIrRunCallStack[depth].FramePointer = valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineFramePointer)
+	prgrm.ProgramRun.CxIrRunCallStackTop = valuetypes.CxMemoryAddress(depth)
 	prgrm.Stack.Pointer = valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineStackPointer)
 	StackPrint(prgrm)
 

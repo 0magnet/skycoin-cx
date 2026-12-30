@@ -9,7 +9,7 @@ import (
 // ProgramTimeSleep waits with the command clock-monotonic_wait-nanoseconds, for
 // the old opcode time.ClockMonotonicMillisecondsWaitFon. It raises a runtime error when the run has no host.
 func (prgrm *CXProgram) ProgramTimeSleep(milliseconds int32) {
-	reference := prgrm.ProgramCxAbiCxIrRunHostReference
+	reference := prgrm.ProgramRun.CxIrRunHostReference
 	if reference == nil {
 		RuntimeFaultRaise(prgrm, RuntimeHostMissing{})
 		return

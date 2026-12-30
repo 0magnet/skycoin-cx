@@ -29,10 +29,10 @@ func (state *LibraryState) LibraryStateRelease() {
 // LibraryStateOf returns the cxir state of the run of prgrm, an empty one
 // when nothing prepared it.
 func LibraryStateOf(prgrm *ast.CXProgram) *LibraryState {
-	state, found := prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeCxir].(*LibraryState)
+	state, found := prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeCxir].(*LibraryState)
 	if !found {
 		state = &LibraryState{}
-		prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeCxir] = state
+		prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeCxir] = state
 	}
 	return state
 }
@@ -131,7 +131,7 @@ func OpCxIrImageFromFileBytesDecodeFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 // OpCxIrImageExecuteFon runs the image to its end, its prints after the
 // prints of the program so far.
 func OpCxIrImageExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, LibraryStateOf(prgrm).LibraryImageRunner.CxIrImageExecuteFon(current(prgrm), inputs[0].I64Get(prgrm), &prgrm.ProgramTerminal, prgrm.ProgramNet, &prgrm.ProgramFiles, &prgrm.CxRunState, prgrm.ProgramCxAbiCxIrRunHostReference, outputWriterOf(prgrm)))
+	outputs[0].I32Set(prgrm, LibraryStateOf(prgrm).LibraryImageRunner.CxIrImageExecuteFon(current(prgrm), inputs[0].I64Get(prgrm), &prgrm.ProgramRun.CxIrRunTerminal, prgrm.ProgramRun.CxIrRunNet, &prgrm.ProgramRun.CxIrRunFiles, &prgrm.ProgramRun.CxIrRunState, prgrm.ProgramRun.CxIrRunHostReference, outputWriterOf(prgrm)))
 }
 
 func OpCxIrFunctionNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

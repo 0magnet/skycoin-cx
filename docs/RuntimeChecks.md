@@ -20,7 +20,7 @@ for the project lead.
 
 | check | where | work | compile time can replace it | drop |
 |---|---|---|---|---|
-| step limit test, `ProgramStepLimit != 0` | old loop, every expression | one load and one branch on every run, the count and compare only in chain mode | no for chain mode (the spec). Outside chain mode a loop built without the test does the same | yes outside chain mode |
+| step limit test, `CxIrRunStepLimit != 0` | old loop, every expression | one load and one branch on every run, the count and compare only in chain mode | no for chain mode (the spec). Outside chain mode a loop built without the test does the same | yes outside chain mode |
 | garbage collector pressure, `GarbageCollectorCheck` | old loop, every expression | two loads and a compare | yes for a program that never allocates on the heap, which the compiler can see | yes for programs without heap use |
 | Go slice bounds of `cx_mem` in `rUI32`, `wUI32` and the other accessors | vm, every memory read and write | a compare and branch the Go compiler adds | partly: an image check at load time can prove that every fp relative operand lies inside its frame and the stack, then the accessors may skip the Go check | partly |
 | address check of a pointer load or store against the data end | vm, LLVM (`memAt`, address regions) | one add, compare and branch per dereference | partly: an address of a known variable or global with a constant offset is in range by construction, see address.go | partly |

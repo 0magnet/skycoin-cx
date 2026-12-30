@@ -13,15 +13,15 @@ func programRunStateCodeEnd(cxprogram *ast.CXProgram, err error) runstate.CxRunS
 	switch {
 	case err != nil:
 		return runstate.CxRunStateCodeEndedFault
-	case cxprogram.ProgramExitCalled:
+	case cxprogram.ProgramRun.CxIrRunExitCalled:
 		return runstate.CxRunStateCodeEndedExit
-	case cxprogram.ProgramStopped:
+	case cxprogram.ProgramRun.CxIrRunStopped:
 		return runstate.CxRunStateCodeEndedStopRequest
-	case cxprogram.ProgramTimeWaiting:
+	case cxprogram.ProgramRun.CxIrRunTimeWaiting:
 		return runstate.CxRunStateCodeTimeWait
-	case cxprogram.RuntimeError.RuntimeErrorRecordRaised:
+	case cxprogram.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised:
 		return cxprogram.RuntimeErrorRunStateCode()
-	case cxprogram.CallStack[0].Function != ast.CXFunctionGidNil:
+	case cxprogram.ProgramRun.CxIrRunCallStack[0].Function != ast.CXFunctionGidNil:
 		return runstate.CxRunStateCodeNextStepsWait
 	}
 	return runstate.CxRunStateCodeEndedReturn

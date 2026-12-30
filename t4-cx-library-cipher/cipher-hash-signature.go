@@ -27,7 +27,7 @@ type HashTable struct {
 
 // hashTableOf returns the hashes of the run of prgrm, made at first use.
 func hashTableOf(prgrm *ast.CXProgram) *HashTable {
-	state := &prgrm.CxRunState.CxRunStateLibraries[opcodetable.LibraryCodeCipher]
+	state := &prgrm.ProgramRun.CxIrRunState.CxRunStateLibraries[opcodetable.LibraryCodeCipher]
 	table, found := (*state).(*HashTable)
 	if !found {
 		table = &HashTable{}
@@ -39,7 +39,7 @@ func hashTableOf(prgrm *ast.CXProgram) *HashTable {
 // cipherHashTaken returns the hash of a taken handle, or nil after it
 // raised the runtime error of a handle that names no taken state.
 func cipherHashTaken(prgrm *ast.CXProgram, hashStateIndex int32) hash.Hash {
-	gid := prgrm.CxRunState.HashStateMng.HashStateGidOfIndexFindFof(hashStateIndex)
+	gid := prgrm.ProgramRun.CxIrRunState.HashStateMng.HashStateGidOfIndexFindFof(hashStateIndex)
 	if gid == cipherstate.HashStateGidNil {
 		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateInvalid{})
 		return nil
@@ -105,7 +105,7 @@ func OpCipherBlake3DigestOfBytesComputeFof(prgrm *ast.CXProgram, inputs []ast.CX
 
 // OpCipherBlake3HashStateCreateFon is cipher.Blake3HashStateCreateFon, a new incremental hash.
 func OpCipherBlake3HashStateCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	hashStateIndex, free := prgrm.CxRunState.HashStateMng.HashStateNew()
+	hashStateIndex, free := prgrm.ProgramRun.CxIrRunState.HashStateMng.HashStateNew()
 	if !free {
 		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateTableFull{})
 		return
@@ -134,7 +134,7 @@ func OpCipherBlake3HashStateDigestComputeFof(prgrm *ast.CXProgram, inputs []ast.
 
 // OpCipherBlake3HashStateReleaseFon is cipher.Blake3HashStateReleaseFon, which frees a state.
 func OpCipherBlake3HashStateReleaseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	if !prgrm.CxRunState.HashStateMng.HashStateIndexRelease(inputs[0].I32Get(prgrm)) {
+	if !prgrm.ProgramRun.CxIrRunState.HashStateMng.HashStateIndexRelease(inputs[0].I32Get(prgrm)) {
 		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateInvalid{})
 	}
 }

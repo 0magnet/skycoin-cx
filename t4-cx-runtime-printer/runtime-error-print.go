@@ -19,10 +19,10 @@ func ErrorHeader(fileName ast.CXSourceFilePathText, lineSourceIndex int) ErrorHe
 }
 
 // RuntimeErrorPrint prints the runtime error recorded in
-// prgrm.RuntimeError and returns its exit code. The record must be raised.
+// prgrm.ProgramRun.CxIrRunRuntimeError and returns its exit code. The record must be raised.
 func RuntimeErrorPrint(prgrm *ast.CXProgram) int {
-	record := &prgrm.RuntimeError
-	call := prgrm.CallStack[record.RuntimeErrorRecordCall]
+	record := &prgrm.ProgramRun.CxIrRunRuntimeError
+	call := prgrm.ProgramRun.CxIrRunCallStack[record.RuntimeErrorRecordCall]
 	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).Expressions, record.RuntimeErrorRecordLine)
 	fileName := prgrm.CXProgramSourceFileText(cxLine.FileName)
 

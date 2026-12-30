@@ -26,7 +26,7 @@ func runVmLibraryLoopAllocs(t *testing.T, compileState *astbuild.CxCompileState,
 	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
 	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
 	core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
-	compileState.CxCompileStateAst.ProgramFileSystem = sandbox.FileSystemMemoryMake()
+	compileState.CxCompileStateAst.ProgramRun.CxIrRunFileSystem = sandbox.FileSystemMemoryMake()
 	compileState.CxCompileStateAst.ProgramStdinInit(strings.NewReader(stdinText))
 	image, _, outside := programrun.ExecutorLower(compileState.CxCompileStateAst)
 	if outside != "" {

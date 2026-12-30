@@ -10,13 +10,13 @@ import (
 // formatBuffer returns the empty scratch buffer of prgrm that the print,
 // printf and str conversion opcodes append to (#412).
 func formatBuffer(prgrm *ast.CXProgram) []byte {
-	return prgrm.ProgramFormatBuffer[:0]
+	return prgrm.ProgramRun.CxIrRunFormatBuffer[:0]
 }
 
 // formatBufferKeep keeps formatted, which appending may have grown, as the
 // scratch buffer of the next opcode.
 func formatBufferKeep(prgrm *ast.CXProgram, formatted []byte) {
-	prgrm.ProgramFormatBuffer = formatted[:0]
+	prgrm.ProgramRun.CxIrRunFormatBuffer = formatted[:0]
 }
 
 // printFormattedLine writes formatted and a new line to standard output in one

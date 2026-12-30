@@ -121,10 +121,10 @@ func affordanceVariableBytes(prgrm *CXProgram, affordance AffordanceValue) ([]by
 	var framePointer valuetypes.CxMemoryAddress
 	if affordance.AffordanceValueKind == AffordanceKindLocal {
 		found := false
-		for call := int(prgrm.CallStackTop); call >= 0 && call < len(prgrm.CallStack); call-- {
-			operator := prgrm.CallStack[call].Function
+		for call := int(prgrm.ProgramRun.CxIrRunCallStackTop); call >= 0 && call < len(prgrm.ProgramRun.CxIrRunCallStack); call-- {
+			operator := prgrm.ProgramRun.CxIrRunCallStack[call].Function
 			if operator != CXFunctionGidNil && CXFunctionGidSlot(operator) == uint32(affordance.AffordanceValueTarget) {
-				framePointer = prgrm.CallStack[call].FramePointer
+				framePointer = prgrm.ProgramRun.CxIrRunCallStack[call].FramePointer
 				found = true
 				break
 			}

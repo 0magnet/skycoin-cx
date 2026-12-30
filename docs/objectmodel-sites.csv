@@ -114,7 +114,7 @@ S0182,CXArgument,get-call,t3-cx-core-ast/cx-package-make.go,275,CXPackage.AddGlo
 S0183,CXTypeSignature,get-call,t3-cx-core-ast/cx-package-make.go,283,CXPackage.AddGlobal,prgrm.GetCXTypeSignatureFromArray(fieldIdx),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
 S0184,CXTypeSignature,get-call,t3-cx-core-ast/cx-package-make.go,297,CXPackage.AddGlobal_TypeSignature,prgrm.GetCXTypeSignatureFromArray(typeSignatureIdx),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
 S0185,CXTypeSignature,get-call,t3-cx-core-ast/cx-package-make.go,302,CXPackage.AddGlobal_TypeSignature,prgrm.GetCXTypeSignatureFromArray(fieldIdx),state.CXTypeSignatureMng.CXTypeSignatureGet(gid),5-gid,332,CXTypeSignature phase 4-alloc
-S0186,CXCall,value-field,t3-cx-core-ast/cx-program_def.go,28,type CXProgram,CXProgram.CallStack []CXCall,[]CXCallGid or CXCallGid,5-gid,367,CXCall phase 4-alloc
+S0186,CXCall,value-field,t3-cx-core-ast/cx-ir-run.go,28,type CxIrRun,CxIrRun.CxIrRunCallStack []CXCall,[]CXCallGid or CXCallGid,5-gid,367,CXCall phase 4-alloc
 S0187,CXExpression,value-field,t3-cx-core-ast/cx-program_def.go,51,type CXProgram,CXProgram.SysInitExprs []CXExpression,[]CXExpressionGid or CXExpressionGid,5-gid,347,CXExpression phase 4-alloc
 S0188,CXPackage,arena-add,t3-cx-core-ast/cx-program-object-access.go,40,CXProgram.AddPackage,cxprogram.AddPackageInArray(mod),state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng
 S0189,CXPackage,arena-append,t3-cx-core-ast/cx-program-object-access.go,53,CXProgram.AddPackageInArray,"append(cxprogram.CXPackages, *pkg)",state.CXPackageMng.CXPackageAlloc(),4-alloc,361,CXPackage phase 2-mng

@@ -14,18 +14,18 @@ import (
 func TestFunctionalRunStateHashStatesPerRun(t *testing.T) {
 	first, second := registry.CxAstWithoutPackagesMakeFof(), registry.CxAstWithoutPackagesMakeFof()
 	for range cipherstate.HashStateMngCap {
-		if _, free := first.CxRunState.HashStateMng.HashStateNew(); !free {
+		if _, free := first.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); !free {
 			t.Fatal("the first run has fewer hash states than HashStateMngCap")
 		}
 	}
-	if _, free := first.CxRunState.HashStateMng.HashStateNew(); free {
+	if _, free := first.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); free {
 		t.Error("the first run has more hash states than HashStateMngCap")
 	}
-	if handle, free := second.CxRunState.HashStateMng.HashStateNew(); !free || handle != 0 {
+	if handle, free := second.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); !free || handle != 0 {
 		t.Errorf("the second run got handle %d, %v, want 0", handle, free)
 	}
-	first.CxRunState.CxRunStateRelease()
-	if first.CxRunState.HashStateMng.HashStateCountReadFof() != 0 || second.CxRunState.HashStateMng.HashStateCountReadFof() != 1 {
+	first.ProgramRun.CxIrRunState.CxRunStateRelease()
+	if first.ProgramRun.CxIrRunState.HashStateMng.HashStateCountReadFof() != 0 || second.ProgramRun.CxIrRunState.HashStateMng.HashStateCountReadFof() != 1 {
 		t.Error("the release of the first run is not its own")
 	}
 }
@@ -37,8 +37,8 @@ func TestFunctionalRunStateNetSourcePerRun(t *testing.T) {
 		t.Fatalf("source %v, problem %q", recording, problem)
 	}
 	first, second := registry.CxAstWithoutPackagesMakeFof(), registry.CxAstWithoutPackagesMakeFof()
-	first.CxRunState.CxRunStateNetSource = recording
-	if second.CxRunState.CxRunStateNetSource.NetSourceMode != networkbatch.NetModeLive {
+	first.ProgramRun.CxIrRunState.CxRunStateNetSource = recording
+	if second.ProgramRun.CxIrRunState.CxRunStateNetSource.NetSourceMode != networkbatch.NetModeLive {
 		t.Error("the second run records too")
 	}
 	if _, problem := netSourceOf(cxCmdFlags{netRecord: "a", netReplay: "b"}); problem == "" {

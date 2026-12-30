@@ -7,7 +7,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// A host that enables the file library and sets no ProgramFileSystem gives a
+// A host that enables the file library and sets no CxIrRunFileSystem gives a
 // program file commands that fail, and an empty working directory.
 func TestFunctionalProgramFileSystemMissing(t *testing.T) {
 	prgrm := CxAstWithPackagesMakeFof()

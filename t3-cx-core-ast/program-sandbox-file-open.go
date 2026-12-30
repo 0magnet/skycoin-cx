@@ -29,14 +29,14 @@ func ProgramFileSystemPathRead(prgrm *CXProgram, cxValue *CXValue, pool *stringp
 }
 
 // ProgramHostProviderOf returns the provider the host opcodes of prgrm run
-// their commands on: ProgramHostProvider when the host set one, otherwise
-// the file system provider over ProgramFileSystem as it is now.
+// their commands on: CxIrRunHostCommandExecutor when the host set one, otherwise
+// the file system provider over CxIrRunFileSystem as it is now.
 func (prgrm *CXProgram) ProgramHostProviderOf() hostcommand.HostCommandExecutor {
-	if prgrm.ProgramHostProvider != nil {
-		return prgrm.ProgramHostProvider
+	if prgrm.ProgramRun.CxIrRunHostCommandExecutor != nil {
+		return prgrm.ProgramRun.CxIrRunHostCommandExecutor
 	}
 	prgrm.programFileProviderPrepare()
-	return &prgrm.programFileProvider
+	return &prgrm.ProgramRun.cxIrRunFileProvider
 }
 
 // ProgramSandboxFileOpen opens the program path in value for reading inside
@@ -48,5 +48,5 @@ func ProgramSandboxFileOpen(prgrm *CXProgram, cxValue *CXValue, pool *stringpool
 	if fileError != nil {
 		return nil, fileError
 	}
-	return sandbox.FileOpen(prgrm.ProgramFileSystem, programPath)
+	return sandbox.FileOpen(prgrm.ProgramRun.CxIrRunFileSystem, programPath)
 }

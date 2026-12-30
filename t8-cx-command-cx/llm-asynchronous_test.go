@@ -84,13 +84,13 @@ func llmStateRun(t *testing.T, compileState *astbuild.CxCompileState, source str
 	compileRunSources(t, compileState, []string{"llm.cx"}, []string{source})
 	prgrm := compileState.CxCompileStateAst
 	var stdout, firstRun bytes.Buffer
-	prgrm.ProgramStdoutWriter = &stdout
+	prgrm.ProgramRun.CxIrRunStdoutWriter = &stdout
 	for _, library := range []int{opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous} {
 		prgrm.ProgramLibrariesEnabled[library] = true
 		prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAdd(library)
 	}
 	writer := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), executor), &firstRun)
-	prgrm.ProgramCxAbiHost = writer
+	prgrm.ProgramRun.CxIrRunCxAbiHost = writer
 	executorName := programrun.ExecutorOld
 	if vmUsed {
 		executorName = programrun.ExecutorVm

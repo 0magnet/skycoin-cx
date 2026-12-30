@@ -76,8 +76,8 @@ func TestFunctionalRunHeapAllocs(t *testing.T) {
 				if err := interpreter.RunCompiled(compiled[next], 0, nil); err != nil {
 					t.Fatal(err)
 				}
-				if compiled[next].RuntimeError.RuntimeErrorRecordRaised {
-					t.Fatalf("runtime error %d", compiled[next].RuntimeError.RuntimeErrorRecordCode)
+				if compiled[next].ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
+					t.Fatalf("runtime error %d", compiled[next].ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordCode)
 				}
 				next++
 			})
@@ -104,7 +104,7 @@ func TestFunctionalRunHeapCapExceeded(t *testing.T) {
 	if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 		t.Fatal(err)
 	}
-	record := compileState.CxCompileStateAst.RuntimeError
+	record := compileState.CxCompileStateAst.ProgramRun.CxIrRunRuntimeError
 	if !record.RuntimeErrorRecordRaised || record.RuntimeErrorRecordCode != valuetypes.CXRuntimeHeapExhaustedError {
 		t.Fatalf("runtime error %v code %d, want CX_RUNTIME_HEAP_EXHAUSTED_ERROR", record.RuntimeErrorRecordRaised, record.RuntimeErrorRecordCode)
 	}

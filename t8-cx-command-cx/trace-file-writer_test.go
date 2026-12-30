@@ -20,8 +20,8 @@ func TestTraceOffWrapsNothing(t *testing.T) {
 	prgrm := &ast.CXProgram{}
 	stop, problem := traceStart(prgrm, "")
 	defer stop()
-	if problem != "" || prgrm.ProgramHostProvider != nil || prgrm.ProgramOsprocTraceSink != nil {
-		t.Fatalf("traceStart without a file: problem %q, provider %T, osproc sink %T", problem, prgrm.ProgramHostProvider, prgrm.ProgramOsprocTraceSink)
+	if problem != "" || prgrm.ProgramRun.CxIrRunHostCommandExecutor != nil || prgrm.ProgramRun.CxIrRunOsprocTraceSink != nil {
+		t.Fatalf("traceStart without a file: problem %q, provider %T, osproc sink %T", problem, prgrm.ProgramRun.CxIrRunHostCommandExecutor, prgrm.ProgramRun.CxIrRunOsprocTraceSink)
 	}
 }
 

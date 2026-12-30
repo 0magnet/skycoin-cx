@@ -52,8 +52,8 @@ func TestFunctionalRandomSeededHost(t *testing.T) {
 	for _, seed := range []byte{1, 1, 2} {
 		compileRunSources(t, compileState, []string{"seeded.cx"}, []string{source})
 		prgrm := compileState.CxCompileStateAst
-		prgrm.ProgramRandomSeeded = true
-		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{seed}).Uint64)
+		prgrm.ProgramRun.CxIrRunRandomSeeded = true
+		prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{seed}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {
 			if code := programrun.ExecutorRun(prgrm, programrun.ExecutorAuto, nil); code != valuetypes.CXSuccess {
 				t.Errorf("seed %d: exit %d", seed, code)
@@ -98,8 +98,8 @@ func main() {
 	for _, executor := range []ast.CompileTargetExecutorName{programrun.ExecutorOld, programrun.ExecutorVm} {
 		compileRunSources(t, compileState, []string{"random-loops.cx"}, []string{source})
 		prgrm := compileState.CxCompileStateAst
-		prgrm.ProgramRandomSeeded = true
-		prgrm.ProgramCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{7}).Uint64)
+		prgrm.ProgramRun.CxIrRunRandomSeeded = true
+		prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, rand.NewChaCha8([32]byte{7}).Uint64)
 		outputs = append(outputs, captureStdout(t, func() {
 			if code := programrun.ExecutorRun(prgrm, executor, nil); code != valuetypes.CXSuccess {
 				t.Errorf("%s: exit %d", executor, code)
