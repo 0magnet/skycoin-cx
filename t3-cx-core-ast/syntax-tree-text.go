@@ -401,13 +401,13 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 		expressionOutputArg := prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSig.Meta))
 		typ = formattedTypeCXArgGet(prgrm, expressionOutputArg)
 	} else if typeSig.Type == TypeAtomic {
-		typ = valuetypes.Code(typeSig.Meta).TypeName()
+		typ = valuetypes.CxTypeCode(typeSig.Meta).TypeName()
 
 		if typeSig.PassBy == opcodetable.PassByReference {
 			typ = "*" + typ
 		}
 	} else if typeSig.Type == TypePointerAtomic {
-		typ = valuetypes.Code(typeSig.Meta).TypeName()
+		typ = valuetypes.CxTypeCode(typeSig.Meta).TypeName()
 		if !typeSig.Deref {
 			typ = "*" + typ
 		}
@@ -424,7 +424,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += valuetypes.CxTypeCode(arraySignature.Meta).TypeName()
 		if typeSig.PassBy == opcodetable.PassByReference {
 			typ = "*" + typ
 		}
@@ -441,7 +441,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += valuetypes.CxTypeCode(arraySignature.Meta).TypeName()
 		if !typeSig.Deref {
 			typ = "*" + typ
 		}
@@ -458,7 +458,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += valuetypes.CxTypeCode(arraySignature.Meta).TypeName()
 		if typeSig.PassBy == opcodetable.PassByReference {
 			typ = "*" + typ
 		}
@@ -474,7 +474,7 @@ func FormattedTypeGet(prgrm *CXProgram, typeSig *CXTypeSignature) valuetypes.CXT
 			}
 		}
 
-		typ += valuetypes.Code(arraySignature.Meta).TypeName()
+		typ += valuetypes.CxTypeCode(arraySignature.Meta).TypeName()
 		if !typeSig.Deref {
 			typ = "*" + typ
 		}
@@ -558,14 +558,14 @@ func formattedTypeCXArgGet(prgrm *CXProgram, arg *CXArgument) valuetypes.CXTypeN
 		case opcodetable.DeclarationFunc:
 			// A function type, such as the type of a variable that holds a
 			// function value, skycoin-cx#895.
-			typ += valuetypes.FUNC.TypeName() + formatArgumentParameters(prgrm, elt.Inputs) + formatArgumentParameters(prgrm, elt.Outputs)
+			typ += valuetypes.CxTypeCodeFunction.TypeName() + formatArgumentParameters(prgrm, elt.Inputs) + formatArgumentParameters(prgrm, elt.Outputs)
 		default:
 			// base type
 			if elt.StructType != nil {
 				// then it's struct type
 				typ += valuetypes.CXTypeName(prgrm.CXProgramNameText(elt.StructType.NameGid))
 			} else {
-				if elt.Type == valuetypes.POINTER {
+				if elt.Type == valuetypes.CxTypeCodePointer {
 					typ += elt.PointerTargetType.TypeName()
 				} else {
 					// then it's basic type
@@ -573,7 +573,7 @@ func formattedTypeCXArgGet(prgrm *CXProgram, arg *CXArgument) valuetypes.CXTypeN
 				}
 
 				// If it's a function, let's add the inputs and outputs.
-				if elt.Type == valuetypes.FUNC {
+				if elt.Type == valuetypes.CxTypeCodeFunction {
 					// if elt.IsLocalDeclaration {
 					// Then it's a local variable, which can be assigned to a
 					// lambda function, for example.

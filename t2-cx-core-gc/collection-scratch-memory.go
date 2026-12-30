@@ -20,7 +20,7 @@ type CollectionScratchMemory struct {
 	CollectionScratchMemorySlotHigh  int
 	// CollectionScratchMemoryWork holds heap objects to walk with the type that the
 	// forwarding address field of their header names while the mark runs.
-	CollectionScratchMemoryWork []valuetypes.Pointer
+	CollectionScratchMemoryWork []valuetypes.CxMemoryAddress
 	// CollectionScratchMemoryWorkOverflow is set when an object did not fit CollectionScratchMemoryWork
 	// and was left gcMarkPending.
 	CollectionScratchMemoryWorkOverflow bool
@@ -36,21 +36,21 @@ type CollectionScratchMemory struct {
 
 // CollectionScratchMemoryWorkCountComputeFof is the entries of CollectionScratchMemoryWork for a heap cap. A full
 // CollectionScratchMemoryWork leaves objects for a scan of the heap.
-func CollectionScratchMemoryWorkCountComputeFof(heapCap valuetypes.Pointer) int {
+func CollectionScratchMemoryWorkCountComputeFof(heapCap valuetypes.CxMemoryAddress) int {
 	return max(256, int(heapCap/1024))
 }
 
 // CollectionScratchMemoryViewCountComputeFof is the entries of CollectionScratchMemoryViews for a memory size. More
 // pointers into objects pending at once grow it, the one Go allocation a
 // collection can make (D97).
-func CollectionScratchMemoryViewCountComputeFof(memorySizeBytes valuetypes.Pointer) int {
+func CollectionScratchMemoryViewCountComputeFof(memorySizeBytes valuetypes.CxMemoryAddress) int {
 	return max(256, int(memorySizeBytes/512))
 }
 
 // CollectionScratchMemoryAllocateFon allocates the scratch of state for a heap of at most
 // heapCap bytes in a memory of at most memorySizeBytes bytes. It allocates
 // nothing when state already fits them.
-func CollectionScratchMemoryAllocateFon(state *CollectionScratchMemory, heapCap valuetypes.Pointer, memorySizeBytes valuetypes.Pointer) {
+func CollectionScratchMemoryAllocateFon(state *CollectionScratchMemory, heapCap valuetypes.CxMemoryAddress, memorySizeBytes valuetypes.CxMemoryAddress) {
 	if words := int(heapCap/64) + 1; len(state.CollectionScratchMemoryStarts) < words {
 		state.CollectionScratchMemoryStarts = make([]uint64, words)
 	}
@@ -59,7 +59,7 @@ func CollectionScratchMemoryAllocateFon(state *CollectionScratchMemory, heapCap 
 		state.CollectionScratchMemorySlotWords = make([]uint64, words/64+1)
 	}
 	if workCount := CollectionScratchMemoryWorkCountComputeFof(heapCap); cap(state.CollectionScratchMemoryWork) < workCount {
-		state.CollectionScratchMemoryWork = make([]valuetypes.Pointer, 0, workCount)
+		state.CollectionScratchMemoryWork = make([]valuetypes.CxMemoryAddress, 0, workCount)
 	}
 	if viewCount := CollectionScratchMemoryViewCountComputeFof(memorySizeBytes); cap(state.CollectionScratchMemoryViews) < viewCount {
 		state.CollectionScratchMemoryViews = make([]PointerToFollow, 0, viewCount)

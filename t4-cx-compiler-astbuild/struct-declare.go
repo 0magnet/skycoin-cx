@@ -49,7 +49,7 @@ func StructDeclare(prgrm *ast.CXProgram, structName ast.CXNameText, structFields
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReleaseFon(gid), phase 4 #331.
 	// Now a dropped object, site S1208.
 	strct.Fields = nil
-	var structSizeBytes valuetypes.Pointer
+	var structSizeBytes valuetypes.CxMemoryAddress
 	for _, field := range structFields {
 		fieldSizeBytes, fits := declarationArgSize(field)
 		if !fits || !declarationSizeSumFits(structSizeBytes, fieldSizeBytes) {
@@ -236,7 +236,7 @@ func structGlobalStorageResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, glbl *
 		return
 	}
 	arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(glbl.Meta))
-	if arg.StructType == nil || !arg.Offset.Valid() {
+	if arg.StructType == nil || !arg.Offset.CxMemoryAddressValidCheckFof() {
 		return
 	}
 	given, _ := declarationArgSize(arg)
@@ -254,7 +254,7 @@ func structGlobalStorageResolve(prgrm *ast.CXProgram, pkg *ast.CXPackage, glbl *
 	storage := PrimaryWrite(prgrm, arg.Type, make([]byte, needed), true)
 	prgrm.CurrentPackage = currentPackage
 	arg.Offset = storage.Offset
-	if glbl.Offset.Valid() {
+	if glbl.Offset.CxMemoryAddressValidCheckFof() {
 		glbl.Offset = storage.Offset
 	}
 	prgrm.CXArgBuilderRelease(storage)

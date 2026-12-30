@@ -11,23 +11,23 @@ import (
 )
 
 // gogzipFunctions are the functions of compress/gzip that CX calls as sys/gogzip.
-func gogzipFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gogzip.ErrChecksumError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGogzipErrChecksumError},
-		{FunctionName: "gogzip.ErrHeaderError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGogzipErrHeaderError},
-		{FunctionName: "gogzip.NewReader", FunctionInputs: "i32", FunctionOutputs: "i32 str", FunctionRun: opGogzipNewReader},
-		{FunctionName: "gogzip.NewWriter", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGogzipNewWriter},
-		{FunctionName: "gogzip.NewWriterLevel", FunctionInputs: "i32 i32", FunctionOutputs: "i32 str", FunctionRun: opGogzipNewWriterLevel},
-		{FunctionName: "gogzip.ReaderClose", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGogzipReaderClose},
-		{FunctionName: "gogzip.ReaderMultistream", FunctionInputs: "i32 bool", FunctionOutputs: "", FunctionRun: opGogzipReaderMultistream},
-		{FunctionName: "gogzip.ReaderRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGogzipReaderRead},
-		{FunctionName: "gogzip.ReaderReset", FunctionInputs: "i32 i32", FunctionOutputs: "str", FunctionRun: opGogzipReaderReset},
-		{FunctionName: "gogzip.WriterClose", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGogzipWriterClose},
-		{FunctionName: "gogzip.WriterFlush", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGogzipWriterFlush},
-		{FunctionName: "gogzip.WriterReset", FunctionInputs: "i32 i32", FunctionOutputs: "", FunctionRun: opGogzipWriterReset},
-		{FunctionName: "gogzip.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGogzipWriterWrite},
-		{FunctionName: "gogzip.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gogzip.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gogzipFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gogzip.ErrChecksumError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGogzipErrChecksumError},
+		{RegisteredFunctionDefinitionName: "gogzip.ErrHeaderError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGogzipErrHeaderError},
+		{RegisteredFunctionDefinitionName: "gogzip.NewReader", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGogzipNewReader},
+		{RegisteredFunctionDefinitionName: "gogzip.NewWriter", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGogzipNewWriter},
+		{RegisteredFunctionDefinitionName: "gogzip.NewWriterLevel", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGogzipNewWriterLevel},
+		{RegisteredFunctionDefinitionName: "gogzip.ReaderClose", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGogzipReaderClose},
+		{RegisteredFunctionDefinitionName: "gogzip.ReaderMultistream", RegisteredFunctionDefinitionInputs: "i32 bool", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGogzipReaderMultistream},
+		{RegisteredFunctionDefinitionName: "gogzip.ReaderRead", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGogzipReaderRead},
+		{RegisteredFunctionDefinitionName: "gogzip.ReaderReset", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGogzipReaderReset},
+		{RegisteredFunctionDefinitionName: "gogzip.WriterClose", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGogzipWriterClose},
+		{RegisteredFunctionDefinitionName: "gogzip.WriterFlush", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGogzipWriterFlush},
+		{RegisteredFunctionDefinitionName: "gogzip.WriterReset", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGogzipWriterReset},
+		{RegisteredFunctionDefinitionName: "gogzip.WriterWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGogzipWriterWrite},
+		{RegisteredFunctionDefinitionName: "gogzip.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gogzip.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

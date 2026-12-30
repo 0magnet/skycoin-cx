@@ -8,16 +8,16 @@ function, the route the standard packages take, described after it.
 ## Registered functions
 
 A binding package imports [t4-cx-runtime-extension](../t4-cx-runtime-extension)
-and describes its library as an `extension.Library`. A plain Go function of a
+and describes its library as an `extension.RegisteredLibraryDefinition`. A plain Go function of a
 common shape is bound with an adapter and needs no handler.
 
 ```go
-func Library() extension.Library {
-	return extension.Library{
+func Library() extension.RegisteredLibraryDefinition {
+	return extension.RegisteredLibraryDefinition{
 		LibraryName: "toyhost",
-		LibraryFunctions: []extension.Function{
-			extension.Bind("toyhost.Upper", extension.StrToStr(strings.ToUpper)),
-			extension.Bind("toyhost.Read", extension.StrToBytesErr(os.ReadFile)),
+		LibraryFunctions: []extension.RegisteredFunctionDefinition{
+			extension.RegisteredFunctionMakeFof("toyhost.Upper", extension.StrToStr(strings.ToUpper)),
+			extension.RegisteredFunctionMakeFof("toyhost.Read", extension.StrToBytesErr(os.ReadFile)),
 			{FunctionName: "toyhost.Odd", FunctionInputs: "i32 str", FunctionOutputs: "f64", FunctionRun: OpOdd},
 		},
 	}
@@ -67,7 +67,7 @@ func Library() extension.Library {
    `extension.PackageRegister` and then `StructAdd`, as `PackageRegister` of
    a built-in package does. Without one each package is registered empty.
 
-`extension.LibraryRegister` registers a library before any program compiles
+`extension.LibraryRegisterFon` registers a library before any program compiles
 and fails when a name is taken or a type is unknown. There is no
 `func init`. `cx.CommandWithLibrariesExecuteFon` of t8-cx-command-cx registers libraries
 and then runs the cx command, for tests and hosts that link cx as a library.

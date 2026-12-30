@@ -6,20 +6,20 @@ type StrText string
 
 // VIOLATION STRHOT-011: B, only the boundary opcodes use Go strings, #412.
 // VIOLATION VMALLOC-003: a Go string copy of a str, for the boundary opcodes only, #407.
-func StrRead(memory []byte, offset Pointer) StrText {
+func StrRead(memory []byte, offset CxMemoryAddress) StrText {
 	strText := StrText(ObjectRead(memory, offset))
 	return strText
 }
 
 // StrBytesRead returns the bytes of the str whose pointer is at offset, a
 // view into memory without a copy. The empty str is nil.
-func StrBytesRead(memory []byte, offset Pointer) []byte {
+func StrBytesRead(memory []byte, offset CxMemoryAddress) []byte {
 	return ObjectRead(memory, offset)
 }
 
-func StrSizeRead(memory []byte, offset Pointer) Pointer {
+func StrSizeRead(memory []byte, offset CxMemoryAddress) CxMemoryAddress {
 	heapOffset := PtrRead(memory, offset)
-	if heapOffset > 0 && heapOffset.Valid() {
+	if heapOffset > 0 && heapOffset.CxMemoryAddressValidCheckFof() {
 		return ObjectSizeRead(memory, heapOffset) - ObjectHeaderSizeBytes
 	}
 	return 0

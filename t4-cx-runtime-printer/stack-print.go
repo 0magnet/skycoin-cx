@@ -17,7 +17,7 @@ var printerStackHeader = []byte("\n===Callstack===\n")
 // printerStackValueLine appends "\tfile:line : name() : value\n" for the
 // value of argTypeSig in the frame at fp, at fileName and fileLine. A value
 // whose index is bad, often the one that failed, prints as a placeholder.
-func printerStackValueLine(dst []byte, prgrm *ast.CXProgram, fp valuetypes.Pointer, argTypeSig *ast.CXTypeSignature, variableName []byte, fileName []byte, fileLine int) []byte {
+func printerStackValueLine(dst []byte, prgrm *ast.CXProgram, fp valuetypes.CxMemoryAddress, argTypeSig *ast.CXTypeSignature, variableName []byte, fileName []byte, fileLine int) []byte {
 	dst = append(dst, '\t')
 	dst = append(dst, fileName...)
 	dst = append(dst, ':')

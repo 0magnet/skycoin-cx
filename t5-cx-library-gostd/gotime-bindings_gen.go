@@ -11,76 +11,76 @@ import (
 )
 
 // gotimeFunctions are the functions of time that CX calls as sys/gotime.
-func gotimeFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gotime.Date", FunctionInputs: "i32 i32 i32 i32 i32 i32 i32 i32", FunctionOutputs: "i32", FunctionRun: opGotimeDate},
-		{FunctionName: "gotime.DurationAbs", FunctionInputs: "i64", FunctionOutputs: "i64", FunctionRun: opGotimeDurationAbs, FunctionVmRun: vmGotimeDurationAbs},
-		{FunctionName: "gotime.DurationHours", FunctionInputs: "i64", FunctionOutputs: "f64", FunctionRun: opGotimeDurationHours, FunctionVmRun: vmGotimeDurationHours},
-		{FunctionName: "gotime.DurationMicroseconds", FunctionInputs: "i64", FunctionOutputs: "i64", FunctionRun: opGotimeDurationMicroseconds, FunctionVmRun: vmGotimeDurationMicroseconds},
-		{FunctionName: "gotime.DurationMilliseconds", FunctionInputs: "i64", FunctionOutputs: "i64", FunctionRun: opGotimeDurationMilliseconds, FunctionVmRun: vmGotimeDurationMilliseconds},
-		{FunctionName: "gotime.DurationMinutes", FunctionInputs: "i64", FunctionOutputs: "f64", FunctionRun: opGotimeDurationMinutes, FunctionVmRun: vmGotimeDurationMinutes},
-		{FunctionName: "gotime.DurationNanoseconds", FunctionInputs: "i64", FunctionOutputs: "i64", FunctionRun: opGotimeDurationNanoseconds, FunctionVmRun: vmGotimeDurationNanoseconds},
-		{FunctionName: "gotime.DurationRound", FunctionInputs: "i64 i64", FunctionOutputs: "i64", FunctionRun: opGotimeDurationRound, FunctionVmRun: vmGotimeDurationRound},
-		{FunctionName: "gotime.DurationSeconds", FunctionInputs: "i64", FunctionOutputs: "f64", FunctionRun: opGotimeDurationSeconds, FunctionVmRun: vmGotimeDurationSeconds},
-		{FunctionName: "gotime.DurationString", FunctionInputs: "i64", FunctionOutputs: "str", FunctionRun: opGotimeDurationString},
-		{FunctionName: "gotime.DurationTruncate", FunctionInputs: "i64 i64", FunctionOutputs: "i64", FunctionRun: opGotimeDurationTruncate, FunctionVmRun: vmGotimeDurationTruncate},
-		{FunctionName: "gotime.FixedZone", FunctionInputs: "str i32", FunctionOutputs: "i32", FunctionRun: opGotimeFixedZone},
-		{FunctionName: "gotime.LocationString", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGotimeLocationString},
-		{FunctionName: "gotime.MonthString", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGotimeMonthString},
-		{FunctionName: "gotime.Parse", FunctionInputs: "str str", FunctionOutputs: "i32 str", FunctionRun: opGotimeParse},
-		{FunctionName: "gotime.ParseDuration", FunctionInputs: "str", FunctionOutputs: "i64 str", FunctionRun: opGotimeParseDuration},
-		{FunctionName: "gotime.ParseInLocation", FunctionInputs: "str str i32", FunctionOutputs: "i32 str", FunctionRun: opGotimeParseInLocation},
-		{FunctionName: "gotime.TimeAdd", FunctionInputs: "i32 i64", FunctionOutputs: "i32", FunctionRun: opGotimeTimeAdd},
-		{FunctionName: "gotime.TimeAddDate", FunctionInputs: "i32 i32 i32 i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeAddDate},
-		{FunctionName: "gotime.TimeAfter", FunctionInputs: "i32 i32", FunctionOutputs: "bool", FunctionRun: opGotimeTimeAfter},
-		{FunctionName: "gotime.TimeAppendBinary", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGotimeTimeAppendBinary},
-		{FunctionName: "gotime.TimeAppendFormat", FunctionInputs: "i32 []ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGotimeTimeAppendFormat},
-		{FunctionName: "gotime.TimeAppendText", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8 str", FunctionRun: opGotimeTimeAppendText},
-		{FunctionName: "gotime.TimeBefore", FunctionInputs: "i32 i32", FunctionOutputs: "bool", FunctionRun: opGotimeTimeBefore},
-		{FunctionName: "gotime.TimeClock", FunctionInputs: "i32", FunctionOutputs: "i32 i32 i32", FunctionRun: opGotimeTimeClock},
-		{FunctionName: "gotime.TimeCompare", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeCompare},
-		{FunctionName: "gotime.TimeDate", FunctionInputs: "i32", FunctionOutputs: "i32 i32 i32", FunctionRun: opGotimeTimeDate},
-		{FunctionName: "gotime.TimeDay", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeDay},
-		{FunctionName: "gotime.TimeEqual", FunctionInputs: "i32 i32", FunctionOutputs: "bool", FunctionRun: opGotimeTimeEqual},
-		{FunctionName: "gotime.TimeFormat", FunctionInputs: "i32 str", FunctionOutputs: "str", FunctionRun: opGotimeTimeFormat},
-		{FunctionName: "gotime.TimeGoString", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGotimeTimeGoString},
-		{FunctionName: "gotime.TimeGobDecode", FunctionInputs: "i32 []ui8", FunctionOutputs: "str", FunctionRun: opGotimeTimeGobDecode},
-		{FunctionName: "gotime.TimeGobEncode", FunctionInputs: "i32", FunctionOutputs: "[]ui8 str", FunctionRun: opGotimeTimeGobEncode},
-		{FunctionName: "gotime.TimeHour", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeHour},
-		{FunctionName: "gotime.TimeISOWeek", FunctionInputs: "i32", FunctionOutputs: "i32 i32", FunctionRun: opGotimeTimeISOWeek},
-		{FunctionName: "gotime.TimeIn", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeIn},
-		{FunctionName: "gotime.TimeIsDST", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGotimeTimeIsDST},
-		{FunctionName: "gotime.TimeIsZero", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGotimeTimeIsZero},
-		{FunctionName: "gotime.TimeLocation", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeLocation},
-		{FunctionName: "gotime.TimeMarshalBinary", FunctionInputs: "i32", FunctionOutputs: "[]ui8 str", FunctionRun: opGotimeTimeMarshalBinary},
-		{FunctionName: "gotime.TimeMarshalJSON", FunctionInputs: "i32", FunctionOutputs: "[]ui8 str", FunctionRun: opGotimeTimeMarshalJSON},
-		{FunctionName: "gotime.TimeMarshalText", FunctionInputs: "i32", FunctionOutputs: "[]ui8 str", FunctionRun: opGotimeTimeMarshalText},
-		{FunctionName: "gotime.TimeMinute", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeMinute},
-		{FunctionName: "gotime.TimeMonth", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeMonth},
-		{FunctionName: "gotime.TimeNanosecond", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeNanosecond},
-		{FunctionName: "gotime.TimeRound", FunctionInputs: "i32 i64", FunctionOutputs: "i32", FunctionRun: opGotimeTimeRound},
-		{FunctionName: "gotime.TimeSecond", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeSecond},
-		{FunctionName: "gotime.TimeString", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGotimeTimeString},
-		{FunctionName: "gotime.TimeSub", FunctionInputs: "i32 i32", FunctionOutputs: "i64", FunctionRun: opGotimeTimeSub},
-		{FunctionName: "gotime.TimeTruncate", FunctionInputs: "i32 i64", FunctionOutputs: "i32", FunctionRun: opGotimeTimeTruncate},
-		{FunctionName: "gotime.TimeUTC", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeUTC},
-		{FunctionName: "gotime.TimeUnix", FunctionInputs: "i32", FunctionOutputs: "i64", FunctionRun: opGotimeTimeUnix},
-		{FunctionName: "gotime.TimeUnixMicro", FunctionInputs: "i32", FunctionOutputs: "i64", FunctionRun: opGotimeTimeUnixMicro},
-		{FunctionName: "gotime.TimeUnixMilli", FunctionInputs: "i32", FunctionOutputs: "i64", FunctionRun: opGotimeTimeUnixMilli},
-		{FunctionName: "gotime.TimeUnixNano", FunctionInputs: "i32", FunctionOutputs: "i64", FunctionRun: opGotimeTimeUnixNano},
-		{FunctionName: "gotime.TimeUnmarshalBinary", FunctionInputs: "i32 []ui8", FunctionOutputs: "str", FunctionRun: opGotimeTimeUnmarshalBinary},
-		{FunctionName: "gotime.TimeUnmarshalJSON", FunctionInputs: "i32 []ui8", FunctionOutputs: "str", FunctionRun: opGotimeTimeUnmarshalJSON},
-		{FunctionName: "gotime.TimeUnmarshalText", FunctionInputs: "i32 []ui8", FunctionOutputs: "str", FunctionRun: opGotimeTimeUnmarshalText},
-		{FunctionName: "gotime.TimeWeekday", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeWeekday},
-		{FunctionName: "gotime.TimeYear", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeYear},
-		{FunctionName: "gotime.TimeYearDay", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGotimeTimeYearDay},
-		{FunctionName: "gotime.TimeZone", FunctionInputs: "i32", FunctionOutputs: "str i32", FunctionRun: opGotimeTimeZone},
-		{FunctionName: "gotime.TimeZoneBounds", FunctionInputs: "i32", FunctionOutputs: "i32 i32", FunctionRun: opGotimeTimeZoneBounds},
-		{FunctionName: "gotime.UTC", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGotimeUTC},
-		{FunctionName: "gotime.UTCString", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGotimeUTCString},
-		{FunctionName: "gotime.WeekdayString", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGotimeWeekdayString},
-		{FunctionName: "gotime.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gotime.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gotimeFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gotime.Date", RegisteredFunctionDefinitionInputs: "i32 i32 i32 i32 i32 i32 i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeDate},
+		{RegisteredFunctionDefinitionName: "gotime.DurationAbs", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeDurationAbs, RegisteredFunctionDefinitionVmRun: vmGotimeDurationAbs},
+		{RegisteredFunctionDefinitionName: "gotime.DurationHours", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "f64", RegisteredFunctionDefinitionRun: opGotimeDurationHours, RegisteredFunctionDefinitionVmRun: vmGotimeDurationHours},
+		{RegisteredFunctionDefinitionName: "gotime.DurationMicroseconds", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeDurationMicroseconds, RegisteredFunctionDefinitionVmRun: vmGotimeDurationMicroseconds},
+		{RegisteredFunctionDefinitionName: "gotime.DurationMilliseconds", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeDurationMilliseconds, RegisteredFunctionDefinitionVmRun: vmGotimeDurationMilliseconds},
+		{RegisteredFunctionDefinitionName: "gotime.DurationMinutes", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "f64", RegisteredFunctionDefinitionRun: opGotimeDurationMinutes, RegisteredFunctionDefinitionVmRun: vmGotimeDurationMinutes},
+		{RegisteredFunctionDefinitionName: "gotime.DurationNanoseconds", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeDurationNanoseconds, RegisteredFunctionDefinitionVmRun: vmGotimeDurationNanoseconds},
+		{RegisteredFunctionDefinitionName: "gotime.DurationRound", RegisteredFunctionDefinitionInputs: "i64 i64", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeDurationRound, RegisteredFunctionDefinitionVmRun: vmGotimeDurationRound},
+		{RegisteredFunctionDefinitionName: "gotime.DurationSeconds", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "f64", RegisteredFunctionDefinitionRun: opGotimeDurationSeconds, RegisteredFunctionDefinitionVmRun: vmGotimeDurationSeconds},
+		{RegisteredFunctionDefinitionName: "gotime.DurationString", RegisteredFunctionDefinitionInputs: "i64", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeDurationString},
+		{RegisteredFunctionDefinitionName: "gotime.DurationTruncate", RegisteredFunctionDefinitionInputs: "i64 i64", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeDurationTruncate, RegisteredFunctionDefinitionVmRun: vmGotimeDurationTruncate},
+		{RegisteredFunctionDefinitionName: "gotime.FixedZone", RegisteredFunctionDefinitionInputs: "str i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeFixedZone},
+		{RegisteredFunctionDefinitionName: "gotime.LocationString", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeLocationString},
+		{RegisteredFunctionDefinitionName: "gotime.MonthString", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeMonthString},
+		{RegisteredFunctionDefinitionName: "gotime.Parse", RegisteredFunctionDefinitionInputs: "str str", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGotimeParse},
+		{RegisteredFunctionDefinitionName: "gotime.ParseDuration", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "i64 str", RegisteredFunctionDefinitionRun: opGotimeParseDuration},
+		{RegisteredFunctionDefinitionName: "gotime.ParseInLocation", RegisteredFunctionDefinitionInputs: "str str i32", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGotimeParseInLocation},
+		{RegisteredFunctionDefinitionName: "gotime.TimeAdd", RegisteredFunctionDefinitionInputs: "i32 i64", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeAdd},
+		{RegisteredFunctionDefinitionName: "gotime.TimeAddDate", RegisteredFunctionDefinitionInputs: "i32 i32 i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeAddDate},
+		{RegisteredFunctionDefinitionName: "gotime.TimeAfter", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGotimeTimeAfter},
+		{RegisteredFunctionDefinitionName: "gotime.TimeAppendBinary", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGotimeTimeAppendBinary},
+		{RegisteredFunctionDefinitionName: "gotime.TimeAppendFormat", RegisteredFunctionDefinitionInputs: "i32 []ui8 str", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGotimeTimeAppendFormat},
+		{RegisteredFunctionDefinitionName: "gotime.TimeAppendText", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGotimeTimeAppendText},
+		{RegisteredFunctionDefinitionName: "gotime.TimeBefore", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGotimeTimeBefore},
+		{RegisteredFunctionDefinitionName: "gotime.TimeClock", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 i32 i32", RegisteredFunctionDefinitionRun: opGotimeTimeClock},
+		{RegisteredFunctionDefinitionName: "gotime.TimeCompare", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeCompare},
+		{RegisteredFunctionDefinitionName: "gotime.TimeDate", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 i32 i32", RegisteredFunctionDefinitionRun: opGotimeTimeDate},
+		{RegisteredFunctionDefinitionName: "gotime.TimeDay", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeDay},
+		{RegisteredFunctionDefinitionName: "gotime.TimeEqual", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGotimeTimeEqual},
+		{RegisteredFunctionDefinitionName: "gotime.TimeFormat", RegisteredFunctionDefinitionInputs: "i32 str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeTimeFormat},
+		{RegisteredFunctionDefinitionName: "gotime.TimeGoString", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeTimeGoString},
+		{RegisteredFunctionDefinitionName: "gotime.TimeGobDecode", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeTimeGobDecode},
+		{RegisteredFunctionDefinitionName: "gotime.TimeGobEncode", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGotimeTimeGobEncode},
+		{RegisteredFunctionDefinitionName: "gotime.TimeHour", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeHour},
+		{RegisteredFunctionDefinitionName: "gotime.TimeISOWeek", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 i32", RegisteredFunctionDefinitionRun: opGotimeTimeISOWeek},
+		{RegisteredFunctionDefinitionName: "gotime.TimeIn", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeIn},
+		{RegisteredFunctionDefinitionName: "gotime.TimeIsDST", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGotimeTimeIsDST},
+		{RegisteredFunctionDefinitionName: "gotime.TimeIsZero", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGotimeTimeIsZero},
+		{RegisteredFunctionDefinitionName: "gotime.TimeLocation", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeLocation},
+		{RegisteredFunctionDefinitionName: "gotime.TimeMarshalBinary", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGotimeTimeMarshalBinary},
+		{RegisteredFunctionDefinitionName: "gotime.TimeMarshalJSON", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGotimeTimeMarshalJSON},
+		{RegisteredFunctionDefinitionName: "gotime.TimeMarshalText", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGotimeTimeMarshalText},
+		{RegisteredFunctionDefinitionName: "gotime.TimeMinute", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeMinute},
+		{RegisteredFunctionDefinitionName: "gotime.TimeMonth", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeMonth},
+		{RegisteredFunctionDefinitionName: "gotime.TimeNanosecond", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeNanosecond},
+		{RegisteredFunctionDefinitionName: "gotime.TimeRound", RegisteredFunctionDefinitionInputs: "i32 i64", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeRound},
+		{RegisteredFunctionDefinitionName: "gotime.TimeSecond", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeSecond},
+		{RegisteredFunctionDefinitionName: "gotime.TimeString", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeTimeString},
+		{RegisteredFunctionDefinitionName: "gotime.TimeSub", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeTimeSub},
+		{RegisteredFunctionDefinitionName: "gotime.TimeTruncate", RegisteredFunctionDefinitionInputs: "i32 i64", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeTruncate},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUTC", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeUTC},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUnix", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeTimeUnix},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUnixMicro", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeTimeUnixMicro},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUnixMilli", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeTimeUnixMilli},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUnixNano", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i64", RegisteredFunctionDefinitionRun: opGotimeTimeUnixNano},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUnmarshalBinary", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeTimeUnmarshalBinary},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUnmarshalJSON", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeTimeUnmarshalJSON},
+		{RegisteredFunctionDefinitionName: "gotime.TimeUnmarshalText", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeTimeUnmarshalText},
+		{RegisteredFunctionDefinitionName: "gotime.TimeWeekday", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeWeekday},
+		{RegisteredFunctionDefinitionName: "gotime.TimeYear", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeYear},
+		{RegisteredFunctionDefinitionName: "gotime.TimeYearDay", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeTimeYearDay},
+		{RegisteredFunctionDefinitionName: "gotime.TimeZone", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str i32", RegisteredFunctionDefinitionRun: opGotimeTimeZone},
+		{RegisteredFunctionDefinitionName: "gotime.TimeZoneBounds", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32 i32", RegisteredFunctionDefinitionRun: opGotimeTimeZoneBounds},
+		{RegisteredFunctionDefinitionName: "gotime.UTC", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGotimeUTC},
+		{RegisteredFunctionDefinitionName: "gotime.UTCString", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeUTCString},
+		{RegisteredFunctionDefinitionName: "gotime.WeekdayString", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGotimeWeekdayString},
+		{RegisteredFunctionDefinitionName: "gotime.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gotime.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 
@@ -111,9 +111,9 @@ func opGotimeDurationAbs(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // vmGotimeDurationAbs is the vm form of opGotimeDurationAbs.
 func vmGotimeDurationAbs(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := input0.Abs()
-	valuetypes.I64Write(memory, valuetypes.Pointer(block+8), int64(output0))
+	valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(block+8), int64(output0))
 }
 
 // opGotimeDurationHours is time.Duration.Hours, func() float64.
@@ -125,9 +125,9 @@ func opGotimeDurationHours(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 
 // vmGotimeDurationHours is the vm form of opGotimeDurationHours.
 func vmGotimeDurationHours(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := input0.Hours()
-	valuetypes.F64Write(memory, valuetypes.Pointer(block+8), output0)
+	valuetypes.F64Write(memory, valuetypes.CxMemoryAddress(block+8), output0)
 }
 
 // opGotimeDurationMicroseconds is time.Duration.Microseconds, func() int64.
@@ -139,9 +139,9 @@ func opGotimeDurationMicroseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 
 // vmGotimeDurationMicroseconds is the vm form of opGotimeDurationMicroseconds.
 func vmGotimeDurationMicroseconds(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := input0.Microseconds()
-	valuetypes.I64Write(memory, valuetypes.Pointer(block+8), output0)
+	valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(block+8), output0)
 }
 
 // opGotimeDurationMilliseconds is time.Duration.Milliseconds, func() int64.
@@ -153,9 +153,9 @@ func opGotimeDurationMilliseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 
 // vmGotimeDurationMilliseconds is the vm form of opGotimeDurationMilliseconds.
 func vmGotimeDurationMilliseconds(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := input0.Milliseconds()
-	valuetypes.I64Write(memory, valuetypes.Pointer(block+8), output0)
+	valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(block+8), output0)
 }
 
 // opGotimeDurationMinutes is time.Duration.Minutes, func() float64.
@@ -167,9 +167,9 @@ func opGotimeDurationMinutes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 
 // vmGotimeDurationMinutes is the vm form of opGotimeDurationMinutes.
 func vmGotimeDurationMinutes(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := input0.Minutes()
-	valuetypes.F64Write(memory, valuetypes.Pointer(block+8), output0)
+	valuetypes.F64Write(memory, valuetypes.CxMemoryAddress(block+8), output0)
 }
 
 // opGotimeDurationNanoseconds is time.Duration.Nanoseconds, func() int64.
@@ -181,9 +181,9 @@ func opGotimeDurationNanoseconds(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 
 // vmGotimeDurationNanoseconds is the vm form of opGotimeDurationNanoseconds.
 func vmGotimeDurationNanoseconds(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := input0.Nanoseconds()
-	valuetypes.I64Write(memory, valuetypes.Pointer(block+8), output0)
+	valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(block+8), output0)
 }
 
 // opGotimeDurationRound is time.Duration.Round, func(m Duration) Duration.
@@ -196,10 +196,10 @@ func opGotimeDurationRound(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 
 // vmGotimeDurationRound is the vm form of opGotimeDurationRound.
 func vmGotimeDurationRound(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
-	input1 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+8)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
+	input1 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+8)))
 	output0 := input0.Round(input1)
-	valuetypes.I64Write(memory, valuetypes.Pointer(block+16), int64(output0))
+	valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(block+16), int64(output0))
 }
 
 // opGotimeDurationSeconds is time.Duration.Seconds, func() float64.
@@ -211,9 +211,9 @@ func opGotimeDurationSeconds(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 
 // vmGotimeDurationSeconds is the vm form of opGotimeDurationSeconds.
 func vmGotimeDurationSeconds(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := input0.Seconds()
-	valuetypes.F64Write(memory, valuetypes.Pointer(block+8), output0)
+	valuetypes.F64Write(memory, valuetypes.CxMemoryAddress(block+8), output0)
 }
 
 // opGotimeDurationString is time.Duration.String, func() string.
@@ -234,10 +234,10 @@ func opGotimeDurationTruncate(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 
 // vmGotimeDurationTruncate is the vm form of opGotimeDurationTruncate.
 func vmGotimeDurationTruncate(memory []byte, block uint32) {
-	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+0)))
-	input1 := time.Duration(valuetypes.I64Read(memory, valuetypes.Pointer(block+8)))
+	input0 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+0)))
+	input1 := time.Duration(valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(block+8)))
 	output0 := input0.Truncate(input1)
-	valuetypes.I64Write(memory, valuetypes.Pointer(block+16), int64(output0))
+	valuetypes.I64Write(memory, valuetypes.CxMemoryAddress(block+16), int64(output0))
 }
 
 // opGotimeFixedZone is time.FixedZone, func(name string, offset int) *Location.

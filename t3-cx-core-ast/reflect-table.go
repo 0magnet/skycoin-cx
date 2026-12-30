@@ -29,7 +29,7 @@ func ReflectTableUsed(prgrm *CXProgram) bool {
 func ReflectTableBuild(prgrm *CXProgram) ReflectTable {
 	rb := &reflectTableBuilder{
 		program:    prgrm,
-		scalars:    map[valuetypes.Code]int32{},
+		scalars:    map[valuetypes.CxTypeCode]int32{},
 		structs:    map[*CXStruct]int32{},
 		composites: map[reflectTableComposite]int32{},
 		functions:  map[*CXFunction]int32{},
@@ -72,7 +72,7 @@ func ReflectTableBuild(prgrm *CXProgram) ReflectTable {
 func ReflectTableDeclarationsBuild(prgrm *CXProgram, structs []*CXStruct, functions []*CXFunction) (table []byte, structTypes []int32, functionRecords []int32) {
 	rb := &reflectTableBuilder{
 		program:    prgrm,
-		scalars:    map[valuetypes.Code]int32{},
+		scalars:    map[valuetypes.CxTypeCode]int32{},
 		structs:    map[*CXStruct]int32{},
 		composites: map[reflectTableComposite]int32{},
 		functions:  map[*CXFunction]int32{},

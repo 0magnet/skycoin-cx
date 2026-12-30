@@ -12,7 +12,7 @@ import (
 
 // RunCxAst runs cxprogram. A runtime error ends the run with nil and is left
 // in cxprogram.RuntimeError for the printer package, see #413.
-func RunCxAst(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.Pointer) error {
+func RunCxAst(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.CxMemoryAddress) error {
 	defer ast.RuntimeError(cxprogram)
 	return runLoop(cxprogram, untilEnd, maxOps, untilCall, &cxprogram.ProgramInputValues, &cxprogram.ProgramOutputValues)
 }
@@ -23,21 +23,21 @@ func RunCxAst(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall val
 // opcode does not, so nothing moves under that opcode.
 // GCREACH: the GC tick, at a safe point where every root is in a slot,
 // see docs/GarbageCollector.md.
-func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.Pointer, inputs *[]ast.CXValue, outputs *[]ast.CXValue) error {
+func runLoop(cxprogram *ast.CXProgram, untilEnd bool, maxOps int, untilCall valuetypes.CxMemoryAddress, inputs *[]ast.CXValue, outputs *[]ast.CXValue) error {
 	var opCount int = 0
-	gcTick := !untilCall.Valid()
+	gcTick := !untilCall.CxMemoryAddressValidCheckFof()
 	// fn is borrowed for the run, which has no grow boundary and releases no
 	// function, and is read again only when the call names another function.
 	var fn *ast.CXFunction
 	fnGid := ast.CXFunctionGidNil
 	// Only a frame set up before the loop can pass the stack, as callPush
 	// checks every push in it, so the stack is checked once here (#417).
-	if !cxprogram.ProgramHalted && (untilEnd || maxOps > 0) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) &&
+	if !cxprogram.ProgramHalted && (untilEnd || maxOps > 0) && (!untilCall.CxMemoryAddressValidCheckFof() || cxprogram.CallStackTop > untilCall) &&
 		cxprogram.Stack.Pointer > cxprogram.ProgramStackSizeOf() {
 		ast.RuntimeFaultStackOverflowRaise(cxprogram)
 		return nil
 	}
-	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() && (untilEnd || (opCount < maxOps)) && (!untilCall.Valid() || cxprogram.CallStackTop > untilCall) {
+	for !cxprogram.ProgramHalted && !cxprogram.ProgramStopCheck() && (untilEnd || (opCount < maxOps)) && (!untilCall.CxMemoryAddressValidCheckFof() || cxprogram.CallStackTop > untilCall) {
 		call := &cxprogram.CallStack[cxprogram.CallStackTop]
 		if call.Function != fnGid {
 			fnGid = call.Function
@@ -115,7 +115,7 @@ func osArgsWrite(cxprogram *ast.CXProgram, args []string) error {
 		return nil
 	}
 	if osPkg, err := cxprogram.SelectPackage(cxprogram.CxIrState.CxIrStateNameOs); err == nil {
-		argsOffset := valuetypes.Pointer(0)
+		argsOffset := valuetypes.CxMemoryAddress(0)
 		if osGlbl, err := osPkg.GlobalGet(cxprogram, cxprogram.CxIrState.CxIrStateNameOsArgs); err == nil {
 			for _, arg := range args {
 				argOffset := ast.StrAllocate(cxprogram, valuetypes.StrText(arg))

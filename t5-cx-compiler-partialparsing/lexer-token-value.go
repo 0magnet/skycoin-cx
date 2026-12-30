@@ -101,48 +101,48 @@ func varValueRead(yylex yyLexer, line int, column int) int {
 // varValueLiteralType is the type of the value of var g = value that starts
 // at line and column when it is a literal or a negated number literal, and
 // types.UNDEFINED otherwise.
-func varValueLiteralType(lexer *CxDeclarationsLexer, line int, column int) valuetypes.Code {
+func varValueLiteralType(lexer *CxDeclarationsLexer, line int, column int) valuetypes.CxTypeCode {
 	last := lexer.tokenBefore
 	if last.lexerTokenLine == line && last.lexerTokenColumn == column {
 		return varLiteralTokenType(last.lexerTokenKind)
 	}
 	sign := lexer.tokenBeforeLast
 	code := varLiteralTokenType(last.lexerTokenKind)
-	if sign.lexerTokenLine == line && sign.lexerTokenColumn == column && (sign.lexerTokenKind == SUB_OP || sign.lexerTokenKind == ADD_OP) && code != valuetypes.STR && code != valuetypes.BOOL {
+	if sign.lexerTokenLine == line && sign.lexerTokenColumn == column && (sign.lexerTokenKind == SUB_OP || sign.lexerTokenKind == ADD_OP) && code != valuetypes.CxTypeCodeText && code != valuetypes.CxTypeCodeBool {
 		return code
 	}
-	return valuetypes.UNDEFINED
+	return valuetypes.CxTypeCodeUndefined
 }
 
 // varLiteralTokenType is the type of a literal token, as pass two writes it.
-func varLiteralTokenType(kind int) valuetypes.Code {
+func varLiteralTokenType(kind int) valuetypes.CxTypeCode {
 	switch kind {
 	case STRING_LITERAL:
-		return valuetypes.STR
+		return valuetypes.CxTypeCodeText
 	case BOOLEAN_LITERAL:
-		return valuetypes.BOOL
+		return valuetypes.CxTypeCodeBool
 	case BYTE_LITERAL:
-		return valuetypes.I8
+		return valuetypes.CxTypeCodeI8
 	case SHORT_LITERAL:
-		return valuetypes.I16
+		return valuetypes.CxTypeCodeI16
 	case INT_LITERAL:
-		return valuetypes.I32
+		return valuetypes.CxTypeCodeI32
 	case LONG_LITERAL:
-		return valuetypes.I64
+		return valuetypes.CxTypeCodeI64
 	case UNSIGNED_BYTE_LITERAL:
-		return valuetypes.UI8
+		return valuetypes.CxTypeCodeUi8
 	case UNSIGNED_SHORT_LITERAL:
-		return valuetypes.UI16
+		return valuetypes.CxTypeCodeUi16
 	case UNSIGNED_INT_LITERAL:
-		return valuetypes.UI32
+		return valuetypes.CxTypeCodeUi32
 	case UNSIGNED_LONG_LITERAL:
-		return valuetypes.UI64
+		return valuetypes.CxTypeCodeUi64
 	case FLOAT_LITERAL:
-		return valuetypes.F32
+		return valuetypes.CxTypeCodeF32
 	case DOUBLE_LITERAL:
-		return valuetypes.F64
+		return valuetypes.CxTypeCodeF64
 	}
-	return valuetypes.UNDEFINED
+	return valuetypes.CxTypeCodeUndefined
 }
 
 // varValues returns the values var_values holds the indexes of.

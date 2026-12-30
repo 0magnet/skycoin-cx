@@ -23,11 +23,11 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
 	signatureName := signature.NameGid
-	code := valuetypes.UNDEFINED
+	code := valuetypes.CxTypeCodeUndefined
 	var typeName valuetypes.CXTypeName
 	switch signature.Type {
 	case ast.TypeAtomic:
-		code = valuetypes.Code(signature.Meta)
+		code = valuetypes.CxTypeCode(signature.Meta)
 		typeName = code.TypeName()
 	case ast.TypeCXArgumentDeprecate:
 		arg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(signature.Meta))
@@ -44,7 +44,7 @@ func (s *state) localAdd(signatureIndex ast.CXTypeSignatureIndex, offset uint32,
 		}
 	}
 	if !localScalar(code) {
-		code = valuetypes.UNDEFINED
+		code = valuetypes.CxTypeCodeUndefined
 	}
 	s.stateLocals = append(s.stateLocals, ir.Local{
 		LocalOffset:    offset,
@@ -63,7 +63,7 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) valuetypes
 		text += "[" + valuetypes.CXTypeName(strconv.FormatUint(uint64(elementCount), 10)) + "]"
 	}
 	element := arg.Type
-	if arg.Type == valuetypes.POINTER {
+	if arg.Type == valuetypes.CxTypeCodePointer {
 		text += "*"
 		element = arg.PointerTargetType
 	}
@@ -74,10 +74,10 @@ func localArgumentTypeName(prgrm *ast.CXProgram, arg *ast.CXArgument) valuetypes
 }
 
 // localScalar reports whether code is a bool, integer or float type.
-func localScalar(code valuetypes.Code) bool {
+func localScalar(code valuetypes.CxTypeCode) bool {
 	switch code {
-	case valuetypes.BOOL, valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64,
-		valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64, valuetypes.F32, valuetypes.F64:
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64,
+		valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64, valuetypes.CxTypeCodeF32, valuetypes.CxTypeCodeF64:
 		return true
 	}
 	return false

@@ -149,8 +149,8 @@ func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXA
 // 	}
 // }
 
-func (strct *CXStruct) StructSizeGet(prgrm *CXProgram) valuetypes.Pointer {
-	var structSizeBytes valuetypes.Pointer
+func (strct *CXStruct) StructSizeGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
+	var structSizeBytes valuetypes.CxMemoryAddress
 	for _, typeSignatureIdx := range strct.Fields {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0270.
@@ -163,8 +163,8 @@ func (strct *CXStruct) StructSizeGet(prgrm *CXProgram) valuetypes.Pointer {
 
 // StructFieldOffset returns the offset of field index of strct. The
 // signature of a field holds its size in Offset, so the offset is a sum.
-func StructFieldOffset(prgrm *CXProgram, strct *CXStruct, index int) valuetypes.Pointer {
-	var offset valuetypes.Pointer
+func StructFieldOffset(prgrm *CXProgram, strct *CXStruct, index int) valuetypes.CxMemoryAddress {
+	var offset valuetypes.CxMemoryAddress
 	for _, fieldIdx := range strct.Fields[:index] {
 		offset += prgrm.CXTypeSignatureFromArrayGet(fieldIdx).Offset
 	}

@@ -97,7 +97,7 @@ func ImageFileDecode(file []byte) (Image, ImageFileProblem) {
 		local := &image.ImageLocals[i]
 		local.LocalOffset, local.LocalSizeBytes = reader.uint32Read(), reader.uint32Read()
 		local.LocalName, local.LocalTypeName = reader.uint32Read(), reader.uint32Read()
-		local.LocalType = valuetypes.Code(int32(reader.uint32Read()))
+		local.LocalType = valuetypes.CxTypeCode(int32(reader.uint32Read()))
 	}
 	image.ImageLocalNames = reader.stringsRead()
 	image.ImageReadOnly = make([]Span, reader.countRead(8))

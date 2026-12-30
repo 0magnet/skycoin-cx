@@ -140,18 +140,18 @@ func handlersSource(bindings *packageBindings, codes *strhotCodeTable, handlersF
 	}
 	text.WriteString("\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n\t\"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension\"\n)\n\n")
 	fmt.Fprintf(&text, "// %sFunctions are the functions of %s that CX calls as sys/%s.\n", bindings.BindingsCXName, bindings.BindingsImportPath, bindings.BindingsCXName)
-	fmt.Fprintf(&text, "func %sFunctions() []extension.Function {\n\treturn []extension.Function{\n", bindings.BindingsCXName)
+	fmt.Fprintf(&text, "func %sFunctions() []extension.RegisteredFunctionDefinition {\n\treturn []extension.RegisteredFunctionDefinition{\n", bindings.BindingsCXName)
 	for _, function := range bindings.BindingsFunctions {
-		fmt.Fprintf(&text, "\t\t{FunctionName: %q, FunctionInputs: %q, FunctionOutputs: %q, FunctionRun: %s",
+		fmt.Fprintf(&text, "\t\t{RegisteredFunctionDefinitionName: %q, RegisteredFunctionDefinitionInputs: %q, RegisteredFunctionDefinitionOutputs: %q, RegisteredFunctionDefinitionRun: %s",
 			bindings.BindingsCXName+"."+function.FunctionCXName, cxTypesText(function.FunctionInputs), cxTypesText(function.FunctionOutputs), goFunctionName("op", bindings, function))
 		if vmFormBound(function) {
-			fmt.Fprintf(&text, ", FunctionVmRun: %s", goFunctionName("vm", bindings, function))
+			fmt.Fprintf(&text, ", RegisteredFunctionDefinitionVmRun: %s", goFunctionName("vm", bindings, function))
 		}
 		text.WriteString("},\n")
 	}
 	if len(bindings.BindingsReferenceNames) > 0 {
-		fmt.Fprintf(&text, "\t\t{FunctionName: %q, FunctionInputs: \"i32\", FunctionRun: opObjectReferenceRelease},\n", bindings.BindingsCXName+".ReferenceRelease")
-		fmt.Fprintf(&text, "\t\t{FunctionName: %q, FunctionOutputs: \"i32\", FunctionRun: opObjectReferenceCount},\n", bindings.BindingsCXName+".ReferenceCount")
+		fmt.Fprintf(&text, "\t\t{RegisteredFunctionDefinitionName: %q, RegisteredFunctionDefinitionInputs: \"i32\", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},\n", bindings.BindingsCXName+".ReferenceRelease")
+		fmt.Fprintf(&text, "\t\t{RegisteredFunctionDefinitionName: %q, RegisteredFunctionDefinitionOutputs: \"i32\", RegisteredFunctionDefinitionRun: opObjectReferenceCount},\n", bindings.BindingsCXName+".ReferenceCount")
 	}
 	text.WriteString("\t}\n}\n")
 	for _, function := range bindings.BindingsFunctions {
@@ -270,7 +270,7 @@ func vmFormWrite(text *strings.Builder, bindings *packageBindings, function func
 	arguments := make([]string, len(function.FunctionInputs))
 	for index, boundValue := range function.FunctionInputs {
 		arguments[index] = "input" + strconv.Itoa(index)
-		read := fmt.Sprintf("valuetypes.%sRead(memory, valuetypes.Pointer(block+%d))", boundValue.ValueAccessor, offset)
+		read := fmt.Sprintf("valuetypes.%sRead(memory, valuetypes.CxMemoryAddress(block+%d))", boundValue.ValueAccessor, offset)
 		fmt.Fprintf(text, "\t%s := %s\n", arguments[index], conversion(boundValue.ValueGoType, boundValue.ValueAccessorGoType, read))
 		offset += boundValue.ValueSizeBytes
 	}
@@ -281,7 +281,7 @@ func vmFormWrite(text *strings.Builder, bindings *packageBindings, function func
 		fmt.Fprintf(text, "\t%s\n", callExpression(function, arguments))
 	}
 	for index, boundValue := range function.FunctionOutputs {
-		fmt.Fprintf(text, "\tvaluetypes.%sWrite(memory, valuetypes.Pointer(block+%d), %s)\n", boundValue.ValueAccessor, offset, conversion(boundValue.ValueAccessorGoType, boundValue.ValueGoType, outputs[index]))
+		fmt.Fprintf(text, "\tvaluetypes.%sWrite(memory, valuetypes.CxMemoryAddress(block+%d), %s)\n", boundValue.ValueAccessor, offset, conversion(boundValue.ValueAccessorGoType, boundValue.ValueGoType, outputs[index]))
 		offset += boundValue.ValueSizeBytes
 	}
 	text.WriteString("}\n")

@@ -16,33 +16,33 @@ func TestPrintValueInvalidAddress(t *testing.T) {
 
 	// A str with an object of "ab" at 64, and slices at 128.
 	valuetypes.ObjectPayloadWrite(memory, 64, valuetypes.ObjectHeaderSizeBytes+2, []byte("ab"))
-	sliceObject := valuetypes.Pointer(128)
+	sliceObject := valuetypes.CxMemoryAddress(128)
 	valuetypes.PtrWrite(memory, sliceObject+valuetypes.ObjectHeaderSizeBytes+valuetypes.PointerSizeBytes, 1<<20)
 
 	cases := []struct {
 		name  string
-		value valuetypes.Pointer
+		value valuetypes.CxMemoryAddress
 		print func(dst []byte) []byte
 		want  string
 	}{
-		{"str nil", 0, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.STR, 0) }, ""},
-		{"str", 64, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.STR, 0) }, "ab"},
-		{"str past memory", 100000000, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.STR, 0) }, printValueInvalid},
-		{"str zero size", 200, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.STR, 0) }, printValueInvalid},
-		{"str header at end", memorySize - 1, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.STR, 0) }, printValueInvalid},
-		{"i64 past memory", 0, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.I64, memorySize-4) }, printValueInvalid},
+		{"str nil", 0, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.CxTypeCodeText, 0) }, ""},
+		{"str", 64, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.CxTypeCodeText, 0) }, "ab"},
+		{"str past memory", 100000000, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.CxTypeCodeText, 0) }, printValueInvalid},
+		{"str zero size", 200, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.CxTypeCodeText, 0) }, printValueInvalid},
+		{"str header at end", memorySize - 1, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.CxTypeCodeText, 0) }, printValueInvalid},
+		{"i64 past memory", 0, func(dst []byte) []byte { return appendAtomic(dst, memory, valuetypes.CxTypeCodeI64, memorySize-4) }, printValueInvalid},
 		{"pointer past memory", 0, func(dst []byte) []byte { return appendPointerAt(dst, memory, memorySize) }, printValueInvalid},
 		{"slice past memory", 100000000, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, 0, valuetypes.I32, valuetypes.I32SizeBytes, nil, []valuetypes.Pointer{0}, false)
+			return appendValueAt(dst, prgrm, 0, valuetypes.CxTypeCodeI32, valuetypes.I32SizeBytes, nil, []valuetypes.CxMemoryAddress{0}, false)
 		}, printValueInvalid},
 		{"slice too long", sliceObject, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, 0, valuetypes.I32, valuetypes.I32SizeBytes, nil, []valuetypes.Pointer{0}, false)
+			return appendValueAt(dst, prgrm, 0, valuetypes.CxTypeCodeI32, valuetypes.I32SizeBytes, nil, []valuetypes.CxMemoryAddress{0}, false)
 		}, printValueInvalid},
 		{"array of str", 100000000, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, 0, valuetypes.STR, valuetypes.StrSizeBytes, nil, []valuetypes.Pointer{2}, false)
+			return appendValueAt(dst, prgrm, 0, valuetypes.CxTypeCodeText, valuetypes.StrSizeBytes, nil, []valuetypes.CxMemoryAddress{2}, false)
 		}, "[" + printValueInvalid + ", ]"},
 		{"array past memory", 0, func(dst []byte) []byte {
-			return appendValueAt(dst, prgrm, memorySize-8, valuetypes.I32, valuetypes.I32SizeBytes, nil, []valuetypes.Pointer{4}, false)
+			return appendValueAt(dst, prgrm, memorySize-8, valuetypes.CxTypeCodeI32, valuetypes.I32SizeBytes, nil, []valuetypes.CxMemoryAddress{4}, false)
 		}, printValueInvalid},
 	}
 	dst := make([]byte, 0, 256)

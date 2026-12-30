@@ -105,7 +105,7 @@ func buildRun(command *cobra.Command, args []string) int {
 	}
 	active := core.LibrariesActive(astbuild.AST)
 	for library, used := range astbuild.AST.ProgramLibrariesUsed {
-		active[library] = active[library] && used && !opcodetable.LibraryLinkedEveryCoreOf(library)
+		active[library] = active[library] && used && !opcodetable.LibraryInEveryCxRuntimeExecutableCheckFof(library)
 	}
 	libraries := core.LibraryNames(active)
 	corePath, problem := buildCorePath(options.buildOptionsCore, libraries)

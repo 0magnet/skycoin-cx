@@ -11,20 +11,20 @@ import (
 
 // MinHeapSize is the initial heap of a program with the heap cap
 // HeapSizeMaxBytes, see MinHeapSizeOf.
-func MinHeapSize() valuetypes.Pointer {
+func MinHeapSize() valuetypes.CxMemoryAddress {
 	return MinHeapSizeOf(opcodetable.HeapSizeMaxBytes)
 }
 
 // MinHeapSizeOf is the initial heap of a program with the heap cap heapCap:
 // HeapSizeInit, at most heapCap and at least NullHeapAddressOffset,
 // the bytes of nil.
-func MinHeapSizeOf(heapCap valuetypes.Pointer) valuetypes.Pointer {
+func MinHeapSizeOf(heapCap valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	return max(min(opcodetable.HeapSizeInit, heapCap), opcodetable.NullHeapAddressOffset)
 }
 
 // HeapCap returns the heap cap of prgrm, Heap.Max, or HeapSizeMaxBytes for a
 // program that has none.
-func HeapCap(prgrm *CXProgram) valuetypes.Pointer {
+func HeapCap(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	if prgrm.Heap.Max == 0 {
 		return opcodetable.HeapSizeMaxBytes
 	}
@@ -87,7 +87,7 @@ var programMemoryReserve memoryReserve
 // memoryCapacityBytes bytes, or nil. It gives prgrm the reserved collector
 // scratch when prgrm has none.
 // GCREACH: hands over the collector scratch, see docs/GarbageCollector.md.
-func memoryReserveTake(prgrm *CXProgram, memoryCapacityBytes valuetypes.Pointer) []byte {
+func memoryReserveTake(prgrm *CXProgram, memoryCapacityBytes valuetypes.CxMemoryAddress) []byte {
 	reserve := &programMemoryReserve
 	reserve.memoryReserveLock.Lock()
 	defer reserve.memoryReserveLock.Unlock()
@@ -131,7 +131,7 @@ func ProgramMemoryRelease(prgrm *CXProgram) {
 // MemoryResize sets the heap of prgrm to heapSizeBytes bytes, at most its cap.
 // The heap grows into the capacity of prgrm.Memory, which zeroes the new
 // bytes, and shrinks by reslicing.
-func MemoryResize(prgrm *CXProgram, heapSizeBytes valuetypes.Pointer, expand bool) {
+func MemoryResize(prgrm *CXProgram, heapSizeBytes valuetypes.CxMemoryAddress, expand bool) {
 	heapCap := HeapCap(prgrm)
 	if heapSizeBytes > heapCap {
 		heapSizeBytes = heapCap
@@ -165,7 +165,7 @@ func MemoryResize(prgrm *CXProgram, heapSizeBytes valuetypes.Pointer, expand boo
 // Heap.Pressure, which the next GarbageCollectorCheck reads.
 // GCREACH: grows the heap and adds to the GC pressure,
 // see docs/GarbageCollector.md.
-func SequenceAllocate(prgrm *CXProgram, sizeBytes valuetypes.Pointer) valuetypes.Pointer {
+func SequenceAllocate(prgrm *CXProgram, sizeBytes valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	address := prgrm.Heap.Pointer
 	free := address + sizeBytes
 	if free > prgrm.Heap.SizeBytes {
@@ -194,7 +194,7 @@ func HeapOutOfMemory(prgrm *CXProgram, request uint64) {
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 // VIOLATION STRHOT-281: B, only the boundary opcodes use Go strings, #412.
-func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.Pointer {
+func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.CxMemoryAddress {
 	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(text))
 	heapObjectAddress := SequenceAllocate(prgrm, objectSizeBytes)
 	if heapObjectAddress == 0 {
@@ -210,7 +210,7 @@ func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.Pointer {
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
 // VIOLATION STRHOT-282: B, only the boundary opcodes use Go strings, #412.
-func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text valuetypes.StrText) {
+func StrAllocateAt(prgrm *CXProgram, address valuetypes.CxMemoryAddress, text valuetypes.StrText) {
 	if heapObjectAddress := StrAllocate(prgrm, text); heapObjectAddress != 0 || len(text) == 0 {
 		valuetypes.PtrWrite(prgrm.Memory, address, heapObjectAddress)
 	}
@@ -221,7 +221,7 @@ func StrAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, text valuetypes
 // which keeps its array while the heap grows.
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, first []byte, second []byte) {
+func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.CxMemoryAddress, first []byte, second []byte) {
 	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(first)+len(second))
 	heapObjectAddress := SequenceAllocate(prgrm, objectSizeBytes)
 	if heapObjectAddress == 0 {
@@ -238,7 +238,7 @@ func StrBytesAllocateAt(prgrm *CXProgram, address valuetypes.Pointer, first []by
 // heap cap, so that a heap near its cap collects before the heap is full
 // rather than stopping with an out of memory error.
 // GCREACH: sets the GC pressure limit, see docs/GarbageCollector.md.
-func heapPressureLimit(prgrm *CXProgram) valuetypes.Pointer {
+func heapPressureLimit(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	heap := &prgrm.Heap
 	room := HeapCap(prgrm) - min(heap.Pointer, HeapCap(prgrm))
 	return min(heap.SizeBytes-heap.Pointer, room/2)
@@ -254,7 +254,7 @@ func (prgrm *CXProgram) ProgramMemoryLimitsCopy() {
 
 // ProgramHeapInitialSizeOf returns the first heap size of prgrm, or
 // opcodetable.HeapSizeInit for a program made without ProgramMemoryLimitsCopy.
-func (prgrm *CXProgram) ProgramHeapInitialSizeOf() valuetypes.Pointer {
+func (prgrm *CXProgram) ProgramHeapInitialSizeOf() valuetypes.CxMemoryAddress {
 	if prgrm.ProgramHeapSizeInitialBytes == 0 {
 		return opcodetable.HeapSizeInit
 	}
@@ -281,7 +281,7 @@ func (prgrm *CXProgram) ProgramHeapFreeRatioMaximumOf() float32 {
 
 // ProgramStackSizeOf returns the stack size of prgrm, Stack.Size, or
 // opcodetable.StackSize for a program that has none.
-func (prgrm *CXProgram) ProgramStackSizeOf() valuetypes.Pointer {
+func (prgrm *CXProgram) ProgramStackSizeOf() valuetypes.CxMemoryAddress {
 	if prgrm.Stack.SizeBytes == 0 {
 		return opcodetable.StackSizeBytes
 	}

@@ -247,7 +247,7 @@ func escapePrologue(prgrm *ast.CXProgram, params []escapeParam, escaped map[stri
 
 // escapeDeclare gives a new escaped local the next frame slot, which holds
 // the address of its heap object.
-func escapeDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSig *ast.CXTypeSignature, sym *ast.CXArgument, offset *valuetypes.Pointer) {
+func escapeDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSig *ast.CXTypeSignature, sym *ast.CXArgument, offset *valuetypes.CxMemoryAddress) {
 	slot := *offset
 	if sym != nil {
 		sym.NameGid = typeSig.NameGid

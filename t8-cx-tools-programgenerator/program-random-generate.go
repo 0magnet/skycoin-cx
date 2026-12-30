@@ -121,7 +121,7 @@ func getAtomicOp(prgrm *ast.CXProgram, index int) *ast.CXAtomicOperator {
 
 // signatureType reads the atomic type of a type signature, deprecated CXArgument
 // signatures included, which CXTypeSignature.TypeGet does not handle.
-func signatureType(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.Code {
+func signatureType(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.CxTypeCode {
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0028.
 	sig := prgrm.CXTypeSignatureFromArrayGet(idx)
@@ -133,7 +133,7 @@ func signatureType(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetype
 	return sig.TypeGet(prgrm)
 }
 
-func signatureSize(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.Pointer {
+func signatureSize(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) valuetypes.CxMemoryAddress {
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0030.
 	return prgrm.CXTypeSignatureFromArrayGet(idx).SizeGet(prgrm, false)
@@ -157,7 +157,7 @@ func opOutput(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (ast.CXType
 
 // slotOffset is the stack offset of the slot owned by expression exprPos,
 // after fn's inputs, outputs and the slots of the expressions before it.
-func slotOffset(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (offset valuetypes.Pointer) {
+func slotOffset(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (offset valuetypes.CxMemoryAddress) {
 	for _, idx := range fn.InputsGet(prgrm) {
 		offset += signatureSize(prgrm, idx)
 	}
@@ -172,12 +172,12 @@ func slotOffset(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int) (offset v
 	return offset
 }
 
-func functionSizeCalculate(prgrm *ast.CXProgram, fn *ast.CXFunction) valuetypes.Pointer {
+func functionSizeCalculate(prgrm *ast.CXProgram, fn *ast.CXFunction) valuetypes.CxMemoryAddress {
 	return slotOffset(prgrm, fn, len(fn.Expressions))
 }
 
 // newSlot adds an atomic type signature for the slot of expression exprPos.
-func newSlot(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int, typ valuetypes.Code) ast.CXTypeSignatureIndex {
+func newSlot(prgrm *ast.CXProgram, fn *ast.CXFunction, exprPos int, typ valuetypes.CxTypeCode) ast.CXTypeSignatureIndex {
 	_, arg := ast.FieldMake(prgrm, prgrm.CXProgramNameIntern(ast.CXNameText(strconv.Itoa(exprPos))), typ, ast.SourceFileGidNil, -1)
 	arg.TypeSet(typ)
 	arg.Package = fn.Package
@@ -200,7 +200,7 @@ func signatureCopy(prgrm *ast.CXProgram, idx ast.CXTypeSignatureIndex) ast.CXTyp
 
 // findArgOptions lists the inputs of fn and the outputs already written by
 // its expressions that have type argTypeToFind.
-func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valuetypes.Code) []ast.CXTypeSignatureIndex {
+func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valuetypes.CxTypeCode) []ast.CXTypeSignatureIndex {
 	var options []ast.CXTypeSignatureIndex
 	for _, idx := range fn.InputsGet(prgrm) {
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
@@ -224,7 +224,7 @@ func findArgOptions(prgrm *ast.CXProgram, fn *ast.CXFunction, argTypeToFind valu
 	return options
 }
 
-func randomInputGet(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, opCode int, argType valuetypes.Code) ast.CXTypeSignatureIndex {
+func randomInputGet(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, opCode int, argType valuetypes.CxTypeCode) ast.CXTypeSignatureIndex {
 	options := findArgOptions(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), argType)
 
 	// if no options available or if operator is jump, add new i32_LT expression.
@@ -266,7 +266,7 @@ func addNewExpression(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, expressionT
 
 // getRandOut picks the slot of a random expression of fn whose operator
 // returns outType, so expressions may overwrite each other's results.
-func getRandOut(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, outType valuetypes.Code) ast.CXTypeSignatureIndex {
+func getRandOut(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, outType valuetypes.CxTypeCode) ast.CXTypeSignatureIndex {
 	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 	var options []int
@@ -309,12 +309,12 @@ func SampleCxAstMakeFof(t *testing.T, withLiteral bool) *ast.CXProgram {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.Code(valuetypes.I32))
+	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCode(valuetypes.CxTypeCodeI32))
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.Code(valuetypes.I32))
+	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCode(valuetypes.CxTypeCodeI32))
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
@@ -329,7 +329,7 @@ func SampleCxAstMakeFof(t *testing.T, withLiteral bool) *ast.CXProgram {
 		buf := new(bytes.Buffer)
 		var literalInt int32 = 5
 		binary.Write(buf, binary.LittleEndian, literalInt)
-		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.I32, 2)
+		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.CxTypeCodeI32, 2)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}

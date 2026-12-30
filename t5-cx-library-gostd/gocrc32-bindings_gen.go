@@ -11,23 +11,23 @@ import (
 )
 
 // gocrc32Functions are the functions of hash/crc32 that CX calls as sys/gocrc32.
-func gocrc32Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gocrc32.Checksum", FunctionInputs: "[]ui8 i32", FunctionOutputs: "ui32", FunctionRun: opGocrc32Checksum},
-		{FunctionName: "gocrc32.ChecksumIEEE", FunctionInputs: "[]ui8", FunctionOutputs: "ui32", FunctionRun: opGocrc32ChecksumIEEE},
-		{FunctionName: "gocrc32.IEEETable", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGocrc32IEEETable},
-		{FunctionName: "gocrc32.MakeTable", FunctionInputs: "ui32", FunctionOutputs: "i32", FunctionRun: opGocrc32MakeTable},
-		{FunctionName: "gocrc32.New", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGocrc32New},
-		{FunctionName: "gocrc32.NewIEEE", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGocrc32NewIEEE},
-		{FunctionName: "gocrc32.Update", FunctionInputs: "ui32 i32 []ui8", FunctionOutputs: "ui32", FunctionRun: opGocrc32Update},
-		{FunctionName: "gocrc32.Hash32BlockSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGocrc32Hash32BlockSize},
-		{FunctionName: "gocrc32.Hash32Reset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGocrc32Hash32Reset},
-		{FunctionName: "gocrc32.Hash32Size", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGocrc32Hash32Size},
-		{FunctionName: "gocrc32.Hash32Sum", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGocrc32Hash32Sum},
-		{FunctionName: "gocrc32.Hash32Sum32", FunctionInputs: "i32", FunctionOutputs: "ui32", FunctionRun: opGocrc32Hash32Sum32},
-		{FunctionName: "gocrc32.Hash32Write", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGocrc32Hash32Write},
-		{FunctionName: "gocrc32.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gocrc32.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gocrc32Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gocrc32.Checksum", RegisteredFunctionDefinitionInputs: "[]ui8 i32", RegisteredFunctionDefinitionOutputs: "ui32", RegisteredFunctionDefinitionRun: opGocrc32Checksum},
+		{RegisteredFunctionDefinitionName: "gocrc32.ChecksumIEEE", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "ui32", RegisteredFunctionDefinitionRun: opGocrc32ChecksumIEEE},
+		{RegisteredFunctionDefinitionName: "gocrc32.IEEETable", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc32IEEETable},
+		{RegisteredFunctionDefinitionName: "gocrc32.MakeTable", RegisteredFunctionDefinitionInputs: "ui32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc32MakeTable},
+		{RegisteredFunctionDefinitionName: "gocrc32.New", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc32New},
+		{RegisteredFunctionDefinitionName: "gocrc32.NewIEEE", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc32NewIEEE},
+		{RegisteredFunctionDefinitionName: "gocrc32.Update", RegisteredFunctionDefinitionInputs: "ui32 i32 []ui8", RegisteredFunctionDefinitionOutputs: "ui32", RegisteredFunctionDefinitionRun: opGocrc32Update},
+		{RegisteredFunctionDefinitionName: "gocrc32.Hash32BlockSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc32Hash32BlockSize},
+		{RegisteredFunctionDefinitionName: "gocrc32.Hash32Reset", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGocrc32Hash32Reset},
+		{RegisteredFunctionDefinitionName: "gocrc32.Hash32Size", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGocrc32Hash32Size},
+		{RegisteredFunctionDefinitionName: "gocrc32.Hash32Sum", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGocrc32Hash32Sum},
+		{RegisteredFunctionDefinitionName: "gocrc32.Hash32Sum32", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "ui32", RegisteredFunctionDefinitionRun: opGocrc32Hash32Sum32},
+		{RegisteredFunctionDefinitionName: "gocrc32.Hash32Write", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGocrc32Hash32Write},
+		{RegisteredFunctionDefinitionName: "gocrc32.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gocrc32.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

@@ -70,7 +70,7 @@ func IterationExpressions(prgrm *ast.CXProgram,
 	upLines := ((len(statementExprs) + len(incrementExprs) + len(loopConditionExprs) + 2) * -1) - 2
 	downLines := 0
 
-	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
+	trueArg := PrimaryWrite(prgrm, valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(true), false)
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, trueArg)
 	prgrm.CXAtomicOps[upExpressionIdx].InputAdd(prgrm, typeSigIdx)
 	prgrm.CXAtomicOps[upExpressionIdx].ThenDelta = upLines
@@ -99,7 +99,7 @@ func IterationExpressions(prgrm *ast.CXProgram,
 		// Now an arena getter, site S0614.
 		lastCondExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(lastCondExpressionOperatorOutputs[0])
 
-		var lastCondExpressionOperatorOutputType valuetypes.Code
+		var lastCondExpressionOperatorOutputType valuetypes.CxTypeCode
 		var typeSigIdx ast.CXTypeSignatureIndex
 		if lastCondExpressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
@@ -116,13 +116,13 @@ func IterationExpressions(prgrm *ast.CXProgram,
 			_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(lastCondExpressionOperatorOutputTypeSig)
 			newTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 			newTypeSig.Package = ast.CXPackageIndex(pkg.Index)
-			newTypeSig.Offset = valuetypes.Pointer(0)
+			newTypeSig.Offset = valuetypes.CxMemoryAddress(0)
 			typeSigIdx = newTypeSig.Index
 		} else if lastCondExpressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
 			_, newTypeSig := prgrm.CXTypeSignatureCopyAlloc(lastCondExpressionOperatorOutputTypeSig)
 			newTypeSig.NameGid = temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix)
 			newTypeSig.Package = ast.CXPackageIndex(pkg.Index)
-			newTypeSig.Offset = valuetypes.Pointer(0)
+			newTypeSig.Offset = valuetypes.CxMemoryAddress(0)
 			typeSigIdx = newTypeSig.Index
 		} else {
 			CompileErrorStatementAdd(prgrm, "type is not known")
@@ -214,7 +214,7 @@ func trueJmpExpressions(prgrm *ast.CXProgram, opcode int) []ast.CXExpression {
 	expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcode))
 	expressionIdx := expr.Index
 
-	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
+	trueArg := PrimaryWrite(prgrm, valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(true), false)
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, trueArg)
 	prgrm.CXAtomicOps[expressionIdx].InputAdd(prgrm, typeSigIdx)
 	prgrm.CXAtomicOps[expressionIdx].Package = ast.CXPackageIndex(pkg.Index)
@@ -288,16 +288,16 @@ func SelectionExpressions(prgrm *ast.CXProgram, conditionExprs []ast.CXExpressio
 		// Now an arena getter, site S0633.
 		lastCondExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(lastCondExpressionOperatorOutputs[0])
 
-		var lastCondExpressionOperatorOutputArgType valuetypes.Code
+		var lastCondExpressionOperatorOutputArgType valuetypes.CxTypeCode
 		if lastCondExpressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0634.
 			lastCondExpressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(lastCondExpressionOperatorOutputTypeSig.Meta))
 			lastCondExpressionOperatorOutputArgType = lastCondExpressionOperatorOutputArg.Type
 		} else if lastCondExpressionOperatorOutputTypeSig.Type == ast.TypeAtomic {
-			lastCondExpressionOperatorOutputArgType = valuetypes.Code(lastCondExpressionOperatorOutputTypeSig.Meta)
+			lastCondExpressionOperatorOutputArgType = valuetypes.CxTypeCode(lastCondExpressionOperatorOutputTypeSig.Meta)
 		} else if lastCondExpressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
-			lastCondExpressionOperatorOutputArgType = valuetypes.Code(lastCondExpressionOperatorOutputTypeSig.Meta)
+			lastCondExpressionOperatorOutputArgType = valuetypes.CxTypeCode(lastCondExpressionOperatorOutputTypeSig.Meta)
 		} else {
 			CompileErrorStatementAdd(prgrm, "type is not known")
 			return nil
@@ -330,7 +330,7 @@ func SelectionExpressions(prgrm *ast.CXProgram, conditionExprs []ast.CXExpressio
 
 	skipLines := len(elseExprs)
 
-	trueArg := PrimaryWrite(prgrm, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
+	trueArg := PrimaryWrite(prgrm, valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(true), false)
 	typeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, trueArg)
 	prgrm.CXAtomicOps[skipExpressionIdx].InputAdd(prgrm, typeSigIdx)
 	prgrm.CXAtomicOps[skipExpressionIdx].ThenDelta = skipLines
@@ -352,7 +352,7 @@ func SelectionExpressions(prgrm *ast.CXProgram, conditionExprs []ast.CXExpressio
 }
 
 // resolveTypeForUnd tries to determine the type that will be returned from an expression
-func resolveTypeForUnd(prgrm *ast.CXProgram, expr *ast.CXExpression) valuetypes.Code {
+func resolveTypeForUnd(prgrm *ast.CXProgram, expr *ast.CXExpression) valuetypes.CxTypeCode {
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
 	// Now an arena getter, site S0639.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
@@ -370,16 +370,16 @@ func resolveTypeForUnd(prgrm *ast.CXProgram, expr *ast.CXExpression) valuetypes.
 		// Now an arena getter, site S0641.
 		expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expressionInputs[0])
 
-		var expressionInputArgType valuetypes.Code
+		var expressionInputArgType valuetypes.CxTypeCode
 		if expressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0642.
 			expressionInputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionInputTypeSig.Meta))
 			expressionInputArgType = expressionInputArg.Type
 		} else if expressionInputTypeSig.Type == ast.TypeAtomic {
-			expressionInputArgType = valuetypes.Code(expressionInputTypeSig.Meta)
+			expressionInputArgType = valuetypes.CxTypeCode(expressionInputTypeSig.Meta)
 		} else if expressionInputTypeSig.Type == ast.TypePointerAtomic {
-			expressionInputArgType = valuetypes.Code(expressionInputTypeSig.Meta)
+			expressionInputArgType = valuetypes.CxTypeCode(expressionInputTypeSig.Meta)
 		} else {
 			CompileErrorStatementAdd(prgrm, "type is not known")
 			return 0
@@ -393,16 +393,16 @@ func resolveTypeForUnd(prgrm *ast.CXProgram, expr *ast.CXExpression) valuetypes.
 		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 		// Now an arena getter, site S0643.
 		expressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expressionOutputs[0])
-		var expressionOutputArgType valuetypes.Code
+		var expressionOutputArgType valuetypes.CxTypeCode
 		if expressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0644.
 			expressionOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOutputTypeSig.Meta))
 			expressionOutputArgType = expressionOutputArg.Type
 		} else if expressionOutputTypeSig.Type == ast.TypeAtomic {
-			expressionOutputArgType = valuetypes.Code(expressionOutputTypeSig.Meta)
+			expressionOutputArgType = valuetypes.CxTypeCode(expressionOutputTypeSig.Meta)
 		} else if expressionOutputTypeSig.Type == ast.TypePointerAtomic {
-			expressionOutputArgType = valuetypes.Code(expressionOutputTypeSig.Meta)
+			expressionOutputArgType = valuetypes.CxTypeCode(expressionOutputTypeSig.Meta)
 		} else {
 			CompileErrorStatementAdd(prgrm, "type is not known")
 			return 0
@@ -422,16 +422,16 @@ func resolveTypeForUnd(prgrm *ast.CXProgram, expr *ast.CXExpression) valuetypes.
 		// Now an arena getter, site S0645.
 		expressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expressionOperatorOutputs[0])
 
-		var expressionOperatorOutputArgType valuetypes.Code
+		var expressionOperatorOutputArgType valuetypes.CxTypeCode
 		if expressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S0646.
 			expressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOperatorOutputTypeSig.Meta))
 			expressionOperatorOutputArgType = expressionOperatorOutputArg.Type
 		} else if expressionOperatorOutputTypeSig.Type == ast.TypeAtomic {
-			expressionOperatorOutputArgType = valuetypes.Code(expressionOperatorOutputTypeSig.Meta)
+			expressionOperatorOutputArgType = valuetypes.CxTypeCode(expressionOperatorOutputTypeSig.Meta)
 		} else if expressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
-			expressionOperatorOutputArgType = valuetypes.Code(expressionOperatorOutputTypeSig.Meta)
+			expressionOperatorOutputArgType = valuetypes.CxTypeCode(expressionOperatorOutputTypeSig.Meta)
 		} else {
 			CompileErrorStatementAdd(prgrm, "type is not known")
 			return 0
@@ -735,7 +735,7 @@ func shortCircuitOperandExpression(prgrm *ast.CXProgram, exprIdx int) *ast.CXFun
 	operandOp.Outputs = nil
 
 	_, temporary := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
-	temporary.TypeSet(valuetypes.BOOL)
+	temporary.TypeSet(valuetypes.CxTypeCodeBool)
 	temporary.PreviouslyDeclared = true
 	temporary.Package = ast.CXPackageIndex(pkg.Index)
 	operandOp.OutputAdd(prgrm, ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, temporary))
@@ -1313,7 +1313,7 @@ func unaryOperatorOnValue(prgrm *ast.CXProgram, op CXOperatorSymbolText, prevExp
 // of an expression whose compile error is recorded.
 func invalidPlaceholderTypeSignature(prgrm *ast.CXProgram, pkgIdx ast.CXPackageIndex) ast.CXTypeSignatureIndex {
 	_, placeholder := ast.ArgumentMake(prgrm, temporaryVariableNameGenerate(prgrm, opcodetable.LocalPrefix), CurrentFile, LineNo)
-	placeholder.TypeSet(valuetypes.INVALID)
+	placeholder.TypeSet(valuetypes.CxTypeCodeInvalid)
 	placeholder.Package = pkgIdx
 	placeholder.PreviouslyDeclared = true
 	return ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, placeholder)

@@ -17,7 +17,7 @@ package opcodetable
 // number is never reused before the row's reassignable version, computed by
 // LanguageVersionReassignable. Number 0 is never assigned.
 
-// Library numbers. LibraryCount is one past the highest and sizes the per
+// LibraryDefinition numbers. LibraryCount is one past the highest and sizes the per
 // library tables.
 const (
 	LibraryCodeFile            = 1
@@ -46,14 +46,14 @@ const (
 // enables every library the program calls. Decision D17 on skycoin-cx#492.
 const LibraryPolicyEnabledWhenImported = false
 
-// LibraryTable is every system library, in number order. LibraryName is the
+// LibraryTable is every system library, in number order. LibraryDefinitionName is the
 // name --enable and --disable take. Library 3 was process until 2611290003,
 // when it became osproc (decision D170). clock, random and graphics gate
 // opcodes that always ran before (#822), so their opcode numbers did not
 // change and they carry the language version of that time. Read only.
 // CX loads no external library. Each one is wrapped by hand and gated with
 // --enable, and no --unsafe flag to load outside code is planned (#822).
-var LibraryTable = [...]Library{
+var LibraryTable = [...]LibraryDefinition{
 	{LibraryCodeFile, "file", 2611230001, false, false},
 	{LibraryCodeNet, "net", 2611230001, false, false},
 	{LibraryCodeOsproc, "osproc", 2611230001, false, false},

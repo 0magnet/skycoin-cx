@@ -20,7 +20,7 @@ func gcTypeCache(prgrm *CXProgram) *GCTypeCache {
 
 // CXArgumentGCDeclaration returns the declared type of the variable arg
 // names, without the dereferences and indexing of an expression.
-func CXArgumentGCDeclaration(arg *CXArgument) ([]int, valuetypes.Code, *CXStruct, []valuetypes.Pointer) {
+func CXArgumentGCDeclaration(arg *CXArgument) ([]int, valuetypes.CxTypeCode, *CXStruct, []valuetypes.CxMemoryAddress) {
 	specs := arg.DeclarationSpecifiers
 	for i, spec := range specs {
 		if spec == opcodetable.DeclarationDeref || spec == opcodetable.DeclarationIndexing {
@@ -34,28 +34,28 @@ func CXArgumentGCDeclaration(arg *CXArgument) ([]int, valuetypes.Code, *CXStruct
 		}
 	}
 	typ := arg.Type
-	if typ == valuetypes.POINTER {
+	if typ == valuetypes.CxTypeCodePointer {
 		typ = arg.PointerTargetType
 	}
 	return specs, typ, arg.StructType, arg.Lengths
 }
 
 // SignatureGCDeclaration returns the declared type of the value sig names.
-func SignatureGCDeclaration(prgrm *CXProgram, sig *CXTypeSignature) ([]int, valuetypes.Code, *CXStruct, []valuetypes.Pointer) {
-	array := func(specs []int) ([]int, valuetypes.Code, []valuetypes.Pointer) {
+func SignatureGCDeclaration(prgrm *CXProgram, sig *CXTypeSignature) ([]int, valuetypes.CxTypeCode, *CXStruct, []valuetypes.CxMemoryAddress) {
+	array := func(specs []int) ([]int, valuetypes.CxTypeCode, []valuetypes.CxMemoryAddress) {
 		details := prgrm.CXTypeSignatureArrayFromArrayGet(sig.Meta)
 		for range details.Lengths {
 			specs = append(specs, opcodetable.DeclarationArray)
 		}
-		return specs, valuetypes.Code(details.Meta), details.Lengths
+		return specs, valuetypes.CxTypeCode(details.Meta), details.Lengths
 	}
 	switch sig.Type {
 	case TypeCXArgumentDeprecate:
 		return CXArgumentGCDeclaration(prgrm.CXArgGet(CXArgumentIndex(sig.Meta)))
 	case TypeAtomic:
-		return []int{opcodetable.DeclarationBasic}, valuetypes.Code(sig.Meta), nil, nil
+		return []int{opcodetable.DeclarationBasic}, valuetypes.CxTypeCode(sig.Meta), nil, nil
 	case TypePointerAtomic:
-		return []int{opcodetable.DeclarationBasic, opcodetable.DeclarationPointer}, valuetypes.Code(sig.Meta), nil, nil
+		return []int{opcodetable.DeclarationBasic, opcodetable.DeclarationPointer}, valuetypes.CxTypeCode(sig.Meta), nil, nil
 	case TypeArrayAtomic:
 		specs, typ, lengths := array([]int{opcodetable.DeclarationBasic})
 		return specs, typ, nil, lengths
@@ -72,19 +72,19 @@ func SignatureGCDeclaration(prgrm *CXProgram, sig *CXTypeSignature) ([]int, valu
 		if sig.Type == TypePointerSliceAtomic {
 			specs = append(specs, opcodetable.DeclarationPointer)
 		}
-		return specs, valuetypes.Code(details.Meta), nil, details.Lengths
+		return specs, valuetypes.CxTypeCode(details.Meta), nil, details.Lengths
 	case TypeStruct:
-		return []int{opcodetable.DeclarationStruct}, valuetypes.STRUCT, sig.StructTypeGet(prgrm), nil
+		return []int{opcodetable.DeclarationStruct}, valuetypes.CxTypeCodeStruct, sig.StructTypeGet(prgrm), nil
 	case TypePointerStruct:
-		return []int{opcodetable.DeclarationStruct, opcodetable.DeclarationPointer}, valuetypes.STRUCT, sig.StructTypeGet(prgrm), nil
+		return []int{opcodetable.DeclarationStruct, opcodetable.DeclarationPointer}, valuetypes.CxTypeCodeStruct, sig.StructTypeGet(prgrm), nil
 	}
-	return nil, valuetypes.UNDEFINED, nil, nil
+	return nil, valuetypes.CxTypeCodeUndefined, nil, nil
 }
 
 // GCTypeOf returns the Type of a value of declaration specifiers specs,
 // innermost first, base type typ or struct strct, and the lengths of its
 // arrays and slices, outermost first. A slice may or may not have a length.
-func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.Code, strct *CXStruct, lengths []valuetypes.Pointer) *gc.ReferenceLayout {
+func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.CxTypeCode, strct *CXStruct, lengths []valuetypes.CxMemoryAddress) *gc.ReferenceLayout {
 	cache := gcTypeCache(prgrm)
 	if len(specs) == 0 {
 		return cache.gcBaseType(prgrm, typ, strct)
@@ -129,7 +129,7 @@ func gcArrayCount(specs []int) int {
 }
 
 // gcValueSize returns the size of a value, as GCTypeOf reads its type.
-func gcValueSize(prgrm *CXProgram, specs []int, typ valuetypes.Code, strct *CXStruct, lengths []valuetypes.Pointer) valuetypes.Pointer {
+func gcValueSize(prgrm *CXProgram, specs []int, typ valuetypes.CxTypeCode, strct *CXStruct, lengths []valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
 	if len(specs) == 0 {
 		specs = []int{opcodetable.DeclarationBasic}
 	}
@@ -145,7 +145,7 @@ func gcValueSize(prgrm *CXProgram, specs []int, typ valuetypes.Code, strct *CXSt
 	if strct != nil {
 		return strct.StructSizeGet(prgrm)
 	}
-	return typ.Size()
+	return typ.CxTypeCodeSizeInBytesReadFof()
 }
 
 // gcFrameRoots returns the roots of the frame of fn. GarbageCollectorPrepare
@@ -158,7 +158,7 @@ func gcFrameRoots(prgrm *CXProgram, fn *CXFunction) []gc.CollectionRoot {
 		return frame.GCFrameRootsRoots
 	}
 	frame := &GCFrameRoots{GCFrameRootsCount: count}
-	add := func(offset, inner valuetypes.Pointer, t *gc.ReferenceLayout) {
+	add := func(offset, inner valuetypes.CxMemoryAddress, t *gc.ReferenceLayout) {
 		if t != nil {
 			frame.GCFrameRootsRoots = append(frame.GCFrameRootsRoots, gc.CollectionRoot{CollectionRootOffset: offset, CollectionRootInner: inner, CollectionRootType: t})
 		}

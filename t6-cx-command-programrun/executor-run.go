@@ -35,22 +35,22 @@ const ExecutorOutputSizeBytes = 64 << 10
 // every function lowered, there is a main function, and the frames of *init
 // and main fit the stack, which the old loop checks only for main. Otherwise
 // it returns why not.
-func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failure, outside ExecutorVmRefusalText) {
-	image, failures = lower.Program(prgrm)
+func ExecutorLower(prgrm *ast.CXProgram) (image ir.Image, failures []lower.CxIrFunctionLowerFailure, outside ExecutorVmRefusalText) {
+	image, failures = lower.CxAstToCxIrImageConvertFof(prgrm)
 	return executorLowerCheck(prgrm, image, failures)
 }
 
 // ExecutorLowerWithOldLoopOperators is ExecutorLower for a run of prgrm in
-// this process, with lower.ProgramWithOldLoopOperators. The image may run
+// this process, with lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof. The image may run
 // operators of prgrm on the old loop, so only ExecutorVmRunMachine with prgrm
 // runs it.
-func ExecutorLowerWithOldLoopOperators(prgrm *ast.CXProgram) (image ir.Image, failures []lower.Failure, outside ExecutorVmRefusalText) {
-	image, failures = lower.ProgramWithOldLoopOperators(prgrm)
+func ExecutorLowerWithOldLoopOperators(prgrm *ast.CXProgram) (image ir.Image, failures []lower.CxIrFunctionLowerFailure, outside ExecutorVmRefusalText) {
+	image, failures = lower.CxAstToCxIrImageWithOldLoopOperatorsConvertFof(prgrm)
 	return executorLowerCheck(prgrm, image, failures)
 }
 
 // executorLowerCheck is the check of ExecutorLower on a lowered image.
-func executorLowerCheck(prgrm *ast.CXProgram, image ir.Image, failures []lower.Failure) (ir.Image, []lower.Failure, ExecutorVmRefusalText) {
+func executorLowerCheck(prgrm *ast.CXProgram, image ir.Image, failures []lower.CxIrFunctionLowerFailure) (ir.Image, []lower.CxIrFunctionLowerFailure, ExecutorVmRefusalText) {
 	switch {
 	case len(failures) > 0:
 		return image, failures, executorFailureDescribe(prgrm, failures[0])
@@ -68,20 +68,20 @@ func executorLowerCheck(prgrm *ast.CXProgram, image ir.Image, failures []lower.F
 }
 
 // executorFailureDescribe names the reason and function of a failure.
-func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.Failure) ExecutorVmRefusalText {
-	description := ExecutorVmRefusalText(lower.ReasonNames[failure.FailureReason])
-	if failure.FailureReason == lower.ReasonOperationRefused {
-		return description + ", " + ExecutorVmRefusalText(opcodetable.LibraryOperationName(int(failure.FailureOpcode)))
+func executorFailureDescribe(prgrm *ast.CXProgram, failure lower.CxIrFunctionLowerFailure) ExecutorVmRefusalText {
+	description := ExecutorVmRefusalText(lower.ReasonNames[failure.CxIrFunctionLowerFailureReason])
+	if failure.CxIrFunctionLowerFailureReason == lower.ReasonOperationRefused {
+		return description + ", " + ExecutorVmRefusalText(opcodetable.LibraryOperationName(int(failure.CxIrFunctionLowerFailureOpcode)))
 	}
-	if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
-		if function := ast.ExtensionFunctionOf(int(failure.FailureOpcode)); function != nil {
+	if failure.CxIrFunctionLowerFailureReason == lower.ReasonOpcodeOutsideSubset {
+		if function := ast.ExtensionFunctionOf(int(failure.CxIrFunctionLowerFailureOpcode)); function != nil {
 			description += " " + ExecutorVmRefusalText(function.ExtensionFunctionName)
 		}
-		if row, found := opcodetable.OpcodeLifecycleLiveByCode(int(failure.FailureOpcode)); found {
+		if row, found := opcodetable.OpcodeLifecycleLiveByCode(int(failure.CxIrFunctionLowerFailureOpcode)); found {
 			description += " " + ExecutorVmRefusalText(row.BuiltinName)
 		}
 	}
-	return description + " in " + ExecutorVmRefusalText(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(prgrm.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid))
+	return description + " in " + ExecutorVmRefusalText(prgrm.CXProgramNameText(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(prgrm.CXProgramFunctionSlotGid(failure.CxIrFunctionLowerFailureFunction)).NameGid))
 }
 
 // ExecutorVmRun runs image on vm as execute.RunCompiled and runProgram run
@@ -135,12 +135,12 @@ func executorHeapCollector(prgrm *ast.CXProgram) vm.HeapCollector {
 		}
 		return machine.MachineFunction, machine.MachineFramePointer
 	}
-	return func(running *vm.Machine) valuetypes.Pointer {
+	return func(running *vm.Machine) valuetypes.CxMemoryAddress {
 		machine = running
 		image := running.MachineImage
 		heapStart := ir.ImageDataEnd(image)
 		memory := running.MachineMemory[:heapStart+image.ImageHeapSizeBytes]
-		return ast.GarbageCollectorVmCollect(prgrm, memory, valuetypes.Pointer(heapStart), running.MachineHeapPointer, int(running.MachineDepth)+1, frameAt)
+		return ast.GarbageCollectorVmCollect(prgrm, memory, valuetypes.CxMemoryAddress(heapStart), running.MachineHeapPointer, int(running.MachineDepth)+1, frameAt)
 	}
 }
 

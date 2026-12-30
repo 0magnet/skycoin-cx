@@ -1578,7 +1578,7 @@ yydefault:
 				astbuild.CompileErrorStatementFailureAdd(Program, err)
 			}
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, CurrentFile, lineNo)
-			arg.TypeSet(valuetypes.UNDEFINED)
+			arg.TypeSet(valuetypes.CxTypeCodeUndefined)
 			arg.NameGid = Program.CXProgramNameIntern(yyDollar[1].identifier)
 			arg.Package = Program.CurrentPackage
 			yyVAL.argument = arg
@@ -1626,32 +1626,32 @@ yydefault:
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:518
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[2].arguments)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
-			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
 	case 71:
 		yyDollar = yyS[yypt-2 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:530
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
 		}
 	case 72:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:534
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 		}
 	case 73:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:538
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code(yyDollar[1].i))
+			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.CxTypeCode(yyDollar[1].i))
 		}
 	case 74:
 		yyDollar = yyS[yypt-1 : yypt+1]
@@ -1669,13 +1669,13 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:550
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].identifier, ast.CXNameText(valuetypes.Code(yyDollar[1].i).TypeName()), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].identifier, ast.CXNameText(valuetypes.CxTypeCode(yyDollar[1].i).TypeName()), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 77:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:559
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.Code(yyDollar[1].i))
+			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(Program, valuetypes.CxTypeCode(yyDollar[1].i))
 		}
 	case 78:
 		yyDollar = yyS[yypt-1 : yypt+1]
@@ -1693,111 +1693,111 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:571
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].identifier, ast.CXNameText(valuetypes.Code(yyDollar[1].i).TypeName()), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(Program, yyDollar[3].identifier, ast.CXNameText(valuetypes.CxTypeCode(yyDollar[1].i).TypeName()), true, CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 81:
 		yyDollar = yyS[yypt-2 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:575
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
 		}
 	case 82:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:579
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 		}
 	case 83:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:583
 		{
 			_, arg := ast.ArgumentMake(Program, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1408.
 			arg.Inputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[2].arguments)
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1409.
 			arg.Outputs = Program.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
-			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
 	case 84:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:598
 		{
-			yyVAL.i = int(valuetypes.AFF)
+			yyVAL.i = int(valuetypes.CxTypeCodeAffordance)
 		}
 	case 85:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:600
 		{
-			yyVAL.i = int(valuetypes.BOOL)
+			yyVAL.i = int(valuetypes.CxTypeCodeBool)
 		}
 	case 86:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:602
 		{
-			yyVAL.i = int(valuetypes.STR)
+			yyVAL.i = int(valuetypes.CxTypeCodeText)
 		}
 	case 87:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:604
 		{
-			yyVAL.i = int(valuetypes.F32)
+			yyVAL.i = int(valuetypes.CxTypeCodeF32)
 		}
 	case 88:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:606
 		{
-			yyVAL.i = int(valuetypes.F64)
+			yyVAL.i = int(valuetypes.CxTypeCodeF64)
 		}
 	case 89:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:608
 		{
-			yyVAL.i = int(valuetypes.I8)
+			yyVAL.i = int(valuetypes.CxTypeCodeI8)
 		}
 	case 90:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:610
 		{
-			yyVAL.i = int(valuetypes.I16)
+			yyVAL.i = int(valuetypes.CxTypeCodeI16)
 		}
 	case 91:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:612
 		{
-			yyVAL.i = int(valuetypes.I32)
+			yyVAL.i = int(valuetypes.CxTypeCodeI32)
 		}
 	case 92:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:614
 		{
-			yyVAL.i = int(valuetypes.I64)
+			yyVAL.i = int(valuetypes.CxTypeCodeI64)
 		}
 	case 93:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:616
 		{
-			yyVAL.i = int(valuetypes.UI8)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi8)
 		}
 	case 94:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:618
 		{
-			yyVAL.i = int(valuetypes.UI16)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi16)
 		}
 	case 95:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:620
 		{
-			yyVAL.i = int(valuetypes.UI32)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi32)
 		}
 	case 96:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-partialparsing/cxpartialparsing.y:622
 		{
-			yyVAL.i = int(valuetypes.UI64)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi64)
 		}
 	case 107:
 		yyDollar = yyS[yypt-3 : yypt+1]

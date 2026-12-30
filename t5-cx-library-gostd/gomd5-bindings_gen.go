@@ -11,17 +11,17 @@ import (
 )
 
 // gomd5Functions are the functions of crypto/md5 that CX calls as sys/gomd5.
-func gomd5Functions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gomd5.New", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGomd5New},
-		{FunctionName: "gomd5.Sum", FunctionInputs: "[]ui8", FunctionOutputs: "[]ui8", FunctionRun: opGomd5Sum},
-		{FunctionName: "gomd5.HashBlockSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGomd5HashBlockSize},
-		{FunctionName: "gomd5.HashReset", FunctionInputs: "i32", FunctionOutputs: "", FunctionRun: opGomd5HashReset},
-		{FunctionName: "gomd5.HashSize", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGomd5HashSize},
-		{FunctionName: "gomd5.HashSum", FunctionInputs: "i32 []ui8", FunctionOutputs: "[]ui8", FunctionRun: opGomd5HashSum},
-		{FunctionName: "gomd5.HashWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGomd5HashWrite},
-		{FunctionName: "gomd5.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "gomd5.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func gomd5Functions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gomd5.New", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGomd5New},
+		{RegisteredFunctionDefinitionName: "gomd5.Sum", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGomd5Sum},
+		{RegisteredFunctionDefinitionName: "gomd5.HashBlockSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGomd5HashBlockSize},
+		{RegisteredFunctionDefinitionName: "gomd5.HashReset", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "", RegisteredFunctionDefinitionRun: opGomd5HashReset},
+		{RegisteredFunctionDefinitionName: "gomd5.HashSize", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGomd5HashSize},
+		{RegisteredFunctionDefinitionName: "gomd5.HashSum", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGomd5HashSum},
+		{RegisteredFunctionDefinitionName: "gomd5.HashWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGomd5HashWrite},
+		{RegisteredFunctionDefinitionName: "gomd5.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "gomd5.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

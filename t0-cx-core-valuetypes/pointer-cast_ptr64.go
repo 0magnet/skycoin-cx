@@ -2,45 +2,45 @@
 
 package valuetypes
 
-type Pointer uint64
+type CxMemoryAddress uint64
 
 const PointerSizeBytes = UI64SizeBytes
-const InvalidPointer = Pointer(MaxUint64)
+const InvalidPointer = CxMemoryAddress(MaxUint64)
 
-func PtrToUI32Cast(pointer Pointer) uint32 {
+func PtrToUI32Cast(pointer CxMemoryAddress) uint32 {
 	panicIf(uint64(pointer) > uint64(MaxUint32), CXRuntimeInvalidCast)
 	return uint32(pointer)
 }
 
-func PtrToUI64Cast(pointer Pointer) uint64 {
+func PtrToUI64Cast(pointer CxMemoryAddress) uint64 {
 	return uint64(pointer)
 }
 
-func IntToPtrCast(integer int) Pointer {
+func IntToPtrCast(integer int) CxMemoryAddress {
 	panicIf(integer < 0 || uint64(integer) > uint64(InvalidPointer), CXRuntimeInvalidCast)
-	return Pointer(integer)
+	return CxMemoryAddress(integer)
 }
 
 // F32ToPtrCast gives InvalidPointer, the largest size, for a value out of range.
-func F32ToPtrCast(floatingPoint float32) Pointer {
+func F32ToPtrCast(floatingPoint float32) CxMemoryAddress {
 	if !(floatingPoint >= 0 && floatingPoint < float32(InvalidPointer)) {
 		return InvalidPointer
 	}
-	return Pointer(floatingPoint)
+	return CxMemoryAddress(floatingPoint)
 }
 
 // F64ToPtrCast gives InvalidPointer, the largest size, for a value out of range.
-func F64ToPtrCast(floatingPoint float64) Pointer {
+func F64ToPtrCast(floatingPoint float64) CxMemoryAddress {
 	if !(floatingPoint >= 0 && floatingPoint < float64(InvalidPointer)) {
 		return InvalidPointer
 	}
-	return Pointer(floatingPoint)
+	return CxMemoryAddress(floatingPoint)
 }
 
-func PtrRead(memory []byte, offset Pointer) Pointer {
-	return Pointer(UI64Read(memory, offset))
+func PtrRead(memory []byte, offset CxMemoryAddress) CxMemoryAddress {
+	return CxMemoryAddress(UI64Read(memory, offset))
 }
 
-func PtrWrite(memory []byte, offset Pointer, pointer Pointer) {
+func PtrWrite(memory []byte, offset CxMemoryAddress, pointer CxMemoryAddress) {
 	UI64Write(memory, offset, PtrToUI64Cast(pointer))
 }

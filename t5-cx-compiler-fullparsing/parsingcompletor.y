@@ -492,7 +492,7 @@ direct_declarator:
 				astbuild.CompileErrorStatementFailureAdd(astbuild.AST, err)
 			}
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.UNDEFINED)
+			arg.TypeSet(valuetypes.CxTypeCodeUndefined)
 			arg.NameGid = astbuild.AST.CXProgramNameIntern(ast.CXNameText($1))
 			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn = $<column>1
 			arg.Package = astbuild.AST.CurrentPackage
@@ -545,7 +545,7 @@ element_specifiers:
                 FUNC types_list types_list
 		{
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
                        
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
@@ -553,19 +553,19 @@ element_specifiers:
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($3)
-			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
         |       MUL_OP declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
                 }
         |       LBRACK RBRACK declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
                 }
         |       type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.Code($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
@@ -577,7 +577,7 @@ element_specifiers:
                 }
 	|       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText(valuetypes.Code($1).TypeName()), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, astbuild.CurrentFile, $<line>1, $<column>1)
                 }
                 ;
 
@@ -586,7 +586,7 @@ element_specifiers:
 array_element:
                 type_specifier
                 {
-			$$ = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.Code($1))
+			$$ = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.CxTypeCode($1))
                 }
         |       IDENTIFIER
                 {
@@ -598,20 +598,20 @@ array_element:
                 }
         |       type_specifier PERIOD IDENTIFIER
                 {
-			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText(valuetypes.Code($1).TypeName()), true, astbuild.CurrentFile, $<line>1, $<column>1)
+			$$ = astbuild.DeclarationSpecifiersStruct(astbuild.AST,ast.CXNameText($3), ast.CXNameText(valuetypes.CxTypeCode($1).TypeName()), true, astbuild.CurrentFile, $<line>1, $<column>1)
                 }
         |       MUL_OP declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			$$ = astbuild.DeclarationSpecifiers($2, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
                 }
         |       LBRACK RBRACK declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			$$ = astbuild.DeclarationSpecifiers($3, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
                 }
         |       FUNC types_list types_list
 		{
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
                        
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
@@ -619,37 +619,37 @@ array_element:
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs =  astbuild.AST.PointerArgsToCXArgsArrayAdd($3)
-			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
                 ;
 
 type_specifier:
                 AFF
-                { $$ = int(valuetypes.AFF) }
+                { $$ = int(valuetypes.CxTypeCodeAffordance) }
         |       BOOL
-                { $$ = int(valuetypes.BOOL) }
+                { $$ = int(valuetypes.CxTypeCodeBool) }
         |       STR
-                { $$ = int(valuetypes.STR) }
+                { $$ = int(valuetypes.CxTypeCodeText) }
         |       F32
-                { $$ = int(valuetypes.F32) }
+                { $$ = int(valuetypes.CxTypeCodeF32) }
         |       F64
-                { $$ = int(valuetypes.F64) }
+                { $$ = int(valuetypes.CxTypeCodeF64) }
         |       I8
-                { $$ = int(valuetypes.I8) }
+                { $$ = int(valuetypes.CxTypeCodeI8) }
         |       I16
-                { $$ = int(valuetypes.I16) }
+                { $$ = int(valuetypes.CxTypeCodeI16) }
         |       I32
-                { $$ = int(valuetypes.I32) }
+                { $$ = int(valuetypes.CxTypeCodeI32) }
         |       I64
-                { $$ = int(valuetypes.I64) }
+                { $$ = int(valuetypes.CxTypeCodeI64) }
         |       UI8
-                { $$ = int(valuetypes.UI8) }
+                { $$ = int(valuetypes.CxTypeCodeUi8) }
         |       UI16
-                { $$ = int(valuetypes.UI16) }
+                { $$ = int(valuetypes.CxTypeCodeUi16) }
         |       UI32
-                { $$ = int(valuetypes.UI32) }
+                { $$ = int(valuetypes.CxTypeCodeUi32) }
         |       UI64
-                { $$ = int(valuetypes.UI64) }
+                { $$ = int(valuetypes.CxTypeCodeUi64) }
                 ;
 
 
@@ -737,12 +737,12 @@ array_literal_expression:
         |       indexing_literal type_specifier LBRACE literal_element_list list_end
                 {
 			lengths := valuetypes.SintToSptrCast($1)
-			elements := astbuild.LiteralElementsFlatten(astbuild.AST, astbuild.LiteralType{Lengths: lengths, TypeCode: valuetypes.Code($2)}, $4)
-			$$ = astbuild.ArrayLiteralExpression(astbuild.AST, lengths, valuetypes.Code($2), $<line>1, $<column>1, elements)
+			elements := astbuild.LiteralElementsFlatten(astbuild.AST, astbuild.LiteralType{Lengths: lengths, TypeCode: valuetypes.CxTypeCode($2)}, $4)
+			$$ = astbuild.ArrayLiteralExpression(astbuild.AST, lengths, valuetypes.CxTypeCode($2), $<line>1, $<column>1, elements)
                 }
         |       indexing_literal type_specifier LBRACE RBRACE
                 {
-			$$ = astbuild.ArrayLiteralExpression(astbuild.AST, valuetypes.SintToSptrCast($1), valuetypes.Code($2), $<line>1, $<column>1, nil)
+			$$ = astbuild.ArrayLiteralExpression(astbuild.AST, valuetypes.SintToSptrCast($1), valuetypes.CxTypeCode($2), $<line>1, $<column>1, nil)
                 }
                 ;
 
@@ -767,12 +767,12 @@ slice_literal_expression:
                 }
         |       indexing_slice_literal type_specifier LBRACE literal_element_list list_end
                 {
-			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.Code($2)}
+			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.CxTypeCode($2)}
 			$$ = astbuild.LiteralSlice(astbuild.AST, typ, astbuild.LiteralElementsFlatten(astbuild.AST, typ, $4))
                 }
         |       indexing_slice_literal type_specifier LBRACE RBRACE
                 {
-			$$ = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.Code($2)}, nil)
+			$$ = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast($1), Slice: true, TypeCode: valuetypes.CxTypeCode($2)}, nil)
                 }
                 ;
 
@@ -781,15 +781,15 @@ slice_literal_expression:
 compound_literal_type:
                 indexing_literal MUL_OP declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers($3, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer), valuetypes.SintToSptrCast($1), opcodetable.DeclarationArray)
+			$$ = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers($3, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer), valuetypes.SintToSptrCast($1), opcodetable.DeclarationArray)
                 }
         |       indexing_literal LBRACK RBRACK declaration_specifiers
                 {
-			$$ = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers($4, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice), valuetypes.SintToSptrCast($1), opcodetable.DeclarationArray)
+			$$ = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers($4, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice), valuetypes.SintToSptrCast($1), opcodetable.DeclarationArray)
                 }
         |       indexing_slice_literal MUL_OP declaration_specifiers
                 {
-			$$ = astbuild.LiteralTypeSlices(astbuild.DeclarationSpecifiers($3, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer), len($1))
+			$$ = astbuild.LiteralTypeSlices(astbuild.DeclarationSpecifiers($3, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer), len($1))
                 }
         |       indexing_slice_literal indexing_literal array_element
                 {
@@ -850,74 +850,74 @@ primary_expression:
         |       STRING_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.STR, valuetypes.ObjectMake([]byte($1)), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeText, valuetypes.ObjectMake([]byte($1)), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       BOOLEAN_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			exprs := astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.BOOL, valuetypes.LiteralBytes($1), false)
+			exprs := astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
 			$$ = exprs
                 }
         |       BYTE_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I8, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI8, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       SHORT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I16, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI16, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       INT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I32, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI32, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       LONG_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.I64, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeI64, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_BYTE_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI8, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi8, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_SHORT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI16, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi16, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_INT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI32, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi32, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       UNSIGNED_LONG_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.UI64, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeUi64, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       FLOAT_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.F32, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeF32, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       DOUBLE_LITERAL
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.F64, valuetypes.LiteralBytes($1), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST,valuetypes.CxTypeCodeF64, valuetypes.LiteralBytes($1), false)
 			astbuild.TokenPositionPop(position)
                 }
         |       LPAREN expression RPAREN
@@ -935,7 +935,7 @@ primary_expression:
 
 after_period:   type_specifier
                 {
-			$$ = string(valuetypes.Code($1).TypeName())
+			$$ = string(valuetypes.CxTypeCode($1).TypeName())
                 }
         |       IDENTIFIER
         ;
@@ -955,7 +955,7 @@ postfix_expression:
         |       type_specifier PERIOD after_period
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionNative(astbuild.AST,valuetypes.Code($1), ast.CXNameText($3))
+			$$ = astbuild.PostfixExpressionNative(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
 			astbuild.TokenPositionPop(position)
                 }
 	|       postfix_expression LPAREN RPAREN
@@ -1145,7 +1145,7 @@ postfix_nc:
         |       type_specifier PERIOD after_period
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionNative(astbuild.AST,valuetypes.Code($1), ast.CXNameText($3))
+			$$ = astbuild.PostfixExpressionNative(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
 			astbuild.TokenPositionPop(position)
                 }
 	|       postfix_nc LPAREN RPAREN
@@ -1658,7 +1658,7 @@ for_clause_statement:
 for_condition_statement:
                 SEMICOLON
                 {
-			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
+			$$ = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(true), false)
                 }
 	|       for_clause_assignment SEMICOLON
                 {

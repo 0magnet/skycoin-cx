@@ -24,9 +24,9 @@ func TestFunctionalOperationRefusedOutsideExecutorRun(t *testing.T) {
 	if prgrm.CXProgramOperationRefused() == 0 {
 		t.Fatal("os.FileDescriptorCloseFon is not refused without --enable=file")
 	}
-	image, failures := lower.Program(prgrm)
-	if len(failures) != 1 || failures[0].FailureReason != lower.ReasonOperationRefused || len(image.ImageFuncs) != 0 {
-		t.Errorf("lower.Program = %d functions, failures %+v, want only ReasonOperationRefused", len(image.ImageFuncs), failures)
+	image, failures := lower.CxAstToCxIrImageConvertFof(prgrm)
+	if len(failures) != 1 || failures[0].CxIrFunctionLowerFailureReason != lower.ReasonOperationRefused || len(image.ImageFuncs) != 0 {
+		t.Errorf("lower.CxAstToCxIrImageConvertFof = %d functions, failures %+v, want only ReasonOperationRefused", len(image.ImageFuncs), failures)
 	}
 	err := interpreter.RunCompiled(prgrm, 0, nil)
 	if err == nil || !strings.Contains(err.Error(), "CX_RUNTIME_LIBRARY_DISABLED, library file is not enabled") {

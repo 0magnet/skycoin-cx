@@ -110,9 +110,9 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 
 		// if offset is not valid, assign new offset
 		// The offset and pass-by of the new data, zero when the offset is valid.
-		var glblArgOffset valuetypes.Pointer
+		var glblArgOffset valuetypes.CxMemoryAddress
 		var glblArgPassBy int
-		if !glbl.Offset.Valid() {
+		if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 			var glblArg *ast.CXArgument
 			if declaration_specifiers.SliceTyped() { // TODO:PTR move branch in WritePrimary
 				glblArg = PrimaryWrite(prgrm, declaration_specifiers.Type,
@@ -129,7 +129,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		if ast.CXArgumentTypeAtomic(declaration_specifiers) {
 			glbl.Type = ast.TypeAtomic
 			glbl.Meta = int(declaration_specifiers.Type)
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 
@@ -137,7 +137,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 		} else if ast.CXArgumentTypePointerAtomic(declaration_specifiers) {
 			glbl.Type = ast.TypePointerAtomic
 			glbl.Meta = int(declaration_specifiers.Type)
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 
@@ -155,7 +155,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else if ast.CXArgumentTypePointerArrayAtomic(declaration_specifiers) {
@@ -169,7 +169,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 			glbl.Meta = int(objmodel.GidIndex(int64(arrayGid)))
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else if ast.CXArgumentTypeSliceAtomic(declaration_specifiers) {
@@ -185,7 +185,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 			glbl.Meta = int(objmodel.GidIndex(int64(arrayGid)))
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else if ast.CXArgumentTypePointerSliceAtomic(declaration_specifiers) {
@@ -201,7 +201,7 @@ func GlobalInPackageDeclare(prgrm *ast.CXProgram, pkg *ast.CXPackage,
 			glbl.Meta = int(objmodel.GidIndex(int64(arrayGid)))
 			glbl.PassBy = declaration_specifiers.PassBy
 
-			if !glbl.Offset.Valid() {
+			if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 				glbl.Offset = glblArgOffset
 			}
 		} else {
@@ -496,7 +496,7 @@ func GlobalRedeclarationCheck(prgrm *ast.CXProgram, declarator *ast.CXArgument) 
 	file, line, column := ast.CXArgumentDebugPosition(prgrm, declarator.ArgDetails)
 	firstFile, firstLine, firstColumn := ast.CXArgumentDebugPosition(prgrm, glbl.ArgDetails)
 	if glbl.ArgDetails == ast.CXArgumentDebugGidNil {
-		if !glbl.Offset.Valid() {
+		if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 			return false
 		}
 	} else if firstLine == 0 {
@@ -514,7 +514,7 @@ func GlobalRedeclarationCheck(prgrm *ast.CXProgram, declarator *ast.CXArgument) 
 // of a literal or types.UNDEFINED, and the positions of its start and of the
 // token after it.
 type GlobalValue struct {
-	GlobalValueType        valuetypes.Code
+	GlobalValueType        valuetypes.CxTypeCode
 	GlobalValueStartLine   int
 	GlobalValueStartColumn int
 	GlobalValueEndLine     int
@@ -532,7 +532,7 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 		count = len(passOneValues)
 	}
 	// A literal is one value, which only a call of several results is not.
-	if initialized && count == 1 && len(names) > 1 && (passOneValues == nil || spec != nil || passOneValues[0].GlobalValueType == valuetypes.UNDEFINED) {
+	if initialized && count == 1 && len(names) > 1 && (passOneValues == nil || spec != nil || passOneValues[0].GlobalValueType == valuetypes.CxTypeCodeUndefined) {
 		globalsDeclareResults(prgrm, names, spec, values, passOneValues)
 		return
 	}
@@ -544,7 +544,7 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 			// The names are invalid, so their uses report nothing more.
 			for _, globalArgument := range names {
 				if !GlobalRedeclarationCheck(prgrm, globalArgument) {
-					GlobalInPackageDeclare(prgrm, nil, globalArgument, DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID), nil, false)
+					GlobalInPackageDeclare(prgrm, nil, globalArgument, DeclarationSpecifiersBasic(prgrm, valuetypes.CxTypeCodeInvalid), nil, false)
 				}
 			}
 			return
@@ -557,7 +557,7 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 		}
 		if nameSpec == nil && passOneValues != nil {
 			code := passOneValues[i].GlobalValueType
-			if code == valuetypes.UNDEFINED {
+			if code == valuetypes.CxTypeCodeUndefined {
 				if !GlobalRedeclarationCheck(prgrm, globalArgument) {
 					globalDeferredAdd(prgrm, globalArgument, passOneValues[i], 0, 0)
 				}
@@ -570,7 +570,7 @@ func GlobalsDeclare(prgrm *ast.CXProgram, names []*ast.CXArgument, spec *ast.CXA
 				file, line, column := ast.CXArgumentDebugPosition(prgrm, globalArgument.ArgDetails)
 				prgrm.CXProgramCompileErrorAddPosition(ast.CompileErrorCodeGlobalTypeUnknown, file, line, column, ast.CompileErrorOperands{int64(globalArgument.NameGid)})
 				// Its uses report nothing more.
-				nameSpec = DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID)
+				nameSpec = DeclarationSpecifiersBasic(prgrm, valuetypes.CxTypeCodeInvalid)
 			} else {
 				if !GlobalRedeclarationCheck(prgrm, globalArgument) && initialized && values[i] != nil {
 					globalInitializerResolve(prgrm, values[i], glbl.Index)
@@ -689,10 +689,10 @@ func globalDeclared(prgrm *ast.CXProgram, globalArgument *ast.CXArgument) *ast.C
 		return nil
 	}
 	if glbl.Type == ast.TypeCXArgumentDeprecate {
-		if !prgrm.CXArgGet(ast.CXArgumentIndex(glbl.Meta)).Offset.Valid() {
+		if !prgrm.CXArgGet(ast.CXArgumentIndex(glbl.Meta)).Offset.CxMemoryAddressValidCheckFof() {
 			return nil
 		}
-	} else if !glbl.Offset.Valid() {
+	} else if !glbl.Offset.CxMemoryAddressValidCheckFof() {
 		return nil
 	}
 	return glbl

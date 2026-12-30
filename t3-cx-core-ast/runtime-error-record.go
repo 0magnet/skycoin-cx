@@ -20,7 +20,7 @@ type RuntimeErrorRecord struct {
 	// runtime error formats its own message only when it is printed.
 	RuntimeErrorRecordPanicValue interface{}
 	// RuntimeErrorRecordCall is the call stack position of the failure.
-	RuntimeErrorRecordCall valuetypes.Pointer
+	RuntimeErrorRecordCall valuetypes.CxMemoryAddress
 	// RuntimeErrorRecordLine is the expression index in that call.
 	RuntimeErrorRecordLine int
 	// RuntimeErrorRecordStackPrint is false for a stack overflow at the
@@ -30,7 +30,7 @@ type RuntimeErrorRecord struct {
 	// and the message in RuntimeErrorRecordAssertTextPointer before the error.
 	RuntimeErrorRecordAssertLine bool
 	// RuntimeErrorRecordAssertTextPointer is the heap offset of the CX string.
-	RuntimeErrorRecordAssertTextPointer valuetypes.Pointer
+	RuntimeErrorRecordAssertTextPointer valuetypes.CxMemoryAddress
 	// RuntimeErrorRecordBackstop is set when a Go panic reached the recover
 	// of the run boundary. A runtime error is raised, never a panic, so it is a bug.
 	RuntimeErrorRecordBackstop bool

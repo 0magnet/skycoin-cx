@@ -382,7 +382,7 @@ func TestFunctionalReflectHeapVmMatchesOldLoop(t *testing.T) {
 func TestFunctionalReflectHeapVmMemoryMatchesOldLoop(t *testing.T) {
 	heapSizeInit := opcodetable.HeapSizeInit
 	defer func() { opcodetable.HeapSizeInit = heapSizeInit }()
-	for _, initial := range []valuetypes.Pointer{heapSizeInit, 0} {
+	for _, initial := range []valuetypes.CxMemoryAddress{heapSizeInit, 0} {
 		for name, source := range map[string]string{"heap": reflectHeapSource, "meta": reflectHeapMetaSource} {
 			opcodetable.HeapSizeInit = initial
 			initProgram()

@@ -1528,7 +1528,7 @@ yydefault:
 				astbuild.CompileErrorStatementFailureAdd(astbuild.AST, err)
 			}
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.UNDEFINED)
+			arg.TypeSet(valuetypes.CxTypeCodeUndefined)
 			arg.NameGid = astbuild.AST.CXProgramNameIntern(ast.CXNameText(yyDollar[1].tok))
 			astbuild.AST.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn = yyDollar[1].column
 			arg.Package = astbuild.AST.CurrentPackage
@@ -1579,7 +1579,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:546
 		{
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
@@ -1587,25 +1587,25 @@ yydefault:
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs = astbuild.AST.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
-			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
 	case 72:
 		yyDollar = yyS[yypt-2 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:559
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
 		}
 	case 73:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:563
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 		}
 	case 74:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:567
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.Code(yyDollar[1].i))
+			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i))
 		}
 	case 75:
 		yyDollar = yyS[yypt-1 : yypt+1]
@@ -1623,13 +1623,13 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:579
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(yyDollar[3].tok), ast.CXNameText(valuetypes.Code(yyDollar[1].i).TypeName()), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(yyDollar[3].tok), ast.CXNameText(valuetypes.CxTypeCode(yyDollar[1].i).TypeName()), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 78:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:588
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.Code(yyDollar[1].i))
+			yyVAL.argument = astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i))
 		}
 	case 79:
 		yyDollar = yyS[yypt-1 : yypt+1]
@@ -1647,26 +1647,26 @@ yydefault:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:600
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(yyDollar[3].tok), ast.CXNameText(valuetypes.Code(yyDollar[1].i).TypeName()), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
+			yyVAL.argument = astbuild.DeclarationSpecifiersStruct(astbuild.AST, ast.CXNameText(yyDollar[3].tok), ast.CXNameText(valuetypes.CxTypeCode(yyDollar[1].i).TypeName()), true, astbuild.CurrentFile, yyDollar[1].line, yyDollar[1].column)
 		}
 	case 82:
 		yyDollar = yyS[yypt-2 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:604
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[2].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer)
 		}
 	case 83:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:608
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 		}
 	case 84:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:612
 		{
 			_, arg := ast.ArgumentMake(astbuild.AST, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-			arg.TypeSet(valuetypes.FUNC)
+			arg.TypeSet(valuetypes.CxTypeCodeFunction)
 
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1480.
@@ -1674,85 +1674,85 @@ yydefault:
 			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs = astbuild.AST.PointerArgsToCXArgsArrayAdd(yyDollar[3].arguments)
-			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.Pointer{0}, opcodetable.DeclarationFunc)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
 		}
 	case 85:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:628
 		{
-			yyVAL.i = int(valuetypes.AFF)
+			yyVAL.i = int(valuetypes.CxTypeCodeAffordance)
 		}
 	case 86:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:630
 		{
-			yyVAL.i = int(valuetypes.BOOL)
+			yyVAL.i = int(valuetypes.CxTypeCodeBool)
 		}
 	case 87:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:632
 		{
-			yyVAL.i = int(valuetypes.STR)
+			yyVAL.i = int(valuetypes.CxTypeCodeText)
 		}
 	case 88:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:634
 		{
-			yyVAL.i = int(valuetypes.F32)
+			yyVAL.i = int(valuetypes.CxTypeCodeF32)
 		}
 	case 89:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:636
 		{
-			yyVAL.i = int(valuetypes.F64)
+			yyVAL.i = int(valuetypes.CxTypeCodeF64)
 		}
 	case 90:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:638
 		{
-			yyVAL.i = int(valuetypes.I8)
+			yyVAL.i = int(valuetypes.CxTypeCodeI8)
 		}
 	case 91:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:640
 		{
-			yyVAL.i = int(valuetypes.I16)
+			yyVAL.i = int(valuetypes.CxTypeCodeI16)
 		}
 	case 92:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:642
 		{
-			yyVAL.i = int(valuetypes.I32)
+			yyVAL.i = int(valuetypes.CxTypeCodeI32)
 		}
 	case 93:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:644
 		{
-			yyVAL.i = int(valuetypes.I64)
+			yyVAL.i = int(valuetypes.CxTypeCodeI64)
 		}
 	case 94:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:646
 		{
-			yyVAL.i = int(valuetypes.UI8)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi8)
 		}
 	case 95:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:648
 		{
-			yyVAL.i = int(valuetypes.UI16)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi16)
 		}
 	case 96:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:650
 		{
-			yyVAL.i = int(valuetypes.UI32)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi32)
 		}
 	case 97:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:652
 		{
-			yyVAL.i = int(valuetypes.UI64)
+			yyVAL.i = int(valuetypes.CxTypeCodeUi64)
 		}
 	case 98:
 		yyDollar = yyS[yypt-0 : yypt+1]
@@ -1852,14 +1852,14 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:738
 		{
 			lengths := valuetypes.SintToSptrCast(yyDollar[1].ints)
-			elements := astbuild.LiteralElementsFlatten(astbuild.AST, astbuild.LiteralType{Lengths: lengths, TypeCode: valuetypes.Code(yyDollar[2].i)}, yyDollar[4].literalElements)
-			yyVAL.expressions = astbuild.ArrayLiteralExpression(astbuild.AST, lengths, valuetypes.Code(yyDollar[2].i), yyDollar[1].line, yyDollar[1].column, elements)
+			elements := astbuild.LiteralElementsFlatten(astbuild.AST, astbuild.LiteralType{Lengths: lengths, TypeCode: valuetypes.CxTypeCode(yyDollar[2].i)}, yyDollar[4].literalElements)
+			yyVAL.expressions = astbuild.ArrayLiteralExpression(astbuild.AST, lengths, valuetypes.CxTypeCode(yyDollar[2].i), yyDollar[1].line, yyDollar[1].column, elements)
 		}
 	case 115:
 		yyDollar = yyS[yypt-4 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:744
 		{
-			yyVAL.expressions = astbuild.ArrayLiteralExpression(astbuild.AST, valuetypes.SintToSptrCast(yyDollar[1].ints), valuetypes.Code(yyDollar[2].i), yyDollar[1].line, yyDollar[1].column, nil)
+			yyVAL.expressions = astbuild.ArrayLiteralExpression(astbuild.AST, valuetypes.SintToSptrCast(yyDollar[1].ints), valuetypes.CxTypeCode(yyDollar[2].i), yyDollar[1].line, yyDollar[1].column, nil)
 		}
 	case 116:
 		yyDollar = yyS[yypt-5 : yypt+1]
@@ -1891,32 +1891,32 @@ yydefault:
 		yyDollar = yyS[yypt-5 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:769
 		{
-			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast(yyDollar[1].ints), Slice: true, TypeCode: valuetypes.Code(yyDollar[2].i)}
+			typ := astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast(yyDollar[1].ints), Slice: true, TypeCode: valuetypes.CxTypeCode(yyDollar[2].i)}
 			yyVAL.expressions = astbuild.LiteralSlice(astbuild.AST, typ, astbuild.LiteralElementsFlatten(astbuild.AST, typ, yyDollar[4].literalElements))
 		}
 	case 121:
 		yyDollar = yyS[yypt-4 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:774
 		{
-			yyVAL.expressions = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast(yyDollar[1].ints), Slice: true, TypeCode: valuetypes.Code(yyDollar[2].i)}, nil)
+			yyVAL.expressions = astbuild.LiteralSlice(astbuild.AST, astbuild.LiteralType{Lengths: valuetypes.SintToSptrCast(yyDollar[1].ints), Slice: true, TypeCode: valuetypes.CxTypeCode(yyDollar[2].i)}, nil)
 		}
 	case 122:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:783
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer), valuetypes.SintToSptrCast(yyDollar[1].ints), opcodetable.DeclarationArray)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer), valuetypes.SintToSptrCast(yyDollar[1].ints), opcodetable.DeclarationArray)
 		}
 	case 123:
 		yyDollar = yyS[yypt-4 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:787
 		{
-			yyVAL.argument = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers(yyDollar[4].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice), valuetypes.SintToSptrCast(yyDollar[1].ints), opcodetable.DeclarationArray)
+			yyVAL.argument = astbuild.DeclarationSpecifiers(astbuild.DeclarationSpecifiers(yyDollar[4].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice), valuetypes.SintToSptrCast(yyDollar[1].ints), opcodetable.DeclarationArray)
 		}
 	case 124:
 		yyDollar = yyS[yypt-3 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:791
 		{
-			yyVAL.argument = astbuild.LiteralTypeSlices(astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.Pointer{0}, opcodetable.DeclarationPointer), len(yyDollar[1].ints))
+			yyVAL.argument = astbuild.LiteralTypeSlices(astbuild.DeclarationSpecifiers(yyDollar[3].argument, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationPointer), len(yyDollar[1].ints))
 		}
 	case 125:
 		yyDollar = yyS[yypt-3 : yypt+1]
@@ -1991,7 +1991,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:851
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.STR, valuetypes.ObjectMake([]byte(yyDollar[1].tok)), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeText, valuetypes.ObjectMake([]byte(yyDollar[1].tok)), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 137:
@@ -1999,7 +1999,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:857
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			exprs := astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.BOOL, valuetypes.LiteralBytes(yyDollar[1].bool), false)
+			exprs := astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(yyDollar[1].bool), false)
 			astbuild.TokenPositionPop(position)
 			yyVAL.expressions = exprs
 		}
@@ -2008,7 +2008,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:864
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.I8, valuetypes.LiteralBytes(yyDollar[1].i8), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeI8, valuetypes.LiteralBytes(yyDollar[1].i8), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 139:
@@ -2016,7 +2016,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:870
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.I16, valuetypes.LiteralBytes(yyDollar[1].i16), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeI16, valuetypes.LiteralBytes(yyDollar[1].i16), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 140:
@@ -2024,7 +2024,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:876
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.I32, valuetypes.LiteralBytes(yyDollar[1].i32), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeI32, valuetypes.LiteralBytes(yyDollar[1].i32), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 141:
@@ -2032,7 +2032,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:882
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.I64, valuetypes.LiteralBytes(yyDollar[1].i64), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeI64, valuetypes.LiteralBytes(yyDollar[1].i64), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 142:
@@ -2040,7 +2040,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:888
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.UI8, valuetypes.LiteralBytes(yyDollar[1].ui8), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeUi8, valuetypes.LiteralBytes(yyDollar[1].ui8), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 143:
@@ -2048,7 +2048,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:894
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.UI16, valuetypes.LiteralBytes(yyDollar[1].ui16), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeUi16, valuetypes.LiteralBytes(yyDollar[1].ui16), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 144:
@@ -2056,7 +2056,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:900
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.UI32, valuetypes.LiteralBytes(yyDollar[1].ui32), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeUi32, valuetypes.LiteralBytes(yyDollar[1].ui32), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 145:
@@ -2064,7 +2064,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:906
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.UI64, valuetypes.LiteralBytes(yyDollar[1].ui64), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeUi64, valuetypes.LiteralBytes(yyDollar[1].ui64), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 146:
@@ -2072,7 +2072,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:912
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.F32, valuetypes.LiteralBytes(yyDollar[1].f32), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeF32, valuetypes.LiteralBytes(yyDollar[1].f32), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 147:
@@ -2080,7 +2080,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:918
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.F64, valuetypes.LiteralBytes(yyDollar[1].f64), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeF64, valuetypes.LiteralBytes(yyDollar[1].f64), false)
 			astbuild.TokenPositionPop(position)
 		}
 	case 148:
@@ -2105,7 +2105,7 @@ yydefault:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:937
 		{
-			yyVAL.tok = string(valuetypes.Code(yyDollar[1].i).TypeName())
+			yyVAL.tok = string(valuetypes.CxTypeCode(yyDollar[1].i).TypeName())
 		}
 	case 156:
 		yyDollar = yyS[yypt-4 : yypt+1]
@@ -2120,7 +2120,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:956
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PostfixExpressionNative(astbuild.AST, valuetypes.Code(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
+			yyVAL.expressions = astbuild.PostfixExpressionNative(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
 			astbuild.TokenPositionPop(position)
 		}
 	case 158:
@@ -2322,7 +2322,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:1146
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PostfixExpressionNative(astbuild.AST, valuetypes.Code(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
+			yyVAL.expressions = astbuild.PostfixExpressionNative(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
 			astbuild.TokenPositionPop(position)
 		}
 	case 203:
@@ -2858,7 +2858,7 @@ yydefault:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:1660
 		{
-			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.BOOL, valuetypes.LiteralBytes(true), false)
+			yyVAL.expressions = astbuild.PrimaryExpressionsWrite(astbuild.AST, valuetypes.CxTypeCodeBool, valuetypes.LiteralBytes(true), false)
 		}
 	case 321:
 		yyDollar = yyS[yypt-2 : yypt+1]

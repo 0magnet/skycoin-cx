@@ -11,32 +11,32 @@ import (
 )
 
 // gounicodeFunctions are the functions of unicode that CX calls as sys/gounicode.
-func gounicodeFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gounicode.AzeriCaseToLower", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeAzeriCaseToLower, FunctionVmRun: vmGounicodeAzeriCaseToLower},
-		{FunctionName: "gounicode.AzeriCaseToTitle", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeAzeriCaseToTitle, FunctionVmRun: vmGounicodeAzeriCaseToTitle},
-		{FunctionName: "gounicode.AzeriCaseToUpper", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeAzeriCaseToUpper, FunctionVmRun: vmGounicodeAzeriCaseToUpper},
-		{FunctionName: "gounicode.IsControl", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsControl, FunctionVmRun: vmGounicodeIsControl},
-		{FunctionName: "gounicode.IsDigit", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsDigit, FunctionVmRun: vmGounicodeIsDigit},
-		{FunctionName: "gounicode.IsGraphic", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsGraphic, FunctionVmRun: vmGounicodeIsGraphic},
-		{FunctionName: "gounicode.IsLetter", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsLetter, FunctionVmRun: vmGounicodeIsLetter},
-		{FunctionName: "gounicode.IsLower", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsLower, FunctionVmRun: vmGounicodeIsLower},
-		{FunctionName: "gounicode.IsMark", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsMark, FunctionVmRun: vmGounicodeIsMark},
-		{FunctionName: "gounicode.IsNumber", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsNumber, FunctionVmRun: vmGounicodeIsNumber},
-		{FunctionName: "gounicode.IsPrint", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsPrint, FunctionVmRun: vmGounicodeIsPrint},
-		{FunctionName: "gounicode.IsPunct", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsPunct, FunctionVmRun: vmGounicodeIsPunct},
-		{FunctionName: "gounicode.IsSpace", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsSpace, FunctionVmRun: vmGounicodeIsSpace},
-		{FunctionName: "gounicode.IsSymbol", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsSymbol, FunctionVmRun: vmGounicodeIsSymbol},
-		{FunctionName: "gounicode.IsTitle", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsTitle, FunctionVmRun: vmGounicodeIsTitle},
-		{FunctionName: "gounicode.IsUpper", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGounicodeIsUpper, FunctionVmRun: vmGounicodeIsUpper},
-		{FunctionName: "gounicode.SimpleFold", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeSimpleFold, FunctionVmRun: vmGounicodeSimpleFold},
-		{FunctionName: "gounicode.To", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGounicodeTo, FunctionVmRun: vmGounicodeTo},
-		{FunctionName: "gounicode.ToLower", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeToLower, FunctionVmRun: vmGounicodeToLower},
-		{FunctionName: "gounicode.ToTitle", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeToTitle, FunctionVmRun: vmGounicodeToTitle},
-		{FunctionName: "gounicode.ToUpper", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeToUpper, FunctionVmRun: vmGounicodeToUpper},
-		{FunctionName: "gounicode.TurkishCaseToLower", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeTurkishCaseToLower, FunctionVmRun: vmGounicodeTurkishCaseToLower},
-		{FunctionName: "gounicode.TurkishCaseToTitle", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeTurkishCaseToTitle, FunctionVmRun: vmGounicodeTurkishCaseToTitle},
-		{FunctionName: "gounicode.TurkishCaseToUpper", FunctionInputs: "i32", FunctionOutputs: "i32", FunctionRun: opGounicodeTurkishCaseToUpper, FunctionVmRun: vmGounicodeTurkishCaseToUpper},
+func gounicodeFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gounicode.AzeriCaseToLower", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeAzeriCaseToLower, RegisteredFunctionDefinitionVmRun: vmGounicodeAzeriCaseToLower},
+		{RegisteredFunctionDefinitionName: "gounicode.AzeriCaseToTitle", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeAzeriCaseToTitle, RegisteredFunctionDefinitionVmRun: vmGounicodeAzeriCaseToTitle},
+		{RegisteredFunctionDefinitionName: "gounicode.AzeriCaseToUpper", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeAzeriCaseToUpper, RegisteredFunctionDefinitionVmRun: vmGounicodeAzeriCaseToUpper},
+		{RegisteredFunctionDefinitionName: "gounicode.IsControl", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsControl, RegisteredFunctionDefinitionVmRun: vmGounicodeIsControl},
+		{RegisteredFunctionDefinitionName: "gounicode.IsDigit", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsDigit, RegisteredFunctionDefinitionVmRun: vmGounicodeIsDigit},
+		{RegisteredFunctionDefinitionName: "gounicode.IsGraphic", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsGraphic, RegisteredFunctionDefinitionVmRun: vmGounicodeIsGraphic},
+		{RegisteredFunctionDefinitionName: "gounicode.IsLetter", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsLetter, RegisteredFunctionDefinitionVmRun: vmGounicodeIsLetter},
+		{RegisteredFunctionDefinitionName: "gounicode.IsLower", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsLower, RegisteredFunctionDefinitionVmRun: vmGounicodeIsLower},
+		{RegisteredFunctionDefinitionName: "gounicode.IsMark", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsMark, RegisteredFunctionDefinitionVmRun: vmGounicodeIsMark},
+		{RegisteredFunctionDefinitionName: "gounicode.IsNumber", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsNumber, RegisteredFunctionDefinitionVmRun: vmGounicodeIsNumber},
+		{RegisteredFunctionDefinitionName: "gounicode.IsPrint", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsPrint, RegisteredFunctionDefinitionVmRun: vmGounicodeIsPrint},
+		{RegisteredFunctionDefinitionName: "gounicode.IsPunct", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsPunct, RegisteredFunctionDefinitionVmRun: vmGounicodeIsPunct},
+		{RegisteredFunctionDefinitionName: "gounicode.IsSpace", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsSpace, RegisteredFunctionDefinitionVmRun: vmGounicodeIsSpace},
+		{RegisteredFunctionDefinitionName: "gounicode.IsSymbol", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsSymbol, RegisteredFunctionDefinitionVmRun: vmGounicodeIsSymbol},
+		{RegisteredFunctionDefinitionName: "gounicode.IsTitle", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsTitle, RegisteredFunctionDefinitionVmRun: vmGounicodeIsTitle},
+		{RegisteredFunctionDefinitionName: "gounicode.IsUpper", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGounicodeIsUpper, RegisteredFunctionDefinitionVmRun: vmGounicodeIsUpper},
+		{RegisteredFunctionDefinitionName: "gounicode.SimpleFold", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeSimpleFold, RegisteredFunctionDefinitionVmRun: vmGounicodeSimpleFold},
+		{RegisteredFunctionDefinitionName: "gounicode.To", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeTo, RegisteredFunctionDefinitionVmRun: vmGounicodeTo},
+		{RegisteredFunctionDefinitionName: "gounicode.ToLower", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeToLower, RegisteredFunctionDefinitionVmRun: vmGounicodeToLower},
+		{RegisteredFunctionDefinitionName: "gounicode.ToTitle", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeToTitle, RegisteredFunctionDefinitionVmRun: vmGounicodeToTitle},
+		{RegisteredFunctionDefinitionName: "gounicode.ToUpper", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeToUpper, RegisteredFunctionDefinitionVmRun: vmGounicodeToUpper},
+		{RegisteredFunctionDefinitionName: "gounicode.TurkishCaseToLower", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeTurkishCaseToLower, RegisteredFunctionDefinitionVmRun: vmGounicodeTurkishCaseToLower},
+		{RegisteredFunctionDefinitionName: "gounicode.TurkishCaseToTitle", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeTurkishCaseToTitle, RegisteredFunctionDefinitionVmRun: vmGounicodeTurkishCaseToTitle},
+		{RegisteredFunctionDefinitionName: "gounicode.TurkishCaseToUpper", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGounicodeTurkishCaseToUpper, RegisteredFunctionDefinitionVmRun: vmGounicodeTurkishCaseToUpper},
 	}
 }
 
@@ -49,9 +49,9 @@ func opGounicodeAzeriCaseToLower(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 
 // vmGounicodeAzeriCaseToLower is the vm form of opGounicodeAzeriCaseToLower.
 func vmGounicodeAzeriCaseToLower(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.AzeriCase.ToLower(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeAzeriCaseToTitle is unicode.AzeriCase.ToTitle, func(r rune) rune.
@@ -63,9 +63,9 @@ func opGounicodeAzeriCaseToTitle(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 
 // vmGounicodeAzeriCaseToTitle is the vm form of opGounicodeAzeriCaseToTitle.
 func vmGounicodeAzeriCaseToTitle(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.AzeriCase.ToTitle(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeAzeriCaseToUpper is unicode.AzeriCase.ToUpper, func(r rune) rune.
@@ -77,9 +77,9 @@ func opGounicodeAzeriCaseToUpper(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 
 // vmGounicodeAzeriCaseToUpper is the vm form of opGounicodeAzeriCaseToUpper.
 func vmGounicodeAzeriCaseToUpper(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.AzeriCase.ToUpper(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeIsControl is unicode.IsControl, func(r rune) bool.
@@ -91,9 +91,9 @@ func opGounicodeIsControl(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 // vmGounicodeIsControl is the vm form of opGounicodeIsControl.
 func vmGounicodeIsControl(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsControl(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsDigit is unicode.IsDigit, func(r rune) bool.
@@ -105,9 +105,9 @@ func opGounicodeIsDigit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeIsDigit is the vm form of opGounicodeIsDigit.
 func vmGounicodeIsDigit(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsDigit(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsGraphic is unicode.IsGraphic, func(r rune) bool.
@@ -119,9 +119,9 @@ func opGounicodeIsGraphic(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 // vmGounicodeIsGraphic is the vm form of opGounicodeIsGraphic.
 func vmGounicodeIsGraphic(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsGraphic(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsLetter is unicode.IsLetter, func(r rune) bool.
@@ -133,9 +133,9 @@ func opGounicodeIsLetter(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // vmGounicodeIsLetter is the vm form of opGounicodeIsLetter.
 func vmGounicodeIsLetter(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsLetter(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsLower is unicode.IsLower, func(r rune) bool.
@@ -147,9 +147,9 @@ func opGounicodeIsLower(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeIsLower is the vm form of opGounicodeIsLower.
 func vmGounicodeIsLower(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsLower(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsMark is unicode.IsMark, func(r rune) bool.
@@ -161,9 +161,9 @@ func opGounicodeIsMark(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 
 // vmGounicodeIsMark is the vm form of opGounicodeIsMark.
 func vmGounicodeIsMark(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsMark(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsNumber is unicode.IsNumber, func(r rune) bool.
@@ -175,9 +175,9 @@ func opGounicodeIsNumber(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // vmGounicodeIsNumber is the vm form of opGounicodeIsNumber.
 func vmGounicodeIsNumber(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsNumber(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsPrint is unicode.IsPrint, func(r rune) bool.
@@ -189,9 +189,9 @@ func opGounicodeIsPrint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeIsPrint is the vm form of opGounicodeIsPrint.
 func vmGounicodeIsPrint(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsPrint(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsPunct is unicode.IsPunct, func(r rune) bool.
@@ -203,9 +203,9 @@ func opGounicodeIsPunct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeIsPunct is the vm form of opGounicodeIsPunct.
 func vmGounicodeIsPunct(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsPunct(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsSpace is unicode.IsSpace, func(r rune) bool.
@@ -217,9 +217,9 @@ func opGounicodeIsSpace(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeIsSpace is the vm form of opGounicodeIsSpace.
 func vmGounicodeIsSpace(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsSpace(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsSymbol is unicode.IsSymbol, func(r rune) bool.
@@ -231,9 +231,9 @@ func opGounicodeIsSymbol(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // vmGounicodeIsSymbol is the vm form of opGounicodeIsSymbol.
 func vmGounicodeIsSymbol(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsSymbol(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsTitle is unicode.IsTitle, func(r rune) bool.
@@ -245,9 +245,9 @@ func opGounicodeIsTitle(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeIsTitle is the vm form of opGounicodeIsTitle.
 func vmGounicodeIsTitle(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsTitle(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeIsUpper is unicode.IsUpper, func(r rune) bool.
@@ -259,9 +259,9 @@ func opGounicodeIsUpper(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeIsUpper is the vm form of opGounicodeIsUpper.
 func vmGounicodeIsUpper(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.IsUpper(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGounicodeSimpleFold is unicode.SimpleFold, func(r rune) rune.
@@ -273,9 +273,9 @@ func opGounicodeSimpleFold(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 
 // vmGounicodeSimpleFold is the vm form of opGounicodeSimpleFold.
 func vmGounicodeSimpleFold(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.SimpleFold(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeTo is unicode.To, func(_case int, r rune) rune.
@@ -288,10 +288,10 @@ func opGounicodeTo(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 
 // vmGounicodeTo is the vm form of opGounicodeTo.
 func vmGounicodeTo(memory []byte, block uint32) {
-	input0 := int(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
-	input1 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+4)))
+	input0 := int(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
+	input1 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+4)))
 	output0 := unicode.To(input0, input1)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+8), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+8), int32(output0))
 }
 
 // opGounicodeToLower is unicode.ToLower, func(r rune) rune.
@@ -303,9 +303,9 @@ func opGounicodeToLower(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeToLower is the vm form of opGounicodeToLower.
 func vmGounicodeToLower(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.ToLower(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeToTitle is unicode.ToTitle, func(r rune) rune.
@@ -317,9 +317,9 @@ func opGounicodeToTitle(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeToTitle is the vm form of opGounicodeToTitle.
 func vmGounicodeToTitle(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.ToTitle(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeToUpper is unicode.ToUpper, func(r rune) rune.
@@ -331,9 +331,9 @@ func opGounicodeToUpper(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGounicodeToUpper is the vm form of opGounicodeToUpper.
 func vmGounicodeToUpper(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.ToUpper(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeTurkishCaseToLower is unicode.TurkishCase.ToLower, func(r rune) rune.
@@ -345,9 +345,9 @@ func opGounicodeTurkishCaseToLower(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 
 // vmGounicodeTurkishCaseToLower is the vm form of opGounicodeTurkishCaseToLower.
 func vmGounicodeTurkishCaseToLower(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.TurkishCase.ToLower(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeTurkishCaseToTitle is unicode.TurkishCase.ToTitle, func(r rune) rune.
@@ -359,9 +359,9 @@ func opGounicodeTurkishCaseToTitle(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 
 // vmGounicodeTurkishCaseToTitle is the vm form of opGounicodeTurkishCaseToTitle.
 func vmGounicodeTurkishCaseToTitle(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.TurkishCase.ToTitle(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }
 
 // opGounicodeTurkishCaseToUpper is unicode.TurkishCase.ToUpper, func(r rune) rune.
@@ -373,7 +373,7 @@ func opGounicodeTurkishCaseToUpper(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 
 // vmGounicodeTurkishCaseToUpper is the vm form of opGounicodeTurkishCaseToUpper.
 func vmGounicodeTurkishCaseToUpper(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := unicode.TurkishCase.ToUpper(input0)
-	valuetypes.I32Write(memory, valuetypes.Pointer(block+4), int32(output0))
+	valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(block+4), int32(output0))
 }

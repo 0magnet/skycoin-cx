@@ -10,5 +10,5 @@ type runtimeFaultProgram struct {
 	name     string
 	source   string
 	exitCode int
-	heapCap  valuetypes.Pointer
+	heapCap  valuetypes.CxMemoryAddress
 }

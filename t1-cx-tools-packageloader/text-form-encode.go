@@ -49,9 +49,9 @@ func textFormSection(sections []textsections.TextSection, sectionName textsectio
 	columns := len(section.TextSectionColumns)
 	rows := make([][]string, 0, len(section.TextSectionEntries))
 	for _, entry := range section.TextSectionEntries {
-		row := strings.SplitN(string(entry.TextSectionEntryText), " ", columns)
+		row := strings.SplitN(string(entry.TextSectionLineText), " ", columns)
 		if len(row) != columns {
-			return nil, fmt.Errorf("line %d: want %d columns: %q", entry.TextSectionEntryLine, columns, entry.TextSectionEntryText)
+			return nil, fmt.Errorf("line %d: want %d columns: %q", entry.TextSectionLineIndexInFileFromOne, columns, entry.TextSectionLineText)
 		}
 		rows = append(rows, row)
 	}
@@ -59,10 +59,10 @@ func textFormSection(sections []textsections.TextSection, sectionName textsectio
 }
 
 // textFormEntries returns entries, each its columns joined by spaces.
-func textFormEntries(rows ...[]string) []textsections.TextSectionEntry {
-	entries := make([]textsections.TextSectionEntry, len(rows))
+func textFormEntries(rows ...[]string) []textsections.TextSectionLine {
+	entries := make([]textsections.TextSectionLine, len(rows))
 	for index, row := range rows {
-		entries[index].TextSectionEntryText = textsections.TextSectionEntryLineText(strings.Join(row, " "))
+		entries[index].TextSectionLineText = textsections.TextSectionLineText(strings.Join(row, " "))
 	}
 	return entries
 }

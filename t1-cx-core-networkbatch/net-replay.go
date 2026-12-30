@@ -37,16 +37,16 @@ func (replay *netReplay) replayLoad(recordFile hostpath.NetCommandOutputFile) er
 		return fmt.Errorf("%s: %w", recordPathText, err)
 	}
 	format, found := textsections.TextSectionFind(sections, "format")
-	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionEntryText != textsections.TextSectionEntryLineText(strconv.Itoa(NetReplayFormatVersion)) {
+	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionLineText != textsections.TextSectionLineText(strconv.Itoa(NetReplayFormatVersion)) {
 		return fmt.Errorf("%s: not a net replay record of format %d", recordPathText, NetReplayFormatVersion)
 	}
 	updates, _ := textsections.TextSectionFind(sections, "updates")
 	accepted := 0
 	for _, line := range updates.TextSectionEntries {
 		fail := func(problem string) error {
-			return fmt.Errorf("%s:%d: %s: %q", recordPathText, line.TextSectionEntryLine, problem, line.TextSectionEntryText)
+			return fmt.Errorf("%s:%d: %s: %q", recordPathText, line.TextSectionLineIndexInFileFromOne, problem, line.TextSectionLineText)
 		}
-		fields := strings.SplitN(string(line.TextSectionEntryText), " ", 6)
+		fields := strings.SplitN(string(line.TextSectionLineText), " ", 6)
 		switch {
 		case fields[0] == "u" && len(fields) == 3:
 			updateCount, numberErr := strconv.Atoi(fields[1])

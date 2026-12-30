@@ -48,28 +48,28 @@ func buildString(prgrm *ast.CXProgram, inputs []ast.CXValue, res []byte) []byte 
 				res = append(res, inp.StrBytesGet(prgrm)...)
 			case 'd':
 				switch inp.Type {
-				case valuetypes.I8:
+				case valuetypes.CxTypeCodeI8:
 					res = strconv.AppendInt(res, int64(inp.I8Get(prgrm)), 10)
-				case valuetypes.I16:
+				case valuetypes.CxTypeCodeI16:
 					res = strconv.AppendInt(res, int64(inp.I16Get(prgrm)), 10)
-				case valuetypes.I32:
+				case valuetypes.CxTypeCodeI32:
 					res = strconv.AppendInt(res, int64(inp.I32Get(prgrm)), 10)
-				case valuetypes.I64:
+				case valuetypes.CxTypeCodeI64:
 					res = strconv.AppendInt(res, inp.I64Get(prgrm), 10)
-				case valuetypes.UI8:
+				case valuetypes.CxTypeCodeUi8:
 					res = strconv.AppendUint(res, uint64(inp.UI8Get(prgrm)), 10)
-				case valuetypes.UI16:
+				case valuetypes.CxTypeCodeUi16:
 					res = strconv.AppendUint(res, uint64(inp.UI16Get(prgrm)), 10)
-				case valuetypes.UI32:
+				case valuetypes.CxTypeCodeUi32:
 					res = strconv.AppendUint(res, uint64(inp.UI32Get(prgrm)), 10)
-				case valuetypes.UI64:
+				case valuetypes.CxTypeCodeUi64:
 					res = strconv.AppendUint(res, inp.UI64Get(prgrm), 10)
 				}
 			case 'f':
 				switch inp.Type {
-				case valuetypes.F32:
+				case valuetypes.CxTypeCodeF32:
 					res = strconv.AppendFloat(res, float64(inp.F32Get(prgrm)), 'f', 7, 32)
-				case valuetypes.F64:
+				case valuetypes.CxTypeCodeF64:
 					res = strconv.AppendFloat(res, inp.F64Get(prgrm), 'f', 16, 64)
 				}
 			case 'v':

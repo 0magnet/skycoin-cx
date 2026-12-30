@@ -25,16 +25,16 @@ type NativeNameIndex struct {
 	NativeNameIndexLinkedOnly bool
 }
 
-// NativeNames holds the names of constants.NativeNameTable, the opcodes and
+// NativeNames holds the names of opcodetable.BuiltinFunctionNameTable, the opcodes and
 // the library functions. A lookup finds only those NativeLinked reports.
 // VIOLATION: init chaining. Init 2: built from the table at package init.
 var NativeNames = nativeNamesMake()
 
 func nativeNamesMake() NativeNameIndex {
-	entries := make([]NativeNameEntry, len(opcodetable.NativeNameTable))
-	for i, row := range opcodetable.NativeNameTable {
-		text := row.NativeNameText
-		entries[i] = NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: row.NativeNameCode}
+	entries := make([]NativeNameEntry, len(opcodetable.BuiltinFunctionNameTable))
+	for i, row := range opcodetable.BuiltinFunctionNameTable {
+		text := row.BuiltinFunctionNameTableRowText
+		entries[i] = NativeNameEntry{NativeNameEntryText: text, NativeNameEntryCode: row.BuiltinFunctionNameTableRowCode}
 	}
 	return NativeNameIndex{NativeNameIndexEntries: entries, NativeNameIndexSorted: true, NativeNameIndexLinkedOnly: true}
 }

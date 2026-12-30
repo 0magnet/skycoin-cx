@@ -373,7 +373,7 @@ func getOutputTypeAt(prgrm *ast.CXProgram, expr *ast.CXExpression, index int) *a
 		// Now an arena getter, site S0547.
 		expressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOperatorOutputTypeSig.Meta))
 
-		if expressionOperatorOutputArg.Type != valuetypes.UNDEFINED {
+		if expressionOperatorOutputArg.Type != valuetypes.CxTypeCodeUndefined {
 			return expressionOperatorOutputTypeSig
 		}
 	} else {
@@ -443,12 +443,12 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 			sym.TypeSet(fromExpressionOutputArg.Type)
 			// A function value, as h := p.f, takes its signature once ShortDeclarationComplete
 			// resolves the value (skycoin-cx#895).
-			if len(fromExpressionOutputArg.Fields) > 0 || fromExpressionOutputArg.Type == valuetypes.FUNC {
+			if len(fromExpressionOutputArg.Fields) > 0 || fromExpressionOutputArg.Type == valuetypes.CxTypeCodeFunction {
 				// x := f().y, which ShortDeclarationComplete types from the field.
-				sym.Type, sym.SizeBytes = valuetypes.IDENTIFIER, valuetypes.IDENTIFIER.Size()
-			} else if fromExpressionOutputArg.Type == valuetypes.STRUCT && fromExpressionOutputArg.StructType != nil {
+				sym.Type, sym.SizeBytes = valuetypes.CxTypeCodeIdentifier, valuetypes.CxTypeCodeIdentifier.CxTypeCodeSizeInBytesReadFof()
+			} else if fromExpressionOutputArg.Type == valuetypes.CxTypeCodeStruct && fromExpressionOutputArg.StructType != nil {
 				// A struct literal value.
-				shortDeclarationStructTypeSet(sym, valuetypes.STRUCT, fromExpressionOutputArg.StructType)
+				shortDeclarationStructTypeSet(sym, valuetypes.CxTypeCodeStruct, fromExpressionOutputArg.StructType)
 				sym.SizeBytes = fromExpressionOutputArg.SizeBytes
 				if fromExpressionOutputArg.PassBy == opcodetable.PassByReference {
 					// &T{...}
@@ -496,10 +496,10 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 
 			_, sym = ast.ArgumentMake(prgrm, toExpressionOutputTypeSig.NameGid, CurrentFile, LineNo)
 			sym.TypeSet(outType)
-			if outType == valuetypes.UNDEFINED && shortDeclarationOperatorChained(prgrm, fromExprs) {
+			if outType == valuetypes.CxTypeCodeUndefined && shortDeclarationOperatorChained(prgrm, fromExprs) {
 				// x := a + b + c, which ShortDeclarationComplete types from the
 				// operand a + b once that has its type.
-				sym.Type, sym.SizeBytes = valuetypes.IDENTIFIER, valuetypes.IDENTIFIER.Size()
+				sym.Type, sym.SizeBytes = valuetypes.CxTypeCodeIdentifier, valuetypes.CxTypeCodeIdentifier.CxTypeCodeSizeInBytesReadFof()
 			}
 
 			if fromExprs[lastFromExpressionIdx].TypeArrayLiteral() {
@@ -526,10 +526,10 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 				argumentTypeCopy(sym, outTypeArg)
 			} else if outTypeIsSlice && len(outTypeArg.Lengths) > 1 {
 				// A nested slice literal, [][]i32{{1}}, keeps every dimension.
-				sym.Lengths = append([]valuetypes.Pointer(nil), outTypeArg.Lengths...)
+				sym.Lengths = append([]valuetypes.CxMemoryAddress(nil), outTypeArg.Lengths...)
 				sym.DeclarationSpecifiers = append([]int(nil), outTypeArg.DeclarationSpecifiers...)
 			} else if outTypeIsSlice {
-				sym.Lengths = append([]valuetypes.Pointer{0}, sym.Lengths...)
+				sym.Lengths = append([]valuetypes.CxMemoryAddress{0}, sym.Lengths...)
 				sym.DeclarationSpecifiers = append(sym.DeclarationSpecifiers, opcodetable.DeclarationSlice)
 			} else if ast.CXArgumentTypeArrayAtomic(outTypeArg) || ast.CXArgumentTypePointerArrayAtomic(outTypeArg) {
 				sym.Lengths = outTypeArg.Lengths
@@ -540,7 +540,7 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 				sym.Lengths = outTypeArg.Lengths
 				sym.DeclarationSpecifiers = append([]int(nil), outTypeArg.DeclarationSpecifiers...)
 			}
-			if !resultTyped && outType == valuetypes.STRUCT && outTypeArg.StructType != nil {
+			if !resultTyped && outType == valuetypes.CxTypeCodeStruct && outTypeArg.StructType != nil {
 				sym.StructType = outTypeArg.StructType
 				sym.SizeBytes = outTypeArg.StructType.StructSizeGet(prgrm)
 			}
@@ -579,8 +579,8 @@ func shortDeclarationAssignment(prgrm *ast.CXProgram, pkg *ast.CXPackage, toExpr
 	prgrm.CXAtomicOps[expressionIdx].OutputAdd(prgrm, typeSigIdx)
 
 	// The type an atomic output gives its receivers is zero.
-	var symType, symPointerTargetType valuetypes.Code
-	var symSizeBytes valuetypes.Pointer
+	var symType, symPointerTargetType valuetypes.CxTypeCode
+	var symSizeBytes valuetypes.CxMemoryAddress
 	if sym != nil {
 		symType = sym.Type
 		symPointerTargetType = sym.PointerTargetType
@@ -685,24 +685,24 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 		} else if fromExpressionOutputTypeSig.Type == ast.TypeAtomic {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1650.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.Code(fromExpressionOutputTypeSig.Meta).Size()
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta).CxTypeCodeSizeInBytesReadFof()
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1651.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.Code(fromExpressionOutputTypeSig.Meta)
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta)
 		} else if fromExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1652.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.Code(fromExpressionOutputTypeSig.Meta).Size()
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta).CxTypeCodeSizeInBytesReadFof()
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1653.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.POINTER
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCodePointer
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1654.
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = valuetypes.Code(fromExpressionOutputTypeSig.Meta)
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta)
 		} else if fromExpressionOutputTypeSig.Type == ast.TypeSliceAtomic {
 			// f()[i] on a slice result reads an element.
-			eltType := valuetypes.Code(prgrm.CXTypeSignatureArrayFromArrayGet(fromExpressionOutputTypeSig.Meta).Meta)
-			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = eltType.Size()
+			eltType := valuetypes.CxTypeCode(prgrm.CXTypeSignatureArrayFromArrayGet(fromExpressionOutputTypeSig.Meta).Meta)
+			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = eltType.CxTypeCodeSizeInBytesReadFof()
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = eltType
 		} else {
 			CompileErrorStatementAdd(prgrm, "type is not known")
@@ -779,13 +779,13 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 					// it's a short variable declaration
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1665.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.Code(fromExpressionOperatorOutputTypeSig.Meta)
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				} else {
 					// we'll delegate multiple-value returns to the 'expression' grammar rule
 					// only assigning as if the operator had only one output defined
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1666.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.Code(fromExpressionOperatorOutputTypeSig.Meta)
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				}
 			} else if fromExpressionOperatorOutputTypeSig.Type == ast.TypePointerAtomic {
 				// only assigning as if the operator had only one output defined
@@ -793,16 +793,16 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 					// it's a short variable declaration
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1667.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.Code(fromExpressionOperatorOutputTypeSig.Meta)
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				} else {
 					// we'll delegate multiple-value returns to the 'expression' grammar rule
 					// only assigning as if the operator had only one output defined
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1668.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.POINTER
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCodePointer
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1669.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = valuetypes.Code(fromExpressionOperatorOutputTypeSig.Meta)
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				}
 			} else if fromExpressionOperatorOutputTypeSig.Type == ast.TypeSliceAtomic {
 				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
@@ -814,7 +814,7 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 					// it's a short variable declaration
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1670.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.Code(sliceDetails.Meta)
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(sliceDetails.Meta)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1671.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Lengths = sliceDetails.Lengths
@@ -823,7 +823,7 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 					// only assigning as if the operator had only one output defined
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1672.
-					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.Code(sliceDetails.Meta)
+					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(sliceDetails.Meta)
 					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 					// Now an arena getter, site S1673.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Lengths = sliceDetails.Lengths
@@ -832,7 +832,7 @@ func assignmentResolve(prgrm *ast.CXProgram, toExprs []ast.CXExpression, fromExp
 				// it's a short variable declaration
 				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 				// Now an arena getter, site S1674.
-				prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.STRUCT
+				prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCodeStruct
 			} else if fromExpressionOperatorOutputTypeSig.Type == ast.TypePointerStruct {
 				assignmentPointerStructTarget(prgrm, prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)), fromExpressionOperatorOutputTypeSig)
 			} else if !typeSignatureCollection(fromExpressionOperatorOutputTypeSig) {
@@ -964,7 +964,7 @@ func Assignment(prgrm *ast.CXProgram, toExprs []ast.CXExpression, assignOp CXOpe
 		file, line := ast.CXArgumentDebugFileGidLine(prgrm, target.ArgDetails)
 		_, declarator := ast.ArgumentMake(prgrm, target.NameGid, file, line)
 		placeholder := declarationSpecifiersPlaceholder(prgrm, file, line)
-		placeholder.Type = valuetypes.INVALID
+		placeholder.Type = valuetypes.CxTypeCodeInvalid
 		return append(LocalDeclare(prgrm, declarator, placeholder, nil, false), fromExprs...)
 	}
 
@@ -1219,8 +1219,8 @@ func multipleAssignmentMethodCall(prgrm *ast.CXProgram, targets [][]ast.CXExpres
 // assignmentPointerStructTarget types the target of x = f() where f returns
 // the *T of sig.
 func assignmentPointerStructTarget(prgrm *ast.CXProgram, target *ast.CXArgument, sig *ast.CXTypeSignature) {
-	target.Type = valuetypes.POINTER
-	target.PointerTargetType = valuetypes.STRUCT
+	target.Type = valuetypes.CxTypeCodePointer
+	target.PointerTargetType = valuetypes.CxTypeCodeStruct
 	target.StructType = prgrm.CXTypeSignatureStructFromArrayGet(sig.Meta).StructType
 	target.SizeBytes = valuetypes.PointerSizeBytes
 }
@@ -1261,7 +1261,7 @@ func shortDeclarationUntyped(prgrm *ast.CXProgram, toExprs []ast.CXExpression) b
 			return false
 		}
 		sig := prgrm.CXTypeSignatureFromArrayGet(outputs[0])
-		return sig.Type == ast.TypeCXArgumentDeprecate && prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta)).Type == valuetypes.IDENTIFIER
+		return sig.Type == ast.TypeCXArgumentDeprecate && prgrm.CXArgGet(ast.CXArgumentIndex(sig.Meta)).Type == valuetypes.CxTypeCodeIdentifier
 	}
 	return false
 }
@@ -1270,7 +1270,7 @@ func shortDeclarationUntyped(prgrm *ast.CXProgram, toExprs []ast.CXExpression) b
 // declares x from, is a declared result of a function, with no indexes or
 // fields, whose whole type x takes.
 func shortDeclarationResultTyped(from ast.CXExpression, operator *ast.CXFunction, outArg *ast.CXArgument) bool {
-	if operator == nil || operator.BuiltIn() || from.TypeArrayLiteral() || outArg.Type == valuetypes.UNDEFINED {
+	if operator == nil || operator.BuiltIn() || from.TypeArrayLiteral() || outArg.Type == valuetypes.CxTypeCodeUndefined {
 		return false
 	}
 	return len(outArg.Indexes) == 0 && len(outArg.Fields) == 0 && len(outArg.DereferenceOperations) == 0
@@ -1279,7 +1279,7 @@ func shortDeclarationResultTyped(from ast.CXExpression, operator *ast.CXFunction
 // argumentTypeCopy gives dst the type of src, with its own slices.
 func argumentTypeCopy(dst, src *ast.CXArgument) {
 	dst.Type, dst.PointerTargetType, dst.SizeBytes = src.Type, src.PointerTargetType, src.SizeBytes
-	dst.Lengths = append([]valuetypes.Pointer(nil), src.Lengths...)
+	dst.Lengths = append([]valuetypes.CxMemoryAddress(nil), src.Lengths...)
 	dst.DeclarationSpecifiers = append([]int(nil), src.DeclarationSpecifiers...)
 	dst.StructType, dst.PassBy = src.StructType, src.PassBy
 }

@@ -11,42 +11,42 @@ import (
 )
 
 // gostrconvFunctions are the functions of strconv that CX calls as sys/gostrconv.
-func gostrconvFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "gostrconv.AppendBool", FunctionInputs: "[]ui8 bool", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendBool},
-		{FunctionName: "gostrconv.AppendFloat", FunctionInputs: "[]ui8 f64 ui8 i32 i32", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendFloat},
-		{FunctionName: "gostrconv.AppendInt", FunctionInputs: "[]ui8 i64 i32", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendInt},
-		{FunctionName: "gostrconv.AppendQuote", FunctionInputs: "[]ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendQuote},
-		{FunctionName: "gostrconv.AppendQuoteRune", FunctionInputs: "[]ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendQuoteRune},
-		{FunctionName: "gostrconv.AppendQuoteRuneToASCII", FunctionInputs: "[]ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendQuoteRuneToASCII},
-		{FunctionName: "gostrconv.AppendQuoteRuneToGraphic", FunctionInputs: "[]ui8 i32", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendQuoteRuneToGraphic},
-		{FunctionName: "gostrconv.AppendQuoteToASCII", FunctionInputs: "[]ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendQuoteToASCII},
-		{FunctionName: "gostrconv.AppendQuoteToGraphic", FunctionInputs: "[]ui8 str", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendQuoteToGraphic},
-		{FunctionName: "gostrconv.AppendUint", FunctionInputs: "[]ui8 ui64 i32", FunctionOutputs: "[]ui8", FunctionRun: opGostrconvAppendUint},
-		{FunctionName: "gostrconv.Atoi", FunctionInputs: "str", FunctionOutputs: "i32 str", FunctionRun: opGostrconvAtoi},
-		{FunctionName: "gostrconv.CanBackquote", FunctionInputs: "str", FunctionOutputs: "bool", FunctionRun: opGostrconvCanBackquote},
-		{FunctionName: "gostrconv.ErrRangeError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGostrconvErrRangeError},
-		{FunctionName: "gostrconv.ErrSyntaxError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGostrconvErrSyntaxError},
-		{FunctionName: "gostrconv.FormatBool", FunctionInputs: "bool", FunctionOutputs: "str", FunctionRun: opGostrconvFormatBool},
-		{FunctionName: "gostrconv.FormatFloat", FunctionInputs: "f64 ui8 i32 i32", FunctionOutputs: "str", FunctionRun: opGostrconvFormatFloat},
-		{FunctionName: "gostrconv.FormatInt", FunctionInputs: "i64 i32", FunctionOutputs: "str", FunctionRun: opGostrconvFormatInt},
-		{FunctionName: "gostrconv.FormatUint", FunctionInputs: "ui64 i32", FunctionOutputs: "str", FunctionRun: opGostrconvFormatUint},
-		{FunctionName: "gostrconv.IsGraphic", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGostrconvIsGraphic, FunctionVmRun: vmGostrconvIsGraphic},
-		{FunctionName: "gostrconv.IsPrint", FunctionInputs: "i32", FunctionOutputs: "bool", FunctionRun: opGostrconvIsPrint, FunctionVmRun: vmGostrconvIsPrint},
-		{FunctionName: "gostrconv.Itoa", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGostrconvItoa},
-		{FunctionName: "gostrconv.ParseBool", FunctionInputs: "str", FunctionOutputs: "bool str", FunctionRun: opGostrconvParseBool},
-		{FunctionName: "gostrconv.ParseFloat", FunctionInputs: "str i32", FunctionOutputs: "f64 str", FunctionRun: opGostrconvParseFloat},
-		{FunctionName: "gostrconv.ParseInt", FunctionInputs: "str i32 i32", FunctionOutputs: "i64 str", FunctionRun: opGostrconvParseInt},
-		{FunctionName: "gostrconv.ParseUint", FunctionInputs: "str i32 i32", FunctionOutputs: "ui64 str", FunctionRun: opGostrconvParseUint},
-		{FunctionName: "gostrconv.Quote", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGostrconvQuote},
-		{FunctionName: "gostrconv.QuoteRune", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGostrconvQuoteRune},
-		{FunctionName: "gostrconv.QuoteRuneToASCII", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGostrconvQuoteRuneToASCII},
-		{FunctionName: "gostrconv.QuoteRuneToGraphic", FunctionInputs: "i32", FunctionOutputs: "str", FunctionRun: opGostrconvQuoteRuneToGraphic},
-		{FunctionName: "gostrconv.QuoteToASCII", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGostrconvQuoteToASCII},
-		{FunctionName: "gostrconv.QuoteToGraphic", FunctionInputs: "str", FunctionOutputs: "str", FunctionRun: opGostrconvQuoteToGraphic},
-		{FunctionName: "gostrconv.QuotedPrefix", FunctionInputs: "str", FunctionOutputs: "str str", FunctionRun: opGostrconvQuotedPrefix},
-		{FunctionName: "gostrconv.Unquote", FunctionInputs: "str", FunctionOutputs: "str str", FunctionRun: opGostrconvUnquote},
-		{FunctionName: "gostrconv.UnquoteChar", FunctionInputs: "str ui8", FunctionOutputs: "i32 bool str str", FunctionRun: opGostrconvUnquoteChar},
+func gostrconvFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendBool", RegisteredFunctionDefinitionInputs: "[]ui8 bool", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendBool},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendFloat", RegisteredFunctionDefinitionInputs: "[]ui8 f64 ui8 i32 i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendFloat},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendInt", RegisteredFunctionDefinitionInputs: "[]ui8 i64 i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendInt},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendQuote", RegisteredFunctionDefinitionInputs: "[]ui8 str", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendQuote},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendQuoteRune", RegisteredFunctionDefinitionInputs: "[]ui8 i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendQuoteRune},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendQuoteRuneToASCII", RegisteredFunctionDefinitionInputs: "[]ui8 i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendQuoteRuneToASCII},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendQuoteRuneToGraphic", RegisteredFunctionDefinitionInputs: "[]ui8 i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendQuoteRuneToGraphic},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendQuoteToASCII", RegisteredFunctionDefinitionInputs: "[]ui8 str", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendQuoteToASCII},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendQuoteToGraphic", RegisteredFunctionDefinitionInputs: "[]ui8 str", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendQuoteToGraphic},
+		{RegisteredFunctionDefinitionName: "gostrconv.AppendUint", RegisteredFunctionDefinitionInputs: "[]ui8 ui64 i32", RegisteredFunctionDefinitionOutputs: "[]ui8", RegisteredFunctionDefinitionRun: opGostrconvAppendUint},
+		{RegisteredFunctionDefinitionName: "gostrconv.Atoi", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGostrconvAtoi},
+		{RegisteredFunctionDefinitionName: "gostrconv.CanBackquote", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGostrconvCanBackquote},
+		{RegisteredFunctionDefinitionName: "gostrconv.ErrRangeError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvErrRangeError},
+		{RegisteredFunctionDefinitionName: "gostrconv.ErrSyntaxError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvErrSyntaxError},
+		{RegisteredFunctionDefinitionName: "gostrconv.FormatBool", RegisteredFunctionDefinitionInputs: "bool", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvFormatBool},
+		{RegisteredFunctionDefinitionName: "gostrconv.FormatFloat", RegisteredFunctionDefinitionInputs: "f64 ui8 i32 i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvFormatFloat},
+		{RegisteredFunctionDefinitionName: "gostrconv.FormatInt", RegisteredFunctionDefinitionInputs: "i64 i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvFormatInt},
+		{RegisteredFunctionDefinitionName: "gostrconv.FormatUint", RegisteredFunctionDefinitionInputs: "ui64 i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvFormatUint},
+		{RegisteredFunctionDefinitionName: "gostrconv.IsGraphic", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGostrconvIsGraphic, RegisteredFunctionDefinitionVmRun: vmGostrconvIsGraphic},
+		{RegisteredFunctionDefinitionName: "gostrconv.IsPrint", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "bool", RegisteredFunctionDefinitionRun: opGostrconvIsPrint, RegisteredFunctionDefinitionVmRun: vmGostrconvIsPrint},
+		{RegisteredFunctionDefinitionName: "gostrconv.Itoa", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvItoa},
+		{RegisteredFunctionDefinitionName: "gostrconv.ParseBool", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "bool str", RegisteredFunctionDefinitionRun: opGostrconvParseBool},
+		{RegisteredFunctionDefinitionName: "gostrconv.ParseFloat", RegisteredFunctionDefinitionInputs: "str i32", RegisteredFunctionDefinitionOutputs: "f64 str", RegisteredFunctionDefinitionRun: opGostrconvParseFloat},
+		{RegisteredFunctionDefinitionName: "gostrconv.ParseInt", RegisteredFunctionDefinitionInputs: "str i32 i32", RegisteredFunctionDefinitionOutputs: "i64 str", RegisteredFunctionDefinitionRun: opGostrconvParseInt},
+		{RegisteredFunctionDefinitionName: "gostrconv.ParseUint", RegisteredFunctionDefinitionInputs: "str i32 i32", RegisteredFunctionDefinitionOutputs: "ui64 str", RegisteredFunctionDefinitionRun: opGostrconvParseUint},
+		{RegisteredFunctionDefinitionName: "gostrconv.Quote", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvQuote},
+		{RegisteredFunctionDefinitionName: "gostrconv.QuoteRune", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvQuoteRune},
+		{RegisteredFunctionDefinitionName: "gostrconv.QuoteRuneToASCII", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvQuoteRuneToASCII},
+		{RegisteredFunctionDefinitionName: "gostrconv.QuoteRuneToGraphic", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvQuoteRuneToGraphic},
+		{RegisteredFunctionDefinitionName: "gostrconv.QuoteToASCII", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvQuoteToASCII},
+		{RegisteredFunctionDefinitionName: "gostrconv.QuoteToGraphic", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGostrconvQuoteToGraphic},
+		{RegisteredFunctionDefinitionName: "gostrconv.QuotedPrefix", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str str", RegisteredFunctionDefinitionRun: opGostrconvQuotedPrefix},
+		{RegisteredFunctionDefinitionName: "gostrconv.Unquote", RegisteredFunctionDefinitionInputs: "str", RegisteredFunctionDefinitionOutputs: "str str", RegisteredFunctionDefinitionRun: opGostrconvUnquote},
+		{RegisteredFunctionDefinitionName: "gostrconv.UnquoteChar", RegisteredFunctionDefinitionInputs: "str ui8", RegisteredFunctionDefinitionOutputs: "i32 bool str str", RegisteredFunctionDefinitionRun: opGostrconvUnquoteChar},
 	}
 }
 
@@ -225,9 +225,9 @@ func opGostrconvIsGraphic(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 
 // vmGostrconvIsGraphic is the vm form of opGostrconvIsGraphic.
 func vmGostrconvIsGraphic(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := strconv.IsGraphic(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGostrconvIsPrint is strconv.IsPrint, func(r rune) bool.
@@ -239,9 +239,9 @@ func opGostrconvIsPrint(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 
 // vmGostrconvIsPrint is the vm form of opGostrconvIsPrint.
 func vmGostrconvIsPrint(memory []byte, block uint32) {
-	input0 := rune(valuetypes.I32Read(memory, valuetypes.Pointer(block+0)))
+	input0 := rune(valuetypes.I32Read(memory, valuetypes.CxMemoryAddress(block+0)))
 	output0 := strconv.IsPrint(input0)
-	valuetypes.BoolWrite(memory, valuetypes.Pointer(block+4), output0)
+	valuetypes.BoolWrite(memory, valuetypes.CxMemoryAddress(block+4), output0)
 }
 
 // opGostrconvItoa is strconv.Itoa, func(i int) string.

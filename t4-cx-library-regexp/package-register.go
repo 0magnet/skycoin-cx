@@ -24,7 +24,7 @@ func PackageRegister(prgrm *ast.CXProgram) {
 	// Now a constructor call, site S1413.
 	regexpStrct := ast.StructMake(prgrm.CXProgramNameIntern("Regexp"))
 	_, regexpArg := ast.ArgumentMake(prgrm, prgrm.CXProgramNameIntern("exp"), ast.SourceFileGidNil, 0)
-	regexpArg.TypeSet(valuetypes.STR).PackageSet(regexpPkg)
+	regexpArg.TypeSet(valuetypes.CxTypeCodeText).PackageSet(regexpPkg)
 	regexpStrct.FieldAdd(prgrm, regexpArg)
 	regexpPkg.StructAdd(prgrm, regexpStrct)
 }

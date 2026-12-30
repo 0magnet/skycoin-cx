@@ -75,7 +75,7 @@ func extensionParameters(prgrm *CXProgram, parameters []ExtensionParameter) []*C
 		case opcodetable.OpcodeParameterFormStruct:
 			args = append(args, StructParameterMake(prgrm, parameter.ExtensionParameterStructPackage, parameter.ExtensionParameterStructType, parameter.ExtensionParameterName))
 		case opcodetable.OpcodeParameterFormFunction:
-			arg := Param(valuetypes.FUNC)
+			arg := Param(valuetypes.CxTypeCodeFunction)
 			arg.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
 			arg.Inputs = prgrm.PointerArgsToCXArgsArrayAdd(extensionParameters(prgrm, parameter.ExtensionParameterFunctionInputs))
 			arg.Outputs = prgrm.PointerArgsToCXArgsArrayAdd(extensionParameters(prgrm, parameter.ExtensionParameterFunctionOutputs))

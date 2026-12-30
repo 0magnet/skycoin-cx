@@ -2,5 +2,5 @@
 
 package opcodetable
 
-// opcodeGroupOsCoreLinked says that this build links constants.OpcodeGroupOsCore.
+// opcodeGroupOsCoreLinked says that this build links opcodetable.OpcodeGroupOsWithoutFiles.
 const opcodeGroupOsCoreLinked = true

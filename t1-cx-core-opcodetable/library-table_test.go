@@ -11,11 +11,11 @@ import (
 func TestFunctionalLibraryTablesConsistent(t *testing.T) {
 	names := map[syspackages.PackageLibraryName]bool{}
 	for i, library := range LibraryTable {
-		if library.LibraryCode != i+1 || library.LibraryCode >= LibraryCount || library.LibraryName == "" || names[library.LibraryName] {
+		if library.LibraryDefinitionCode != i+1 || library.LibraryDefinitionCode >= LibraryCount || library.LibraryDefinitionName == "" || names[library.LibraryDefinitionName] {
 			t.Errorf("library %+v: numbers must start at 1 and be dense below LibraryCount, names unique", library)
 		}
-		names[library.LibraryName] = true
-		if !LanguageVersionValid(library.LibraryVersionAdded) || library.LibraryVersionAdded > LanguageVersionCurrent {
+		names[library.LibraryDefinitionName] = true
+		if !LanguageVersionValid(library.LibraryDefinitionVersionAdded) || library.LibraryDefinitionVersionAdded > LanguageVersionCurrent {
 			t.Errorf("library %+v: bad version added", library)
 		}
 	}

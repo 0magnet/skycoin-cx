@@ -47,13 +47,13 @@ const MultipleValuePrefix = "*mva"
 // Used in `ProgramPrint` to represent literals (`CXArgument`s with no name).
 const LiteralPlaceholder = "*lit"
 
-const CallStackFrameCount valuetypes.Pointer = 1000
+const CallStackFrameCount valuetypes.CxMemoryAddress = 1000
 
-var StackSizeBytes valuetypes.Pointer = 1048576 // 1 Mb
+var StackSizeBytes valuetypes.CxMemoryAddress = 1048576 // 1 Mb
 // VIOLATION: state outside State. Owner: t1-cx-core-opcodetable; moves to ConfigMng in phase 2.
-var HeapSizeInit valuetypes.Pointer = 2097152 // 2 Mb
+var HeapSizeInit valuetypes.CxMemoryAddress = 2097152 // 2 Mb
 // VIOLATION: state outside State. Owner: t1-cx-core-opcodetable; moves to ConfigMng in phase 2.
-var HeapSizeMaxBytes valuetypes.Pointer = 67108864 // 64 Mb
+var HeapSizeMaxBytes valuetypes.CxMemoryAddress = 67108864 // 64 Mb
 // VIOLATION: state outside State. Owner: t1-cx-core-opcodetable; moves to ConfigMng in phase 2.
 var MinHeapFreeRatio float32 = HeapFreeRatioMinimumDefault
 
@@ -64,8 +64,8 @@ const NullHeapAddressOffset = valuetypes.PointerSizeBytes
 
 // EscapeOffsetFlag marks the offset of a local that lives in a heap object.
 // Memory stays below it, see ast.OffsetEscaped.
-const EscapeOffsetFlag valuetypes.Pointer = 1 << 31
-const NullHeapAddress = valuetypes.Pointer(0)
+const EscapeOffsetFlag valuetypes.CxMemoryAddress = 1 << 31
+const NullHeapAddress = valuetypes.CxMemoryAddress(0)
 const SliceHeaderSizeBytes = 2 * valuetypes.PointerSizeBytes
 
 //VERY WEIRD

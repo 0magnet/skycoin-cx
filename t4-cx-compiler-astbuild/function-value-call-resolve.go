@@ -72,7 +72,7 @@ func functionTypeElement(declared *ast.CXArgument, indexCount int) bool {
 // of the function type of declared, a variable, parameter, field or element,
 // named calleeName in the errors of the call.
 func functionValueCalleeSet(prgrm *ast.CXProgram, expression *ast.CXAtomicOperator, declared *ast.CXArgument, calleeName stringpool.StringGid) bool {
-	functionArgument := ast.Param(valuetypes.FUNC)
+	functionArgument := ast.Param(valuetypes.CxTypeCodeFunction)
 	functionArgument.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
 	functionArgument.Inputs, functionArgument.Outputs = declared.Inputs, declared.Outputs
 	inputs := []*ast.CXArgument{functionArgument}
@@ -119,11 +119,11 @@ func shortDeclarationFunctionTypeSet(prgrm *ast.CXProgram, target *ast.CXArgumen
 	default:
 		return
 	}
-	if source.Type != valuetypes.FUNC {
+	if source.Type != valuetypes.CxTypeCodeFunction {
 		return
 	}
 	target.DeclarationSpecifiers = []int{opcodetable.DeclarationFunc}
-	target.SizeBytes = valuetypes.FUNC.Size()
+	target.SizeBytes = valuetypes.CxTypeCodeFunction.CxTypeCodeSizeInBytesReadFof()
 	if functionTypeDeclared(source) {
 		target.Inputs, target.Outputs = source.Inputs, source.Outputs
 		return

@@ -20,7 +20,7 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 		// Now an arena getter, site S1341.
 		inp0 = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 
-		if inp0.Type == valuetypes.STR || inp0.PointerTargetType == valuetypes.STR {
+		if inp0.Type == valuetypes.CxTypeCodeText || inp0.PointerTargetType == valuetypes.CxTypeCodeText {
 			byts1 = inputs[0].StrBytesGet(prgrm)
 			byts2 = inputs[1].StrBytesGet(prgrm)
 		} else {
@@ -51,7 +51,7 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 			// Now an arena getter, site S1343.
 			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[lenFlds-1])
-			if fld.Type == valuetypes.STR || fld.PointerTargetType == valuetypes.STR {
+			if fld.Type == valuetypes.CxTypeCodeText || fld.PointerTargetType == valuetypes.CxTypeCodeText {
 				strTyped = true
 			}
 		}

@@ -126,7 +126,7 @@ const (
 	rgbeChannelExponent = 3
 )
 
-func unpack(file filetable.HostOpenFile, width valuetypes.Pointer, line []byte) bool {
+func unpack(file filetable.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
 	if width < RgbeRunLengthRowWidthInPixelsMinimum || width > RgbeRunLengthRowWidthInPixelsMaximum {
 		return unpack_(file, width, line)
 	}
@@ -142,19 +142,19 @@ func unpack(file filetable.HostOpenFile, width valuetypes.Pointer, line []byte) 
 	}
 
 	var b [1]byte
-	for i := valuetypes.Pointer(0); i < 4; i++ {
-		for j := valuetypes.Pointer(0); j < width; {
+	for i := valuetypes.CxMemoryAddress(0); i < 4; i++ {
+		for j := valuetypes.CxMemoryAddress(0); j < width; {
 			file.Read(b[:])
-			count := valuetypes.Pointer(b[0])
+			count := valuetypes.CxMemoryAddress(b[0])
 			if count > 128 {
 				count &= 127
 				file.Read(b[:])
 				var repeatedByte int = int(b[0])
-				for c := valuetypes.Pointer(0); c < count; c++ {
+				for c := valuetypes.CxMemoryAddress(0); c < count; c++ {
 					line[j+c+i] = byte(repeatedByte)
 				}
 			} else {
-				for c := valuetypes.Pointer(0); c < count; c++ {
+				for c := valuetypes.CxMemoryAddress(0); c < count; c++ {
 					offset := j + c + i
 					file.Read(line[offset : offset+1])
 				}
@@ -164,7 +164,7 @@ func unpack(file filetable.HostOpenFile, width valuetypes.Pointer, line []byte) 
 	return true
 }
 
-func unpack_(file filetable.HostOpenFile, width valuetypes.Pointer, line []byte) bool {
+func unpack_(file filetable.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
 	var rshift uint
 	var repeat [4]byte
 	for width > 0 {
@@ -305,14 +305,14 @@ func decodeHdr(file filetable.HostOpenFile) (pixelBytes []byte, i32Width int32, 
 	var line []byte = make([]byte, width*4)
 	pixelBytes = make([]byte, width*height*3*4)
 
-	for y := valuetypes.Pointer(0); y < height; y++ {
+	for y := valuetypes.CxMemoryAddress(0); y < height; y++ {
 		if unpack(file, width, line) == false {
 			fmt.Printf("Failed to unpack line %d\n", y)
 			return
 		}
 
 		yoffset := y /*(height - y - 1)*/ * width * 3 * 4
-		for x := valuetypes.Pointer(0); x < width; x++ {
+		for x := valuetypes.CxMemoryAddress(0); x < width; x++ {
 			loffset := x * 4
 			exponent := math.Pow(2.0, float64(int(line[loffset+3])-128))
 			xoffset := yoffset + x*3*4
@@ -497,7 +497,7 @@ func OpGlAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	outputSliceOffset := valuetypes.PtrRead(prgrm.Memory, outputSlicePointer)
 
 	inputSliceOffset := ast.SliceOffsetGet(prgrm, inputs[0].FramePointer, inputs[0].TypeSignature)
-	var inputElementCount valuetypes.Pointer
+	var inputElementCount valuetypes.CxMemoryAddress
 	if inputSliceOffset != 0 {
 		inputElementCount = ast.SliceLenGet(prgrm, inputSliceOffset)
 	}

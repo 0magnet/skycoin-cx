@@ -17,7 +17,7 @@ import (
 // pointer. The host builds the roots from the frames of machine as the old
 // loop builds them from its call stack, MachineFrames[:MachineDepth] and
 // then MachineFunction at MachineFramePointer.
-type HeapCollector func(machine *Machine) valuetypes.Pointer
+type HeapCollector func(machine *Machine) valuetypes.CxMemoryAddress
 
 // heapReset gives the heap its first size and clears the bytes the last run
 // used. Bytes above the heap size are cleared when the heap grows into them.
@@ -27,8 +27,8 @@ func (machine *Machine) heapReset() {
 		return
 	}
 	clear(machine.MachineMemory[machine.machineDataEnd : uint64(machine.machineDataEnd)+uint64(machine.MachineHeapSizeBytes)])
-	heapCap := valuetypes.Pointer(image.ImageHeapSizeBytes)
-	machine.MachineHeapSizeBytes = max(min(valuetypes.Pointer(image.ImageHeapSizeInit), heapCap), opcodetable.NullHeapAddressOffset)
+	heapCap := valuetypes.CxMemoryAddress(image.ImageHeapSizeBytes)
+	machine.MachineHeapSizeBytes = max(min(valuetypes.CxMemoryAddress(image.ImageHeapSizeInit), heapCap), opcodetable.NullHeapAddressOffset)
 	machine.MachineHeapPointer = opcodetable.NullHeapAddressOffset
 	machine.MachineHeapPressure = 0
 	machine.MachineHeapPressureLimit = machine.heapPressureLimit()
@@ -37,8 +37,8 @@ func (machine *Machine) heapReset() {
 
 // heapPressureLimit is heapPressureLimit of the old loop: the free heap, but
 // no more than half of what is left below the heap cap.
-func (machine *Machine) heapPressureLimit() valuetypes.Pointer {
-	heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes)
+func (machine *Machine) heapPressureLimit() valuetypes.CxMemoryAddress {
+	heapCap := valuetypes.CxMemoryAddress(machine.MachineImage.ImageHeapSizeBytes)
 	room := heapCap - min(machine.MachineHeapPointer, heapCap)
 	return min(machine.MachineHeapSizeBytes-machine.MachineHeapPointer, room/2)
 }
@@ -46,8 +46,8 @@ func (machine *Machine) heapPressureLimit() valuetypes.Pointer {
 // heapResize is MemoryResize of the old loop. Growing clears the new bytes
 // but those from keptFrom to keptTo, a payload written before its object
 // was allocated. Nothing is kept when both are 0.
-func (machine *Machine) heapResize(heapSizeBytes valuetypes.Pointer, expand bool, keptFrom uint64, keptTo uint64) {
-	heapSizeBytes = min(heapSizeBytes, valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes))
+func (machine *Machine) heapResize(heapSizeBytes valuetypes.CxMemoryAddress, expand bool, keptFrom uint64, keptTo uint64) {
+	heapSizeBytes = min(heapSizeBytes, valuetypes.CxMemoryAddress(machine.MachineImage.ImageHeapSizeBytes))
 	if heapSizeBytes == machine.MachineHeapSizeBytes {
 		return
 	}
@@ -64,11 +64,11 @@ func (machine *Machine) heapResize(heapSizeBytes valuetypes.Pointer, expand bool
 // of sizeBytes new bytes, or false after it set MachineHeapRequest for
 // StopHeapExhausted. The last kept bytes of the object are already written
 // and growing the heap keeps them.
-func (machine *Machine) heapAllocate(sizeBytes valuetypes.Pointer, kept valuetypes.Pointer) (uint32, bool) {
+func (machine *Machine) heapAllocate(sizeBytes valuetypes.CxMemoryAddress, kept valuetypes.CxMemoryAddress) (uint32, bool) {
 	address := machine.MachineHeapPointer
 	free := address + sizeBytes
 	if free > machine.MachineHeapSizeBytes {
-		if free > valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes) || free < address {
+		if free > valuetypes.CxMemoryAddress(machine.MachineImage.ImageHeapSizeBytes) || free < address {
 			machine.MachineHeapRequest = uint64(sizeBytes)
 			return 0, false
 		}
@@ -98,7 +98,7 @@ func (machine *Machine) heapCollect() {
 	}
 	if free > machine.MachineHeapFreeRatioMaximum {
 		heapSizeBytes := valuetypes.F32ToPtrCast(float32(used) / (1.0 - machine.MachineHeapFreeRatioMaximum))
-		if heapSizeBytes > valuetypes.Pointer(machine.MachineImage.ImageHeapSizeInit) {
+		if heapSizeBytes > valuetypes.CxMemoryAddress(machine.MachineImage.ImageHeapSizeInit) {
 			machine.heapResize(heapSizeBytes, false, 0, 0)
 		}
 	}
@@ -148,9 +148,9 @@ func (machine *Machine) sliceIndex(slot uint32, b uint32, c uint32, n uint32) St
 // sliceCapacityGrow is sliceCapacityGrow of the old loop: the capacity
 // doubles up to at least requiredElementCount elements. A slice too large for the heap
 // cap is StopHeapExhausted.
-func (machine *Machine) sliceCapacityGrow(capacity valuetypes.Pointer, requiredElementCount valuetypes.Pointer, elementSizeBytes valuetypes.Pointer) (valuetypes.Pointer, bool) {
-	var limit valuetypes.Pointer
-	if heapCap := valuetypes.Pointer(machine.MachineImage.ImageHeapSizeBytes); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes {
+func (machine *Machine) sliceCapacityGrow(capacity valuetypes.CxMemoryAddress, requiredElementCount valuetypes.CxMemoryAddress, elementSizeBytes valuetypes.CxMemoryAddress) (valuetypes.CxMemoryAddress, bool) {
+	var limit valuetypes.CxMemoryAddress
+	if heapCap := valuetypes.CxMemoryAddress(machine.MachineImage.ImageHeapSizeBytes); heapCap > valuetypes.ObjectHeaderSizeBytes+opcodetable.SliceHeaderSizeBytes {
 		limit = heapCap - valuetypes.ObjectHeaderSizeBytes - opcodetable.SliceHeaderSizeBytes
 	}
 	if elementSizeBytes > 1 {
@@ -190,23 +190,23 @@ func (machine *Machine) sliceAppendBytes(input uint64, elementSizeBytes uint32, 
 	if !valid {
 		return 0, machine.slowStop(StopAddressInvalid)
 	}
-	var capacity valuetypes.Pointer
+	var capacity valuetypes.CxMemoryAddress
 	if input != 0 && input != uint64(valuetypes.InvalidPointer) {
-		capacity = valuetypes.Pointer(rPointer(mem, uint32(input)+header))
+		capacity = valuetypes.CxMemoryAddress(rPointer(mem, uint32(input)+header))
 	}
-	outputElementCount := valuetypes.Pointer(inputElementCount) + valuetypes.Pointer(count)
+	outputElementCount := valuetypes.CxMemoryAddress(inputElementCount) + valuetypes.CxMemoryAddress(count)
 	output := uint32(input)
 	if outputElementCount > capacity {
-		grown, fits := machine.sliceCapacityGrow(capacity, outputElementCount, valuetypes.Pointer(elementSizeBytes))
+		grown, fits := machine.sliceCapacityGrow(capacity, outputElementCount, valuetypes.CxMemoryAddress(elementSizeBytes))
 		if !fits {
 			return 0, machine.slowStop(StopHeapExhausted)
 		}
-		objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + grown*valuetypes.Pointer(elementSizeBytes)
+		objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes + grown*valuetypes.CxMemoryAddress(elementSizeBytes)
 		heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 		if !allocated {
 			return 0, machine.slowStop(StopHeapExhausted)
 		}
-		valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+		valuetypes.ObjectSizeWrite(mem, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 		wPointer(mem, heapObjectAddress+header, uint32(grown))
 		output = heapObjectAddress
 	}
@@ -228,7 +228,7 @@ func (machine *Machine) strAllocate(text []byte) (uint32, Stop) {
 	if !allocated {
 		return 0, machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 	copy(machine.MachineMemory[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes):heapObjectAddress+uint32(objectSizeBytes)], text)
 	return heapObjectAddress, stopSlow
 }
@@ -238,13 +238,13 @@ func (machine *Machine) strAllocate(text []byte) (uint32, Stop) {
 // slot.
 func (machine *Machine) escapedAllocate(slot uint32, n uint32) Stop {
 	mem := machine.MachineMemory
-	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(n)
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.CxMemoryAddress(n)
 	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, 0)
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
 	clear(mem[heapObjectAddress : heapObjectAddress+uint32(objectSizeBytes)])
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	valuetypes.ObjectSizeWrite(mem, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 	wPointer(mem, slot, heapObjectAddress)
 	return stopSlow
 }
@@ -258,6 +258,6 @@ func (machine *Machine) stringLength(address uint32) (int32, bool) {
 	if heapObjectAddress < uint64(machine.MachineImage.ImageDataStart) || heapObjectAddress+uint64(valuetypes.ObjectHeaderSizeBytes) > uint64(machine.machineHeapEnd) {
 		return 0, false
 	}
-	textSizeBytes := valuetypes.ObjectSizeRead(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress)) - valuetypes.ObjectHeaderSizeBytes
+	textSizeBytes := valuetypes.ObjectSizeRead(machine.MachineMemory, valuetypes.CxMemoryAddress(heapObjectAddress)) - valuetypes.ObjectHeaderSizeBytes
 	return int32(textSizeBytes), true
 }

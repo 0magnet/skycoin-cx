@@ -19,8 +19,8 @@ import (
 // with. initHeap 0 collects after nearly every step that allocates.
 type runHeapProgram struct {
 	path     string
-	initHeap valuetypes.Pointer
-	heapCap  valuetypes.Pointer
+	initHeap valuetypes.CxMemoryAddress
+	heapCap  valuetypes.CxMemoryAddress
 }
 
 // runHeapPrograms allocate, collect and grow the heap: the GC tests with an
@@ -36,7 +36,7 @@ func runHeapPrograms() []runHeapProgram {
 
 // runHeapCompile compiles the test program path with the heap sizes initHeap
 // and heapCap into a fresh actions.AST, prepared to run.
-func runHeapCompile(tb testing.TB, path string, initHeap valuetypes.Pointer, heapCap valuetypes.Pointer) {
+func runHeapCompile(tb testing.TB, path string, initHeap valuetypes.CxMemoryAddress, heapCap valuetypes.CxMemoryAddress) {
 	source, err := os.ReadFile(testsProgramPathText(path))
 	if err != nil {
 		tb.Fatal(err)

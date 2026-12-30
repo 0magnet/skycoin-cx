@@ -21,7 +21,7 @@ const (
 // address, moves the recorded references to the new addresses and slides
 // the objects down. It returns the new heap pointer. state is prepared by
 // CollectionScratchMemoryAllocateFon for the heap and memory.
-func GarbageCollectorCollect(memory []byte, heapStartsAt valuetypes.Pointer, heapPointer valuetypes.Pointer, roots *CollectionRootTable, state *CollectionScratchMemory) valuetypes.Pointer {
+func GarbageCollectorCollect(memory []byte, heapStartsAt valuetypes.CxMemoryAddress, heapPointer valuetypes.CxMemoryAddress, roots *CollectionRootTable, state *CollectionScratchMemory) valuetypes.CxMemoryAddress {
 	collection := gcCollection{memory: memory, heapStartsAt: heapStartsAt, heapPointer: heapPointer, state: state}
 	state.CollectionScratchMemoryCollecting = true
 	collection.gcObjectStartsBuild()

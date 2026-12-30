@@ -15,7 +15,7 @@ import (
 )
 
 // PackageRegister adds the empty CX package packageName to prgrm, unless it
-// has one, for a LibraryPackageRegister that adds structs to it after.
+// has one, for a RegisteredLibraryDefinitionPackageRegister that adds structs to it after.
 func PackageRegister(prgrm *ast.CXProgram, packageName syspackages.PackageName) {
 	if _, found := prgrm.Packages[prgrm.CXProgramNameIntern(ast.CXNameText(packageName))]; found {
 		return
@@ -23,10 +23,10 @@ func PackageRegister(prgrm *ast.CXProgram, packageName syspackages.PackageName) 
 	prgrm.PackageAdd(ast.PackageMake(prgrm.CXProgramNameIntern(ast.CXNameText(packageName))))
 }
 
-// LibrariesEnabledSet enables only the registered libraries enable names and
+// RegisteredLibrariesEnabledSetFon enables only the registered libraries enable names and
 // then disables those disable names, each a comma separated list as --enable
 // and --disable take, and returns the entries that name none.
-func LibrariesEnabledSet(enable string, disable string) (unknown []string) {
+func RegisteredLibrariesEnabledSetFon(enable string, disable string) (unknown []string) {
 	for row := range ast.ExtensionLibraries {
 		ast.ExtensionLibraries[row].ExtensionLibraryEnabled = false
 	}
@@ -99,8 +99,8 @@ func parametersParse(text string) ([]ast.ExtensionParameter, error) {
 	return parameters, nil
 }
 
-func typeCodeOf(typeName valuetypes.CXTypeName) (valuetypes.Code, bool) {
-	for typeCode := valuetypes.BOOL; typeCode < valuetypes.COUNT; typeCode++ {
+func typeCodeOf(typeName valuetypes.CXTypeName) (valuetypes.CxTypeCode, bool) {
+	for typeCode := valuetypes.CxTypeCodeBool; typeCode < valuetypes.CxTypeCodeCount; typeCode++ {
 		if typeCode.TypeName() == typeName {
 			return typeCode, true
 		}
@@ -126,7 +126,7 @@ func functionParameterParse(typeName string) (ast.ExtensionParameter, error) {
 	}
 	return ast.ExtensionParameter{
 		ExtensionParameterForm:            opcodetable.OpcodeParameterFormFunction,
-		ExtensionParameterType:            valuetypes.FUNC,
+		ExtensionParameterType:            valuetypes.CxTypeCodeFunction,
 		ExtensionParameterFunctionInputs:  inputs,
 		ExtensionParameterFunctionOutputs: outputs,
 	}, nil

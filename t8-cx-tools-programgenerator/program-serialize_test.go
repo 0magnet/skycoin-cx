@@ -96,12 +96,12 @@ func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXP
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.I32)
+	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCodeI32)
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
 
-	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.I32)
+	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCodeI32)
 	if err != nil {
 		t.Errorf("want no error, got %v", err)
 	}
@@ -116,7 +116,7 @@ func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXP
 		buf := new(bytes.Buffer)
 		var num int32 = 5
 		binary.Write(buf, binary.LittleEndian, num)
-		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.I32, 2)
+		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.CxTypeCodeI32, 2)
 		if err != nil {
 			t.Errorf("want no error, got %v", err)
 		}

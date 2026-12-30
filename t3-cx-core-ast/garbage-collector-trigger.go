@@ -39,7 +39,7 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 	roots.CollectionRootTableStackSizeBytes = prgrm.Stack.SizeBytes
 	frames := roots.CollectionRootTableFrames[:0]
 	// After the last return CallStackTop is invalid and no frame is live.
-	for c := valuetypes.Pointer(0); prgrm.CallStackTop.Valid() && c <= prgrm.CallStackTop; c++ {
+	for c := valuetypes.CxMemoryAddress(0); prgrm.CallStackTop.CxMemoryAddressValidCheckFof() && c <= prgrm.CallStackTop; c++ {
 		call := &prgrm.CallStack[c]
 		// A callback a native pushes onto CallStack has no operator.
 		if call.Function == CXFunctionGidNil {
@@ -83,7 +83,7 @@ func heapFreeRatioKeep(prgrm *CXProgram) {
 // before the run.
 // GCREACH: builds the roots and the collector scratch,
 // see docs/GarbageCollector.md "The vm".
-func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.Pointer, memorySizeBytes valuetypes.Pointer) {
+func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.CxMemoryAddress, memorySizeBytes valuetypes.CxMemoryAddress) {
 	heap := &prgrm.Heap
 	cache := gcTypeCache(prgrm)
 	gcGlobalRoots(prgrm)
@@ -108,7 +108,7 @@ func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.Pointer, 
 // call stack of the old loop holds at the same point.
 // GCREACH: builds the root table of a vm run and runs the collector,
 // see docs/GarbageCollector.md "The vm".
-func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt valuetypes.Pointer, heapPointer valuetypes.Pointer, frameCount int, frameAt func(int) (uint32, uint32)) valuetypes.Pointer {
+func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt valuetypes.CxMemoryAddress, heapPointer valuetypes.CxMemoryAddress, frameCount int, frameAt func(int) (uint32, uint32)) valuetypes.CxMemoryAddress {
 	heap := &prgrm.Heap
 	roots := &heap.Roots
 	roots.CollectionRootTableGlobals = gcGlobalRoots(prgrm)
@@ -117,7 +117,7 @@ func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt val
 	for i := 0; i < frameCount; i++ {
 		function, framePointer := frameAt(i)
 		fn := prgrm.CXProgramFunctionSlotLive(int(function))
-		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: valuetypes.Pointer(framePointer), CollectionRootFrameRoots: gcFrameRoots(prgrm, fn)})
+		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: valuetypes.CxMemoryAddress(framePointer), CollectionRootFrameRoots: gcFrameRoots(prgrm, fn)})
 	}
 	roots.CollectionRootTableFrames = frames
 	return gc.GarbageCollectorCollect(memory, heapStartsAt, heapPointer, roots, &heap.Collector)

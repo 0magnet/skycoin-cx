@@ -51,7 +51,7 @@ func (plan *printPlan) leaf(kind ir.PrintPlanKind) {
 	plan.end(plan.begin(kind))
 }
 
-func (plan *printPlan) atomic(typ valuetypes.Code) {
+func (plan *printPlan) atomic(typ valuetypes.CxTypeCode) {
 	at := plan.begin(ir.PrintPlanKindAtomic)
 	plan.printPlanBytes = append(plan.printPlanBytes, byte(typ))
 	plan.end(at)
@@ -79,19 +79,19 @@ func (plan *printPlan) signature(signature *ast.CXTypeSignature) bool {
 		if signature.PassBy == opcodetable.PassByReference {
 			plan.leaf(ir.PrintPlanKindAddress)
 		} else {
-			plan.atomic(valuetypes.Code(signature.Meta))
+			plan.atomic(valuetypes.CxTypeCode(signature.Meta))
 		}
 		return true
 	case ast.TypePointerAtomic:
 		if signature.Deref {
-			plan.atomic(valuetypes.Code(signature.Meta))
+			plan.atomic(valuetypes.CxTypeCode(signature.Meta))
 		} else {
 			plan.leaf(ir.PrintPlanKindPointer)
 		}
 		return true
 	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic, ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
 		details := prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta)
-		elementType := valuetypes.Code(details.Meta)
+		elementType := valuetypes.CxTypeCode(details.Meta)
 		dimensions := details.Lengths
 		if len(details.Indexes) <= len(dimensions) {
 			dimensions = dimensions[len(details.Indexes):]
@@ -101,7 +101,7 @@ func (plan *printPlan) signature(signature *ast.CXTypeSignature) bool {
 			plan.leaf(ir.PrintPlanKindPointer)
 			return true
 		}
-		return plan.typeNodeAdd(elementType, elementType.Size(), nil, dimensions, len(dimensions) > 1)
+		return plan.typeNodeAdd(elementType, elementType.CxTypeCodeSizeInBytesReadFof(), nil, dimensions, len(dimensions) > 1)
 	case ast.TypeStruct, ast.TypePointerStruct:
 		details := prgrm.CXTypeSignatureStructFromArrayGet(signature.Meta)
 		if signature.Type == ast.TypePointerStruct && !signature.Deref && len(details.Fields) == 0 {
@@ -122,10 +122,10 @@ func (plan *printPlan) signature(signature *ast.CXTypeSignature) bool {
 }
 
 // typeNodeAdd is appendValueAt. A zero dimension is a slice.
-func (plan *printPlan) typeNodeAdd(typ valuetypes.Code, sizeBytes valuetypes.Pointer, structType *ast.CXStruct, dimensions []valuetypes.Pointer, spaced bool) bool {
+func (plan *printPlan) typeNodeAdd(typ valuetypes.CxTypeCode, sizeBytes valuetypes.CxMemoryAddress, structType *ast.CXStruct, dimensions []valuetypes.CxMemoryAddress, spaced bool) bool {
 	if len(dimensions) == 0 {
 		switch {
-		case typ == valuetypes.POINTER:
+		case typ == valuetypes.CxTypeCodePointer:
 			plan.leaf(ir.PrintPlanKindPointer)
 		case structType != nil:
 			return plan.structNode(structType)
@@ -175,7 +175,7 @@ func (plan *printPlan) structNode(strct *ast.CXStruct) bool {
 	at := plan.begin(ir.PrintPlanKindStruct)
 	plan.printPlanStructs[strct] = uint32(at - 1)
 	plan.word(uint32(len(strct.Fields)))
-	offset := valuetypes.Pointer(0)
+	offset := valuetypes.CxMemoryAddress(0)
 	for _, fieldIndex := range strct.Fields {
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIndex)
 		fieldName := prgrm.CXProgramNameBytes(field.NameGid)
@@ -196,12 +196,12 @@ func (plan *printPlan) field(signature *ast.CXTypeSignature) bool {
 	prgrm := plan.printPlanProgram
 	switch signature.Type {
 	case ast.TypeAtomic:
-		plan.atomic(valuetypes.Code(signature.Meta))
+		plan.atomic(valuetypes.CxTypeCode(signature.Meta))
 		return true
 	case ast.TypeArrayAtomic, ast.TypeSliceAtomic:
 		details := prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta)
-		elementType := valuetypes.Code(details.Meta)
-		return plan.typeNodeAdd(elementType, elementType.Size(), nil, details.Lengths, len(details.Lengths) > 1)
+		elementType := valuetypes.CxTypeCode(details.Meta)
+		return plan.typeNodeAdd(elementType, elementType.CxTypeCodeSizeInBytesReadFof(), nil, details.Lengths, len(details.Lengths) > 1)
 	case ast.TypeStruct:
 		return plan.structNode(prgrm.CXTypeSignatureStructFromArrayGet(signature.Meta).StructType)
 	case ast.TypeCXArgumentDeprecate:
@@ -243,13 +243,13 @@ func (plan *printPlan) argument(element *ast.CXArgument) bool {
 	specifiers := printPlanSpecifiers(element)
 	if direct, behind := element.DirectDimensions(); behind && len(element.Indexes) <= direct {
 		dimensions = element.Lengths[len(element.Indexes):direct]
-		return plan.typeNodeAdd(valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dimensions, len(dimensions) > 1)
+		return plan.typeNodeAdd(valuetypes.CxTypeCodePointer, valuetypes.PointerSizeBytes, nil, dimensions, len(dimensions) > 1)
 	}
 	if len(specifiers) > 1 && specifiers[1] == opcodetable.DeclarationPointer && (len(dimensions) > 0 || len(specifiers) == 2) {
 		if len(dimensions) == 0 && element.StructType != nil {
 			return plan.structPointer(element.StructType)
 		}
-		return plan.typeNodeAdd(valuetypes.POINTER, valuetypes.PointerSizeBytes, nil, dimensions, len(dimensions) > 1)
+		return plan.typeNodeAdd(valuetypes.CxTypeCodePointer, valuetypes.PointerSizeBytes, nil, dimensions, len(dimensions) > 1)
 	}
 	if len(dimensions) == 0 && len(specifiers) > 2 && specifiers[len(specifiers)-1] == opcodetable.DeclarationPointer {
 		plan.leaf(ir.PrintPlanKindPointer)
@@ -278,9 +278,9 @@ func printPlanSpecifiers(element *ast.CXArgument) []int {
 
 // printPlanAtomicType returns the type of a plan that is one atomic node,
 // and 0 for any other plan.
-func printPlanAtomicType(plan []byte) valuetypes.Code {
+func printPlanAtomicType(plan []byte) valuetypes.CxTypeCode {
 	if len(plan) != 6 || ir.PrintPlanKind(plan[0]) != ir.PrintPlanKindAtomic {
 		return 0
 	}
-	return valuetypes.Code(plan[5])
+	return valuetypes.CxTypeCode(plan[5])
 }

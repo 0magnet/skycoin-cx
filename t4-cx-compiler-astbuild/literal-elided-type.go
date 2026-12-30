@@ -203,11 +203,11 @@ func LiteralCompound(prgrm *ast.CXProgram, typ *ast.CXArgument, line int, column
 // literalTemplateLengths returns the lengths of an array literal of
 // arraySizes whose elements have the type template, nil for a basic or
 // struct element.
-func literalTemplateLengths(arraySizes []valuetypes.Pointer, template *ast.CXArgument) []valuetypes.Pointer {
+func literalTemplateLengths(arraySizes []valuetypes.CxMemoryAddress, template *ast.CXArgument) []valuetypes.CxMemoryAddress {
 	if template == nil {
 		return arraySizes
 	}
-	return append(append([]valuetypes.Pointer(nil), arraySizes...), template.Lengths...)
+	return append(append([]valuetypes.CxMemoryAddress(nil), arraySizes...), template.Lengths...)
 }
 
 // literalTemplateElement returns a new argument of the element type of the
@@ -247,10 +247,10 @@ func literalCompoundElided(prgrm *ast.CXProgram, typ *ast.CXArgument, elem Liter
 // dimensions, the types the literal actions build without a template.
 func literalTypeSimple(prgrm *ast.CXProgram, typ *ast.CXArgument) (LiteralType, bool) {
 	specs := typ.DeclarationSpecifiers
-	if len(specs) == 0 || typ.Type == valuetypes.POINTER {
+	if len(specs) == 0 || typ.Type == valuetypes.CxTypeCodePointer {
 		return LiteralType{}, false
 	}
-	simpleType := LiteralType{Lengths: append([]valuetypes.Pointer(nil), typ.Lengths...), TypeCode: typ.Type}
+	simpleType := LiteralType{Lengths: append([]valuetypes.CxMemoryAddress(nil), typ.Lengths...), TypeCode: typ.Type}
 	switch specs[0] {
 	case opcodetable.DeclarationBasic:
 	case opcodetable.DeclarationStruct:

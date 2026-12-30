@@ -11,8 +11,8 @@ import (
 // GoStandardLibraryMakeFof is the bound Go packages as one library with no --enable name,
 // as each function reads only its inputs. The object references of a run
 // are dropped when it ends.
-func GoStandardLibraryMakeFof() extension.Library {
-	var functions []extension.Function
+func GoStandardLibraryMakeFof() extension.RegisteredLibraryDefinition {
+	var functions []extension.RegisteredFunctionDefinition
 	functions = append(functions, goadler32Functions()...)
 	functions = append(functions, gobase64Functions()...)
 	functions = append(functions, gobinaryFunctions()...)
@@ -41,7 +41,7 @@ func GoStandardLibraryMakeFof() extension.Library {
 	functions = append(functions, gounicodeFunctions()...)
 	functions = append(functions, goutf16Functions()...)
 	functions = append(functions, goutf8Functions()...)
-	return extension.Library{LibraryProgramsConcurrent: true, LibraryProgramRunEnd: objectReferenceTableDrop, LibraryFunctions: functions}
+	return extension.RegisteredLibraryDefinition{RegisteredLibraryDefinitionProgramsConcurrent: true, RegisteredLibraryDefinitionProgramRunEnd: objectReferenceTableDrop, RegisteredLibraryDefinitionFunctions: functions}
 }
 
 // sliceF32Read returns a copy of the elements of a CX slice input.

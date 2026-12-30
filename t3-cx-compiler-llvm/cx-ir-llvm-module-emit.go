@@ -153,35 +153,37 @@ func zeroValue(sizeBytes uint32) llvmValueText {
 }
 
 // typeLlvm is the LLVM type of a scalar type code, i8 for a bool.
-func typeLlvm(code valuetypes.Code) llvmTypeText {
+func typeLlvm(code valuetypes.CxTypeCode) llvmTypeText {
 	switch code {
-	case valuetypes.F32:
+	case valuetypes.CxTypeCodeF32:
 		return "float"
-	case valuetypes.F64:
+	case valuetypes.CxTypeCodeF64:
 		return "double"
 	}
 	return valueType(typeSize(code))
 }
 
-func typeSize(code valuetypes.Code) uint32 {
+func typeSize(code valuetypes.CxTypeCode) uint32 {
 	switch code {
-	case valuetypes.BOOL, valuetypes.I8, valuetypes.UI8:
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeUi8:
 		return 1
-	case valuetypes.I16, valuetypes.UI16:
+	case valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeUi16:
 		return 2
-	case valuetypes.I32, valuetypes.UI32, valuetypes.F32:
+	case valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeF32:
 		return 4
-	case valuetypes.I64, valuetypes.UI64, valuetypes.F64:
+	case valuetypes.CxTypeCodeI64, valuetypes.CxTypeCodeUi64, valuetypes.CxTypeCodeF64:
 		return 8
 	}
 	return 0
 }
 
-func typeSigned(code valuetypes.Code) bool {
-	return code == valuetypes.I8 || code == valuetypes.I16 || code == valuetypes.I32 || code == valuetypes.I64
+func typeSigned(code valuetypes.CxTypeCode) bool {
+	return code == valuetypes.CxTypeCodeI8 || code == valuetypes.CxTypeCodeI16 || code == valuetypes.CxTypeCodeI32 || code == valuetypes.CxTypeCodeI64
 }
 
-func typeFloat(code valuetypes.Code) bool { return code == valuetypes.F32 || code == valuetypes.F64 }
+func typeFloat(code valuetypes.CxTypeCode) bool {
+	return code == valuetypes.CxTypeCodeF32 || code == valuetypes.CxTypeCodeF64
+}
 
 // accesses lists the operands of in with their sizes.
 func accesses(in *ir.Instr) []access {
@@ -216,7 +218,7 @@ func accesses(in *ir.Instr) []access {
 	case ir.OpcodeAddressPointer:
 		return []access{{0, 4, false}, {2, pointerSizeBytes, false}}
 	case ir.OpcodePrintValue:
-		return []access{{0, typeSize(valuetypes.Code(m)), false}}
+		return []access{{0, typeSize(valuetypes.CxTypeCode(m)), false}}
 	case ir.OpcodePrintStr:
 		return []access{{0, pointerSizeBytes, false}}
 	case ir.OpcodeI32Constant:
@@ -230,7 +232,7 @@ func accesses(in *ir.Instr) []access {
 	if fact.OpcodeFactInputs == 2 {
 		list = append(list, access{1, typeSize(fact.OpcodeFactType), false})
 	}
-	if fact.OpcodeFactResult != valuetypes.UNDEFINED {
+	if fact.OpcodeFactResult != valuetypes.CxTypeCodeUndefined {
 		list = append(list, access{2, typeSize(fact.OpcodeFactResult), false})
 	}
 	return list
@@ -297,11 +299,11 @@ func OpcodeName(op ir.Opcode) OpcodeDescriptionText {
 // extension is the attribute that widens a value of code passed to or
 // returned from C, as the C calling conventions of the targets want a
 // small integer widened by the caller.
-func extension(code valuetypes.Code) llvmTypeText {
+func extension(code valuetypes.CxTypeCode) llvmTypeText {
 	switch code {
-	case valuetypes.I8, valuetypes.I16:
+	case valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16:
 		return " signext"
-	case valuetypes.BOOL, valuetypes.UI8, valuetypes.UI16:
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16:
 		return " zeroext"
 	}
 	return ""

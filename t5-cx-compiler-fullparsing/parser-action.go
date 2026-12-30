@@ -273,7 +273,7 @@ func ParserActionDeclareLocals(names []*ast.CXArgument, spec *ast.CXArgument, va
 	// The names of var a, b = 1 are invalid, so their uses report nothing more
 	// than the count, as the global form does.
 	for _, localArgument := range names {
-		declarationExpressions = append(declarationExpressions, astbuild.LocalDeclare(astbuild.AST, localArgument, astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.INVALID), nil, false)...)
+		declarationExpressions = append(declarationExpressions, astbuild.LocalDeclare(astbuild.AST, localArgument, astbuild.DeclarationSpecifiersBasic(astbuild.AST, valuetypes.CxTypeCodeInvalid), nil, false)...)
 	}
 	return declarationExpressions
 }

@@ -8,7 +8,7 @@ import (
 type CXTypeSignature struct {
 	Index   CXTypeSignatureIndex
 	NameGid stringpool.StringGid
-	Offset  valuetypes.Pointer
+	Offset  valuetypes.CxMemoryAddress
 	Type    CXTypeSignatureType
 	Package CXPackageIndex
 

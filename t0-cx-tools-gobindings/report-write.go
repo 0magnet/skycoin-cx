@@ -38,11 +38,11 @@ func libraryWrite(root string, cxNames []string) error {
 	sort.Strings(cxNames)
 	var text strings.Builder
 	text.WriteString(generatedHeader + "package gostd\n\nimport (\n\t\"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes\"\n\t\"github.com/skycoin/skycoin-cx/t3-cx-core-ast\"\n\t\"github.com/skycoin/skycoin-cx/t4-cx-runtime-extension\"\n)\n\n")
-	text.WriteString("// GoStandardLibraryMakeFof is the bound Go packages as one library with no --enable name,\n// as each function reads only its inputs. The object references of a run\n// are dropped when it ends.\nfunc GoStandardLibraryMakeFof() extension.Library {\n\tvar functions []extension.Function\n")
+	text.WriteString("// GoStandardLibraryMakeFof is the bound Go packages as one library with no --enable name,\n// as each function reads only its inputs. The object references of a run\n// are dropped when it ends.\nfunc GoStandardLibraryMakeFof() extension.RegisteredLibraryDefinition {\n\tvar functions []extension.RegisteredFunctionDefinition\n")
 	for _, cxName := range cxNames {
 		fmt.Fprintf(&text, "\tfunctions = append(functions, %sFunctions()...)\n", cxName)
 	}
-	text.WriteString("\treturn extension.Library{LibraryProgramsConcurrent: true, LibraryProgramRunEnd: objectReferenceTableDrop, LibraryFunctions: functions}\n}\n")
+	text.WriteString("\treturn extension.RegisteredLibraryDefinition{RegisteredLibraryDefinitionProgramsConcurrent: true, RegisteredLibraryDefinitionProgramRunEnd: objectReferenceTableDrop, RegisteredLibraryDefinitionFunctions: functions}\n}\n")
 	accessors := make([]string, 0, len(sliceAccessors))
 	for _, accessor := range sliceAccessors {
 		accessors = append(accessors, accessor)

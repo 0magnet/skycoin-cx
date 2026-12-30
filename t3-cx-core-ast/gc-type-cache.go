@@ -24,9 +24,9 @@ type GCTypeCache struct {
 }
 
 // gcBaseType returns the Type of a struct or basic value.
-func (cache *GCTypeCache) gcBaseType(prgrm *CXProgram, typ valuetypes.Code, strct *CXStruct) *gc.ReferenceLayout {
+func (cache *GCTypeCache) gcBaseType(prgrm *CXProgram, typ valuetypes.CxTypeCode, strct *CXStruct) *gc.ReferenceLayout {
 	if strct == nil {
-		if typ == valuetypes.STR {
+		if typ == valuetypes.CxTypeCodeText {
 			return cache.GCTypeCacheStrType
 		}
 		return nil

@@ -79,7 +79,7 @@ func (s *state) strSubstring(code []ir.Instr, inputs []ast.CXTypeSignatureIndex,
 
 // strOfInteger lowers i32.str and i64.str, the decimal text of an integer of
 // type typ formatted as sprintf %d formats it.
-func (s *state) strOfInteger(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex, typ valuetypes.Code) ([]ir.Instr, ReasonCode) {
+func (s *state) strOfInteger(code []ir.Instr, inputs []ast.CXTypeSignatureIndex, outputs []ast.CXTypeSignatureIndex, typ valuetypes.CxTypeCode) ([]ir.Instr, ReasonCode) {
 	if len(inputs) != 1 || len(outputs) != 1 {
 		return code, ReasonOperandCount
 	}

@@ -10,29 +10,29 @@ import (
 )
 
 // goioFunctions are the functions of io that CX calls as sys/goio.
-func goioFunctions() []extension.Function {
-	return []extension.Function{
-		{FunctionName: "goio.Copy", FunctionInputs: "i32 i32", FunctionOutputs: "i64 str", FunctionRun: opGoioCopy},
-		{FunctionName: "goio.CopyBuffer", FunctionInputs: "i32 i32 []ui8", FunctionOutputs: "i64 str", FunctionRun: opGoioCopyBuffer},
-		{FunctionName: "goio.CopyN", FunctionInputs: "i32 i32 i64", FunctionOutputs: "i64 str", FunctionRun: opGoioCopyN},
-		{FunctionName: "goio.Discard", FunctionInputs: "", FunctionOutputs: "i32", FunctionRun: opGoioDiscard},
-		{FunctionName: "goio.DiscardWrite", FunctionInputs: "[]ui8", FunctionOutputs: "i32 str", FunctionRun: opGoioDiscardWrite},
-		{FunctionName: "goio.EOFError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGoioEOFError},
-		{FunctionName: "goio.ErrClosedPipeError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGoioErrClosedPipeError},
-		{FunctionName: "goio.ErrNoProgressError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGoioErrNoProgressError},
-		{FunctionName: "goio.ErrShortBufferError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGoioErrShortBufferError},
-		{FunctionName: "goio.ErrShortWriteError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGoioErrShortWriteError},
-		{FunctionName: "goio.ErrUnexpectedEOFError", FunctionInputs: "", FunctionOutputs: "str", FunctionRun: opGoioErrUnexpectedEOFError},
-		{FunctionName: "goio.LimitReader", FunctionInputs: "i32 i64", FunctionOutputs: "i32", FunctionRun: opGoioLimitReader},
-		{FunctionName: "goio.ReadAll", FunctionInputs: "i32", FunctionOutputs: "[]ui8 str", FunctionRun: opGoioReadAll},
-		{FunctionName: "goio.ReadAtLeast", FunctionInputs: "i32 []ui8 i32", FunctionOutputs: "i32 str", FunctionRun: opGoioReadAtLeast},
-		{FunctionName: "goio.ReadFull", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoioReadFull},
-		{FunctionName: "goio.TeeReader", FunctionInputs: "i32 i32", FunctionOutputs: "i32", FunctionRun: opGoioTeeReader},
-		{FunctionName: "goio.WriteString", FunctionInputs: "i32 str", FunctionOutputs: "i32 str", FunctionRun: opGoioWriteString},
-		{FunctionName: "goio.ReaderRead", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoioReaderRead},
-		{FunctionName: "goio.WriterWrite", FunctionInputs: "i32 []ui8", FunctionOutputs: "i32 str", FunctionRun: opGoioWriterWrite},
-		{FunctionName: "goio.ReferenceRelease", FunctionInputs: "i32", FunctionRun: opObjectReferenceRelease},
-		{FunctionName: "goio.ReferenceCount", FunctionOutputs: "i32", FunctionRun: opObjectReferenceCount},
+func goioFunctions() []extension.RegisteredFunctionDefinition {
+	return []extension.RegisteredFunctionDefinition{
+		{RegisteredFunctionDefinitionName: "goio.Copy", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i64 str", RegisteredFunctionDefinitionRun: opGoioCopy},
+		{RegisteredFunctionDefinitionName: "goio.CopyBuffer", RegisteredFunctionDefinitionInputs: "i32 i32 []ui8", RegisteredFunctionDefinitionOutputs: "i64 str", RegisteredFunctionDefinitionRun: opGoioCopyBuffer},
+		{RegisteredFunctionDefinitionName: "goio.CopyN", RegisteredFunctionDefinitionInputs: "i32 i32 i64", RegisteredFunctionDefinitionOutputs: "i64 str", RegisteredFunctionDefinitionRun: opGoioCopyN},
+		{RegisteredFunctionDefinitionName: "goio.Discard", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoioDiscard},
+		{RegisteredFunctionDefinitionName: "goio.DiscardWrite", RegisteredFunctionDefinitionInputs: "[]ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoioDiscardWrite},
+		{RegisteredFunctionDefinitionName: "goio.EOFError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoioEOFError},
+		{RegisteredFunctionDefinitionName: "goio.ErrClosedPipeError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoioErrClosedPipeError},
+		{RegisteredFunctionDefinitionName: "goio.ErrNoProgressError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoioErrNoProgressError},
+		{RegisteredFunctionDefinitionName: "goio.ErrShortBufferError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoioErrShortBufferError},
+		{RegisteredFunctionDefinitionName: "goio.ErrShortWriteError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoioErrShortWriteError},
+		{RegisteredFunctionDefinitionName: "goio.ErrUnexpectedEOFError", RegisteredFunctionDefinitionInputs: "", RegisteredFunctionDefinitionOutputs: "str", RegisteredFunctionDefinitionRun: opGoioErrUnexpectedEOFError},
+		{RegisteredFunctionDefinitionName: "goio.LimitReader", RegisteredFunctionDefinitionInputs: "i32 i64", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoioLimitReader},
+		{RegisteredFunctionDefinitionName: "goio.ReadAll", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionOutputs: "[]ui8 str", RegisteredFunctionDefinitionRun: opGoioReadAll},
+		{RegisteredFunctionDefinitionName: "goio.ReadAtLeast", RegisteredFunctionDefinitionInputs: "i32 []ui8 i32", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoioReadAtLeast},
+		{RegisteredFunctionDefinitionName: "goio.ReadFull", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoioReadFull},
+		{RegisteredFunctionDefinitionName: "goio.TeeReader", RegisteredFunctionDefinitionInputs: "i32 i32", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opGoioTeeReader},
+		{RegisteredFunctionDefinitionName: "goio.WriteString", RegisteredFunctionDefinitionInputs: "i32 str", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoioWriteString},
+		{RegisteredFunctionDefinitionName: "goio.ReaderRead", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoioReaderRead},
+		{RegisteredFunctionDefinitionName: "goio.WriterWrite", RegisteredFunctionDefinitionInputs: "i32 []ui8", RegisteredFunctionDefinitionOutputs: "i32 str", RegisteredFunctionDefinitionRun: opGoioWriterWrite},
+		{RegisteredFunctionDefinitionName: "goio.ReferenceRelease", RegisteredFunctionDefinitionInputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceRelease},
+		{RegisteredFunctionDefinitionName: "goio.ReferenceCount", RegisteredFunctionDefinitionOutputs: "i32", RegisteredFunctionDefinitionRun: opObjectReferenceCount},
 	}
 }
 

@@ -15,7 +15,7 @@ func reflectOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, 
 	if table < uint32(len(memory)) {
 		types = memory[table:]
 	}
-	at := func(delta uint32) valuetypes.Pointer { return valuetypes.Pointer(offset + delta) }
+	at := func(delta uint32) valuetypes.CxMemoryAddress { return valuetypes.CxMemoryAddress(offset + delta) }
 	inputGid := valuetypes.I64Read(memory, at(0))
 	ordinal := valuetypes.I32Read(memory, at(8))
 	const valueOffset = 2 * machinePointerSizeBytes
@@ -82,8 +82,8 @@ func reflectOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32, 
 // reflectBlockBytes returns the memory whose address and size are at
 // offset, empty when it lies outside memory.
 func reflectBlockBytes(memory []byte, offset uint32) []byte {
-	address := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(offset)))
-	blockSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.Pointer(offset+machinePointerSizeBytes)))
+	address := uint64(valuetypes.PtrRead(memory, valuetypes.CxMemoryAddress(offset)))
+	blockSizeBytes := uint64(valuetypes.PtrRead(memory, valuetypes.CxMemoryAddress(offset+machinePointerSizeBytes)))
 	if address+blockSizeBytes > uint64(len(memory)) {
 		return nil
 	}

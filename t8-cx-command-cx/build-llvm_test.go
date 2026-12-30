@@ -59,18 +59,18 @@ func llvmTestClang(t *testing.T) string {
 }
 
 // llvmTestValues are the operands each scalar opcode is run on.
-func llvmTestValues(code valuetypes.Code) []uint64 {
+func llvmTestValues(code valuetypes.CxTypeCode) []uint64 {
 	bits := uint64(8 * llvmTestSize(code))
 	switch code {
-	case valuetypes.BOOL:
+	case valuetypes.CxTypeCodeBool:
 		return []uint64{0, 1}
-	case valuetypes.I8, valuetypes.I16, valuetypes.I32, valuetypes.I64:
+	case valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeI64:
 		min := uint64(1) << (bits - 1)
 		return []uint64{0, 1, ^uint64(0), 7, ^uint64(6), 3, min, min - 1, bits - 1, bits, bits + 1}
-	case valuetypes.UI8, valuetypes.UI16, valuetypes.UI32, valuetypes.UI64:
+	case valuetypes.CxTypeCodeUi8, valuetypes.CxTypeCodeUi16, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeUi64:
 		max := ^uint64(0) >> (64 - bits)
 		return []uint64{0, 1, 2, 7, max, max - 1, bits - 1, bits}
-	case valuetypes.F32:
+	case valuetypes.CxTypeCodeF32:
 		var list []uint64
 		for _, v := range []float32{0, float32(math.Copysign(0, -1)), 1.5, -2.25, 3, 100.75, float32(math.NaN()), float32(math.Inf(1)), float32(math.Inf(-1)), 1e30, 1e-7} {
 			list = append(list, uint64(math.Float32bits(v)))
@@ -84,13 +84,13 @@ func llvmTestValues(code valuetypes.Code) []uint64 {
 	return list
 }
 
-func llvmTestSize(code valuetypes.Code) uint32 {
+func llvmTestSize(code valuetypes.CxTypeCode) uint32 {
 	switch code {
-	case valuetypes.BOOL, valuetypes.I8, valuetypes.UI8:
+	case valuetypes.CxTypeCodeBool, valuetypes.CxTypeCodeI8, valuetypes.CxTypeCodeUi8:
 		return 1
-	case valuetypes.I16, valuetypes.UI16:
+	case valuetypes.CxTypeCodeI16, valuetypes.CxTypeCodeUi16:
 		return 2
-	case valuetypes.I32, valuetypes.UI32, valuetypes.F32:
+	case valuetypes.CxTypeCodeI32, valuetypes.CxTypeCodeUi32, valuetypes.CxTypeCodeF32:
 		return 4
 	}
 	return 8
@@ -116,22 +116,22 @@ func llvmTestFiniteNonzero(bits uint64) bool {
 // the C library.
 func llvmTestSkip(fact llvm.OpcodeFact, a, b uint64) bool {
 	code := fact.OpcodeFactType
-	float := code == valuetypes.F32 || code == valuetypes.F64
-	if code == valuetypes.F64 && fact.OpcodeFactTemplate == "" && llvmTestLibraryMath[fact.OpcodeFactOperation] {
+	float := code == valuetypes.CxTypeCodeF32 || code == valuetypes.CxTypeCodeF64
+	if code == valuetypes.CxTypeCodeF64 && fact.OpcodeFactTemplate == "" && llvmTestLibraryMath[fact.OpcodeFactOperation] {
 		return llvmTestFiniteNonzero(a) && (fact.OpcodeFactInputs == 1 || llvmTestFiniteNonzero(b))
 	}
-	if !float && code != valuetypes.BOOL && fact.OpcodeFactInputs == 2 && (fact.OpcodeFactOperation == "div" || fact.OpcodeFactOperation == "mod") {
+	if !float && code != valuetypes.CxTypeCodeBool && fact.OpcodeFactInputs == 2 && (fact.OpcodeFactOperation == "div" || fact.OpcodeFactOperation == "mod") {
 		return b&(^uint64(0)>>(64-8*llvmTestSize(code))) == 0
 	}
 	result := fact.OpcodeFactResult
-	if !float || fact.OpcodeFactOperation != llvm.OpcodeOperationName(result.TypeName()) || result == valuetypes.F32 || result == valuetypes.F64 {
+	if !float || fact.OpcodeFactOperation != llvm.OpcodeOperationName(result.TypeName()) || result == valuetypes.CxTypeCodeF32 || result == valuetypes.CxTypeCodeF64 {
 		return false
 	}
 	v := math.Float64frombits(a)
-	if code == valuetypes.F32 {
+	if code == valuetypes.CxTypeCodeF32 {
 		v = float64(math.Float32frombits(uint32(a)))
 	}
-	signed := result == valuetypes.I8 || result == valuetypes.I16 || result == valuetypes.I32 || result == valuetypes.I64
+	signed := result == valuetypes.CxTypeCodeI8 || result == valuetypes.CxTypeCodeI16 || result == valuetypes.CxTypeCodeI32 || result == valuetypes.CxTypeCodeI64
 	bits := 8 * llvmTestSize(result)
 	low, high := 0.0, math.Ldexp(1, int(bits))
 	if signed {
@@ -149,8 +149,8 @@ func llvmTestImage(readOnly bool) *ir.Image {
 	image := &ir.Image{ImageStackSizeBytes: stack, ImageDataStart: stack, ImageEntryInit: ir.ImageFuncNone}
 	data := make([]byte, 16)
 	result := uint32(stack)
-	offsets := map[valuetypes.Code][]uint32{}
-	for code := valuetypes.BOOL; code <= valuetypes.F64; code++ {
+	offsets := map[valuetypes.CxTypeCode][]uint32{}
+	for code := valuetypes.CxTypeCodeBool; code <= valuetypes.CxTypeCodeF64; code++ {
 		values := llvmTestValues(code)
 		for _, v := range values {
 			offsets[code] = append(offsets[code], stack+uint32(len(data)))
@@ -184,7 +184,7 @@ func llvmTestImage(readOnly bool) *ir.Image {
 				code = append(code, textOf(fmt.Sprintf("%s %d %d: ", fact.OpcodeFactName, i, j)))
 				in := ir.Instr{InstrOpcode: op, InstrA: offsets[fact.OpcodeFactType][i], InstrB: offsets[fact.OpcodeFactType][j], InstrC: result}
 				code = append(code, in)
-				if fact.OpcodeFactResult != valuetypes.UNDEFINED {
+				if fact.OpcodeFactResult != valuetypes.CxTypeCodeUndefined {
 					code = append(code, ir.Instr{InstrOpcode: ir.OpcodePrintValue, InstrA: result, InstrM: uint32(fact.OpcodeFactResult), InstrN: 'v'})
 					code = append(code, textOf("\n"))
 				}
@@ -286,7 +286,7 @@ func main() {
 	f64.print(ratio)
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -325,7 +325,7 @@ func main() {
 	store(3)
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -423,7 +423,7 @@ func main() {
 	i32.print(addressed(4))
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -501,7 +501,7 @@ func main() {
 	i32.print(escape(5))
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -572,7 +572,7 @@ func main() {
 	}
 }
 `})
-	image, failures := lower.Program(astbuild.AST)
+	image, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -670,7 +670,7 @@ func main() {
 	i32.print(ackermannLoop(3, 8))
 }
 `})
-	loop, failures := lower.Program(astbuild.AST)
+	loop, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}
@@ -684,7 +684,7 @@ func main() {
 	i32.print(ackermann(3, 8))
 }
 `})
-	recursive, failures := lower.Program(astbuild.AST)
+	recursive, failures := lower.CxAstToCxIrImageConvertFof(astbuild.AST)
 	if len(failures) > 0 {
 		t.Fatalf("does not lower: %+v", failures)
 	}

@@ -36,7 +36,7 @@ import (
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the y i16 added as an input to the expression in line 0.
-func ExpressionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code, expressionIndex int) error {
+func ExpressionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.CxTypeCode, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -53,7 +53,7 @@ func ExpressionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, fun
 	}
 
 	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(inputName), inputType, ast.SourceFileGidNil, -1)
-	arg.TypeSet(valuetypes.Code(inputType))
+	arg.TypeSet(valuetypes.CxTypeCode(inputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
@@ -142,7 +142,7 @@ func ExpressionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, fun
 //	        0.- Expression: z i16 = add(x i16, y i16)
 //
 // Note the z i16 added as an output of the expression in line 0.
-func ExpressionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code, expressionIndex int) error {
+func ExpressionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.CxTypeCode, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -159,7 +159,7 @@ func ExpressionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, fu
 	}
 
 	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(outputName), outputType, ast.SourceFileGidNil, -1)
-	arg.TypeSet(valuetypes.Code(outputType))
+	arg.TypeSet(valuetypes.CxTypeCode(outputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	argIdx := ast.CXArgumentIndex(arg.Index)
 	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
@@ -356,7 +356,7 @@ func ExpressionOutputPointerMake(cxprogram *ast.CXProgram, functionName ast.CXNa
 // We then get a result of
 // 1. testGlobal i16 arg in the form of cxast.CXTypeSignature.
 // 2. x i16 arg in the form of cxast.CXTypeSignature.
-func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationName, functionName ast.CXNameText, argType valuetypes.Code) ([]*ast.CXTypeSignature, error) {
+func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationName, functionName ast.CXNameText, argType valuetypes.CxTypeCode) ([]*ast.CXTypeSignature, error) {
 	var argsList []*ast.CXTypeSignature
 
 	// Get all globals
@@ -408,10 +408,10 @@ func FunctionAccessibleArgsByTypeGet(cxprogram *ast.CXProgram, packageLocationNa
 
 // appendArgsByType appends typeSig, or its struct fields, to argsList if
 // they are of argType. typeSig may be atomic or a deprecated CXArgument.
-func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature, typeSig *ast.CXTypeSignature, argType valuetypes.Code) []*ast.CXTypeSignature {
+func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature, typeSig *ast.CXTypeSignature, argType valuetypes.CxTypeCode) []*ast.CXTypeSignature {
 	switch typeSig.Type {
 	case ast.TypeAtomic, ast.TypePointerAtomic:
-		if valuetypes.Code(typeSig.Meta) == argType {
+		if valuetypes.CxTypeCode(typeSig.Meta) == argType {
 			argsList = append(argsList, typeSig)
 		}
 	case ast.TypeCXArgumentDeprecate:
@@ -431,7 +431,7 @@ func appendArgsByType(cxprogram *ast.CXProgram, argsList []*ast.CXTypeSignature,
 	return argsList
 }
 
-func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText, bytes []byte, argType valuetypes.Code, expressionIndex int) error {
+func ExpressionLiteralInputAdd(cxprogram *ast.CXProgram, packageName, functionName ast.CXNameText, bytes []byte, argType valuetypes.CxTypeCode, expressionIndex int) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err

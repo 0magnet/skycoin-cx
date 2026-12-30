@@ -12,5 +12,5 @@ import (
 type serializeCallReference struct {
 	serializeCallReferenceOperator     int64
 	serializeCallReferenceLine         int
-	serializeCallReferenceFramePointer valuetypes.Pointer
+	serializeCallReferenceFramePointer valuetypes.CxMemoryAddress
 }

@@ -101,13 +101,13 @@ func (decoder *serializeDecoder) serializeDecoderBool() bool {
 	return decoded == 1
 }
 
-func (decoder *serializeDecoder) serializeDecoderPointer() valuetypes.Pointer {
+func (decoder *serializeDecoder) serializeDecoderPointer() valuetypes.CxMemoryAddress {
 	decoded := decoder.serializeDecoderUint()
 	if decoded > uint64(valuetypes.InvalidPointer) {
 		decoder.serializeDecoderFailWith(serializeFailurePointer, decoded, valuetypes.PointerSizeBytes)
 		return 0
 	}
-	return valuetypes.Pointer(decoded)
+	return valuetypes.CxMemoryAddress(decoded)
 }
 
 // serializeDecoderLength reads a length written by serializeEncoderLength and
@@ -148,12 +148,12 @@ func (decoder *serializeDecoder) serializeDecoderInts() []int {
 	return values
 }
 
-func (decoder *serializeDecoder) serializeDecoderPointers() []valuetypes.Pointer {
+func (decoder *serializeDecoder) serializeDecoderPointers() []valuetypes.CxMemoryAddress {
 	elementCount := decoder.serializeDecoderLength(1)
 	if elementCount < 0 {
 		return nil
 	}
-	values := make([]valuetypes.Pointer, elementCount)
+	values := make([]valuetypes.CxMemoryAddress, elementCount)
 	for i := range values {
 		values[i] = decoder.serializeDecoderPointer()
 	}

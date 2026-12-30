@@ -44,7 +44,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 		b, err := CXProgramSerialize(prgrm, true, nil)
 		return b, err == nil
 	case AffordanceKindMemory:
-		var first, last valuetypes.Pointer
+		var first, last valuetypes.CxMemoryAddress
 		switch AffordanceMemory(affordance.AffordanceValueTarget) {
 		case AffordanceMemoryData:
 			first, last = prgrm.Data.StartsAt, prgrm.Data.StartsAt+prgrm.Data.SizeBytes
@@ -104,7 +104,7 @@ func AffordanceSerialize(prgrm *CXProgram, affordance AffordanceValue) ([]byte, 
 }
 
 // affordanceBytes copies the bytes of memory from first up to last.
-func affordanceBytes(prgrm *CXProgram, first valuetypes.Pointer, last valuetypes.Pointer) ([]byte, bool) {
+func affordanceBytes(prgrm *CXProgram, first valuetypes.CxMemoryAddress, last valuetypes.CxMemoryAddress) ([]byte, bool) {
 	if first > last || int(last) > len(prgrm.Memory) {
 		return nil, false
 	}
@@ -118,7 +118,7 @@ func affordanceVariableBytes(prgrm *CXProgram, affordance AffordanceValue) ([]by
 		return nil, false
 	}
 	variable := prgrm.CXTypeSignatureFromArrayGet(affordance.AffordanceValueVariable)
-	var framePointer valuetypes.Pointer
+	var framePointer valuetypes.CxMemoryAddress
 	if affordance.AffordanceValueKind == AffordanceKindLocal {
 		found := false
 		for call := int(prgrm.CallStackTop); call >= 0 && call < len(prgrm.CallStack); call-- {

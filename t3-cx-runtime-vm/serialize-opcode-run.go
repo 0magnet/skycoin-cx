@@ -17,7 +17,7 @@ func serializeOpcodeRun(op ir.Opcode, memory []byte, offset uint32, table uint32
 		types = memory[table:]
 	}
 	program := memory[:min(programSizeBytes, uint32(len(memory)))]
-	at := func(delta uint32) valuetypes.Pointer { return valuetypes.Pointer(offset + delta) }
+	at := func(delta uint32) valuetypes.CxMemoryAddress { return valuetypes.CxMemoryAddress(offset + delta) }
 	const valueOffset = 2 * machinePointerSizeBytes
 	switch op {
 	case ir.OpcodeSerializeCxSerializeEncodedSizeInBytesGet:

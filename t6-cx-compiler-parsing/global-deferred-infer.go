@@ -186,7 +186,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 	currentPackage := prgrm.CurrentPackage
 	prgrm.CurrentPackage = ast.CXPackageIndex(pkg.Index)
 	if spec == nil {
-		spec = astbuild.DeclarationSpecifiersBasic(prgrm, valuetypes.INVALID)
+		spec = astbuild.DeclarationSpecifiersBasic(prgrm, valuetypes.CxTypeCodeInvalid)
 	}
 	astbuild.GlobalInPackageDeclare(prgrm, pkg, declarator, spec, nil, false)
 	prgrm.CurrentPackage = currentPackage
@@ -198,7 +198,7 @@ func globalDeferredDeclare(prgrm *ast.CXProgram, deferred *ast.GlobalDeferred, t
 func globalsInvalidNamed(prgrm *ast.CXProgram, pkg *ast.CXPackage, file ast.SourceFileGid, text string) bool {
 	for _, reference := range fullparsing.ExpressionIdentifiersReadFof(text) {
 		glbl := globalsKeyGlobal(prgrm, globalDeferredReferenceKey(prgrm, pkg, file, reference))
-		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.Code(glbl.Meta) == valuetypes.INVALID {
+		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.CxTypeCode(glbl.Meta) == valuetypes.CxTypeCodeInvalid {
 			return true
 		}
 	}
@@ -336,28 +336,28 @@ func globalSpecOfSignature(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *ast.
 	reference := sig.PassBy == opcodetable.PassByReference
 	switch sig.Type {
 	case ast.TypeAtomic:
-		return globalSpecPointer(globalSpecBasic(prgrm, valuetypes.Code(sig.Meta)), reference)
+		return globalSpecPointer(globalSpecBasic(prgrm, valuetypes.CxTypeCode(sig.Meta)), reference)
 	case ast.TypePointerAtomic:
-		return globalSpecPointer(globalSpecBasic(prgrm, valuetypes.Code(sig.Meta)), !sig.Deref)
+		return globalSpecPointer(globalSpecBasic(prgrm, valuetypes.CxTypeCode(sig.Meta)), !sig.Deref)
 	case ast.TypeArrayAtomic, ast.TypePointerArrayAtomic:
 		array := prgrm.CXTypeSignatureArrayFromArrayGet(sig.Meta)
-		spec := globalSpecBasic(prgrm, valuetypes.Code(array.Meta))
+		spec := globalSpecBasic(prgrm, valuetypes.CxTypeCode(array.Meta))
 		if spec == nil || len(array.Lengths) <= len(array.Indexes) {
 			return nil
 		}
-		spec = astbuild.DeclarationSpecifiers(spec, append([]valuetypes.Pointer(nil), array.Lengths[len(array.Indexes):]...), opcodetable.DeclarationArray)
+		spec = astbuild.DeclarationSpecifiers(spec, append([]valuetypes.CxMemoryAddress(nil), array.Lengths[len(array.Indexes):]...), opcodetable.DeclarationArray)
 		if sig.Type == ast.TypePointerArrayAtomic {
 			reference = !sig.Deref
 		}
 		return globalSpecPointer(spec, reference)
 	case ast.TypeSliceAtomic, ast.TypePointerSliceAtomic:
 		array := prgrm.CXTypeSignatureArrayFromArrayGet(sig.Meta)
-		spec := globalSpecBasic(prgrm, valuetypes.Code(array.Meta))
+		spec := globalSpecBasic(prgrm, valuetypes.CxTypeCode(array.Meta))
 		if spec == nil || len(array.Lengths) <= len(array.Indexes) {
 			return nil
 		}
 		for range array.Lengths[len(array.Indexes):] {
-			spec = astbuild.DeclarationSpecifiers(spec, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			spec = astbuild.DeclarationSpecifiers(spec, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 		}
 		if sig.Type == ast.TypePointerSliceAtomic {
 			reference = !sig.Deref
@@ -391,7 +391,7 @@ func globalSpecOfArgument(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgu
 		spec = globalSpecStruct(prgrm, arg.StructType)
 	case arg.DeclarationSpecifiers[0] == opcodetable.DeclarationBasic:
 		code := arg.Type
-		if code == valuetypes.POINTER {
+		if code == valuetypes.CxTypeCodePointer {
 			code = arg.PointerTargetType
 		}
 		spec = globalSpecBasic(prgrm, code)
@@ -404,9 +404,9 @@ func globalSpecOfArgument(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgu
 		switch decl {
 		case opcodetable.DeclarationArray:
 			arrays++
-			spec = astbuild.DeclarationSpecifiers(spec, []valuetypes.Pointer{0}, opcodetable.DeclarationArray)
+			spec = astbuild.DeclarationSpecifiers(spec, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationArray)
 		case opcodetable.DeclarationSlice:
-			spec = astbuild.DeclarationSpecifiers(spec, []valuetypes.Pointer{0}, opcodetable.DeclarationSlice)
+			spec = astbuild.DeclarationSpecifiers(spec, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationSlice)
 		case opcodetable.DeclarationPointer:
 			spec = astbuild.DeclarationSpecifiers(spec, nil, opcodetable.DeclarationPointer)
 		default:
@@ -416,15 +416,15 @@ func globalSpecOfArgument(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgu
 	if len(arg.Lengths) != len(spec.Lengths) {
 		return nil
 	}
-	spec.Lengths = append([]valuetypes.Pointer(nil), arg.Lengths...)
+	spec.Lengths = append([]valuetypes.CxMemoryAddress(nil), arg.Lengths...)
 	return spec
 }
 
 // globalSpecBasic is the spec of the basic type code, or nil for a type that
 // cannot be written.
-func globalSpecBasic(prgrm *ast.CXProgram, code valuetypes.Code) *ast.CXArgument {
+func globalSpecBasic(prgrm *ast.CXProgram, code valuetypes.CxTypeCode) *ast.CXArgument {
 	switch code {
-	case valuetypes.UNDEFINED, valuetypes.INVALID, valuetypes.IDENTIFIER, valuetypes.POINTER, valuetypes.STRUCT, valuetypes.FUNC:
+	case valuetypes.CxTypeCodeUndefined, valuetypes.CxTypeCodeInvalid, valuetypes.CxTypeCodeIdentifier, valuetypes.CxTypeCodePointer, valuetypes.CxTypeCodeStruct, valuetypes.CxTypeCodeFunction:
 		return nil
 	}
 	return astbuild.DeclarationSpecifiersBasic(prgrm, code)
@@ -436,7 +436,7 @@ func globalSpecStruct(prgrm *ast.CXProgram, strct *ast.CXStruct) *ast.CXArgument
 		return nil
 	}
 	_, arg := ast.ArgumentMake(prgrm, stringpool.StringGidNil, astbuild.CurrentFile, astbuild.LineNo)
-	arg.Type = valuetypes.STRUCT
+	arg.Type = valuetypes.CxTypeCodeStruct
 	arg.StructType = strct
 	arg.SizeBytes = strct.StructSizeGet(prgrm)
 	arg.Package = prgrm.CurrentPackage
@@ -621,7 +621,7 @@ func globalsInitializersCycleReport(prgrm *ast.CXProgram, run []ast.GlobalInitia
 	var chain []string
 	for k, index := range path {
 		glbl := globalsInitializerGlobal(prgrm, &run[index])
-		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.Code(glbl.Meta) == valuetypes.INVALID {
+		if glbl != nil && glbl.Type == ast.TypeAtomic && valuetypes.CxTypeCode(glbl.Meta) == valuetypes.CxTypeCodeInvalid {
 			return path
 		}
 		from := names[k]
@@ -679,7 +679,7 @@ func globalsInitializerReferences(prgrm *ast.CXProgram, pkg *ast.CXPackage, expr
 		}
 		op := &prgrm.CXAtomicOps[expr.Index]
 		for _, input := range op.InputsGet(prgrm) {
-			globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(input), func(key globalDeferredKey, _ valuetypes.Pointer) {
+			globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(input), func(key globalDeferredKey, _ valuetypes.CxMemoryAddress) {
 				if globalsKeyGlobal(prgrm, key) != nil {
 					references = append(references, globalsInitializerReference{globalsInitializerReferenceKey: key})
 				}
@@ -757,7 +757,7 @@ func globalsFunctionReferences(prgrm *ast.CXProgram, fnIdx ast.CXFunctionGid, fu
 		op := &prgrm.CXAtomicOps[expr.Index]
 		for _, sigs := range [][]ast.CXTypeSignatureIndex{op.InputsGet(prgrm), op.OutputsGet(prgrm)} {
 			for _, sigIdx := range sigs {
-				globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(sigIdx), func(key globalDeferredKey, offset valuetypes.Pointer) {
+				globalsSignatureNames(prgrm, prgrm.CXTypeSignatureFromArrayGet(sigIdx), func(key globalDeferredKey, offset valuetypes.CxMemoryAddress) {
 					if seen[key] {
 						return
 					}
@@ -797,7 +797,7 @@ func globalsKeyGlobal(prgrm *ast.CXProgram, key globalDeferredKey) *ast.CXTypeSi
 
 // globalsSignatureNames calls use with the package, name and offset of sig
 // and of the indexes it reads.
-func globalsSignatureNames(prgrm *ast.CXProgram, sig *ast.CXTypeSignature, use func(globalDeferredKey, valuetypes.Pointer)) {
+func globalsSignatureNames(prgrm *ast.CXProgram, sig *ast.CXTypeSignature, use func(globalDeferredKey, valuetypes.CxMemoryAddress)) {
 	if sig.Type != ast.TypeCXArgumentDeprecate {
 		use(globalDeferredKey{sig.Package, sig.NameGid}, sig.Offset)
 		return
@@ -810,7 +810,7 @@ func globalsSignatureNames(prgrm *ast.CXProgram, sig *ast.CXTypeSignature, use f
 }
 
 // globalsOffset is the offset of the global glbl.
-func globalsOffset(prgrm *ast.CXProgram, glbl *ast.CXTypeSignature) valuetypes.Pointer {
+func globalsOffset(prgrm *ast.CXProgram, glbl *ast.CXTypeSignature) valuetypes.CxMemoryAddress {
 	if glbl.Type == ast.TypeCXArgumentDeprecate {
 		return prgrm.CXArgGet(ast.CXArgumentIndex(glbl.Meta)).Offset
 	}

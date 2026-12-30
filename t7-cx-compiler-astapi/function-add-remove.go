@@ -70,7 +70,7 @@ func PackageEmptyFunctionAdd(cxprogram *ast.CXProgram, packageName, functionName
 //	    0.- Function: TestFunction(inputOne i32) ()
 //
 // Note the new inputOne i32 input to the TestFunction.
-func FunctionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.Code) error {
+func FunctionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, inputName ast.CXNameText, inputType valuetypes.CxTypeCode) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -82,7 +82,7 @@ func FunctionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, funct
 	}
 
 	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(inputName), inputType, ast.SourceFileGidNil, -1)
-	arg.TypeSet(valuetypes.Code(inputType))
+	arg.TypeSet(valuetypes.CxTypeCode(inputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	fn.InputAdd(cxprogram, arg)
 
@@ -150,7 +150,7 @@ func FunctionInputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, funct
 //	    0.- Function: TestFunction() (outputOne i32)
 //
 // Note the new outputOne i32 output of the TestFunction.
-func FunctionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.Code) error {
+func FunctionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, functionName, outputName ast.CXNameText, outputType valuetypes.CxTypeCode) error {
 	pkg, err := PackageFind(cxprogram, packageName)
 	if err != nil {
 		return err
@@ -161,7 +161,7 @@ func FunctionOutputOfBasicTypeAddFon(cxprogram *ast.CXProgram, packageName, func
 		return err
 	}
 	_, arg := ast.FieldMake(cxprogram, cxprogram.CXProgramNameIntern(outputName), outputType, ast.SourceFileGidNil, -1)
-	arg.TypeSet(valuetypes.Code(outputType))
+	arg.TypeSet(valuetypes.CxTypeCode(outputType))
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 	fn.OutputAdd(cxprogram, arg)
 

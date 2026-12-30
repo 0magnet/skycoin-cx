@@ -4,32 +4,32 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
 )
 
-// Library is one row of LibraryTable. LibraryEnabledDefault enables the
-// library unless --disable names it, and LibraryLinkedEveryCore links it into
+// LibraryDefinition is one row of LibraryTable. LibraryDefinitionEnabledDefault enables the
+// library unless --disable names it, and LibraryDefinitionInEveryCxRuntimeExecutable links it into
 // every cx build core with no cxcorelibrary tag.
-type Library struct {
-	LibraryCode            int
-	LibraryName            syspackages.PackageLibraryName
-	LibraryVersionAdded    int64
-	LibraryEnabledDefault  bool
-	LibraryLinkedEveryCore bool
+type LibraryDefinition struct {
+	LibraryDefinitionCode                       int
+	LibraryDefinitionName                       syspackages.PackageLibraryName
+	LibraryDefinitionVersionAdded               int64
+	LibraryDefinitionEnabledDefault             bool
+	LibraryDefinitionInEveryCxRuntimeExecutable bool
 }
 
 // LibraryByName returns the library named libraryName.
-func LibraryByName(libraryName syspackages.PackageLibraryName) (Library, bool) {
+func LibraryByName(libraryName syspackages.PackageLibraryName) (LibraryDefinition, bool) {
 	for _, library := range LibraryTable {
-		if library.LibraryName == libraryName {
+		if library.LibraryDefinitionName == libraryName {
 			return library, true
 		}
 	}
-	return Library{}, false
+	return LibraryDefinition{}, false
 }
 
 // LibraryNameOf returns the name of library libraryCode, "" when there is none.
 func LibraryNameOf(libraryCode int) syspackages.PackageLibraryName {
 	for _, library := range LibraryTable {
-		if library.LibraryCode == libraryCode {
-			return library.LibraryName
+		if library.LibraryDefinitionCode == libraryCode {
+			return library.LibraryDefinitionName
 		}
 	}
 	return ""
@@ -69,8 +69,8 @@ func LibraryFunctionLiveNameBytes(library int, functionCode int) []byte {
 	return nil
 }
 
-// LibraryLinkedEveryCoreOf reports whether every cx build core links library
+// LibraryInEveryCxRuntimeExecutableCheckFof reports whether every cx build core links library
 // libraryCode, so no core is named after it.
-func LibraryLinkedEveryCoreOf(libraryCode int) bool {
-	return libraryCode > 0 && libraryCode < LibraryCount && LibraryTable[libraryCode-1].LibraryLinkedEveryCore
+func LibraryInEveryCxRuntimeExecutableCheckFof(libraryCode int) bool {
+	return libraryCode > 0 && libraryCode < LibraryCount && LibraryTable[libraryCode-1].LibraryDefinitionInEveryCxRuntimeExecutable
 }

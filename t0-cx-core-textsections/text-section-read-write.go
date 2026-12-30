@@ -37,7 +37,7 @@ func TextSectionsRead(content []byte) ([]TextSection, error) {
 				return nil, fmt.Errorf("line %d: an entry outside a section: %q", index+1, line)
 			}
 			last := &sections[len(sections)-1]
-			last.TextSectionEntries = append(last.TextSectionEntries, TextSectionEntry{TextSectionEntryLine: index + 1, TextSectionEntryText: TextSectionEntryLineText(line)})
+			last.TextSectionEntries = append(last.TextSectionEntries, TextSectionLine{TextSectionLineIndexInFileFromOne: index + 1, TextSectionLineText: TextSectionLineText(line)})
 		}
 	}
 	return sections, nil
@@ -60,7 +60,7 @@ func TextSectionsWrite(comments []TextSectionCommentText, sections []TextSection
 		}
 		out.WriteString("\n")
 		for _, entry := range section.TextSectionEntries {
-			out.WriteString(string(entry.TextSectionEntryText) + "\n")
+			out.WriteString(string(entry.TextSectionLineText) + "\n")
 		}
 	}
 	return out.Bytes()

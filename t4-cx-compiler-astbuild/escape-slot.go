@@ -8,5 +8,5 @@ import (
 // escapeSlot is the frame slot of an escaped local, a root for the GC.
 type escapeSlot struct {
 	escapeSlotName   stringpool.StringGid
-	escapeSlotOffset valuetypes.Pointer
+	escapeSlotOffset valuetypes.CxMemoryAddress
 }

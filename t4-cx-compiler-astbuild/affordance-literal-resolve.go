@@ -46,7 +46,7 @@ func AffordanceLiteral(prgrm *ast.CXProgram, clauses []AffordanceClauseParsed, l
 	}
 	literal.AffordanceLiteralOffset = prgrm.Data.StartsAt + prgrm.Data.SizeBytes
 	prgrm.CXProgramAffordanceLiteralAdd(literal)
-	return PrimaryExpressionsWrite(prgrm, valuetypes.AFF, make([]byte, valuetypes.AffSizeBytes), false)
+	return PrimaryExpressionsWrite(prgrm, valuetypes.CxTypeCodeAffordance, make([]byte, valuetypes.AffSizeBytes), false)
 }
 
 // AffordanceLiteralsResolve writes the value of each aff literal compiled
@@ -179,7 +179,7 @@ func affordanceFunctionVariable(prgrm *ast.CXProgram, fn *ast.CXFunction, variab
 		}
 	}
 	variable = -1
-	var offset valuetypes.Pointer
+	var offset valuetypes.CxMemoryAddress
 	for e := range fn.Expressions {
 		if fn.Expressions[e].Type != ast.CXOperationTypeAtomicOperator {
 			continue

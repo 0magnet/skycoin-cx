@@ -8,7 +8,7 @@ import (
 type TextSection struct {
 	TextSectionName    TextSectionHeaderName
 	TextSectionColumns []TextSectionColumnName
-	TextSectionEntries []TextSectionEntry
+	TextSectionEntries []TextSectionLine
 }
 
 // TextSectionColumnsParse returns the column names of the text after the

@@ -37,20 +37,20 @@ const (
 )
 
 const (
-	BoolSizeBytes = Pointer(1)
+	BoolSizeBytes = CxMemoryAddress(1)
 
-	I8SizeBytes  = Pointer(1)
-	I16SizeBytes = Pointer(2)
-	I32SizeBytes = Pointer(4)
-	I64SizeBytes = Pointer(8)
+	I8SizeBytes  = CxMemoryAddress(1)
+	I16SizeBytes = CxMemoryAddress(2)
+	I32SizeBytes = CxMemoryAddress(4)
+	I64SizeBytes = CxMemoryAddress(8)
 
-	UI8SizeBytes  = Pointer(1)
-	UI16SizeBytes = Pointer(2)
-	UI32SizeBytes = Pointer(4)
-	UI64SizeBytes = Pointer(8)
+	UI8SizeBytes  = CxMemoryAddress(1)
+	UI16SizeBytes = CxMemoryAddress(2)
+	UI32SizeBytes = CxMemoryAddress(4)
+	UI64SizeBytes = CxMemoryAddress(8)
 
-	F32SizeBytes = Pointer(4)
-	F64SizeBytes = Pointer(8)
+	F32SizeBytes = CxMemoryAddress(4)
+	F64SizeBytes = CxMemoryAddress(8)
 
 	ArraySizeBytes = PointerSizeBytes
 	SliceSizeBytes = PointerSizeBytes
@@ -59,10 +59,10 @@ const (
 
 	// AffSizeBytes is an aff value, four i32 the compiler resolves from an aff
 	// literal, see docs/IR.md.
-	AffSizeBytes = Pointer(16)
+	AffSizeBytes = CxMemoryAddress(16)
 )
 
-var definitions []Type = []Type{
+var definitions []CxTypeDescription = []CxTypeDescription{
 	{"UNUSED", InvalidPointer, false},
 
 	{"bool", BoolSizeBytes, true},
@@ -98,12 +98,12 @@ func panicIf(condition bool, error int) {
 	}
 }
 
-func (pointer Pointer) Valid() bool {
+func (pointer CxMemoryAddress) CxMemoryAddressValidCheckFof() bool {
 	return pointer != InvalidPointer
 }
 
-func (pointer *Pointer) Add(addend Pointer) bool {
-	if pointer.Valid() && addend.Valid() {
+func (pointer *CxMemoryAddress) CxMemoryAddressOffsetInBytesAddFon(addend CxMemoryAddress) bool {
+	if pointer.CxMemoryAddressValidCheckFof() && addend.CxMemoryAddressValidCheckFof() {
 		*pointer += addend
 		return true
 	}
@@ -112,80 +112,80 @@ func (pointer *Pointer) Add(addend Pointer) bool {
 	return false
 }
 
-func SintToSptrCast(integers []int) []Pointer {
+func SintToSptrCast(integers []int) []CxMemoryAddress {
 	l := len(integers)
 	if l == 0 {
 		return nil
 	}
 
-	sptr := make([]Pointer, l)
+	sptr := make([]CxMemoryAddress, l)
 	for i, k := range integers {
 		sptr[i] = IntToPtrCast(k)
 	}
 	return sptr
 }
 
-func BoolRead(memory []byte, offset Pointer) bool {
+func BoolRead(memory []byte, offset CxMemoryAddress) bool {
 	memory = memory[offset:]
 	return memory[0] != 0
 }
 
-func I8Read(memory []byte, offset Pointer) int8 {
+func I8Read(memory []byte, offset CxMemoryAddress) int8 {
 	memory = memory[offset:]
 	return int8(memory[0])
 }
 
-func I16Read(memory []byte, offset Pointer) int16 {
+func I16Read(memory []byte, offset CxMemoryAddress) int16 {
 	memory = memory[offset:]
 	return int16(memory[0]) | int16(memory[1])<<8
 }
 
-func I32Read(memory []byte, offset Pointer) int32 {
+func I32Read(memory []byte, offset CxMemoryAddress) int32 {
 	memory = memory[offset:]
 	return int32(memory[0]) | int32(memory[1])<<8 | int32(memory[2])<<16 | int32(memory[3])<<24
 }
 
-func I64Read(memory []byte, offset Pointer) int64 {
+func I64Read(memory []byte, offset CxMemoryAddress) int64 {
 	memory = memory[offset:]
 	return int64(memory[0]) | int64(memory[1])<<8 | int64(memory[2])<<16 | int64(memory[3])<<24 |
 		int64(memory[4])<<32 | int64(memory[5])<<40 | int64(memory[6])<<48 | int64(memory[7])<<56
 }
 
-func UI8Read(memory []byte, offset Pointer) uint8 {
+func UI8Read(memory []byte, offset CxMemoryAddress) uint8 {
 	memory = memory[offset:]
 	return uint8(memory[0])
 }
 
-func UI16Read(memory []byte, offset Pointer) uint16 {
+func UI16Read(memory []byte, offset CxMemoryAddress) uint16 {
 	memory = memory[offset:]
 	return uint16(memory[0]) | uint16(memory[1])<<8
 }
 
-func UI32Read(memory []byte, offset Pointer) uint32 {
+func UI32Read(memory []byte, offset CxMemoryAddress) uint32 {
 	memory = memory[offset:]
 	return uint32(memory[0]) | uint32(memory[1])<<8 | uint32(memory[2])<<16 | uint32(memory[3])<<24
 }
 
-func UI64Read(memory []byte, offset Pointer) uint64 {
+func UI64Read(memory []byte, offset CxMemoryAddress) uint64 {
 	memory = memory[offset:]
 	return uint64(memory[0]) | uint64(memory[1])<<8 | uint64(memory[2])<<16 | uint64(memory[3])<<24 |
 		uint64(memory[4])<<32 | uint64(memory[5])<<40 | uint64(memory[6])<<48 | uint64(memory[7])<<56
 }
 
-func F32Read(memory []byte, offset Pointer) float32 {
+func F32Read(memory []byte, offset CxMemoryAddress) float32 {
 	return math.Float32frombits(UI32Read(memory, offset))
 }
 
-func F64Read(memory []byte, offset Pointer) float64 {
+func F64Read(memory []byte, offset CxMemoryAddress) float64 {
 	return math.Float64frombits(UI64Read(memory, offset))
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceI8Read(memory []byte, offset Pointer) (out []int8) {
+func SliceI8Read(memory []byte, offset CxMemoryAddress) (out []int8) {
 	count := IntToPtrCast(len(memory))
 	if count > 0 {
 		out = make([]int8, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = I8Read(memory, i)
 		}
 	}
@@ -193,11 +193,11 @@ func SliceI8Read(memory []byte, offset Pointer) (out []int8) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceI16Read(memory []byte, offset Pointer) (out []int16) {
+func SliceI16Read(memory []byte, offset CxMemoryAddress) (out []int16) {
 	count := IntToPtrCast(len(memory) / 2)
 	if count > 0 {
 		out = make([]int16, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = I16Read(memory, i*2)
 		}
 	}
@@ -205,11 +205,11 @@ func SliceI16Read(memory []byte, offset Pointer) (out []int16) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceI32Read(memory []byte, offset Pointer) (out []int32) {
+func SliceI32Read(memory []byte, offset CxMemoryAddress) (out []int32) {
 	count := IntToPtrCast(len(memory) / 4)
 	if count > 0 {
 		out = make([]int32, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = I32Read(memory, i*4)
 		}
 	}
@@ -217,11 +217,11 @@ func SliceI32Read(memory []byte, offset Pointer) (out []int32) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceI64Read(memory []byte, offset Pointer) (out []int64) {
+func SliceI64Read(memory []byte, offset CxMemoryAddress) (out []int64) {
 	count := IntToPtrCast(len(memory) / 8)
 	if count > 0 {
 		out = make([]int64, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = I64Read(memory, i*8)
 		}
 	}
@@ -229,11 +229,11 @@ func SliceI64Read(memory []byte, offset Pointer) (out []int64) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceUI8Read(memory []byte, offset Pointer) (out []uint8) {
+func SliceUI8Read(memory []byte, offset CxMemoryAddress) (out []uint8) {
 	count := IntToPtrCast(len(memory))
 	if count > 0 {
 		out = make([]uint8, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = UI8Read(memory, i)
 		}
 	}
@@ -241,11 +241,11 @@ func SliceUI8Read(memory []byte, offset Pointer) (out []uint8) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceUI16Read(memory []byte, offset Pointer) (out []uint16) {
+func SliceUI16Read(memory []byte, offset CxMemoryAddress) (out []uint16) {
 	count := IntToPtrCast(len(memory) / 2)
 	if count > 0 {
 		out = make([]uint16, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = UI16Read(memory, i*2)
 		}
 	}
@@ -253,22 +253,22 @@ func SliceUI16Read(memory []byte, offset Pointer) (out []uint16) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceUI32Read(memory []byte, offset Pointer) (out []uint32) {
+func SliceUI32Read(memory []byte, offset CxMemoryAddress) (out []uint32) {
 	count := IntToPtrCast(len(memory) / 4)
 	if count > 0 {
 		out = make([]uint32, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = UI32Read(memory, i*4)
 		}
 	}
 	return
 }
 
-func SliceUI64Read(memory []byte, offset Pointer) (out []uint64) {
+func SliceUI64Read(memory []byte, offset CxMemoryAddress) (out []uint64) {
 	count := IntToPtrCast(len(memory) / 8)
 	if count > 0 {
 		out = make([]uint64, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = UI64Read(memory, i*8)
 		}
 	}
@@ -276,11 +276,11 @@ func SliceUI64Read(memory []byte, offset Pointer) (out []uint64) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceF32Read(memory []byte, offset Pointer) (out []float32) {
+func SliceF32Read(memory []byte, offset CxMemoryAddress) (out []float32) {
 	count := IntToPtrCast(len(memory) / 4)
 	if count > 0 {
 		out = make([]float32, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = F32Read(memory, i*4)
 		}
 	}
@@ -288,22 +288,22 @@ func SliceF32Read(memory []byte, offset Pointer) (out []float32) {
 }
 
 // VIOLATION VMALLOC-012: copies a slice into a new Go slice, for the boundary opcodes only, #407.
-func SliceF64Read(memory []byte, offset Pointer) (out []float64) {
+func SliceF64Read(memory []byte, offset CxMemoryAddress) (out []float64) {
 	count := IntToPtrCast(len(memory) / 8)
 	if count > 0 {
 		out = make([]float64, count)
-		for i := Pointer(0); i < count; i++ {
+		for i := CxMemoryAddress(0); i < count; i++ {
 			out[i] = F64Read(memory, i*8)
 		}
 	}
 	return
 }
 
-func SliceByteGet(memory []byte, offset Pointer, sizeBytes Pointer) []byte {
+func SliceByteGet(memory []byte, offset CxMemoryAddress, sizeBytes CxMemoryAddress) []byte {
 	return memory[offset : offset+sizeBytes]
 }
 
-func BoolWrite(memory []byte, offset Pointer, boolean bool) {
+func BoolWrite(memory []byte, offset CxMemoryAddress, boolean bool) {
 	if boolean {
 		memory[offset] = 1
 	} else {
@@ -311,23 +311,23 @@ func BoolWrite(memory []byte, offset Pointer, boolean bool) {
 	}
 }
 
-func I8Write(mem []byte, offset Pointer, v int8) {
+func I8Write(mem []byte, offset CxMemoryAddress, v int8) {
 	mem[offset] = byte(v)
 }
 
-func I16Write(mem []byte, offset Pointer, v int16) {
+func I16Write(mem []byte, offset CxMemoryAddress, v int16) {
 	mem[offset] = byte(v)
 	mem[offset+1] = byte(v >> 8)
 }
 
-func I32Write(mem []byte, offset Pointer, v int32) {
+func I32Write(mem []byte, offset CxMemoryAddress, v int32) {
 	mem[offset] = byte(v)
 	mem[offset+1] = byte(v >> 8)
 	mem[offset+2] = byte(v >> 16)
 	mem[offset+3] = byte(v >> 24)
 }
 
-func I64Write(mem []byte, offset Pointer, v int64) {
+func I64Write(mem []byte, offset CxMemoryAddress, v int64) {
 	mem[offset] = byte(v)
 	mem[offset+1] = byte(v >> 8)
 	mem[offset+2] = byte(v >> 16)
@@ -338,23 +338,23 @@ func I64Write(mem []byte, offset Pointer, v int64) {
 	mem[offset+7] = byte(v >> 56)
 }
 
-func UI8Write(mem []byte, offset Pointer, v uint8) {
+func UI8Write(mem []byte, offset CxMemoryAddress, v uint8) {
 	mem[offset] = v
 }
 
-func UI16Write(mem []byte, offset Pointer, v uint16) {
+func UI16Write(mem []byte, offset CxMemoryAddress, v uint16) {
 	mem[offset] = byte(v)
 	mem[offset+1] = byte(v >> 8)
 }
 
-func UI32Write(memory []byte, offset Pointer, integer uint32) {
+func UI32Write(memory []byte, offset CxMemoryAddress, integer uint32) {
 	memory[offset] = byte(integer)
 	memory[offset+1] = byte(integer >> 8)
 	memory[offset+2] = byte(integer >> 16)
 	memory[offset+3] = byte(integer >> 24)
 }
 
-func UI64Write(memory []byte, offset Pointer, integer uint64) {
+func UI64Write(memory []byte, offset CxMemoryAddress, integer uint64) {
 	memory[offset] = byte(integer)
 	memory[offset+1] = byte(integer >> 8)
 	memory[offset+2] = byte(integer >> 16)
@@ -365,7 +365,7 @@ func UI64Write(memory []byte, offset Pointer, integer uint64) {
 	memory[offset+7] = byte(integer >> 56)
 }
 
-func F32Write(mem []byte, offset Pointer, f float32) {
+func F32Write(mem []byte, offset CxMemoryAddress, f float32) {
 	v := math.Float32bits(f)
 	mem[offset] = byte(v)
 	mem[offset+1] = byte(v >> 8)
@@ -373,7 +373,7 @@ func F32Write(mem []byte, offset Pointer, f float32) {
 	mem[offset+3] = byte(v >> 24)
 }
 
-func F64Write(mem []byte, offset Pointer, f float64) {
+func F64Write(mem []byte, offset CxMemoryAddress, f float64) {
 	v := math.Float64bits(f)
 	mem[offset] = byte(v)
 	mem[offset+1] = byte(v >> 8)
@@ -385,17 +385,17 @@ func F64Write(mem []byte, offset Pointer, f float64) {
 	mem[offset+7] = byte(v >> 56)
 }
 
-func SliceByteWrite(memory []byte, offset Pointer, byts []byte) {
+func SliceByteWrite(memory []byte, offset CxMemoryAddress, byts []byte) {
 	// TODO:PTR use copy()
 	count := IntToPtrCast(len(byts))
-	for c := Pointer(0); c < count; c++ {
+	for c := CxMemoryAddress(0); c < count; c++ {
 		memory[offset+c] = byts[c]
 	}
 }
 
 // TotalLength returns the number of elements in an array with the given lengths.
-func TotalLength(lengths []Pointer) Pointer {
-	total := Pointer(1)
+func TotalLength(lengths []CxMemoryAddress) CxMemoryAddress {
+	total := CxMemoryAddress(1)
 	for _, i := range lengths {
 		total *= i
 	}
@@ -410,7 +410,7 @@ var definitionNames = definitionNamesMake()
 func definitionNamesMake() [][]byte {
 	names := make([][]byte, len(definitions))
 	for i, definition := range definitions {
-		names[i] = []byte(definition.typeName)
+		names[i] = []byte(definition.cxTypeDescriptionName)
 		names[i] = names[i][:len(names[i]):len(names[i])]
 	}
 	return names

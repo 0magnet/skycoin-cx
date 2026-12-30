@@ -35,7 +35,7 @@ func buildImage(options buildOptions) int {
 	}
 	for _, library := range [...]int{opcodetable.LibraryCodeFile, opcodetable.LibraryCodeNet, opcodetable.LibraryCodeCompiler, opcodetable.LibraryCodeHostAbi, opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous} {
 		if image.ImageOperationsEnabled.OpcodeSetLibraryAny(library) {
-			return buildFail(fmt.Sprintf("the program uses the %s library, which cx-core-image does not link", opcodetable.LibraryTable[library-1].LibraryName))
+			return buildFail(fmt.Sprintf("the program uses the %s library, which cx-core-image does not link", opcodetable.LibraryTable[library-1].LibraryDefinitionName))
 		}
 	}
 	if buildLlvmOpcodeUsed(&image, ir.OpcodeHostAbi) {

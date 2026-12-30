@@ -13,7 +13,7 @@ type CXTypeSignatureArray struct {
 	// 2-dimensional array [x y]
 	// 3-dimensional array [x y z]
 	// VIOLATION VMSIZE-014: a slice read for every array and slice operand, #418.
-	Lengths []valuetypes.Pointer
+	Lengths []valuetypes.CxMemoryAddress
 
 	// Index of the element which
 	// we want to access.

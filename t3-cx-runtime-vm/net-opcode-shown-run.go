@@ -13,7 +13,7 @@ func (machine *Machine) netOpcodeShownRun(op ir.Opcode, offset uint32) bool {
 	code := runstate.CxRunStateCodeHostCommandExecute
 	switch op {
 	case ir.OpcodeNetUpdate:
-		if valuetypes.I32Read(machine.MachineMemory, valuetypes.Pointer(offset)) != 0 {
+		if valuetypes.I32Read(machine.MachineMemory, valuetypes.CxMemoryAddress(offset)) != 0 {
 			code = runstate.CxRunStateCodeHostAnswerWait
 		}
 	case ir.OpcodeNetReadyCount, ir.OpcodeNetReadyNext, ir.OpcodeNetClock:

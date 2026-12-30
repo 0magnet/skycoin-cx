@@ -8,7 +8,7 @@ import (
 // offset, flagged with EscapeOffsetFlag when the local escaped, and a
 // global root an address. CollectionRootInner is added after the frame address.
 type CollectionRoot struct {
-	CollectionRootOffset valuetypes.Pointer
-	CollectionRootInner  valuetypes.Pointer
+	CollectionRootOffset valuetypes.CxMemoryAddress
+	CollectionRootInner  valuetypes.CxMemoryAddress
 	CollectionRootType   *ReferenceLayout
 }

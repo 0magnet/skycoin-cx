@@ -167,7 +167,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 		// TODO: implement correct way when it is possible
 		// temporarily return back to cx arg deprecate
 		_, arg := ast.ArgumentMake(prgrm, prevExpressionOutputTypeSig.NameGid, CurrentFile, LineNo) // fix: line numbers in errors sometimes report +1 or -1. Issue #195
-		arg.TypeSet(valuetypes.IDENTIFIER)
+		arg.TypeSet(valuetypes.CxTypeCodeIdentifier)
 		arg.NameGid = prevExpressionOutputTypeSig.NameGid
 		arg.Package = prevExpressionOutputTypeSig.Package
 		arg.PassBy = prevExpressionOutputTypeSig.PassBy
@@ -325,7 +325,7 @@ func PostfixExpressionArray(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 //		typeCode - type code of the native expression.
 //	 opStrCode - name of the function to be called that belongs to the native
 //					expression.
-func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.Code, opStrCode ast.CXNameText) []ast.CXExpression {
+func PostfixExpressionNative(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, opStrCode ast.CXNameText) []ast.CXExpression {
 	// these will always be native functions
 	native, ok := prgrm.CXProgramNativeFind(&ast.NativeNames, prgrm.CXProgramNameIntern(ast.CXNameText(typeCode.TypeName())), stringpool.StringGidNil, prgrm.CXProgramNameIntern(opStrCode))
 	var builtinName opcodetable.CXBuiltinName
@@ -833,7 +833,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			CompileErrorStatementFailureAdd(prgrm, err)
 			return nil
 		}
-		leftExprField.TypeSet(valuetypes.IDENTIFIER)
+		leftExprField.TypeSet(valuetypes.CxTypeCodeIdentifier)
 		leftExprField.PackageSet(leftPkg)
 		leftExprFieldIdx := ast.CXArgumentIndex(leftExprField.Index)
 
@@ -849,7 +849,7 @@ func PostfixExpressionField(prgrm *ast.CXProgram, prevExprs []ast.CXExpression, 
 			// temporarily return back to cx arg deprecate
 			// since the arg will become a struct
 			_, arg := ast.ArgumentMake(prgrm, leftExprOutputTypeSig.NameGid, CurrentFile, LineNo) // fix: line numbers in errors sometimes report +1 or -1. Issue #195
-			arg.TypeSet(valuetypes.IDENTIFIER)
+			arg.TypeSet(valuetypes.CxTypeCodeIdentifier)
 			arg.NameGid = leftExprOutputTypeSig.NameGid
 			arg.Package = leftExprOutputTypeSig.Package
 			arg.PassBy = leftExprOutputTypeSig.PassBy
@@ -942,7 +942,7 @@ func methodCallResultAdd(prgrm *ast.CXProgram, callOp *ast.CXAtomicOperator) str
 	}
 	fn.LocalVariableNameAdd(resultName)
 	_, resultArgument := ast.ArgumentMake(prgrm, resultName, CurrentFile, LineNo)
-	resultArgument.Type = valuetypes.UNDEFINED
+	resultArgument.Type = valuetypes.CxTypeCodeUndefined
 	resultArgument.Package = ast.CXPackageIndex(pkg.Index)
 	resultArgument.PreviouslyDeclared = true
 	callOp.OutputAdd(prgrm, ast.CXTypeSignatureOfCXArgDeprecateAlloc(prgrm, resultArgument))
@@ -1028,7 +1028,7 @@ func argumentCopy(prgrm *ast.CXProgram, arg *ast.CXArgument) *ast.CXArgument {
 	index, argDetails := argCopy.Index, argCopy.ArgDetails
 	*argCopy = *arg
 	argCopy.Index, argCopy.ArgDetails = index, argDetails
-	argCopy.Lengths = append([]valuetypes.Pointer(nil), arg.Lengths...)
+	argCopy.Lengths = append([]valuetypes.CxMemoryAddress(nil), arg.Lengths...)
 	argCopy.DereferenceOperations = append([]int(nil), arg.DereferenceOperations...)
 	argCopy.DeclarationSpecifiers = append([]int(nil), arg.DeclarationSpecifiers...)
 	argCopy.Indexes = make([]ast.CXTypeSignatureIndex, len(arg.Indexes))
@@ -1053,9 +1053,9 @@ func postfixCallResultArgument(prgrm *ast.CXProgram, sig *ast.CXTypeSignature) *
 		return prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(sig.Meta))
 	}
 	strct := prgrm.CXTypeSignatureStructFromArrayGet(sig.Meta).StructType
-	arg := &ast.CXArgument{Type: valuetypes.STRUCT, StructType: strct, SizeBytes: strct.StructSizeGet(prgrm), DeclarationSpecifiers: []int{opcodetable.DeclarationStruct}}
+	arg := &ast.CXArgument{Type: valuetypes.CxTypeCodeStruct, StructType: strct, SizeBytes: strct.StructSizeGet(prgrm), DeclarationSpecifiers: []int{opcodetable.DeclarationStruct}}
 	if sig.Type == ast.TypePointerStruct {
-		arg.Type, arg.PointerTargetType, arg.SizeBytes = valuetypes.POINTER, valuetypes.STRUCT, valuetypes.PointerSizeBytes
+		arg.Type, arg.PointerTargetType, arg.SizeBytes = valuetypes.CxTypeCodePointer, valuetypes.CxTypeCodeStruct, valuetypes.PointerSizeBytes
 		arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationPointer)
 	}
 	return arg

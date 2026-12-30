@@ -363,11 +363,11 @@ func lowerCompareChild(t *testing.T, program string) {
 		result := lowerCompareResult{Stage: lowerCompareStageOutside}
 		for _, failure := range failures {
 			entry := lowerCompareFailure{
-				Function: string(astbuild.AST.CXProgramNameText(astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(astbuild.AST.CXProgramFunctionSlotGid(failure.FailureFunction)).NameGid)),
-				Reason:   string(lower.ReasonNames[failure.FailureReason]),
+				Function: string(astbuild.AST.CXProgramNameText(astbuild.AST.CxIrState.CXFunctionMng.CXFunctionReadFof(astbuild.AST.CXProgramFunctionSlotGid(failure.CxIrFunctionLowerFailureFunction)).NameGid)),
+				Reason:   string(lower.ReasonNames[failure.CxIrFunctionLowerFailureReason]),
 			}
-			if failure.FailureReason == lower.ReasonOpcodeOutsideSubset {
-				row, _ := opcodetable.OpcodeLifecycleLiveByCode(int(failure.FailureOpcode))
+			if failure.CxIrFunctionLowerFailureReason == lower.ReasonOpcodeOutsideSubset {
+				row, _ := opcodetable.OpcodeLifecycleLiveByCode(int(failure.CxIrFunctionLowerFailureOpcode))
 				entry.Opcode = string(row.BuiltinName)
 			}
 			result.Failures = append(result.Failures, entry)

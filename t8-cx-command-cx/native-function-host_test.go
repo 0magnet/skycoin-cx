@@ -21,7 +21,7 @@ func TestFunctionalNativeFunctionHost(t *testing.T) {
 		if code != nativeHostCode {
 			return nil
 		}
-		return &ast.CXNativeFunction{Opcode: code, Inputs: []*ast.CXArgument{ast.Param(valuetypes.I32)}, Outputs: []*ast.CXArgument{ast.Param(valuetypes.I32)}}
+		return &ast.CXNativeFunction{Opcode: code, Inputs: []*ast.CXArgument{ast.Param(valuetypes.CxTypeCodeI32)}, Outputs: []*ast.CXArgument{ast.Param(valuetypes.CxTypeCodeI32)}}
 	}
 	defer func() { ast.NativeFunctionHost = nil }()
 	if !ast.NativeLinked(nativeHostCode) || ast.NativeLinked(nativeHostCode+1) {

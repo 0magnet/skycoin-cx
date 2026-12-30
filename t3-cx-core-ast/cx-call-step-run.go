@@ -11,7 +11,7 @@ import (
 func stepReturnRun(prgrm *CXProgram, call *CXCall) error {
 	// going back to the previous call
 	prgrm.CallStackTop--
-	if !prgrm.CallStackTop.Valid() {
+	if !prgrm.CallStackTop.CxMemoryAddressValidCheckFof() {
 		// then the program finished
 		prgrm.ProgramHalted = true
 		return nil
@@ -69,7 +69,7 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 	// Now an arena getter, site S0101.
 	cxAtomicOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(cxAtomicOpOutputs[0])
 	outputSizeBytes := cxAtomicOutputTypeSig.SizeGet(prgrm, false)
-	var offset valuetypes.Pointer
+	var offset valuetypes.CxMemoryAddress
 	if cxAtomicOutputTypeSig.Type == TypeCXArgumentDeprecate {
 		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
 		// Now an arena getter, site S1630.
@@ -99,7 +99,7 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 		EscapedAllocate(prgrm, newFP, offset, escapedSize(prgrm, cxAtomicOutputTypeSig))
 		return nil
 	}
-	for c := valuetypes.Pointer(0); c < outputSizeBytes; c++ {
+	for c := valuetypes.CxMemoryAddress(0); c < outputSizeBytes; c++ {
 		prgrm.Memory[newFP+offset+c] = 0
 	}
 
@@ -118,7 +118,7 @@ func nativeShownRun(prgrm *CXProgram, callee *CXFunction, inputValues []CXValue,
 	prgrm.CxRunState.CxRunStateCodeSet(previous)
 }
 
-func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOperator, callee *CXFunction, inputScratch *[]CXValue, outputScratch *[]CXValue, fp valuetypes.Pointer) error {
+func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOperator, callee *CXFunction, inputScratch *[]CXValue, outputScratch *[]CXValue, fp valuetypes.CxMemoryAddress) error {
 	inputs := cxAtomicOp.InputsGet(prgrm)
 	inputCount := len(inputs)
 	// VIOLATION VMALLOC-002: grows the operand buffers only when RunBuffersPrepare
@@ -144,8 +144,8 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 		inputValue.TypeSignature = inputTypeSignature
 		if inputTypeSignature.Type == TypeAtomic {
 			// What SizeGet, FinalOffsetGet and TypeGet give an atomic operand (#417).
-			code := valuetypes.Code(inputTypeSignature.Meta)
-			inputValue.SizeBytes = code.Size()
+			code := valuetypes.CxTypeCode(inputTypeSignature.Meta)
+			inputValue.SizeBytes = code.CxTypeCodeSizeInBytesReadFof()
 			inputValue.Offset = frameAddress(prgrm, fp, inputTypeSignature.Offset)
 			inputValue.Type = code
 		} else if inputTypeSignature.Type == TypeCXArgumentDeprecate {
@@ -156,7 +156,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 			inputValue.SizeBytes = ArgSizeGet(prgrm, input)
 			inputValue.Offset = FinalOffsetGet(prgrm, fp, input, inputTypeSignature)
 			inputValue.Type = input.Type
-			if input.Type == valuetypes.POINTER {
+			if input.Type == valuetypes.CxTypeCodePointer {
 				inputValue.Type = input.PointerTargetType
 			}
 		} else {
@@ -179,8 +179,8 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 		inputValue.TypeSignature = outputTypeSignature
 		if outputTypeSignature.Type == TypeAtomic {
 			// What SizeGet, FinalOffsetGet and TypeGet give an atomic operand (#417).
-			code := valuetypes.Code(outputTypeSignature.Meta)
-			inputValue.SizeBytes = code.Size()
+			code := valuetypes.CxTypeCode(outputTypeSignature.Meta)
+			inputValue.SizeBytes = code.CxTypeCodeSizeInBytesReadFof()
 			inputValue.Offset = frameAddress(prgrm, fp, outputTypeSignature.Offset)
 			inputValue.Type = code
 		} else if outputTypeSignature.Type == TypeCXArgumentDeprecate {
@@ -190,7 +190,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 			inputValue.SizeBytes = ArgSizeGet(prgrm, output)
 			inputValue.Offset = FinalOffsetGet(prgrm, fp, output, outputTypeSignature)
 			inputValue.Type = output.Type
-			if output.Type == valuetypes.POINTER {
+			if output.Type == valuetypes.CxTypeCodePointer {
 				inputValue.Type = output.PointerTargetType
 			}
 		} else {
@@ -225,7 +225,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 	return nil
 }
 
-func stepCallRun(prgrm *CXProgram, inputs []CXTypeSignatureIndex, calleeGid CXFunctionGid, callee *CXFunction, fp valuetypes.Pointer) error {
+func stepCallRun(prgrm *CXProgram, inputs []CXTypeSignatureIndex, calleeGid CXFunctionGid, callee *CXFunction, fp valuetypes.CxMemoryAddress) error {
 	//TODO: Is this only called for user defined functions?
 	/*
 	   It was not a native, so we need to create another call
@@ -238,7 +238,7 @@ func stepCallRun(prgrm *CXProgram, inputs []CXTypeSignatureIndex, calleeGid CXFu
 
 	// The inputs are copied before the push, so an error in one stops the
 	// caller, as it does on vm.
-	for c := valuetypes.Pointer(0); c < callee.FrameSizeBytes; c++ {
+	for c := valuetypes.CxMemoryAddress(0); c < callee.FrameSizeBytes; c++ {
 		prgrm.Memory[newFP+c] = 0
 	}
 
@@ -401,7 +401,7 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, inputScratch *[]CXVal
 // of cxAtomicOp, by calling the function whose CXFunctionGid f holds with
 // the other inputs (skycoin-cx#895). The return step writes the results to
 // the outputs of cxAtomicOp as for any call.
-func stepFunctionValueCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, fp valuetypes.Pointer) error {
+func stepFunctionValueCallRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator, fp valuetypes.CxMemoryAddress) error {
 	inputs := cxAtomicOp.InputsGet(prgrm)
 	valueOffset := FinalOffsetGet(prgrm, fp, nil, prgrm.CXTypeSignatureFromArrayGet(inputs[0]))
 	if prgrm.RuntimeFaultRaised() {

@@ -166,7 +166,7 @@ func (reader *compileTimeIfReader) builtinRead(builtin compileTimeIfBuiltinCode)
 		return argument, fmt.Sprintf("cx.LibraryEnabled(%q) names no library", argument.valueUnquotedText)
 	}
 	prgrm := reader.pass.program
-	enabled := !target.CompileTargetHostIndependent && (prgrm.ProgramLibrariesEnabled[library.LibraryCode] || prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library.LibraryCode))
+	enabled := !target.CompileTargetHostIndependent && (prgrm.ProgramLibrariesEnabled[library.LibraryDefinitionCode] || prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAny(library.LibraryDefinitionCode))
 	return compileTimeIfValue{valueKind: compileTimeIfKindBool, valueTruth: enabled}, ""
 }
 

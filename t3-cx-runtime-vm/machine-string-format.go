@@ -29,7 +29,7 @@ func (machine *Machine) strConcatenate(a uint32, b uint32, c uint32) Stop {
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	valuetypes.ObjectSizeWrite(mem, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 	payload := mem[heapObjectAddress+uint32(valuetypes.ObjectHeaderSizeBytes) : heapObjectAddress+uint32(objectSizeBytes)]
 	copy(payload[copy(payload, first):], second)
 	wPointer(mem, c, heapObjectAddress)
@@ -53,12 +53,12 @@ func (machine *Machine) formatAppend(text []byte) {
 func (machine *Machine) strOfFormat(c uint32) Stop {
 	formatSizeBytes := machine.machineFormatSizeBytes
 	machine.machineFormatSizeBytes = 0
-	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.Pointer(formatSizeBytes)
-	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, valuetypes.Pointer(formatSizeBytes))
+	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.CxMemoryAddress(formatSizeBytes)
+	heapObjectAddress, allocated := machine.heapAllocate(objectSizeBytes, valuetypes.CxMemoryAddress(formatSizeBytes))
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	valuetypes.ObjectSizeWrite(machine.MachineMemory, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 	wPointer(machine.MachineMemory, c, heapObjectAddress)
 	return stopSlow
 }
@@ -86,7 +86,7 @@ func (machine *Machine) sliceOfStr(a uint32, c uint32) Stop {
 	if !allocated {
 		return machine.slowStop(StopHeapExhausted)
 	}
-	valuetypes.ObjectSizeWrite(mem, valuetypes.Pointer(heapObjectAddress), objectSizeBytes)
+	valuetypes.ObjectSizeWrite(mem, valuetypes.CxMemoryAddress(heapObjectAddress), objectSizeBytes)
 	wPointer(mem, heapObjectAddress+header, uint32(count))
 	wPointer(mem, heapObjectAddress+header+machinePointerSizeBytes, uint32(count))
 	copy(mem[heapObjectAddress+header+uint32(opcodetable.SliceHeaderSizeBytes):], strText)

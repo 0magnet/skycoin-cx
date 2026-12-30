@@ -8,7 +8,7 @@ import (
 // every function body is compiled, at AffordanceLiteralOffset of the data
 // segment, so that var can name a variable declared after the literal.
 type AffordanceLiteral struct {
-	AffordanceLiteralOffset    valuetypes.Pointer
+	AffordanceLiteralOffset    valuetypes.CxMemoryAddress
 	AffordanceLiteralPackage   CXPackageIndex
 	AffordanceLiteralFile      SourceFileGid
 	AffordanceLiteralClauses   [AffordanceClauseCount]AffordanceClauseArgument

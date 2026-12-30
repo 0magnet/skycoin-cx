@@ -110,9 +110,9 @@ var (
 func TestFunctionalProgramRunExtensionBesideNet(t *testing.T) {
 	programRunExtensionBlock = make(chan struct{})
 	programRunExtensionRegisterOnce.Do(func() {
-		if err := extension.LibraryRegister(extension.Library{LibraryName: "toyblock", LibraryRunEnd: func() { programRunExtensionRunEnds.Add(1) }, LibraryFunctions: []extension.Function{{
-			FunctionName: "toyblock.Wait",
-			FunctionRun: func(*ast.CXProgram, []ast.CXValue, []ast.CXValue) {
+		if err := extension.LibraryRegisterFon(extension.RegisteredLibraryDefinition{RegisteredLibraryDefinitionName: "toyblock", RegisteredLibraryDefinitionRunEnd: func() { programRunExtensionRunEnds.Add(1) }, RegisteredLibraryDefinitionFunctions: []extension.RegisteredFunctionDefinition{{
+			RegisteredFunctionDefinitionName: "toyblock.Wait",
+			RegisteredFunctionDefinitionRun: func(*ast.CXProgram, []ast.CXValue, []ast.CXValue) {
 				programRunExtensionRunning <- struct{}{}
 				<-programRunExtensionBlock
 			},

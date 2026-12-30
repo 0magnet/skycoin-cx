@@ -32,7 +32,7 @@ func derefOpFound(arg *ast.CXArgument, spec int) bool {
 // for them. The caller takes the argument or releases it. A str
 // literal points to itself, storage being the zero value of a variable,
 // whose pointer stays nil.
-func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, storage bool) *ast.CXArgument {
+func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, byts []byte, storage bool) *ast.CXArgument {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		CompileErrorStatementFailureAdd(prgrm, err)
@@ -45,10 +45,10 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 
 	sizeBytes := valuetypes.IntToPtrCast(len(byts))
 
-	arg.SizeBytes = typeCode.Size()
+	arg.SizeBytes = typeCode.CxTypeCodeSizeInBytesReadFof()
 	arg.Offset = prgrm.Data.SizeBytes + prgrm.Data.StartsAt
 
-	if arg.Type == valuetypes.STR {
+	if arg.Type == valuetypes.CxTypeCodeText {
 		arg.SizeBytes = valuetypes.PointerSizeBytes
 		if !storage {
 			valuetypes.PtrWrite(byts, 0, arg.Offset)
@@ -63,10 +63,10 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 	// equal to `minHeapSize()` that is allocated after the data segment.
 	memorySizeBytes := valuetypes.IntToPtrCast(len(prgrm.Memory))
 	if (sizeBytes + prgrm.Data.SizeBytes + prgrm.Data.StartsAt) > memorySizeBytes {
-		var i valuetypes.Pointer
+		var i valuetypes.CxMemoryAddress
 		// First we need to fill the remaining free bytes in
 		// the current `prgrm.Memory` slice.
-		for i = valuetypes.Pointer(0); i < memorySizeBytes-(prgrm.Data.SizeBytes+prgrm.Data.StartsAt); i++ {
+		for i = valuetypes.CxMemoryAddress(0); i < memorySizeBytes-(prgrm.Data.SizeBytes+prgrm.Data.StartsAt); i++ {
 			prgrm.Memory[prgrm.Data.SizeBytes+prgrm.Data.StartsAt+i] = byts[i]
 		}
 		// Then we append the bytes that didn't fit.
@@ -83,7 +83,7 @@ func PrimaryWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, s
 }
 
 // PrimaryWrite writes those bytes to prgrm.Data and returns a []CXExpression.
-func PrimaryExpressionsWrite(prgrm *ast.CXProgram, typeCode valuetypes.Code, byts []byte, sliceTyped bool) []ast.CXExpression {
+func PrimaryExpressionsWrite(prgrm *ast.CXProgram, typeCode valuetypes.CxTypeCode, byts []byte, sliceTyped bool) []ast.CXExpression {
 	pkg, err := prgrm.CurrentPackageGet()
 	if err != nil {
 		CompileErrorStatementFailureAdd(prgrm, err)
@@ -123,7 +123,7 @@ func primaryIdentifierExpressions(prgrm *ast.CXProgram, identGid stringpool.Stri
 	}
 
 	_, arg := ast.ArgumentMake(prgrm, identGid, CurrentFile, LineNo) // fix: line numbers in errors sometimes report +1 or -1. Issue #195
-	arg.TypeSet(valuetypes.IDENTIFIER)
+	arg.TypeSet(valuetypes.CxTypeCodeIdentifier)
 	arg.Package = ast.CXPackageIndex(pkg.Index)
 
 	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
@@ -160,7 +160,7 @@ func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 		// Now an arena getter, site S1085.
 		input := prgrm.CXTypeSignatureFromArrayGet(inputIdx)
 
-		var inpType valuetypes.Code
+		var inpType valuetypes.CxTypeCode
 
 		var inp *ast.CXArgument
 		if input.Type == ast.TypeCXArgumentDeprecate {
@@ -169,7 +169,7 @@ func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 			inp = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(input.Meta))
 
 			inpType = inp.Type
-			if inp.Type == valuetypes.POINTER {
+			if inp.Type == valuetypes.CxTypeCodePointer {
 				inpType = inp.PointerTargetType
 			}
 		} else {
@@ -177,7 +177,7 @@ func ArgsAllBasicTypes(prgrm *ast.CXProgram, expr *ast.CXExpression) bool {
 		}
 
 		// TODO: Check why STR is considered as basic type.
-		if !inpType.Primitive() && inpType != valuetypes.STR {
+		if !inpType.CxTypeCodePrimitiveCheckFof() && inpType != valuetypes.CxTypeCodeText {
 			return false
 		}
 	}

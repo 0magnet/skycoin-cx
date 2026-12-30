@@ -19,8 +19,8 @@ var libraryBuiltInRegisterOnce sync.Once
 // sys/js.
 func libraryBuiltInRegister() {
 	libraryBuiltInRegisterOnce.Do(func() {
-		for _, library := range append([]extension.Library{gostd.GoStandardLibraryMakeFof()}, libraryPlatformLibraries()...) {
-			if err := extension.LibraryRegister(library); err != nil {
+		for _, library := range append([]extension.RegisteredLibraryDefinition{gostd.GoStandardLibraryMakeFof()}, libraryPlatformLibraries()...) {
+			if err := extension.LibraryRegisterFon(library); err != nil {
 				fmt.Fprintf(os.Stderr, "cx: %s\n", err)
 				os.Exit(valuetypes.CXInternalError)
 			}

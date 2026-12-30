@@ -12,12 +12,12 @@ type ReferenceLayout struct {
 	// it holds no references.
 	ReferenceLayoutElement *ReferenceLayout
 	// ReferenceLayoutElementSizeBytes is the size of a slice or array element.
-	ReferenceLayoutElementSizeBytes valuetypes.Pointer
+	ReferenceLayoutElementSizeBytes valuetypes.CxMemoryAddress
 	// ReferenceLayoutElementCount is the length of an array.
-	ReferenceLayoutElementCount valuetypes.Pointer
+	ReferenceLayoutElementCount valuetypes.CxMemoryAddress
 	// ReferenceLayoutFields are the fields of a struct that hold references.
 	ReferenceLayoutFields []ReferenceLayoutField
 	// ReferenceLayoutIndex is the position of a pointer or slice type in
 	// CollectionScratchMemoryTypes plus one, set by CollectionScratchMemoryTypeAddFon. 0 is not added.
-	ReferenceLayoutIndex valuetypes.Pointer
+	ReferenceLayoutIndex valuetypes.CxMemoryAddress
 }

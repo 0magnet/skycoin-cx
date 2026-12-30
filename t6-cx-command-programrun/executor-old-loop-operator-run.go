@@ -29,15 +29,15 @@ func executorOldLoopOperatorRunner(prgrm *ast.CXProgram) vm.OldLoopOperatorRunne
 		heapStart := uint64(ir.ImageDataEnd(image))
 		memory, heap, stackPointer := prgrm.Memory, prgrm.Heap, prgrm.Stack.Pointer
 		call, callStackTop := prgrm.CallStack[0], prgrm.CallStackTop
-		prgrm.CallStack[0] = ast.CXCall{Function: prgrm.CXProgramFunctionSlotGid(machine.MachineFunction), ExpressionIndex: int(expressionIndex), FramePointer: valuetypes.Pointer(machine.MachineFramePointer)}
+		prgrm.CallStack[0] = ast.CXCall{Function: prgrm.CXProgramFunctionSlotGid(machine.MachineFunction), ExpressionIndex: int(expressionIndex), FramePointer: valuetypes.CxMemoryAddress(machine.MachineFramePointer)}
 		prgrm.CallStackTop = 0
 		prgrm.Memory = machine.MachineMemory[: heapStart+uint64(machine.MachineHeapSizeBytes) : heapStart+uint64(image.ImageHeapSizeBytes)]
 		prgrm.Heap.Pointer = machine.MachineHeapPointer
 		prgrm.Heap.SizeBytes = machine.MachineHeapSizeBytes
 		prgrm.Heap.Pressure = machine.MachineHeapPressure
-		prgrm.Heap.Max = valuetypes.Pointer(image.ImageHeapSizeBytes)
-		prgrm.Stack.Pointer = valuetypes.Pointer(machine.MachineStackPointer)
-		ast.AtomicOperatorNativeRun(prgrm, int(atomicOperatorIndex), valuetypes.Pointer(machine.MachineFramePointer))
+		prgrm.Heap.Max = valuetypes.CxMemoryAddress(image.ImageHeapSizeBytes)
+		prgrm.Stack.Pointer = valuetypes.CxMemoryAddress(machine.MachineStackPointer)
+		ast.AtomicOperatorNativeRun(prgrm, int(atomicOperatorIndex), valuetypes.CxMemoryAddress(machine.MachineFramePointer))
 		machine.MachineHeapPointer = prgrm.Heap.Pointer
 		machine.MachineHeapSizeBytes = prgrm.Heap.SizeBytes
 		machine.MachineHeapPressure = prgrm.Heap.Pressure
