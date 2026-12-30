@@ -38,7 +38,7 @@ func TestFunctionalRuntimeFaultRegexpPoolFull(t *testing.T) {
 	if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
 		t.Fatalf("run returned %v, want a recorded runtime error", err)
 	}
-	record := prgrm.RuntimeError
+	record := prgrm.ProgramRun.CxIrRunRuntimeError
 	if !record.RuntimeErrorRecordRaised || record.RuntimeErrorRecordBackstop || record.RuntimeErrorRecordCode != valuetypes.CXRuntimeError {
 		t.Fatalf("runtime error %+v, want CXRuntimeError raised without the backstop", record)
 	}
@@ -58,8 +58,8 @@ func TestFunctionalRuntimeFaultRegexpPoolFullExistingExpression(t *testing.T) {
 	prgrm := compileState.CxCompileStateAst
 	var runError error
 	printed := captureStdout(t, func() { runError = interpreter.RunCompiled(prgrm, 0, nil) })
-	if runError != nil || !prgrm.RuntimeError.RuntimeErrorRecordRaised {
-		t.Fatalf("run returned %v, runtime error %+v, want a recorded runtime error", runError, prgrm.RuntimeError)
+	if runError != nil || !prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
+		t.Fatalf("run returned %v, runtime error %+v, want a recorded runtime error", runError, prgrm.ProgramRun.CxIrRunRuntimeError)
 	}
 	if !strings.Contains(printed, "existing compiled\n") || strings.Contains(printed, "new compiled") {
 		t.Fatalf("printed %q, want the existing expression compiled and the new one refused", printed)

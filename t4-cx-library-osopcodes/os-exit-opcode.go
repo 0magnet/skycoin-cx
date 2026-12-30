@@ -8,6 +8,6 @@ import (
 
 // OpOsCxIrRunExitFon is os.CxIrRunExitFon. It ends the run and never the process.
 func OpOsCxIrRunExitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramTerminal.ScreenRawSet(false)
+	prgrm.ProgramRun.CxIrRunTerminal.ScreenRawSet(false)
 	prgrm.ProgramExitHalt(inputs[0].I32Get(prgrm))
 }

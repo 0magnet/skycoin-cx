@@ -14,9 +14,9 @@ import (
 // VIOLATION VMALLOC-018: reads a line into Go memory, #407.
 func OpReadStdin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var line []byte
-	if prgrm.ProgramStdin != nil {
+	if prgrm.ProgramRun.CxIrRunStdin != nil {
 		var err error
-		line, err = prgrm.ProgramStdin.ReadBytes('\n')
+		line, err = prgrm.ProgramRun.CxIrRunStdin.ReadBytes('\n')
 		if err != nil && err != io.EOF {
 			ast.RuntimeFaultRaise(prgrm, valuetypes.CXInternalError)
 			return

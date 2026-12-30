@@ -17,10 +17,10 @@ import (
 
 // LibraryStateOf returns the regexp state of the run of prgrm, made at first use.
 func LibraryStateOf(prgrm *ast.CXProgram) *LibraryState {
-	state, found := prgrm.CxRunState.CxRunStatePackages[runstate.PackageCodeRegexp].(*LibraryState)
+	state, found := prgrm.ProgramRun.CxIrRunState.CxRunStatePackages[runstate.PackageCodeRegexp].(*LibraryState)
 	if !found {
 		state = &LibraryState{}
-		prgrm.CxRunState.CxRunStatePackages[runstate.PackageCodeRegexp] = state
+		prgrm.ProgramRun.CxIrRunState.CxRunStatePackages[runstate.PackageCodeRegexp] = state
 	}
 	return state
 }

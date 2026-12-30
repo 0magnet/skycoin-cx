@@ -11,16 +11,16 @@ import (
 )
 
 // CxAbiCxIrRunStateStartFon gives prgrm a host ABI of its own when it calls the
-// library cx-host-abi, clock, random or one of the LLM. ProgramCxAbiHost executes
+// library cx-host-abi, clock, random or one of the LLM. CxIrRunCxAbiHost executes
 // it, or a live host, with files when the run enables the library file. A live host
 // alone refuses the commands of the LLM.
 func CxAbiCxIrRunStateStartFon(prgrm *ast.CXProgram) {
 	active := LibrariesActive(prgrm)
 	llmActive := active[opcodetable.LibraryCodeLlmContext] || active[opcodetable.LibraryCodeLlmAsynchronous]
-	if !active[opcodetable.LibraryCodeHostAbi] && !active[opcodetable.LibraryCodeClock] && !active[opcodetable.LibraryCodeRandom] && !llmActive && !prgrm.ProgramRandomSeeded {
+	if !active[opcodetable.LibraryCodeHostAbi] && !active[opcodetable.LibraryCodeClock] && !active[opcodetable.LibraryCodeRandom] && !llmActive && !prgrm.ProgramRun.CxIrRunRandomSeeded {
 		return
 	}
-	host := prgrm.ProgramCxAbiHost
+	host := prgrm.ProgramRun.CxIrRunCxAbiHost
 	if host == nil {
 		var fileProviderOf func() hostcommand.HostCommandExecutor
 		if active[opcodetable.LibraryCodeFile] {
@@ -28,8 +28,8 @@ func CxAbiCxIrRunStateStartFon(prgrm *ast.CXProgram) {
 		}
 		host = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(fileProviderOf, nil)
 	}
-	prgrm.ProgramCxAbiCxIrRunHostReference = cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
-	state := prgrm.ProgramCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceState
+	prgrm.ProgramRun.CxIrRunHostReference = cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
+	state := prgrm.ProgramRun.CxIrRunHostReference.CxAbiCxIrRunHostReferenceState
 	state.CxAbiCxIrRunStateBufferMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageCxHostAbiNameText, cxabi.CxAbiBufferMemoryNameText)
 	state.CxAbiCxIrRunStateLlmTokenMemoryAddress = hostAbiGlobalAddress(prgrm, cxabi.CxAbiPackageLlmContextNameText, cxabi.CxAbiLlmTokenMemoryNameText)
 }

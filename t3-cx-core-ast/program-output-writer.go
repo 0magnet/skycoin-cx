@@ -11,23 +11,23 @@ import (
 type OsprocCommandRunFunction func(command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte)
 
 // ProgramStdoutWriterOf returns the writer the standard output of prgrm goes
-// to: ProgramStdoutWriter when the host set one, otherwise os.Stdout.
+// to: CxIrRunStdoutWriter when the host set one, otherwise os.Stdout.
 // VIOLATION HOST-086: S, falls back to the stdout of the host.
 // It needs the new command cx-host-abi.standard-output_bytes-write.
 func (prgrm *CXProgram) ProgramStdoutWriterOf() io.Writer {
-	if prgrm.ProgramStdoutWriter != nil {
-		return prgrm.ProgramStdoutWriter
+	if prgrm.ProgramRun.CxIrRunStdoutWriter != nil {
+		return prgrm.ProgramRun.CxIrRunStdoutWriter
 	}
 	return os.Stdout
 }
 
 // ProgramStderrWriterOf returns the writer the standard error of prgrm goes
-// to: ProgramStderrWriter when the host set one, otherwise os.Stderr.
+// to: CxIrRunStderrWriter when the host set one, otherwise os.Stderr.
 // VIOLATION HOST-087: S, falls back to the stderr of the host.
 // It needs the new command cx-host-abi.standard-error_bytes-write.
 func (prgrm *CXProgram) ProgramStderrWriterOf() io.Writer {
-	if prgrm.ProgramStderrWriter != nil {
-		return prgrm.ProgramStderrWriter
+	if prgrm.ProgramRun.CxIrRunStderrWriter != nil {
+		return prgrm.ProgramRun.CxIrRunStderrWriter
 	}
 	return os.Stderr
 }
@@ -35,9 +35,9 @@ func (prgrm *CXProgram) ProgramStderrWriterOf() io.Writer {
 // ProgramExitHalt ends the run of prgrm with exitCode for os.CxIrRunExitFon. The process
 // goes on, and cx itself exits with the code of its run.
 func (prgrm *CXProgram) ProgramExitHalt(exitCode int32) {
-	prgrm.ProgramExitCalled = true
-	prgrm.ProgramExitCode = exitCode
-	prgrm.ProgramHalted = true
+	prgrm.ProgramRun.CxIrRunExitCalled = true
+	prgrm.ProgramRun.CxIrRunExitCode = exitCode
+	prgrm.ProgramRun.CxIrRunHalted = true
 }
 
 // ProgramStopRequest asks the run of prgrm to stop. It may be called from
@@ -45,20 +45,20 @@ func (prgrm *CXProgram) ProgramExitHalt(exitCode int32) {
 // net.SocketEventBatchUpdateFon or of the clock. The old loop stops before its next step and vm at its next
 // backward jump, and the run ends with valuetypes.CXRuntimeStopped.
 func (prgrm *CXProgram) ProgramStopRequest() {
-	prgrm.ProgramStopRequested.Store(true)
+	prgrm.ProgramRun.CxIrRunStopRequested.Store(true)
 	programNetStop(prgrm)
-	if prgrm.ProgramCxAbiCxIrRunHostReference != nil {
-		prgrm.ProgramCxAbiCxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitEndFon()
+	if prgrm.ProgramRun.CxIrRunHostReference != nil {
+		prgrm.ProgramRun.CxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitEndFon()
 	}
 }
 
 // ProgramStopCheck reports whether the host asked prgrm to stop. When it
-// did, it halts the old loop and sets ProgramStopped.
+// did, it halts the old loop and sets CxIrRunStopped.
 func (prgrm *CXProgram) ProgramStopCheck() bool {
-	if !prgrm.ProgramStopRequested.Load() {
+	if !prgrm.ProgramRun.CxIrRunStopRequested.Load() {
 		return false
 	}
-	prgrm.ProgramStopped = true
-	prgrm.ProgramHalted = true
+	prgrm.ProgramRun.CxIrRunStopped = true
+	prgrm.ProgramRun.CxIrRunHalted = true
 	return true
 }

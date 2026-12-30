@@ -165,9 +165,9 @@ func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine, w
 	case stop == vm.CxIrRunStopCodeTestFailed:
 		printer.VmTestFailureWrite(prgrm.ProgramStdoutWriterOf(), machine)
 	case stop == vm.CxIrRunStopCodeOldLoopOperatorFault:
-		prgrm.CxRunState.CxRunStateCodeSet(prgrm.RuntimeErrorRunStateCode())
+		prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(prgrm.RuntimeErrorRunStateCode())
 		printer.VmErrorPrint(prgrm, machine, stop)
-		return int32(prgrm.RuntimeError.RuntimeErrorRecordCode), true
+		return int32(prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordCode), true
 	case !vm.CxIrRunStopCodeResumableCheckFof(stop):
 		printer.VmErrorPrint(prgrm, machine, stop)
 		return vm.CxIrRunStopExitCodes[stop], true
@@ -178,10 +178,10 @@ func executorVmStopServe(prgrm *ast.CXProgram, machine *vm.CxIrVirtualMachine, w
 // executorWriter returns the writer of mode for a run of prgrm, made at the
 // first run of prgrm in mode, so a run allocates nothing (decision D142).
 func executorWriter(prgrm *ast.CXProgram, mode output.CxIrRunOutputMode) *output.CxIrRunOutputWriter {
-	if prgrm.ProgramVmOutputWriters[mode] == nil {
-		prgrm.ProgramVmOutputWriters[mode] = output.CxIrRunOutputWriterMakeFon(&executorStdout{executorStdoutProgram: prgrm}, mode)
+	if prgrm.ProgramRun.CxIrRunVmOutputWriters[mode] == nil {
+		prgrm.ProgramRun.CxIrRunVmOutputWriters[mode] = output.CxIrRunOutputWriterMakeFon(&executorStdout{executorStdoutProgram: prgrm}, mode)
 	}
-	return prgrm.ProgramVmOutputWriters[mode]
+	return prgrm.ProgramRun.CxIrRunVmOutputWriters[mode]
 }
 
 // ExecutorMemoryLimitsClamp keeps the heap and stack sizes below

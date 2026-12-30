@@ -105,7 +105,7 @@ func coreRun(args []string) (code int32) {
 			return valuetypes.CXCompilationError
 		}
 		defer sandboxfiles.FileSystemClose(fileSystem)
-		prgrm.ProgramFileSystem = fileSystem
+		prgrm.ProgramRun.CxIrRunFileSystem = fileSystem
 	}
 	if problem := coreNetSourceSet(prgrm); problem != "" {
 		fmt.Fprintln(os.Stderr, "cx-core:", problem)
@@ -113,7 +113,7 @@ func coreRun(args []string) (code int32) {
 	}
 	printer.CompileErrorsRegister(prgrm)
 	prgrm.ProgramStdinInit(os.Stdin)
-	prgrm.ProgramTerminal.ArgsSet(args)
+	prgrm.ProgramRun.CxIrRunTerminal.ArgsSet(args)
 	return programrun.ExecutorRun(prgrm, programrun.ExecutorAuto, args)
 }
 

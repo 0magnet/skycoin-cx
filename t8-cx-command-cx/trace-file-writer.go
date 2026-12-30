@@ -58,10 +58,10 @@ func traceStart(prgrm *ast.CXProgram, traceText string) (stop func(), problem st
 		writer.traceFileWriterLine = append(writer.traceFileWriterLine[:0], hosttrace.HostTraceTextHeader...)
 		writer.lineWrite()
 	}
-	prgrm.ProgramHostProvider = hosttrace.HostTraceCommandExecutorMakeFof(prgrm.ProgramHostProviderOf(), writer)
-	prgrm.ProgramOsprocTraceSink = writer
+	prgrm.ProgramRun.CxIrRunHostCommandExecutor = hosttrace.HostTraceCommandExecutorMakeFof(prgrm.ProgramHostProviderOf(), writer)
+	prgrm.ProgramRun.CxIrRunOsprocTraceSink = writer
 	return func() {
-		prgrm.ProgramOsprocTraceSink = nil
+		prgrm.ProgramRun.CxIrRunOsprocTraceSink = nil
 		if err := file.Close(); err != nil && writer.traceFileWriterError == nil {
 			writer.traceFileWriterError = err
 		}

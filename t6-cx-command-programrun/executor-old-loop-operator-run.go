@@ -28,9 +28,9 @@ func executorOldLoopOperatorRunner(prgrm *ast.CXProgram) vm.OldLoopOperatorExecu
 		image := machine.CxIrVirtualMachineImage
 		heapStart := uint64(ir.CxIrImageHeapStartReadFof(image))
 		memory, heap, stackPointer := prgrm.Memory, prgrm.Heap, prgrm.Stack.Pointer
-		call, callStackTop := prgrm.CallStack[0], prgrm.CallStackTop
-		prgrm.CallStack[0] = ast.CXCall{Function: prgrm.CXProgramFunctionSlotGid(machine.CxIrVirtualMachineFunction), ExpressionIndex: int(expressionIndex), FramePointer: valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineFramePointer)}
-		prgrm.CallStackTop = 0
+		call, callStackTop := prgrm.ProgramRun.CxIrRunCallStack[0], prgrm.ProgramRun.CxIrRunCallStackTop
+		prgrm.ProgramRun.CxIrRunCallStack[0] = ast.CXCall{Function: prgrm.CXProgramFunctionSlotGid(machine.CxIrVirtualMachineFunction), ExpressionIndex: int(expressionIndex), FramePointer: valuetypes.CxMemoryAddress(machine.CxIrVirtualMachineFramePointer)}
+		prgrm.ProgramRun.CxIrRunCallStackTop = 0
 		prgrm.Memory = machine.CxIrVirtualMachineMemory[: heapStart+uint64(machine.CxIrVirtualMachineHeapSizeBytes) : heapStart+uint64(image.CxIrImageHeapSizeBytes)]
 		prgrm.Heap.Pointer = machine.CxIrVirtualMachineHeapPointer
 		prgrm.Heap.SizeBytes = machine.CxIrVirtualMachineHeapSizeBytes
@@ -42,20 +42,20 @@ func executorOldLoopOperatorRunner(prgrm *ast.CXProgram) vm.OldLoopOperatorExecu
 		machine.CxIrVirtualMachineHeapSizeBytes = prgrm.Heap.SizeBytes
 		machine.CxIrVirtualMachineHeapPressure = prgrm.Heap.Pressure
 		prgrm.Memory, prgrm.Heap, prgrm.Stack.Pointer = memory, heap, stackPointer
-		prgrm.CallStack[0], prgrm.CallStackTop = call, callStackTop
+		prgrm.ProgramRun.CxIrRunCallStack[0], prgrm.ProgramRun.CxIrRunCallStackTop = call, callStackTop
 
 		switch {
 		case prgrm.RuntimeFaultRaised():
 			return vm.CxIrRunStopCodeOldLoopOperatorFault
-		case prgrm.ProgramExitCalled:
-			machine.CxIrVirtualMachineExitCode = prgrm.ProgramExitCode
+		case prgrm.ProgramRun.CxIrRunExitCalled:
+			machine.CxIrVirtualMachineExitCode = prgrm.ProgramRun.CxIrRunExitCode
 			return vm.CxIrRunStopCodeExit
-		case prgrm.ProgramStopped:
+		case prgrm.ProgramRun.CxIrRunStopped:
 			return vm.CxIrRunStopCodeStopRequest
 		}
-		if prgrm.ProgramAssertFailed {
+		if prgrm.ProgramRun.CxIrRunAssertFailed {
 			// A failed test in a callback, which the old loop printed.
-			prgrm.ProgramAssertFailed = false
+			prgrm.ProgramRun.CxIrRunAssertFailed = false
 			machine.CxIrVirtualMachineTestFailures++
 		}
 		return vm.CxIrRunStopCodeReturn

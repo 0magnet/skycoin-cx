@@ -759,7 +759,7 @@ func (cxprogram *CXProgram) FunctionGet(fnName stringpool.StringGid, pkgName str
 // TODO: What does this do?
 // TODO: Only used in OpJmp
 func (cxprogram *CXProgram) CurrentCallGet() *CXCall {
-	return &cxprogram.CallStack[cxprogram.CallStackTop]
+	return &cxprogram.ProgramRun.CxIrRunCallStack[cxprogram.ProgramRun.CxIrRunCallStackTop]
 }
 
 /*
@@ -790,7 +790,7 @@ func (cxprogram *CXProgram) ProgramPrint() {
 // ProgramStdinInit makes reader the input of read() and of the terminal
 // library for the rest of the run, one buffered reader for both.
 func (prgrm *CXProgram) ProgramStdinInit(reader io.Reader) {
-	prgrm.ProgramStdin = prgrm.ProgramTerminal.InputSet(reader)
+	prgrm.ProgramRun.CxIrRunStdin = prgrm.ProgramRun.CxIrRunTerminal.InputSet(reader)
 }
 
 // CXProgramFunctionLiveSlots returns which slots of the program's

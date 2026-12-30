@@ -31,7 +31,7 @@ func programRunExtensionStateHold(prgrm *ast.CXProgram, number int32) {
 	hold := programRunExtensionStateGo[number]
 	programRunExtensionStateLock.Unlock()
 	programRunExtensionStateHeld <- number
-	for !prgrm.ProgramStopRequested.Load() {
+	for !prgrm.ProgramRun.CxIrRunStopRequested.Load() {
 		select {
 		case <-hold:
 			return

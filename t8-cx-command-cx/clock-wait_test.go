@@ -51,7 +51,7 @@ func clockWaitProgramCompile(t *testing.T, compileState *astbuild.CxCompileState
 	initProgram(compileState)
 	compileRunSources(t, compileState, []string{"wait.cx"}, []string{source})
 	prgrm := compileState.CxCompileStateAst
-	prgrm.ProgramStdoutWriter = stdout
+	prgrm.ProgramRun.CxIrRunStdoutWriter = stdout
 	for _, library := range []int{opcodetable.LibraryCodeClock, opcodetable.LibraryCodeHostAbi} {
 		prgrm.ProgramLibrariesEnabled[library] = true
 		prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAdd(library)
@@ -77,7 +77,7 @@ func TestFunctionalClockWaitProgress(t *testing.T) {
 					}
 					break
 				}
-				if state := prgrm.CxRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeTimeWait {
+				if state := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeTimeWait {
 					t.Errorf("state %q in a wait", runstate.CxRunStateCodeNameOf(state))
 				}
 				waitCount++
@@ -119,7 +119,7 @@ func TestFunctionalClockWaitProgressStop(t *testing.T) {
 			if !ended || code != valuetypes.CXRuntimeStopped || stdout.String() != "before\n" {
 				t.Errorf("exit code %d, ended %t, printed %q", code, ended, stdout.String())
 			}
-			if state := prgrm.CxRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeEndedStopRequest {
+			if state := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeRead(); state != runstate.CxRunStateCodeEndedStopRequest {
 				t.Errorf("state %q after the stop", runstate.CxRunStateCodeNameOf(state))
 			}
 		})

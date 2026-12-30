@@ -200,7 +200,7 @@ func printProgramAST(compileState *astbuild.CxCompileState, options cxCmdFlags, 
 	// Print CX program.
 	compileState.CxCompileStateAst.ProgramPrint()
 
-	if compileState.CxCompileStateAst.ProgramAssertFailed {
+	if compileState.CxCompileStateAst.ProgramRun.CxIrRunAssertFailed {
 		return valuetypes.CXAssert
 	}
 	return valuetypes.CXSuccess

@@ -16,19 +16,19 @@ func (progress *ExecutorRunProgress) executorRunProgressVmPrepare() {
 	image := machine.CxIrVirtualMachineImage
 	machine.CxIrVirtualMachineResetFon()
 	machine.CxIrVirtualMachineHostProvider = prgrm.ProgramHostProviderOf()
-	machine.CxIrVirtualMachineStopRequested = &prgrm.ProgramStopRequested
-	machine.CxIrVirtualMachineTerminal = &prgrm.ProgramTerminal
-	machine.CxIrVirtualMachineNet = prgrm.ProgramNet
-	machine.CxIrVirtualMachineRunState = &prgrm.CxRunState
-	machine.CxIrVirtualMachineCxAbiCxIrRunHostReference, machine.CxIrVirtualMachineClockCxAbiCxIrRunHostReference = prgrm.ProgramCxAbiCxIrRunHostReference, prgrm.ProgramCxAbiCxIrRunHostReference
-	machine.CxIrVirtualMachineFiles = &prgrm.ProgramFiles
+	machine.CxIrVirtualMachineStopRequested = &prgrm.ProgramRun.CxIrRunStopRequested
+	machine.CxIrVirtualMachineTerminal = &prgrm.ProgramRun.CxIrRunTerminal
+	machine.CxIrVirtualMachineNet = prgrm.ProgramRun.CxIrRunNet
+	machine.CxIrVirtualMachineRunState = &prgrm.ProgramRun.CxIrRunState
+	machine.CxIrVirtualMachineCxAbiCxIrRunHostReference, machine.CxIrVirtualMachineClockCxAbiCxIrRunHostReference = prgrm.ProgramRun.CxIrRunHostReference, prgrm.ProgramRun.CxIrRunHostReference
+	machine.CxIrVirtualMachineFiles = &prgrm.ProgramRun.CxIrRunFiles
 	machine.CxIrVirtualMachineHeapFreeRatioMinimum = prgrm.ProgramHeapFreeRatioMinimumOf()
 	machine.CxIrVirtualMachineHeapFreeRatioMaximum = prgrm.ProgramHeapFreeRatioMaximumOf()
 	if machine.CxIrVirtualMachineExtensionCall == nil {
 		machine.CxIrVirtualMachineExtensionCall = prgrm.ProgramExtensionVmCall
 	}
 	if machine.CxIrVirtualMachineProgramRun == nil {
-		machine.CxIrVirtualMachineProgramRun = vm.OsCommandExecutor(prgrm.ProgramOsprocRun)
+		machine.CxIrVirtualMachineProgramRun = vm.OsCommandExecutor(prgrm.ProgramRun.CxIrRunOsprocRun)
 	}
 	if machine.CxIrVirtualMachineOldLoopOperatorRun == nil && image.CxIrImageHeapSizeBytes != 0 {
 		machine.CxIrVirtualMachineOldLoopOperatorRun = executorOldLoopOperatorRunner(prgrm)
@@ -84,7 +84,7 @@ func (progress *ExecutorRunProgress) executorRunProgressVmMainRun() vm.CxIrRunSt
 	image := machine.CxIrVirtualMachineImage
 	progress.executorRunProgressMainStarted = true
 	if stop := machine.ArgumentsWrite(); stop != vm.CxIrRunStopCodeReturn {
-		progress.executorRunProgressProgram.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
+		progress.executorRunProgressProgram.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
 		return stop
 	}
 	framePointer := uint32(0)

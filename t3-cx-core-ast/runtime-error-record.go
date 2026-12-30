@@ -87,17 +87,17 @@ func errorCode(r interface{}) int {
 // stopped in. stackPrint is false for an overflow at the entry point.
 // VIOLATION HOST-089: E, gives the Go stack to the writer of the run for --debug, no program sees it.
 func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, defaultError int) {
-	call := prgrm.CallStack[prgrm.CallStackTop]
+	call := prgrm.ProgramRun.CxIrRunCallStack[prgrm.ProgramRun.CxIrRunCallStackTop]
 	code := errorCode(r)
 	if code == valuetypes.CXRuntimeError {
 		code = defaultError
 	}
 
-	record := &prgrm.RuntimeError
+	record := &prgrm.ProgramRun.CxIrRunRuntimeError
 	record.RuntimeErrorRecordRaised = true
 	record.RuntimeErrorRecordCode = code
 	record.RuntimeErrorRecordPanicValue = r
-	record.RuntimeErrorRecordCall = prgrm.CallStackTop
+	record.RuntimeErrorRecordCall = prgrm.ProgramRun.CxIrRunCallStackTop
 	record.RuntimeErrorRecordLine = call.ExpressionIndex
 	record.RuntimeErrorRecordStackPrint = stackPrint
 
@@ -107,7 +107,7 @@ func runtimeErrorRecordSet(prgrm *CXProgram, r interface{}, stackPrint bool, def
 	}
 }
 
-// RuntimeError is deferred at the run boundary as the last resort backstop.
+// CxIrRunRuntimeError is deferred at the run boundary as the last resort backstop.
 // The old loop raises runtime errors with RuntimeFaultRaise and returns, so
 // a panic that reaches it is a bug. It is recorded as a runtime error with
 // RuntimeErrorRecordBackstop set, so the host keeps running.
@@ -117,10 +117,10 @@ func RuntimeError(prgrm *CXProgram) {
 			// A failed check of the run goes on to the edge of the run.
 			panic(failure)
 		}
-		if !prgrm.RuntimeError.RuntimeErrorRecordRaised {
+		if !prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 			runtimeErrorRecordSet(prgrm, r, true, valuetypes.CXRuntimeError)
 		}
-		prgrm.RuntimeError.RuntimeErrorRecordBackstop = true
+		prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordBackstop = true
 	}
 }
 
@@ -128,7 +128,7 @@ func RuntimeError(prgrm *CXProgram) {
 // value did, and the old loop stops after the current step. A second fault
 // of the same step is dropped, so the first one is reported.
 func RuntimeFaultRaise(prgrm *CXProgram, fault interface{}) {
-	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
+	if prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 		return
 	}
 	runtimeErrorRecordSet(prgrm, fault, true, valuetypes.CXRuntimeError)
@@ -138,7 +138,7 @@ func RuntimeFaultRaise(prgrm *CXProgram, fault interface{}) {
 // pushes a frame that does not fit, so the caller is the current call. Only
 // the entry frame leaves the pointer past the stack, and it prints no stack.
 func RuntimeFaultStackOverflowRaise(prgrm *CXProgram) {
-	if prgrm.RuntimeError.RuntimeErrorRecordRaised {
+	if prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 		return
 	}
 	runtimeErrorRecordSet(prgrm, RuntimeStackOverflow{}, prgrm.Stack.Pointer <= prgrm.ProgramStackSizeOf(), valuetypes.CXRuntimeStackOverflowError)
@@ -146,5 +146,5 @@ func RuntimeFaultStackOverflowRaise(prgrm *CXProgram) {
 
 // RuntimeFaultRaised is true once a runtime error ended the run of prgrm.
 func (prgrm *CXProgram) RuntimeFaultRaised() bool {
-	return prgrm.RuntimeError.RuntimeErrorRecordRaised
+	return prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised
 }

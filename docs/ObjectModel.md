@@ -52,7 +52,7 @@ free one. Each tag is a row of `gidtag.GidTagTable`, see
 | `CXTypeSignature` | `0x0B` | `CxIrState.CXTypeSignatureMng` since #331 | `CXTypeSignatureIndex`, the slot index |
 | `CXTypeSignatureArray` | `0x0C` | `CxIrState.CXTypeSignatureArrayMng` since #316 | `int`, the slot index |
 | `CXTypeSignatureStruct` | `0x0D` | `CxIrState.CXTypeSignatureStructMng` since #321 | `int`, the slot index |
-| `CXCall` | `0x0E` | `CXProgram.CallStack` | `types.Pointer` (`CallStackTop`) |
+| `CXCall` | `0x0E` | `CxIrRun.CxIrRunCallStack` | `types.Pointer` (`CxIrRunCallStackTop`) |
 | `String` | `0x0F` | `CxIrState.StringPool`, see [String pool](#string-pool) | `StringGid` |
 | `SourceFile` | `0x10` | `CxIrState.SourceFileMng`, see [Source files](#source-files) | `SourceFileGid` |
 
@@ -491,8 +491,8 @@ The steps are pull requests of their own.
 1. **Done.** The package variables of the compiler are fields of
    `astbuild.CxCompileState`. The functions of the compiler take it as their
    first parameter, and the actions of the grammars reach it through the lexer.
-2. The fields of a run move into the struct `CxIrRun`, which `CXProgram`
-   holds as one field.
+2. **Done.** The fields of a run are in the struct `CxIrRun`, which `CXProgram`
+   holds as its field `ProgramRun`.
 3. The program keeps the first bytes of its data segment, and each run gets
    memory of its own. The program file keeps its bytes. A test runs one
    program several times at once under the race detector.

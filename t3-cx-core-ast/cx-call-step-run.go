@@ -10,15 +10,15 @@ import (
 
 func stepReturnRun(prgrm *CXProgram, call *CXCall) error {
 	// going back to the previous call
-	prgrm.CallStackTop--
-	if !prgrm.CallStackTop.CxMemoryAddressValidCheckFof() {
+	prgrm.ProgramRun.CxIrRunCallStackTop--
+	if !prgrm.ProgramRun.CxIrRunCallStackTop.CxMemoryAddressValidCheckFof() {
 		// then the program finished
-		prgrm.ProgramHalted = true
+		prgrm.ProgramRun.CxIrRunHalted = true
 		return nil
 	}
 
 	// copying the outputs to the previous stack frame
-	returnAddr := &prgrm.CallStack[prgrm.CallStackTop]
+	returnAddr := &prgrm.ProgramRun.CxIrRunCallStack[prgrm.ProgramRun.CxIrRunCallStackTop]
 	returnOp := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(returnAddr.Function)
 	returnLine := returnAddr.ExpressionIndex
 	returnFP := returnAddr.FramePointer
@@ -55,14 +55,14 @@ func stepReturnRun(prgrm *CXProgram, call *CXCall) error {
 	// return the stack pointer to its previous state
 	prgrm.Stack.Pointer = fp
 	// we'll now execute the next command
-	prgrm.CallStack[prgrm.CallStackTop].ExpressionIndex++
+	prgrm.ProgramRun.CxIrRunCallStack[prgrm.ProgramRun.CxIrRunCallStackTop].ExpressionIndex++
 	// calling the actual command
-	// prgrm.CallStack[prgrm.CallStackTop].Call(prgrm)
+	// prgrm.ProgramRun.CxIrRunCallStack[prgrm.ProgramRun.CxIrRunCallStackTop].Call(prgrm)
 	return nil
 }
 
 func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
-	newCall := &prgrm.CallStack[prgrm.CallStackTop]
+	newCall := &prgrm.ProgramRun.CxIrRunCallStack[prgrm.ProgramRun.CxIrRunCallStackTop]
 	newFP := newCall.FramePointer
 	cxAtomicOpOutputs := cxAtomicOp.OutputsGet(prgrm)
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
@@ -109,13 +109,13 @@ func stepDeclarationRun(prgrm *CXProgram, cxAtomicOp *CXAtomicOperator) error {
 // nativeShownRun runs the native callee with the state of the run around it. The
 // opcodes of runstate.CxRunStateOpcodeShown hold every library and registered function.
 func nativeShownRun(prgrm *CXProgram, callee *CXFunction, inputValues []CXValue, outputValues []CXValue) {
-	previous := prgrm.CxRunState.CxRunStateOpcodeBegin(callee.Opcode)
+	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateOpcodeBegin(callee.Opcode)
 	if callee.Opcode == opcodetable.OpLibraryCall {
 		libraryCall(prgrm, callee, inputValues, outputValues)
 	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) && !extensionCall(prgrm, callee.Opcode, inputValues, outputValues) {
 		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(callee.Opcode))
 	}
-	prgrm.CxRunState.CxRunStateCodeSet(previous)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
 }
 
 func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOperator, callee *CXFunction, inputScratch *[]CXValue, outputScratch *[]CXValue, fp valuetypes.CxMemoryAddress) error {
@@ -208,7 +208,7 @@ func stepNativeRun(prgrm *CXProgram, expr *CXExpression, cxAtomicOp *CXAtomicOpe
 	if prgrm.RuntimeFaultRaised() {
 		return nil
 	}
-	if runstate.CxRunStateOpcodeShown(callee.Opcode) && prgrm.CxRunState.CxRunStateOpcodeWritten(callee.Opcode) {
+	if runstate.CxRunStateOpcodeShown(callee.Opcode) && prgrm.ProgramRun.CxIrRunState.CxRunStateOpcodeWritten(callee.Opcode) {
 		nativeShownRun(prgrm, callee, inputValues, outputValues)
 	} else if !OpcodeDispatch(prgrm, callee.Opcode, inputValues, outputValues) {
 		RuntimeFaultRaise(prgrm, RuntimeOpcodeUnlinked(callee.Opcode))
@@ -292,7 +292,7 @@ func stepCallRun(prgrm *CXProgram, inputs []CXTypeSignatureIndex, calleeGid CXFu
 // CallPushCheck is false, with a stack overflow raised, when a call of
 // operator does not fit in the call stack or the stack. The caller stays the current call.
 func CallPushCheck(prgrm *CXProgram, operator *CXFunction) bool {
-	if prgrm.CallStackTop+1 >= opcodetable.CallStackFrameCount || prgrm.Stack.Pointer+operator.FrameSizeBytes > prgrm.ProgramStackSizeOf() {
+	if prgrm.ProgramRun.CxIrRunCallStackTop+1 >= opcodetable.CallStackFrameCount || prgrm.Stack.Pointer+operator.FrameSizeBytes > prgrm.ProgramStackSizeOf() {
 		RuntimeFaultStackOverflowRaise(prgrm)
 		return false
 	}
@@ -305,8 +305,8 @@ func callPush(prgrm *CXProgram, gid CXFunctionGid, operator *CXFunction) {
 	if !CallPushCheck(prgrm, operator) {
 		return
 	}
-	prgrm.CallStackTop++
-	newCall := &prgrm.CallStack[prgrm.CallStackTop]
+	prgrm.ProgramRun.CxIrRunCallStackTop++
+	newCall := &prgrm.ProgramRun.CxIrRunCallStack[prgrm.ProgramRun.CxIrRunCallStackTop]
 	newCall.Function = gid
 	newCall.ExpressionIndex = 0
 	newCall.FramePointer = prgrm.Stack.Pointer
@@ -344,10 +344,10 @@ func (call *CXCall) Call(prgrm *CXProgram, fn *CXFunction, inputScratch *[]CXVal
 	if operationCountEnabled {
 		OperationCount++
 	}
-	if prgrm.ProgramStepLimit != 0 {
-		prgrm.ProgramStepCount++
-		if prgrm.ProgramStepCount > prgrm.ProgramStepLimit {
-			RuntimeFaultRaise(prgrm, RuntimeStepLimit{RuntimeStepLimitSteps: prgrm.ProgramStepLimit})
+	if prgrm.ProgramRun.CxIrRunStepLimit != 0 {
+		prgrm.ProgramRun.CxIrRunStepCount++
+		if prgrm.ProgramRun.CxIrRunStepCount > prgrm.ProgramRun.CxIrRunStepLimit {
+			RuntimeFaultRaise(prgrm, RuntimeStepLimit{RuntimeStepLimitSteps: prgrm.ProgramRun.CxIrRunStepLimit})
 			return nil
 		}
 	}

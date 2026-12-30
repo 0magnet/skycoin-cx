@@ -28,7 +28,7 @@ func (prgrm *CXProgram) CXProgramOperationRefused() int {
 			continue
 		}
 		// A seeded source draws the same numbers on every run.
-		if library == opcodetable.LibraryCodeRandom && prgrm.ProgramRandomSeeded {
+		if library == opcodetable.LibraryCodeRandom && prgrm.ProgramRun.CxIrRunRandomSeeded {
 			continue
 		}
 		if refused == 0 || code < refused {

@@ -49,7 +49,7 @@ func runFileLoopAllocs(t *testing.T, compileState *astbuild.CxCompileState, coun
 		compileRunProgram(t, compileState, runBenchProgram{name: "file", source: strings.ReplaceAll(runFileWriteReadLoopSource, "COUNT", strconv.Itoa(count))})
 		compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeFile] = true
 		core.LibrariesEnabledResolve(compileState.CxCompileStateAst)
-		compileState.CxCompileStateAst.ProgramFileSystem = sandbox.FileSystemMemoryMake()
+		compileState.CxCompileStateAst.ProgramRun.CxIrRunFileSystem = sandbox.FileSystemMemoryMake()
 		interpreter.RunPrepare(compileState.CxCompileStateAst)
 		compiled = append(compiled, compileState.CxCompileStateAst)
 	}

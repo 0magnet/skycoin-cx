@@ -50,7 +50,7 @@ func TestFunctionalRuntimeFaultRaised(t *testing.T) {
 			if err := interpreter.RunCompiled(prgrm, 0, nil); err != nil {
 				t.Fatalf("run returned %v, want a recorded runtime error", err)
 			}
-			record := prgrm.RuntimeError
+			record := prgrm.ProgramRun.CxIrRunRuntimeError
 			if !record.RuntimeErrorRecordRaised {
 				t.Fatal("the run ended without a runtime error")
 			}

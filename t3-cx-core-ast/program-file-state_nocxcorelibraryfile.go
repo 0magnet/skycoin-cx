@@ -26,5 +26,5 @@ func (prgrm *CXProgram) ProgramFilesClose() {}
 
 // programFileProviderPrepare points the provider of prgrm at its file system.
 func (prgrm *CXProgram) programFileProviderPrepare() {
-	prgrm.programFileProvider.HostCommandFileExecutorFileSystem = prgrm.ProgramFileSystem
+	prgrm.ProgramRun.cxIrRunFileProvider.HostCommandFileExecutorFileSystem = prgrm.ProgramRun.CxIrRunFileSystem
 }

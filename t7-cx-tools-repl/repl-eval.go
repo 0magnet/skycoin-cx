@@ -106,12 +106,12 @@ func programEvaluate(compileState *astbuild.CxCompileState, sources []string, so
 	} else {
 		core.CxAbiCxIrRunStateStartFon(compileState.CxCompileStateAst)
 		err = interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil)
-		if compileState.CxCompileStateAst.ProgramExitCalled {
+		if compileState.CxCompileStateAst.ProgramRun.CxIrRunExitCalled {
 			// os.CxIrRunExitFon in the REPL also ends the REPL.
 			fmt.Print(restore())
-			os.Exit(int(compileState.CxCompileStateAst.ProgramExitCode))
+			os.Exit(int(compileState.CxCompileStateAst.ProgramRun.CxIrRunExitCode))
 		}
-		if compileState.CxCompileStateAst.RuntimeError.RuntimeErrorRecordRaised {
+		if compileState.CxCompileStateAst.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 			printer.RuntimeErrorPrint(compileState.CxCompileStateAst)
 			succeeded = false
 		}

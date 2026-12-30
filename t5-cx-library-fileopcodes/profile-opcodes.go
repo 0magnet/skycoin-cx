@@ -14,7 +14,7 @@ import (
 // OpStartProfile writes a CPU profile to a program path in the sandbox.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpStartProfile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	programPath, path, fileError := ast.ProgramFileSystemPathRead(prgrm, &inputs[0], &prgrm.ProgramOsLibrary.OsLibraryPool)
+	programPath, path, fileError := ast.ProgramFileSystemPathRead(prgrm, &inputs[0], &prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryPool)
 	if fileError != nil {
 		osProfileFailurePrint(prgrm, fileError, inputs[0].StrBytesGet(prgrm), nil, true)
 		return
@@ -23,7 +23,7 @@ func OpStartProfile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 	if profRate == 0 {
 		return
 	}
-	file, fileError := sandbox.FileCreate(prgrm.ProgramFileSystem, programPath)
+	file, fileError := sandbox.FileCreate(prgrm.ProgramRun.CxIrRunFileSystem, programPath)
 	if fileError != nil {
 		osProfileFailurePrint(prgrm, fileError, inputs[0].StrBytesGet(prgrm), nil, true)
 		return
@@ -33,15 +33,15 @@ func OpStartProfile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 		osProfileFailurePrint(prgrm, nil, nil, err, true)
 		return
 	}
-	prgrm.ProgramOsLibrary.OsLibraryProfileMng.OsProfileAdd(path, stop)
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryProfileMng.OsProfileAdd(path, stop)
 }
 
 func OpStopProfile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	_, path, fileError := ast.ProgramFileSystemPathRead(prgrm, &inputs[0], &prgrm.ProgramOsLibrary.OsLibraryPool)
+	_, path, fileError := ast.ProgramFileSystemPathRead(prgrm, &inputs[0], &prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryPool)
 	if fileError != nil {
 		return
 	}
-	profiles := &prgrm.ProgramOsLibrary.OsLibraryProfileMng
+	profiles := &prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryProfileMng
 	slot := profiles.OsProfileFind(path)
 	if slot < 0 {
 		return

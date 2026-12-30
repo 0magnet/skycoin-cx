@@ -116,7 +116,7 @@ func programRunStateShared(prgrm *ast.CXProgram) bool {
 		switch library {
 		case opcodetable.LibraryCodeNet, opcodetable.LibraryCodeTerminal, opcodetable.LibraryCodeOsproc, opcodetable.LibraryCodeCipher, opcodetable.LibraryCodeReflect, opcodetable.LibraryCodeSerialize, opcodetable.LibraryCodeMeta, opcodetable.LibraryCodeCxir, opcodetable.LibraryCodeClock, opcodetable.LibraryCodeRandom, opcodetable.LibraryCodeHostAbi, opcodetable.LibraryCodeLlmContext, opcodetable.LibraryCodeLlmAsynchronous:
 		case opcodetable.LibraryCodeFile:
-			if used && prgrm.ProgramFileSystem != nil && prgrm.ProgramFileSystem.FileSystemName() == sandbox.FileAccessLogFileSystemName(sandbox.FileSystemBackingLocalStorage) {
+			if used && prgrm.ProgramRun.CxIrRunFileSystem != nil && prgrm.ProgramRun.CxIrRunFileSystem.FileSystemName() == sandbox.FileAccessLogFileSystemName(sandbox.FileSystemBackingLocalStorage) {
 				return true
 			}
 		default:
@@ -149,14 +149,14 @@ func programRunExtensionStart(prgrm *ast.CXProgram, host *SourceFilesExecuteOpti
 	if host != nil && host.SourceFilesExecuteOptionsStopContext != nil {
 		stopped = host.SourceFilesExecuteOptionsStopContext.Done()
 	}
-	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeLibraryOfOtherRunWait)
+	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeLibraryOfOtherRunWait)
 	select {
 	case programRunExtensionTurn <- struct{}{}:
 	case <-stopped:
-		prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedStopRequest)
+		prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedStopRequest)
 		return nil, false
 	}
-	prgrm.CxRunState.CxRunStateCodeSet(previous)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
 	return func() {
 		programEnd()
 		for _, runEnd := range ast.ExtensionRunEnds {
@@ -181,14 +181,14 @@ func programRunHostApply(prgrm *ast.CXProgram, host *SourceFilesExecuteOptions) 
 	if host == nil {
 		return
 	}
-	prgrm.ProgramStdoutWriter = host.SourceFilesExecuteOptionsStdoutWriter
-	prgrm.ProgramStderrWriter = host.SourceFilesExecuteOptionsStderrWriter
-	prgrm.ProgramOsprocCommandRun = host.SourceFilesExecuteOptionsOsprocCommandRun
+	prgrm.ProgramRun.CxIrRunStdoutWriter = host.SourceFilesExecuteOptionsStdoutWriter
+	prgrm.ProgramRun.CxIrRunStderrWriter = host.SourceFilesExecuteOptionsStderrWriter
+	prgrm.ProgramRun.CxIrRunOsprocCommandRun = host.SourceFilesExecuteOptionsOsprocCommandRun
 	if host.SourceFilesExecuteOptionsSourceText != "" {
 		prgrm.CxIrState.CxIrStateCompileHost.CompileHostPackageRead = programRunPackageReadRefuse
 	}
 	if host.SourceFilesExecuteOptionsStateReader != nil {
-		host.SourceFilesExecuteOptionsStateReader.programRunStateReaderStart(&prgrm.CxRunState)
+		host.SourceFilesExecuteOptionsStateReader.programRunStateReaderStart(&prgrm.ProgramRun.CxIrRunState)
 	}
 }
 
@@ -277,12 +277,12 @@ func runProgram(compileState *astbuild.CxCompileState, options cxCmdFlags, cxArg
 func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, cxArgs []string, sourceCode []*os.File, host *SourceFilesExecuteOptions) (code int) {
 	prgrm := compileState.CxCompileStateAst
 	defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {
-		prgrm.ProgramTerminal.ScreenRawSet(false)
+		prgrm.ProgramRun.CxIrRunTerminal.ScreenRawSet(false)
 		code = int(programrun.RunInvariantFailureEnd(prgrm, failure))
 	})
 	stderr := programRunStderrWriterOf(host)
 	if host != nil && host.SourceFilesExecuteOptionsFileSystem != nil {
-		prgrm.ProgramFileSystem = host.SourceFilesExecuteOptionsFileSystem
+		prgrm.ProgramRun.CxIrRunFileSystem = host.SourceFilesExecuteOptionsFileSystem
 	} else {
 		sandboxRoot, err := hostpath.SandboxRootNew(options.sandbox)
 		if err != nil {
@@ -295,7 +295,7 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 			return valuetypes.CXCompilationError
 		}
 		defer sandboxfiles.FileSystemClose(fileSystem)
-		prgrm.ProgramFileSystem = fileSystem
+		prgrm.ProgramRun.CxIrRunFileSystem = fileSystem
 	}
 	traceStop, problem := traceStart(prgrm, options.trace)
 	if problem != "" {
@@ -314,7 +314,7 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 		fmt.Fprintln(stderr, problem)
 		return valuetypes.CXCompilationError
 	}
-	programTerminal := &prgrm.ProgramTerminal
+	programTerminal := &prgrm.ProgramRun.CxIrRunTerminal
 	programTerminal.ArgsSet(cxArgs)
 	if host == nil {
 		prgrm.ProgramStdinInit(os.Stdin)
@@ -330,8 +330,8 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 
 	if host == nil {
 		if profiling.DebugProfile {
-			prgrm.CxRunState.CxRunStateProfileStart(cxabihostoperatingsystem.CxAbiHostOperatingSystemClockMonotonicMakeFof())
-			defer runStateProfilePrint(os.Stdout, &prgrm.CxRunState)
+			prgrm.ProgramRun.CxIrRunState.CxRunStateProfileStart(cxabihostoperatingsystem.CxAbiHostOperatingSystemClockMonotonicMakeFof())
+			defer runStateProfilePrint(os.Stdout, &prgrm.ProgramRun.CxIrRunState)
 		}
 		profiling.ProfileStart("run")
 		defer profiling.ProfileStop("run")
@@ -557,7 +557,7 @@ func runStartCode(compileState *astbuild.CxCompileState, args []string, host *So
 		return options, nil, sourceCode, nil, false, valuetypes.CXCompilationError
 	}
 
-	prgrm.CxRunState.CxRunStateNetSource = netSource
+	prgrm.ProgramRun.CxIrRunState.CxRunStateNetSource = netSource
 
 	return options, cxArgs, sourceCode, sourceFiles, true, valuetypes.CXSuccess
 }

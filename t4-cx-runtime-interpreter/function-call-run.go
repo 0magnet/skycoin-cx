@@ -26,14 +26,14 @@ func RunFunctionCall(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][
 	call := CallMake(cxprogram, gid)
 	call.FramePointer = cxprogram.Stack.Pointer
 	clear(cxprogram.Memory[call.FramePointer : call.FramePointer+fn.FrameSizeBytes])
-	cxprogram.CallStackTop = 0
-	cxprogram.CallStack[0] = call
+	cxprogram.ProgramRun.CxIrRunCallStackTop = 0
+	cxprogram.ProgramRun.CxIrRunCallStack[0] = call
 	cxprogram.Stack.Pointer += fn.FrameSizeBytes
 	for index, input := range inputs {
 		typeSignature := cxprogram.CXTypeSignatureFromArrayGet(fnInputs[index])
 		valuetypes.SliceByteWrite(cxprogram.Memory, ast.FinalOffsetGet(cxprogram, call.FramePointer, nil, typeSignature), input)
 	}
-	cxprogram.ProgramHalted = false
+	cxprogram.ProgramRun.CxIrRunHalted = false
 	if err := RunCxAst(cxprogram, true, 0, valuetypes.InvalidPointer); err != nil {
 		return err
 	}
@@ -41,8 +41,8 @@ func RunFunctionCall(cxprogram *ast.CXProgram, gid ast.CXFunctionGid, inputs [][
 	if cxprogram.RuntimeFaultRaised() {
 		return nil
 	}
-	cxprogram.ProgramHalted = false
-	cxprogram.CallStackTop = 0
-	cxprogram.CallStack[0] = ast.CXCall{}
+	cxprogram.ProgramRun.CxIrRunHalted = false
+	cxprogram.ProgramRun.CxIrRunCallStackTop = 0
+	cxprogram.ProgramRun.CxIrRunCallStack[0] = ast.CXCall{}
 	return nil
 }

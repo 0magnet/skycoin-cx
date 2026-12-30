@@ -7,7 +7,7 @@ import (
 // FileSystem is the backing every file opcode reaches its files through, the
 // one interception point of the sandbox (decision D170). The host, cx or an
 // embedder, picks the backing before the run and sets it as
-// ast.CXProgram.ProgramFileSystem; a CX program never picks it. Every name
+// ast.CxIrRun.CxIrRunFileSystem; a CX program never picks it. Every name
 // is a program path that CxProgramFilePathInBufferMakeFon has already checked: relative, '/'
 // separated and inside the virtual root. Every backing gives the same
 // results for the same calls, so a program is deterministic on all of them.

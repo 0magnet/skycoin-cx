@@ -38,7 +38,7 @@ func TestIntegrationOsprocProcessesPerRun(t *testing.T) {
 		t.Error("the second run finds the process of the first")
 	}
 	_, secondDone := osprocStateTestProcess(t, second)
-	first.CxRunState.CxRunStateRelease()
+	first.ProgramRun.CxIrRunState.CxRunStateRelease()
 	select {
 	case <-firstDone:
 	case <-time.After(20 * time.Second):
@@ -49,6 +49,6 @@ func TestIntegrationOsprocProcessesPerRun(t *testing.T) {
 		t.Error("the process of the other run ended")
 	default:
 	}
-	second.CxRunState.CxRunStateRelease()
+	second.ProgramRun.CxIrRunState.CxRunStateRelease()
 	<-secondDone
 }

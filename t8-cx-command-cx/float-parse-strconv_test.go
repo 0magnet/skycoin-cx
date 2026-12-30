@@ -216,7 +216,7 @@ func TestFunctionalStringParseFloatAgreesWithStrconv(t *testing.T) {
 			if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 				t.Fatalf("%s(%q): run returned %v", operation, text, err)
 			}
-			if !compileState.CxCompileStateAst.RuntimeError.RuntimeErrorRecordRaised {
+			if !compileState.CxCompileStateAst.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordRaised {
 				t.Errorf("%s(%q) ran without a runtime error, strconv refuses it", operation, text)
 			}
 		}

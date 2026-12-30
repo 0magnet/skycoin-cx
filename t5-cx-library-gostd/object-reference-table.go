@@ -31,7 +31,7 @@ func (table *objectReferenceTable) LibraryStateRelease() {
 // objectReferencesOf returns the references of the run of prgrm, made at
 // first use.
 func objectReferencesOf(prgrm *ast.CXProgram) *objectReferenceTable {
-	state := &prgrm.CxRunState.CxRunStatePackages[runstate.PackageCodeGoStandardLibrary]
+	state := &prgrm.ProgramRun.CxIrRunState.CxRunStatePackages[runstate.PackageCodeGoStandardLibrary]
 	table, found := (*state).(*objectReferenceTable)
 	if !found {
 		table = &objectReferenceTable{}
@@ -42,7 +42,7 @@ func objectReferencesOf(prgrm *ast.CXProgram) *objectReferenceTable {
 
 // objectReferenceTableDrop drops every object at the end of the run of prgrm.
 func objectReferenceTableDrop(prgrm *ast.CXProgram) {
-	prgrm.CxRunState.CxRunStatePackages[runstate.PackageCodeGoStandardLibrary] = nil
+	prgrm.ProgramRun.CxIrRunState.CxRunStatePackages[runstate.PackageCodeGoStandardLibrary] = nil
 }
 
 // objectReferenceAdd keeps referencedObject and returns its reference, 0

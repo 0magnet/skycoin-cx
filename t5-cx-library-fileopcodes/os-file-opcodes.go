@@ -20,15 +20,15 @@ const (
 
 // osFileCommandRun runs OsLibraryCommand on the provider of prgrm, docs/Sandbox.md section 2.
 func osFileCommandRun(prgrm *ast.CXProgram) *hostcommand.HostCommandResult {
-	commandResult := &prgrm.ProgramOsLibrary.OsLibraryCommandResult
-	prgrm.ProgramHostProviderOf().HostCommandExecutorCommandExecuteFon(&prgrm.ProgramOsLibrary.OsLibraryCommand, commandResult)
+	commandResult := &prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommandResult
+	prgrm.ProgramHostProviderOf().HostCommandExecutorCommandExecuteFon(&prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand, commandResult)
 	return commandResult
 }
 
 // osFilePathRead checks the program path in pathArgument and cleans it into the
 // call pool, false for a refused path, which issues no command.
 func osFilePathRead(prgrm *ast.CXProgram, pathArgument *ast.CXValue) ([]byte, bool) {
-	programPath, _, fileError := ast.ProgramFileSystemPathRead(prgrm, pathArgument, prgrm.ProgramOsLibrary.OsLibraryCallPoolReset())
+	programPath, _, fileError := ast.ProgramFileSystemPathRead(prgrm, pathArgument, prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCallPoolReset())
 	return programPath.CxProgramFilePathTextReadFof(), fileError == nil
 }
 
@@ -39,7 +39,7 @@ func osFilePathCommandRun(prgrm *ast.CXProgram, pathArgument *ast.CXValue, comma
 	if !valid {
 		return nil, false
 	}
-	prgrm.ProgramOsLibrary.OsLibraryCommand = commandMake(path)
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = commandMake(path)
 	commandResult := osFileCommandRun(prgrm)
 	return commandResult, commandResult.HostCommandResultCode == 0
 }
@@ -51,7 +51,7 @@ func osFileOpen(prgrm *ast.CXProgram, pathArgument *ast.CXValue, mode int64) int
 	if !valid {
 		return -1
 	}
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileOpenMakeFof(path, mode)
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileOpenMakeFof(path, mode)
 	if commandResult := osFileCommandRun(prgrm); commandResult.HostCommandResultCode == 0 {
 		return int32(commandResult.HostCommandResultResource)
 	}
@@ -61,25 +61,25 @@ func osFileOpen(prgrm *ast.CXProgram, pathArgument *ast.CXValue, mode int64) int
 // osFileRead reads exactly count bytes from the file descriptor resource. The bytes
 // stay valid until the next command.
 func osFileRead(prgrm *ast.CXProgram, resource int32, count int64) ([]byte, bool) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileReadMakeFof(int64(resource), count)
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileReadMakeFof(int64(resource), count)
 	commandResult := osFileCommandRun(prgrm)
 	return commandResult.HostCommandResultBytes, commandResult.HostCommandResultCode == 0
 }
 
 // osFileWrite writes content to the file descriptor resource.
 func osFileWrite(prgrm *ast.CXProgram, resource int32, content []byte) bool {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileWriteMakeFof(int64(resource), content)
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileWriteMakeFof(int64(resource), content)
 	return osFileCommandRun(prgrm).HostCommandResultCode == 0
 }
 
 // osWriteBuffer returns the reused scratch a typed write encodes into.
 func osWriteBuffer(prgrm *ast.CXProgram) []byte {
-	return prgrm.ProgramOsLibrary.OsLibraryWriteBuffer[:0]
+	return prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryWriteBuffer[:0]
 }
 
 // osWriteEncoded writes the encoded value, keeping the scratch it grew.
 func osWriteEncoded(prgrm *ast.CXProgram, resource int32, encoded []byte) bool {
-	prgrm.ProgramOsLibrary.OsLibraryWriteBuffer = encoded
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryWriteBuffer = encoded
 	return osFileWrite(prgrm, resource, encoded)
 }
 
@@ -152,19 +152,19 @@ func OpOsDirectoryEntryNamesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 }
 
 func OpOsFileDescriptorCloseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileCloseMakeFof(int64(inputs[0].I32Get(prgrm)))
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileCloseMakeFof(int64(inputs[0].I32Get(prgrm)))
 	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).HostCommandResultCode == 0)
 }
 
 // OpOsFileDescriptorSyncFon is os.FileDescriptorSyncFon(fileDescriptor i32) (synced bool): commits what was written to
 // the file of fileDescriptor to stable storage.
 func OpOsFileDescriptorSyncFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSyncMakeFof(int64(inputs[0].I32Get(prgrm)))
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSyncMakeFof(int64(inputs[0].I32Get(prgrm)))
 	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).HostCommandResultCode == 0)
 }
 
 func OpOsFileDescriptorOffsetSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSeekMakeFof(int64(inputs[0].I32Get(prgrm)), inputs[1].I64Get(prgrm), int64(inputs[2].I32Get(prgrm)))
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSeekMakeFof(int64(inputs[0].I32Get(prgrm)), inputs[1].I64Get(prgrm), int64(inputs[2].I32Get(prgrm)))
 	position := int64(-1)
 	if commandResult := osFileCommandRun(prgrm); commandResult.HostCommandResultCode == 0 {
 		position = commandResult.HostCommandResultIntegers[0]
@@ -618,7 +618,7 @@ func OpOsFileDescriptorI8SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValu
 // the empty str when it has none, as the ram disk.
 // VIOLATION HOST-117: E, adds the path separator of the host, needs always a slash.
 func OpOsWorkingDirectoryPathReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	prgrm.ProgramOsLibrary.OsLibraryCommand = hostcommand.HostCommandWorkingDirectoryReadMakeFof()
+	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandWorkingDirectoryReadMakeFof()
 	dir := osFileCommandRun(prgrm).HostCommandResultBytes
 	separator := osPathSeparator[:]
 	if len(dir) == 0 || dir[len(dir)-1] == os.PathSeparator {

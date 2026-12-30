@@ -38,22 +38,22 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 	roots.CollectionRootTableGlobals = gcGlobalRoots(prgrm)
 	roots.CollectionRootTableStackSizeBytes = prgrm.Stack.SizeBytes
 	frames := roots.CollectionRootTableFrames[:0]
-	// After the last return CallStackTop is invalid and no frame is live.
-	for c := valuetypes.CxMemoryAddress(0); prgrm.CallStackTop.CxMemoryAddressValidCheckFof() && c <= prgrm.CallStackTop; c++ {
-		call := &prgrm.CallStack[c]
-		// A callback a native pushes onto CallStack has no operator.
+	// After the last return CxIrRunCallStackTop is invalid and no frame is live.
+	for c := valuetypes.CxMemoryAddress(0); prgrm.ProgramRun.CxIrRunCallStackTop.CxMemoryAddressValidCheckFof() && c <= prgrm.ProgramRun.CxIrRunCallStackTop; c++ {
+		call := &prgrm.ProgramRun.CxIrRunCallStack[c]
+		// A callback a native pushes onto CxIrRunCallStack has no operator.
 		if call.Function == CXFunctionGidNil {
 			continue
 		}
 		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: call.FramePointer, CollectionRootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function))})
 	}
 	roots.CollectionRootTableFrames = frames
-	previous := prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHeapCollect)
+	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHeapCollect)
 	heap.Pointer = gc.GarbageCollectorCollect(prgrm.Memory, heap.StartsAt, heap.Pointer, roots, &heap.Collector)
 	heapFreeRatioKeep(prgrm)
 	heap.Pressure = 0
 	heap.PressureLimit = heapPressureLimit(prgrm)
-	prgrm.CxRunState.CxRunStateCodeSet(previous)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
 }
 
 // heapFreeRatioKeep grows the heap when less than MinHeapFreeRatio of it
@@ -95,8 +95,8 @@ func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.CxMemoryA
 		}
 		cache.GCTypeCacheFunctions = functions
 	}
-	if cap(heap.Roots.CollectionRootTableFrames) < len(prgrm.CallStack) {
-		heap.Roots.CollectionRootTableFrames = make([]gc.CollectionRootFrame, 0, len(prgrm.CallStack))
+	if cap(heap.Roots.CollectionRootTableFrames) < len(prgrm.ProgramRun.CxIrRunCallStack) {
+		heap.Roots.CollectionRootTableFrames = make([]gc.CollectionRootFrame, 0, len(prgrm.ProgramRun.CxIrRunCallStack))
 	}
 	gc.CollectionScratchMemoryAllocateFon(&heap.Collector, heapCap, memorySizeBytes)
 }

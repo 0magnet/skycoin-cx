@@ -337,7 +337,7 @@ func uploadTexture(prgrm *ast.CXProgram, pathBytes []byte, target uint32, level 
 		cxfxFileFailureReport(prgrm, cxfxFileFailureTexturePath, pathBytes, fileError, nil)
 		return -1
 	}
-	file, fileError := sandbox.FileOpen(prgrm.ProgramFileSystem, programPath)
+	file, fileError := sandbox.FileOpen(prgrm.ProgramRun.CxIrRunFileSystem, programPath)
 	if fileError != nil {
 		cxfxFileFailureReport(prgrm, cxfxFileFailureTextureOpen, pathBytes, fileError, nil)
 		return -1

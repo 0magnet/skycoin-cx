@@ -4880,7 +4880,7 @@ call and the order of `os.DirectoryEntryNamesReadFof`, and none gives a size, mo
 time. The one difference is `os.WorkingDirectoryPathReadFof`, the host directory on
 `os` and the empty `str` on the others. A host that embeds cx sets its own
 backing, an implementation of `sandbox.FileSystem` in
-`t0-cx-library-driver/t1-cx-core-sandbox`, as `CXProgram.ProgramFileSystem`, to wrap, limit
+`t0-cx-library-driver/t1-cx-core-sandbox`, as `CxIrRun.CxIrRunFileSystem`, to wrap, limit
 or replace the files a program sees.
 
 File paths passed to `os`, `gl`, `al` and `StartCPUProfile` are relative

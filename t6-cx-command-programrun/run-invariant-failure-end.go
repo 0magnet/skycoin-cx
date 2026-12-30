@@ -24,7 +24,7 @@ func RunInvariantFailurePrint(stderr io.Writer, failure *assert.RunInvariantFail
 func RunInvariantFailureEnd(prgrm *ast.CXProgram, failure *assert.RunInvariantFailure) int32 {
 	executorNetRunStop(prgrm)
 	prgrm.ProgramFilesClose()
-	prgrm.CxRunState.CxRunStateRelease()
-	prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateRelease()
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedFault)
 	return RunInvariantFailurePrint(prgrm.ProgramStderrWriterOf(), failure)
 }

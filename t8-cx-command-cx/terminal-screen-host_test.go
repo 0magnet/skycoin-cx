@@ -51,7 +51,7 @@ func main() {
 }
 `})
 	compileState.CxCompileStateAst.ProgramLibrariesEnabled[opcodetable.LibraryCodeTerminal] = true
-	compileState.CxCompileStateAst.ProgramTerminal.ScreenSet(screen)
+	compileState.CxCompileStateAst.ProgramRun.CxIrRunTerminal.ScreenSet(screen)
 	var code int32
 	printed := captureStdout(t, func() { code = programrun.ExecutorRun(compileState.CxCompileStateAst, programrun.ExecutorOld, nil) })
 	if want := "100 30 true\nkey 256\nkey 259\n-1 true\n"; code != 0 || printed != want || screen.terminalScreenTestRaw {

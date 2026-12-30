@@ -13,7 +13,7 @@ import (
 func opcodeFaultProgram() (*ast.CXProgram, []ast.CXValue, []ast.CXValue) {
 	memory := make([]byte, 64)
 	memory[0] = 2
-	return &ast.CXProgram{Memory: memory, CallStack: make([]ast.CXCall, 1), CxIrState: &ast.CxIrState{}}, []ast.CXValue{{Offset: 0}, {Offset: 0}, {Offset: 8}}, []ast.CXValue{{Offset: 16}}
+	return &ast.CXProgram{Memory: memory, ProgramRun: ast.CxIrRun{CxIrRunCallStack: make([]ast.CXCall, 1)}, CxIrState: &ast.CxIrState{}}, []ast.CXValue{{Offset: 0}, {Offset: 0}, {Offset: 8}}, []ast.CXValue{{Offset: 16}}
 }
 
 // More than one object in a call is a runtime error of the program and does
@@ -34,8 +34,8 @@ func TestFunctionalObjectCountFault(t *testing.T) {
 	} {
 		prgrm, inputs, outputs := opcodeFaultProgram()
 		opcode(prgrm, inputs, outputs)
-		if !prgrm.RuntimeFaultRaised() || prgrm.RuntimeError.RuntimeErrorRecordPanicValue != any(valuetypes.CXRuntimeNotImplemented) {
-			t.Errorf("%s of 2 objects gives %v", opcodeName, prgrm.RuntimeError.RuntimeErrorRecordPanicValue)
+		if !prgrm.RuntimeFaultRaised() || prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordPanicValue != any(valuetypes.CXRuntimeNotImplemented) {
+			t.Errorf("%s of 2 objects gives %v", opcodeName, prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordPanicValue)
 		}
 	}
 }
@@ -44,6 +44,6 @@ func TestFunctionalObjectCountFault(t *testing.T) {
 func TestFunctionalPictureDecodeFault(t *testing.T) {
 	prgrm, _, _ := opcodeFaultProgram()
 	if pixels, _, _, _ := decodeImg(prgrm, decodeTestFile(t, []byte("no picture")), false); len(pixels) != 0 || !prgrm.RuntimeFaultRaised() {
-		t.Errorf("%d bytes, fault %v", len(pixels), prgrm.RuntimeError.RuntimeErrorRecordPanicValue)
+		t.Errorf("%d bytes, fault %v", len(pixels), prgrm.ProgramRun.CxIrRunRuntimeError.RuntimeErrorRecordPanicValue)
 	}
 }

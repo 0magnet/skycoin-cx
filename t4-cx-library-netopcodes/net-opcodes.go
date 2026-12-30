@@ -36,9 +36,9 @@ func netBufferLength(buffer []byte, bufferUsedBytes int32) []byte {
 func OpNetSocketEventBatchUpdateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	waitMilliseconds := inputs[0].I32Get(prgrm)
 	if waitMilliseconds != 0 {
-		defer prgrm.CxRunState.CxRunStateCodeSet(prgrm.CxRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait))
+		defer prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHostAnswerWait))
 	}
-	count := prgrm.ProgramNet.NetSocketEventBatchUpdateFon(waitMilliseconds)
+	count := prgrm.ProgramRun.CxIrRunNet.NetSocketEventBatchUpdateFon(waitMilliseconds)
 	if count < 0 {
 		ast.RuntimeFaultRaise(prgrm, networkbatch.NetCommandOutputFileDifferenceError{})
 		return
@@ -47,11 +47,11 @@ func OpNetSocketEventBatchUpdateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 }
 
 func OpNetSocketEventUnreadCountReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetReadyCount())
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetReadyCount())
 }
 
 func OpNetSocketEventNextReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	socketIndex, trigger, entryIndex, detail := prgrm.ProgramNet.NetReadyNext()
+	socketIndex, trigger, entryIndex, detail := prgrm.ProgramRun.CxIrRunNet.NetReadyNext()
 	outputs[0].I32Set(prgrm, socketIndex)
 	outputs[1].I32Set(prgrm, int32(trigger))
 	outputs[2].I32Set(prgrm, entryIndex)
@@ -59,7 +59,7 @@ func OpNetSocketEventNextReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 }
 
 func OpNetSocketEventBatchTimeInMillisecondsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I64Set(prgrm, prgrm.ProgramNet.NetClock())
+	outputs[0].I64Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetClock())
 }
 
 func OpNetSocketEventBytesReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -67,7 +67,7 @@ func OpNetSocketEventBytesReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 	if !valid {
 		return
 	}
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetRead(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm)))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetRead(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm)))
 }
 
 func OpNetSocketSendQueueBytesAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -76,31 +76,31 @@ func OpNetSocketSendQueueBytesAppendFon(prgrm *ast.CXProgram, inputs []ast.CXVal
 		return
 	}
 	buffer = netBufferLength(buffer, inputs[2].I32Get(prgrm))
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetWrite(inputs[0].I32Get(prgrm), buffer))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetWrite(inputs[0].I32Get(prgrm), buffer))
 }
 
 func OpNetSocketCloseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].BoolSet(prgrm, prgrm.ProgramNet.NetClose(inputs[0].I32Get(prgrm)))
+	outputs[0].BoolSet(prgrm, prgrm.ProgramRun.CxIrRunNet.NetClose(inputs[0].I32Get(prgrm)))
 }
 
 func OpNetSocketTimeoutInMillisecondsSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].BoolSet(prgrm, prgrm.ProgramNet.NetTimeoutSet(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm)))
+	outputs[0].BoolSet(prgrm, prgrm.ProgramRun.CxIrRunNet.NetTimeoutSet(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
 func OpNetTcpSocketListenFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetTCPListen(netAddress(prgrm, inputs)))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetTCPListen(netAddress(prgrm, inputs)))
 }
 
 func OpNetTcpSocketConnectFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetTCPDial(netAddress(prgrm, inputs)))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetTCPDial(netAddress(prgrm, inputs)))
 }
 
 func OpNetUdpSocketBindFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetUDPListen(netAddress(prgrm, inputs)))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetUDPListen(netAddress(prgrm, inputs)))
 }
 
 func OpNetUdpSocketConnectFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetUDPDial(netAddress(prgrm, inputs)))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetUDPDial(netAddress(prgrm, inputs)))
 }
 
 func OpNetUdpSocketEventDatagramReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -108,7 +108,7 @@ func OpNetUdpSocketEventDatagramReadFon(prgrm *ast.CXProgram, inputs []ast.CXVal
 	if !valid {
 		return
 	}
-	readSizeBytes, peer := prgrm.ProgramNet.NetUDPReadFrom(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm))
+	readSizeBytes, peer := prgrm.ProgramRun.CxIrRunNet.NetUDPReadFrom(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer, inputs[3].I32Get(prgrm))
 	outputs[0].I32Set(prgrm, readSizeBytes)
 	outputs[1].I32Set(prgrm, peer)
 }
@@ -119,11 +119,11 @@ func OpNetUdpSocketSendQueueDatagramAppendFon(prgrm *ast.CXProgram, inputs []ast
 		return
 	}
 	buffer = netBufferLength(buffer, inputs[3].I32Get(prgrm))
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetUDPWriteTo(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetUDPWriteTo(inputs[0].I32Get(prgrm), inputs[1].I32Get(prgrm), buffer))
 }
 
 func OpNetUdpPeerTableAddressAddFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].I32Set(prgrm, prgrm.ProgramNet.NetUDPPeerResolve(netAddress(prgrm, inputs)))
+	outputs[0].I32Set(prgrm, prgrm.ProgramRun.CxIrRunNet.NetUDPPeerResolve(netAddress(prgrm, inputs)))
 }
 
 // netAddress joins the host and port of inputs as Go's net package takes
@@ -133,9 +133,9 @@ func netAddress(prgrm *ast.CXProgram, inputs []ast.CXValue) []byte {
 }
 
 func OpNetTcpSocketSendWaitEnabledSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].BoolSet(prgrm, prgrm.ProgramNet.NetWriteWaitSet(inputs[0].I32Get(prgrm), inputs[1].BoolGet(prgrm)))
+	outputs[0].BoolSet(prgrm, prgrm.ProgramRun.CxIrRunNet.NetWriteWaitSet(inputs[0].I32Get(prgrm), inputs[1].BoolGet(prgrm)))
 }
 
 func OpNetTcpSocketReceivePauseEnabledSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].BoolSet(prgrm, prgrm.ProgramNet.NetReadPauseSet(inputs[0].I32Get(prgrm), inputs[1].BoolGet(prgrm)))
+	outputs[0].BoolSet(prgrm, prgrm.ProgramRun.CxIrRunNet.NetReadPauseSet(inputs[0].I32Get(prgrm), inputs[1].BoolGet(prgrm)))
 }

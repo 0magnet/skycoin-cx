@@ -212,17 +212,17 @@ The text of a removed place says what was wrong before.
 |---|---|---|---|---|
 | HOST-009 | `t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go` `baseTable` | one table of host paths for all programs, it reads the working directory and warns on stderr | equal runs | open |
 | HOST-043 | `t1-cx-core-networkbatch/net-batch-state.go` `NetRunMode` | one record or replay mode for all programs of the process | replay | removed |
-| HOST-070 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramFileSystem` | the program holds the files of the host | replay, limits | open |
-| HOST-071 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramHostProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
-| HOST-072 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
-| HOST-073 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStdoutWriter` | the program holds the output streams of the host | replay | open |
-| HOST-074 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.CxIrRunExitFon ends the process, it must always end only the run | limits | removed |
-| HOST-075 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
-| HOST-076 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramOsprocTraceSink` | the program holds the trace of the host | none | open |
-| HOST-077 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.programFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
-| HOST-078 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramStdin` | the program holds the stdin of the host | equal runs, replay | open |
-| HOST-079 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramTerminal` | the program holds the terminal of the host | equal runs, replay | open |
-| HOST-080 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramNet` | the program holds the sockets of the host | equal runs, replay | open |
+| HOST-070 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunFileSystem` | the program holds the files of the host | replay, limits | open |
+| HOST-071 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunHostCommandExecutor` | the program holds the old command layer beside the ABI | replay, limits | open |
+| HOST-072 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
+| HOST-073 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStdoutWriter` | the program holds the output streams of the host | replay | open |
+| HOST-074 | `t3-cx-core-ast/cx-ir-run.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.CxIrRunExitFon ends the process, it must always end only the run | limits | removed |
+| HOST-075 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
+| HOST-076 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocTraceSink` | the program holds the trace of the host | none | open |
+| HOST-077 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.cxIrRunFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
+| HOST-078 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStdin` | the program holds the stdin of the host | equal runs, replay | open |
+| HOST-079 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunTerminal` | the program holds the terminal of the host | equal runs, replay | open |
+| HOST-080 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunNet` | the program holds the sockets of the host | equal runs, replay | open |
 | HOST-081 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramRandomSource` | the program holds a random source, and without one the numbers cannot be repeated | equal runs, replay | removed |
 | HOST-082 | `t3-cx-core-ast/os-library-state.go` | the state of the file opcodes holds commands of the old layer | replay | open |
 | HOST-083 | `t3-cx-core-ast/program-file-state.go` | the program holds the open files and the file log | replay, limits | open |

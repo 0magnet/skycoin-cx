@@ -25,9 +25,9 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 	case options.hostAbiReplay != "":
 		flagName, outputFilePathText = "--host-abi-replay", options.hostAbiReplay
 	case options.hostAbiRecord == "":
-		prgrm.ProgramCxAbiHost = commandHost
+		prgrm.ProgramRun.CxIrRunCxAbiHost = commandHost
 		if prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
-			prgrm.ProgramCxAbiHost = cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
+			prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
 		}
 		return func() string { return "" }, ""
 	}
@@ -43,7 +43,7 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
 	host := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor), file)
-	prgrm.ProgramCxAbiHost = host
+	prgrm.ProgramRun.CxIrRunCxAbiHost = host
 	return func() string {
 		err := host.CxAbiHostCommandOutputFileWriterEndWriteFon()
 		if closeError := file.Close(); err == nil {
@@ -75,7 +75,7 @@ func cxAbiHostCommandOutputFileReadStart(prgrm *ast.CXProgram, flagName string, 
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %s: %v", flagName, outputFilePath.HostPathTextReadFof(), err)
 	}
-	prgrm.ProgramCxAbiHost = host
+	prgrm.ProgramRun.CxIrRunCxAbiHost = host
 	return func() string {
 		if err := host.CxAbiHostCommandOutputFileReaderDifferenceReadFof(); err != nil {
 			return fmt.Sprintf("%s: %v", flagName, err)
