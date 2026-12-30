@@ -22,6 +22,7 @@
 - Four functions of `astbuild` say what they make, such as `AssignmentExpressionsMakeFon` for `Assignment` and `SymbolTableSymbolAddFon` for `SymbolsTableUpdate`.
 - Needs action for Go programs that embed CX: the compiler keeps no state in variables of the process. `embedding.LibrariesPrepare()` is `LibrariesConstantTableMakeFof()`, which returns the table of constants, and `embedding.CxSourcesIntoCxAstCompileFon` takes that table after the program. `astbuild.CxCompileState` replaces `astbuild.AST`, `CurrentFile`, `LineNo` and `LineText`, and the functions of `astbuild`, `fullparsing`, `partialparsing`, `parsing`, `repl` and `typechecker` that used them take it.
 - Needs action for Go programs that embed CX: the 38 fields of a run move from `ast.CXProgram` into `ast.CxIrRun`, its field `ProgramRun`, such as `prgrm.ProgramRun.CxIrRunFileSystem` for `prgrm.ProgramFileSystem` and `prgrm.ProgramRun.CxIrRunCallStack` for `prgrm.CallStack`. The unused `ProgramError` is gone.
+- One compiled program can have several runs at the same time. `ast.CXProgramRunMakeFon` gives a run its own memory, stack, heap and call stack. Needs action for Go programs that embed CX: `CXProgram.Memory` is nil until the program runs. `ProgramMemoryBytesMakeFof` reads the bytes that the compile wrote and `ProgramMemoryBytesWriteFon` writes them.
 
 #### Language
 

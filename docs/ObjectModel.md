@@ -493,9 +493,9 @@ The steps are pull requests of their own.
    first parameter, and the actions of the grammars reach it through the lexer.
 2. **Done.** The fields of a run are in the struct `CxIrRun`, which `CXProgram`
    holds as its field `ProgramRun`.
-3. The program keeps the first bytes of its data segment, and each run gets
-   memory of its own. The program file keeps its bytes. A test runs one
-   program several times at once under the race detector.
+3. **Done.** The program keeps the first bytes of its data segment, and each run gets
+   memory of its own. `ast.CXProgramRunMakeFon` makes a run. It is a `CXProgram`
+   that shares the parsed parts, until step 4. No run changes those parts.
 4. The opcode handlers take `*CxIrRun` and reach the program through it.
 5. `CXProgram` is `CxAst`, `CxIrRun` gets a package of its own, and the
    names of `t3-cx-core-ast` follow.

@@ -56,27 +56,7 @@ func PrimaryWrite(compileState *CxCompileState, typeCode valuetypes.CxTypeCode, 
 		}
 	}
 
-	// A CX program allocates min(HeapSizeInit, HeapSizeMaxBytes) bytes
-	// after the stack segment. These bytes are used to allocate the data segment
-	// at compile time. If the data segment is bigger than min(HeapSizeInit, HeapSizeMaxBytes),
-	// we'll start appending the bytes to prgrm.Memory.
-	// After compilation, we calculate how many bytes we need to add to have a heap segment
-	// equal to `minHeapSize()` that is allocated after the data segment.
-	memorySizeBytes := valuetypes.IntToPtrCast(len(prgrm.Memory))
-	if (sizeBytes + prgrm.Data.SizeBytes + prgrm.Data.StartsAt) > memorySizeBytes {
-		var i valuetypes.CxMemoryAddress
-		// First we need to fill the remaining free bytes in
-		// the current `prgrm.Memory` slice.
-		for i = valuetypes.CxMemoryAddress(0); i < memorySizeBytes-(prgrm.Data.SizeBytes+prgrm.Data.StartsAt); i++ {
-			prgrm.Memory[prgrm.Data.SizeBytes+prgrm.Data.StartsAt+i] = byts[i]
-		}
-		// Then we append the bytes that didn't fit.
-		prgrm.Memory = append(prgrm.Memory, byts[i:]...)
-	} else {
-		for i, byt := range byts {
-			prgrm.Memory[prgrm.Data.SizeBytes+prgrm.Data.StartsAt+valuetypes.IntToPtrCast(i)] = byt
-		}
-	}
+	prgrm.ProgramMemoryBytesWriteFon(arg.Offset, byts)
 	prgrm.Data.SizeBytes += sizeBytes
 	prgrm.Heap.StartsAt = prgrm.Data.SizeBytes + prgrm.Data.StartsAt
 

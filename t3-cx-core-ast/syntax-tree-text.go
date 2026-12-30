@@ -105,7 +105,7 @@ func buildStrFunctions(prgrm *CXProgram, pkg *CXPackage, tree *strings.Builder) 
 		if fn.NameGid == prgrm.CxIrState.CxIrStateNameSysInit {
 			continue
 		}
-		_, err := pkg.SelectFunction(prgrm, fn.NameGid)
+		_, err := pkg.FunctionGet(prgrm, fn.NameGid)
 		if err != nil {
 			continue
 		}
@@ -322,7 +322,7 @@ func getFormattedDerefs(prgrm *CXProgram, arg *CXArgument, includePkg bool, pkg 
 		var indexAccess CXArgumentAccessText
 		if idx.Offset > prgrm.Stack.SizeBytes {
 			// Then it's a literal.
-			idxI32 := valuetypes.PtrRead(prgrm.Memory, idx.Offset)
+			idxI32 := valuetypes.PtrRead(prgrm.ProgramMemoryBytesMakeFof(idx.Offset, valuetypes.PointerSizeBytes), 0)
 			indexAccess = CXArgumentAccessText(fmt.Sprintf("%d", idxI32))
 		} else {
 			// Then let's just print the variable name.

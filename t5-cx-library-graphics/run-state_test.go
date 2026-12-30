@@ -33,7 +33,7 @@ func TestFunctionalGraphicsStatePerRun(t *testing.T) {
 		defer assert.RunInvariantCatch(func(failed *assert.RunInvariantFailure) { failure = failed })
 		cxfxGifGet(second, 1)
 	}()
-	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure != failure || first.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure != nil {
+	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure.Load() != failure || first.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure.Load() != nil {
 		t.Error("a bad handle does not end its own run only")
 	}
 }
@@ -50,7 +50,7 @@ func TestFunctionalGraphicsWindowsPerRun(t *testing.T) {
 		defer assert.RunInvariantCatch(func(failed *assert.RunInvariantFailure) { failure = failed })
 		cxfxWindowGet(second, 0)
 	}()
-	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure != failure {
+	if failure == nil || second.CxIrState.CxIrStateRunInvariant.RunInvariantStateFailure.Load() != failure {
 		t.Error("the second run gets the window of the first")
 	}
 }

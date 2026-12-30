@@ -55,7 +55,9 @@ func AffordanceLiteral(compileState *CxCompileState, clauses []AffordanceClauseP
 func AffordanceLiteralsResolve(prgrm *ast.CXProgram) {
 	for _, literal := range prgrm.CXProgramAffordanceLiteralsTake() {
 		if affordance, ok := affordanceLiteralValue(prgrm, &literal); ok {
-			ast.AffordanceValueWrite(prgrm.Memory, literal.AffordanceLiteralOffset, affordance)
+			affordanceBytes := make([]byte, valuetypes.AffSizeBytes)
+			ast.AffordanceValueWrite(affordanceBytes, 0, affordance)
+			prgrm.ProgramMemoryBytesWriteFon(literal.AffordanceLiteralOffset, affordanceBytes)
 		}
 	}
 }

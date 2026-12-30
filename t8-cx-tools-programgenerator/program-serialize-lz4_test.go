@@ -73,7 +73,7 @@ func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(got.Memory, prgrm.Memory) {
+	if !bytes.Equal(got.ProgramMemoryInitial.ProgramMemoryInitialBytes, bytes.Trim(prgrm.ProgramMemoryInitial.ProgramMemoryInitialBytes, "\x00")) || got.ProgramMemoryInitial.ProgramMemoryInitialSizeBytes != prgrm.ProgramMemoryInitial.ProgramMemoryInitialSizeBytes {
 		t.Fatal("compressed serialization did not keep the memory")
 	}
 

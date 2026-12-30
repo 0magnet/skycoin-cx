@@ -1143,20 +1143,31 @@ func deserializeTypeSignatures(prgrm *CXProgram, decoder *serializeDecoder) {
 // serializeMemory writes the size of the memory and, when includeMemory is
 // set, the bytes from its first to its last nonzero byte.
 func serializeMemory(prgrm *CXProgram, encoder *serializeEncoder, includeMemory bool) {
-	encoder.serializeEncoderUint(uint64(len(prgrm.Memory)))
+	memorySizeBytes, start, memory := uint64(len(prgrm.Memory)), 0, prgrm.Memory
+	if memory == nil {
+		initial := &prgrm.ProgramMemoryInitial
+		memorySizeBytes, start, memory = uint64(initial.ProgramMemoryInitialSizeBytes), int(initial.ProgramMemoryInitialStart), initial.ProgramMemoryInitialBytes
+	}
+	encoder.serializeEncoderUint(memorySizeBytes)
 	encoder.serializeEncoderBool(includeMemory)
 	if !includeMemory {
 		return
 	}
-	first, last := 0, len(prgrm.Memory)
-	for first < last && prgrm.Memory[first] == 0 {
+	first, last := 0, len(memory)
+	for first < last && memory[first] == 0 {
 		first++
 	}
-	for last > first && prgrm.Memory[last-1] == 0 {
+	for last > first && memory[last-1] == 0 {
 		last--
 	}
-	encoder.serializeEncoderUint(uint64(first))
-	encoder.serializeEncoderByteSlice(prgrm.Memory[first:last])
+	address := uint64(start + first)
+	if first == last {
+		// The bytes of an empty memory are a slice of length 0, not nil.
+		address, memory = memorySizeBytes, []byte{}
+		first, last = 0, 0
+	}
+	encoder.serializeEncoderUint(address)
+	encoder.serializeEncoderByteSlice(memory[first:last])
 }
 
 func deserializeMemory(prgrm *CXProgram, decoder *serializeDecoder) {
@@ -1170,7 +1181,8 @@ func deserializeMemory(prgrm *CXProgram, decoder *serializeDecoder) {
 		decoder.serializeDecoderFailWith(serializeFailureMemorySize, memorySizeBytes, prgrm.Stack.SizeBytes, prgrm.Data.SizeBytes, prgrm.Heap.SizeBytes)
 		return
 	}
-	prgrm.Memory = make([]byte, memorySizeBytes)
+	initial := &prgrm.ProgramMemoryInitial
+	initial.ProgramMemoryInitialSizeBytes = valuetypes.CxMemoryAddress(memorySizeBytes)
 	if !included {
 		return
 	}
@@ -1183,7 +1195,8 @@ func deserializeMemory(prgrm *CXProgram, decoder *serializeDecoder) {
 		decoder.serializeDecoderFailWith(serializeFailureMemoryFit, len(stored), first, memorySizeBytes)
 		return
 	}
-	copy(prgrm.Memory[first:], stored)
+	initial.ProgramMemoryInitialStart = valuetypes.CxMemoryAddress(first)
+	initial.ProgramMemoryInitialBytes = stored
 }
 
 // serializeLibraries writes a set of system libraries as its length and one

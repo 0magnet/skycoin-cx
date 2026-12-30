@@ -66,8 +66,7 @@ func buildLlvmOptions() llvm.CxIrLlvmModuleOptions {
 func buildLlvm(compileState *astbuild.CxCompileState, options buildOptions) int {
 	prgrm := compileState.CxCompileStateAst
 	core.LibrariesEnabledResolve(prgrm)
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
-	prgrm.CxIrState.StringPool.StringPoolFreeze()
+	prgrm.CXProgramCompileEndFon()
 	llvmOptions := buildLlvmOptions()
 	llvmOptions.CxIrLlvmModuleOptionsDebugMetadata = options.buildOptionsDebug
 	llvmOptions.CxIrLlvmModuleOptionsStackOverflowCheck = options.buildOptionsLlvmStackGuard

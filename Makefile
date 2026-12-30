@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation generate-hostdefects check-hostdefects check-packagestate check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation generate-hostdefects check-hostdefects check-packagestate check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -143,6 +143,9 @@ test-fuzz: ## Give the two lexers and the whole compile random source text for F
 # Node 24 can hang when it exits after a wasm program (nodejs/node#64274). go_js_wasm_exec
 # takes no flags, so test-wasm calls node itself, with the same stack size.
 WASM_NODE_FLAGS := --no-concurrent-sparkplug --no-concurrent-recompilation
+
+test-race: ## Run several runs of one compiled program at the same time under the race detector (needs cgo)
+	go test -race -count=1 -run ^TestFunctionalProgramRunsConcurrent$$ ./t7-cx-command-embedding
 
 test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js test under Node and check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .

@@ -98,8 +98,7 @@ func programEvaluate(compileState *astbuild.CxCompileState, sources []string, so
 		return parseError.Error(), false
 	}
 
-	compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
-	compileState.CxCompileStateAst.CxIrState.StringPool.StringPoolFreeze()
+	compileState.CxCompileStateAst.CXProgramCompileEndFon()
 	succeeded = true
 	if printTree {
 		compileState.CxCompileStateAst.ProgramPrint()
