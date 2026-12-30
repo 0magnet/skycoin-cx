@@ -3,7 +3,6 @@ package cxabihostllmserver
 import (
 	"encoding/binary"
 
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 )
 
@@ -48,8 +47,8 @@ func (host *CxAbiHostLlmServer) decodeQueueContextAdd(command cxabi.CxAbiCommand
 		contextTokens[tokenIndex] = int32(binary.LittleEndian.Uint32(content[tokenIndex*cxabi.CxAbiLlmTokenSizeBytes:]))
 	}
 	row := &host.cxAbiHostLlmServerDecodes[index]
-	*row = cxAbiLlmDecode{cxAbiLlmDecodeGeneration: cxabi.CxAbiGidGenerationIncrementFof(row.cxAbiLlmDecodeGeneration), cxAbiLlmDecodeUsed: true}
-	decodeGid := cxabi.CxAbiGidMakeFof(gidtag.LlmDecode, index, row.cxAbiLlmDecodeGeneration)
+	*row = cxAbiLlmDecode{cxAbiLlmDecodeGeneration: row.cxAbiLlmDecodeGeneration%CxAbiLlmDecodeGidGenerationLast + CxAbiLlmDecodeGidGenerationFirst, cxAbiLlmDecodeUsed: true}
+	decodeGid := int64(CxAbiLlmDecodeGidMake(row.cxAbiLlmDecodeGeneration, uint32(index)))
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmDecodeQueueAddLlmContextOutputLlmDecodeGidOffset, decodeGid)
 	host.cxAbiHostLlmServerDecodeExecutor.CxAbiLlmDecodeExecutorDecodeStartFon(decodeGid, contextTokens)
 }
@@ -100,11 +99,15 @@ func (host *CxAbiHostLlmServer) decodeQueueContextRemove(command cxabi.CxAbiComm
 // cxAbiLlmDecodeFindFof returns the row of decodeGid, nil for a gid of no decode or of a
 // removed one.
 func (host *CxAbiHostLlmServer) cxAbiLlmDecodeFindFof(decodeGid int64) *cxAbiLlmDecode {
-	index, generation, valid := cxabi.CxAbiGidIndexReadFof(decodeGid, gidtag.LlmDecode, len(host.cxAbiHostLlmServerDecodes))
-	if !valid || !host.cxAbiHostLlmServerDecodes[index].cxAbiLlmDecodeUsed || host.cxAbiHostLlmServerDecodes[index].cxAbiLlmDecodeGeneration != generation {
+	index := CxAbiLlmDecodeGidReadIndex(CxAbiLlmDecodeGid(decodeGid))
+	if uint64(index) >= uint64(len(host.cxAbiHostLlmServerDecodes)) {
 		return nil
 	}
-	return &host.cxAbiHostLlmServerDecodes[index]
+	row := &host.cxAbiHostLlmServerDecodes[index]
+	if !row.cxAbiLlmDecodeUsed || CxAbiLlmDecodeGid(decodeGid) != CxAbiLlmDecodeGidMake(row.cxAbiLlmDecodeGeneration, index) {
+		return nil
+	}
+	return row
 }
 
 // decodeOutputTake keeps the output of row once there is one. False means that the

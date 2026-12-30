@@ -6,9 +6,6 @@ package reflecttable
 
 import (
 	"encoding/binary"
-
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
 // The kinds CxTypeKindReadFof returns. CxTypeKindInvalid is the kind of no type.
@@ -22,14 +19,9 @@ const (
 	CxTypeKindFunction int32 = 6
 )
 
-// The type tags of the handles, see docs/GidVariants.md. MemberNameTag is
-// the StringGid tag, though member names have their own pool in the table.
-const (
-	ReflectTableTypeTag     objmodel.TypeTag = gidtag.ReflectType
-	ReflectTableFunctionTag objmodel.TypeTag = gidtag.ReflectFunction
-	ReflectTableTypeNameTag objmodel.TypeTag = gidtag.ReflectTypeName
-	MemberNameTag           objmodel.TypeTag = gidtag.String
-)
+// MemberNameGidTypeNumber is StringGidTypeNumber of t2-cx-core-stringpool. A member
+// name has the form of a StringGid, and its pool is in the table.
+const MemberNameGidTypeNumber uint8 = 0x0F
 
 // The words of the table header, each an int32 at four times its number.
 // The words from HeaderFieldCount on are for the meta library (D151): the
@@ -136,29 +128,23 @@ func record(table []byte, section int, recordIndex int32, recordWordCount int, f
 	return word(table, int64(word(table, int64(section)))/4+int64(recordIndex)*int64(recordWordCount)+int64(field))
 }
 
-// TypeHandle returns the handle of type number index of kind, bits 0 to 31
-// the index, 32 to 39 the kind, 40 to 55 the generation and 56 to 63 the tag
-// (D153).
+// ReflectTableTypeGidMakeFof returns the gid of type number index of kind. The generation
+// of a ReflectTypeGid is 1 in its upper 16 bits and the kind in its lower 8 (D153).
 func ReflectTableTypeGidMakeFof(index int32, kind int32) int64 {
-	return int64(uint64(ReflectTableTypeTag)<<56 | uint64(generation)<<40 | uint64(uint8(kind))<<32 | uint64(uint32(index)))
+	return int64(ReflectTypeGidMake(generation<<8|uint32(uint8(kind)), uint32(index)))
 }
 
-// interned returns the Gid of slot index of the pool with tag, generation 1.
-func interned(tag objmodel.TypeTag, index int32) int64 {
-	return int64(uint64(tag)<<56 | uint64(generation)<<32 | uint64(uint32(index)))
+// memberNameGidMake returns the gid of member name number index.
+func memberNameGidMake(index int32) int64 {
+	return int64(uint64(MemberNameGidTypeNumber)<<56 | uint64(generation)<<32 | uint64(uint32(index)))
 }
 
 // ReflectTableTypeIndexReadFof returns the type number of handle, false when handle is no type
 // of table. The kind bits must match the record.
 func ReflectTableTypeIndexReadFof(table []byte, typeGid int64) (int32, bool) {
-	if objmodel.GidTypeTag(typeGid) != ReflectTableTypeTag || uint64(typeGid)>>40&0xFFFF != generation {
-		return 0, false
-	}
-	index := int64(objmodel.GidIndex(typeGid))
-	if index >= int64(word(table, HeaderTypeCount)) {
-		return 0, false
-	}
-	if record(table, HeaderTypesOffset, int32(index), ReflectTableTypeWordCount, ReflectTableTypeKind) != int32(uint64(typeGid)>>32&0xFF) {
+	index := ReflectTypeGidReadIndex(ReflectTypeGid(typeGid))
+	if int64(index) >= int64(word(table, HeaderTypeCount)) ||
+		typeGid != ReflectTableTypeGidMakeFof(int32(index), record(table, HeaderTypesOffset, int32(index), ReflectTableTypeWordCount, ReflectTableTypeKind)) {
 		return 0, false
 	}
 	return int32(index), true
@@ -208,7 +194,7 @@ func ReflectTableTypeNameGidReadFof(table []byte, typeGid int64) int64 {
 	if !found || nameIndex < 0 {
 		return 0
 	}
-	return interned(ReflectTableTypeNameTag, nameIndex)
+	return int64(ReflectTypeNameGidMake(generation, uint32(nameIndex)))
 }
 
 // ReflectTableTypeSizeInBytesReadFof returns the size of a value of type, -1 for no type.
@@ -256,7 +242,7 @@ func StructFieldNameGet(table []byte, structType int64, ordinal int32) int64 {
 	if !found {
 		return 0
 	}
-	return interned(MemberNameTag, nameIndex)
+	return memberNameGidMake(nameIndex)
 }
 
 // StructFieldTypeGet returns the type of field ordinal, 0 when there is no
@@ -352,7 +338,7 @@ func StructMethodNameGet(table []byte, structType int64, ordinal int32) int64 {
 	if !found {
 		return 0
 	}
-	return interned(MemberNameTag, nameIndex)
+	return memberNameGidMake(nameIndex)
 }
 
 // StructMethodFunctionGet returns the function handle of method ordinal, 0
@@ -362,7 +348,7 @@ func StructMethodFunctionGet(table []byte, structType int64, ordinal int32) int6
 	if !found {
 		return 0
 	}
-	return interned(ReflectTableFunctionTag, function)
+	return int64(ReflectFunctionGidMake(generation, uint32(function)))
 }
 
 // ArrayLengthGet returns the length of an array type, -1 for any other
@@ -400,15 +386,12 @@ func PointerElementTypeGet(table []byte, pointerType int64) int64 {
 // functionIndex returns the function record of a function handle or of a
 // function type, false for any other handle.
 func functionIndex(table []byte, function int64) (int32, bool) {
-	if objmodel.GidTypeTag(function) == ReflectTableTypeTag {
+	if ReflectTypeGidReadTypeNumber(ReflectTypeGid(function)) == ReflectTypeGidTypeNumber {
 		index, found := typeWord(table, function, CxTypeKindFunction, ReflectTableTypeFunction)
 		return index, found && index >= 0
 	}
-	if objmodel.GidTypeTag(function) != ReflectTableFunctionTag || objmodel.GidGeneration(function) != generation {
-		return 0, false
-	}
-	index := int64(objmodel.GidIndex(function))
-	if index >= int64(word(table, HeaderFunctionCount)) {
+	index := ReflectFunctionGidReadIndex(ReflectFunctionGid(function))
+	if ReflectFunctionGid(function) != ReflectFunctionGidMake(generation, index) || int64(index) >= int64(word(table, HeaderFunctionCount)) {
 		return 0, false
 	}
 	return int32(index), true
@@ -424,7 +407,7 @@ func ReflectTableFunctionNameGidReadFof(table []byte, function int64) int64 {
 	if nameIndex < 0 {
 		return 0
 	}
-	return interned(MemberNameTag, nameIndex)
+	return memberNameGidMake(nameIndex)
 }
 
 func functionWordOrMinus(table []byte, function int64, field int) int32 {
@@ -483,15 +466,15 @@ func ReflectTableFunctionOutputTypeReadFof(table []byte, function int64, ordinal
 // name is cut at the size of buffer.
 func NameTextRead(table []byte, nameGid int64, buffer []byte) int32 {
 	countWord, entriesWord := HeaderMemberNameCount, HeaderMemberNamesOffset
-	switch objmodel.GidTypeTag(nameGid) {
-	case ReflectTableTypeNameTag:
+	index := ReflectTypeNameGidReadIndex(ReflectTypeNameGid(nameGid))
+	switch nameGid {
+	case int64(ReflectTypeNameGidMake(generation, index)):
 		countWord, entriesWord = HeaderTypeNameCount, HeaderTypeNamesOffset
-	case MemberNameTag:
+	case memberNameGidMake(int32(index)):
 	default:
 		return -1
 	}
-	index := int64(objmodel.GidIndex(nameGid))
-	if objmodel.GidGeneration(nameGid) != generation || index >= int64(word(table, int64(countWord))) {
+	if int64(index) >= int64(word(table, int64(countWord))) {
 		return -1
 	}
 	offset := int64(word(table, HeaderNameBytesOffset)) + int64(record(table, entriesWord, int32(index), NameWordCount, 0))

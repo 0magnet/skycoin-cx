@@ -1,7 +1,6 @@
 package cxabihostllmserver
 
 import (
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 )
 
@@ -29,8 +28,8 @@ func (host *CxAbiHostLlmServer) contextCreate(command cxabi.CxAbiCommandStructBy
 		return
 	}
 	row := &host.cxAbiHostLlmServerContexts[index]
-	*row = cxAbiLlmContext{tokensGid, tokenCount, cxabi.CxAbiGidGenerationIncrementFof(row.cxAbiLlmContextGeneration), true}
-	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmContextCreateOutputLlmContextGidOffset, cxabi.CxAbiGidMakeFof(gidtag.LlmContext, index, row.cxAbiLlmContextGeneration))
+	*row = cxAbiLlmContext{tokensGid, tokenCount, row.cxAbiLlmContextGeneration%CxAbiLlmContextGidGenerationLast + CxAbiLlmContextGidGenerationFirst, true}
+	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmContextCreateOutputLlmContextGidOffset, int64(CxAbiLlmContextGidMake(row.cxAbiLlmContextGeneration, uint32(index))))
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructLlmContextCreateOutputLlmContextFirstTokenOffsetFromTokenMemoryStartOffset, tokenAddress)
 }
 
@@ -48,11 +47,15 @@ func (host *CxAbiHostLlmServer) contextRemove(command cxabi.CxAbiCommandStructBy
 
 // cxAbiLlmContextFindFof returns the row of contextGid, nil for a gid of no context.
 func (host *CxAbiHostLlmServer) cxAbiLlmContextFindFof(contextGid int64) *cxAbiLlmContext {
-	index, generation, valid := cxabi.CxAbiGidIndexReadFof(contextGid, gidtag.LlmContext, len(host.cxAbiHostLlmServerContexts))
-	if !valid || !host.cxAbiHostLlmServerContexts[index].cxAbiLlmContextUsed || host.cxAbiHostLlmServerContexts[index].cxAbiLlmContextGeneration != generation {
+	index := CxAbiLlmContextGidReadIndex(CxAbiLlmContextGid(contextGid))
+	if uint64(index) >= uint64(len(host.cxAbiHostLlmServerContexts)) {
 		return nil
 	}
-	return &host.cxAbiHostLlmServerContexts[index]
+	row := &host.cxAbiHostLlmServerContexts[index]
+	if !row.cxAbiLlmContextUsed || CxAbiLlmContextGid(contextGid) != CxAbiLlmContextGidMake(row.cxAbiLlmContextGeneration, index) {
+		return nil
+	}
+	return row
 }
 
 // tokensCreate takes tokenCount tokens of token_memory, all 0, and returns the index

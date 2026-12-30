@@ -10,7 +10,7 @@ func ReflectTableFunctionByIndexReadFof(table []byte, index int32) int64 {
 	if index < 0 || index >= word(table, HeaderFunctionCount) {
 		return 0
 	}
-	return interned(ReflectTableFunctionTag, index)
+	return int64(ReflectFunctionGidMake(generation, uint32(index)))
 }
 
 // tableRoomFor reports whether table has room for every record and name of

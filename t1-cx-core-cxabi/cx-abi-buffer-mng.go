@@ -2,8 +2,6 @@ package cxabi
 
 import (
 	"math"
-
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 )
 
 // CxAbiBufferCountMaximum is the most buffers a program may hold at once, and
@@ -47,10 +45,10 @@ func (mng *CxAbiBufferMng) CxAbiBufferMngBufferCreateFon(sizeBytes int64, buffer
 		}
 		start := (page + 1 - pagesNeeded) * CxAbiBufferPageSizeBytes
 		row := &mng.cxAbiBufferMngBuffers[index]
-		*row = cxAbiBuffer{start, int(sizeBytes), CxAbiGidGenerationIncrementFof(row.cxAbiBufferGeneration), 1}
+		*row = cxAbiBuffer{start, int(sizeBytes), row.cxAbiBufferGeneration%CxAbiBufferGidGenerationLast + CxAbiBufferGidGenerationFirst, 1}
 		mng.cxAbiBufferMngPagesSet(row, true)
 		clear(bufferMemory[start : start+int(sizeBytes)])
-		return CxAbiGidMakeFof(gidtag.HostAbiBuffer, index, row.cxAbiBufferGeneration), int64(start), CxAbiCommandStructErrorCodeNone
+		return int64(CxAbiBufferGidMake(row.cxAbiBufferGeneration, uint32(index))), int64(start), CxAbiCommandStructErrorCodeNone
 	}
 	return 0, 0, CxAbiCommandStructErrorCodeBufferMemoryFull
 }
@@ -64,11 +62,15 @@ func (mng *CxAbiBufferMng) cxAbiBufferMngPagesSet(row *cxAbiBuffer, used bool) {
 // cxAbiBufferMngBufferFindFof returns the row of the buffer gid, nil for a gid that names
 // no buffer.
 func (mng *CxAbiBufferMng) cxAbiBufferMngBufferFindFof(gid int64) *cxAbiBuffer {
-	index, generation, valid := CxAbiGidIndexReadFof(gid, gidtag.HostAbiBuffer, CxAbiBufferCountMaximum)
-	if !valid || mng.cxAbiBufferMngBuffers[index].cxAbiBufferReferenceCount == 0 || mng.cxAbiBufferMngBuffers[index].cxAbiBufferGeneration != generation {
+	index := CxAbiBufferGidReadIndex(CxAbiBufferGid(gid))
+	if index >= CxAbiBufferCountMaximum {
 		return nil
 	}
-	return &mng.cxAbiBufferMngBuffers[index]
+	row := &mng.cxAbiBufferMngBuffers[index]
+	if row.cxAbiBufferReferenceCount == 0 || CxAbiBufferGid(gid) != CxAbiBufferGidMake(row.cxAbiBufferGeneration, index) {
+		return nil
+	}
+	return row
 }
 
 // CxAbiBufferMngReferenceAddFon adds one use to the buffer gid.

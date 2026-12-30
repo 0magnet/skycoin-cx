@@ -67,7 +67,7 @@ func TestFunctionalResourceGidForeign(t *testing.T) {
 	strings, buffers, memory := &CxAbiStringMng{}, &CxAbiBufferMng{}, make([]byte, CxAbiBufferMemorySizeBytes)
 	stringID, _ := strings.CxAbiStringMngStringCreateFon([]byte("a"))
 	bufferID, _, _ := buffers.CxAbiBufferMngBufferCreateFon(8, memory)
-	for _, gid := range []int64{0, -1, stringID, bufferID + 1, bufferID + CxAbiBufferCountMaximum, bufferID &^ (cxAbiGidGenerationMaximum << cxAbiGidGenerationShift)} {
+	for _, gid := range []int64{0, -1, stringID, bufferID + 1, bufferID + CxAbiBufferCountMaximum, int64(CxAbiBufferGidMake(0, CxAbiBufferGidReadIndex(CxAbiBufferGid(bufferID))))} {
 		if commandError := buffers.CxAbiBufferMngReferenceAddFon(gid); commandError != CxAbiCommandStructErrorCodeBufferGidInvalid {
 			t.Errorf("buffer gid %#x gives error %d", gid, commandError)
 		}

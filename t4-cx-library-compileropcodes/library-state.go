@@ -96,15 +96,12 @@ func (state *LibraryState) sourcesParse() (parse CompilerParse, ok bool) {
 
 // astOf returns the AST of handle, nil for no AST or a released one.
 func (state *LibraryState) astOf(astGid int64) *astSlot {
-	if astGid <= 0 || uint8(uint64(astGid)>>astGidTagShift) != AstTag {
-		return nil
-	}
-	index := uint64(uint32(astGid))
-	if index >= uint64(len(state.libraryAsts)) {
+	index := CompilerAstGidReadIndex(CompilerAstGid(astGid))
+	if uint64(index) >= uint64(len(state.libraryAsts)) {
 		return nil
 	}
 	slot := &state.libraryAsts[index]
-	if !slot.astUsed || uint32(uint64(astGid)>>astGidGenerationShift)&astGenerationMax != slot.astGeneration {
+	if !slot.astUsed || CompilerAstGid(astGid) != CompilerAstGidMake(slot.astGeneration, index) {
 		return nil
 	}
 	return slot
@@ -146,7 +143,7 @@ func (state *LibraryState) SourceParse(store *ir.CxIrImageStore) int64 {
 		slot.astTypeMap = make([]int32, max(0, wordAt(slot.astTypes, reflecttable.HeaderTypeCount)))
 		slot.astFunctionMap = make([]int32, max(0, wordAt(slot.astTypes, reflecttable.HeaderFunctionCount)))
 	}
-	return astGidCompose(free, generation)
+	return int64(CompilerAstGidMake(generation, uint32(free)))
 }
 
 // AstRelease frees an AST for the next parse and returns 0, -1 for no AST.
@@ -156,11 +153,7 @@ func (state *LibraryState) AstRelease(astGid int64) int32 {
 	if slot == nil {
 		return -1
 	}
-	generation := slot.astGeneration + 1
-	if generation > astGenerationMax {
-		generation = 1
-	}
-	*slot = astSlot{astGeneration: generation}
+	*slot = astSlot{astGeneration: slot.astGeneration%CompilerAstGidGenerationLast + CompilerAstGidGenerationFirst}
 	return 0
 }
 

@@ -1,9 +1,5 @@
 package cxabi
 
-import (
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
-)
-
 // CxAbiOsFileDescriptorCountMaximum is the most files a program may hold open at once.
 const CxAbiOsFileDescriptorCountMaximum = 256
 
@@ -33,23 +29,27 @@ func (mng *CxAbiOsFileDescriptorMng) CxAbiOsFileDescriptorMngDescriptorAddFon(re
 		return 0, CxAbiCommandStructErrorCodeOsFileDescriptorMngFull
 	}
 	row := &mng.cxAbiOsFileDescriptorMngDescriptors[index]
-	*row = cxAbiOsFileDescriptor{resource, CxAbiGidGenerationIncrementFof(row.cxAbiOsFileDescriptorGeneration), access}
-	return CxAbiGidMakeFof(gidtag.HostAbiOsFileDescriptor, index, row.cxAbiOsFileDescriptorGeneration), CxAbiCommandStructErrorCodeNone
+	*row = cxAbiOsFileDescriptor{resource, row.cxAbiOsFileDescriptorGeneration%CxAbiOsFileDescriptorGidGenerationLast + CxAbiOsFileDescriptorGidGenerationFirst, access}
+	return int64(CxAbiOsFileDescriptorGidMake(row.cxAbiOsFileDescriptorGeneration, uint32(index))), CxAbiCommandStructErrorCodeNone
 }
 
 // CxAbiOsFileDescriptorMngDescriptorFindFof returns the resource and access of the open file
 // of descriptor, false when it names none, as after a close.
 func (mng *CxAbiOsFileDescriptorMng) CxAbiOsFileDescriptorMngDescriptorFindFof(descriptor int64) (int64, CxAbiOsFileDescriptorAccessCode, bool) {
-	index, generation, valid := CxAbiGidIndexReadFof(descriptor, gidtag.HostAbiOsFileDescriptor, CxAbiOsFileDescriptorCountMaximum)
-	if !valid || mng.cxAbiOsFileDescriptorMngDescriptors[index].cxAbiOsFileDescriptorAccess == 0 || mng.cxAbiOsFileDescriptorMngDescriptors[index].cxAbiOsFileDescriptorGeneration != generation {
+	index := CxAbiOsFileDescriptorGidReadIndex(CxAbiOsFileDescriptorGid(descriptor))
+	if index >= CxAbiOsFileDescriptorCountMaximum {
 		return 0, 0, false
 	}
-	return mng.cxAbiOsFileDescriptorMngDescriptors[index].cxAbiOsFileDescriptorResource, mng.cxAbiOsFileDescriptorMngDescriptors[index].cxAbiOsFileDescriptorAccess, true
+	row := &mng.cxAbiOsFileDescriptorMngDescriptors[index]
+	if row.cxAbiOsFileDescriptorAccess == 0 || CxAbiOsFileDescriptorGid(descriptor) != CxAbiOsFileDescriptorGidMake(row.cxAbiOsFileDescriptorGeneration, index) {
+		return 0, 0, false
+	}
+	return row.cxAbiOsFileDescriptorResource, row.cxAbiOsFileDescriptorAccess, true
 }
 
 // CxAbiOsFileDescriptorMngDescriptorRemoveFon frees the row of an open file.
 func (mng *CxAbiOsFileDescriptorMng) CxAbiOsFileDescriptorMngDescriptorRemoveFon(descriptor int64) {
 	if _, _, open := mng.CxAbiOsFileDescriptorMngDescriptorFindFof(descriptor); open {
-		mng.cxAbiOsFileDescriptorMngDescriptors[uint32(descriptor)].cxAbiOsFileDescriptorAccess = 0
+		mng.cxAbiOsFileDescriptorMngDescriptors[CxAbiOsFileDescriptorGidReadIndex(CxAbiOsFileDescriptorGid(descriptor))].cxAbiOsFileDescriptorAccess = 0
 	}
 }
