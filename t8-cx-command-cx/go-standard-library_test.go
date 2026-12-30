@@ -10,14 +10,13 @@ import (
 	"time"
 )
 
-// goStandardLibrarySectionMark starts the output of each call of an oracle,
-// as t0-cx-tools-gobindings writes it.
+// goStandardLibrarySectionMark starts the output of each call of an oracle.
 const goStandardLibrarySectionMark = "\x00section "
 
 // Each function of the bound Go standard library gives in CX what it gives
 // in Go: testdata/<package>.cx calls each with sample inputs, and
-// testdata/<package>-oracle.txt is the Go program of the same calls, both
-// written by t0-cx-tools-gobindings. The oracle runs with the Go of the host,
+// testdata/<package>-oracle.txt is the Go program of the same calls. The
+// oracle runs with the Go of the host,
 // since math gives other last digits on other CPUs, such as arm64, where Go
 // fuses multiplies and adds. Without go the test compares with
 // testdata/<package>.txt, the oracle's output on the machine that wrote it.

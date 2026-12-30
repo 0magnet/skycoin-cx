@@ -1,4 +1,4 @@
-// Written by t0-cx-tools-gobindings. Calls each function of sys/gobits that Go
+// Calls each function of sys/gobits that Go
 // does not panic for with the sample inputs. gobits.txt is what Go prints.
 package main
 
