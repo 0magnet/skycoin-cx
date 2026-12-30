@@ -94,13 +94,13 @@ func compileErrorTexts(prgrm *ast.CXProgram) []string {
 // MainPackageAdd adds a main package with an empty main function to prgrm.
 func MainPackageAdd(compileState *astbuild.CxCompileState) {
 	prgrm := compileState.CxCompileStateAst
-	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 	// Now a constructor call, site S0058.
 	mod := ast.PackageMake(prgrm.CxIrState.CxIrStateNameMain)
-	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 	// Now an arena insert, site S0059.
 	modIdx := prgrm.PackageAdd(mod)
-	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 	// Now an arena getter, site S0060.
 	modPkg := &prgrm.CXPackages[modIdx]
 	_, fn := ast.FunctionMake(prgrm, prgrm.CxIrState.CxIrStateNameMain, compileState.CxCompileStateFile, compileState.CxCompileStateLineSourceIndex)

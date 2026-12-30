@@ -35,7 +35,6 @@ func SourceStringsParseQuiet(compileState *astbuild.CxCompileState, sourceCodeSt
 // parseSourceStrings is SourceStringsParse without printing the errors, which
 // an imported package leaves to the program that imports it.
 func parseSourceStrings(compileState *astbuild.CxCompileState, sourceCodeStrings []string, fileNames []ast.CXSourceFilePathText) error {
-	compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 	sourceCodeStrings, fileNames = sourcesWithPackageClause(compileState.CxCompileStateAst, sourceCodeStrings, fileNames)
 	// A compile-time #if keeps one branch before anything reads the source.
 	sourceCodeStrings, resolved := compileTimeIfExpand(compileState.CxCompileStateAst, sourceCodeStrings, fileNames)
@@ -62,8 +61,6 @@ func parseSourceStrings(compileState *astbuild.CxCompileState, sourceCodeStrings
 	if len(sourceCodeStrings) > 0 {
 		parseErrors, packages = CxPreliminaryPassExecuteFon(compileState, sourceCodeStrings, fileNames)
 	}
-
-	compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 
 	// A syntax error leaves the declarations incomplete. After other errors the
 	// bodies are compiled too, and report each error pass one found once.
@@ -107,7 +104,6 @@ func parseSourceStrings(compileState *astbuild.CxCompileState, sourceCodeStrings
 	*/
 
 	for i, source := range sourceCodeStrings {
-		compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 
 		/*
 			Because of an unknown reason, sometimes some CX programs
@@ -138,7 +134,6 @@ func parseSourceStrings(compileState *astbuild.CxCompileState, sourceCodeStrings
 
 	compileHost.StageEnd("4. passtwo")
 	astbuild.AffordanceLiteralsResolve(compileState.CxCompileStateAst)
-	compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 
 	if compileState.CxCompileStateAst.CxIrState.CompileErrorList.CompileErrorListFailed || parseErrors > 0 {
 		return ErrCompilation

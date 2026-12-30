@@ -32,20 +32,18 @@ A host that wants N runs of one program compiles it once.
   `HashState` of a run. Only its manager makes or releases an object.
 * **An object struct.** `HashState` in `hash-state_def.go` holds data only.
 * **A gid.** `HashStateGid` names one object. It holds the number of the type,
-  the slot of the object and how often that slot was used before. A pointer to
+  the place of the object and how often that place was used before. A pointer to
   an object is not kept over a call. The gid is kept.
 
-A gid that is too old, or that belongs to another type, finds nothing.
-`HashStateGidFaultReadFof` then gives an error that names the gid, the type and the
-slot, such as `HashState gid 0x2400000100000000 is too old, slot 0 is at
-generation 2`.
+A gid that is too old, or that belongs to another type, finds nothing. Find gives
+nil, and the library reports its own runtime error, because a CX program can pass
+any number.
 
-`t0-cx-tools-objmodelgen` writes the managers from the table
-`objmodelgenRunObjects`, as it writes those of the compiler. A manager of a
-run differs in two ways. It has a fixed number of slots, so a run cannot take
-memory without end. A bad gid gives nil and no failed assert, because a CX
-program can pass any number. Some opcodes give a program an `i32` and not a
-gid. `HashStateGidOfIndexFindFof` turns that number into the gid of the live object.
+The gid file and the manager file have the form of
+[ObjectModel.md](ObjectModel.md#managers-with-a-limit). A manager of a run has a
+limit, so a run cannot take memory without end. Some opcodes give a program an
+`i32` and not a gid. `HashStateIndexFindGid` turns that number into the gid of the
+object.
 
 ## The state of a library
 
@@ -69,7 +67,7 @@ releases its objects through its managers.
 | Go objects that a program holds by number | `objectReferenceTable` | `t5-cx-library-gostd` |
 | windows, events, fonts, pictures and callbacks | `RunState` | `t5-cx-library-graphics` |
 
-The tables of the graphics library are not made by the generator yet. One text
+The tables of the graphics library do not have the standard form yet. One text
 buffer for the GL calls still belongs to the process.
 The JavaScript library and the shell also have one state
 for the process. No other such program runs before a program that calls one of

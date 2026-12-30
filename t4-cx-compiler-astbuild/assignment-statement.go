@@ -30,7 +30,7 @@ func assignStructLiteralFields(compileState *CxCompileState, toExprs []ast.CXExp
 		if fromExpr.Type == ast.CXOperationTypeLine || fromExpr.TypeMethodCall() {
 			continue
 		}
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 		// Now an arena getter, site S0512.
 		expression, err := prgrm.CXAtomicOpGet(fromExpr.Index)
 		if err != nil {
@@ -39,25 +39,25 @@ func assignStructLiteralFields(compileState *CxCompileState, toExprs []ast.CXExp
 		}
 
 		expressionOutputTypeSigIdx := expression.OutputsGet(prgrm)[0]
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0513.
 		expressionOutput := prgrm.CXTypeSignatureFromArrayGet(expressionOutputTypeSigIdx)
 
 		if expressionOutput.Type == ast.TypeCXArgumentDeprecate {
 			expressionOutputIdx := ast.CXArgumentIndex(expressionOutput.Meta)
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1634.
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).NameGid = structLiteralName
 			expressionOutput.NameGid = structLiteralName
 
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 			// Now an arena getter, site S0514.
 			toExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(toExpression.OutputsGet(prgrm)[0])
 			// nil for an atomic output.
 			var toExpressionOutput *ast.CXArgument
 			if toExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 				// Now an arena getter, site S0516.
 				toExpressionOutput = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(toExpressionOutputTypeSig.Meta))
 			} else if toExpressionOutputTypeSig.Type == ast.TypeAtomic || toExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
@@ -70,18 +70,18 @@ func assignStructLiteralFields(compileState *CxCompileState, toExprs []ast.CXExp
 			}
 
 			if toExpressionOutput != nil && len(toExpressionOutput.Indexes) > 0 {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 				// Now an arena getter, site S1635.
 				prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).Lengths = toExpressionOutput.Lengths
-				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 				// Now an arena getter, site S1636.
 				prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).Indexes = toExpressionOutput.Indexes
-				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 				// Now an arena getter, site S1637.
 				prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).DereferenceOperations = append(prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).DereferenceOperations, opcodetable.DerefArray)
 			}
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1638.
 			prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).DereferenceOperations = append(prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).DereferenceOperations, opcodetable.DerefField)
 		} else {
@@ -111,7 +111,7 @@ func StructLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpre
 	}
 	lastFromExpr := fromExprs[len(fromExprs)-1]
 
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S0517.
 	lastFromExpression, err := prgrm.CXAtomicOpGet(lastFromExpr.Index)
 	if err != nil {
@@ -127,12 +127,12 @@ func StructLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpre
 
 	lastFromCXLine, _ := prgrm.PreviousCXLineGet(fromExprs, len(fromExprs)-1)
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 	// Now an arena getter, site S0518.
 	lastFromExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(lastFromExpression.OutputsGet(prgrm)[0])
 	var lastFromExpressionOutputArg *ast.CXArgument
 	if lastFromExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S0520.
 		lastFromExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(lastFromExpressionOutputTypeSig.Meta))
 	} else {
@@ -140,7 +140,7 @@ func StructLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpre
 		return nil
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 	// Now an arena getter, site S0521.
 	toExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(toExpression.OutputsGet(prgrm)[0])
 
@@ -163,10 +163,10 @@ func StructLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpre
 
 		auxTypeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, aux)
 
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0524.
 		declExprCXLine := ast.CXLineExpressionMake(prgrm, lastFromCXLine.FileName, lastFromCXLine.LineSourceIndex, lastFromCXLine.LineSourceTextGid)
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0525.
 		declExpr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 		declExpressionIdx := declExpr.Index
@@ -178,10 +178,10 @@ func StructLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpre
 		out.Package = lastFromExpression.Package
 		outTypeSigIdx := ast.CXTypeSignatureOfCXArgBuilderAlloc(prgrm, out)
 
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0528.
 		assignExprCXLine := ast.CXLineExpressionMake(prgrm, lastFromCXLine.FileName, lastFromCXLine.LineSourceIndex, lastFromCXLine.LineSourceTextGid)
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0529.
 		assignExpr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpIdentity))
 		assignExpressionIdx := assignExpr.Index
@@ -216,12 +216,12 @@ func ArrayLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpres
 		return nil
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 	// Now an arena getter, site S0531.
 	toExpressionOutput := prgrm.CXTypeSignatureFromArrayGet(toExpression.OutputsGet(prgrm)[0])
 
 	for _, expr := range fromExprs {
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 		// Now an arena getter, site S0532.
 		expression, err := prgrm.CXAtomicOpGet(expr.Index)
 		if err != nil {
@@ -229,7 +229,7 @@ func ArrayLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpres
 			return nil
 		}
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0533.
 		expressionOutput := prgrm.CXTypeSignatureFromArrayGet(expression.OutputsGet(prgrm)[0])
 		var expressionOutputIdx ast.CXArgumentIndex
@@ -240,11 +240,11 @@ func ArrayLiteralAssignment(compileState *CxCompileState, toExprs []ast.CXExpres
 			return nil
 		}
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1639.
 		prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).NameGid = toExpressionOutput.NameGid
 		expressionOutput.NameGid = toExpressionOutput.NameGid
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1640.
 		prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).DereferenceOperations = append(prgrm.CXArgGet(ast.CXArgumentIndex(expressionOutputIdx)).DereferenceOperations, opcodetable.DerefArray)
 	}
@@ -305,7 +305,7 @@ func ShortAssignment(compileState *CxCompileState, expr *ast.CXExpression, exprC
 	} else {
 		// The result type of the call, i32 for len(s), or the operand type of
 		// an operator such as add, #683.
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0536.
 		fromResultTypeSig := getOutputType(compileState, &fromExprs[len(fromExprs)-1])
 		if fromResultTypeSig == nil {
@@ -313,7 +313,7 @@ func ShortAssignment(compileState *CxCompileState, expr *ast.CXExpression, exprC
 		}
 		var typeSigIdx ast.CXTypeSignatureIndex
 		if fromResultTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S0537.
 			fromResultArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromResultTypeSig.Meta))
 
@@ -361,7 +361,7 @@ func getOutputType(compileState *CxCompileState, expr *ast.CXExpression) *ast.CX
 // several outputs.
 func getOutputTypeAt(compileState *CxCompileState, expr *ast.CXExpression, index int) *ast.CXTypeSignature {
 	prgrm := compileState.CxCompileStateAst
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 	// Now an arena getter, site S0544.
 	expression, err := prgrm.CXAtomicOpGet(expr.Index)
 	if err != nil {
@@ -370,11 +370,11 @@ func getOutputTypeAt(compileState *CxCompileState, expr *ast.CXExpression, index
 	}
 	expressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(expression.Callee)
 	expressionOperatorOutputs := expressionOperator.OutputsGet(prgrm)
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 	// Now an arena getter, site S0546.
 	expressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expressionOperatorOutputs[index])
 	if expressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S0547.
 		expressionOperatorOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(expressionOperatorOutputTypeSig.Meta))
 
@@ -385,7 +385,7 @@ func getOutputTypeAt(compileState *CxCompileState, expr *ast.CXExpression, index
 		return expressionOperatorOutputTypeSig
 	}
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 	// Now an arena getter, site S0548.
 	expressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(expression.InputsGet(prgrm)[0])
 
@@ -412,7 +412,7 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 	fromExpressionIdx := fromExprs[lastFromExpressionIdx].Index
 	fromExpressionOperator := prgrm.CxIrState.CxIrStateFunctionGetOrNil(prgrm.CXAtomicOps[fromExpressionIdx].Callee)
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a constructor call, site S0550.
 	expr := ast.AtomicOperatorExpressionMake(prgrm, nil)
 	expressionIdx := expr.Index
@@ -420,7 +420,7 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 	// nil for an atomic output.
 	var sym *ast.CXArgument
 
-	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 	// Now an arena getter, site S0552.
 	toExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(toExpression.OutputsGet(prgrm)[0])
 
@@ -435,12 +435,12 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 
 	var typeSigIdx ast.CXTypeSignatureIndex
 	if fromExpressionOperator == nil {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0553.
 		fromExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[fromExpressionIdx].OutputsGet(prgrm)[0])
 		var fromExpressionOutputArg *ast.CXArgument
 		if fromExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S0555.
 			fromExpressionOutputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromExpressionOutputTypeSig.Meta))
 
@@ -494,7 +494,7 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 		}
 
 		if outTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S0564.
 			outTypeArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(outTypeSig.Meta))
 			outType := outTypeArg.Type
@@ -509,12 +509,12 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 			}
 
 			if fromExprs[lastFromExpressionIdx].TypeArrayLiteral() {
-				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+				// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 				// Now an arena getter, site S0566.
 				fromExpressionInputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[fromExpressionIdx].InputsGet(prgrm)[0])
 				var fromExpressionInputArg *ast.CXArgument
 				if fromExpressionInputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S0568.
 					fromExpressionInputArg = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromExpressionInputTypeSig.Meta))
 				} else {
@@ -576,8 +576,8 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 	// The declaration is at the name, where its errors point (#486), not at
 	// the value or a result it copied its type from.
 	if file, line, column := ast.CXArgumentDebugPosition(prgrm, toExpressionOutputTypeSig.ArgDetails); line > 0 {
-		detailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugAllocateFon()
-		details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(detailsGid)
+		detailsGid := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugCreate()
+		details := prgrm.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd(detailsGid)
 		details.FileName, details.FileLine, details.FileColumn = file, line, column
 		prgrm.CXTypeSignatureFromArrayGet(typeSigIdx).ArgDetails = detailsGid
 	}
@@ -598,7 +598,7 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 		if toExpr.Type == ast.CXOperationTypeLine {
 			continue
 		}
-		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+		// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 		// Now an arena getter, site S0576.
 		toExprAtomicOp, err := prgrm.CXAtomicOpGet(toExpr.Index)
 		if err != nil {
@@ -606,7 +606,7 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 			return nil
 		}
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0577.
 		toExprAtomicOpOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(toExprAtomicOp.OutputsGet(prgrm)[0])
 		var toExprAtomicOpOutputIdx ast.CXArgumentIndex
@@ -617,17 +617,17 @@ func shortDeclarationAssignment(compileState *CxCompileState, pkg *ast.CXPackage
 			return nil
 		}
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1641.
 		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).PreviouslyDeclared = true
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1642.
 		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).Type = symType
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1643.
 		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).PointerTargetType = symPointerTargetType
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1644.
 		prgrm.CXArgGet(ast.CXArgumentIndex(toExprAtomicOpOutputIdx)).SizeBytes = symSizeBytes
 	}
@@ -653,7 +653,7 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 		opIdx := prgrm.NativeFunctionInArrayAdd(ast.NativeFunctionOf(prgrm, opcodetable.OpIdentity))
 		prgrm.CXAtomicOps[fromExpressionIdx].Callee = opIdx
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0581.
 		toExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(toExpression.OutputsGet(prgrm)[0])
 		var toExpressionOutputIdx ast.CXArgumentIndex = -1
@@ -664,46 +664,46 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 			return nil
 		}
 
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0582.
 		fromExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(prgrm.CXAtomicOps[fromExpressionIdx].OutputsGet(prgrm)[0])
 		if toExpressionOutputIdx == -1 {
 			// A typed target, such as a package global, keeps its type.
 		} else if fromExpressionOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S0583.
 			fromExpressionOutputArg := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromExpressionOutputTypeSig.Meta))
 
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1645.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = fromExpressionOutputArg.SizeBytes
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1646.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = fromExpressionOutputArg.Type
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1647.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = fromExpressionOutputArg.PointerTargetType
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1648.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Lengths = fromExpressionOutputArg.Lengths
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1649.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PassBy = fromExpressionOutputArg.PassBy
 		} else if fromExpressionOutputTypeSig.Type == ast.TypeAtomic {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1650.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta).CxTypeCodeSizeInBytesReadFof()
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1651.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta)
 		} else if fromExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1652.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta).CxTypeCodeSizeInBytesReadFof()
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1653.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCodePointer
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1654.
 			prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = valuetypes.CxTypeCode(fromExpressionOutputTypeSig.Meta)
 		} else if fromExpressionOutputTypeSig.Type == ast.TypeSliceAtomic {
@@ -722,7 +722,7 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 
 		return append(toExprs[:len(toExprs)-1], fromExprs...)
 	} else {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0584.
 		toExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(toExpression.OutputsGet(prgrm)[0])
 		var toExpressionOutputIdx ast.CXArgumentIndex
@@ -732,11 +732,11 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 			toExpressionOutputIdx = ast.CXArgumentIndex(toExpressionOutputTypeSig.Meta)
 
 			fromExpressionOperatorOutputs := fromExpressionOperator.OutputsGet(prgrm)
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 			// Now an arena getter, site S0585.
 			fromExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(fromExpressionOperatorOutputs[0])
 			if fromExpressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 				// Now an arena getter, site S0586.
 				fromCXAtomicOpOperatorOutput := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromExpressionOperatorOutputTypeSig.Meta))
 
@@ -744,39 +744,39 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 					// only assigning as if the operator had only one output defined
 					if fromExpressionOperator.Opcode != opcodetable.OpIdentity {
 						// it's a short variable declaration
-						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 						// Now an arena getter, site S1655.
 						prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = fromCXAtomicOpOperatorOutput.SizeBytes
-						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 						// Now an arena getter, site S1656.
 						prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = fromCXAtomicOpOperatorOutput.Type
-						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 						// Now an arena getter, site S1657.
 						prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = fromCXAtomicOpOperatorOutput.PointerTargetType
-						// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+						// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 						// Now an arena getter, site S1658.
 						prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Lengths = fromCXAtomicOpOperatorOutput.Lengths
 					}
 
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1659.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PassBy = fromCXAtomicOpOperatorOutput.PassBy
 				} else {
 					// we'll delegate multiple-value returns to the 'expression' grammar rule
 					// only assigning as if the operator had only one output defined
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1660.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).SizeBytes = fromCXAtomicOpOperatorOutput.SizeBytes
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1661.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = fromCXAtomicOpOperatorOutput.Type
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1662.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = fromCXAtomicOpOperatorOutput.PointerTargetType
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1663.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Lengths = fromCXAtomicOpOperatorOutput.Lengths
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1664.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PassBy = fromCXAtomicOpOperatorOutput.PassBy
 				}
@@ -784,13 +784,13 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 				// only assigning as if the operator had only one output defined
 				if fromExpressionOperator.BuiltIn() && fromExpressionOperator.Opcode != opcodetable.OpIdentity {
 					// it's a short variable declaration
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1665.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				} else {
 					// we'll delegate multiple-value returns to the 'expression' grammar rule
 					// only assigning as if the operator had only one output defined
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1666.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				}
@@ -798,46 +798,46 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 				// only assigning as if the operator had only one output defined
 				if fromExpressionOperator.BuiltIn() && fromExpressionOperator.Opcode != opcodetable.OpIdentity {
 					// it's a short variable declaration
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1667.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				} else {
 					// we'll delegate multiple-value returns to the 'expression' grammar rule
 					// only assigning as if the operator had only one output defined
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1668.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCodePointer
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1669.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).PointerTargetType = valuetypes.CxTypeCode(fromExpressionOperatorOutputTypeSig.Meta)
 				}
 			} else if fromExpressionOperatorOutputTypeSig.Type == ast.TypeSliceAtomic {
-				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
+				// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayFind(gid), phase 5 #317.
 				// Now an arena getter, site S0587.
 				sliceDetails := prgrm.CXTypeSignatureArrayFromArrayGet(fromExpressionOperatorOutputTypeSig.Meta)
 
 				// only assigning as if the operator had only one output defined
 				if fromExpressionOperator.BuiltIn() && fromExpressionOperator.Opcode != opcodetable.OpIdentity {
 					// it's a short variable declaration
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1670.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(sliceDetails.Meta)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1671.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Lengths = sliceDetails.Lengths
 				} else {
 					// we'll delegate multiple-value returns to the 'expression' grammar rule
 					// only assigning as if the operator had only one output defined
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1672.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCode(sliceDetails.Meta)
-					// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+					// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 					// Now an arena getter, site S1673.
 					prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Lengths = sliceDetails.Lengths
 				}
 			} else if fromExpressionOperatorOutputTypeSig.Type == ast.TypeStruct {
 				// it's a short variable declaration
-				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 				// Now an arena getter, site S1674.
 				prgrm.CXArgGet(ast.CXArgumentIndex(toExpressionOutputIdx)).Type = valuetypes.CxTypeCodeStruct
 			} else if fromExpressionOperatorOutputTypeSig.Type == ast.TypePointerStruct {
@@ -848,11 +848,11 @@ func assignmentResolve(compileState *CxCompileState, toExprs []ast.CXExpression,
 			}
 		} else if toExpressionOutputTypeSig.Type == ast.TypeAtomic || toExpressionOutputTypeSig.Type == ast.TypePointerAtomic {
 			fromExpressionOperatorOutputs := fromExpressionOperator.OutputsGet(prgrm)
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 			// Now an arena getter, site S0588.
 			fromExpressionOperatorOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(fromExpressionOperatorOutputs[0])
 			if fromExpressionOperatorOutputTypeSig.Type == ast.TypeCXArgumentDeprecate {
-				// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+				// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 				// Now an arena getter, site S0589.
 				fromCXAtomicOpOperatorOutput := prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(fromExpressionOperatorOutputTypeSig.Meta))
 				// only assigning as if the operator had only one output defined
@@ -908,7 +908,7 @@ func checkIfFunctionCallNeedsAnOutput(prgrm *ast.CXProgram, fromExpressionOperat
 	// And if that function call actually returns something. If not, throw an error.
 	if fromExpressionOperator != nil && len(fromExpressionOperatorOutputs) == 0 {
 		toExpressionOutputs := toExpression.OutputsGet(prgrm)
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0590.
 		toExpressionOutputTypeSig := prgrm.CXTypeSignatureFromArrayGet(toExpressionOutputs[0])
 
@@ -982,7 +982,7 @@ func AssignmentExpressionsMakeFon(compileState *CxCompileState, toExprs []ast.CX
 		return nil
 	}
 
-	// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+	// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 	// Now a constructor call, site S0592.
 	exprCXLine := CXLineExpressionCurrentMake(compileState)
 	switch assignOp {
@@ -992,52 +992,52 @@ func AssignmentExpressionsMakeFon(compileState *CxCompileState, toExprs []ast.CX
 		// Now a slice of objects, site S0593.
 		toExprs = append([]ast.CXExpression{*exprCXLine}, shortDeclExprs...)
 	case ">>=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0594.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpBitshr))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "<<=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0595.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpBitshl))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "+=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0596.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpAdd))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "-=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0597.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpSub))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "*=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0598.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpMul))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "/=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0599.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpDiv))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "%=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0600.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpMod))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "&=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0601.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpBitand))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "^=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0602.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpBitxor))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)
 	case "|=":
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Now a constructor call, site S0603.
 		expr := ast.AtomicOperatorExpressionMake(prgrm, ast.NativeFunctionOf(prgrm, opcodetable.OpBitor))
 		return ShortAssignment(compileState, expr, exprCXLine, toExprs, fromExprs, pkg)

@@ -16,7 +16,7 @@ type CXStructIndex int
 // StructTypeGet and OffsetGet give what a caller needs of the field.
 func (strct *CXStruct) FieldGet(prgrm *CXProgram, fieldName stringpool.StringGid) (*CXTypeSignature, error) {
 	for _, typeSignatureIdx := range strct.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0254.
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 		if typeSignature.NameGid == fieldName {
@@ -31,10 +31,10 @@ func (strct *CXStruct) FieldGet(prgrm *CXProgram, fieldName stringpool.StringGid
 //                     `CXStruct` Member handling
 
 // StructMake ...
-// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 // Now a constructor, site S0261.
 func StructMake(structName stringpool.StringGid) *CXStruct {
-	// OBJMODEL: state.CXStructMng.CXStructAllocateFon(), phase 4 #336.
+	// OBJMODEL: state.CXStructMng.CXStructCreate(), phase 4 #336.
 	// Now a heap literal, site S0262.
 	return &CXStruct{
 		NameGid: structName,
@@ -46,7 +46,7 @@ func StructMake(structName stringpool.StringGid) *CXStruct {
 func (strct *CXStruct) FieldAdd(prgrm *CXProgram, cxArgument *CXArgument) {
 	// Check if field already exist
 	for _, typeSignatureIdx := range strct.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0263.
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 		if typeSignature.NameGid == cxArgument.NameGid {
@@ -89,10 +89,10 @@ func (strct *CXStruct) FieldAdd(prgrm *CXProgram, cxArgument *CXArgument) {
 func (strct *CXStruct) FieldTypeSignatureAdd(prgrm *CXProgram, fieldIdx CXTypeSignatureIndex) {
 	// Check if field already exist
 	for _, typeSignatureIdx := range strct.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0265.
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0266.
 		field := prgrm.CXTypeSignatureFromArrayGet(fieldIdx)
 		if typeSignature.NameGid == field.NameGid {
@@ -111,13 +111,13 @@ func (strct *CXStruct) FieldCXAtomicOpsAdd(prgrm *CXProgram, fieldIdx CXTypeSign
 }
 
 func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXArgumentIndex) {
-	// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 	// Now an arena getter, site S0267.
 	cxArgument := prgrm.CXArgFromArrayGet(cxArgIdx)
 
 	// Check if field already exist
 	for _, typeSignatureIdx := range strct.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0268.
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 		if typeSignature.NameGid == cxArgument.NameGid {
@@ -152,7 +152,7 @@ func (strct *CXStruct) FieldGlobalsCXAtomicOpsAdd(prgrm *CXProgram, cxArgIdx CXA
 func (strct *CXStruct) StructSizeGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	var structSizeBytes valuetypes.CxMemoryAddress
 	for _, typeSignatureIdx := range strct.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0270.
 		typeSignature := prgrm.CXTypeSignatureFromArrayGet(typeSignatureIdx)
 		structSizeBytes += typeSignature.SizeGet(prgrm, false)

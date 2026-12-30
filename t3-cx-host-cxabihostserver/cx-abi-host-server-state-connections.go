@@ -140,11 +140,11 @@ func cxAbiHostConnectionOutputsWrite(open cxAbiHostConnectionOpen, outputs <-cha
 
 // cxAbiHostServerStateConnectionAdd makes the connection of an agent that has none.
 func (server *CxAbiHostServerState) cxAbiHostServerStateConnectionAdd(open cxAbiHostConnectionOpen) CxAbiHostConnectionGid {
-	if server.cxAbiHostServerStateConnections.CxAbiHostConnectionAgentConnectedCheckFof(open.cxAbiHostConnectionOpenAgentIndex) {
+	if server.cxAbiHostServerStateConnections.CxAbiHostConnectionAgentConnectedCheck(open.cxAbiHostConnectionOpenAgentIndex) {
 		return CxAbiHostConnectionGidNil
 	}
-	gid := server.cxAbiHostServerStateConnections.CxAbiHostConnectionCreateFon()
-	connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFindFof(gid)
+	gid := server.cxAbiHostServerStateConnections.CxAbiHostConnectionCreate()
+	connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFind(gid)
 	if connection == nil {
 		return CxAbiHostConnectionGidNil
 	}
@@ -156,7 +156,7 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateConnectionAdd(open cxAbi
 
 // cxAbiHostServerStateConnectionRemove ends the connection and removes its environments.
 func (server *CxAbiHostServerState) cxAbiHostServerStateConnectionRemove(gid CxAbiHostConnectionGid) {
-	connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFindFof(gid)
+	connection := server.cxAbiHostServerStateConnections.CxAbiHostConnectionFind(gid)
 	if connection == nil {
 		return
 	}
@@ -165,5 +165,5 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateConnectionRemove(gid CxA
 	}
 	connection.CxAbiHostConnectionTcpSocket.Close() //nolint:errcheck // the agent may have closed it
 	close(connection.cxAbiHostConnectionOutputs)
-	server.cxAbiHostServerStateConnections.CxAbiHostConnectionRemoveFon(gid)
+	server.cxAbiHostServerStateConnections.CxAbiHostConnectionRemove(gid)
 }

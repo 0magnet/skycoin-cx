@@ -6,7 +6,6 @@ func (prgrm *CXProgram) CXProgramCompileEndFon() {
 	if prgrm.CxIrState.StringPool.StringPoolFrozen {
 		return
 	}
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 	prgrm.CxIrState.StringPool.StringPoolFreeze()
 }
 

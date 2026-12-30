@@ -16,7 +16,7 @@ func PackageFind(cxprogram *ast.CXProgram, packageName ast.CXNameText) (*ast.CXP
 	if _, ok := cxprogram.Packages[packageNameGid]; !ok {
 		return nil, errors.New("package not found")
 	}
-	// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+	// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 	// Now an arena getter, site S1615.
 	return cxprogram.PackageGet(packageNameGid)
 }
@@ -29,7 +29,7 @@ func FunctionFind(cxprogram *ast.CXProgram, functionName ast.CXNameText) (*ast.C
 		return nil, errors.New("function not found")
 	}
 	for _, pkgIdx := range packageIndexesSorted(cxprogram.Packages) {
-		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 		// Now an arena getter, site S1616.
 		pkg, err := cxprogram.PackageFromArrayGet(pkgIdx)
 		if err != nil {
@@ -37,7 +37,7 @@ func FunctionFind(cxprogram *ast.CXProgram, functionName ast.CXNameText) (*ast.C
 		}
 
 		if fnIdx, ok := pkg.Functions[functionNameGid]; ok {
-			return cxprogram.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), nil
+			return cxprogram.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx), nil
 		}
 	}
 	return nil, errors.New("function not found")

@@ -13,19 +13,19 @@ import (
 // another.
 func TestFunctionalRunStateHashStatesPerRun(t *testing.T) {
 	first, second := registry.CxAstWithoutPackagesMakeFof(), registry.CxAstWithoutPackagesMakeFof()
-	for range cipherstate.HashStateMngCap {
+	for range cipherstate.HashStateMngObjectCountMaximum {
 		if _, free := first.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); !free {
-			t.Fatal("the first run has fewer hash states than HashStateMngCap")
+			t.Fatal("the first run has fewer hash states than HashStateMngObjectCountMaximum")
 		}
 	}
 	if _, free := first.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); free {
-		t.Error("the first run has more hash states than HashStateMngCap")
+		t.Error("the first run has more hash states than HashStateMngObjectCountMaximum")
 	}
 	if handle, free := second.ProgramRun.CxIrRunState.HashStateMng.HashStateNew(); !free || handle != 0 {
 		t.Errorf("the second run got handle %d, %v, want 0", handle, free)
 	}
 	first.ProgramRun.CxIrRunState.CxRunStateRelease()
-	if first.ProgramRun.CxIrRunState.HashStateMng.HashStateCountReadFof() != 0 || second.ProgramRun.CxIrRunState.HashStateMng.HashStateCountReadFof() != 1 {
+	if first.ProgramRun.CxIrRunState.HashStateMng.HashStateMngObjects[0] != nil || second.ProgramRun.CxIrRunState.HashStateMng.HashStateMngObjects[0] == nil {
 		t.Error("the release of the first run is not its own")
 	}
 }

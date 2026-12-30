@@ -237,7 +237,7 @@ func TestFunctionalServerConnectionEnd(t *testing.T) {
 	}
 	other.serverTestAgentErrorCheck(t, cxabi.CxAbiCommandStructErrorCodeNone, CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, []byte("wait"), gid, 4)
 	end()
-	if count := server.cxAbiHostServerStateHostStates.CxAbiHostStateCountReadFof(); count != 0 || server.cxAbiHostServerStateRunningCount != 0 {
+	if count := server.cxAbiHostServerStateHostStates.CxAbiHostStateReadCount(); count != 0 || server.cxAbiHostServerStateRunningCount != 0 {
 		t.Errorf("%d environments and %d runs are left", count, server.cxAbiHostServerStateRunningCount)
 	}
 }

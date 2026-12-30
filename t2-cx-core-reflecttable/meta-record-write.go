@@ -5,9 +5,7 @@ import (
 	"encoding/binary"
 	"math"
 
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
 // MetaRoom is the room each section of the table keeps for the records the
@@ -38,10 +36,6 @@ var MetaRoomDefault = MetaRoom{
 	MetaRoomPackages:    16,
 	MetaRoomNameBytes:   4096,
 }
-
-// PackageTag is the tag of a package handle of the meta library, see
-// docs/GidVariants.md.
-const PackageTag objmodel.TypeTag = gidtag.MetaPackage
 
 // The words of a package record.
 const (
@@ -83,11 +77,8 @@ func nameBytesOf(table []byte, entriesWord int, index int32) []byte {
 // memberNameIndex returns the member name number of nameGid, false when it is
 // no member name of table.
 func memberNameIndex(table []byte, nameGid int64) (int32, bool) {
-	if objmodel.GidTypeTag(nameGid) != MemberNameTag || objmodel.GidGeneration(nameGid) != generation {
-		return 0, false
-	}
-	index := int64(objmodel.GidIndex(nameGid))
-	if index >= int64(word(table, HeaderMemberNameCount)) {
+	index := uint32(nameGid)
+	if nameGid != memberNameGidMake(int32(index)) || int64(index) >= int64(word(table, HeaderMemberNameCount)) {
 		return 0, false
 	}
 	return int32(index), true
@@ -103,7 +94,7 @@ func StringPoolTextAppend(table []byte, text []byte) int64 {
 	count := word(table, HeaderMemberNameCount)
 	for index := int32(0); index < count; index++ {
 		if bytes.Equal(nameBytesOf(table, HeaderMemberNamesOffset, index), text) {
-			return interned(MemberNameTag, index)
+			return memberNameGidMake(index)
 		}
 	}
 	used := word(table, HeaderNameByteCount)
@@ -117,16 +108,15 @@ func StringPoolTextAppend(table []byte, text []byte) int64 {
 	recordWrite(table, HeaderMemberNamesOffset, count, NameWordCount, 1, int32(len(text)))
 	wordWrite(table, HeaderNameByteCount, used+int32(len(text)))
 	wordWrite(table, HeaderMemberNameCount, count+1)
-	return interned(MemberNameTag, count)
+	return memberNameGidMake(count)
 }
 
 // typeNameIndex returns the type name number of a type name or member name
 // Gid, adding a type name entry over the same bytes for a member name.
 func typeNameIndex(table []byte, nameGid int64) (int32, bool) {
 	count := word(table, HeaderTypeNameCount)
-	if objmodel.GidTypeTag(nameGid) == ReflectTableTypeNameTag && objmodel.GidGeneration(nameGid) == generation {
-		index := int64(objmodel.GidIndex(nameGid))
-		return int32(index), index < int64(count)
+	if index := ReflectTypeNameGidReadIndex(ReflectTypeNameGid(nameGid)); ReflectTypeNameGid(nameGid) == ReflectTypeNameGidMake(generation, index) {
+		return int32(index), int64(index) < int64(count)
 	}
 	member, found := memberNameIndex(table, nameGid)
 	if !found {
@@ -165,8 +155,7 @@ func typeAdd(table []byte, values [ReflectTableTypeWordCount]int32) int32 {
 // structType is its handle.
 func structOpenIndex(table []byte, structType int64) (int32, bool) {
 	open := word(table, HeaderStructOpen)
-	if open < 0 || objmodel.GidTypeTag(structType) != ReflectTableTypeTag || uint64(structType)>>40&0xFFFF != generation ||
-		uint64(structType)>>32&0xFF != uint64(CxTypeKindStruct) || int64(objmodel.GidIndex(structType)) != int64(open) {
+	if open < 0 || structType != ReflectTableTypeGidMakeFof(open, CxTypeKindStruct) {
 		return 0, false
 	}
 	return open, true
@@ -347,8 +336,7 @@ func PointerTypeCreate(table []byte, element int64) int64 {
 // defined when function is its handle.
 func functionOpenIndex(table []byte, function int64) (int32, bool) {
 	open := word(table, HeaderFunctionOpen)
-	if open < 0 || objmodel.GidTypeTag(function) != ReflectTableFunctionTag || objmodel.GidGeneration(function) != generation ||
-		int64(objmodel.GidIndex(function)) != int64(open) {
+	if open < 0 || ReflectFunctionGid(function) != ReflectFunctionGidMake(generation, uint32(open)) {
 		return 0, false
 	}
 	return open, true
@@ -369,7 +357,7 @@ func ReflectTableFunctionDefinitionStartFon(table []byte, functionName int64) in
 	recordWrite(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionOutputCount, 0)
 	recordWrite(table, HeaderFunctionsOffset, index, ReflectTableFunctionWordCount, ReflectTableFunctionParameterFirst, word(table, HeaderParameterCount))
 	wordWrite(table, HeaderFunctionOpen, index)
-	return interned(ReflectTableFunctionTag, index)
+	return int64(ReflectFunctionGidMake(generation, uint32(index)))
 }
 
 // functionParameterAppend appends a parameter of parameterType to the open
@@ -425,11 +413,8 @@ func ReflectTableFunctionDefinitionEndFon(table []byte, function int64) int32 {
 
 // packageIndex returns the package number of a package handle below limit.
 func packageIndex(pkg int64, limit int32) (int32, bool) {
-	if objmodel.GidTypeTag(pkg) != PackageTag || objmodel.GidGeneration(pkg) != generation {
-		return 0, false
-	}
-	index := int64(objmodel.GidIndex(pkg))
-	return int32(index), index < int64(limit)
+	index := MetaPackageGidReadIndex(MetaPackageGid(pkg))
+	return int32(index), MetaPackageGid(pkg) == MetaPackageGidMake(generation, index) && int64(index) < int64(limit)
 }
 
 // PackageDefinitionBegin opens a package named by a member name Gid and
@@ -443,7 +428,7 @@ func PackageDefinitionBegin(table []byte, packageName int64) int64 {
 	index := word(table, HeaderPackageCount)
 	recordWrite(table, HeaderPackagesOffset, index, PackageWordCount, PackageName, nameIndex)
 	wordWrite(table, HeaderPackageOpen, index)
-	return interned(PackageTag, index)
+	return int64(MetaPackageGidMake(generation, uint32(index)))
 }
 
 // PackageDefinitionFinish closes the open package. It returns 0, or -1 when
@@ -466,5 +451,5 @@ func PackageDefinitionNameGet(table []byte, pkg int64) int64 {
 	if !found {
 		return 0
 	}
-	return interned(MemberNameTag, record(table, HeaderPackagesOffset, index, PackageWordCount, PackageName))
+	return memberNameGidMake(record(table, HeaderPackagesOffset, index, PackageWordCount, PackageName))
 }

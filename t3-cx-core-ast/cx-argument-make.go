@@ -124,7 +124,7 @@ Note: Low priority for deprecation
 // AssignmentElementGet ...
 func (arg *CXArgument) AssignmentElementGet(prgrm *CXProgram) *CXArgument {
 	if len(arg.Fields) > 0 {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S0068.
 		return prgrm.CXArgFromArrayGet(arg.Fields[len(arg.Fields)-1]).AssignmentElementGet(prgrm)
 	}
@@ -136,7 +136,7 @@ func (arg *CXArgument) AssignmentElementGet(prgrm *CXProgram) *CXArgument {
 func (arg *CXArgument) TypeGet(prgrm *CXProgram) valuetypes.CxTypeCode {
 	fieldCount := len(arg.Fields)
 	if fieldCount > 0 {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S0069.
 		return prgrm.CXArgFromArrayGet(arg.Fields[fieldCount-1]).TypeGet(prgrm)
 	}
@@ -188,7 +188,7 @@ func PointerMake(arg *CXArgument) *CXArgument {
 // StructParameterMake helper for creating a struct parameter. It creates a
 // `CXArgument` named `argName`, that represents a structure instane of
 // `strctName`, from package `pkgName`.
-// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 // Now a constructor, site S0072.
 func StructParameterMake(prgrm *CXProgram, pkgName syspackages.PackageName, strctName opcodetable.CXStructName, argName opcodetable.CXParameterName) *CXArgument {
 	pkg, err := prgrm.PackageGet(prgrm.CXProgramNameIntern(CXNameText(pkgName)))
@@ -202,7 +202,7 @@ func StructParameterMake(prgrm *CXProgram, pkgName syspackages.PackageName, strc
 	}
 
 	// Native function arguments are shared by every program, so this argument belongs to none.
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 	// Now a constructor call, site S0073.
 	arg := nativeArgument(prgrm.CXProgramNameIntern(CXNameText(argName))).TypeSet(valuetypes.CxTypeCodeStruct)
 	// arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, constants.DeclarationStruct)
@@ -214,10 +214,10 @@ func StructParameterMake(prgrm *CXProgram, pkgName syspackages.PackageName, strc
 
 // Slice Helper function for creating parameters for standard library operators.
 // The current standard library only uses basic types and slices. If more options are needed, modify this function
-// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 // Now a constructor, site S0074.
 func Slice(typeCode valuetypes.CxTypeCode) *CXArgument {
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 	// Now a constructor call, site S0075.
 	arg := Param(typeCode)
 	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationSlice)
@@ -240,11 +240,11 @@ func Slice(typeCode valuetypes.CxTypeCode) *CXArgument {
 // }
 
 // Param ...
-// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 // Now a constructor, site S0076.
 func Param(typeCode valuetypes.CxTypeCode) *CXArgument {
 	// Native function arguments are shared by every program, so this argument belongs to none.
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 	// Now a constructor call, site S0077.
 	arg := nativeArgument(stringpool.StringGidNil).TypeSet(typeCode)
 	// arg.IsLocalDeclaration = true
@@ -254,10 +254,10 @@ func Param(typeCode valuetypes.CxTypeCode) *CXArgument {
 // nativeArgument makes an argument for a native. The natives are shared by
 // every program, so it lives on the heap, belongs to none and has no debug
 // record.
-// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 // Now a constructor, site S0078.
 func nativeArgument(argumentName stringpool.StringGid) *CXArgument {
-	// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+	// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 	// Now a heap literal, site S0079.
 	return &CXArgument{
 		NameGid: argumentName,
@@ -412,8 +412,8 @@ func argumentDebugAlloc(prgrm *CXProgram, fileName SourceFileGid, fileLine int) 
 		return CXArgumentDebugGidNil
 	}
 	argumentDebugMng := &prgrm.CxIrState.CXArgumentDebugMng
-	gid := argumentDebugMng.CXArgumentDebugAllocateFon()
-	details := argumentDebugMng.CXArgumentDebugReadFof(gid)
+	gid := argumentDebugMng.CXArgumentDebugCreate()
+	details := argumentDebugMng.CXArgumentDebugFind(gid)
 	details.FileName = fileName
 	details.FileLine = fileLine
 	details.FileColumn = prgrm.CXProgramCompileErrorColumn(fileName, fileLine)
@@ -427,7 +427,7 @@ func CXArgumentDebugFileLine(prgrm *CXProgram, gid CXArgumentDebugGid) ([]byte, 
 	if gid == CXArgumentDebugGidNil {
 		return nil, -1
 	}
-	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(gid)
+	details := prgrm.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd(gid)
 	return prgrm.CXProgramSourceFileBytes(details.FileName), details.FileLine
 }
 

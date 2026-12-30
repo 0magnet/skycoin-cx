@@ -16,7 +16,7 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 	var byts1, byts2 []byte
 	var inp0 *ast.CXArgument
 	if inputs[0].TypeSignature.Type == ast.TypeCXArgumentDeprecate {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1341.
 		inp0 = prgrm.CXArgFromArrayGet(ast.CXArgumentIndex(inputs[0].TypeSignature.Meta))
 
@@ -42,13 +42,13 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 		byts2 = inputs[1].BytesGet(prgrm)
 	} else if inputs[0].TypeSignature.Type == ast.TypeStruct || inputs[0].TypeSignature.Type == ast.TypePointerStruct {
 		var strTyped bool = false
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructFind(gid), phase 5 #322.
 		// Now an arena getter, site S1342.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(inputs[0].TypeSignature.Meta)
 
 		lenFlds := len(structDetails.Fields)
 		if lenFlds > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S1343.
 			fld := prgrm.CXArgFromArrayGet(structDetails.Fields[lenFlds-1])
 			if fld.Type == valuetypes.CxTypeCodeText || fld.PointerTargetType == valuetypes.CxTypeCodeText {
@@ -82,7 +82,7 @@ func assert(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) (
 // fmt.Printf did. It appends to the format buffer, so it builds no string.
 func assertFailurePrint(prgrm *ast.CXProgram, testDescription []byte) {
 	call := prgrm.CurrentCallGet()
-	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(call.Function).Expressions, call.ExpressionIndex)
+	cxLine, _ := prgrm.PreviousCXLineGet(prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function).Expressions, call.ExpressionIndex)
 	line := append(formatBuffer(prgrm), prgrm.CXProgramSourceFileBytes(cxLine.FileName)...)
 	line = append(line, ": "...)
 	line = strconv.AppendInt(line, int64(cxLine.LineSourceIndex), 10)

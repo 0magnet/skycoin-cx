@@ -102,8 +102,6 @@ linters:
       # linter. Fixing a file removes its rule, and the list only shrinks.
       - path: ^t0-cx-tools-benchmarks/compare-program_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-tools-objmodelgen/object-model-site-counts\.go$
-        linters: [errcheck, gosec]
       - path: ^t0-cx-tools-testrunner/cx-test-executor\.go$
         linters: [gosec]
       - path: ^t0-cx-tools-names/name-command\.go$

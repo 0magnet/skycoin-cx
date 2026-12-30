@@ -74,7 +74,7 @@ func TestIntegrationHostAbiStandardInput(t *testing.T) {
 	program := hostAbiProgramWrite(t, hostAbiStandardInputSource)
 	for _, executor := range []string{"old", "vm"} {
 		record := filepath.Join(t.TempDir(), "run.cxabi")
-		memoryHost, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMakeFof(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsStandardInputReader: strings.NewReader("abcdefg")})
+		memoryHost, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsStandardInputReader: strings.NewReader("abcdefg")})
 		if !created {
 			t.Fatal("no free state")
 		}

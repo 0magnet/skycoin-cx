@@ -527,8 +527,8 @@ func runStartCode(compileState *astbuild.CxCompileState, args []string, host *So
 	// Init 4-6: the constants of cx, os, net, gl, glfw and al.
 	constants := embedding.LibrariesConstantTableMakeFof()
 	// Init 7: the program state
-	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0062 S0063.
+	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramRemove(gid), phase 4 #371. Site S0062 S0063.
 	prgrm := registry.CxAstWithoutPackagesMakeFof()
 	*compileState = *astbuild.CxCompileStateMakeFof(prgrm, constants)
 	// Init 8: native packages in the program and the global opcode tables

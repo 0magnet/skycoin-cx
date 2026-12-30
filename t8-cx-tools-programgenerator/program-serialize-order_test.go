@@ -16,7 +16,7 @@ func sampleProgramWithPackages(t *testing.T) *ast.CXProgram {
 	t.Helper()
 	prgrm := generateSampleProgramFromCXEvolves(t, false)
 	for _, pkg := range []ast.CXNameText{"alpha", "beta", "gamma", "delta"} {
-		// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+		// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 		// Now an arena insert, site S0050.
 		if err := astapi.EmptyPackageAdd(prgrm, pkg); err != nil {
 			t.Fatal(err)
@@ -34,7 +34,7 @@ func sampleProgramWithPackages(t *testing.T) *ast.CXProgram {
 func packageFunctions(prgrm *ast.CXProgram) map[string][]string {
 	got := map[string][]string{}
 	for name, pkgIdx := range prgrm.Packages {
-		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 		// Now an arena getter, site S0052.
 		pkg, err := prgrm.PackageFromArrayGet(pkgIdx)
 		if err != nil {
@@ -81,7 +81,7 @@ func TestFunctionalSerializeKeepsFunctionsInTheirPackage(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
+		// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 		// Now a constructor call, site S0053.
 		got, err := ast.Deserialize(b, nil)
 		if err != nil {

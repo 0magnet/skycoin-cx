@@ -23,13 +23,13 @@ func ImportsParse(compileState *astbuild.CxCompileState, imports []declarationex
 		// If package not in AST
 		if err != nil || pkg == nil {
 
-			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 			// Now a constructor call, site S1516.
 			newPkg := ast.PackageMake(pkgNameGid)
-			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 			// Now an arena insert, site S1517.
 			pkgIdx := compileState.CxCompileStateAst.PackageAdd(newPkg)
-			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+			// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 			// Now an arena getter, site S1518.
 			newPkg, err := compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 
@@ -51,13 +51,13 @@ func ImportsParse(compileState *astbuild.CxCompileState, imports []declarationex
 		// If package not in AST
 		if err != nil || pkg == nil {
 
-			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 			// Now a constructor call, site S1519.
 			newPkg := ast.PackageMake(pkgNameGid)
-			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 			// Now an arena insert, site S1520.
 			pkgIdx := compileState.CxCompileStateAst.PackageAdd(newPkg)
-			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+			// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 			// Now an arena getter, site S1521.
 			newPkg, err := compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 

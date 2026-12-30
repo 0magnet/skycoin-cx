@@ -16,10 +16,10 @@ import (
 // HashTable holds the hashes of one run, by the slot of its HashState. Each
 // hash is made once and reset for the next HashState of its slot.
 type HashTable struct {
-	HashTableHashes [cipherstate.HashStateMngCap]hash.Hash
+	HashTableHashes [cipherstate.HashStateMngObjectCountMaximum]hash.Hash
 	// HashTableGids is the HashState each hash belongs to. The vm takes a
 	// state without this package, so another Gid means a new hash.
-	HashTableGids [cipherstate.HashStateMngCap]cipherstate.HashStateGid
+	HashTableGids [cipherstate.HashStateMngObjectCountMaximum]cipherstate.HashStateGid
 	// HashTableDigestScratch receives HashStateSum, so the sum
 	// allocates nothing.
 	HashTableDigestScratch [digest.CxHashSizeBytes]byte
@@ -39,7 +39,7 @@ func hashTableOf(prgrm *ast.CXProgram) *HashTable {
 // cipherHashTaken returns the hash of a taken handle, or nil after it
 // raised the runtime error of a handle that names no taken state.
 func cipherHashTaken(prgrm *ast.CXProgram, hashStateIndex int32) hash.Hash {
-	gid := prgrm.ProgramRun.CxIrRunState.HashStateMng.HashStateGidOfIndexFindFof(hashStateIndex)
+	gid := prgrm.ProgramRun.CxIrRunState.HashStateMng.HashStateIndexFindGid(hashStateIndex)
 	if gid == cipherstate.HashStateGidNil {
 		ast.RuntimeFaultRaise(prgrm, cipherstate.HashStateInvalid{})
 		return nil

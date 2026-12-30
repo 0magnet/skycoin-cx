@@ -5,7 +5,6 @@ import (
 	"unsafe"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
 // StringPool holds every interned string in one byte arena, with the offset
@@ -19,7 +18,7 @@ type StringPool struct {
 	StringPoolBuckets []uint32
 	StringPoolFrozen  bool
 	// StringPoolSlotCountMax is the most strings the pool holds, 0 for
-	// objmodel.GidCapMax. A test sets it to fill a pool.
+	// stringPoolSlotCountLast. A test sets it to fill a pool.
 	StringPoolSlotCountMax uint32
 	// StringPoolRunInvariant is the run a failed check ends. It is nil in a
 	// pool of one library call, whose failure still unwinds to the edge of its run.
@@ -68,7 +67,7 @@ func (pool *StringPool) StringPoolInternBounded(bytes []byte) (StringGid, bool) 
 		return stringPoolGidOf(pool.StringPoolBuckets[bucket] - 1), true
 	}
 	slot := len(pool.StringPoolOffsets)
-	slotCountMax := objmodel.GidCapMax
+	slotCountMax := stringPoolSlotCountLast
 	if pool.StringPoolSlotCountMax != 0 {
 		slotCountMax = uint64(pool.StringPoolSlotCountMax)
 	}
@@ -147,9 +146,9 @@ func (pool *StringPool) StringPoolBytes(gid StringGid) []byte {
 	if gid == StringGidNil {
 		return nil
 	}
-	slot := objmodel.GidIndex(int64(gid))
-	if objmodel.GidTypeTag(int64(gid)) != StringGidTypeTag || objmodel.GidGeneration(int64(gid)) != objmodel.GidGenerationFirst || uint64(slot) >= uint64(len(pool.StringPoolOffsets)) {
-		objmodel.GidFirstGenerationFailureReport(pool.StringPoolRunInvariant, int64(gid), StringGidTypeTag, len(pool.StringPoolOffsets))
+	slot := StringGidReadIndex(gid)
+	if gid != stringPoolGidOf(slot) || uint64(slot) >= uint64(len(pool.StringPoolOffsets)) {
+		stringPoolGidReport(pool.StringPoolRunInvariant, gid, len(pool.StringPoolOffsets))
 	}
 	return pool.stringPoolSlotBytes(slot)
 }

@@ -61,8 +61,8 @@ func parseProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags,
 	defer func() { printer.CompileErrorsPrint(compileState.CxCompileStateAst) }()
 
 	if compileState.CxCompileStateAst == nil {
-		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0056 S0057.
+		// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+		// Also state.CXProgramMng.CXProgramRemove(gid), phase 4 #371. Site S0056 S0057.
 		compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
 		registry.PackagesRegister(compileState.CxCompileStateAst)
 	}

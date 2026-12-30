@@ -157,24 +157,24 @@ func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) 
 		return OsprocRunUnsupported, 0
 	}
 	commandRuns := commandRunMngOf(prgrm)
-	gid := commandRuns.CommandRunAllocateFon()
+	gid := commandRuns.CommandRunCreate()
 	if gid == osprocstate.CommandRunGidNil {
 		return OsprocRunTableFull, 0
 	}
 	cmd, runError := commandRunMake(prgrm, &inputs[0], &inputs[2])
 	if cmd == nil {
-		commandRuns.CommandRunReleaseFon(gid)
+		commandRuns.CommandRunRemove(gid)
 		return runError, 0
 	}
 	limit := max(0, int(inputs[1].I32Get(prgrm)))
 	cmd.Stdout = &commandRunOutput{commandRunOutputLimit: limit}
 	cmd.Stderr = &commandRunOutput{commandRunOutputLimit: limit}
 	if err := cmd.Start(); err != nil {
-		commandRuns.CommandRunReleaseFon(gid)
+		commandRuns.CommandRunRemove(gid)
 		return OsprocRunStartFailed, 0
 	}
 	done, waitError := make(chan struct{}), new(error)
-	*commandRuns.CommandRunReadFof(gid) = osprocstate.CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: waitError}
+	*commandRuns.CommandRunFind(gid) = osprocstate.CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: waitError}
 	go func() {
 		*waitError = cmd.Wait()
 		close(done)
@@ -187,7 +187,7 @@ func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) 
 // that names no process.
 func OpOsprocCommandRunningCheckFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	running, runError := false, int32(OsprocRunGidInvalid)
-	if commandRun := commandRunMngOf(prgrm).CommandRunReadFof(osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
+	if commandRun := commandRunMngOf(prgrm).CommandRunFind(osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
 		runError = OsprocRunSuccess
 		select {
 		case <-commandRun.CommandRunDone:
@@ -204,7 +204,7 @@ func OpOsprocCommandRunningCheckFof(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 // a kill the system refuses. The handle stays valid for osproc.CommandWaitUntilFinished.
 func OpOsprocCommandKillFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	runError := int32(OsprocRunGidInvalid)
-	if commandRun := commandRunMngOf(prgrm).CommandRunReadFof(osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
+	if commandRun := commandRunMngOf(prgrm).CommandRunFind(osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
 		runError = OsprocRunSuccess
 		select {
 		case <-commandRun.CommandRunDone:
@@ -226,7 +226,7 @@ func OpOsprocCommandKillFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsprocCommandEndWaitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	commandRuns, gid := commandRunMngOf(prgrm), osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))
-	commandRun := commandRuns.CommandRunReadFof(gid)
+	commandRun := commandRuns.CommandRunFind(gid)
 	if commandRun == nil {
 		outputs[0].I32Set(prgrm, OsprocRunGidInvalid)
 		outputs[1].I32Set(prgrm, 0)
@@ -243,7 +243,7 @@ func OpOsprocCommandEndWaitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 	outputs[1].I32Set(prgrm, exitCode)
 	outputs[2].StrBytesSet(prgrm, cmd.Stdout.(*commandRunOutput).commandRunOutputBytesRead())
 	outputs[3].StrBytesSet(prgrm, cmd.Stderr.(*commandRunOutput).commandRunOutputBytesRead())
-	commandRuns.CommandRunReleaseFon(gid)
+	commandRuns.CommandRunRemove(gid)
 }
 
 // OpOsprocEnvironmentVariableReadFof is osproc.EnvironmentVariableRead(name str) (value

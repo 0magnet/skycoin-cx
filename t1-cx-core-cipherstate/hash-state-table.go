@@ -5,20 +5,27 @@
 // in t4-cx-library-cipher, by the same handle.
 package cipherstate
 
-import "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
-
 // HashStateNew takes a free state and returns its index, the handle of a CX
 // program, or false when every state is taken.
 func (hashStates *HashStateMng) HashStateNew() (int32, bool) {
-	gid := hashStates.HashStateAllocateFon()
+	gid := hashStates.HashStateCreate()
 	if gid == HashStateGidNil {
 		return -1, false
 	}
-	return int32(gidtag.GidSlotIndex(int64(gid))), true
+	return int32(HashStateGidReadIndex(gid)), true
+}
+
+// HashStateIndexFindGid returns the gid of the state that hashStateIndex names, or
+// HashStateGidNil when it names no taken state.
+func (hashStates *HashStateMng) HashStateIndexFindGid(hashStateIndex int32) HashStateGid {
+	if uint32(hashStateIndex) >= HashStateMngObjectCountMaximum || hashStates.HashStateMngObjects[hashStateIndex] == nil {
+		return HashStateGidNil
+	}
+	return hashStates.HashStateMngGids[hashStateIndex]
 }
 
 // HashStateIndexRelease frees the state hashStateIndex names, and reports
 // false when it names no taken state.
 func (hashStates *HashStateMng) HashStateIndexRelease(hashStateIndex int32) bool {
-	return hashStates.HashStateReleaseFon(hashStates.HashStateGidOfIndexFindFof(hashStateIndex))
+	return hashStates.HashStateRemove(hashStates.HashStateIndexFindGid(hashStateIndex))
 }

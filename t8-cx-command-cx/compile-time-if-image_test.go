@@ -87,7 +87,6 @@ func compileTimeIfCompile(t *testing.T, compileState *astbuild.CxCompileState, t
 			problems = append(problems, err.Error())
 		}
 	}
-	compileState.CxCompileStateAst.CxIrState.CxIrStateMngGrowBoundary(compileState.CxCompileStateAst.ProgramStderrWriterOf())
 	compileState.CxCompileStateAst.CxIrState.StringPool.StringPoolFreeze()
 	return problems
 }

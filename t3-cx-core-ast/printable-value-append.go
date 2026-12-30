@@ -109,7 +109,7 @@ func appendStructAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemoryAddres
 	dst = append(dst, '{')
 	off := valuetypes.CxMemoryAddress(0)
 	for c, fldIdx := range strct.Fields {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 		// Now an arena getter, site S0487.
 		fld := prgrm.CXTypeSignatureFromArrayGet(fldIdx)
 		if c > 0 {
@@ -129,17 +129,17 @@ func appendTypeSignatureAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemor
 	case TypeAtomic:
 		return appendAtomic(dst, prgrm.Memory, valuetypes.CxTypeCode(typeSig.Meta), addr)
 	case TypeArrayAtomic, TypeSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayFind(gid), phase 5 #317.
 		// Now an arena getter, site S0488.
 		arr := prgrm.CXTypeSignatureArrayFromArrayGet(typeSig.Meta)
 		eltType := valuetypes.CxTypeCode(arr.Meta)
 		return appendValueAt(dst, prgrm, addr, eltType, eltType.CxTypeCodeSizeInBytesReadFof(), nil, arr.Lengths, len(arr.Lengths) > 1)
 	case TypeStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructFind(gid), phase 5 #322.
 		// Now an arena getter, site S0490.
 		return appendStructAt(dst, prgrm, addr, prgrm.CXTypeSignatureStructFromArrayGet(typeSig.Meta).StructType)
 	case TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S0491.
 		return appendArgValueAt(dst, prgrm, addr, prgrm.CXArgFromArrayGet(CXArgumentIndex(typeSig.Meta)))
 	}
@@ -275,7 +275,7 @@ func appendArgValueAt(dst []byte, prgrm *CXProgram, addr valuetypes.CxMemoryAddr
 func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.CxMemoryAddress, argTypeSig *CXTypeSignature) []byte {
 	switch argTypeSig.Type {
 	case TypeCXArgumentDeprecate:
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S0493.
 		arg := prgrm.CXArgFromArrayGet(CXArgumentIndex(argTypeSig.Meta))
 		elt := arg.AssignmentElementGet(prgrm)
@@ -299,7 +299,7 @@ func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.CxMemoryAd
 		}
 		return appendPointerAt(dst, prgrm.Memory, FinalOffsetGet(prgrm, fp, nil, argTypeSig))
 	case TypeArrayAtomic, TypePointerArrayAtomic, TypeSliceAtomic, TypePointerSliceAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayReadFof(gid), phase 5 #317.
+		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayFind(gid), phase 5 #317.
 		// Now an arena getter, site S0494.
 		arr := prgrm.CXTypeSignatureArrayFromArrayGet(argTypeSig.Meta)
 		eltType := valuetypes.CxTypeCode(arr.Meta)
@@ -314,7 +314,7 @@ func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.CxMemoryAd
 		}
 		return appendValueAt(dst, prgrm, addr, eltType, eltType.CxTypeCodeSizeInBytesReadFof(), nil, dims, len(dims) > 1)
 	case TypeStruct, TypePointerStruct:
-		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructReadFof(gid), phase 5 #322.
+		// OBJMODEL: state.CXTypeSignatureStructMng.CXTypeSignatureStructFind(gid), phase 5 #322.
 		// Now an arena getter, site S0496.
 		structDetails := prgrm.CXTypeSignatureStructFromArrayGet(argTypeSig.Meta)
 		addr := FinalOffsetGet(prgrm, fp, nil, argTypeSig)
@@ -325,7 +325,7 @@ func PrintableValueAppend(dst []byte, prgrm *CXProgram, fp valuetypes.CxMemoryAd
 			return appendStructAt(append(dst, '&'), prgrm, addr, structDetails.StructType)
 		}
 		if n := len(structDetails.Fields); n > 0 {
-			// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 			// Now an arena getter, site S0497.
 			return appendArgValueAt(dst, prgrm, addr, prgrm.CXArgFromArrayGet(structDetails.Fields[n-1]))
 		}

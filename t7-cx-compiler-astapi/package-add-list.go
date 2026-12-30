@@ -20,7 +20,7 @@ import (
 // []ast.CXNameText{"main", "secondpackage", "thirdpackage"}
 func PackagesNameListGet(cxprogram *ast.CXProgram) (list []ast.CXNameText) {
 	for _, pkgIdx := range packageIndexesSorted(cxprogram.Packages) {
-		// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+		// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 		// Now an arena getter, site S1610.
 		pkg, err := cxprogram.PackageFromArrayGet(pkgIdx)
 		if err != nil {
@@ -46,10 +46,10 @@ func PackagesNameListGet(cxprogram *ast.CXProgram) (list []ast.CXNameText) {
 //
 // Note the new main package added to the cx program.
 func EmptyPackageAdd(cxprogram *ast.CXProgram, packageName ast.CXNameText) error {
-	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 	// Now a constructor call, site S1611.
 	pkg := ast.PackageMake(cxprogram.CXProgramNameIntern(packageName))
-	// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+	// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 	// Now an arena insert, site S1612.
 	cxprogram.PackageAdd(pkg)
 	return nil

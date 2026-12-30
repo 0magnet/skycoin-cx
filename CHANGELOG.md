@@ -12,6 +12,8 @@
 
 #### Go packages
 
+- Each object has its own gid file and manager file, written out in full, with no import, no generator and no generic type. [docs/ObjectModel.md](docs/ObjectModel.md) shows the two files and [docs/GidVariants.md](docs/GidVariants.md) holds the type numbers, which did not change. The packages `t0-cx-core-gidtag` and `t1-cx-core-objmodel`, the generators `t0-cx-tools-objmodelgen` and `t1-cx-tools-gidtaggen` and the make targets `generate-objmodel`, `generate-gidtags` and `check-gidtags` are deleted. The calls of a manager are `CXFunctionCreate`, `CXFunctionFind` and `CXFunctionRemove`. An object of a manager never moves, so `CxIrStateMngGrowBoundary` and the warning about a grown compiler table are gone.
+- Needs action for programs that an older cx serialized: the format is 10, and cx refuses format 9 with the error that says to recompile from source.
 - The exported Go names of the output, names, testrunner, corearchive and compression packages say what they are, such as `compression.Lz4BlockCodec` for `compression.Codec` and `output.CxIrRunOutputWriter` for `output.Writer`. A renamed function ends with its verb and then `Fof`, when it changes no data, or `Fon`, when it does.
 - The exported Go names of the gidtag, gc and reflecttable packages say what they are, such as `gc.CollectionScratchMemory` for `gc.State` and `reflecttable.ReflectTableBuilder` for `reflecttable.Builder`.
 - The exported Go names of the hostcommand, hosttrace, fileprovider and cxabi packages say what they are, such as `hostcommand.HostCommandExecutor` for `hostcommand.Provider`, `hosttrace.HostTraceOsCommand` for `hosttrace.TraceProgramRun` and `cxabi.CxAbiCxIrRunState` for `cxabi.CxAbiProgramRunState`.

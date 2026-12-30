@@ -1,13 +1,9 @@
 package ast
 
-//go:generate go run ../t0-cx-tools-objmodelgen -dir .
-
 import (
 	"fmt"
-	"io"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 )
@@ -66,11 +62,8 @@ type CxIrState struct {
 	CxIrStateCompileHost CompileHost
 }
 
-// CxIrStateInit sets up every manager. One state holds one program, and the
-// call stack has its fixed size. The other Caps are at least twice the most
-// objects one compile stage allocates for any program in tests/ and
-// examples/, so a stage never fills a manager. A manager no stage uses yet
-// starts at 64.
+// CxIrStateInit makes the name pool and interns the names that the compiler and the start
+// of a run look up. The managers need nothing, their zero value is empty.
 func (state *CxIrState) CxIrStateInit() {
 	run := &state.CxIrStateRunInvariant
 	state.StringPool.StringPoolInit(1024, 16384)
@@ -81,96 +74,65 @@ func (state *CxIrState) CxIrStateInit() {
 	state.CxIrStateNameSysInit = state.StringPool.StringPoolIntern([]byte(opcodetable.SysInitFunction))
 	state.CxIrStateNameOsArgs = state.StringPool.StringPoolIntern([]byte(opcodetable.OsArgs))
 	state.CxIrStateNameOs = state.StringPool.StringPoolIntern([]byte(opcodetable.OsPackage))
-	state.CXProgramMng.CXProgramMngInitializeFon(run, 1, false)
-	state.CXPackageMng.CXPackageMngInitializeFon(run, 64, true)
-	state.CXFunctionMng.CXFunctionMngInitializeFon(run, 2048, true)
-	state.CXNativeFunctionMng.CXNativeFunctionMngInitializeFon(run, 64, true)
-	state.CXStructMng.CXStructMngInitializeFon(run, 64, true)
-	state.CXExpressionMng.CXExpressionMngInitializeFon(run, 64, true)
-	state.CXAtomicOperatorMng.CXAtomicOperatorMngInitializeFon(run, 64, true)
-	state.CXLineMng.CXLineMngInitializeFon(run, 2048, true)
-	state.CXArgumentMng.CXArgumentMngInitializeFon(run, 8192, true)
-	state.CXArgumentDebugMng.CXArgumentDebugMngInitializeFon(run, 4096, true)
-	state.CXTypeSignatureMng.CXTypeSignatureMngInitializeFon(run, 8192, true)
-	state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngInitializeFon(run, 1024, true)
-	state.CXTypeSignatureStructMng.CXTypeSignatureStructMngInitializeFon(run, 256, true)
-	state.CXCallMng.CXCallMngInitializeFon(run, int(opcodetable.CallStackFrameCount), false)
 }
 
-// CxIrStateTeardown1 releases the program. Releasing every object the
+// CxIrStateTeardown1 removes the program. Removing every object the
 // program owns through the owner relations is #300, once they are Gids.
 func (state *CxIrState) CxIrStateTeardown1() {
-	programMng := &state.CXProgramMng
-	for index, live := range programMng.CXProgramMngLive {
-		if live {
-			generation := programMng.CXProgramMngGenerations[index]
-			programMng.CXProgramReleaseFon(CXProgramGid(objmodel.GidCompose(&state.CxIrStateRunInvariant, CXProgramGidTypeTag, generation, uint32(index))))
+	for index, program := range state.CXProgramMng.CXProgramMngObjects {
+		if program != nil {
+			state.CXProgramMng.CXProgramRemove(state.CXProgramMng.CXProgramMngGids[index])
 		}
 	}
 }
 
-// CxIrStateTeardown2 tears every manager down, which asserts that its Len is 0.
+// CxIrStateTeardown2 checks that no manager holds an object and drops the lists.
 func (state *CxIrState) CxIrStateTeardown2() {
-	state.CXProgramMng.CXProgramMngArraysReleaseFon()
-	state.CXPackageMng.CXPackageMngArraysReleaseFon()
-	state.CXFunctionMng.CXFunctionMngArraysReleaseFon()
-	state.CXNativeFunctionMng.CXNativeFunctionMngArraysReleaseFon()
-	state.CXStructMng.CXStructMngArraysReleaseFon()
-	state.CXExpressionMng.CXExpressionMngArraysReleaseFon()
-	state.CXAtomicOperatorMng.CXAtomicOperatorMngArraysReleaseFon()
-	state.CXLineMng.CXLineMngArraysReleaseFon()
-	state.CXArgumentMng.CXArgumentMngArraysReleaseFon()
-	state.CXArgumentDebugMng.CXArgumentDebugMngArraysReleaseFon()
-	state.CXTypeSignatureMng.CXTypeSignatureMngArraysReleaseFon()
-	state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngArraysReleaseFon()
-	state.CXTypeSignatureStructMng.CXTypeSignatureStructMngArraysReleaseFon()
-	state.CXCallMng.CXCallMngArraysReleaseFon()
-}
-
-// CxIrStateMngGrowBoundary grows every growable manager whose free slots
-// are under half of its Cap to the next power of two, and prints a warning
-// for each. It moves the arrays, so it runs only where no Get pointer is
-// held, between compile stages and main loop iterations, see
-// docs/ObjectModel.md.
-func (state *CxIrState) CxIrStateMngGrowBoundary(stderr io.Writer) {
-	cxIrStateGrowWarn(stderr, "CXProgramMng", state.CXProgramMng.CXProgramMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXPackageMng", state.CXPackageMng.CXPackageMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXFunctionMng", state.CXFunctionMng.CXFunctionMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXNativeFunctionMng", state.CXNativeFunctionMng.CXNativeFunctionMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXStructMng", state.CXStructMng.CXStructMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXExpressionMng", state.CXExpressionMng.CXExpressionMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXAtomicOperatorMng", state.CXAtomicOperatorMng.CXAtomicOperatorMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXLineMng", state.CXLineMng.CXLineMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXArgumentMng", state.CXArgumentMng.CXArgumentMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXArgumentDebugMng", state.CXArgumentDebugMng.CXArgumentDebugMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXTypeSignatureMng", state.CXTypeSignatureMng.CXTypeSignatureMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXTypeSignatureArrayMng", state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXTypeSignatureStructMng", state.CXTypeSignatureStructMng.CXTypeSignatureStructMngOverflowPagesMergeFon)
-	cxIrStateGrowWarn(stderr, "CXCallMng", state.CXCallMng.CXCallMngOverflowPagesMergeFon)
-}
-
-func cxIrStateGrowWarn(stderr io.Writer, mngName cxIrStateMngName, grow func() (int, int)) {
-	if oldCap, newCap := grow(); newCap != oldCap {
-		fmt.Fprintf(stderr, "warning: object model %s grew from Cap %d to %d\n", mngName, oldCap, newCap) //nolint:errcheck // the warning is advice
+	for _, teardownCount := range state.CxIrStateMngLens() {
+		if teardownCount.LiveCount != 0 {
+			cxIrStateTeardownReport(&state.CxIrStateRunInvariant, teardownCount)
+		}
 	}
+	state.CXProgramMng = CXProgramMng{}
+	state.CXPackageMng = CXPackageMng{}
+	state.CXFunctionMng = CXFunctionMng{}
+	state.CXNativeFunctionMng = CXNativeFunctionMng{}
+	state.CXStructMng = CXStructMng{}
+	state.CXExpressionMng = CXExpressionMng{}
+	state.CXAtomicOperatorMng = CXAtomicOperatorMng{}
+	state.CXLineMng = CXLineMng{}
+	state.CXArgumentMng = CXArgumentMng{}
+	state.CXArgumentDebugMng = CXArgumentDebugMng{}
+	state.CXTypeSignatureMng = CXTypeSignatureMng{}
+	state.CXTypeSignatureArrayMng = CXTypeSignatureArrayMng{}
+	state.CXTypeSignatureStructMng = CXTypeSignatureStructMng{}
+	state.CXCallMng = CXCallMng{}
 }
 
-// CxIrStateMngLens returns the type tag and LiveCount of each manager.
+// cxIrStateTeardownReport ends run, because a manager holds objects at the teardown.
+//
+//go:noinline
+func cxIrStateTeardownReport(run *assert.RunInvariantState, teardownCount CxIrStateMngLen) {
+	assert.RunInvariantTrue(run, false, assert.ViolationText(fmt.Sprintf("%sMng holds %d objects at the teardown", teardownCount.ObjectTypeName, teardownCount.LiveCount)))
+}
+
+// CxIrStateMngLens returns the object type and the object count of each manager. A place
+// that is not free holds an object, or has used every generation and counts as one.
 func (state *CxIrState) CxIrStateMngLens() []CxIrStateMngLen {
 	return []CxIrStateMngLen{
-		{CXProgramGidTypeTag, state.CXProgramMng.CXProgramCountReadFof()},
-		{CXPackageGidTypeTag, state.CXPackageMng.CXPackageCountReadFof()},
-		{CXFunctionGidTypeTag, state.CXFunctionMng.CXFunctionCountReadFof()},
-		{CXNativeFunctionGidTypeTag, state.CXNativeFunctionMng.CXNativeFunctionCountReadFof()},
-		{CXStructGidTypeTag, state.CXStructMng.CXStructCountReadFof()},
-		{CXExpressionGidTypeTag, state.CXExpressionMng.CXExpressionCountReadFof()},
-		{CXAtomicOperatorGidTypeTag, state.CXAtomicOperatorMng.CXAtomicOperatorCountReadFof()},
-		{CXLineGidTypeTag, state.CXLineMng.CXLineCountReadFof()},
-		{CXArgumentGidTypeTag, state.CXArgumentMng.CXArgumentCountReadFof()},
-		{CXArgumentDebugGidTypeTag, state.CXArgumentDebugMng.CXArgumentDebugCountReadFof()},
-		{CXTypeSignatureGidTypeTag, state.CXTypeSignatureMng.CXTypeSignatureCountReadFof()},
-		{CXTypeSignatureArrayGidTypeTag, state.CXTypeSignatureArrayMng.CXTypeSignatureArrayCountReadFof()},
-		{CXTypeSignatureStructGidTypeTag, state.CXTypeSignatureStructMng.CXTypeSignatureStructCountReadFof()},
-		{CXCallGidTypeTag, state.CXCallMng.CXCallCountReadFof()},
+		{"CXProgram", len(state.CXProgramMng.CXProgramMngObjects) - len(state.CXProgramMng.CXProgramMngFreeIndexes)},
+		{"CXPackage", len(state.CXPackageMng.CXPackageMngObjects) - len(state.CXPackageMng.CXPackageMngFreeIndexes)},
+		{"CXFunction", len(state.CXFunctionMng.CXFunctionMngObjects) - len(state.CXFunctionMng.CXFunctionMngFreeIndexes)},
+		{"CXNativeFunction", len(state.CXNativeFunctionMng.CXNativeFunctionMngObjects) - len(state.CXNativeFunctionMng.CXNativeFunctionMngFreeIndexes)},
+		{"CXStruct", len(state.CXStructMng.CXStructMngObjects) - len(state.CXStructMng.CXStructMngFreeIndexes)},
+		{"CXExpression", len(state.CXExpressionMng.CXExpressionMngObjects) - len(state.CXExpressionMng.CXExpressionMngFreeIndexes)},
+		{"CXAtomicOperator", len(state.CXAtomicOperatorMng.CXAtomicOperatorMngObjects) - len(state.CXAtomicOperatorMng.CXAtomicOperatorMngFreeIndexes)},
+		{"CXLine", len(state.CXLineMng.CXLineMngObjects) - len(state.CXLineMng.CXLineMngFreeIndexes)},
+		{"CXArgument", len(state.CXArgumentMng.CXArgumentMngObjects) - len(state.CXArgumentMng.CXArgumentMngFreeIndexes)},
+		{"CXArgumentDebug", len(state.CXArgumentDebugMng.CXArgumentDebugMngObjects) - len(state.CXArgumentDebugMng.CXArgumentDebugMngFreeIndexes)},
+		{"CXTypeSignature", len(state.CXTypeSignatureMng.CXTypeSignatureMngObjects) - len(state.CXTypeSignatureMng.CXTypeSignatureMngFreeIndexes)},
+		{"CXTypeSignatureArray", len(state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngObjects) - len(state.CXTypeSignatureArrayMng.CXTypeSignatureArrayMngFreeIndexes)},
+		{"CXTypeSignatureStruct", len(state.CXTypeSignatureStructMng.CXTypeSignatureStructMngObjects) - len(state.CXTypeSignatureStructMng.CXTypeSignatureStructMngFreeIndexes)},
+		{"CXCall", len(state.CXCallMng.CXCallMngObjects) - len(state.CXCallMng.CXCallMngFreeIndexes)},
 	}
 }

@@ -26,13 +26,13 @@ func GlobalsParse(compileState *astbuild.CxCompileState, files []*packageloader.
 		// If package not in AST
 		if err != nil || pkg == nil {
 
-			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 			// Now a constructor call, site S1510.
 			newPkg := ast.PackageMake(pkgNameGid)
-			// OBJMODEL: state.CXPackageMng.CXPackageAllocateFon(), phase 4 #361.
+			// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 			// Now an arena insert, site S1511.
 			pkgIdx := compileState.CxCompileStateAst.PackageAdd(newPkg)
-			// OBJMODEL: state.CXPackageMng.CXPackageReadFof(gid), phase 5 #362.
+			// OBJMODEL: state.CXPackageMng.CXPackageFind(gid), phase 5 #362.
 			// Now an arena getter, site S1512.
 			newPkg, err := compileState.CxCompileStateAst.PackageFromArrayGet(pkgIdx)
 
@@ -71,7 +71,7 @@ func GlobalsParse(compileState *astbuild.CxCompileState, files []*packageloader.
 			return err
 		}
 
-		// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 		// Now an arena getter, site S1515.
 		astbuild.GlobalInPackageDeclare(compileState, nil, compileState.CxCompileStateAst.CXArgFromArrayGet(globalArgIdx), declarationSpecifier, nil, false)
 

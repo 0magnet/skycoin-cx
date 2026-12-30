@@ -1,7 +1,6 @@
 package vm
 
 import (
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
@@ -12,7 +11,7 @@ import (
 // callee, and its OpcodeReturn comes back after this instruction.
 func (machine *CxIrVirtualMachine) functionValueCall(functionGid int64, parameterBytes uint32) CxIrRunStopCode {
 	image := machine.CxIrVirtualMachineImage
-	function := objmodel.GidIndex(functionGid)
+	function := uint32(uint64(functionGid)) // the index of a CXFunctionGid
 	if functionGid == 0 || uint64(function) >= uint64(len(image.CxIrImageFunctions)) || len(image.CxIrImageFunctions[function].CxIrFunctionCode) == 0 ||
 		image.CxIrImageFunctions[function].CxIrFunctionFrameSizeBytes < parameterBytes {
 		return machine.slowStop(CxIrRunStopCodeFunctionValueNil)

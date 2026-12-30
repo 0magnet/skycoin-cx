@@ -192,7 +192,6 @@ func globalDeferredDeclare(compileState *astbuild.CxCompileState, deferred *ast.
 	}
 	astbuild.GlobalInPackageDeclare(compileState, pkg, declarator, spec, nil, false)
 	prgrm.CurrentPackage = currentPackage
-	prgrm.CxIrState.CxIrStateMngGrowBoundary(prgrm.ProgramStderrWriterOf())
 }
 
 // globalsInvalidNamed reports whether text, in file of pkg, names a global
@@ -243,7 +242,7 @@ func globalDeferredType(compileState *astbuild.CxCompileState, pkg *ast.CXPackag
 	CxFullSourcePassExecuteFon(compileState, bytes.NewBufferString(globalDeferredSource(prgrm, pkg, deferred, text, functionName, valueName)))
 	compileState.CxCompileStateScopeGlobalsInitializer = false
 
-	spec := globalValueSpec(compileState, prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx), valueName)
+	spec := globalValueSpec(compileState, prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(fnIdx), valueName)
 	// An error of the declaration made for the value leaves the spec unusable.
 	failed := len(errorList.CompileErrorListRecords) > records
 	reported := globalDeferredErrorsKeep(prgrm, deferred, records, functionName, valueName)

@@ -95,7 +95,7 @@ allocates only when it fails, and is marked by its STRHOT E code instead
 Measured with `go list` on the default build.
 
 ```
-t4-cx-runtime-interpreter -> t3-cx-core-ast -> t2-cx-core-stringpool -> t1-cx-core-objmodel -> t0-cx-core-assert
+t4-cx-runtime-interpreter -> t3-cx-core-ast -> t2-cx-core-gc -> t1-cx-core-opcodetable -> t0-cx-core-valuetypes
 t4-cx-runtime-opcodes -> t3-cx-core-ast, t3-cx-runtime-vm
 t3-cx-runtime-vm -> t2-cx-runtime-ir -> t1-cx-core-opcodetable -> t0-cx-core-valuetypes
 ```

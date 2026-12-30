@@ -29,8 +29,8 @@ var TargetFunctionName ast.CXNameText
 // --debug-go-stack setting of the one before.
 func programReset(compileState *astbuild.CxCompileState, debugGoStack bool) {
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0001 S0002.
+	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramRemove(gid), phase 4 #371. Site S0001 S0002.
 	compileHost, compileTarget := compileState.CxCompileStateAst.CxIrState.CxIrStateCompileHost, compileState.CxCompileStateAst.CxIrState.CxIrStateCompileTarget
 	*compileState = *astbuild.CxCompileStateMakeFof(registry.CxAstWithoutPackagesMakeFof(), compileState.CxCompileStateConstants)
 	registry.PackagesRegister(compileState.CxCompileStateAst)
@@ -124,8 +124,8 @@ func programEvaluate(compileState *astbuild.CxCompileState, sources []string, so
 	}
 
 	// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-	// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-	// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0007 S0008.
+	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+	// Also state.CXProgramMng.CXProgramRemove(gid), phase 4 #371. Site S0007 S0008.
 	compileState.CxCompileStateAst.ProgramFilesClose()
 	ast.ProgramMemoryRelease(compileState.CxCompileStateAst)
 	programReset(compileState, debugGoStack)
@@ -155,8 +155,8 @@ func programEvaluateTimed(compileState *astbuild.CxCompileState, sources []strin
 		return finishedEvaluation.outputText, finishedEvaluation.succeeded
 	case <-timer.C:
 		// VIOLATION: init chaining. Init 7-8 again, a fresh program on REPL reset.
-		// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-		// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0009 S0010.
+		// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+		// Also state.CXProgramMng.CXProgramRemove(gid), phase 4 #371. Site S0009 S0010.
 		programReset(compileState, debugGoStack)
 		return "Timed out.", false
 	}

@@ -32,7 +32,7 @@ func ParserActionAssignmentExpression(compileState *astbuild.CxCompileState, lef
 								continue
 							}
 
-							// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+							// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 							// Now an arena getter, site S1493.
 							fromExpression, err := compileState.CxCompileStateAst.CXAtomicOpGet(from.Index)
 							if err != nil {
@@ -40,11 +40,11 @@ func ParserActionAssignmentExpression(compileState *astbuild.CxCompileState, lef
 								return nil
 							}
 
-							// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+							// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 							// Now an arena getter, site S1494.
 							fromExpressionOutputTypeSig := compileState.CxCompileStateAst.CXTypeSignatureFromArrayGet(fromExpression.OutputsGet(compileState.CxCompileStateAst)[0])
 							fromExpressionOutputIdx := fromExpressionOutputTypeSig.Meta
-							// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+							// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 							// Now an arena getter, site S1773.
 							compileState.CxCompileStateAst.CXArgGet(ast.CXArgumentIndex(fromExpressionOutputIdx)).PreviouslyDeclared = true
 						}
@@ -61,7 +61,7 @@ func ParserActionAssignmentExpression(compileState *astbuild.CxCompileState, lef
 								continue
 							}
 
-							// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorReadFof(gid), phase 5 #342.
+							// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
 							// Now an arena getter, site S1495.
 							fromExpression, err := compileState.CxCompileStateAst.CXAtomicOpGet(from.Index)
 							if err != nil {
@@ -69,11 +69,11 @@ func ParserActionAssignmentExpression(compileState *astbuild.CxCompileState, lef
 								return nil
 							}
 
-							// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+							// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 							// Now an arena getter, site S1496.
 							fromExpressionOutputTypeSig := compileState.CxCompileStateAst.CXTypeSignatureFromArrayGet(fromExpression.OutputsGet(compileState.CxCompileStateAst)[0])
 							fromExpressionOutputIdx := fromExpressionOutputTypeSig.Meta
-							// OBJMODEL: state.CXArgumentMng.CXArgumentReadFof(gid), phase 5 #327.
+							// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
 							// Now an arena getter, site S1774.
 							compileState.CxCompileStateAst.CXArgGet(ast.CXArgumentIndex(fromExpressionOutputIdx)).PreviouslyDeclared = true
 						}
@@ -95,7 +95,7 @@ func ParserActionAssignmentExpression(compileState *astbuild.CxCompileState, lef
 func ParserActionExpressionStatement(compileState *astbuild.CxCompileState, exprs []ast.CXExpression) []ast.CXExpression {
 	exprs = astbuild.MethodCallStatement(compileState, exprs)
 	var statementExpressions []ast.CXExpression
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorAllocateFon(), phase 4 #341.
+	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorCreate(), phase 4 #341.
 	// Now a heap literal, site S1497.
 	var lastFirstAtomicOp *ast.CXAtomicOperator = &ast.CXAtomicOperator{}
 	var err error
@@ -113,7 +113,7 @@ func ParserActionExpressionStatement(compileState *astbuild.CxCompileState, expr
 		outs := lastFirstAtomicOp.OutputsGet(compileState.CxCompileStateAst)
 
 		if len(outs) > 0 {
-			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
+			// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
 			// Now an arena getter, site S1499.
 			outTypeSig := compileState.CxCompileStateAst.CXTypeSignatureFromArrayGet(outs[0])
 			compileState.CxCompileStateAst.CXProgramCompileErrorAddDebug(ast.CompileErrorCodeInvalidExpression, outTypeSig.ArgDetails, ast.CompileErrorOperands{})
@@ -123,7 +123,7 @@ func ParserActionExpressionStatement(compileState *astbuild.CxCompileState, expr
 		statementExpressions = nil
 	} else if len(exprs) > 0 && exprs[0].Type != ast.CXOperationTypeLine {
 		// test() and assert report the CXOperationTypeLine before them (skycoin-cx#254)
-		// OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
 		// Also state.CXExpressionMng (manager storage) or []CXExpressionGid, phase 4 #346. Site S1500 S1501.
 		statementExpressions = append([]ast.CXExpression{*astbuild.CXLineExpressionCurrentMake(compileState)}, exprs...)
 	} else {

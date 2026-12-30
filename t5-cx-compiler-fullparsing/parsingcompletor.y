@@ -472,8 +472,8 @@ parameter_declaration:
 			$2.NameGid = $1.NameGid
 			$2.Package = $1.Package
 			// The errors of a parameter point at its name, see #486.
-			nameDetails := compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($1.ArgDetails)
-			typeDetails := compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof($2.ArgDetails)
+			nameDetails := compileStateOf(yylex).CxCompileStateAst.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd($1.ArgDetails)
+			typeDetails := compileStateOf(yylex).CxCompileStateAst.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd($2.ArgDetails)
 			typeDetails.FileName, typeDetails.FileLine, typeDetails.FileColumn = nameDetails.FileName, nameDetails.FileLine, nameDetails.FileColumn
 			compileStateOf(yylex).CxCompileStateAst.CXArgBuilderRelease($1)
 
@@ -493,7 +493,7 @@ direct_declarator:
 			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeUndefined)
 			arg.NameGid = compileStateOf(yylex).CxCompileStateAst.CXProgramNameIntern(ast.CXNameText($1))
-			compileStateOf(yylex).CxCompileStateAst.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(arg.ArgDetails).FileColumn = $<column>1
+			compileStateOf(yylex).CxCompileStateAst.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd(arg.ArgDetails).FileColumn = $<column>1
 			arg.Package = compileStateOf(yylex).CxCompileStateAst.CurrentPackage
 			$$ = arg
                 }
@@ -546,10 +546,10 @@ element_specifiers:
 			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
                        
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1480.
 			arg.Inputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($2)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
@@ -612,10 +612,10 @@ array_element:
 			_, arg := ast.ArgumentMake(compileStateOf(yylex).CxCompileStateAst, stringpool.StringGidNil, compileStateOf(yylex).CxCompileStateFile, compileStateOf(yylex).CxCompileStateLineSourceIndex)
 			arg.TypeSet(valuetypes.CxTypeCodeFunction)
                        
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1480.
 			arg.Inputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($2)
-			// OBJMODEL: state.CXArgumentMng.CXArgumentAllocateFon(), phase 4 #326.
+			// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
 			// Now an arena insert, site S1481.
 			arg.Outputs =  compileStateOf(yylex).CxCompileStateAst.PointerArgsToCXArgsArrayAdd($3)
 			$$ = astbuild.DeclarationSpecifiers(arg, []valuetypes.CxMemoryAddress{0}, opcodetable.DeclarationFunc)
@@ -1686,10 +1686,10 @@ jump_statement: GOTO IDENTIFIER
 				astbuild.CompileErrorStatementFailureAdd(compileStateOf(yylex), err)
 			}
 
-                        // OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+                        // OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
                         // Now a constructor call, site S1502.
                         exprCXLine := astbuild.CXLineExpressionCurrentMake(compileStateOf(yylex))
-                        // OBJMODEL: state.CXExpressionMng.CXExpressionAllocateFon(), phase 4 #346.
+                        // OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
                         // Now a constructor call, site S1503.
                         expr := ast.AtomicOperatorExpressionMake(compileStateOf(yylex).CxCompileStateAst,ast.NativeFunctionOf(compileStateOf(yylex).CxCompileStateAst, opcodetable.OpGoto))
                         expressionIdx :=expr.Index

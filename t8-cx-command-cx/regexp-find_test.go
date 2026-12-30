@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -21,14 +22,14 @@ func TestFunctionalRegexpFindLoopProgramSize(t *testing.T) {
 	if problems := compileTimeIfCompile(t, compileState, ast.CompileTarget{}, source); problems != nil {
 		t.Fatalf("compile errors: %q", problems)
 	}
-	before := compileState.CxCompileStateAst.CxIrState.CXArgumentMng.CXArgumentCountReadFof()
+	before := compileState.CxCompileStateAst.CxIrState.CxIrStateMngLens()
 	printed := captureStdout(t, func() {
 		if err := interpreter.RunCompiled(compileState.CxCompileStateAst, 0, nil); err != nil {
 			t.Fatal(err)
 		}
 	})
-	if after := compileState.CxCompileStateAst.CxIrState.CXArgumentMng.CXArgumentCountReadFof(); printed != "bbb \n" || after != before {
-		t.Errorf("printed %q, arguments %d before and %d after, want bbb and no change", printed, before, after)
+	if after := compileState.CxCompileStateAst.CxIrState.CxIrStateMngLens(); printed != "bbb \n" || !slices.Equal(after, before) {
+		t.Errorf("printed %q, objects %v before and %v after, want bbb and no change", printed, before, after)
 	}
 }
 

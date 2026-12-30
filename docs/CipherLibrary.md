@@ -84,7 +84,7 @@ are checked in `t0-cx-core-digest/cx-hash-new_test.go` and `tests/functional/tes
 Signatures still sign a 32 byte digest, which is now a BLAKE3-256 digest.
 
 An incremental state is an `i32` handle into a fixed table of 64 states,
-`HashStateMngCap` in `t1-cx-core-cipherstate`, which the old loop and the vm
+`HashStateMngObjectCountMaximum` in `t1-cx-core-cipherstate`, which the old loop and the vm
 share. The run makes the table and each hash once,
 and a state is reset when it is taken again, so a run allocates nothing for
 a call. A handle out of range, released or never returned, and a 65th state

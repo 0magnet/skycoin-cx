@@ -40,8 +40,8 @@ func CxAbiHostServerStateMakeFof(options CxAbiHostServerOptions) *CxAbiHostServe
 	}
 	return &CxAbiHostServerState{
 		cxAbiHostServerStateOptions:            options,
-		cxAbiHostServerStateHostStates:         cxabi.CxAbiHostStateMngMakeFof(options.CxAbiHostServerOptionsHostStateCountMaximum),
-		cxAbiHostServerStateConnections:        CxAbiHostConnectionMngMakeFof(len(options.CxAbiHostServerOptionsAgentKeys)),
+		cxAbiHostServerStateHostStates:         cxabi.CxAbiHostStateMngMake(options.CxAbiHostServerOptionsHostStateCountMaximum),
+		cxAbiHostServerStateConnections:        CxAbiHostConnectionMngMake(len(options.CxAbiHostServerOptionsAgentKeys)),
 		cxAbiHostServerStateCxIrRuns:           make([]cxAbiHostServerCxIrRun, options.CxAbiHostServerOptionsHostStateCountMaximum),
 		cxAbiHostServerStateConnectionOpens:    make(chan cxAbiHostConnectionOpen),
 		cxAbiHostServerStateConnectionCommands: make(chan cxAbiHostConnectionCommand),
@@ -78,7 +78,7 @@ func (server *CxAbiHostServerState) CxAbiHostServerStateListenerServeFon(stop co
 	}
 	close(server.cxAbiHostServerStateEnd)
 	err := listener.Close()
-	for _, gid := range server.cxAbiHostServerStateConnections.CxAbiHostConnectionGidsReadFof() {
+	for _, gid := range server.cxAbiHostServerStateConnections.CxAbiHostConnectionReadGids() {
 		server.cxAbiHostServerStateConnectionRemove(gid)
 	}
 	for server.cxAbiHostServerStateRunningCount > 0 {

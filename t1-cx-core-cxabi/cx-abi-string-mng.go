@@ -3,8 +3,6 @@ package cxabi
 import (
 	"bytes"
 	"math"
-
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 )
 
 // CxAbiStringCountMaximum is the most strings a program may hold at once.
@@ -34,7 +32,7 @@ func (mng *CxAbiStringMng) CxAbiStringMngStringCreateFon(text []byte) (int64, Cx
 				return 0, CxAbiCommandStructErrorCodeReferenceCountFull
 			}
 			row.cxAbiStringReferenceCount++
-			return CxAbiGidMakeFof(gidtag.HostAbiString, int(next-1), row.cxAbiStringGeneration), CxAbiCommandStructErrorCodeNone
+			return int64(CxAbiStringGidMake(row.cxAbiStringGeneration, uint32(next-1))), CxAbiCommandStructErrorCodeNone
 		}
 	}
 	index := int(mng.cxAbiStringMngFree) - 1
@@ -50,21 +48,25 @@ func (mng *CxAbiStringMng) CxAbiStringMngStringCreateFon(text []byte) (int64, Cx
 	row := &mng.cxAbiStringMngStrings[index]
 	row.cxAbiStringText = append(row.cxAbiStringText[:0], text...)
 	row.cxAbiStringHash = hash
-	row.cxAbiStringGeneration = CxAbiGidGenerationIncrementFof(row.cxAbiStringGeneration)
+	row.cxAbiStringGeneration = row.cxAbiStringGeneration%CxAbiStringGidGenerationLast + CxAbiStringGidGenerationFirst
 	row.cxAbiStringReferenceCount = 1
 	row.cxAbiStringNext = *bucket
 	*bucket = int32(index) + 1
-	return CxAbiGidMakeFof(gidtag.HostAbiString, index, row.cxAbiStringGeneration), CxAbiCommandStructErrorCodeNone
+	return int64(CxAbiStringGidMake(row.cxAbiStringGeneration, uint32(index))), CxAbiCommandStructErrorCodeNone
 }
 
 // CxAbiStringMngStringBytesFindFof returns the bytes of the string gid, false for a gid that is
 // not stored. The caller must not change them.
 func (mng *CxAbiStringMng) CxAbiStringMngStringBytesFindFof(gid int64) ([]byte, bool) {
-	index, generation, valid := CxAbiGidIndexReadFof(gid, gidtag.HostAbiString, len(mng.cxAbiStringMngStrings))
-	if !valid || mng.cxAbiStringMngStrings[index].cxAbiStringReferenceCount == 0 || mng.cxAbiStringMngStrings[index].cxAbiStringGeneration != generation {
+	index := CxAbiStringGidReadIndex(CxAbiStringGid(gid))
+	if uint64(index) >= uint64(len(mng.cxAbiStringMngStrings)) {
 		return nil, false
 	}
-	return mng.cxAbiStringMngStrings[index].cxAbiStringText, true
+	row := &mng.cxAbiStringMngStrings[index]
+	if row.cxAbiStringReferenceCount == 0 || CxAbiStringGid(gid) != CxAbiStringGidMake(row.cxAbiStringGeneration, index) {
+		return nil, false
+	}
+	return row.cxAbiStringText, true
 }
 
 // CxAbiStringMngReferenceRemoveFon takes one use from the string gid and frees it at 0.
@@ -72,7 +74,7 @@ func (mng *CxAbiStringMng) CxAbiStringMngReferenceRemoveFon(gid int64) CxAbiComm
 	if _, stored := mng.CxAbiStringMngStringBytesFindFof(gid); !stored {
 		return CxAbiCommandStructErrorCodeStringGidInvalid
 	}
-	index := int32(uint32(gid))
+	index := int32(CxAbiStringGidReadIndex(CxAbiStringGid(gid)))
 	row := &mng.cxAbiStringMngStrings[index]
 	row.cxAbiStringReferenceCount--
 	if row.cxAbiStringReferenceCount > 0 {

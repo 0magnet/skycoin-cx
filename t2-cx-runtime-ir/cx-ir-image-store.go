@@ -4,41 +4,10 @@ import (
 	"bytes"
 	"encoding/binary"
 
-	gidtag "github.com/skycoin/skycoin-cx/t0-cx-core-gidtag"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-output"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 )
-
-// The tags of the handles of sys/cxir, see docs/GidVariants.md.
-const (
-	CxIrImageTag     uint8 = gidtag.CxirImage
-	CxIrImageNameTag uint8 = gidtag.CxirName
-)
-
-// imageStoreGeneration is the generation of the running image, of every
-// name Gid and of a slot never released. A released slot takes the next.
-const imageStoreGeneration = 1
-
-// The Gid layout of t1-cx-core-objmodel, bits 0 to 31 the index, 32 to 55
-// the generation and 56 to 63 the tag. ir does not import objmodel, which
-// brings fmt into cx-core-image, too large for a microcontroller.
-const (
-	gidGenerationShift = 32
-	gidTagShift        = 56
-)
-
-func gidTag(gid int64) uint8 {
-	return uint8(uint64(gid) >> gidTagShift)
-}
-
-func gidGeneration(gid int64) uint32 {
-	return uint32(uint64(gid)>>gidGenerationShift) & 0xFFFFFF
-}
-
-func gidIndex(gid int64) uint32 {
-	return uint32(uint64(gid))
-}
 
 // The sizes of the structs sys/cxir declares, packed as CX packs a struct.
 const (
@@ -92,7 +61,7 @@ func CxIrImageStoreMakeFof(room CxIrImageStoreRoom) *CxIrImageStore {
 	store.cxIrImageStoreSlots = make([]imageStoreSlot, room.CxIrImageStoreRoomImages)
 	for i := range store.cxIrImageStoreSlots {
 		slot := &store.cxIrImageStoreSlots[i]
-		slot.slotGeneration = imageStoreGeneration
+		slot.slotGeneration = CxIrImageGidGenerationFirst
 		slot.slotFunctions = make([]CxIrFunction, room.CxIrImageStoreRoomFunctions)
 		slot.slotInstructions = make([]CxIrInstruction, room.CxIrImageStoreRoomInstructions)
 		slot.slotSlots = make([]CxIrFunctionSlot, room.CxIrImageStoreRoomSlots)
@@ -143,27 +112,18 @@ func (store *CxIrImageStore) namesOf(image *CxIrImage) *imageStoreNames {
 	return nil
 }
 
-// imageGidCompose returns the image Gid of index and generation, 0 for the
-// running image.
-func imageGidCompose(index int, generation uint32) int64 {
-	return int64(uint64(CxIrImageTag)<<gidTagShift | uint64(generation)<<gidGenerationShift | uint64(uint32(index)))
-}
-
 // imageGidIndex returns the index of imageGid, false when it is no
 // image Gid of store or names a released image.
 func (store *CxIrImageStore) imageGidIndex(imageGid int64) (int, bool) {
-	if imageGid <= 0 || gidTag(imageGid) != CxIrImageTag {
-		return 0, false
-	}
-	index := int64(gidIndex(imageGid))
+	index := CxIrImageGidReadIndex(CxIrImageGid(imageGid))
 	if index == 0 {
-		return 0, gidGeneration(imageGid) == imageStoreGeneration
+		return 0, CxIrImageGid(imageGid) == CxIrImageGidMake(CxIrImageGidGenerationFirst, 0)
 	}
-	if index > int64(len(store.cxIrImageStoreSlots)) {
+	if uint64(index) > uint64(len(store.cxIrImageStoreSlots)) {
 		return 0, false
 	}
 	slot := &store.cxIrImageStoreSlots[index-1]
-	return int(index), slot.slotUsed && gidGeneration(imageGid) == slot.slotGeneration
+	return int(index), slot.slotUsed && CxIrImageGid(imageGid) == CxIrImageGidMake(slot.slotGeneration, index)
 }
 
 // imageRead returns the image of imageGid, current for index 0, nil when
@@ -235,7 +195,7 @@ func (store *CxIrImageStore) nameIntern(text []byte) int64 {
 
 // nameGidCompose returns the name Gid of pool entry index.
 func nameGidCompose(index int) int64 {
-	return int64(uint64(CxIrImageNameTag)<<gidTagShift | uint64(imageStoreGeneration)<<gidGenerationShift | uint64(uint32(index)))
+	return int64(CxIrImageNameGidMake(CxIrImageNameGidGenerationFirst, uint32(index)))
 }
 
 // nameGidBytesGet returns the text of a name Gid, empty for 0, false when it is
@@ -244,11 +204,8 @@ func (store *CxIrImageStore) nameGidBytesGet(nameGid int64) ([]byte, bool) {
 	if nameGid == 0 {
 		return nil, true
 	}
-	if nameGid < 0 || gidTag(nameGid) != CxIrImageNameTag || gidGeneration(nameGid) != imageStoreGeneration {
-		return nil, false
-	}
-	index := int64(gidIndex(nameGid))
-	if index >= int64(len(store.cxIrImageStoreNameEntries)) {
+	index := CxIrImageNameGidReadIndex(CxIrImageNameGid(nameGid))
+	if CxIrImageNameGid(nameGid) != CxIrImageNameGidMake(CxIrImageNameGidGenerationFirst, index) || uint64(index) >= uint64(len(store.cxIrImageStoreNameEntries)) {
 		return nil, false
 	}
 	entry := store.cxIrImageStoreNameEntries[index]
@@ -278,7 +235,7 @@ func (store *CxIrImageStore) CxIrImageStoreCurrentImageGidReadFon(current *CxIrI
 	if current == nil {
 		return 0
 	}
-	return imageGidCompose(0, imageStoreGeneration)
+	return int64(CxIrImageGidMake(CxIrImageGidGenerationFirst, 0))
 }
 
 // CxIrImageStoreImageCreateFon returns the Gid of a new empty writable image
@@ -327,11 +284,8 @@ func (store *CxIrImageStore) slotNext() *imageStoreSlot {
 func (store *CxIrImageStore) slotCommit() int64 {
 	slot := &store.cxIrImageStoreSlots[store.cxIrImageStoreNext]
 	slot.slotUsed = true
-	return imageGidCompose(store.cxIrImageStoreNext+1, slot.slotGeneration)
+	return int64(CxIrImageGidMake(slot.slotGeneration, uint32(store.cxIrImageStoreNext+1)))
 }
-
-// imageStoreGenerationMax is the largest generation of an image Gid, 24 bits.
-const imageStoreGenerationMax = 0xFFFFFF
 
 // CxIrImageStoreImageReleaseFon frees the writable image of imageGid for the next
 // create or decode and returns 0, -1 for the running image, an image that
@@ -343,10 +297,7 @@ func (store *CxIrImageStore) CxIrImageStoreImageReleaseFon(imageGid int64) int32
 		return -1
 	}
 	slot.slotUsed = false
-	slot.slotGeneration++
-	if slot.slotGeneration > imageStoreGenerationMax {
-		slot.slotGeneration = imageStoreGeneration
-	}
+	slot.slotGeneration = slot.slotGeneration%CxIrImageGidGenerationLast + CxIrImageGidGenerationFirst
 	return 0
 }
 

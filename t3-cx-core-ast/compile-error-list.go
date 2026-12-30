@@ -102,7 +102,7 @@ func CXArgumentDebugPosition(prgrm *CXProgram, gid CXArgumentDebugGid) (SourceFi
 	if gid == CXArgumentDebugGidNil {
 		return SourceFileGidNil, -1, 0
 	}
-	details := prgrm.CxIrState.CXArgumentDebugMng.CXArgumentDebugReadFof(gid)
+	details := prgrm.CxIrState.CxIrStateCXArgumentDebugFindOrRunEnd(gid)
 	return details.FileName, details.FileLine, details.FileColumn
 }
 

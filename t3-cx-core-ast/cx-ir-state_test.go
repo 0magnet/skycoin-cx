@@ -5,67 +5,74 @@ import (
 	"testing"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
-// objmodelTestRunInvariant runs managerCall, which must end run with a failed
+// runInvariantTestCheck runs managerCall, which must end run with a failed
 // check whose text has want.
-func objmodelTestRunInvariant(t *testing.T, run *assert.RunInvariantState, want string, managerCall func()) {
+func runInvariantTestCheck(t *testing.T, run *assert.RunInvariantState, want string, managerCall func()) {
 	t.Helper()
 	func() {
 		defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {})
 		managerCall()
 	}()
-	if run.RunInvariantStateFailure.Load() == nil || !strings.Contains(run.RunInvariantStateFailure.Load().Error(), want) {
-		t.Errorf("the failure is %v, want %q", run.RunInvariantStateFailure.Load(), want)
+	if failure := run.RunInvariantStateFailure.Load(); failure == nil || !strings.Contains(failure.Error(), want) {
+		t.Errorf("the failure is %v, want %q", failure, want)
 	}
 }
 
-func TestCxIrState(t *testing.T) {
+func TestFunctionalCxIrStateTeardown(t *testing.T) {
 	var state CxIrState
 	state.CxIrStateInit()
-	if state.CXProgramMng.CXProgramSlotCountReadFof() != 1 || state.CXProgramMng.CXProgramMngGrowable {
-		t.Fatal("the program manager must have a fixed Cap of 1")
-	}
-	if state.CXCallMng.CXCallSlotCountReadFof() == 0 || state.CXCallMng.CXCallMngGrowable {
-		t.Fatal("the call manager must have a fixed Cap")
-	}
-	lens := state.CxIrStateMngLens()
-	if len(lens) != 14 {
-		t.Fatalf("%d managers, want 14", len(lens))
-	}
-	seen := map[objmodel.TypeTag]bool{}
-	for _, managerLen := range lens {
-		if seen[managerLen.TypeTag] || managerLen.LiveCount != 0 || objmodel.GidTypeTagNameTable[managerLen.TypeTag] == "" {
-			t.Fatalf("manager of tag %#x repeated, not empty or unnamed", managerLen.TypeTag)
+	names := map[valuetypes.CXTypeName]bool{}
+	for _, managerLen := range state.CxIrStateMngLens() {
+		if names[managerLen.ObjectTypeName] || managerLen.LiveCount != 0 {
+			t.Fatalf("the manager of %s is repeated or not empty", managerLen.ObjectTypeName)
 		}
-		seen[managerLen.TypeTag] = true
+		names[managerLen.ObjectTypeName] = true
+	}
+	if len(names) != 14 {
+		t.Fatalf("%d managers, want 14", len(names))
 	}
 
-	program := state.CXProgramMng.CXProgramAllocateFon()
-	state.CXProgramMng.CXProgramReadFof(program).Version = 1
-	argument := state.CXArgumentMng.CXArgumentAllocateFon()
+	state.CXProgramMng.CXProgramCreate()
+	argument := state.CXArgumentMng.CXArgumentCreate()
 	state.CxIrStateTeardown1()
-	if state.CXProgramMng.CXProgramCountReadFof() != 0 {
-		t.Fatal("Teardown1 left the program live")
-	}
-	// Teardown1 does not walk the owners yet (#300), so release by hand.
-	state.CXArgumentMng.CXArgumentReleaseFon(argument)
+	// Teardown1 does not walk the owners yet (#300), so remove by hand.
+	state.CxIrStateCXArgumentRemoveOrRunEnd(argument)
 	state.CxIrStateTeardown2()
-	for _, managerLen := range state.CxIrStateMngLens() {
-		if managerLen.LiveCount != 0 {
-			t.Fatalf("manager %s has Len %d after teardown", objmodel.GidTypeTagNameTable[managerLen.TypeTag], managerLen.LiveCount)
-		}
-	}
-	if state.CXProgramMng.CXProgramSlotCountReadFof() != 0 || state.CXCallMng.CXCallSlotCountReadFof() != 0 {
-		t.Fatal("Teardown2 left a manager array")
+	if len(state.CXProgramMng.CXProgramMngObjects) != 0 || len(state.CXArgumentMng.CXArgumentMngObjects) != 0 {
+		t.Fatal("Teardown2 left a list")
 	}
 }
 
 func TestUnreachableAssertCxIrStateTeardown(t *testing.T) {
 	var state CxIrState
 	state.CxIrStateInit()
-	state.CXLineMng.CXLineAllocateFon()
-	state.CxIrStateTeardown1()
-	objmodelTestRunInvariant(t, &state.CxIrStateRunInvariant, "CXLineMngArraysReleaseFon with 1 live objects", state.CxIrStateTeardown2)
+	state.CXLineMng.CXLineCreate()
+	runInvariantTestCheck(t, &state.CxIrStateRunInvariant, "CXLineMng holds 1 objects at the teardown", state.CxIrStateTeardown2)
+}
+
+// A gid that names no object ends the run with the reason, for a find and a remove.
+func TestUnreachableAssertCxIrStateGid(t *testing.T) {
+	for _, testCase := range []struct {
+		gid  func(live CXFunctionGid, removed CXFunctionGid) CXFunctionGid
+		want string
+	}{
+		{func(live CXFunctionGid, removed CXFunctionGid) CXFunctionGid { return CXFunctionGidNil }, "CXFunction Gid 0x0 is nil or negative"},
+		{func(live CXFunctionGid, removed CXFunctionGid) CXFunctionGid { return -1 }, "is nil or negative"},
+		{func(live CXFunctionGid, removed CXFunctionGid) CXFunctionGid { return live ^ 1<<56 }, "has type tag 0x2, want 0x3"},
+		{func(live CXFunctionGid, removed CXFunctionGid) CXFunctionGid { return live + 7 }, "has index 7, Cap is 2"},
+		{func(live CXFunctionGid, removed CXFunctionGid) CXFunctionGid { return removed }, "is stale, slot 1 is not at generation 1"},
+	} {
+		for _, call := range []func(state *CxIrState, gid CXFunctionGid){
+			func(state *CxIrState, gid CXFunctionGid) { state.CxIrStateCXFunctionFindOrRunEnd(gid) },
+			func(state *CxIrState, gid CXFunctionGid) { state.CxIrStateCXFunctionRemoveOrRunEnd(gid) },
+		} {
+			var state CxIrState
+			live, removed := state.CXFunctionMng.CXFunctionCreate(), state.CXFunctionMng.CXFunctionCreate()
+			state.CXFunctionMng.CXFunctionRemove(removed)
+			runInvariantTestCheck(t, &state.CxIrStateRunInvariant, testCase.want, func() { call(&state, testCase.gid(live, removed)) })
+		}
+	}
 }

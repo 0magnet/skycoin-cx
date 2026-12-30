@@ -3,16 +3,15 @@ package ast
 import (
 	"fmt"
 
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
+	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 )
 
-// serializeUnusedMngError is a manager the serialized form does not carry
-// that holds objects, as its type tag. Error builds the text when it is
-// printed (#412).
+// serializeUnusedMngError is a manager with objects that the serialized form
+// does not carry, one no compile stage fills yet.
 type serializeUnusedMngError struct {
-	serializeUnusedMngErrorTypeTag objmodel.TypeTag
+	serializeUnusedMngErrorObjectTypeName valuetypes.CXTypeName
 }
 
 func (unused serializeUnusedMngError) Error() string {
-	return fmt.Sprintf("cannot serialize the program: %sMng holds objects and the serialized form does not carry them yet", objmodel.GidTypeTagNameTable[unused.serializeUnusedMngErrorTypeTag])
+	return fmt.Sprintf("cannot serialize the program: %sMng holds objects and the serialized form does not carry them yet", unused.serializeUnusedMngErrorObjectTypeName)
 }

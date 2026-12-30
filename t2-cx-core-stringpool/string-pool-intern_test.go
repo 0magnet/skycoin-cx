@@ -1,10 +1,10 @@
 package stringpool
 
 import (
+	"strings"
 	"testing"
 
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
-	objmodel "github.com/skycoin/skycoin-cx/t1-cx-core-objmodel"
 )
 
 func stringPoolTestNew() *StringPool {
@@ -20,19 +20,27 @@ var stringPoolTestCases = map[string]func(pool *StringPool){
 	},
 	"bytes tag": func(pool *StringPool) {
 		pool.StringPoolIntern([]byte("x"))
-		pool.StringPoolBytes(StringGid(objmodel.GidCompose(nil, 0x02, 1, 0)))
+		pool.StringPoolBytes(StringGidMake(1, 0) ^ 1<<56)
 	},
 	"bytes index": func(pool *StringPool) {
 		pool.StringPoolIntern([]byte("x"))
-		pool.StringPoolBytes(StringGid(objmodel.GidCompose(nil, StringGidTypeTag, 1, 1)))
+		pool.StringPoolBytes(StringGidMake(1, 1))
 	},
 	"bytes generation": func(pool *StringPool) {
 		pool.StringPoolIntern([]byte("x"))
-		pool.StringPoolBytes(StringGid(objmodel.GidCompose(nil, StringGidTypeTag, 2, 0)))
+		pool.StringPoolBytes(StringGidMake(2, 0))
 	},
 	"bytes negative": func(pool *StringPool) {
 		pool.StringPoolBytes(-1)
 	},
+}
+
+var stringPoolTestWants = map[string]string{
+	"intern frozen":    "on a frozen pool",
+	"bytes tag":        "has type tag 0xe, want 0xf",
+	"bytes index":      "has index 1, Cap is 1",
+	"bytes generation": "has generation 0x2, want 0x1",
+	"bytes negative":   "is nil or negative",
 }
 
 // The compiler interns only before the run freezes the pool and reads only
@@ -46,8 +54,8 @@ func TestUnreachableAssertStringPool(t *testing.T) {
 				defer assert.RunInvariantCatch(func(failure *assert.RunInvariantFailure) {})
 				poolCall(pool)
 			}()
-			if run.RunInvariantStateFailure.Load() == nil {
-				t.Error("the failed assert did not end the run")
+			if failure := run.RunInvariantStateFailure.Load(); failure == nil || !strings.Contains(failure.Error(), stringPoolTestWants[name]) {
+				t.Errorf("the failure is %v, want %q", failure, stringPoolTestWants[name])
 			}
 		})
 	}

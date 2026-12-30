@@ -26,9 +26,7 @@ tests in this sense and stay.
 ### Unreachable-assert tests
 
 An unreachable-assert test checks a defensive assert that no real input can
-reach, such as the misuse, retirement and assert tests that
-t0-cx-tools-objmodelgen generates beside each `_mng` file, or a lookup of an
-unknown Gid. No CX program can trigger these asserts, so a functional test
+reach, such as a lookup of an unknown Gid. No CX program can trigger these asserts, so a functional test
 cannot cover them, and the unreachable-assert test is the only thing that
 keeps them working. It is named `TestUnreachableAssert<Subject>`.
 

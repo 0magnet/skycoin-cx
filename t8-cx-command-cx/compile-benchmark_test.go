@@ -28,10 +28,13 @@ var compileBenchmarkPrograms = []string{
 // up.
 func compileBenchmarkObjectCount(compileState *astbuild.CxCompileState) int {
 	program := compileState.CxCompileStateAst
-	return len(program.CXPackages) + program.CxIrState.CXFunctionMng.CXFunctionCountReadFof() + len(program.CXStructs) +
-		len(program.CXAtomicOps) + program.CxIrState.CXLineMng.CXLineCountReadFof() + program.CxIrState.CXArgumentMng.CXArgumentCountReadFof() +
-		program.CxIrState.CXTypeSignatureMng.CXTypeSignatureCountReadFof() + program.CxIrState.CXTypeSignatureArrayMng.CXTypeSignatureArrayCountReadFof() +
-		program.CxIrState.CXTypeSignatureStructMng.CXTypeSignatureStructCountReadFof()
+	count := len(program.CXPackages) + len(program.CXStructs) + len(program.CXAtomicOps)
+	for _, managerLen := range program.CxIrState.CxIrStateMngLens() {
+		if managerLen.ObjectTypeName != "CXArgumentDebug" {
+			count += managerLen.LiveCount
+		}
+	}
+	return count
 }
 
 // BenchmarkCompile measures the compiler alone, parse passes one and two
@@ -52,8 +55,8 @@ func BenchmarkCompile(b *testing.B) {
 			objectCount := 0
 			for i := 0; i < b.N; i++ {
 				b.StopTimer()
-				// OBJMODEL: state.CXProgramMng.CXProgramAllocateFon(), phase 4 #371.
-				// Also state.CXProgramMng.CXProgramReleaseFon(gid), phase 4 #371. Site S0054 S0055.
+				// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+				// Also state.CXProgramMng.CXProgramRemove(gid), phase 4 #371. Site S0054 S0055.
 				compileState.CxCompileStateAst = registry.CxAstWithoutPackagesMakeFof()
 				registry.PackagesRegister(compileState.CxCompileStateAst)
 				b.StartTimer()
