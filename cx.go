@@ -1,7 +1,6 @@
-// cx.go
 /*
-cx compiles and runs CX programs. The repository root holds a copy of this
-file, so go install github.com/skycoin/skycoin-cx@latest installs cx.
+cx compiles and runs CX programs. It sits at the repository root, so
+go install github.com/skycoin/skycoin-cx@latest installs it.
 */
 package main
 

@@ -150,7 +150,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t9-astapi` | `t7-cx-compiler-astapi` | `astapi` | the AST editing API |
 | `t9-cxparsing` | `t6-cx-compiler-parsing` | `parsing` | the parse driver |
 | `t9-token-fuzzer` | `t6-cx-tools-tokenfuzzer` | `main` | the token fuzzer |
-| `t10-cxrepl` | `t7-cx-tools-repl` | `repl` | the REPL |
+| `t10-cxrepl` | `t7-cx-command-repl` | `repl` | the REPL |
 | `t10-generator` | `t8-cx-tools-programgenerator` | `programgenerator` | the random program generator |
 | `t11-cx` | `t8-cx-command-cx` | `main` | the cx command |
 | `t4-cx-core-image` | `t4-cx-command-image` | `main` | the command that runs a vm image with no parser |

@@ -59,8 +59,8 @@ loading programs one after another allocates and clears them once (D106).
 
 A `// VIOLATION VMALLOC-nnn:` comment above a function marks the Go
 allocations in it. A failure branch that builds an error or panic text
-allocates only when it fails, and is marked by its STRHOT E code instead
-(see [StringsHotPath.md](StringsHotPath.md)).
+allocates only when it fails, and has no code (see
+[StringsHotPath.md](StringsHotPath.md)).
 
 | Code | Status | Where |
 | --- | --- | --- |

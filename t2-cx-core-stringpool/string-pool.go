@@ -162,7 +162,6 @@ func (pool *StringPool) StringPoolLen() int {
 // arena, so it does not allocate. Arena bytes are never written again, which
 // keeps the view valid for as long as it is held. It is for boundary code
 // that still takes strings, such as diagnostics and the string keyed maps.
-// VIOLATION STRHOT-278: B, name text for compiler code run by an opcode, #412.
 func (pool *StringPool) StringPoolText(gid StringGid) string {
 	bytes := pool.StringPoolBytes(gid)
 	if len(bytes) == 0 {

@@ -83,7 +83,6 @@ func osprocRunTraced(prgrm *ast.CXProgram, run ast.OsprocCommandRunFunction, com
 
 // osprocRunBytes is OsprocRunBytes without the trace, splitting the command
 // into pool and words, which it returns for the next call.
-// VIOLATION STRHOT-137: B, the command words and directory to exec.Command as views of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func osprocRunBytes(pool *stringpool.StringPool, words []stringpool.StringGid, command []byte, outputSizeMaxBytes int32, timeoutMilliseconds int32, directory []byte) (runError int32, exitCode int32, output []byte, wordsKept []stringpool.StringGid) {
 	runError = OsprocRunSuccess

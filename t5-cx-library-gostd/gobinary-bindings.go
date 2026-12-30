@@ -95,7 +95,6 @@ func opGobinaryBigEndianAppendUint64(prgrm *ast.CXProgram, inputs []ast.CXValue,
 }
 
 // opGobinaryBigEndianGoString is binary.BigEndian.GoString, func() string.
-// VIOLATION STRHOT-531: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobinaryBigEndianGoString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := binary.BigEndian.GoString()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
@@ -126,7 +125,6 @@ func opGobinaryBigEndianPutUint64(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 // opGobinaryBigEndianString is binary.BigEndian.String, func() string.
-// VIOLATION STRHOT-532: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobinaryBigEndianString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := binary.BigEndian.String()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
@@ -184,7 +182,6 @@ func opGobinaryLittleEndianAppendUint64(prgrm *ast.CXProgram, inputs []ast.CXVal
 }
 
 // opGobinaryLittleEndianGoString is binary.LittleEndian.GoString, func() string.
-// VIOLATION STRHOT-533: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobinaryLittleEndianGoString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := binary.LittleEndian.GoString()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
@@ -215,7 +212,6 @@ func opGobinaryLittleEndianPutUint64(prgrm *ast.CXProgram, inputs []ast.CXValue,
 }
 
 // opGobinaryLittleEndianString is binary.LittleEndian.String, func() string.
-// VIOLATION STRHOT-534: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobinaryLittleEndianString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := binary.LittleEndian.String()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))

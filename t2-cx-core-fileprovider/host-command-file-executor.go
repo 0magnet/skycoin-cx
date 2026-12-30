@@ -138,7 +138,6 @@ func (provider *HostCommandFileExecutor) HostCommandExecutorCommandExecuteFon(co
 
 // hostCommandFileExecutorWorkingDirectoryRead returns the working directory of
 // the backing, nil without one.
-// VIOLATION STRHOT-376: B, the backing gives the directory only as a Go string, viewed for the copy into program memory, #412.
 func (provider *HostCommandFileExecutor) hostCommandFileExecutorWorkingDirectoryRead() []byte {
 	if provider.HostCommandFileExecutorFileSystem == nil {
 		return nil

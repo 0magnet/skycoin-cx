@@ -1,5 +1,0 @@
-package main
-
-import "sys/os"
-import "testimport2"
-import "testimport1"

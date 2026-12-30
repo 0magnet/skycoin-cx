@@ -87,7 +87,6 @@ func OpStrToUI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 	outputs[0].UI64Set(prgrm, outV0)
 }
 
-// VIOLATION STRHOT-575: B, strconv.ParseFloat takes a string, a view of the program bytes, #412.
 func OpStrToF32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	text := inputs[0].StrBytesGet(prgrm)
 	outV0, err := strconv.ParseFloat(unsafe.String(unsafe.SliceData(text), len(text)), 32)
@@ -98,7 +97,6 @@ func OpStrToF32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValu
 	outputs[0].F32Set(prgrm, float32(outV0))
 }
 
-// VIOLATION STRHOT-576: B, strconv.ParseFloat takes a string, a view of the program bytes, #412.
 func OpStrToF64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	text := inputs[0].StrBytesGet(prgrm)
 	outV0, err := strconv.ParseFloat(unsafe.String(unsafe.SliceData(text), len(text)), 64)

@@ -9,7 +9,6 @@ import (
 
 // cxIrStateGidReport ends run, because gid names none of the objects with typeTag,
 // whose manager has placeCount places.
-// STRHOT REPORTER: builds the assert text from the integers, #412.
 //
 //go:noinline
 func cxIrStateGidReport(run *assert.RunInvariantState, typeTag uint8, gid int64, placeCount int) {

@@ -56,6 +56,10 @@ on `PATH`, which a `go install` user has. A `cx` built with `go build .` in a
 checkout with local changes or unpushed commits has a version Go cannot
 download, so there use `make build` instead.
 
+`make build` and `make release-archives` build the cores themselves and pack
+them with `cx cores --archive-write file --runtime-executable-folder folder`,
+which writes one archive that the final cx embeds.
+
 ## Hello world
 
 ```
@@ -349,17 +353,15 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
     for each object.
   - `check-garbage-collector-access`, the vm and the IR base stay free of the garbage
     collector.
-  - `check-string-operations-in-run-loop`, every string operation on the run path of the old loop
-    has a STRHOT code, see [docs/StringsHotPath.md](docs/StringsHotPath.md).
   - `check-hostseparation`, every use of the host outside of the host packages has a HOST
     code, see [docs/HostSeparation.md](docs/HostSeparation.md).
 - `make test` runs the stable CX program tests and compiles every complete
   `cx` code block in `LanguageGuide.md`, 953 tests in all, and skips 10 GUI tests.
 - `make test-all` also runs the tests marked as known issues. None is
   marked now, so it runs the same 953 tests.
-- `make vet-gui` vets the cxfx build, `make check-string-operations-in-run-loop-gui` runs the
-  STRHOT check on it and `make test-gui` runs the GUI CX program tests
-  against it, under `xvfb-run` when `DISPLAY` is unset. CI runs all three.
+- `make vet-gui` vets the cxfx build and `make test-gui` runs the GUI CX
+  program tests against it, under `xvfb-run` when `DISPLAY` is unset. CI
+  runs both.
 - `make build-wasm` compiles `cx` for js/wasm as the playground does, and
   `make test-wasm` runs the hello world example and the `sys/js` test under
   Node and checks the wasm file backings. CI runs both.
@@ -393,8 +395,8 @@ that [docs/ObjectModel.md](docs/ObjectModel.md) and
 Every Go package, binaries included, sits one level below the root as
 `t<N>-<name>`, where N is its tier in the import graph. A tier N package
 imports only packages of lower tiers. `t8-cx-command-cx` is the cx command,
-`t9-cx-command-main` its main package, and `cx.go` at the root a copy of that
-main, so `go install github.com/skycoin/skycoin-cx@main` works.
+and `cx.go` at the root its main package, so
+`go install github.com/skycoin/skycoin-cx@main` works.
 `t7-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
 runner. `tests/` holds the CX test programs and `t0-cx-tools-benchmarks/` the
 benchmarks. `scripts-check/` holds the scripts that check the source and

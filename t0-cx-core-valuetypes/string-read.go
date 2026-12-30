@@ -4,7 +4,6 @@ package valuetypes
 // the Go boundary only.
 type StrText string
 
-// VIOLATION STRHOT-011: B, only the boundary opcodes use Go strings, #412.
 // VIOLATION VMALLOC-003: a Go string copy of a str, for the boundary opcodes only, #407.
 func StrRead(memory []byte, offset CxMemoryAddress) StrText {
 	strText := StrText(ObjectRead(memory, offset))

@@ -31,7 +31,6 @@ func OpGltextFontTrueTypeFileWithCoreProfileLoadFon(prgrm *ast.CXProgram, inputs
 	loadTrueType(prgrm, inputs, outputs, false)
 }
 
-// VIOLATION STRHOT-185: B, hands the text to gltext as a view of program memory, #432.
 func OpGltextFontTextDrawFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if err := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Printf(inputs[1].F32Get(prgrm), inputs[2].F32Get(prgrm), "%s", stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[3]))); err != nil {
 		ast.RuntimeFaultRaise(prgrm, err)
@@ -39,7 +38,6 @@ func OpGltextFontTextDrawFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 	}
 }
 
-// VIOLATION STRHOT-186: B, hands the text to gltext as a view of program memory, #432.
 func OpGltextFontTextSizeInPixelsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	width, height := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Metrics(stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[1])))
 	outputs[0].I32Set(prgrm, int32(width))

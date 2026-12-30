@@ -19,7 +19,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"     // thin: only AddInitFunction, ErrCompilation, ParseSourceStrings; no depth gain
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"     // thin: only MakeProgram, RegisterPackages; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
-	"github.com/skycoin/skycoin-cx/t7-cx-tools-repl" // thin: only Repl, TargetFunctionName, CxSourceFilesOfReplSetFon; only user of cxrepl, could merge it here
+	"github.com/skycoin/skycoin-cx/t7-cx-command-repl" // thin: only Repl, TargetFunctionName, CxSourceFilesOfReplSetFon; only user of cxrepl, could merge it here
 )
 
 // parseProgram compiles the source files as parseProgramCode does and ends

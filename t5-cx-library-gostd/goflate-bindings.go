@@ -30,7 +30,6 @@ func goflateFunctions() []extension.RegisteredFunctionDefinition {
 }
 
 // opGoflateCorruptInputErrorError is flate.CorruptInputError.Error, func() string.
-// VIOLATION STRHOT-567: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoflateCorruptInputErrorError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := flate.CorruptInputError(inputs[0].I64Get(prgrm))
 	output0 := input0.Error()
@@ -38,7 +37,6 @@ func opGoflateCorruptInputErrorError(prgrm *ast.CXProgram, inputs []ast.CXValue,
 }
 
 // opGoflateInternalErrorError is flate.InternalError.Error, func() string.
-// VIOLATION STRHOT-568: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoflateInternalErrorError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := flate.InternalError(inputs[0].StrBytesGet(prgrm))
 	output0 := input0.Error()

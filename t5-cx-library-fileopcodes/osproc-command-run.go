@@ -29,7 +29,6 @@ func commandRunSupported() bool {
 // commandRunMake splits command into words as osproc.CommandExecuteWithJoinedOutput does and returns
 // the command that runs it in dir, or the osproc.RUN code of why there is none.
 // The words are copied out of the call pool, so the command outlives the call.
-// VIOLATION STRHOT-368: B, the command words and directory to exec.Command as Go strings, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func commandRunMake(prgrm *ast.CXProgram, command *ast.CXValue, dir *ast.CXValue) (*exec.Cmd, int32) {
 	pool := &prgrm.ProgramRun.CxIrRunOsprocCallPool
@@ -250,7 +249,6 @@ func OpOsprocCommandEndWaitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 // str, found bool): the value of the environment variable name of the cx
 // process, and false when it is not set. Under js/wasm it reads what the
 // host gave the Go runtime, every variable of Node and none in a browser.
-// VIOLATION STRHOT-369: B, os.LookupEnv takes the name as a Go string and gives the value as one, #412.
 // VIOLATION HOST-120: E, reads any environment variable of the host once osproc is enabled. It needs the new
 // command cx-host-abi.environment_variable-read.
 func OpOsprocEnvironmentVariableReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {

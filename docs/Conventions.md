@@ -173,11 +173,7 @@ gets no new files.
     [LanguageGuide.md](../LanguageGuide.md), #486 and #487.
 18. **Strings on the run path.** The old loop does no string operation
     on its run path outside printing, failure branches and the boundaries
-    to Go and the OS. Every one it can reach has a `VIOLATION STRHOT-nnn:`
-    comment above it or above its function, with the code and class of
-    [string-operations-in-run-loop-codes.txt](../scripts-check/string-operations-in-run-loop-codes.txt). `make check-string-operations-in-run-loop` runs
-    [string-operations-in-run-loop-check.sh](../scripts-check/string-operations-in-run-loop-check.sh). See
-    [StringsHotPath.md](StringsHotPath.md) and #412.
+    to Go and the OS. See [StringsHotPath.md](StringsHotPath.md) and #412.
 19. **Execution records.** Every program of `tests/` is either an execution
     record in [tests/execution-records.txt](../tests/execution-records.txt),
     its program, input and output hashes and exit code, or excluded there

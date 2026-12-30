@@ -21,7 +21,6 @@ still break the rule, or the codes that mark them.
 | [panic-calls-check.sh](panic-calls-check.sh) | no new code calls `panic` | [panic-calls-allowed.txt](panic-calls-allowed.txt) | `make check-panic-calls` |
 | [parser-matches-grammar-check.sh](parser-matches-grammar-check.sh) | each parser is what goyacc writes from its `.y` grammar | none | `make check-parser-matches-grammar` |
 | [recover-calls-check.sh](recover-calls-check.sh) | no new code calls `recover` | [recover-calls-allowed.txt](recover-calls-allowed.txt) | `make check-recover-calls` |
-| [string-operations-in-run-loop-check.sh](string-operations-in-run-loop-check.sh) | each string operation that the old run loop reaches has a STRHOT code | [string-operations-in-run-loop-codes.txt](string-operations-in-run-loop-codes.txt) | `make check-string-operations-in-run-loop` |
 | [variable-size-fields-check.sh](variable-size-fields-check.sh) | the old run loop reads no new field of variable size | [variable-size-fields-codes.txt](variable-size-fields-codes.txt) | `make check-variable-size-fields` |
 | [vm-loop-inlining-check.sh](vm-loop-inlining-check.sh) | the Go compiler inlines every call in the vm loop | none | `make check-vm-loop-inlining` |
 

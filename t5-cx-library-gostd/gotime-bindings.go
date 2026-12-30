@@ -215,7 +215,6 @@ func vmGotimeDurationSeconds(memory []byte, block uint32) {
 }
 
 // opGotimeDurationString is time.Duration.String, func() string.
-// VIOLATION STRHOT-459: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeDurationString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := time.Duration(inputs[0].I64Get(prgrm))
 	output0 := input0.String()
@@ -239,7 +238,6 @@ func vmGotimeDurationTruncate(memory []byte, block uint32) {
 }
 
 // opGotimeFixedZone is time.FixedZone, func(name string, offset int) *Location.
-// VIOLATION STRHOT-486: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeFixedZone(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := int(inputs[1].I32Get(prgrm))
@@ -248,7 +246,6 @@ func opGotimeFixedZone(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 }
 
 // opGotimeLocationString is time.Location.String, func() string.
-// VIOLATION STRHOT-487: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeLocationString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*time.Location)
 	if !found0 {
@@ -260,7 +257,6 @@ func opGotimeLocationString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 }
 
 // opGotimeMonthString is time.Month.String, func() string.
-// VIOLATION STRHOT-460: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeMonthString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := time.Month(inputs[0].I32Get(prgrm))
 	output0 := input0.String()
@@ -268,7 +264,6 @@ func opGotimeMonthString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 }
 
 // opGotimeParse is time.Parse, func(layout string, value string) (Time, error).
-// VIOLATION STRHOT-488: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeParse(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -278,7 +273,6 @@ func opGotimeParse(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 }
 
 // opGotimeParseDuration is time.ParseDuration, func(s string) (Duration, error).
-// VIOLATION STRHOT-461: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeParseDuration(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := time.ParseDuration(input0)
@@ -287,7 +281,6 @@ func opGotimeParseDuration(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 }
 
 // opGotimeParseInLocation is time.ParseInLocation, func(layout string, value string, loc *Location) (Time, error).
-// VIOLATION STRHOT-489: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeParseInLocation(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -358,7 +351,6 @@ func opGotimeTimeAppendBinary(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 }
 
 // opGotimeTimeAppendFormat is time.Time.AppendFormat, func(b []byte, layout string) []byte.
-// VIOLATION STRHOT-490: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeTimeAppendFormat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*time.Time)
 	if !found0 {
@@ -472,7 +464,6 @@ func opGotimeTimeEqual(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 }
 
 // opGotimeTimeFormat is time.Time.Format, func(layout string) string.
-// VIOLATION STRHOT-491: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeTimeFormat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*time.Time)
 	if !found0 {
@@ -485,7 +476,6 @@ func opGotimeTimeFormat(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGotimeTimeGoString is time.Time.GoString, func() string.
-// VIOLATION STRHOT-492: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeTimeGoString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*time.Time)
 	if !found0 {
@@ -686,7 +676,6 @@ func opGotimeTimeSecond(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGotimeTimeString is time.Time.String, func() string.
-// VIOLATION STRHOT-493: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeTimeString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*time.Time)
 	if !found0 {
@@ -853,7 +842,6 @@ func opGotimeTimeYearDay(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 }
 
 // opGotimeTimeZone is time.Time.Zone, func() (name string, offset int).
-// VIOLATION STRHOT-494: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeTimeZone(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*time.Time)
 	if !found0 {
@@ -884,14 +872,12 @@ func opGotimeUTC(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 }
 
 // opGotimeUTCString is time.UTC.String, func() string.
-// VIOLATION STRHOT-462: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeUTCString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := time.UTC.String()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGotimeWeekdayString is time.Weekday.String, func() string.
-// VIOLATION STRHOT-463: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGotimeWeekdayString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := time.Weekday(inputs[0].I32Get(prgrm))
 	output0 := input0.String()

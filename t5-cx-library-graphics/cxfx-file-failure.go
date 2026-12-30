@@ -23,7 +23,6 @@ const (
 
 // cxfxFileFailureReport raises a runtime error for the file at
 // pathBytes, with the text of fileError or of the Go error cause.
-// STRHOT REPORTER: builds the text of a file a cxfx opcode could not load, #412.
 func cxfxFileFailureReport(prgrm *ast.CXProgram, failure cxfxFileFailure, pathBytes []byte, fileError *sandbox.FileError, cause error) {
 	var reason string
 	if fileError != nil {

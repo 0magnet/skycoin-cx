@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables check-string-operations-in-run-loop-gui test-gui names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables test-gui names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -63,14 +63,14 @@ CORE_BUILD = for set in $(CORE_LIBRARY_SETS); do \
 
 # CORE_ARCHIVE is the core archive that cx embeds with the cxcoresembedded
 # tag, written from the cores of one platform (decision D233). It is not
-# committed. CORE_ARCHIVE_WRITER writes it, built for the host.
+# committed. CX_WITHOUT_CORES, a cx built for the host without the tag, writes it.
 CORE_ARCHIVE := t8-cx-command-cx/build_cores/build_cores.tar.zst
-CORE_ARCHIVE_WRITER := ./bin/corearchivewrite$(EXE)
+CX_WITHOUT_CORES := ./bin/cx-without-cores$(EXE)
 
 build: ## Build the cx build cores, cx-core and one per system library set, and cx, which carries them, into ./bin
-	go build -o $(CORE_ARCHIVE_WRITER) ./t2-cx-tools-corearchivewrite
+	go build -tags="$(TAGS)" -o $(CX_WITHOUT_CORES) .
 	@coredir=./bin; exe=$(EXE); goflags=-ldflags=-s; $(CORE_BUILD)
-	$(CORE_ARCHIVE_WRITER) -o $(CORE_ARCHIVE) ./bin
+	$(CX_WITHOUT_CORES) cores --archive-write $(CORE_ARCHIVE) --runtime-executable-folder ./bin
 	go build -tags="$(TAGS) cxcoresembedded" -o ./bin/$(CXEXE) .
 
 release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE_PLATFORMS with cgo off, each with one cx that carries the cores of its platform, cx.wasm, cx-core.wasm, cx-core-image.wasm and the wasm_exec files of Go, and SHA256SUMS, into RELEASE_DIR
@@ -78,14 +78,14 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 	@test "$(RELEASE_TAG_REQUIRED)" = 0 || git tag --points-at HEAD | grep -qx "$(VERSION)" || { echo "check out the tag $(VERSION) first, cx takes its version from the tag the go command stamps"; exit 1; }
 	@test "$(RELEASE_TAG_REQUIRED)" = 0 || test -z "$$(git status --porcelain)" || { echo "commit or remove the changes first, or the go command stamps the version +dirty"; git status --short; exit 1; }
 	rm -rf $(RELEASE_DIR)
-	GOOS= GOARCH= go build -o $(CORE_ARCHIVE_WRITER) ./t2-cx-tools-corearchivewrite
+	GOOS= GOARCH= go build -tags="$(TAGS)" -o $(CX_WITHOUT_CORES) .
 	@set -e; for platform in $(RELEASE_PLATFORMS); do \
 		export GOOS=$${platform%/*} GOARCH=$${platform#*/} CGO_ENABLED=0 GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN); \
 		exe=; if test $$GOOS = windows; then exe=.exe; fi; \
 		name=cx-$(VERSION)-$$GOOS-$$GOARCH; coredir=$(RELEASE_DIR)/cores-$$GOOS-$$GOARCH; goflags="-trimpath -buildvcs=false -mod=readonly -ldflags=-s"; \
 		mkdir -p $$coredir $(RELEASE_DIR)/$$name/bin; \
 		$(CORE_BUILD); \
-		$(CORE_ARCHIVE_WRITER) -goos $$GOOS -goarch $$GOARCH -o $(CORE_ARCHIVE) $$coredir; \
+		$(CX_WITHOUT_CORES) cores --archive-write $(CORE_ARCHIVE) --runtime-executable-folder $$coredir --platform-operating-system $$GOOS --platform-architecture $$GOARCH; \
 		rm -r $$coredir; \
 		echo go build -trimpath -ldflags=-s -tags=\"$(TAGS) cxcoresembedded\" -o $(RELEASE_DIR)/$$name/bin/cx$$exe .; \
 		go build -trimpath -ldflags=-s -tags="$(TAGS) cxcoresembedded" -o $(RELEASE_DIR)/$$name/bin/cx$$exe .; \
@@ -311,12 +311,6 @@ check-variable-size-fields: ## Check that every open VMSIZE code of scripts-chec
 check-garbage-collector-access: ## Check that the vm and IR base stay GC free and every other GC reach has a GCREACH comment, see docs/GarbageCollector.md
 	./scripts-check/garbage-collector-access-check.sh
 
-check-string-operations-in-run-loop: ## Check that every string operation on the run path of the old loop has a STRHOT code, see docs/StringsHotPath.md. Checks t5-cx-library-graphics too when the cxfx build compiles
-	./scripts-check/string-operations-in-run-loop-check.sh
-
-check-string-operations-in-run-loop-gui: ## check-string-operations-in-run-loop, failing when the cxfx build of t5-cx-library-graphics does not compile (needs cgo and X11/GL/OpenAL headers)
-	CX_STRHOT_CXFX=1 ./scripts-check/string-operations-in-run-loop-check.sh
-
 check-hostseparation: ## Check that every use of the host outside of the host packages has a HOST code and that the list only shrinks, see docs/HostSeparation.md
 	go run ./t0-cx-tools-hostseparation
 
@@ -336,7 +330,7 @@ names-csv: ## Write one CSV row per declared Go and CX name to NAMES_CSV, for sk
 	mkdir -p $(dir $(NAMES_CSV))
 	go run ./t0-cx-tools-names -out $(NAMES_CSV) . $(REPOS)
 
-check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .

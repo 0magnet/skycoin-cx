@@ -25,7 +25,6 @@ func slicePointerCount(prgrm *ast.CXProgram, input *ast.CXValue) (valuetypes.CxM
 }
 
 // sliceStrRead returns a copy of the texts of a CX []str input.
-// VIOLATION STRHOT-464: B, a bound Go function takes its texts as Go strings, copied from program memory, #412.
 func sliceStrRead(prgrm *ast.CXProgram, input *ast.CXValue) []string {
 	slice, count := slicePointerCount(prgrm, input)
 	texts := make([]string, count)
@@ -40,7 +39,6 @@ func sliceStrRead(prgrm *ast.CXProgram, input *ast.CXValue) []string {
 // input, as gosort.Strings sorts its slice.
 // GCREACH: allocates a str object for each changed text, which adds to the
 // GC pressure, see docs/GarbageCollector.md.
-// VIOLATION STRHOT-465: B, a bound Go function gives its texts as Go strings, copied into program memory, #412.
 func sliceStrWriteBack(prgrm *ast.CXProgram, input *ast.CXValue, texts []string) {
 	slice, count := slicePointerCount(prgrm, input)
 	for index := 0; index < count && index < len(texts); index++ {
@@ -58,7 +56,6 @@ func sliceStrWriteBack(prgrm *ast.CXProgram, input *ast.CXValue, texts []string)
 // sliceStrOutput writes a new CX []str holding texts to output.
 // GCREACH: allocates the output slice and a str object for each text, which
 // adds to the GC pressure, see docs/GarbageCollector.md.
-// VIOLATION STRHOT-466: B, a bound Go function gives its texts as Go strings, copied into program memory, #412.
 func sliceStrOutput(prgrm *ast.CXProgram, output *ast.CXValue, texts []string) {
 	slice := ast.SliceResizeEx(prgrm, 0, valuetypes.IntToPtrCast(len(texts)), valuetypes.PointerSizeBytes)
 	if prgrm.RuntimeFaultRaised() {

@@ -32,7 +32,6 @@ const ShellScriptComputerNameText = "cxshell"
 
 // RunText runs script with options and returns its exit code, standard
 // output and standard error, for a host that wants them as text.
-// VIOLATION STRHOT-372: B, the shell script, paths and output are Go strings inside websh, #412.
 func RunText(ctx context.Context, script ScriptText, options ShellScriptOptions) (int, RunOutputText, RunOutputText) {
 	var stdout, stderr bytes.Buffer
 	options.ShellScriptOptionsStdout, options.ShellScriptOptionsStderr = &stdout, &stderr

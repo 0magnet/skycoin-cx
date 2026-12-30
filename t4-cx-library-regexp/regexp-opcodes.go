@@ -44,7 +44,6 @@ func expOffset(cxValue ast.CXValue) valuetypes.CxMemoryAddress {
 // its expression once, interned in LibraryPool.
 // GCREACH: allocates the expression str, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-// VIOLATION STRHOT-142: B, regexp.Compile takes the expression as a string, a view of pool bytes, #412.
 // VIOLATION VMALLOC-017: compiles and matches with the Go regexp package, #407.
 func regexpCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) error {
 	exp := inputs[0].StrBytesGet(prgrm)
@@ -82,7 +81,6 @@ func OpRegexpRegularExpressionWithRunFaultCompileFon(prgrm *ast.CXProgram, input
 
 // regexpMustCompileFailureReport writes the error of a failed MustCompile to
 // standard error and raises CXRuntimeError.
-// STRHOT REPORTER: builds the text of the Go regexp error, #412.
 func regexpMustCompileFailureReport(prgrm *ast.CXProgram, err error) {
 	regexpStderrWrite(prgrm, err.Error()+"\n")
 	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
@@ -98,7 +96,6 @@ func regexpStderrWrite(prgrm *ast.CXProgram, text string) {
 
 // OpRegexpRegularExpressionWithErrorTextCompileFon is a wrapper for golang's `regexp`'s `Compile`. Its second
 // output is the text of the error, empty on success.
-// VIOLATION STRHOT-143: B, Go gives the regexp error only as text, copied into the str, #412.
 func OpRegexpRegularExpressionWithErrorTextCompileFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	err := regexpCompile(prgrm, inputs, outputs)
 	if prgrm.RuntimeFaultRaised() {
@@ -129,7 +126,6 @@ func OpRegexpFirstMatchTextFindFof(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 
 // regexpFindFailureReport writes that FindFirstMatchText ran on a Regexp whose expression
 // exp did not compile and raises CXRuntimeError.
-// STRHOT REPORTER: builds the text from the expression bytes, #412.
 func regexpFindFailureReport(prgrm *ast.CXProgram, exp []byte) {
 	regexpStderrWrite(prgrm, fmt.Sprintf("regexp: FindFirstMatchText on a Regexp that did not compile: %s\n", exp))
 	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)

@@ -171,7 +171,6 @@ func (s *NetState) netCloseNoWait(socket *netSocket) {
 // 0 when the socket index table is full. The bind result is the listening entry,
 // with the port, or an error entry of the next update.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-// VIOLATION STRHOT-339: B, net.Listen takes the address as a string, a view of the program bytes, #508.
 func (s *NetState) NetTCPListen(address []byte) int32 {
 	socketIndex := s.netSocketIndexTake()
 	if socketIndex == 0 {
@@ -235,7 +234,6 @@ func (s *NetState) NetUDPDial(address []byte) int32 {
 }
 
 // netUDPOpen is NetUDPListen and NetUDPDial.
-// VIOLATION STRHOT-343: B, net.ResolveUDPAddr takes the address as a string, a view of the program bytes, #508.
 func (s *NetState) netUDPOpen(address []byte, dial bool) int32 {
 	socketIndex := s.netSocketIndexTake()
 	if socketIndex == 0 {
@@ -279,7 +277,6 @@ func (s *NetState) netUDPOpen(address []byte, dial bool) int32 {
 // NetUDPPeerResolve returns the peer of the numeric address, such as
 // 127.0.0.1:9000, adding it to the peer table, or 0 when it does not parse or
 // the table is full.
-// VIOLATION STRHOT-344: B, netip.ParseAddrPort takes the address as a string, a view of the program bytes, #508.
 func (s *NetState) NetUDPPeerResolve(address []byte) int32 {
 	parsed, err := netip.ParseAddrPort(unsafe.String(unsafe.SliceData(address), len(address)))
 	if err != nil {
@@ -321,7 +318,6 @@ func netErrorOf(err error) NetError {
 
 // netTCPDialRun connects socket, then reads it. The writer starts before
 // the connected entry is posted, so it runs when the program can write.
-// VIOLATION STRHOT-347: B, net.Dialer.Dial takes the address as a string, a view of the socket's address bytes, in the dial goroutine, #508.
 func (s *NetState) netTCPDialRun(socket *netSocket) {
 	stream, err := netTCPStreamOpen(unsafe.String(&socket.socketAddress[0], socket.socketAddressSizeBytes))
 	if err != nil {

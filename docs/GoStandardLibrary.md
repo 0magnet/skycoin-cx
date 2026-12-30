@@ -97,9 +97,7 @@ A panic of the Go function, such as an index out of range, ends cx, as the
 no recovery rule of [ErrorHandling.md](ErrorHandling.md) asks.
 
 A handler that passes a `str` to Go or takes one back is a boundary of
-[StringsHotPath.md](StringsHotPath.md). Each one has a
-STRHOT code in scripts-check/string-operations-in-run-loop-codes.txt and the VIOLATION comment
-that names it. The code of a handler that is deleted is marked removed.
+[StringsHotPath.md](StringsHotPath.md).
 
 ## Callbacks
 
@@ -249,13 +247,10 @@ that imports them does not build into a native executable yet.
    its inputs and outputs.
 3. For a new package, call its `go<package>Functions` in
    [library-table.go](../t5-cx-library-gostd/library-table.go).
-4. When the handler takes or gives text as a Go string, add a code to
-   scripts-check/string-operations-in-run-loop-codes.txt and name it in a VIOLATION comment.
-   `make check-string-operations-in-run-loop` prints what is missing.
-5. Add the function to [binding-report.txt](../t5-cx-library-gostd/binding-report.txt)
+4. Add the function to [binding-report.txt](../t5-cx-library-gostd/binding-report.txt)
    and raise the count there and in the table above. A test compares the
    report with the library.
-6. Call the function in `testdata/go<package>.cx`, make the same call in
+5. Call the function in `testdata/go<package>.cx`, make the same call in
    `testdata/go<package>-oracle.txt`, and run the oracle with `go run` to write
    `testdata/go<package>.txt`.
 
