@@ -1,7 +1,7 @@
 package cxabi
 
-// CxAbiDefinitionTable is every host ABI in the order of their command numbers. Run
-// make generate-hostabi after a change. Read only.
+// CxAbiDefinitionTable is every host ABI in the order of their command numbers, see
+// docs/CxHostAbi.md. Read only.
 var CxAbiDefinitionTable = [...]CxAbiDefinition{
 	{"cx-host-abi", CxAbiCommandStructDefinitionCxHostAbiTable[:]},
 	{"cx-host-abi-llm-context", cxAbiCommandStructDefinitionLlmContextTable[:]},

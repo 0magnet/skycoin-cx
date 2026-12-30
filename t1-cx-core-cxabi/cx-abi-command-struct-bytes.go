@@ -33,7 +33,7 @@ func (command CxAbiCommandStructBytes) CxAbiCommandStructErrorCodeWriteFon(comma
 }
 
 // CxAbiCommandStructFieldReadFof returns the i64 at offset, one of the offsets of
-// cx-abi-command-struct-offsets_gen.go.
+// cx-abi-command-struct-offsets.go.
 func (command CxAbiCommandStructBytes) CxAbiCommandStructFieldReadFof(offset int) int64 {
 	return int64(binary.LittleEndian.Uint64(command[offset:]))
 }
