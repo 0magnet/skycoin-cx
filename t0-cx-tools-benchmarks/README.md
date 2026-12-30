@@ -39,6 +39,3 @@ the Go versions against it. `make bench-compare` builds cx and a cx with
 `-tags cxopcount`, which prints the operations each loop ran, and runs
 `compare/run.sh`. It needs taskset, and clang for the native column of
 `cx build --target=llvm`.
-
-`../t0-cx-tools-benchmarkserialize` is the 2021 Go program that serializes
-an Arrays struct of two slices with the encoder of Skycoin.

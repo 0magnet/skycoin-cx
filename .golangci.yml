@@ -69,7 +69,7 @@ linters:
       - linters:
           - gosec
         text: "G104:"
-      # math/rand backs the CX rand opcodes, the token fuzzer and the program
+      # math/rand backs the CX rand opcodes and the program
       # generator, none of which make secrets.
       - linters:
           - gosec
@@ -264,8 +264,6 @@ linters:
         linters: [unconvert]
       - path: ^t6-cx-compiler-parsing/preliminary-stage\.go$
         linters: [errcheck]
-      - path: ^t6-cx-tools-tokenfuzzer/token-ideal-fuzz\.go$
-        linters: [errcheck, staticcheck, unconvert]
       # The bindings name the Go type of each input and bind what Go has, also MD5 and Title.
       - path: ^t5-cx-library-gostd/.*-bindings\.go$
         linters: [unconvert]
