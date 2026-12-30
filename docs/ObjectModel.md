@@ -622,6 +622,30 @@ allocs/op stayed within 1% and 3 allocations, so those are the steadier
 signal. The table shows the last run's B/op and allocs/op. A phase PR
 compares all three with `benchstat`, on an idle machine where it can.
 
+### After the list managers
+
+Measured on 2026-12-30, before and after each manager became the short list of this
+document, on the same processor with Go 1.27.5. Each side has 4 builds with a
+different layout of the code and 15 runs per build, in turn. Another load ran on the
+machine. The times are medians.
+
+| Program | Before ms | After ms | Before B/op | After B/op |
+| --- | --- | --- | --- | --- |
+| `hello-world.cx` | 0.41 | 0.27 | 103,491 | 91,751 |
+| `fibonacci-recursive.cx` | 0.85 | 0.81 | 241,317 | 257,301 |
+| `testing-pointers-to-arrays-of-structs.cx` | 1.33 | 1.30 | 318,716 | 374,391 |
+| `bubble-sort.cx` | 2.05 | 2.18 | 528,659 | 654,533 |
+| `test-array.cx` | 4.07 | 4.12 | 919,932 | 1,207,151 |
+| `test-gc.cx` | 16.4 | 18.4 | 4,189,808 | 5,745,767 |
+| `test-slices.cx` | 16.1 | 18.5 | 4,311,017 | 5,952,574 |
+
+The two large programs are 12 and 15 percent slower, as each object is an allocation of its
+own. The timer leaves out the fresh program. The old managers allocated about 3.5 MB for it,
+and the new ones start empty. With the fresh program in the time, `hello-world.cx` went from
+1.02 to 0.31 ms, `test-array.cx` from 4.63 to 3.87 ms and `test-slices.cx` from 17.8 to
+19.4 ms, with fewer bytes for all seven programs. That was 3 builds of each side with 9 runs
+per build.
+
 ## Migration
 
 The phases run in this order, and every PR keeps `make check` green. The

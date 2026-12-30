@@ -345,8 +345,8 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
   - `check-init-functions`, no `func init()` outside package main.
   - `check-interface-embedding`, no interface embeds another interface.
   - `check-recover-calls`, no `recover(` outside `vendor/`.
-  - `check-object-model`, the object model rules and up to date generated
-    managers.
+  - `check-object-model`, no import in a gid or manager file and one type number
+    for each object.
   - `check-garbage-collector-access`, the vm and the IR base stay free of the garbage
     collector.
   - `check-string-operations-in-run-loop`, every string operation on the run path of the old loop
