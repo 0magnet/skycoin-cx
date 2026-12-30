@@ -151,7 +151,7 @@ var opcodeLibraryByCode = opcodeLibraryByCodeMake()
 func opcodeLibraryByCodeMake() [OpcodeSignatureTableSize]uint8 {
 	var libraries [OpcodeSignatureTableSize]uint8
 	for _, row := range opcodeLibraryAssignmentTable {
-		// A new opcode is above the generated size until generate-opcodes ran.
+		// A new opcode is above the size until opcode-signatures.go has it.
 		if opcode, found := OpcodeLifecycleLiveByName(row.OpcodeLibraryAssignmentBuiltinName); found && opcode.Code < OpcodeSignatureTableSize {
 			libraries[opcode.Code] = uint8(row.OpcodeLibraryAssignmentLibraryCode)
 		}

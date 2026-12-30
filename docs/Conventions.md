@@ -62,9 +62,10 @@ gets no new files.
    its number is never reused before the row's reassignable version.
    Every live opcode also has a row in `constants.OpcodeDefinitionTable` in
    [t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go)
-   with its handler and signature. `make generate-opcodes` writes the
-   signature tables from it and `make check-opcodes` fails when they are out
-   of date (decision D21).
+   with its handler and signature. The signature tables and the opcode
+   switches are written by hand, and the tests of t1-cx-core-opcodetable fail
+   when they differ from it (decision D21). [OpcodeAddition.md](OpcodeAddition.md)
+   lists every file that a new opcode changes.
 8. **Opcode lifecycle.** Each row records the version the number was added,
    deprecated and becomes reassignable, 0 for the last two while live and 0
    added for opcodes older than versioning. Reassignable is the deprecated
@@ -130,7 +131,7 @@ gets no new files.
     library number and a function number, and the run checks at every
     call that the library is enabled. The other osproc functions are
     opcodes 978 to 983 in `OpcodeGroupOsproc`, whose handlers share the
-    package of the file library, so opcodegen tells them apart by number.
+    package of the file library, so `OpcodeOsprocOf` tells them apart by number.
     Library numbers (`constants.LibraryTable`) and the function numbers of
     each library (`constants.LibraryFunctionLifecycleTable`) in
     [t1-cx-core-opcodetable/library-table.go](../t1-cx-core-opcodetable/library-table.go) follow rules 7
@@ -140,7 +141,7 @@ gets no new files.
     for a library `--enable` does not name. Each live function called
     through `LibraryCall` has a row of
     `constants.LibraryFunctionDefinitionTable` with its handler and
-    signature, from which t2-cx-core-opcodegen writes one switch per library
+    signature, and a case in the switch of its library
     (decision D96). See the System libraries section
     of [LanguageGuide.md](../LanguageGuide.md#system-libraries) and #492.
 17. **Variable scoping.** A name in a function body is a local, a

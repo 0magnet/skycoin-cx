@@ -122,15 +122,13 @@ outside the standard library is a system library instead, see
    in [t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go)
    with the number, name, handler, inputs and outputs, for example
    `{203, "regexp.RegularExpressionCompileOrReturnErrorText", "regexp.OpRegexpCompile", "str", "r:regexp.Regexp str", ""}`.
-   A new handler package also needs its group in `constants.OpcodeGroup`, an
-   entry in `goFunctionPackages` of t2-cx-core-opcodegen and, for a build tag,
-   a pair of `opcodes_linked_*.go` files and a `dispatchGroups` entry. Run
-   `make generate-opcodes`, which writes the signature tables and adds the
-   handlers to the opcode switch (decision D21). There is no registration.
-   A function that is one Go call on atomic operands can name that call as
-   its handler instead, `"cxfx.gl.Clear(uint32(%0))"` with `%N` for input N,
-   and its case makes the call inline, writing the value to the one output
-   when there is one.
+   Then add its signature and its case in the opcode switch by hand
+   (decision D21). [OpcodeAddition.md](OpcodeAddition.md) lists every file, also
+   for a new handler package, and the test that compares them. There is no
+   registration. A function that is one Go call on atomic operands can name
+   that call as its handler instead, `"graphics.gl.Clear(uint32(%0))"` with `%N`
+   for input N, and its case makes the call inline, writing the value to the
+   one output when there is one.
 
 4. **Write `PackageRegister(prgrm *ast.CXProgram)`** when the package has
    types or structs. In [t4-cx-library-regexp/package-register.go](../t4-cx-library-regexp/package-register.go) it calls
@@ -174,9 +172,10 @@ A system library function has no opcode row. It is called through
    [t1-cx-core-opcodetable/library-function-definitions.go](../t1-cx-core-opcodetable/library-function-definitions.go),
    for example
    `{LibraryCodeOsproc, 1, "osproc.CommandExecuteWithJoinedOutput", "fileopcodes.OpOsprocRun", "str i32 i32 str", "i32 i32 str"}`.
-   Run `make generate-opcodes`, which writes the signature tables and adds the
-   handler to the switch of its library (decision D96). There is no
-   registration. A new library also needs its number in `LibraryTable`, a
-   `libraryDispatches` entry in t2-cx-core-opcodegen, and a call of
+   Add its signature to `library-function-signatures.go`, its name to
+   `BuiltinFunctionNameTable` and its case to the switch of its library
+   (decision D96). `go test ./t1-cx-core-opcodetable` prints what is missing. There
+   is no registration. A new library also needs its number in `LibraryTable`, a
+   row in `libraryDispatchFiles` of `opcode-dispatch_test.go`, and a call of
    `opcodes.LibraryLink` with its two switches from the `PackageRegister` of
    its package.

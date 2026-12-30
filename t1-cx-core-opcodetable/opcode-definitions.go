@@ -1,11 +1,9 @@
 package opcodetable
 
-//go:generate go run ../t2-cx-core-opcodegen
-
 // OpcodeDefinitionTable gives every live opcode of OpcodeLifecycleTable its
-// handler and signature, in number order. t2-cx-core-opcodegen reads it and
-// writes the signature tables of opcode-signatures_gen.go and the opcode
-// switch, so the opcode set is fixed when cx is compiled (decision D21).
+// handler and signature, in number order. The tables of opcode-signatures.go and
+// the opcode switches follow from it, and the tests of this package compare them, so
+// the opcode set is fixed when cx is compiled (decision D21, docs/OpcodeAddition.md).
 // OpLibraryCall and OpFunctionValueCall have no row, the loop runs them and
 // no program names them.
 //

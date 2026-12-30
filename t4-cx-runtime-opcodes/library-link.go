@@ -7,7 +7,7 @@ import (
 )
 
 // LibraryLink links system library into this binary. The old loop runs its
-// functions through dispatch, the switch t2-cx-core-opcodegen writes from
+// functions through dispatch, a switch with the rows of
 // constants.LibraryFunctionDefinitionTable (decision D96). A call of one of
 // its functions compiles to constants.OpLibraryCall. Only the process
 // library is linked this way, the others are opcodes (decision D119). A

@@ -6,13 +6,12 @@ import (
 	"github.com/skycoin/skycoin-cx/t2-cx-runtime-ir"
 )
 
-// OpcodeFact is what the LLVM target knows of a scalar image opcode, taken
-// from its row of constants.OpcodeDefinitionTable by t2-cx-core-opcodegen.
-// OpcodeFactOperation is the part of the name after the dot, the target
-// type of a conversion. OpcodeFactResult is types.UNDEFINED for no output.
-// OpcodeFactTemplate is the inline LLVM IR of the opcode, from llvmTemplate
-// in t2-cx-core-opcodegen, and "" for an opcode that calls its runtime
-// function (decision D10).
+// OpcodeFact is what the LLVM target knows of a scalar image opcode, in line
+// with its row of constants.OpcodeDefinitionTable. OpcodeFactOperation is the
+// part of the name after the dot, the target type of a conversion.
+// OpcodeFactResult is types.UNDEFINED for no output. OpcodeFactTemplate is the
+// inline LLVM IR of the opcode (docs/LlvmTarget.md), and "" for an opcode that
+// calls its runtime function (decision D10).
 type OpcodeFact struct {
 	OpcodeFactName      opcodetable.CXBuiltinName
 	OpcodeFactOperation OpcodeOperationName
