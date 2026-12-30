@@ -44,6 +44,10 @@ func CxAbiOpcodeDispatchFon(prgrm *ast.CXProgram, code int, inputs []ast.CXValue
 		OpLlmDecodeReadDecodedTokens(prgrm, inputs, outputs)
 	case 1070:
 		OpLlmDecodeQueueRemoveLlmDecode(prgrm, inputs, outputs)
+	case 1079:
+		OpStandardInputReadBytesToByteBuffer(prgrm, inputs, outputs)
+	case 1080:
+		OpStandardInputReadBytesToCommandStruct(prgrm, inputs, outputs)
 	default:
 		return false
 	}

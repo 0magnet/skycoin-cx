@@ -1029,6 +1029,8 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1076, "cx-host-abi.os-working-directory_read-path-to-byte-buffer", 2612290008, 0, 0},
 	{1077, "cx-host-abi.os-file-descriptor_write-bytes-from-command-struct", 2612290009, 0, 0},
 	{1078, "cx-host-abi.os-file-descriptor_read-bytes-to-command-struct", 2612290009, 0, 0},
+	{1079, "cx-host-abi.standard-input_read-bytes-to-byte-buffer", 2612290010, 0, 0},
+	{1080, "cx-host-abi.standard-input_read-bytes-to-command-struct", 2612290010, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1493,7 +1495,7 @@ const (
 	// cx-host-abi come first, the others belong to file, clock and random.
 	OpcodeHostAbiFirst       = 1045
 	OpcodeHostAbiLibraryLast = 1052
-	OpcodeHostAbiLast        = 1078
+	OpcodeHostAbiLast        = 1080
 
 	// The file library, decision D119.
 	OpcodeFileGetWorkingDirectory = 820

@@ -3,6 +3,8 @@
 package cxabihostfilesinmemory
 
 import (
+	"io"
+
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 )
@@ -41,6 +43,7 @@ func CxAbiHostFilesInMemoryCreateFon(states *cxabi.CxAbiHostStateMng, options Cx
 	}
 	state.CxAbiHostStateFileSystem = &cxAbiHostFilesInMemoryFileSystem{cxAbiHostFilesInMemoryFileSystemFileSystem: fileSystem}
 	state.CxAbiHostStateRandomNumberGenerator.Seed(options.CxAbiHostFilesInMemoryOptionsRandomSeed)
+	state.CxAbiHostStateStandardInput = cxabi.CxAbiHostStandardInputReader{CxAbiHostStandardInputReaderOf: func() io.Reader { return options.CxAbiHostFilesInMemoryOptionsStandardInputReader }}
 	state.CxAbiHostStateClockWallStartNanoseconds = options.CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds
 	state.CxAbiHostStateClockReadStepNanoseconds = clockReadStepNanoseconds
 	return &CxAbiHostFilesInMemory{states, gid}, true

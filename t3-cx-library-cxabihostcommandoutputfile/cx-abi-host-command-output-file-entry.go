@@ -40,8 +40,8 @@ func (addresses *bufferAddresses) bufferAddressLearn(command cxabi.CxAbiCommandS
 // hostBytes returns byteCount bytes of the byte buffer that command names, or of the struct of
 // a command that reads into it, nil when they lie outside.
 func (addresses *bufferAddresses) hostBytes(command cxabi.CxAbiCommandStructBytes, byteCount int64, bufferMemory []byte) []byte {
-	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct {
-		content := command[cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset:]
+	if bytesOffset := hostBytesInStructOffset(command.CxAbiCommandStructTypeCodeReadFof()); bytesOffset != 0 {
+		content := command[bytesOffset:]
 		if byteCount < 0 || byteCount > int64(len(content)) {
 			return nil
 		}

@@ -71,7 +71,7 @@ const (
 // ABI, in the order of opcodetable.OpcodeHostAbiFirst on.
 const (
 	OpcodeHostAbiFirst = OpcodeHostAbiCommandStructTestCalculateI64SumAndProduct
-	OpcodeHostAbiLast  = OpcodeHostAbiOsFileDescriptorReadBytesToCommandStruct
+	OpcodeHostAbiLast  = OpcodeHostAbiStandardInputReadBytesToCommandStruct
 )
 
 // OpcodeStrFirst and OpcodeStrLast bound the str opcodes that allocate

@@ -58,6 +58,10 @@ func (command CxAbiCommandStructBytes) CxAbiCommandStructOutputBytesReadFof() []
 		count = command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileByteCountReadOffset)
 		content, _ := commandBytes(command, CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset, count)
 		return content
+	case CxAbiCommandStructTypeCodeStandardInputReadBytesToCommandStruct:
+		count = command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructStandardInputReadBytesToCommandStructOutputStandardInputByteCountReadOffset)
+		content, _ := commandBytes(command, CxAbiCommandStructStandardInputReadBytesToCommandStructOutputStandardInputBytesReadOffset, count)
+		return content
 	}
 	return nil
 }

@@ -23,7 +23,7 @@ func clockWaitTestRun(t *testing.T, reference *cxabi.CxAbiCxIrRunHostReference, 
 
 // The command returns at once and CxAbiCxIrRunStateClockWaitBlockFon returns when the time is over.
 func TestFunctionalClockWaitTime(t *testing.T) {
-	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(CxAbiHostOperatingSystemMakeFof(nil, nil))
+	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(CxAbiHostOperatingSystemMakeFof(nil, nil, nil))
 	start := time.Now()
 	if commandError := clockWaitTestRun(t, reference, int64(50*time.Millisecond)); commandError != cxabi.CxAbiCommandStructErrorCodeNone {
 		t.Fatalf("error %d", commandError)
@@ -42,7 +42,7 @@ func TestFunctionalClockWaitTime(t *testing.T) {
 
 // 0 and a negative time do not wait, and the largest time does not overflow.
 func TestFunctionalClockWaitLimits(t *testing.T) {
-	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(CxAbiHostOperatingSystemMakeFof(nil, nil))
+	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(CxAbiHostOperatingSystemMakeFof(nil, nil, nil))
 	for _, limit := range []struct {
 		waitNanoseconds int64
 		commandError    cxabi.CxAbiCommandStructErrorCode
@@ -57,7 +57,7 @@ func TestFunctionalClockWaitLimits(t *testing.T) {
 
 // Another goroutine ends this wait and the later ones, and may do it twice.
 func TestFunctionalClockWaitEnd(t *testing.T) {
-	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(CxAbiHostOperatingSystemMakeFof(nil, nil))
+	reference := cxabi.CxAbiCxIrRunHostReferenceMakeFon(CxAbiHostOperatingSystemMakeFof(nil, nil, nil))
 	clockWaitTestRun(t, reference, int64(time.Hour))
 	timer := time.AfterFunc(20*time.Millisecond, func() {
 		reference.CxAbiCxIrRunHostReferenceClockWaitEndFon()

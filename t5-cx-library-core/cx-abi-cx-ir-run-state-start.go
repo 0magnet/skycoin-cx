@@ -1,6 +1,8 @@
 package core
 
 import (
+	"io"
+
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-core-hostcommand"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
@@ -11,13 +13,13 @@ import (
 )
 
 // CxAbiCxIrRunStateStartFon gives prgrm a host ABI of its own when it calls the
-// library cx-host-abi, clock, random or one of the LLM. CxIrRunCxAbiHost executes
+// library cx-host-abi, clock, random, terminal or one of the LLM. CxIrRunCxAbiHost executes
 // it, or a live host, with files when the run enables the library file. A live host
 // alone refuses the commands of the LLM.
 func CxAbiCxIrRunStateStartFon(prgrm *ast.CXProgram) {
 	active := LibrariesActive(prgrm)
 	llmActive := active[opcodetable.LibraryCodeLlmContext] || active[opcodetable.LibraryCodeLlmAsynchronous]
-	if !active[opcodetable.LibraryCodeHostAbi] && !active[opcodetable.LibraryCodeClock] && !active[opcodetable.LibraryCodeRandom] && !llmActive && !prgrm.ProgramRun.CxIrRunRandomSeeded {
+	if !active[opcodetable.LibraryCodeHostAbi] && !active[opcodetable.LibraryCodeClock] && !active[opcodetable.LibraryCodeRandom] && !llmActive && !prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeTerminal] && !prgrm.ProgramRun.CxIrRunRandomSeeded {
 		return
 	}
 	host := prgrm.ProgramRun.CxIrRunCxAbiHost
@@ -26,7 +28,11 @@ func CxAbiCxIrRunStateStartFon(prgrm *ast.CXProgram) {
 		if active[opcodetable.LibraryCodeFile] {
 			fileProviderOf = prgrm.ProgramHostProviderOf
 		}
-		host = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(fileProviderOf, nil)
+		var standardInputOf func() io.Reader
+		if active[opcodetable.LibraryCodeTerminal] {
+			standardInputOf = prgrm.ProgramStandardInputReaderOf
+		}
+		host = cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(fileProviderOf, standardInputOf, nil)
 	}
 	prgrm.ProgramRun.CxIrRunHostReference = cxabi.CxAbiCxIrRunHostReferenceMakeFon(host)
 	state := prgrm.ProgramRun.CxIrRunHostReference.CxAbiCxIrRunHostReferenceState

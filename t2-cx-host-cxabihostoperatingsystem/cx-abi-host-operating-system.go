@@ -3,6 +3,7 @@
 package cxabihostoperatingsystem
 
 import (
+	"io"
 	"sync"
 	"time"
 
@@ -27,12 +28,16 @@ type CxAbiHostOperatingSystem struct {
 }
 
 // CxAbiHostOperatingSystemMakeFof returns an empty host whose monotonic clock starts now. Without
-// fileProviderOf it has no files, without randomBitsNext its numbers are unseeded.
-func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.HostCommandExecutor, randomBitsNext func() uint64) *CxAbiHostOperatingSystem {
+// fileProviderOf it has no files, without standardInputOf no input, and without randomBitsNext its
+// numbers are unseeded.
+func CxAbiHostOperatingSystemMakeFof(fileProviderOf func() hostcommand.HostCommandExecutor, standardInputOf func() io.Reader, randomBitsNext func() uint64) *CxAbiHostOperatingSystem {
 	stopped := make(chan struct{})
 	host := &CxAbiHostOperatingSystem{cxAbiHostOperatingSystemRandomBitsNext: randomBitsNext, cxAbiHostOperatingSystemClockStart: clockMonotonicStart(), cxAbiHostOperatingSystemWaitStopped: stopped, cxAbiHostOperatingSystemWaitStop: sync.OnceFunc(func() { close(stopped) })}
 	if fileProviderOf != nil {
 		host.cxAbiHostOperatingSystemResources.CxAbiHostStateFileSystem = &cxAbiHostOperatingSystemFileSystem{cxAbiHostOperatingSystemFileSystemProviderOf: fileProviderOf}
+	}
+	if standardInputOf != nil {
+		host.cxAbiHostOperatingSystemResources.CxAbiHostStateStandardInput = cxabi.CxAbiHostStandardInputReader{CxAbiHostStandardInputReaderOf: standardInputOf}
 	}
 	return host
 }

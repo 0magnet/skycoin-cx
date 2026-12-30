@@ -50,6 +50,10 @@ func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiComman
 		state.directoryEntryNamesRead(command, bufferMemory)
 	case CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:
 		state.workingDirectoryPathRead(command, bufferMemory)
+	case CxAbiCommandStructTypeCodeStandardInputReadBytesToByteBuffer:
+		state.standardInputBytesReadToByteBuffer(command, bufferMemory)
+	case CxAbiCommandStructTypeCodeStandardInputReadBytesToCommandStruct:
+		state.standardInputBytesReadToCommandStruct(command)
 	case CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds:
 		state.clockMonotonicNanosecondsRead(command)
 	case CxAbiCommandStructTypeCodeClockWallReadNanoseconds:

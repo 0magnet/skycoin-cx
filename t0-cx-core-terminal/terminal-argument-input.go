@@ -53,7 +53,7 @@ func (state *CxIrRunTerminalState) InputSet(reader io.Reader) *bufio.Reader {
 // end of the input. The part of a line longer than buffer is dropped.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 // VIOLATION HOST-008: S, reads the stdin of the host.
-// It needs the new command cx-host-abi.standard-input_bytes-read.
+// It needs the command cx-host-abi.standard-input_read-bytes-to-byte-buffer.
 func (state *CxIrRunTerminalState) InputLineRead(buffer []byte) int32 {
 	if state.terminalInput == nil {
 		state.terminalInput = bufio.NewReader(os.Stdin)

@@ -682,6 +682,8 @@ package opcodetable
 // 2612290008  assigned     1076 cx-host-abi.os-working-directory_read-path-to-byte-buffer
 // 2612290009  assigned     1077 cx-host-abi.os-file-descriptor_write-bytes-from-command-struct
 // 2612290009  assigned     1078 cx-host-abi.os-file-descriptor_read-bytes-to-command-struct
+// 2612290010  assigned     1079 cx-host-abi.standard-input_read-bytes-to-byte-buffer
+// 2612290010  assigned     1080 cx-host-abi.standard-input_read-bytes-to-command-struct
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

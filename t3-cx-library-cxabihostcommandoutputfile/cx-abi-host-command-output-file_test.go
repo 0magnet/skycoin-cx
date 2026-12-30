@@ -37,7 +37,7 @@ func outputFileTestRun(host cxabi.CxAbiHost, count int) bool {
 func outputFileTestMake(t *testing.T, count int) []byte {
 	t.Helper()
 	var outputFile bytes.Buffer
-	host := CxAbiHostCommandOutputFileWriterMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), &outputFile)
+	host := CxAbiHostCommandOutputFileWriterMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), &outputFile)
 	if !outputFileTestRun(host, count) {
 		t.Fatal("the run that wrote the file ended")
 	}
@@ -58,7 +58,7 @@ func TestFunctionalReplayCommandCount(t *testing.T) {
 			if replay.count < 0 {
 				continue
 			}
-			host, err := CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), outputFile)
+			host, err := CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), outputFile)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -83,7 +83,7 @@ func TestFunctionalCommandOutputFileDamaged(t *testing.T) {
 	for index := range outputFile {
 		damaged := bytes.Clone(outputFile)
 		damaged[index] ^= 0x81
-		host, err := CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), damaged)
+		host, err := CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), damaged)
 		if err != nil {
 			continue
 		}
@@ -106,7 +106,7 @@ func (outputFileTestWriterFull) Write([]byte) (int, error) {
 }
 
 func TestFunctionalCommandOutputFileWriteError(t *testing.T) {
-	host := CxAbiHostCommandOutputFileWriterMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), outputFileTestWriterFull{})
+	host := CxAbiHostCommandOutputFileWriterMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), outputFileTestWriterFull{})
 	outputFileTestRun(host, 1)
 	if err := host.CxAbiHostCommandOutputFileWriterEndWriteFon(); err == nil || err.Error() != "disk full" {
 		t.Errorf("a failed write gives %v", err)

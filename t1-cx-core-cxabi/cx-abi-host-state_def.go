@@ -10,6 +10,8 @@ type CxAbiHostState struct {
 	cxAbiHostStateOsFileDescriptors CxAbiOsFileDescriptorMng
 	// CxAbiHostStateFileSystem holds the files, nil for a host without any.
 	CxAbiHostStateFileSystem CxAbiHostFileSystem
+	// CxAbiHostStateStandardInput is the input of the program, nil for a host without one.
+	CxAbiHostStateStandardInput CxAbiHostStandardInput
 	// CxAbiHostStateCxIrRunState is the state of the last program that started, nil
 	// before one. A program that outlives its environment keeps its own.
 	CxAbiHostStateCxIrRunState *CxAbiCxIrRunState

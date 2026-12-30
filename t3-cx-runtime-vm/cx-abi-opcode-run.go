@@ -35,6 +35,17 @@ func (machine *CxIrVirtualMachine) hostAbiOpcodeRun() CxIrRunStopCode {
 		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
 		return stop
 	}
+	if ir.OpcodeHostAbiStandardInputCheckFof(op) {
+		// A prompt printed before the read reaches the terminal first.
+		if len(machine.CxIrVirtualMachineOutput) > 0 {
+			machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
+			return CxIrRunStopCodeOutputFlush
+		}
+		previous := machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(runstate.CxRunStateCodeInputWait)
+		stop := machine.hostAbiCommandRun(reference, op, in.CxIrInstructionN, offset, code)
+		machine.CxIrVirtualMachineRunState.CxRunStateCodeSet(previous)
+		return stop
+	}
 	if op == ir.OpcodeHostAbiLlmDecodeReadDecodedTokens {
 		return machine.decodeTokensReadRun(reference, code[machine.cxIrVirtualMachineResumeProgramCounter:machine.cxIrVirtualMachineResumeProgramCounter+in.CxIrInstructionN])
 	}
@@ -104,17 +115,17 @@ func (machine *CxIrVirtualMachine) hostAbiStringCreate(reference *cxabi.CxAbiCxI
 }
 
 // hostAbiCommandWithBytesRun runs a command that copies bytes of the program, on the block of
-// three i64 inputs, the last one the count, the address and size of a ui8 array, outputs, error.
+// i64 inputs, the last one the count, the address and size of a ui8 array, outputs, error.
 func (machine *CxIrVirtualMachine) hostAbiCommandWithBytesRun(reference *cxabi.CxAbiCxIrRunHostReference, commandType cxabi.CxAbiCommandStructTypeCode, offset uint32) CxIrRunStopCode {
 	memory := machine.CxIrVirtualMachineMemory
-	bytesOperand := offset + 3*hostAbiBlockFieldSizeBytes
+	bytesOperand := offset + uint32(cxabi.CxAbiCommandStructInputFieldCountTable[commandType.CxAbiCommandStructTypeCodeTableIndexReadFof()])*hostAbiBlockFieldSizeBytes
 	address := rPointer(memory, bytesOperand)
 	sizeBytes := rPointer(memory, bytesOperand+machinePointerSizeBytes)
 	outputs := bytesOperand + 2*machinePointerSizeBytes
 	if address > uint64(len(memory)) || sizeBytes > uint64(len(memory))-address {
 		return machine.slowStop(CxIrRunStopCodeAddressInvalid)
 	}
-	count := valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(offset+2*hostAbiBlockFieldSizeBytes))
+	count := valuetypes.I64Read(memory, valuetypes.CxMemoryAddress(bytesOperand-hostAbiBlockFieldSizeBytes))
 	if count < 0 || uint64(count) > sizeBytes {
 		return machine.hostAbiRefuse(commandType, outputs, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange)
 	}
