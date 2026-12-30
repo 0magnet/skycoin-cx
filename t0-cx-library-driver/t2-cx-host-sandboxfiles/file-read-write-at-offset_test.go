@@ -20,6 +20,11 @@ func TestFunctionalFileReadWriteAtOffset(t *testing.T) {
 	if fileError != nil {
 		t.Fatal(fileError.FileErrorText)
 	}
+	t.Cleanup(func() {
+		if err := FileSystemClose(onDisk); err != nil {
+			t.Error(err)
+		}
+	})
 	for _, fileSystem := range []sandbox.FileSystem{onDisk, sandbox.FileSystemMemoryMake()} {
 		programPath, fileError := sandbox.CxProgramFilePathFromBytesMakeFof([]byte("file"))
 		if fileError != nil {
