@@ -1014,13 +1014,16 @@ func (s *state) file(file ast.SourceFileGid) uint32 {
 }
 
 // libraryBuffer lowers a byte buffer input as the address and the byte size
-// of the ui8 array, each a pointer, at offset of the block. The vm form
+// of the ui8 array or slice, each a pointer, at offset of the block. The vm form
 // reads or fills memory there, as the old loop does at the array's offset.
 // anyType takes a value of any type, the struct value of the reflect library
 // and the value of the serialize library, and the structs of the cxir library.
 func (s *state) libraryBuffer(code []ir.CxIrInstruction, signatureIndex ast.CXTypeSignatureIndex, offset uint32, anyType bool) ([]ir.CxIrInstruction, ReasonCode) {
 	prgrm := s.stateProgram
 	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
+	if !anyType && signature.Type == ast.TypeSliceAtomic && signature.TypeGet(prgrm) == valuetypes.CxTypeCodeUi8 {
+		return s.librarySliceBuffer(code, signatureIndex, offset)
+	}
 	if !anyType && (signature.Type != ast.TypeArrayAtomic || signature.TypeGet(prgrm) != valuetypes.CxTypeCodeUi8) {
 		return code, ReasonOperandNotScalar
 	}
@@ -1038,11 +1041,48 @@ func (s *state) libraryBuffer(code []ir.CxIrInstruction, signatureIndex ast.CXTy
 	sizeSlot := operand{operandOffset: s.scratch(machinePointerSizeBytes), operandSizeBytes: machinePointerSizeBytes}
 	sizeInstr := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeAddressOf, CxIrInstructionA: p.placeSizeBytes}
 	operandSet(s.stateProgram, &sizeInstr, 2, sizeSlot)
+	return s.libraryBufferArguments(append(code, address, sizeInstr), offset, addressSlot, sizeSlot), ReasonNone
+}
+
+// libraryBufferArguments passes the address and the byte size of a byte buffer input.
+func (s *state) libraryBufferArguments(code []ir.CxIrInstruction, offset uint32, addressSlot operand, sizeSlot operand) []ir.CxIrInstruction {
 	addressArg := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCallArg, CxIrInstructionC: offset, CxIrInstructionN: machinePointerSizeBytes}
 	operandSet(s.stateProgram, &addressArg, 0, addressSlot)
 	sizeArg := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeCallArg, CxIrInstructionC: offset + machinePointerSizeBytes, CxIrInstructionN: machinePointerSizeBytes}
 	operandSet(s.stateProgram, &sizeArg, 0, sizeSlot)
-	return append(code, address, sizeInstr, addressArg, sizeArg), ReasonNone
+	return append(code, addressArg, sizeArg)
+}
+
+// librarySliceBuffer is libraryBuffer for a []ui8. The elements start after the headers of the
+// slice object, and a nil slice has size 0.
+func (s *state) librarySliceBuffer(code []ir.CxIrInstruction, signatureIndex ast.CXTypeSignatureIndex, offset uint32) ([]ir.CxIrInstruction, ReasonCode) {
+	prgrm := s.stateProgram
+	signature := prgrm.CXTypeSignatureFromArrayGet(signatureIndex)
+	if len(prgrm.CXTypeSignatureArrayFromArrayGet(signature.Meta).Indexes) != 0 {
+		return code, ReasonOperandNotScalar
+	}
+	code, p, reason := s.placeOf(code, signatureIndex)
+	if reason != ReasonNone {
+		return code, reason
+	}
+	p.placeSizeBytes = machinePointerSizeBytes
+	code, slice, reason := s.placeRead(code, p)
+	if reason != ReasonNone {
+		return code, reason
+	}
+	s.stateHeapUsed = true
+	addressSlot := operand{operandOffset: s.scratch(machinePointerSizeBytes), operandSizeBytes: machinePointerSizeBytes}
+	address := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeAddressPointer, CxIrInstructionM: uint32(valuetypes.ObjectHeaderSizeBytes + opcodetable.SliceHeaderSizeBytes)}
+	operandSet(prgrm, &address, 0, slice)
+	operandSet(prgrm, &address, 2, addressSlot)
+	// OpcodeSliceLength writes an i32, so a wider pointer is cleared first.
+	sizeSlot := operand{operandOffset: s.scratch(machinePointerSizeBytes), operandSizeBytes: machinePointerSizeBytes}
+	sizeClear := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeAddressOf}
+	operandSet(prgrm, &sizeClear, 2, sizeSlot)
+	sliceByteCount := ir.CxIrInstruction{CxIrInstructionOpcode: ir.OpcodeSliceLength}
+	operandSet(prgrm, &sliceByteCount, 0, slice)
+	operandSet(prgrm, &sliceByteCount, 2, sizeSlot)
+	return s.libraryBufferArguments(append(code, address, sizeClear, sliceByteCount), offset, addressSlot, sizeSlot), ReasonNone
 }
 
 // libraryCall lowers a call of a system library function that runs on vm,

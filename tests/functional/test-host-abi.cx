@@ -93,8 +93,36 @@ func commandsBuffer() {
 	test(cx_host_abi.byte_buffer_write_bytes_from_command_struct(wide, 0L, 16345L, page), 1L, "an upload larger than the ring")
 }
 
+func sliceWrite(buffer i64, content []ui8, count i64) (error i64) {
+	error = cx_host_abi.byte_buffer_write_bytes_from_command_struct(buffer, 0L, count, content)
+}
+
+func commandsSlice() {
+	global cx_host_abi.byte_buffer_memory
+
+	buffer, address, error := cx_host_abi.byte_buffer_create(64L)
+	test(error, 0L, "byte-buffer_create for slices")
+	var bytes []ui8 = []ui8{11UB, 22UB, 33UB, 44UB}
+	test(cx_host_abi.byte_buffer_write_bytes_from_command_struct(buffer, 0L, 4L, bytes), 0L, "an upload from a slice")
+	test(cx_host_abi.byte_buffer_memory[address], 11UB, "the first byte of the slice")
+	test(cx_host_abi.byte_buffer_memory[address + 3L], 44UB, "the last byte of the slice")
+	test(cx_host_abi.byte_buffer_write_bytes_from_command_struct(buffer, 0L, 5L, bytes), 2L, "more bytes than the slice has")
+	bytes = append(bytes, 55UB)
+	test(sliceWrite(buffer, bytes, 5L), 0L, "an upload from a slice that grew, in a function")
+	var none []ui8
+	test(cx_host_abi.byte_buffer_write_bytes_from_command_struct(buffer, 0L, 0L, none), 0L, "no bytes of a nil slice")
+	test(cx_host_abi.byte_buffer_write_bytes_from_command_struct(buffer, 0L, 1L, none), 2L, "one byte of a nil slice")
+	var back []ui8 = []ui8{0UB, 0UB, 0UB, 0UB, 0UB, 9UB}
+	test(cx_host_abi.byte_buffer_read_bytes_to_command_struct(buffer, 0L, 5L, back), 0L, "a download to a slice")
+	test(back[0], 11UB, "the first downloaded byte")
+	test(back[4], 55UB, "the last downloaded byte")
+	test(back[5], 9UB, "the byte after the download")
+	test(cx_host_abi.byte_buffer_remove_reference(buffer), 0L, "byte_buffer_remove_reference after the slices")
+}
+
 func main() {
 	commandsTest()
 	commandsString()
 	commandsBuffer()
+	commandsSlice()
 }

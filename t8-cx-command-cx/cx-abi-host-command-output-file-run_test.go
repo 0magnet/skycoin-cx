@@ -117,3 +117,44 @@ func TestIntegrationHostAbiReplayDiffers(t *testing.T) {
 		t.Errorf("both flags: exit %d\n%s", code, out)
 	}
 }
+
+// A program that vm refuses runs no command, so it leaves no output file and keeps an older one.
+func TestIntegrationHostAbiRecordOfRefusedProgram(t *testing.T) {
+	dir := t.TempDir()
+	program, outputFilePath := filepath.Join(dir, "p.cx"), filepath.Join(dir, "run.cxabi")
+	// vm takes no element of a slice of slices as the bytes of a command.
+	source := `package main
+
+import "sys/cx_host_abi"
+
+func main() {
+	var rows [][]ui8
+	row := []ui8{1UB}
+	rows = append(rows, row)
+	buffer, address, created := cx_host_abi.byte_buffer_create(8L)
+	written := cx_host_abi.byte_buffer_write_bytes_from_command_struct(buffer, 0L, 1L, rows[0])
+}
+`
+	if err := os.WriteFile(program, []byte(source), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	arguments := []string{"--enable=cx-host-abi", "--executor=vm", "--host-abi-record=" + outputFilePath}
+	out, code := hostAbiFileRun(t, dir, program, arguments...)
+	if code != valuetypes.CXRuntimeNotImplemented || !strings.Contains(out, "cannot run on vm") {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if _, err := os.Stat(outputFilePath); !os.IsNotExist(err) {
+		t.Errorf("the refused program left an output file, %v", err)
+	}
+	if err := os.WriteFile(outputFilePath, []byte("older"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	hostAbiFileRun(t, dir, program, arguments...)
+	if older, err := os.ReadFile(outputFilePath); string(older) != "older" {
+		t.Errorf("the refused program changed the older output file to %q, %v", older, err)
+	}
+	missing := "--host-abi-record=" + filepath.Join(dir, "missing", "run.cxabi")
+	if out, code := hostAbiFileRun(t, dir, program, "--enable=cx-host-abi", "--executor=old", missing); code != valuetypes.CXCompilationError || !strings.Contains(out, "--host-abi-record: ") {
+		t.Errorf("an output file in a missing directory: exit %d\n%s", code, out)
+	}
+}

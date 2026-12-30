@@ -309,7 +309,7 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 		decodeExecutor = host.SourceFilesExecuteOptionsDecodeExecutor
 		commandHost = host.SourceFilesExecuteOptionsCxAbiHost
 	}
-	cxAbiHostCommandOutputFileEnd, problem := cxAbiHostCommandOutputFileStart(prgrm, options, commandHost, decodeExecutor)
+	cxAbiHostCommandOutputFileOpen, cxAbiHostCommandOutputFileEnd, problem := cxAbiHostCommandOutputFileStart(prgrm, options, commandHost, decodeExecutor)
 	if problem != "" {
 		fmt.Fprintln(stderr, problem)
 		return valuetypes.CXCompilationError
@@ -362,10 +362,20 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 	}
 	func() {
 		defer extensionEnd()
+		if !plan.ExecutorRunPlanEnded {
+			if problem := cxAbiHostCommandOutputFileOpen(); problem != "" {
+				fmt.Fprintln(stderr, problem)
+				// ExecutorRunPlanRun still closes what the plan opened.
+				plan.ExecutorRunPlanEnded, plan.ExecutorRunPlanExitCode = true, valuetypes.CXCompilationError
+			}
+		}
 		code = int(programrun.ExecutorRunPlanRun(prgrm, &plan, cxArgs))
 	}()
 	// A program that ends in raw mode leaves its screen as it found it.
 	programTerminal.ScreenRawSet(false)
+	if plan.ExecutorRunPlanEnded {
+		return code
+	}
 	if problem := cxAbiHostCommandOutputFileEnd(); problem != "" {
 		fmt.Fprintln(stderr, problem)
 		if code == valuetypes.CXSuccess {

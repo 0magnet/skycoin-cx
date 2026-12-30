@@ -15,13 +15,13 @@ import (
 
 // cxAbiHostCommandOutputFileStart gives prgrm commandHost, nil for a live host, and its host of
 // the LLM with decodeExecutor, nil for none, and writes or replays its command outputs by
-// --host-abi-record and --host-abi-replay. end follows the run and returns what
-// went wrong. problem is why the run cannot start.
-func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, commandHost cxabi.CxAbiHost, decodeExecutor cxabi.CxAbiLlmDecodeExecutor) (end func() string, problem string) {
+// --host-abi-record and --host-abi-replay. open comes right before the program starts, so a
+// refused program leaves no file, and end follows its run. Both return what went wrong.
+func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, commandHost cxabi.CxAbiHost, decodeExecutor cxabi.CxAbiLlmDecodeExecutor) (open func() string, end func() string, problem string) {
 	flagName, outputFilePathText := "--host-abi-record", options.hostAbiRecord
 	switch {
 	case options.hostAbiRecord != "" && options.hostAbiReplay != "":
-		return nil, "--host-abi-record and --host-abi-replay cannot both be given"
+		return nil, nil, "--host-abi-record and --host-abi-replay cannot both be given"
 	case options.hostAbiReplay != "":
 		flagName, outputFilePathText = "--host-abi-replay", options.hostAbiReplay
 	case options.hostAbiRecord == "":
@@ -29,22 +29,28 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 		if prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
 			prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
 		}
-		return func() string { return "" }, ""
+		return cxAbiHostCommandOutputFileOpenNone, cxAbiHostCommandOutputFileOpenNone, ""
 	}
 	outputFilePath, err := hostpath.HostPathFileMakeFof(outputFilePathText)
 	if err != nil {
-		return nil, fmt.Sprintf("%s: %v", flagName, err)
+		return nil, nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
 	if options.hostAbiReplay != "" {
-		return cxAbiHostCommandOutputFileReadStart(prgrm, flagName, outputFilePath)
+		end, problem = cxAbiHostCommandOutputFileReadStart(prgrm, flagName, outputFilePath)
+		return cxAbiHostCommandOutputFileOpenNone, end, problem
 	}
-	file, err := os.OpenFile(outputFilePath.HostPathTextReadFof(), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
-	if err != nil {
-		return nil, fmt.Sprintf("%s: %v", flagName, err)
-	}
+	// The writer writes nothing before the first command of the program.
+	file := &cxAbiHostCommandOutputFileOpenedLater{}
 	host := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor), file)
 	prgrm.ProgramRun.CxIrRunCxAbiHost = host
-	return func() string {
+	open = func() string {
+		var err error
+		if file.File, err = os.OpenFile(outputFilePath.HostPathTextReadFof(), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600); err != nil {
+			return fmt.Sprintf("%s: %v", flagName, err)
+		}
+		return ""
+	}
+	end = func() string {
 		err := host.CxAbiHostCommandOutputFileWriterEndWriteFon()
 		if closeError := file.Close(); err == nil {
 			err = closeError
@@ -53,8 +59,17 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 			return fmt.Sprintf("%s: %v", flagName, err)
 		}
 		return ""
-	}, ""
+	}
+	return open, end, ""
 }
+
+// cxAbiHostCommandOutputFileOpenedLater is the output file of --host-abi-record, nil until the
+// program starts.
+type cxAbiHostCommandOutputFileOpenedLater struct {
+	*os.File
+}
+
+func cxAbiHostCommandOutputFileOpenNone() string { return "" }
 
 // hostAbiCommandHostOf returns commandHost, or a live host for prgrm without one.
 func hostAbiCommandHostOf(prgrm *ast.CXProgram, commandHost cxabi.CxAbiHost) cxabi.CxAbiHost {
