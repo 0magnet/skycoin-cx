@@ -226,7 +226,7 @@ func FunctionParametersDeclare(prgrm *ast.CXProgram, symbolTable *SymbolTable, o
 	fn := prgrm.CxIrState.CXFunctionMng.CXFunctionReadFof(fnIdx)
 
 	for _, paramIdx := range params {
-		SymbolsTableUpdate(prgrm, symbolTable, paramIdx, offset, false)
+		SymbolTableSymbolAddFon(prgrm, symbolTable, paramIdx, offset, false)
 		// We remove it from local var array since it is already added to the symbols
 		// if fn.LocalVariableDeclared(typeSignatureName) {
 		// 	err := fn.LocalVariableFromArrayRemove(typeSignatureName)
@@ -1230,7 +1230,7 @@ func checkIndexType(prgrm *ast.CXProgram, idxIdx ast.CXTypeSignatureIndex) {
 // indexOperandResolve gives the index operand idxIdx its offset, and then the
 // operands of its own indexes, so the i of a[b[i]] is not left at offset 0.
 func indexOperandResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, offset *valuetypes.CxMemoryAddress, idxIdx ast.CXTypeSignatureIndex) {
-	SymbolsTableUpdate(prgrm, symbolTable, idxIdx, offset, true)
+	SymbolTableSymbolAddFon(prgrm, symbolTable, idxIdx, offset, true)
 	GiveOffset(prgrm, symbolTable, idxIdx)
 	idxTypeSig := prgrm.CXTypeSignatureFromArrayGet(idxIdx)
 	switch idxTypeSig.Type {
@@ -1310,9 +1310,9 @@ func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, 
 		typeSignatureName := typeSignature.NameGid
 		localVariable := fn.LocalVariableDeclared(typeSignatureName)
 		if (arg != nil && arg.PreviouslyDeclared) || TemporaryVariable(prgrm, typeSignatureName) || (arg == nil && localVariable) {
-			SymbolsTableUpdate(prgrm, symbolTable, typeSignatureIdx, offset, false)
+			SymbolTableSymbolAddFon(prgrm, symbolTable, typeSignatureIdx, offset, false)
 		} else {
-			SymbolsTableUpdate(prgrm, symbolTable, typeSignatureIdx, offset, true)
+			SymbolTableSymbolAddFon(prgrm, symbolTable, typeSignatureIdx, offset, true)
 		}
 
 		GiveOffset(prgrm, symbolTable, typeSignatureIdx)
@@ -1335,7 +1335,7 @@ func ExpressionArgumentsResolve(prgrm *ast.CXProgram, symbolTable *SymbolTable, 
 		} else if typeSignature.Type == ast.TypeSliceAtomic {
 			// The slice placeholder of f()[i] keeps its indexes in its details.
 			for _, idxIdx := range prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta).Indexes {
-				SymbolsTableUpdate(prgrm, symbolTable, idxIdx, offset, true)
+				SymbolTableSymbolAddFon(prgrm, symbolTable, idxIdx, offset, true)
 				GiveOffset(prgrm, symbolTable, idxIdx)
 				checkIndexType(prgrm, idxIdx)
 			}
@@ -2330,8 +2330,8 @@ func lookupSymbol(prgrm *ast.CXProgram, pkgName stringpool.StringGid, ident stri
 	return fnArgTypeSig, nil
 }
 
-// SymbolsTableUpdate adds `sym` to the innermost scope (last element of slice) in `symbols`.
-func SymbolsTableUpdate(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigIdx ast.CXTypeSignatureIndex, offset *valuetypes.CxMemoryAddress, shouldAlreadyExist bool) {
+// SymbolTableSymbolAddFon adds `sym` to the innermost scope (last element of slice) in `symbols`.
+func SymbolTableSymbolAddFon(prgrm *ast.CXProgram, symbolTable *SymbolTable, typeSigIdx ast.CXTypeSignatureIndex, offset *valuetypes.CxMemoryAddress, shouldAlreadyExist bool) {
 	// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureReadFof(gid), phase 5 #332.
 	// Now an arena getter, site S0876.
 	typeSig := prgrm.CXTypeSignatureFromArrayGet(typeSigIdx)

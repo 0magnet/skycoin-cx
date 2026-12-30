@@ -149,7 +149,7 @@ document or check script.
     of an enclosing block. The compiler keeps the statements in
     `t4-cx-compiler-astbuild/scope-global-declare.go`, checks each use where a body resolves
     a global (`GlobalSymbolGet`) and each declaration where it enters the
-    symbol table (`SymbolsTableUpdate`).
+    symbol table (`SymbolTableSymbolAddFon`).
     `import "pkg"` reaches the members of `pkg` only as `pkg.name`. An
     import into scope, `import . "pkg"` or `import (a, b) "pkg"` for the
     package and `import file . "pkg"` or `import file (a, b) "pkg"` for

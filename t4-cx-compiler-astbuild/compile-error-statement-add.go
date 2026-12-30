@@ -7,7 +7,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// StripNameNumber returns name without the n: prefix SymbolsTableUpdate gives
+// StripNameNumber returns name without the n: prefix SymbolTableSymbolAddFon gives
 // a local variable.
 func StripNameNumber(prgrm *ast.CXProgram, localName stringpool.StringGid) stringpool.StringGid {
 	text := prgrm.CXProgramNameBytes(localName)

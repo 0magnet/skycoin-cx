@@ -955,7 +955,7 @@ postfix_expression:
         |       type_specifier PERIOD after_period
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionNative(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
+			$$ = astbuild.BuiltinFunctionCallExpressionsMakeFon(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
 			astbuild.TokenPositionPop(position)
                 }
 	|       postfix_expression LPAREN RPAREN
@@ -1145,7 +1145,7 @@ postfix_nc:
         |       type_specifier PERIOD after_period
                 {
 			position := astbuild.TokenPositionPush($<line>1, $<column>1)
-			$$ = astbuild.PostfixExpressionNative(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
+			$$ = astbuild.BuiltinFunctionCallExpressionsMakeFon(astbuild.AST,valuetypes.CxTypeCode($1), ast.CXNameText($3))
 			astbuild.TokenPositionPop(position)
                 }
 	|       postfix_nc LPAREN RPAREN
@@ -1703,7 +1703,7 @@ jump_statement: GOTO IDENTIFIER
                 }
 	|       CONTINUE
 		{
-			$$ = astbuild.ContinueExpressions(astbuild.AST,)
+			$$ = astbuild.ContinueStatementExpressionsMakeFon(astbuild.AST,)
 		}
 	|       BREAK
 		{

@@ -2120,7 +2120,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:956
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PostfixExpressionNative(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
+			yyVAL.expressions = astbuild.BuiltinFunctionCallExpressionsMakeFon(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
 			astbuild.TokenPositionPop(position)
 		}
 	case 158:
@@ -2322,7 +2322,7 @@ yydefault:
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:1146
 		{
 			position := astbuild.TokenPositionPush(yyDollar[1].line, yyDollar[1].column)
-			yyVAL.expressions = astbuild.PostfixExpressionNative(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
+			yyVAL.expressions = astbuild.BuiltinFunctionCallExpressionsMakeFon(astbuild.AST, valuetypes.CxTypeCode(yyDollar[1].i), ast.CXNameText(yyDollar[3].tok))
 			astbuild.TokenPositionPop(position)
 		}
 	case 203:
@@ -2908,7 +2908,7 @@ yydefault:
 		yyDollar = yyS[yypt-1 : yypt+1]
 //line t5-cx-compiler-fullparsing/parsingcompletor.y:1705
 		{
-			yyVAL.expressions = astbuild.ContinueExpressions(astbuild.AST)
+			yyVAL.expressions = astbuild.ContinueStatementExpressionsMakeFon(astbuild.AST)
 		}
 	case 326:
 		yyDollar = yyS[yypt-1 : yypt+1]

@@ -234,12 +234,12 @@ func BreakExpressions(prgrm *ast.CXProgram) []ast.CXExpression {
 	return exprs
 }
 
-// ContinueExpressions makes a true jump expression for CONTINUES.
+// ContinueStatementExpressionsMakeFon makes a true jump expression for CONTINUES.
 //
 // Input arguments description:
 //
 //	prgrm - a CXProgram that contains all the data and arrays of the program.
-func ContinueExpressions(prgrm *ast.CXProgram) []ast.CXExpression {
+func ContinueStatementExpressionsMakeFon(prgrm *ast.CXProgram) []ast.CXExpression {
 	exprs := trueJmpExpressions(prgrm, opcodetable.OpContinue)
 	return exprs
 }
