@@ -38,8 +38,8 @@ It finds
 
 It fails for a use without a code, for a code whose number of uses grew, and
 for a code whose uses fell until the list has the lower number. A fixed code
-becomes `removed` and stays in the list. `go run
-./t0-cx-tools-hostseparation -l` prints every use with its code.
+becomes `removed` and stays in the list. `go test -v -run
+TestIntegrationHostSeparation ./tests/source-checks` prints every use with its code.
 
 `t2-cx-host-cxabihostfilesinmemory` keeps everything in memory, so the check reads it like a
 library. It also refuses the imports `os`, `net`, `time`, `syscall`, `runtime` and
@@ -48,7 +48,7 @@ library. It also refuses the imports `os`, `net`, `time`, `syscall`, `runtime` a
 The check has no types. It does not see a field that holds a host object
 behind an interface, a loop over a Go map, or a C function. Such a place has a
 code with 0 uses, and the check only makes sure that its comment is there.
-The commands and the tools are not checked, as they are the caller that picks
+The commands are not checked, as they are the caller that picks
 the host. Packages of the system `host` need no code, as they are the
 host itself, and a code in one marks a defect. `make check-package-tiers` refuses an import of one by the core, the
 compiler or the runtime.

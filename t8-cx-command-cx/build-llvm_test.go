@@ -347,7 +347,7 @@ func main() {
 	}
 }
 
-// TestIntegrationLlvmCompareBenchmarks builds the t0-cx-tools-benchmarks/compare programs with
+// TestIntegrationLlvmCompareBenchmarks builds the tests/benchmarks/compare programs with
 // cx build --target=llvm and checks that each prints the hash of
 // expected.txt and its pass line. It needs clang.
 func TestIntegrationLlvmCompareBenchmarks(t *testing.T) {
@@ -355,7 +355,7 @@ func TestIntegrationLlvmCompareBenchmarks(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds the compare benchmarks")
 	}
-	dir, err := filepath.Abs(filepath.Join("..", "t0-cx-tools-benchmarks", "compare"))
+	dir, err := filepath.Abs(filepath.Join("..", "tests", "benchmarks", "compare"))
 	if err != nil {
 		t.Fatal(err)
 	}

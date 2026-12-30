@@ -10,7 +10,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-interpreter"
 )
 
-// gcBenchPrograms are the GC tests BenchmarkRunGC runs as cxtest does, with
+// gcBenchPrograms are the GC tests BenchmarkRunGC runs as make test does, with
 // -heap-initial 0, so nearly every allocation collects.
 var gcBenchPrograms = []string{
 	"test-escape-gc.cx",

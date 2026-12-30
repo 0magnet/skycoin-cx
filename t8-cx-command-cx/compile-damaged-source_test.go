@@ -61,7 +61,7 @@ func compileDamagedSeeds(t *testing.T) [][]byte {
 		if err != nil {
 			return err
 		}
-		if entry.IsDir() && entry.Name() == "deprecated" {
+		if entry.IsDir() && (entry.Name() == "deprecated" || entry.Name() == testsBenchmarksDirectoryName) {
 			return fs.SkipDir
 		}
 		if entry.IsDir() || !strings.HasSuffix(path, ".cx") {

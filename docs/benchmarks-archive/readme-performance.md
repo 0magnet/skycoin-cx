@@ -9,7 +9,7 @@ Performance section of README.md.
 
 ---
 
-`t0-cx-tools-benchmarks/compare` holds twelve long benchmarks, each in CX and
+`tests/benchmarks/compare` holds twelve long benchmarks, each in CX and
 pure Go with the same algorithm, and each prints a hash of its results that
 `TestFunctionalCompareExpected` derives from the math. `make bench-compare` times them
 and needs taskset and, for the native column, clang. The same programs in C,

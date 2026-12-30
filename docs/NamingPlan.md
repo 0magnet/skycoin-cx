@@ -95,7 +95,8 @@ change. The layers are
 - `compiler`, from source to the IR;
 - `runtime`, running a program;
 - `library`, the system libraries;
-- `tools`, the developer commands and test harnesses;
+- `tools`, the developer commands and test harnesses, a system that no longer
+  exists since 2026-12-30: its programs are Go tests, commands of cx or deleted;
 - `command`, the binaries that ship, cx, cx-core and cxos, and what a Go
   program embeds CX with.
 

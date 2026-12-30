@@ -329,11 +329,11 @@ integers, which Lua 5.1 lacks.
 * cx vm in cx.wasm (`cx-wasm`) is 37 (primes) to 288 (array) times Go
   for wasm.
 
-`make bench-compare` times `t0-cx-tools-benchmarks/compare` in cx vm,
+`make bench-compare` times `tests/benchmarks/compare` in cx vm,
 cx native and Go. Its sizes are fixed in the source, so LLVM folds some of
 them (count, ackermann, structserialize). It is a regression check of cx
 against itself, not a comparison between languages. See
-[t0-cx-tools-benchmarks/README.md](t0-cx-tools-benchmarks/README.md).
+[tests/benchmarks/README.md](tests/benchmarks/README.md).
 
 Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 
@@ -356,9 +356,9 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
   - `check-hostseparation`, every use of the host outside of the host packages has a HOST
     code, see [docs/HostSeparation.md](docs/HostSeparation.md).
 - `make test` runs the stable CX program tests and compiles every complete
-  `cx` code block in `LanguageGuide.md`, 953 tests in all, and skips 10 GUI tests.
+  `cx` code block in `LanguageGuide.md`, 987 tests in all, and skips 15 GUI tests.
 - `make test-all` also runs the tests marked as known issues. None is
-  marked now, so it runs the same 953 tests.
+  marked now, so it runs the same 987 tests.
 - `make vet-gui` vets the cxfx build and `make test-gui` runs the GUI CX
   program tests against it, under `xvfb-run` when `DISPLAY` is unset. CI
   runs both.
@@ -368,8 +368,6 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 - `make records` writes `tests/execution-records.txt` from the old loop
   after a test program is added or changed. It is not a check, and its diff
   is reviewed before it is committed.
-- `make names-csv` writes every declared Go and CX name with its file, line
-  and kind to `bin/names.csv`, for naming review. It is not a check.
 
 ## Status
 
@@ -397,8 +395,8 @@ Every Go package, binaries included, sits one level below the root as
 imports only packages of lower tiers. `t8-cx-command-cx` is the cx command,
 and `cx.go` at the root its main package, so
 `go install github.com/skycoin/skycoin-cx@main` works.
-`t7-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
-runner. `tests/` holds the CX test programs and `t0-cx-tools-benchmarks/` the
+`t7-cx-command-core` is the `cx build` core, and the CX program tests are Go tests of
+`t8-cx-command-cx`. `tests/` holds the CX test programs and `tests/benchmarks/` the
 benchmarks. `scripts-check/` holds the scripts that check the source and
 `scripts-test/` the scripts that run cx and compare results.
 [docs/OldRepositoriesCleanup.md](docs/OldRepositoriesCleanup.md) lists every file
@@ -416,7 +414,7 @@ the name of that system.
 |---|---|---|
 | 0 | `core` | the values, opcode tables and program (`t3-cx-core-ast`), and what a program reaches the host with, its files, sockets, terminal, output and host commands |
 | 1 | `runtime`, `library`, `compiler` | `runtime` runs a program, `library` has the system libraries and uses `runtime`, `compiler` goes from source to the image vm runs and uses both |
-| 2 | `command`, `tools` | the cx, cx-core and cxos binaries and the Go packages a host embeds CX with, and the developer tools |
+| 2 | `command` | the cx, cx-core and cxos binaries and the Go packages a host embeds CX with |
 
 `make check-package-tiers` checks the tiers and the layers.
 
@@ -461,7 +459,7 @@ in the source, and these lists only shrink.
   the web playground. It runs cx compiled to js/wasm.
 - [skycoin-cx-playground-android](https://github.com/skycoin/skycoin-cx-playground-android),
   an Android app that lists CX programs and runs them, with a headless
-  emulator test rig, a benchmark app for the `t0-cx-tools-benchmarks/compare`
+  emulator test rig, a benchmark app for the `tests/benchmarks/compare`
   programs and a CX port of the femtoclaw agent.
 - [skycoin-cx-forth](https://github.com/skycoin/skycoin-cx-forth), a small
   Forth VM that runs a subset of the CX IR, for the host and for ESP32 with

@@ -17,7 +17,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t4-cx-library-compileropcodes"
@@ -478,12 +477,12 @@ const executionRecordsImageFlagsEnv = "CX_EXECUTION_RECORDS_IMAGE_FLAGS"
 // testsProgramPathText returns the path of name, a program of tests/ named
 // without its class folder, from this package's folder.
 func testsProgramPathText(name string) string {
-	tests := testrunner.DirectoryPathText(filepath.Join("..", "tests"))
-	return filepath.Join(string(testrunner.TestClassDirectoryPathFindFof(tests, []string{name})), name)
+	tests := filepath.Join("..", "tests")
+	return filepath.Join(testsClassDirectoryFind(tests, []string{name}), name)
 }
 
 // testsProgramDirectoryText returns the folder of tests a run of args runs
 // in, the class folder that holds its first program, or tests itself.
 func testsProgramDirectoryText(tests string, args []string) string {
-	return string(testrunner.TestClassDirectoryPathFindFof(testrunner.DirectoryPathText(tests), args))
+	return testsClassDirectoryFind(tests, args)
 }

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables test-gui names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-hostseparation check-hostdefects check-package-level-variables test-gui check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -32,10 +32,6 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
 WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t5-cx-library-cxshellopcodes ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-cxabihostoperatingsystem ./t2-cx-host-cxabihostfilesinmemory
-
-# names-csv output file and extra repository paths to scan.
-NAMES_CSV ?= bin/names.csv
-REPOS ?=
 
 # release-archives writes one archive per RELEASE_PLATFORMS entry, and
 # SHA256SUMS, into RELEASE_DIR for the tag VERSION.
@@ -205,31 +201,30 @@ flash-mcu: ## Flash MCU_PROGRAM in cx-core-image to a board of MCU_TARGET at MCU
 	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t4-cx-command-image/program.cximage
 	$(TINYGO) flash -target=$(MCU_TARGET) $(if $(MCU_PORT),-port=$(MCU_PORT)) -tags="cxcore cximageembed cximagemarkers" ./t4-cx-command-image
 
-build-tests: build ## Build the cx program test runner
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest
+# CX_PROGRAMS_TEST runs the CX programs of tests/ with the cx of CX_EXECUTION_RECORDS_CX,
+# -run ^TestIntegrationCxPrograms$/test-i32.cx selects one of them.
+CX_PROGRAMS_TEST := go test -count=1 -timeout 30m -run '^TestIntegrationCxPrograms$$' ./t8-cx-command-cx
 
-test: build-tests ## Run the stable CX program tests
-	./bin/cxtest --cxpath=$(CURDIR)/bin/$(CXEXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
+test: build ## Run the stable CX program tests
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/$(CXEXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
 
-test-all: build-tests ## Run all non-GUI CX program tests, including any marked as known issues
-	./bin/cxtest --cxpath=$(CURDIR)/bin/$(CXEXE) --wdir=./tests --log=fail,stderr --disable-tests=gui
+test-all: build ## Run all non-GUI CX program tests, including any marked as known issues
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/$(CXEXE) CX_PROGRAM_TEST_SETS=stable,examples,issue $(CX_PROGRAMS_TEST)
 
 test-ptr64: ## Run the stable CX program tests with a ptr64 build
 	go build -tags="$(TAGS) ptr64" -o ./bin/cx64$(EXE) .
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest
-	./bin/cxtest --cxpath=$(CURDIR)/bin/cx64$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx64$(EXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
 
 test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the Go int is 32 bits as on TinyGo js/wasm and microcontrollers. Runs on linux/amd64 only, which runs 386 binaries natively
 	@case "$$(go env GOHOSTOS)/$$(go env GOHOSTARCH)" in linux/amd64) ;; *) echo "test-386: skipped on $$(go env GOHOSTOS)/$$(go env GOHOSTARCH)"; exit 0;; esac; \
 	set -e; \
 	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) .; \
 	GOARCH=386 go test ./t0-cx-core-hostcommand; \
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest; \
-	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx386$(EXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
 
 # t8-cx-command-cx takes 6 to 9 minutes on the macOS and Windows runners, close to the 10 minute default.
-test-go: ## Run the Go unit tests of the cx module, the t0-cx-library-driver module and the t9-cx-command-cxos module
-	go test -timeout 20m ./...
+test-go: ## Run the Go tests of the cx module but the CX programs, which make test runs, the t0-cx-library-driver module and the t9-cx-command-cxos module
+	go test -timeout 20m -skip '^TestIntegrationCxPrograms$$' ./...
 	cd t0-cx-library-driver && go test -timeout 20m ./...
 	cd t9-cx-command-cxos && go test -timeout 20m ./...
 
@@ -246,8 +241,7 @@ vet-gui: ## go vet with the cxfx tag (needs cgo and X11/GL/OpenAL headers)
 test-gui: ## Run the cxfx Go tests of t5-cx-library-graphics, build cx with cxfx and run the gui CX program tests, under xvfb-run when DISPLAY is unset (needs cgo, X11/GL/OpenAL headers and a GL driver)
 	go test -tags="$(TAGS) $(GUI_TAGS)" ./t5-cx-library-graphics
 	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/cx-gui$(EXE) .
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest
-	$(if $(DISPLAY),,xvfb-run -a) ./bin/cxtest --cxpath=$(CURDIR)/bin/cx-gui$(EXE) --wdir=./tests --log=fail,stderr --enable-tests=gui
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx-gui$(EXE) CX_PROGRAM_TEST_SETS=gui $(if $(DISPLAY),,xvfb-run -a) $(CX_PROGRAMS_TEST)
 
 lint: ## golangci-lint with .golangci.yml of the cx module, the t0-cx-library-driver module and the t9-cx-command-cxos module, the version the lint job of CI pins
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c .golangci.yml ./...
@@ -259,6 +253,10 @@ vulncheck: ## govulncheck of the module and the Go standard library
 
 llvm-clang: ## Print the clang that cx build --target=llvm and the native form of the execution records use, see docs/LlvmTarget.md
 	@command -v "$${CX_CLANG:-clang}" >/dev/null && "$${CX_CLANG:-clang}" --version | head -n 1 || echo "no clang, the native form of the execution records is not run"
+
+# SOURCE_CHECK runs one check of tests/source-checks. go test would keep the last outcome
+# without -count=1.
+SOURCE_CHECK := go test -count=1 ./tests/source-checks -run
 
 dependencies: ## Write docs/dependencies.md, one line per module outside the standard library that cx or a tool imports
 	./scripts-check/module-dependencies-check.sh -w
@@ -273,7 +271,7 @@ check-go-file-names: ## Check that every Go file of a tier folder is named in lo
 	./scripts-check/go-file-names-check.sh
 
 check-go-file-one-type: ## Check that every Go file of a tier folder declares at most one package level type, see scripts-check/go-file-one-type-allowed.txt
-	./scripts-check/go-file-one-type-check.sh
+	$(SOURCE_CHECK) '^TestIntegrationGoFileOneType$$'
 
 check-go-test-names: ## Check that every Go test of a tier folder is named TestFunctional, TestIntegration or TestUnreachableAssert, see scripts-check/go-test-names-allowed.txt and docs/Testing.md
 	./scripts-check/go-test-names-check.sh
@@ -282,12 +280,12 @@ check-init-functions: ## Check that no package outside main has func init()
 	./scripts-check/init-functions-check.sh
 
 check-interface-embedding: ## Check that no interface embeds another interface
-	./scripts-check/interface-embedding-check.sh
+	$(SOURCE_CHECK) '^TestIntegrationInterfaceEmbedding$$'
 
-check-core-without-json: ## Check that no core package imports encoding/json, every package but vendor and t0-cx-tools-*, see skycoin-cx#509
+check-core-without-json: ## Check that no core package imports encoding/json, every package but vendor, see skycoin-cx#509
 	./scripts-check/core-without-json-check.sh
 
-check-environment-variable-reads: ## Check that no library package reads the environment, every package but vendor, tests, t*-cx-command-* and t*-cx-tools-*
+check-environment-variable-reads: ## Check that no library package reads the environment, every package but vendor, tests and t*-cx-command-*
 	./scripts-check/environment-variable-reads-check.sh
 
 check-recover-calls: ## Check that no non-vendor code calls recover(, see scripts-check/recover-calls-allowed.txt
@@ -312,30 +310,23 @@ check-garbage-collector-access: ## Check that the vm and IR base stay GC free an
 	./scripts-check/garbage-collector-access-check.sh
 
 check-hostseparation: ## Check that every use of the host outside of the host packages has a HOST code and that the list only shrinks, see docs/HostSeparation.md
-	go run ./t0-cx-tools-hostseparation
+	$(SOURCE_CHECK) '^TestIntegrationHostSeparation$$'
 
-generate-hostdefects: ## Regenerate the tables of docs/HostDefects.md from scripts-check/host-use-codes.txt
-	go run ./t0-cx-tools-hostseparation -document
-
-check-hostdefects: ## Check that the tables of docs/HostDefects.md are up to date with scripts-check/host-use-codes.txt
-	go run ./t0-cx-tools-hostseparation -check-document
+check-hostdefects: ## Check that the tables of docs/HostDefects.md agree with scripts-check/host-use-codes.txt, and print the rows to add and to remove
+	$(SOURCE_CHECK) '^TestIntegrationHostDefectsDocument$$'
 
 check-package-level-variables: ## Check that the core and the runtime get no new package variable with state, see docs/RunState.md
-	go run ./t0-cx-tools-packagestate
+	$(SOURCE_CHECK) '^TestIntegrationPackageState$$'
 
 check-names: ## Check the Go names against the Naming section of AGENTS.md, see scripts-check/naming-rule-exceptions.txt
-	go run ./t0-cx-tools-names -check scripts-check/naming-rule-exceptions.txt .
-
-names-csv: ## Write one CSV row per declared Go and CX name to NAMES_CSV, for skycoin-cx and the repositories in REPOS
-	mkdir -p $(dir $(NAMES_CSV))
-	go run ./t0-cx-tools-names -out $(NAMES_CSV) . $(REPOS)
+	$(SOURCE_CHECK) '^TestIntegrationNames$$'
 
 check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
-bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
+bench-compare: ## Time the tests/benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	go build -tags="$(TAGS) cxopcount" -o ./bin/cx-opcount$(EXE) .
-	./t0-cx-tools-benchmarks/compare/run.sh
+	./tests/benchmarks/compare/run.sh
 
 records: ## Write tests/execution-records.txt from the old loop, see docs/ExecutionRecords.md. Review the diff before committing it
 	CX_EXECUTION_RECORDS_WRITE=1 go test -count=1 -run '^TestIntegrationExecutionRecords$$' ./t8-cx-command-cx

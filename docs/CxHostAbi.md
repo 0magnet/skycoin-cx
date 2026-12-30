@@ -242,7 +242,7 @@ library has [its own record](Networking.md).
 
 Nanoseconds of one round, with the loop around it. Median of 5 builds with 5
 runs each on an Intel i7-2600, at a load of 0.9 before the run.
-`t0-cx-tools-benchmarks/hostabi/run.sh` measures them.
+`tests/benchmarks/hostabi/run.sh` measures them.
 
 | work | old loop | vm |
 |---|---|---|

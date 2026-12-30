@@ -4,7 +4,7 @@ This is the working procedure for names in skycoin-cx and the repositories
 that follow it, such as skycoin-cx-agents. The rules and their sources are in
 [NamingStandard.md](NamingStandard.md) (R1 to R10). The plan for the renames
 still to do is in [NamingPlan.md](NamingPlan.md). This page says how to apply
-them to each kind of name, and how to scan, check, export and normalize.
+them to each kind of name, and how to check and normalize.
 
 ## Names by kind
 
@@ -13,7 +13,7 @@ the verb goes.
 
 | Kind | Form | Example |
 |---|---|---|
-| Go package folder | `t<N>-cx-<layer>-<subject>`, the tier first | `t0-cx-tools-names` |
+| Go package folder | `t<N>-cx-<layer>-<subject>`, the tier first | `t0-cx-core-valuetypes` |
 | Go file | lower case words joined by hyphens, named after the one type it declares, so the files of a system sort together. Methods and `<Type>...` functions sit beside the type (`make check-go-file-one-type`) | `ir-opcode.go` |
 | Go file with functions of one object | `<object>_fon.go` for functions that write to it, `<object>_fof.go` for functions that only read it (R29) | `cx-abi-host-state_fon.go` |
 | CX project folder | `t<N>-<project>-cx`, the tier first | `t0-cxtui-cx` |
@@ -33,26 +33,6 @@ to. Nothing that leaves the process is renamed (R10). That covers CX keywords,
 opcode and library names, JSON keys, flags and file formats. Such a word is
 held in a typed value whose own name follows the rules.
 
-## Scan and export
-
-`make names-csv` writes one CSV row for every declared Go and CX name.
-
-```
-make names-csv
-make names-csv NAMES_CSV=bin/names.csv REPOS="../skycoin-cx-agents"
-```
-
-The columns are `repository, language, module_or_package, file, line, column,
-name, kind, parent, exported, test_file`. The kinds include package, import,
-struct, field, function, method, receiver, parameter, result, local_variable,
-loop_variable, constant, enum_value, global_variable and opcode. The CSV is
-the input for counts, reviews and rename tables. For example
-
-```
-awk -F, 'NR>1{print $2" "$8}' bin/names.csv | sort | uniq -c | sort -rn
-awk -F, 'NR>1 && $7 ~ /Info|Data|Message/' bin/names.csv
-```
-
 ## Check
 
 `make check-names` checks every Go name outside tests against the rules that
@@ -64,12 +44,11 @@ reports a type, field, variable, constant, parameter or result whose last
 word is a representation outside the closed list, such as `Str`, `String`,
 `Id`, `Uri`, `Json`, `Num`, `Number`, `Len`, `Length`, `Size`, `Ms` and
 `Sec`, or a time quantity with no unit, such as `Timeout`, `Duration`,
-`Delay` and `Interval`. Another repository runs the same checker with its
-own allowlist.
+`Delay` and `Interval`. The check is the Go test `TestIntegrationNames` of
+`tests/source-checks`.
 
 ```
 make check-names
-go run github.com/skycoin/skycoin-cx/t0-cx-tools-names -check scripts-check/naming-rule-exceptions.txt .
 ```
 
 A finding is keyed as `file|kind|parent|name`, without the line, so an edit
@@ -84,33 +63,23 @@ the three questions in the procedure of NamingStandard.md. The tool also does
 not know types, so whether a value name that ends in another word needs a
 representation word is a person's check too.
 
-## Usage and call stack
+## Uses of a name
 
-Before a name changes, every use of it has to be known. `-references` lists
-every definition and use of each name in the Go and CX files of the scanned
-repositories, with the function or `Type.Method` each use is in.
+Before a name changes, every use of it has to be known. gopls lists them with
+their positions, for a Go name at `file:line:column`. For a CX name, or a name
+in text and comments, `git grep -nw` lists the lines.
 
 ```
-go run ./t0-cx-tools-names -references CXProgramRun,CXProgramStep .
-go run ./t0-cx-tools-names -check scripts-check/naming-rule-exceptions.txt . > bin/findings.txt
-go run ./t0-cx-tools-names -references-file bin/findings.txt -format csv -out bin/references.csv .
+gopls references t3-cx-core-ast/cx-program_def.go:15:6
+git grep -nw CXProgramRun
 ```
-
-The file takes one name per line, an allowlist key, or a line that
-`-check` prints. Text output gives `path:line:column`, then `definition`
-with the declaration kind and parent, or `use` with where it is. The CSV
-columns are `repository, language, file, line, column, name, role, kind,
-parent, enclosing, test_file`. Comments and string literals are skipped.
-The match is by token, so a local name such as `size` is listed wherever it
-is declared, and the enclosing column picks the one to rename.
 
 ## Normalize
 
 A rename batch goes as follows.
 
-1. Take the findings for one package or one tier from `make check-names`, or
-   the rows of one kind from the CSV.
-2. Find every use of each name (Usage and call stack above).
+1. Take the findings for one package or one tier from `make check-names`.
+2. Find every use of each name (Uses of a name above).
 3. Propose the new name and list the rules it satisfies, for example
    `Agent.Name -> AgentName (R2, R6)`. Pick words already in the glossary and
    in use in the repository.

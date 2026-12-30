@@ -33,9 +33,6 @@ The full standard, with the source behind each rule, is
 [docs/NamingPlan.md](docs/NamingPlan.md). The exceptions are listed with their
 reasons in `scripts-check/naming-rule-exceptions.txt`, which only shrinks.
 
-`make names-csv` lists every declared Go and CX name with its file, line and
-kind, for review. Add `REPOS="../skycoin-cx-forth"` to scan more repositories.
-
 ## Tests
 
 Tests are functional or integration tests. Unit and trivial tests are removed

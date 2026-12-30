@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-lower"
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
 )
@@ -44,7 +43,7 @@ func executionRecordHarnessNew(t *testing.T) executionRecordHarness {
 // directory returns the folder name runs in, the class folder of tests/
 // that holds its first program, or tests/ itself.
 func (harness executionRecordHarness) directory(name string) string {
-	return string(testrunner.TestClassDirectoryPathFindFof(testrunner.DirectoryPathText(harness.tests), strings.Fields(name)))
+	return testsClassDirectoryFind(harness.tests, strings.Fields(name))
 }
 
 // cxArguments returns the cx arguments of name with the program arguments
