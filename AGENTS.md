@@ -47,6 +47,20 @@ project or working folder is printable ASCII of at most 255 bytes, and the
 system part above it may hold other bytes, with a warning. The policy, with
 Synth's decision of 2026-12-09, is [docs/HostPaths.md](docs/HostPaths.md).
 
+## Files
+
+A function, command or tool that works on files behaves like its POSIX
+counterpart on Linux. It does nothing the caller did not ask for. Writing a
+file into a missing directory fails with "No such file or directory", and only
+mkdir makes a directory.
+
+## Writing
+
+- Name the thing. "The agent", "the tool" or "the server" is not enough when
+  a reader can ask which one. Write cx-agent, femtoclaw, the agent server, or
+  the name of the person.
+- The rule holds for messages, reports, pull requests, comments and documents.
+
 ## Changes
 
 - `make check` passes before every push.
