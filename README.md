@@ -213,7 +213,7 @@ them. See "The runtime image" in [docs/IR.md](docs/IR.md#the-runtime-image).
 
 The garbage collector runs as a tick of the old loop, between steps, never
 inside an opcode. The vm and the IR base do not reach it, which
-`make check-gcreach` checks. See
+`make check-garbage-collector-access` checks. See
 [docs/GarbageCollector.md](docs/GarbageCollector.md).
 
 The heap has a fixed cap, 64M unless `-heap-max` sets another, and the
@@ -338,18 +338,18 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 - `make check` runs every check below, `go vet` and gofmt, the Go tests, and
   the stable CX program tests with a default, a `ptr64` and a 386 build. CI
   runs it on Linux, macOS and Windows.
-  - `check-tiers`, a package imports only packages of lower tiers and none of
+  - `check-package-tiers`, a package imports only packages of lower tiers and none of
     a higher layer.
-  - `check-file-names`, every Go file of a tier folder is named in lower
+  - `check-go-file-names`, every Go file of a tier folder is named in lower
     case words joined by hyphens.
-  - `check-inits`, no `func init()` outside package main.
-  - `check-ifaces`, no interface embeds another interface.
-  - `check-recovers`, no `recover(` outside `vendor/`.
-  - `check-objmodel`, the object model rules and up to date generated
+  - `check-init-functions`, no `func init()` outside package main.
+  - `check-interface-embedding`, no interface embeds another interface.
+  - `check-recover-calls`, no `recover(` outside `vendor/`.
+  - `check-object-model`, the object model rules and up to date generated
     managers.
-  - `check-gcreach`, the vm and the IR base stay free of the garbage
+  - `check-garbage-collector-access`, the vm and the IR base stay free of the garbage
     collector.
-  - `check-strhot`, every string operation on the run path of the old loop
+  - `check-string-operations-in-run-loop`, every string operation on the run path of the old loop
     has a STRHOT code, see [docs/StringsHotPath.md](docs/StringsHotPath.md).
   - `check-hostseparation`, every use of the host outside of the host packages has a HOST
     code, see [docs/HostSeparation.md](docs/HostSeparation.md).
@@ -357,7 +357,7 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
   `cx` code block in `LanguageGuide.md`, 953 tests in all, and skips 10 GUI tests.
 - `make test-all` also runs the tests marked as known issues. None is
   marked now, so it runs the same 953 tests.
-- `make vet-gui` vets the cxfx build, `make check-strhot-gui` runs the
+- `make vet-gui` vets the cxfx build, `make check-string-operations-in-run-loop-gui` runs the
   STRHOT check on it and `make test-gui` runs the GUI CX program tests
   against it, under `xvfb-run` when `DISPLAY` is unset. CI runs all three.
 - `make build-wasm` compiles `cx` for js/wasm as the playground does, and
@@ -413,7 +413,7 @@ the name of that system.
 | 1 | `runtime`, `library`, `compiler` | `runtime` runs a program, `library` has the system libraries and uses `runtime`, `compiler` goes from source to the image vm runs and uses both |
 | 2 | `command`, `tools` | the cx, cx-core and cxos binaries and the Go packages a host embeds CX with, and the developer tools |
 
-`make check-tiers` checks the tiers and the layers.
+`make check-package-tiers` checks the tiers and the layers.
 
 `t0-cx-library-driver/` is a Go module of its own, the base library layer
 under CX. It imports nothing from CX, so another program can use it alone.
@@ -447,7 +447,7 @@ The code follows these rules, each listed in
   [docs/ObjectModel.md](docs/ObjectModel.md).
 - Names describe themselves and are hierarchical, see [AGENTS.md](AGENTS.md).
 
-Code that still breaks a rule is listed in `recover-allowlist.txt`, or marked
+Code that still breaks a rule is listed in `scripts-check/recover-calls-allowed.txt`, or marked
 in the source, and these lists only shrink.
 
 ## Related repositories

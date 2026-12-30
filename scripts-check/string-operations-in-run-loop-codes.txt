@@ -10,7 +10,7 @@
 # libraries, serialize, affordances).
 # STATUS is open (a VIOLATION comment marks it), removed (no longer on the run
 # path), cxfx (open in t5-cx-library-graphics, which only the build with the cxfx tag has,
-# checked by ./check-strhot.sh -tags cxfx, #432), boundary (accepted: the one
+# checked by ./scripts-check/string-operations-in-run-loop-check.sh -tags cxfx, #432), boundary (accepted: the one
 # call that hands a view of pool or program bytes to a Go or OS API that takes
 # a string, with the reason in the note, D139 #412) or boundary-cxfx (a
 # boundary that only the build with the cxfx tag reaches).
@@ -367,7 +367,7 @@ STRHOT-350 B boundary t0-cx-library-driver/t1-cx-core-sandbox/path-file-operatio
 STRHOT-351 B removed t3-cx-core-ast/serialize-program.go deserializeOpcodeSet a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-352 E removed t3-cx-core-ast/cx-function_mng.go *CXFunctionMng.CXFunctionGet the check passes the Gid and the slot arrays to objmodel.GidGetFailureReport, a STRHOT REPORTER, #412
 STRHOT-353 B removed t3-cx-core-ast/serialize-program.go deserializeFunctions a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
-STRHOT-354 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
+STRHOT-354 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootFileOpen os.Root.OpenFile takes a string, reached through sandbox.FileSystem since D170, which check-string-operations-in-run-loop does not follow, the path is a view of pool bytes
 STRHOT-355 B removed t1-cx-runtime-profiling/profiling_stderr_unix.go profilingStderrMute mutes stderr with a pipe, not a path, #606
 STRHOT-356 B removed t3-cx-core-ast/serialize-program.go deserializeOutputMode a failure is a serializeFailure code with its operands and names are serializeName codes, the text is built when printed, D139 #622
 STRHOT-357 B boundary t0-cx-library-driver/t1-cx-core-sandbox/file-access-log.go *FileAccessLog.fileLogPrint the file log of a program to its output, only while os.FileAccessLogEnabledSetFon has turned it on, D139 #620
@@ -375,9 +375,9 @@ STRHOT-358 B boundary t0-cx-library-driver/t1-cx-core-sandbox/file-error-code.go
 STRHOT-359 B boundary t5-cx-library-fileopcodes/profile-opcodes.go osProfileFailurePrint Go gives the CPU profile failure only as error text, printed to stderr, D139 #620
 STRHOT-360 B boundary t1-cx-core-networkbatch/net-socket-open.go netTCPListenerOpen net.Listen takes the address as a string, the view NetTCPListen passes, D139
 STRHOT-361 B boundary t1-cx-core-networkbatch/net-socket-open.go netTCPStreamOpen net.Dialer.Dial takes the address as a string, the view netTCPDialRun passes, D139
-STRHOT-362 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootDirectoryTreeCreate os.Root.MkdirAll takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
-STRHOT-363 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootDirectoryTreeRemove os.Root.RemoveAll takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
-STRHOT-364 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootDirectoryEntriesRead os.Root.Open takes a string, reached through sandbox.FileSystem since D170, which check-strhot does not follow, the path is a view of pool bytes
+STRHOT-362 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootDirectoryTreeCreate os.Root.MkdirAll takes a string, reached through sandbox.FileSystem since D170, which check-string-operations-in-run-loop does not follow, the path is a view of pool bytes
+STRHOT-363 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootDirectoryTreeRemove os.Root.RemoveAll takes a string, reached through sandbox.FileSystem since D170, which check-string-operations-in-run-loop does not follow, the path is a view of pool bytes
+STRHOT-364 B removed t0-cx-library-driver/t1-cx-core-sandbox/root.go rootDirectoryEntriesRead os.Root.Open takes a string, reached through sandbox.FileSystem since D170, which check-string-operations-in-run-loop does not follow, the path is a view of pool bytes
 STRHOT-365 B boundary t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go DirectoryCreate os.Root.MkdirAll takes a string, the path is a view of pool bytes, D139
 STRHOT-366 B boundary t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go DirectoryRemove os.Root.RemoveAll takes a string, the path is a view of pool bytes, D139
 STRHOT-367 B boundary t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go DirectoryList os.Root.Open takes a string and Go gives the entry names as strings, sorted and copied into the caller's bytes, D139

@@ -321,8 +321,8 @@ lets every other panic go on. It is deferred only at the edge of a run, in
 `t7-cx-command-core` and around a compile of `sys/compiler`. No other code
 recovers.
 
-`make check-recovers` fails on a `recover(` call outside `vendor/`. The sites
-that still break the rule are listed in `recover-allowlist.txt`, which only
+`make check-recover-calls` fails on a `recover(` call outside `vendor/`. The sites
+that still break the rule are listed in `scripts-check/recover-calls-allowed.txt`, which only
 shrinks.
 
 ## Panics
@@ -331,15 +331,15 @@ A Go `panic` is not used to report an error. The existing panics are converted
 in the phases of #196. A panic used as a class B check becomes an assert, and
 a panic that reports a class A failure becomes a returned error struct.
 
-`make check-panic` fails on a `panic(` call outside tests and vendor
-directories. The files that still panic are listed in `panic-allowlist.txt`
+`make check-panic-calls` fails on a `panic(` call outside tests and vendor
+directories. The files that still panic are listed in `scripts-check/panic-calls-allowed.txt`
 with their count and the reason they remain, and the list only shrinks.
 
 An assert ends the run, so a failure that a program, its
 source or a host input can cause is a returned error, a CX runtime error or a
-compile error instead. `make check-assert` fails on `SharedInvariantTrue` outside
+compile error instead. `make check-assert-calls` fails on `SharedInvariantTrue` outside
 tests, vendor directories and `t0-cx-core-assert`, with the remaining calls in
-`assert-allowlist.txt`, which only shrinks.
+`scripts-check/assert-calls-allowed.txt`, which only shrinks.
 
 ## CX programs
 

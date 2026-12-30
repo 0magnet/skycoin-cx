@@ -3,12 +3,12 @@
 # library that cx or a tool of this module imports, and checks that cx builds
 # without cgo. With -w it writes the file, without it fails when a module,
 # its importers, path, cgo or assembly differ from what it would write. The reason of each module is in
-# dependencies-reasons.txt, and a module without one fails.
+# scripts-check/module-dependencies-reasons.txt, and a module without one fails.
 set -e
 export GOWORK=off GOOS=linux GOARCH=amd64 LC_ALL=C
 M=$(go list -m)
 doc=docs/dependencies.md
-reasons=dependencies-reasons.txt
+reasons=scripts-check/module-dependencies-reasons.txt
 out=$(mktemp)
 trap 'rm -f "$out" "$out".*' EXIT
 
@@ -74,7 +74,7 @@ table() {
 The modules outside the Go standard library that cx imports, written by
 `make dependencies` from `go list` for linux/amd64. `make check` fails when
 this file is out of date or when cx needs cgo. The reason of each module is in
-dependencies-reasons.txt.
+scripts-check/module-dependencies-reasons.txt.
 
 A package is on the compiler path when t5-cx-compiler-fullparsing imports it,
 and on the executor path for t7-cx-command-core, the bare executor of cx build.

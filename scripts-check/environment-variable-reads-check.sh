@@ -2,16 +2,16 @@
 # Fails on os.Getenv, os.LookupEnv or os.Environ in a library package, every
 # package but vendor, tests, the t*-cx-command-* commands and the t*-cx-tools-*
 # developer tools. The command resolves the environment and passes it in. The
-# path:count entries of environment-allowlist.txt, each with its reason, only shrink.
+# path:count entries of scripts-check/environment-variable-reads-allowed.txt, each with its reason, only shrink.
 export LC_ALL=C
-A=environment-allowlist.txt
+A=scripts-check/environment-variable-reads-allowed.txt
 F=$(mktemp)
 L=$(mktemp)
 find . \( -path '*/vendor' -o -path ./.git -o -path ./.claude -o -path './t*-cx-command-*' -o -path './t*-cx-tools-*' \) -prune -o -name '*.go' ! -name '*_test.go' -print |
 	xargs grep -H -E '(^|[^A-Za-z0-9_.])os\.(Getenv|LookupEnv|Environ)\(' | grep -v -E '^[^:]*:[[:space:]]*//' |
 	cut -d: -f1 | sed 's#^\./##' | sort | uniq -c | awk '{print $2 ":" $1}' >"$F"
 rc=0
-awk 'NF < 2 { print "environment-allowlist.txt entry without a reason: " $0; bad = 1 } END { exit bad }' "$A" || rc=1
+awk 'NF < 2 { print "scripts-check/environment-variable-reads-allowed.txt entry without a reason: " $0; bad = 1 } END { exit bad }' "$A" || rc=1
 cut -d' ' -f1 "$A" | sort >"$L"
 comm -23 "$F" "$L" | while read -r l; do echo "environment read in a library package, resolve it in the command and pass it in: $l"; done
 comm -13 "$F" "$L" | while read -r l; do echo "changed or fixed, update $A: $l"; done

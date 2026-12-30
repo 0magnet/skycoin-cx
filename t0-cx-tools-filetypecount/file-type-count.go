@@ -1,6 +1,6 @@
 // Command filetypecount prints the path of every Go file of a tier folder
 // that declares two or more package level types, one per line.
-// check-file-types.sh compares the output with file-types-allowlist.txt.
+// scripts-check/go-file-one-type-check.sh compares the output with scripts-check/go-file-one-type-allowed.txt.
 package main
 
 import (

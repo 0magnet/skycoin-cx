@@ -1160,7 +1160,7 @@ built or loaded, never per instruction.
 
 The old loop still reads compiler records. Each field it reads that is a
 slice, map or pointer has a `// VIOLATION VMSIZE-nnn` comment, and
-`make check-vmsize` fails when the comments and `vmsize-codes.txt` differ,
+`make check-variable-size-fields` fails when the comments and `scripts-check/variable-size-fields-codes.txt` differ,
 so the list only shrinks. A code closes when the old loop stops reading the
 field or the program runs on vm.
 

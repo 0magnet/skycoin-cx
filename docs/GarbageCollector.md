@@ -7,7 +7,7 @@ The collector runs as a tick of the main loop and sees only a root table and
 the heap. This document lists every place that reaches it, shows how the
 packages depend on each other, and describes the tick and its interface.
 Each reach carries a two line `GCREACH:` comment in the code, and `make
-check-gcreach` fails when a new one appears without it. See #485.
+check-garbage-collector-access` fails when a new one appears without it. See #485.
 
 ## The collector
 
@@ -45,7 +45,7 @@ t3-cx-core-ast/garbage-collector-type-cache.go turn the globals and each functio
 `ListOfPointers` into `CollectionRoot`s, cached in `Heap.Types`.
 `GarbageCollectorPrepare` builds them for the globals and every function
 before the run. `make
-check-gcreach` fails when any package but t3-cx-core-ast imports t2-cx-core-gc.
+check-garbage-collector-access` fails when any package but t3-cx-core-ast imports t2-cx-core-gc.
 
 ### The tick
 
@@ -171,12 +171,12 @@ the pressure limit and the resize after a collection on the machine fields
 | t5-cx-library-core, the opcode switch | yes | no. It hands the operands to the handlers |
 | t6-cx-command-programrun, the executor | yes | through the old loop, and the collector it gives vm |
 
-`make check-gcreach` fails when t2-cx-runtime-ir or t3-cx-runtime-vm imports
+`make check-garbage-collector-access` fails when t2-cx-runtime-ir or t3-cx-runtime-vm imports
 t3-cx-core-ast or t2-cx-core-gc.
 
 ## Reach list
 
-Lines are as of this document. Regenerate them with `./check-gcreach.sh -l`.
+Lines are as of this document. Regenerate them with `./scripts-check/garbage-collector-access-check.sh -l`.
 
 ### The tick and the collector
 
@@ -312,7 +312,7 @@ the collector between steps.
 - Only t3-cx-core-ast may import t2-cx-core-gc. The old loop, t4-cx-runtime-opcodes, t5-cx-library-fileopcodes,
   t4-cx-library-regexp, t4-cx-library-netopcodes and t5-cx-library-graphics still allocate through t3-cx-core-ast, which adds to
   the pressure but never collects. The vm and the IR base still reach nothing,
-  and `make check-gcreach` enforces both rules.
+  and `make check-garbage-collector-access` enforces both rules.
 
 ```
 t8-cx-command-cx, t7-cx-command-core
@@ -404,7 +404,7 @@ references and keep the tick to collect cycles. The lead decides.
 
 ## The check
 
-`make check-gcreach` runs [check-gcreach.sh](../check-gcreach.sh) as part of
+`make check-garbage-collector-access` runs [garbage-collector-access-check.sh](../scripts-check/garbage-collector-access-check.sh) as part of
 `make check`. It fails when
 
 - t2-cx-runtime-ir or t3-cx-runtime-vm imports t3-cx-core-ast or t2-cx-core-gc,

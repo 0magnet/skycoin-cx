@@ -36,5 +36,5 @@ table, then read the edges.
 - Skipped layer (R18). An edge from layer N to layer N minus 2 or lower inside one project.
 
 `go list -deps` gives the full closure of one package when a single chain
-needs tracing. `make check-tiers` checks the tier numbers of folder names,
+needs tracing. `make check-package-tiers` checks the tier numbers of folder names,
 which are a depth and not the R15 order number.

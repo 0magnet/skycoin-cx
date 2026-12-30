@@ -64,10 +64,10 @@ marked `confidence=low` is checked by hand before its test is removed.
 
 A kept test says its class by its name or its folder. A Go test is named
 `TestFunctional<Subject>`, `TestIntegration<Subject>` or
-`TestUnreachableAssert<Subject>`, so `go test -run TestIntegration` selects one class. `make check-test-names` runs
-[check-test-names.sh](../check-test-names.sh) on the Go tests of the tier
+`TestUnreachableAssert<Subject>`, so `go test -run TestIntegration` selects one class. `make check-go-test-names` runs
+[go-test-names-check.sh](../scripts-check/go-test-names-check.sh) on the Go tests of the tier
 folders, leaving out TestMain and the Benchmark, Fuzz and Example functions.
-The tests in [test-names-allowlist.txt](../test-names-allowlist.txt) are still
+The tests in [go-test-names-allowed.txt](../scripts-check/go-test-names-allowed.txt) are still
 to be renamed or removed, and the list only shrinks. A test that is a folder of fixtures or a
 CX program goes under `functional/` or `integration/` in its `<project>.test`
 or `tests` folder. The summary gives the layout proposed for each repository.

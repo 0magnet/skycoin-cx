@@ -16,7 +16,7 @@ const (
 	documentTableEnd   = "<!-- end of the generated part -->\n"
 )
 
-// documentClasses are the classes of host-codes.txt in the order of the page,
+// documentClasses are the classes of scripts-check/host-use-codes.txt in the order of the page,
 // each as its letter and its heading.
 var documentClasses = [][2]string{
 	{"H", "State"},
@@ -36,7 +36,7 @@ var documentClasses = [][2]string{
 // documentLayers are the parts of CX that the check reads.
 var documentLayers = []string{"core", "compiler", "runtime", "library", "host"}
 
-// documentStatusTexts says what each status of host-codes.txt means on the page.
+// documentStatusTexts says what each status of scripts-check/host-use-codes.txt means on the page.
 var documentStatusTexts = map[string]string{"open": "open", "host": "open, only has to move", "accepted": "stays", "removed": "removed"}
 
 // documentEffectTexts names what each effect letter breaks.
@@ -105,7 +105,7 @@ func documentTables(codes map[string]hostCode) []byte {
 	return b.Bytes()
 }
 
-// documentLayer returns the layer a file of host-codes.txt belongs to.
+// documentLayer returns the layer a file of scripts-check/host-use-codes.txt belongs to.
 func documentLayer(path string) string {
 	if match := folderPattern.FindStringSubmatch(path); match != nil {
 		return match[2]

@@ -85,7 +85,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgl1-mesa-dev libgl1-mesa-dri xorg-dev libopenal-dev xvfb
       - run: make vet-gui
-      - run: make check-strhot-gui
+      - run: make check-string-operations-in-run-loop-gui
       - run: make test-gui
 
   build-wasm:

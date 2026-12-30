@@ -3,7 +3,7 @@
 The modules outside the Go standard library that cx imports, written by
 `make dependencies` from `go list` for linux/amd64. `make check` fails when
 this file is out of date or when cx needs cgo. The reason of each module is in
-dependencies-reasons.txt.
+scripts-check/module-dependencies-reasons.txt.
 
 A package is on the compiler path when t5-cx-compiler-fullparsing imports it,
 and on the executor path for t7-cx-command-core, the bare executor of cx build.

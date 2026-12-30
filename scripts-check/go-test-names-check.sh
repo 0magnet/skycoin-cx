@@ -2,10 +2,10 @@
 # Checks the test name rule of docs/Testing.md. A Go test in a tier folder is
 # named TestFunctional<Subject>, TestIntegration<Subject> or TestUnreachableAssert<Subject>.
 # TestMain and the Benchmark, Fuzz and Example functions are not checked. The
-# tests listed in test-names-allowlist.txt are still to be renamed or removed,
+# tests listed in scripts-check/go-test-names-allowed.txt are still to be renamed or removed,
 # and the list only shrinks.
 export LC_ALL=C
-A=test-names-allowlist.txt
+A=scripts-check/go-test-names-allowed.txt
 F=$(mktemp)
 find . -path './t[0-9]*-*/*_test.go' | sed 's#^\./##' | sort | xargs awk '
 /^func Test[A-Za-z0-9_]*\(/ {

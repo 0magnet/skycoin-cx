@@ -26,7 +26,7 @@ var strhotFixtureFiles = map[string]string{
 
 go 1.24
 `,
-	"strhot-codes.txt": `# code CLASS STATUS file function
+	"scripts-check/string-operations-in-run-loop-codes.txt": `# code CLASS STATUS file function
 STRHOT-001 P open t4-cx-runtime-opcodes/op.go coded
 STRHOT-002 O open t4-cx-runtime-opcodes/op.go line
 STRHOT-003 E open t4-cx-runtime-opcodes/op.go gone
@@ -195,10 +195,10 @@ t4-cx-runtime-opcodes/op.go:24: plain: maplookup on the run path without a STRHO
 t4-cx-runtime-opcodes/op.go:25: plain: fmt on the run path without a STRHOT code
 t4-cx-runtime-opcodes/op.go:26: plain: strings on the run path without a STRHOT code
 t4-cx-runtime-opcodes/op.go:28: plain: errors on the run path without a STRHOT code
-t4-cx-runtime-opcodes/op.go:40: STRHOT-002 says class "E", strhot-codes.txt O
+t4-cx-runtime-opcodes/op.go:40: STRHOT-002 says class "E", scripts-check/string-operations-in-run-loop-codes.txt O
 t4-cx-runtime-opcodes/op.go:51-53: github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes.reportedText: a STRHOT reporter takes a string parameter
-STRHOT-003 has no site on the run path, mark it removed in strhot-codes.txt
-STRHOT-007 has no site on the run path, mark it removed in strhot-codes.txt
+STRHOT-003 has no site on the run path, mark it removed in scripts-check/string-operations-in-run-loop-codes.txt
+STRHOT-007 has no site on the run path, mark it removed in scripts-check/string-operations-in-run-loop-codes.txt
 12 string operation lines on the run path, open codes I 0, O 1, P 1, E 1, B 0, boundary codes 1
 `
 	cases := []struct {
@@ -218,11 +218,11 @@ t4-cx-runtime-opcodes/op.go:24: plain: maplookup on the run path without a STRHO
 t4-cx-runtime-opcodes/op.go:25: plain: fmt on the run path without a STRHOT code
 t4-cx-runtime-opcodes/op.go:26: plain: strings on the run path without a STRHOT code
 t4-cx-runtime-opcodes/op.go:28: plain: errors on the run path without a STRHOT code
-t4-cx-runtime-opcodes/op.go:40: STRHOT-002 says class "E", strhot-codes.txt O
+t4-cx-runtime-opcodes/op.go:40: STRHOT-002 says class "E", scripts-check/string-operations-in-run-loop-codes.txt O
 t4-cx-runtime-opcodes/op.go:51-53: github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes.reportedText: a STRHOT reporter takes a string parameter
-STRHOT-003 has no site on the run path, mark it removed in strhot-codes.txt
-STRHOT-006 has no site on the run path, mark it removed in strhot-codes.txt
-STRHOT-007 has no site on the run path, mark it removed in strhot-codes.txt
+STRHOT-003 has no site on the run path, mark it removed in scripts-check/string-operations-in-run-loop-codes.txt
+STRHOT-006 has no site on the run path, mark it removed in scripts-check/string-operations-in-run-loop-codes.txt
+STRHOT-007 has no site on the run path, mark it removed in scripts-check/string-operations-in-run-loop-codes.txt
 13 string operation lines on the run path, open codes I 0, O 2, P 1, E 1, B 0, boundary codes 2
 `},
 		{[]string{"-l"}, 0, `	t4-cx-runtime-opcodes/op.go:13	OpPlain	strarg

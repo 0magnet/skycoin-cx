@@ -1,6 +1,6 @@
 // Command packagestate lists the package variables of the core, the runtime and the
 // libraries that hold state, which belongs in the state struct of a run, see
-// docs/RunState.md. It compares them with package-state-allowlist.txt, which
+// docs/RunState.md. It compares them with scripts-check/package-level-variables-allowed.txt, which
 // must only shrink.
 package main
 
@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-const allowlistFileName = "package-state-allowlist.txt"
+const allowlistFileName = "scripts-check/package-level-variables-allowed.txt"
 
 func main() {
 	variables, err := StateVariablesFind(".")
