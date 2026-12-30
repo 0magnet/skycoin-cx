@@ -1,28 +1,47 @@
 package main
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
-// NameCheckOpcodeForeignPackages keep the names of OpenGL, GLFW and OpenAL, which their
-// programs and documents use. builtin holds the operators and the statements of CX.
-var NameCheckOpcodeForeignPackages = map[NamePackageName]bool{"gl": true, "glfw": true, "al": true, "builtin": true}
+// NameCheckOpcodeUncheckedPackages keep their names. gl, glfw and al have those of OpenGL, GLFW and
+// OpenAL. builtin and the types hold the operators and the statements of CX, which have no object.
+var NameCheckOpcodeUncheckedPackages = map[NamePackageName]bool{
+	"gl": true, "glfw": true, "al": true, "builtin": true, "bool": true, "ptr": true,
+	"i8": true, "i16": true, "i32": true, "i64": true, "f32": true, "f64": true,
+	"ui8": true, "ui16": true, "ui32": true, "ui64": true,
+}
 
-// NameCheckOpcodeFindingReadFof returns why a function of a CX library breaks question Q7, the
-// verb last and then Fof or Fon, or has a word of rule R2, or "".
-func NameCheckOpcodeFindingReadFof(row NameRow) NameFindingText {
+// NameCheckOpcodeObjectPackages are the packages and types that are themselves the object of their
+// functions, so string.Concatenate starts with its verb.
+var NameCheckOpcodeObjectPackages = map[NamePackageName]bool{"string": true, "regexp.Regexp": true}
+
+// NameCheckFileNameEndFinding is the finding of a function that ends with Fof or Fon, rule R29.
+const NameCheckFileNameEndFinding NameFindingText = "Fof and Fon are ends of file names, C7"
+
+// NameCheckFileNameEndPresent reports whether the last of words is Fof or Fon.
+func NameCheckFileNameEndPresent(words []NameWordText) bool {
+	return len(words) > 0 && (words[len(words)-1] == "fof" || words[len(words)-1] == "fon")
+}
+
+// NameCheckOpcodeReadFinding returns why a function of a CX library breaks concept C7, the order
+// object, verb, information, or has a word of rule R2, or "".
+func NameCheckOpcodeReadFinding(row NameRow) NameFindingText {
 	// A command of a host ABI is an opcode too. Its row of the command table is checked.
-	if NameCheckOpcodeForeignPackages[row.NameRowPackage] || strings.HasPrefix(string(row.NameRowPackage), "cx-host-abi") {
+	if NameCheckOpcodeUncheckedPackages[row.NameRowPackage] || strings.HasPrefix(string(row.NameRowPackage), "cx-host-abi") {
 		return ""
 	}
 	functionName := strings.TrimPrefix(string(row.NameRowDeclaredName), string(row.NameRowPackage)+".")
 	words := NameWords(NameDeclaredIdentifier(functionName))
-	last := len(words) - 1
-	if last < 1 || (words[last] != "fof" && words[last] != "fon") {
-		return "no Fof or Fon at the end, Q7"
+	if NameCheckFileNameEndPresent(words) {
+		return NameCheckFileNameEndFinding
 	}
-	if !NameCheckOperationVerbCheckFof(words[last-1]) {
-		return NameFindingText(words[last-1] + " is not a verb, Q7 has the verb before Fof or Fon")
+	verbIndex := slices.IndexFunc(words, NameCheckOperationVerbCheckFof)
+	if verbIndex < 0 {
+		return "no verb, C7 has object, verb, information"
 	}
-	if last < 2 {
+	if verbIndex == 0 && !NameCheckOpcodeObjectPackages[row.NameRowPackage] {
 		return NameFindingText(words[0] + " does not say of what, Q1")
 	}
 	for _, word := range words {

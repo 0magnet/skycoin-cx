@@ -58,6 +58,12 @@ func Get() {}
 
 // WidgetLabelStringFormat ends with its verb, so R6 does not apply to it.
 func WidgetLabelStringFormat() {}
+
+// WidgetLabelStringFormatFof has the end of a file name.
+func WidgetLabelStringFormatFof() {}
+
+// WidgetLabelReadFof is a method with the end of a file name.
+func (widget Widget) widgetLabelReadFof() {}
 `
 
 func TestFunctionalNamesCheckRepresentationAndGenericName(test *testing.T) {
@@ -73,6 +79,8 @@ name breaks the Naming section of AGENTS.md, rename it: t0-cx-tools-demo/demo.go
 name breaks the Naming section of AGENTS.md, rename it: t0-cx-tools-demo/demo.go|field|Widget|Size  (representation size, R6 takes Count or Bytes)
 name breaks the Naming section of AGENTS.md, rename it: t0-cx-tools-demo/demo.go|field|Widget|Timeout  (representation timeout, R6 takes a unit, Seconds or Milliseconds)
 name breaks the Naming section of AGENTS.md, rename it: t0-cx-tools-demo/demo.go|function||Get  (generic name Get)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-tools-demo/demo.go|function||WidgetLabelStringFormatFof  (Fof and Fon are ends of file names, C7)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-tools-demo/demo.go|method|Widget|widgetLabelReadFof  (Fof and Fon are ends of file names, C7)
 0 allowlisted names
 `
 	if exitCode != 1 || output != want {
