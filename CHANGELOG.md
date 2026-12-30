@@ -24,6 +24,7 @@
 - Needs action for Go programs that embed CX: the 38 fields of a run move from `ast.CXProgram` into `ast.CxIrRun`, its field `ProgramRun`, such as `prgrm.ProgramRun.CxIrRunFileSystem` for `prgrm.ProgramFileSystem` and `prgrm.ProgramRun.CxIrRunCallStack` for `prgrm.CallStack`. The unused `ProgramError` is gone.
 - One compiled program can have several runs at the same time. `ast.CXProgramRunMakeFon` gives a run its own memory, stack, heap and call stack. Needs action for Go programs that embed CX: `CXProgram.Memory` is nil until the program runs. `ProgramMemoryBytesMakeFof` reads the bytes that the compile wrote and `ProgramMemoryBytesWriteFon` writes them.
 - Needs action for a chain that stores a program after a run as its state, such as cx-chain: a run no longer writes the current function into its package, and on the old loop not the current package into the program. The bytes of a program stored after a run can differ from those of an older cx, so all nodes of a chain take this version together. A program file of an older cx still loads.
+- An open file of a sandbox reads and writes at an offset. Needs action for Go programs with a file system of their own: `filetable.HostOpenFile` has the new methods `ReadAt` and `WriteAt`, which leave the position of the file, as those of `*os.File` do.
 
 #### Language
 

@@ -230,7 +230,7 @@ var NameCheckVerbs = map[NameWordText]bool{
 // generated parser calls, which keep their Go name.
 var NameCheckInterfaceMethods = map[NameDeclaredIdentifier]bool{
 	"String": true, "Error": true, "Unwrap": true, "Is": true, "As": true,
-	"Read": true, "Write": true, "Close": true, "Seek": true, "Format": true,
+	"Read": true, "ReadAt": true, "Write": true, "WriteAt": true, "Close": true, "Seek": true, "Format": true,
 	"MarshalBinary": true, "UnmarshalBinary": true, "MarshalJSON": true,
 	"UnmarshalJSON": true, "MarshalText": true, "UnmarshalText": true,
 	"Len": true, "Less": true, "Swap": true, "Lex": true, "ReadByte": true,
