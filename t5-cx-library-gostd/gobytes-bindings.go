@@ -268,7 +268,6 @@ func opGobytesBufferReadRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs
 }
 
 // opGobytesBufferReadString is bytes.Buffer.ReadString, func(delim byte) (line string, err error).
-// VIOLATION STRHOT-482: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesBufferReadString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*bytes.Buffer)
 	if !found0 {
@@ -292,7 +291,6 @@ func opGobytesBufferReset(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGobytesBufferString is bytes.Buffer.String, func() string.
-// VIOLATION STRHOT-483: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesBufferString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*bytes.Buffer)
 	if !found0 {
@@ -376,7 +374,6 @@ func opGobytesBufferWriteRune(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 }
 
 // opGobytesBufferWriteString is bytes.Buffer.WriteString, func(s string) (n int, err error).
-// VIOLATION STRHOT-484: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesBufferWriteString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*bytes.Buffer)
 	if !found0 {
@@ -435,7 +432,6 @@ func opGobytesContains(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 }
 
 // opGobytesContainsAny is bytes.ContainsAny, func(b []byte, chars string) bool.
-// VIOLATION STRHOT-438: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesContainsAny(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -543,7 +539,6 @@ func opGobytesEqualFold(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGobytesErrTooLargeError is bytes.ErrTooLarge.Error, func() string.
-// VIOLATION STRHOT-439: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesErrTooLargeError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bytes.ErrTooLarge.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
@@ -601,7 +596,6 @@ func opGobytesIndex(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CX
 }
 
 // opGobytesIndexAny is bytes.IndexAny, func(s []byte, chars string) int.
-// VIOLATION STRHOT-440: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesIndexAny(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -662,7 +656,6 @@ func opGobytesLastIndex(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGobytesLastIndexAny is bytes.LastIndexAny, func(s []byte, chars string) int.
-// VIOLATION STRHOT-441: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesLastIndexAny(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -715,7 +708,6 @@ func opGobytesNewBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGobytesNewBufferString is bytes.NewBufferString, func(s string) *Buffer.
-// VIOLATION STRHOT-485: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesNewBufferString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := bytes.NewBufferString(input0)
@@ -998,7 +990,6 @@ func opGobytesToValidUTF8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGobytesTrim is bytes.Trim, func(s []byte, cutset string) []byte.
-// VIOLATION STRHOT-442: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesTrim(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -1021,7 +1012,6 @@ func opGobytesTrimFunc(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 }
 
 // opGobytesTrimLeft is bytes.TrimLeft, func(s []byte, cutset string) []byte.
-// VIOLATION STRHOT-443: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesTrimLeft(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -1054,7 +1044,6 @@ func opGobytesTrimPrefix(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 }
 
 // opGobytesTrimRight is bytes.TrimRight, func(s []byte, cutset string) []byte.
-// VIOLATION STRHOT-444: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobytesTrimRight(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceUI8Read(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))

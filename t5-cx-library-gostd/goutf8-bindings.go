@@ -48,7 +48,6 @@ func opGoutf8DecodeLastRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 }
 
 // opGoutf8DecodeLastRuneInString is utf8.DecodeLastRuneInString, func(s string) (r rune, size int).
-// VIOLATION STRHOT-515: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoutf8DecodeLastRuneInString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := utf8.DecodeLastRuneInString(input0)
@@ -66,7 +65,6 @@ func opGoutf8DecodeRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGoutf8DecodeRuneInString is utf8.DecodeRuneInString, func(s string) (r rune, size int).
-// VIOLATION STRHOT-516: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoutf8DecodeRuneInString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := utf8.DecodeRuneInString(input0)
@@ -92,7 +90,6 @@ func opGoutf8FullRune(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.
 }
 
 // opGoutf8FullRuneInString is utf8.FullRuneInString, func(s string) bool.
-// VIOLATION STRHOT-517: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoutf8FullRuneInString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := utf8.FullRuneInString(input0)
@@ -108,7 +105,6 @@ func opGoutf8RuneCount(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast
 }
 
 // opGoutf8RuneCountInString is utf8.RuneCountInString, func(s string) (n int).
-// VIOLATION STRHOT-518: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoutf8RuneCountInString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := utf8.RuneCountInString(input0)
@@ -166,7 +162,6 @@ func vmGoutf8ValidRune(memory []byte, block uint32) {
 }
 
 // opGoutf8ValidString is utf8.ValidString, func(s string) bool.
-// VIOLATION STRHOT-519: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoutf8ValidString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := utf8.ValidString(input0)

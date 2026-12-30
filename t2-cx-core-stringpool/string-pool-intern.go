@@ -34,7 +34,6 @@ func stringPoolGidOf(slot uint32) StringGid {
 }
 
 // stringPoolGidReport ends run, because gid names none of the slots strings.
-// STRHOT REPORTER: builds the assert text from the integers, #412.
 //
 //go:noinline
 func stringPoolGidReport(run *assert.RunInvariantState, gid StringGid, slots int) {
@@ -52,7 +51,6 @@ func stringPoolGidReport(run *assert.RunInvariantState, gid StringGid, slots int
 
 // stringPoolInternFrozenReport asserts the StringPoolIntern of text on a
 // frozen pool.
-// STRHOT REPORTER: builds the assert text from the bytes, #412.
 //
 //go:noinline
 func stringPoolInternFrozenReport(run *assert.RunInvariantState, text []byte) {
@@ -61,7 +59,6 @@ func stringPoolInternFrozenReport(run *assert.RunInvariantState, text []byte) {
 
 // stringPoolFullReport asserts a pool that holds slots strings in an arena
 // of arenaSizeBytes bytes and has no room for one more.
-// STRHOT REPORTER: builds the assert text from the integers, #412.
 //
 //go:noinline
 func stringPoolFullReport(run *assert.RunInvariantState, slots int, arenaSizeBytes int) {

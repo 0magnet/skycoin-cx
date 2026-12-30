@@ -266,7 +266,6 @@ var cxglFloatExtensionsCore = map[string]bool{
 	"OES_texture_float_linear": true,
 }
 
-// VIOLATION STRHOT-514: B, GL names its extensions in C strings, compared with the name the program gave, #412.
 // cxglGetExtension is true for the WebGL names of features that are core
 // in OpenGL 3.0, and for a name in GL_EXTENSIONS, with or without GL_.
 func cxglGetExtension(extensionNameBytes []byte) bool {
@@ -293,7 +292,6 @@ func cxglBufferBytesRead(target uint32, offset int, bufferBytes []uint8) {
 	gl.GetBufferSubData(target, offset, len(bufferBytes), SliceUI8ToPtr(bufferBytes))
 }
 
-// VIOLATION STRHOT-513: B, glTransformFeedbackVaryings takes the names as NUL terminated C strings, #412.
 func cxglTransformFeedbackVaryings(program uint32, varyings []string, bufferMode uint32) {
 	if len(varyings) == 0 {
 		gl.TransformFeedbackVaryings(program, 0, nil, bufferMode)

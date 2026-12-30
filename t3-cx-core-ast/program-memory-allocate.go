@@ -198,7 +198,6 @@ func HeapOutOfMemory(prgrm *CXProgram, request uint64) {
 // after the allocation, which may give prgrm a new Memory.
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-// VIOLATION STRHOT-281: B, only the boundary opcodes use Go strings, #412.
 func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.CxMemoryAddress {
 	objectSizeBytes := valuetypes.ObjectHeaderSizeBytes + valuetypes.IntToPtrCast(len(text))
 	heapObjectAddress := SequenceAllocate(prgrm, objectSizeBytes)
@@ -214,7 +213,6 @@ func StrAllocate(prgrm *CXProgram, text valuetypes.StrText) valuetypes.CxMemoryA
 // at address. Nothing collects inside it, so address stays valid.
 // GCREACH: allocates through SequenceAllocate, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-// VIOLATION STRHOT-282: B, only the boundary opcodes use Go strings, #412.
 func StrAllocateAt(prgrm *CXProgram, address valuetypes.CxMemoryAddress, text valuetypes.StrText) {
 	if heapObjectAddress := StrAllocate(prgrm, text); heapObjectAddress != 0 || len(text) == 0 {
 		valuetypes.PtrWrite(prgrm.Memory, address, heapObjectAddress)

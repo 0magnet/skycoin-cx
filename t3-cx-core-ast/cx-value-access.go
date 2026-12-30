@@ -71,7 +71,6 @@ func (cxValue *CXValue) BytesGet(prgrm *CXProgram) []byte {
 	return valuetypes.SliceByteGet(prgrm.Memory, cxValue.Offset, cxValue.SizeBytes)
 }
 
-// VIOLATION STRHOT-029: B, only the boundary opcodes use Go strings, #412.
 // VIOLATION VMALLOC-003: a Go string copy of a str, for the boundary opcodes only, #407.
 func (cxValue *CXValue) StrGet(prgrm *CXProgram) valuetypes.StrText {
 	return valuetypes.StrRead(prgrm.Memory, cxValue.Offset)
@@ -238,7 +237,6 @@ func (cxValue *CXValue) BytesSet(prgrm *CXProgram, newValue []byte) {
 
 // GCREACH: allocates a str object, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
-// VIOLATION STRHOT-030: B, only the boundary opcodes use Go strings, #412.
 func (cxValue *CXValue) StrSet(prgrm *CXProgram, newValue valuetypes.StrText) {
 	StrAllocateAt(prgrm, cxValue.Offset, newValue)
 }

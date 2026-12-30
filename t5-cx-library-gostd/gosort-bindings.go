@@ -99,7 +99,6 @@ func opGosortSearchInts(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGosortSearchStrings is sort.SearchStrings, func(a []string, x string) int.
-// VIOLATION STRHOT-473: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGosortSearchStrings(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceStrRead(prgrm, &inputs[0])
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -109,7 +108,6 @@ func opGosortSearchStrings(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs [
 }
 
 // opGosortStrings is sort.Strings, func(x []string).
-// VIOLATION STRHOT-474: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGosortStrings(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceStrRead(prgrm, &inputs[0])
 	sort.Strings(input0)
@@ -117,7 +115,6 @@ func opGosortStrings(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 }
 
 // opGosortStringsAreSorted is sort.StringsAreSorted, func(x []string) bool.
-// VIOLATION STRHOT-475: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGosortStringsAreSorted(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceStrRead(prgrm, &inputs[0])
 	output0 := sort.StringsAreSorted(input0)

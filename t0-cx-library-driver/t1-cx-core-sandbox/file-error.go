@@ -16,7 +16,6 @@ type FileError struct {
 }
 
 // FileErrorTextOf returns the text of the failure of the path in cxProgramFilePathText.
-// VIOLATION STRHOT-358: B, the failure text for the file log and for callers that print it, #412.
 func (fileError *FileError) FileErrorTextOf(pathText []byte) FileErrorReportText {
 	switch fileError.FileErrorReason {
 	case FilePathReasonNone:

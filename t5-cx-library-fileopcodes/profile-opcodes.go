@@ -57,7 +57,6 @@ func OpStopProfile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 // the standard error of prgrm: the refused path in pathBytes, the failed
 // file call or the Go
 // error of starting or stopping it.
-// VIOLATION STRHOT-359: B, Go gives the profile failure only as error text, printed to the standard error of the program, #412.
 func osProfileFailurePrint(prgrm *ast.CXProgram, fileError *sandbox.FileError, pathBytes []byte, failure error, starting bool) {
 	switch {
 	case fileError != nil:

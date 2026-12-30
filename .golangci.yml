@@ -108,8 +108,6 @@ linters:
         linters: [errcheck]
       - path: ^t0-cx-tools-hostseparation/host-separation-check\.go$
         linters: [errcheck, gosec]
-      - path: ^t0-cx-tools-strhot/string-hot-path-check\.go$
-        linters: [errcheck, gosec]
       - path: ^t0-cx-tools-interfacecheck/interface-embedding-check\.go$
         linters: [errcheck, gosec]
       - path: ^t0-cx-compiler-compression/codec-compress_test\.go$

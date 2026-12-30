@@ -35,7 +35,6 @@ func OpGlfwGetCursorPos(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 	outputs[1].F64Set(prgrm, y)
 }
 
-// VIOLATION STRHOT-170: B, hands the window title to GLFW, #432.
 func OpGlfwCreateWindow(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	window, err := glfw.CreateWindow(int(inputs[0].I32Get(prgrm)), int(inputs[1].I32Get(prgrm)),
 		stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[2])), nil, nil)

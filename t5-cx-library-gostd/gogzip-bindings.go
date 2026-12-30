@@ -30,14 +30,12 @@ func gogzipFunctions() []extension.RegisteredFunctionDefinition {
 }
 
 // opGogzipErrChecksumError is gzip.ErrChecksum.Error, func() string.
-// VIOLATION STRHOT-565: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGogzipErrChecksumError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := gzip.ErrChecksum.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGogzipErrHeaderError is gzip.ErrHeader.Error, func() string.
-// VIOLATION STRHOT-566: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGogzipErrHeaderError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := gzip.ErrHeader.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))

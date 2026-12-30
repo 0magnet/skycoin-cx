@@ -35,7 +35,6 @@ func (prgrm *CXProgram) CXProgramNameBytes(gid stringpool.StringGid) []byte {
 
 // CXProgramNameText returns a name as text that views the pool, for boundary
 // code. It does not allocate.
-// VIOLATION STRHOT-284: B, name text for compiler code run by an opcode, #412.
 func (prgrm *CXProgram) CXProgramNameText(gid stringpool.StringGid) CXNameText {
 	return CXNameText(prgrm.CxIrState.StringPool.StringPoolText(gid))
 }
@@ -60,7 +59,6 @@ func (prgrm *CXProgram) CXProgramSourceFileIntern(path CXSourceFilePathText) Sou
 
 // CXProgramSourceFileText returns the path of a source file as text that
 // views the pool, for diagnostics, printing and the serializer.
-// VIOLATION STRHOT-285: E, error or assert text, built on a failure branch only, #412.
 func (prgrm *CXProgram) CXProgramSourceFileText(gid SourceFileGid) CXSourceFilePathText {
 	return CXSourceFilePathText(prgrm.CxIrState.StringPool.StringPoolText(prgrm.CxIrState.SourceFileMng.SourceFilePath(gid)))
 }

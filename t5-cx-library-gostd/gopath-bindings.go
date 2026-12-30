@@ -23,7 +23,6 @@ func gopathFunctions() []extension.RegisteredFunctionDefinition {
 }
 
 // opGopathBase is path.Base, func(path string) string.
-// VIOLATION STRHOT-520: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathBase(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := path.Base(input0)
@@ -31,7 +30,6 @@ func opGopathBase(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 }
 
 // opGopathClean is path.Clean, func(path string) string.
-// VIOLATION STRHOT-521: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathClean(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := path.Clean(input0)
@@ -39,7 +37,6 @@ func opGopathClean(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 }
 
 // opGopathDir is path.Dir, func(path string) string.
-// VIOLATION STRHOT-522: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathDir(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := path.Dir(input0)
@@ -47,14 +44,12 @@ func opGopathDir(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 }
 
 // opGopathErrBadPatternError is path.ErrBadPattern.Error, func() string.
-// VIOLATION STRHOT-523: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathErrBadPatternError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := path.ErrBadPattern.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGopathExt is path.Ext, func(path string) string.
-// VIOLATION STRHOT-524: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathExt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := path.Ext(input0)
@@ -62,7 +57,6 @@ func opGopathExt(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 }
 
 // opGopathIsAbs is path.IsAbs, func(path string) bool.
-// VIOLATION STRHOT-525: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathIsAbs(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0 := path.IsAbs(input0)
@@ -70,7 +64,6 @@ func opGopathIsAbs(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 }
 
 // opGopathJoin is path.Join, func(elem ...string) string.
-// VIOLATION STRHOT-526: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathJoin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := sliceStrRead(prgrm, &inputs[0])
 	output0 := path.Join(input0...)
@@ -79,7 +72,6 @@ func opGopathJoin(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 }
 
 // opGopathMatch is path.Match, func(pattern string, name string) (matched bool, err error).
-// VIOLATION STRHOT-527: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathMatch(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	input1 := string(inputs[1].StrBytesGet(prgrm))
@@ -89,7 +81,6 @@ func opGopathMatch(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 }
 
 // opGopathSplit is path.Split, func(path string) (dir string, file string).
-// VIOLATION STRHOT-528: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGopathSplit(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0 := string(inputs[0].StrBytesGet(prgrm))
 	output0, output1 := path.Split(input0)

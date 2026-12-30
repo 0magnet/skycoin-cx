@@ -104,42 +104,36 @@ func opGoioDiscardWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []as
 }
 
 // opGoioEOFError is io.EOF.Error, func() string.
-// VIOLATION STRHOT-546: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoioEOFError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := io.EOF.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGoioErrClosedPipeError is io.ErrClosedPipe.Error, func() string.
-// VIOLATION STRHOT-547: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoioErrClosedPipeError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := io.ErrClosedPipe.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGoioErrNoProgressError is io.ErrNoProgress.Error, func() string.
-// VIOLATION STRHOT-548: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoioErrNoProgressError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := io.ErrNoProgress.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGoioErrShortBufferError is io.ErrShortBuffer.Error, func() string.
-// VIOLATION STRHOT-549: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoioErrShortBufferError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := io.ErrShortBuffer.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGoioErrShortWriteError is io.ErrShortWrite.Error, func() string.
-// VIOLATION STRHOT-550: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoioErrShortWriteError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := io.ErrShortWrite.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGoioErrUnexpectedEOFError is io.ErrUnexpectedEOF.Error, func() string.
-// VIOLATION STRHOT-551: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoioErrUnexpectedEOFError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := io.ErrUnexpectedEOF.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
@@ -215,7 +209,6 @@ func opGoioTeeReader(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.C
 }
 
 // opGoioWriteString is io.WriteString, func(w Writer, s string) (n int, err error).
-// VIOLATION STRHOT-552: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGoioWriteString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(io.Writer)
 	if !found0 {

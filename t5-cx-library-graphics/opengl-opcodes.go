@@ -243,7 +243,6 @@ func hdrDecimal(field []byte) (int, bool) {
 	return sign * parsedInt, true
 }
 
-// VIOLATION STRHOT-197: E, prints why an HDR file does not decode and goes on without the texture, on a failure branch only, #432.
 func decodeHdr(file filetable.HostOpenFile) (pixelBytes []byte, i32Width int32, i32Height int32) {
 	pixelBytes = nil
 	i32Width = 0
@@ -914,7 +913,6 @@ func objectCountSupported(prgrm *ast.CXProgram, count int32) bool {
 }
 
 // glCallMissingReport raises the runtime error of gl.Lightfv, which no build has.
-// STRHOT REPORTER: names the call in the error that ends the program, #412.
 func glCallMissingReport(prgrm *ast.CXProgram) {
 	ast.RuntimeFaultRaise(prgrm, "gl.Lightfv")
 }

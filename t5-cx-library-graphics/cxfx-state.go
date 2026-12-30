@@ -36,14 +36,12 @@ var cxfxState CxfxHostState
 
 // cxfxTableIndexAssertFailure ends the run for an index out of its table's
 // range or naming a freed or never created slot.
-// STRHOT REPORTER: builds the assert text of a bad index from the integers, #412.
 func cxfxTableIndexAssertFailure(run *assert.RunInvariantState, kind CxfxTableCode, tableIndex int32) {
 	var names = [...]string{"window", "font", "texture pixels", "gif", "callback"}
 	assert.RunInvariantTrue(run, false, assert.ViolationText(fmt.Sprintf("cxfx %s handle %d is out of range, freed or never created", names[kind], tableIndex)))
 }
 
 // cxfxTableFullAssertFailure ends the run when a table has no free slot.
-// STRHOT REPORTER: builds the assert text of a full table from the integers, #412.
 func cxfxTableFullAssertFailure(run *assert.RunInvariantState, kind CxfxTableCode, count int) {
 	var names = [...]string{"window", "font", "texture pixels", "gif", "callback"}
 	assert.RunInvariantTrue(run, false, assert.ViolationText(fmt.Sprintf("cxfx %s table is full, it holds %d", names[kind], count)))

@@ -85,7 +85,6 @@ func OpGlBufferBytesRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 
 // OpGlTransformFeedbackVaryings is gl.TransformFeedbackVaryings(program,
 // varyings, bufferMode), with the names of the varyings as a []str.
-// VIOLATION STRHOT-512: B, GL takes the names as C or JavaScript strings, copied from program memory, #412.
 func OpGlTransformFeedbackVaryings(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	slice := inputs[1].PtrGet(prgrm)
 	count := len(ast.SliceElementsGet(prgrm, slice, valuetypes.PointerSizeBytes)) / int(valuetypes.PointerSizeBytes)

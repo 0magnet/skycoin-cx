@@ -132,7 +132,6 @@ func (machine *CxIrVirtualMachine) strParse(op ir.CxIrOpcode, a uint32, c uint32
 			wI64(mem, c, parsedInt)
 		}
 	default:
-		// VIOLATION STRHOT-577: B, strconv.ParseFloat takes a string, a view of the program bytes, #412.
 		parsedFloat, err := strconv.ParseFloat(unsafe.String(unsafe.SliceData(strText), len(strText)), 64)
 		if parsed = err == nil; parsed {
 			wF64(mem, c, parsedFloat)

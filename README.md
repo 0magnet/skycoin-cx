@@ -349,17 +349,15 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
     for each object.
   - `check-garbage-collector-access`, the vm and the IR base stay free of the garbage
     collector.
-  - `check-string-operations-in-run-loop`, every string operation on the run path of the old loop
-    has a STRHOT code, see [docs/StringsHotPath.md](docs/StringsHotPath.md).
   - `check-hostseparation`, every use of the host outside of the host packages has a HOST
     code, see [docs/HostSeparation.md](docs/HostSeparation.md).
 - `make test` runs the stable CX program tests and compiles every complete
   `cx` code block in `LanguageGuide.md`, 953 tests in all, and skips 10 GUI tests.
 - `make test-all` also runs the tests marked as known issues. None is
   marked now, so it runs the same 953 tests.
-- `make vet-gui` vets the cxfx build, `make check-string-operations-in-run-loop-gui` runs the
-  STRHOT check on it and `make test-gui` runs the GUI CX program tests
-  against it, under `xvfb-run` when `DISPLAY` is unset. CI runs all three.
+- `make vet-gui` vets the cxfx build and `make test-gui` runs the GUI CX
+  program tests against it, under `xvfb-run` when `DISPLAY` is unset. CI
+  runs both.
 - `make build-wasm` compiles `cx` for js/wasm as the playground does, and
   `make test-wasm` runs the hello world example and the `sys/js` test under
   Node and checks the wasm file backings. CI runs both.

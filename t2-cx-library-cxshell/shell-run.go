@@ -47,7 +47,6 @@ func CommandNames() []CommandName {
 // ShellScriptExecuteFon runs script and returns its exit code. A script that does not parse,
 // or that uses something cxshell refuses, writes why to the standard error
 // and returns ExitCodeRefused without running.
-// VIOLATION STRHOT-371: B, the shell script, paths and output are Go strings inside websh, #412.
 func ShellScriptExecuteFon(ctx context.Context, script ScriptText, options ShellScriptOptions) int {
 	if options.ShellScriptOptionsCommandBudget == 0 {
 		options.ShellScriptOptionsCommandBudget = CommandBudgetDefault
@@ -153,7 +152,6 @@ var variablesHost = map[shellVariableName]bool{"$": true, "PPID": true, "RANDOM"
 // refusalOf returns why cxshell refuses to run file, or "". Background jobs,
 // coprocesses, time, process substitution and the variables of
 // variablesHost depend on the host, its clock or a random source.
-// VIOLATION STRHOT-373: B, the shell script, paths and output are Go strings inside websh, #412.
 func refusalOf(file *syntax.File) refusalReasonText {
 	var refusal refusalReasonText
 	syntax.Walk(file, func(node syntax.Node) bool {
@@ -201,7 +199,6 @@ func refusalOf(file *syntax.File) refusalReasonText {
 
 // refusalArithmetic finds a bare name of variablesHost in arithmetic, where
 // it is read without a $.
-// VIOLATION STRHOT-374: B, the shell script, paths and output are Go strings inside websh, #412.
 func refusalArithmetic(node syntax.Node) refusalReasonText {
 	var refusal refusalReasonText
 	syntax.Walk(node, func(inner syntax.Node) bool {
@@ -215,7 +212,6 @@ func refusalArithmetic(node syntax.Node) refusalReasonText {
 
 // diagnosticWrite formats a message to the standard error. A failed write
 // is dropped, as there is nowhere left to report it.
-// VIOLATION STRHOT-375: B, the shell script, paths and output are Go strings inside websh, #412.
 func diagnosticWrite(writer io.Writer, format string, arguments ...any) {
 	if _, err := fmt.Fprintf(writer, format, arguments...); err != nil {
 		return

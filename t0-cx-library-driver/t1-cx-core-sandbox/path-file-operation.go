@@ -94,7 +94,6 @@ func rootCheck(fileSystem FileSystem, operation FileOperationCode) *FileError {
 }
 
 // FileOpen opens a program path for reading inside root.
-// VIOLATION STRHOT-272: B, the path to os.Root.Open as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func FileOpen(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.HostOpenFile, *FileError) {
 	if fileError := rootCheck(fileSystem, FileOperationOpen); fileError != nil {
@@ -111,7 +110,6 @@ func FileOpen(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.H
 }
 
 // FileCreate creates or truncates a program path inside root.
-// VIOLATION STRHOT-270: B, the path to os.Root.Create as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func FileCreate(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.HostOpenFile, *FileError) {
 	if fileError := rootCheck(fileSystem, FileOperationCreate); fileError != nil {
@@ -130,7 +128,6 @@ func FileCreate(fileSystem FileSystem, programPath CxProgramFilePath) (filetable
 // FileOpenReadWrite opens a program path inside root for
 // reading and writing at any offset, creating it when it does not exist and
 // keeping its content when it does.
-// VIOLATION STRHOT-349: B, the path to os.Root.OpenFile as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func FileOpenReadWrite(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.HostOpenFile, *FileError) {
 	if fileError := rootCheck(fileSystem, FileOperationOpenReadWrite); fileError != nil {
@@ -148,7 +145,6 @@ func FileOpenReadWrite(fileSystem FileSystem, programPath CxProgramFilePath) (fi
 
 // FileRemove removes a program path inside root, a file or an
 // empty directory. A symlink is removed itself, never what it points to.
-// VIOLATION STRHOT-350: B, the path to os.Root.Remove as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func FileRemove(fileSystem FileSystem, programPath CxProgramFilePath) *FileError {
 	if fileError := rootCheck(fileSystem, FileOperationRemove); fileError != nil {
@@ -165,7 +161,6 @@ func FileRemove(fileSystem FileSystem, programPath CxProgramFilePath) *FileError
 
 // DirectoryCreate creates the directory at a program path inside root and
 // every missing directory above it. An existing directory is no failure.
-// VIOLATION STRHOT-365: B, the path to os.Root.MkdirAll as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func DirectoryCreate(fileSystem FileSystem, programPath CxProgramFilePath) *FileError {
 	if fileError := rootCheck(fileSystem, FileOperationDirectoryCreate); fileError != nil {
@@ -182,7 +177,6 @@ func DirectoryCreate(fileSystem FileSystem, programPath CxProgramFilePath) *File
 
 // DirectoryRemove removes the file or directory at a program path inside
 // root and everything below it. It refuses the sandbox root itself.
-// VIOLATION STRHOT-366: B, the path to os.Root.RemoveAll as a view of pool bytes, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func DirectoryRemove(fileSystem FileSystem, programPath CxProgramFilePath) *FileError {
 	if fileError := rootCheck(fileSystem, FileOperationDirectoryRemove); fileError != nil {
@@ -211,7 +205,6 @@ func DirectoryRemove(fileSystem FileSystem, programPath CxProgramFilePath) *File
 // DirectoryList appends the names of the entries of the directory at a
 // program path inside root to dst, sorted, one per line, each ending in a
 // new line and a directory name in '/' before it.
-// VIOLATION STRHOT-367: B, the path to os.Root.Open as a view of pool bytes, and the entry names Go gives as strings, sorted and copied out, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func DirectoryList(dst []byte, fileSystem FileSystem, programPath CxProgramFilePath) ([]byte, *FileError) {
 	if fileError := rootCheck(fileSystem, FileOperationDirectoryList); fileError != nil {

@@ -66,63 +66,54 @@ func gobufioFunctions() []extension.RegisteredFunctionDefinition {
 }
 
 // opGobufioErrAdvanceTooFarError is bufio.ErrAdvanceTooFar.Error, func() string.
-// VIOLATION STRHOT-553: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrAdvanceTooFarError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrAdvanceTooFar.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrBadReadCountError is bufio.ErrBadReadCount.Error, func() string.
-// VIOLATION STRHOT-554: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrBadReadCountError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrBadReadCount.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrBufferFullError is bufio.ErrBufferFull.Error, func() string.
-// VIOLATION STRHOT-555: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrBufferFullError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrBufferFull.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrFinalTokenError is bufio.ErrFinalToken.Error, func() string.
-// VIOLATION STRHOT-556: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrFinalTokenError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrFinalToken.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrInvalidUnreadByteError is bufio.ErrInvalidUnreadByte.Error, func() string.
-// VIOLATION STRHOT-557: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrInvalidUnreadByteError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrInvalidUnreadByte.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrInvalidUnreadRuneError is bufio.ErrInvalidUnreadRune.Error, func() string.
-// VIOLATION STRHOT-558: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrInvalidUnreadRuneError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrInvalidUnreadRune.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrNegativeAdvanceError is bufio.ErrNegativeAdvance.Error, func() string.
-// VIOLATION STRHOT-559: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrNegativeAdvanceError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrNegativeAdvance.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrNegativeCountError is bufio.ErrNegativeCount.Error, func() string.
-// VIOLATION STRHOT-560: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrNegativeCountError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrNegativeCount.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
 }
 
 // opGobufioErrTooLongError is bufio.ErrTooLong.Error, func() string.
-// VIOLATION STRHOT-561: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioErrTooLongError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	output0 := bufio.ErrTooLong.Error()
 	outputs[0].StrBytesSet(prgrm, []byte(output0))
@@ -301,7 +292,6 @@ func opGobufioReaderReadSlice(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 }
 
 // opGobufioReaderReadString is bufio.Reader.ReadString, func(delim byte) (string, error).
-// VIOLATION STRHOT-562: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioReaderReadString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*bufio.Reader)
 	if !found0 {
@@ -470,7 +460,6 @@ func opGobufioScannerScan(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 }
 
 // opGobufioScannerText is bufio.Scanner.Text, func() string.
-// VIOLATION STRHOT-563: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioScannerText(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*bufio.Scanner)
 	if !found0 {
@@ -608,7 +597,6 @@ func opGobufioWriterWriteRune(prgrm *ast.CXProgram, inputs []ast.CXValue, output
 }
 
 // opGobufioWriterWriteString is bufio.Writer.WriteString, func(s string) (int, error).
-// VIOLATION STRHOT-564: B, the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md, #412.
 func opGobufioWriterWriteString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	input0, found0 := objectReferenceObject(prgrm, inputs[0].I32Get(prgrm)).(*bufio.Writer)
 	if !found0 {

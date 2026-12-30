@@ -22,7 +22,6 @@ func (fileLog *FileAccessLog) fileLogEnabled() bool {
 // fileLogPrint prints one line of the file log that os.FileAccessLogSetEnabled turns on: the
 // operation on cxProgramFilePathText in root, or its failure when fileError is not nil.
 // A writer that fails gets no more lines, as the log is advice.
-// VIOLATION STRHOT-357: B, the file log text, only while os.FileAccessLogSetEnabled has turned it on, #412.
 func (fileLog *FileAccessLog) fileLogPrint(operation FileOperationCode, fileSystem FileSystem, pathText []byte, fileError *FileError) {
 	var err error
 	switch {

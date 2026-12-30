@@ -10,7 +10,6 @@ import (
 func Init() error { return goglfw.Init() }
 
 // CreateWindow is glfw.CreateWindow of go-gl/glfw.
-// VIOLATION STRHOT-377: B, hands the window title to GLFW, #432.
 func CreateWindow(width, height int, title string, monitor *goglfw.Monitor, share *Window) (*Window, error) {
 	return goglfw.CreateWindow(width, height, title, monitor, share)
 }
