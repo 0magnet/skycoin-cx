@@ -356,9 +356,9 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
   - `check-hostseparation`, every use of the host outside of the host packages has a HOST
     code, see [docs/HostSeparation.md](docs/HostSeparation.md).
 - `make test` runs the stable CX program tests and compiles every complete
-  `cx` code block in `LanguageGuide.md`, 953 tests in all, and skips 10 GUI tests.
+  `cx` code block in `LanguageGuide.md`, 987 tests in all, and skips 15 GUI tests.
 - `make test-all` also runs the tests marked as known issues. None is
-  marked now, so it runs the same 953 tests.
+  marked now, so it runs the same 987 tests.
 - `make vet-gui` vets the cxfx build and `make test-gui` runs the GUI CX
   program tests against it, under `xvfb-run` when `DISPLAY` is unset. CI
   runs both.
@@ -397,8 +397,8 @@ Every Go package, binaries included, sits one level below the root as
 imports only packages of lower tiers. `t8-cx-command-cx` is the cx command,
 and `cx.go` at the root its main package, so
 `go install github.com/skycoin/skycoin-cx@main` works.
-`t7-cx-command-core` the `cx build` core and `t1-cx-tools-programtest` the CX program test
-runner. `tests/` holds the CX test programs and `t0-cx-tools-benchmarks/` the
+`t7-cx-command-core` is the `cx build` core, and the CX program tests are Go tests of
+`t8-cx-command-cx`. `tests/` holds the CX test programs and `t0-cx-tools-benchmarks/` the
 benchmarks. `scripts-check/` holds the scripts that check the source and
 `scripts-test/` the scripts that run cx and compare results.
 [docs/OldRepositoriesCleanup.md](docs/OldRepositoriesCleanup.md) lists every file

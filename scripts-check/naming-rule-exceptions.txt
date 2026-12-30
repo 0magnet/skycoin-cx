@@ -228,17 +228,6 @@ t0-cx-tools-names/name-docker-file.go|function||DockerFileNamesReadFof
 t0-cx-tools-names/name-docker-file.go|function||NameCheckDockerFileFindingReadFof
 t0-cx-tools-names/name-go-collect.go|method|GoCollector|GoCollectorNameAddFon
 t0-cx-tools-names/name-opcode-table.go|function||opcodeTableNamesReadFof
-t0-cx-tools-testrunner/cx-test-executor.go|function||CxTestExecutorMakeFof
-t0-cx-tools-testrunner/cx-test-executor.go|function||TestClassDirectoryPathFindFof
-t0-cx-tools-testrunner/cx-test-executor.go|method|CxTestExecutor|CxTestWithExitCodeExecuteFon
-t0-cx-tools-testrunner/cx-test-executor.go|method|CxTestExecutor|CxTestWithFlagsExecuteFon
-t0-cx-tools-testrunner/cx-test-executor.go|method|CxTestExecutor|CxTestWithForbiddenOutputTextExecuteFon
-t0-cx-tools-testrunner/cx-test-executor.go|method|CxTestExecutor|CxTestWithRequiredOutputTextAndFlagsExecuteFon
-t0-cx-tools-testrunner/cx-test-executor.go|method|CxTestExecutor|CxTestWithRequiredOutputTextAndStandardInputExecuteFon
-t0-cx-tools-testrunner/cx-test-executor.go|method|CxTestExecutor|CxTestWithRequiredOutputTextExecuteFon
-t0-cx-tools-testrunner/test-flag-bits.go|function||TestFlagBitsAllSetCheckFof
-t0-cx-tools-testrunner/test-flag-bits.go|function||TestFlagBitsSetCheckFof
-t0-cx-tools-testrunner/test-flag-bits.go|function||TestFlagBitsSetFof
 t1-cx-core-cxabi/cx-abi-buffer-mng.go|method|CxAbiBufferMng|CxAbiBufferMngBufferBytesFindFof
 t1-cx-core-cxabi/cx-abi-buffer-mng.go|method|CxAbiBufferMng|CxAbiBufferMngBufferCreateFon
 t1-cx-core-cxabi/cx-abi-buffer-mng.go|method|CxAbiBufferMng|CxAbiBufferMngReferenceAddFon
@@ -298,7 +287,6 @@ t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableArchiveFi
 t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableArchivePlatformReadFof
 t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableArchiveWriteFon
 t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableExtractFof
-t1-cx-tools-programtest/program-test-run.go|function||CxTestCommandExecuteFon
 t2-cx-core-fileprovider/host-command-file-executor.go|function||HostCommandFileExecutorMakeFof
 t2-cx-core-fileprovider/host-command-file-executor.go|method|HostCommandFileExecutor|HostCommandExecutorCommandClassReadFof
 t2-cx-core-fileprovider/host-command-file-executor.go|method|HostCommandFileExecutor|HostCommandExecutorCommandExecuteFon

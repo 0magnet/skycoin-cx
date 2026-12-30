@@ -18,7 +18,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-digest"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	"github.com/skycoin/skycoin-cx/t0-cx-tools-testrunner"
 )
 
 // executionRecordHash is the one hash function of the execution records.
@@ -83,7 +82,7 @@ func executionRecordSourceHash(tests string, name string) (string, error) {
 }
 
 // executionRecordPrograms lists each .cx file under tests/ alone, then each
-// t1-cx-tools-programtest entry that passes flags or several files, without its executor
+// entry of programsOfTableCheck that passes flags or several files, without its executor
 // flag, which the forms choose. A program is its cx arguments relative to
 // tests/, or to the class folder that holds it, joined by spaces.
 func executionRecordPrograms(t *testing.T, tests string) []string {
@@ -98,8 +97,8 @@ func executionRecordPrograms(t *testing.T, tests string) []string {
 				return err
 			}
 			name = filepath.ToSlash(name)
-			for _, className := range testrunner.TestClassDirectoryNames {
-				name = strings.TrimPrefix(name, string(className)+"/")
+			for _, className := range testsClassDirectoryNames {
+				name = strings.TrimPrefix(name, className+"/")
 			}
 			if seen[name] {
 				t.Errorf("%s is in two class folders of tests/", name)
@@ -111,7 +110,7 @@ func executionRecordPrograms(t *testing.T, tests string) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	harness, err := os.ReadFile(filepath.Join("..", "t1-cx-tools-programtest", "program-test-run.go"))
+	harness, err := os.ReadFile(cxProgramsTableFileName)
 	if err != nil {
 		t.Fatal(err)
 	}

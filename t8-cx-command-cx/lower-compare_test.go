@@ -224,11 +224,14 @@ func lowerCompareClip(out []byte) []byte {
 	return out
 }
 
-// lowerCompareHarnessRun matches a t1-cx-tools-programtest entry, its files and flags.
-var lowerCompareHarnessRun = regexp.MustCompile(`t\.(?:CxTestWithExitCodeExecuteFon|CxTestWithFlagsExecuteFon|CxTestWithRequiredOutputTextExecuteFon)\("([^"]+)"`)
+// cxProgramsTableFileName is the file of programsOfTableCheck.
+const cxProgramsTableFileName = "cx-programs-table_test.go"
+
+// lowerCompareHarnessRun matches an entry of programsOfTableCheck, its files and flags.
+var lowerCompareHarnessRun = regexp.MustCompile(`tests\.(?:programCheckExitCode|programCheckExitCodeInSets|programCheckOutput)\("([^"]+)"`)
 
 // lowerComparePrograms lists each .cx file of tests/ alone, then each entry
-// of the t1-cx-tools-programtest harness that compiles several files together and passes
+// of programsOfTableCheck that compiles several files together and passes
 // no flags. A program is its files relative to tests/, joined by spaces.
 func lowerComparePrograms(t *testing.T) []string {
 	tests := filepath.Join("..", "tests")
@@ -255,7 +258,7 @@ func lowerComparePrograms(t *testing.T) []string {
 	}
 	sort.Strings(programs)
 
-	harness, err := os.ReadFile(filepath.Join("..", "t1-cx-tools-programtest", "program-test-run.go"))
+	harness, err := os.ReadFile(cxProgramsTableFileName)
 	if err != nil {
 		t.Fatal(err)
 	}

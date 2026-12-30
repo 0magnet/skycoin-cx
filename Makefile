@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables test-gui names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables test-gui names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -205,31 +205,30 @@ flash-mcu: ## Flash MCU_PROGRAM in cx-core-image to a board of MCU_TARGET at MCU
 	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t4-cx-command-image/program.cximage
 	$(TINYGO) flash -target=$(MCU_TARGET) $(if $(MCU_PORT),-port=$(MCU_PORT)) -tags="cxcore cximageembed cximagemarkers" ./t4-cx-command-image
 
-build-tests: build ## Build the cx program test runner
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest
+# CX_PROGRAMS_TEST runs the CX programs of tests/ with the cx of CX_EXECUTION_RECORDS_CX,
+# -run ^TestIntegrationCxPrograms$/test-i32.cx selects one of them.
+CX_PROGRAMS_TEST := go test -count=1 -timeout 30m -run '^TestIntegrationCxPrograms$$' ./t8-cx-command-cx
 
-test: build-tests ## Run the stable CX program tests
-	./bin/cxtest --cxpath=$(CURDIR)/bin/$(CXEXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
+test: build ## Run the stable CX program tests
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/$(CXEXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
 
-test-all: build-tests ## Run all non-GUI CX program tests, including any marked as known issues
-	./bin/cxtest --cxpath=$(CURDIR)/bin/$(CXEXE) --wdir=./tests --log=fail,stderr --disable-tests=gui
+test-all: build ## Run all non-GUI CX program tests, including any marked as known issues
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/$(CXEXE) CX_PROGRAM_TEST_SETS=stable,examples,issue $(CX_PROGRAMS_TEST)
 
 test-ptr64: ## Run the stable CX program tests with a ptr64 build
 	go build -tags="$(TAGS) ptr64" -o ./bin/cx64$(EXE) .
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest
-	./bin/cxtest --cxpath=$(CURDIR)/bin/cx64$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx64$(EXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
 
 test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the Go int is 32 bits as on TinyGo js/wasm and microcontrollers. Runs on linux/amd64 only, which runs 386 binaries natively
 	@case "$$(go env GOHOSTOS)/$$(go env GOHOSTARCH)" in linux/amd64) ;; *) echo "test-386: skipped on $$(go env GOHOSTOS)/$$(go env GOHOSTARCH)"; exit 0;; esac; \
 	set -e; \
 	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) .; \
 	GOARCH=386 go test ./t0-cx-core-hostcommand; \
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest; \
-	./bin/cxtest --cxpath=$(CURDIR)/bin/cx386$(EXE) --wdir=./tests --log=fail,stderr --disable-tests=gui,issue
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx386$(EXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
 
 # t8-cx-command-cx takes 6 to 9 minutes on the macOS and Windows runners, close to the 10 minute default.
-test-go: ## Run the Go unit tests of the cx module, the t0-cx-library-driver module and the t9-cx-command-cxos module
-	go test -timeout 20m ./...
+test-go: ## Run the Go tests of the cx module but the CX programs, which make test runs, the t0-cx-library-driver module and the t9-cx-command-cxos module
+	go test -timeout 20m -skip '^TestIntegrationCxPrograms$$' ./...
 	cd t0-cx-library-driver && go test -timeout 20m ./...
 	cd t9-cx-command-cxos && go test -timeout 20m ./...
 
@@ -246,8 +245,7 @@ vet-gui: ## go vet with the cxfx tag (needs cgo and X11/GL/OpenAL headers)
 test-gui: ## Run the cxfx Go tests of t5-cx-library-graphics, build cx with cxfx and run the gui CX program tests, under xvfb-run when DISPLAY is unset (needs cgo, X11/GL/OpenAL headers and a GL driver)
 	go test -tags="$(TAGS) $(GUI_TAGS)" ./t5-cx-library-graphics
 	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/cx-gui$(EXE) .
-	go build -o ./bin/cxtest ./t1-cx-tools-programtest
-	$(if $(DISPLAY),,xvfb-run -a) ./bin/cxtest --cxpath=$(CURDIR)/bin/cx-gui$(EXE) --wdir=./tests --log=fail,stderr --enable-tests=gui
+	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx-gui$(EXE) CX_PROGRAM_TEST_SETS=gui $(if $(DISPLAY),,xvfb-run -a) $(CX_PROGRAMS_TEST)
 
 lint: ## golangci-lint with .golangci.yml of the cx module, the t0-cx-library-driver module and the t9-cx-command-cxos module, the version the lint job of CI pins
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c .golangci.yml ./...

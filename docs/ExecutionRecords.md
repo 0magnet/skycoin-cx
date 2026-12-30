@@ -60,7 +60,7 @@ that differs. `.gitattributes` keeps those files byte for byte.
 ## The programs
 
 The programs are every `.cx` file under `tests/` on its own, and every
-`t1-cx-tools-programtest` entry that passes flags or several files, without its
+`programsOfTableCheck` entry that passes flags or several files, without its
 `--executor` flag, since the forms choose the executor. Each one is either a
 record or excluded with a reason. The ones excluded now are these.
 
@@ -140,4 +140,4 @@ committing it. A changed output hash is a changed result.
 | `TestIntegrationLowerCompare` | keeps the memory comparison after both loops and the lowering statistics. Its comparison of stdout and exit code of `cx --executor=old` and `cx --executor=vm` moved to the vm form |
 | `TestFunctionalCompareExpected` | stays. It checks the hashes of `t0-cx-tools-benchmarks/compare/expected.txt` against the math, an oracle outside CX, and those programs run for seconds each at their one scale |
 | `TestIntegrationBuildCoreRefuses`, `TestIntegrationBuildLibraries` | stay. They check refusals and library linking, not results |
-| `make test` (`t1-cx-tools-programtest`) | stays. It checks the expected exit code and output of each test, written by hand |
+| `make test` (`TestIntegrationCxPrograms`) | stays. It checks the expected exit code and output of each test, written by hand |

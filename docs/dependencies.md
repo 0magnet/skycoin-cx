@@ -94,4 +94,3 @@ Go code and the default build has no cgo package.
 Modules that a tool or test runner of this module imports and cx does not link.
 
 - github.com/pierrec/lz4/v4 v4.1.35: LZ4 blocks of t0-cx-compiler-compression, which only the tests of the program serializer use
-- github.com/urfave/cli/v3 v3.14.0: the command line of t1-cx-tools-programtest

@@ -42,9 +42,9 @@ of tests:
   issues on github.com.
 * `test-*.cx` which are more thorough tests that test specific aspects of CX.
 
-Every test is registered in `runTestCases` in `t1-cx-tools-programtest/program-test-run.go`, which
-gives the expected exit code and a description. `make test` builds that
-runner and runs the stable tests. It also compiles every `cx` code block in
+Every test is registered in `programsOfTableCheck` in `t8-cx-command-cx/cx-programs-table_test.go`, which
+gives the expected exit code and a description. `make test` builds cx
+and runs the stable tests, each as a subtest. It also compiles every `cx` code block in
 `LanguageGuide.md` that has a `func main`. A block fenced as `cx compile-error`
 must fail to compile instead.
 
@@ -209,21 +209,24 @@ make check      # every check CI runs, including the tests
 Failing tests are listed like this:
 
 ```
-#  1 | FAILED  | na | '-heap-initial 0 test-gc.cx' | exec.Command exited with code 5, expected 0
-#  2 | FAILED  | na | 'issue-234.cx' | exec.Command exited with code 0, expected 1
+--- FAIL: TestIntegrationCxPrograms (21.52s)
+    --- FAIL: TestIntegrationCxPrograms/issue-234.cx (0.02s)
+        cx-program-test-runner_test.go:135: a missing return value
+            cx issue-234.cx exited with code 0, expected 1
 ```
 
-To choose the tests or the logging yourself, run the runner directly:
+To run some of the tests, name them. A space in the arguments of a test is an
+underscore in its name:
 
 ```
-./bin/cxtest --cxpath=$PWD/bin/cx --wdir=./tests --disable-tests=gui,issue --log=fail,skip
+go test -count=1 -v -run '^TestIntegrationCxPrograms$/issue-234.cx' ./t8-cx-command-cx
 ```
 
-The test sets are `stable`, `issue`, `gui` and `examples`. The logging types
-are `success`, `stderr`, `fail`, `skip` and `time`, and they can be combined
-with commas.
+Without `make`, the test binary itself is the cx that runs the programs.
+`CX_EXECUTION_RECORDS_CX` names another cx, and `CX_PROGRAM_TEST_SETS` the test
+sets, joined by commas: `stable`, `issue`, `gui` and `examples`.
 
-You can also run a single test like this:
+You can also run a single program like this:
 
 ```
 ./bin/cx tests/functional/issue-234.cx
@@ -246,8 +249,8 @@ find a bug in CX, please do the following:
 2. Write a new test in the `tests/` subdirectory that fails, showing the
    issue. Name the test file issue-<xx>.cx, where <xx> is the actual issue
    number from step 1.
-3. Register it in `runTestCases` in `t1-cx-tools-programtest/program-test-run.go` with
-   `t.CxTestWithFlagsExecuteFon(..., runner.TestIssue, 0)` and a comment that names the issue,
+3. Register it in `programsOfTableCheck` in `t8-cx-command-cx/cx-programs-table_test.go` with
+   `tests.programCheckExitCodeInSets(..., cxProgramTestSetIssue)` and a comment that names the issue,
    so `make test` skips it and `make test-all` runs it.
 4. Create a pull request for the new test.
 
