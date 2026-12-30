@@ -80,6 +80,8 @@ A number before a field is its offset.
 | `0x002E` | `os-working-directory_read-path-to-byte-buffer` | 16 `input_byte_buffer_gid`, 24 `input_byte_buffer_first_byte_offset_from_byte_buffer_start`, 32 `input_os_working_directory_path_byte_count_to_read` | 40 `output_os_working_directory_path_byte_count`, 48 `output_os_working_directory_path_byte_count_read` | none | 56 |
 | `0x802F` | `os-file-descriptor_write-bytes-from-command-struct` | 16 `input_os_file_descriptor`, 24 `input_os_file_write_first_byte_offset_from_file_start`, 32 `input_os_file_byte_count_to_write` | 40 `output_os_file_byte_count_written` | 48 `input_os_file_bytes_to_write` | 48 + n |
 | `0x8030` | `os-file-descriptor_read-bytes-to-command-struct` | 16 `input_os_file_descriptor`, 24 `input_os_file_read_first_byte_offset_from_file_start`, 32 `input_os_file_byte_count_to_read` | 40 `output_os_file_byte_count_read` | 48 `output_os_file_bytes_read` | 48 + n |
+| `0x0031` | `standard-input_read-bytes-to-byte-buffer` | 16 `input_byte_buffer_gid`, 24 `input_byte_buffer_first_byte_offset_from_byte_buffer_start`, 32 `input_standard_input_byte_count_to_read` | 40 `output_standard_input_byte_count_read` | none | 48 |
+| `0x8032` | `standard-input_read-bytes-to-command-struct` | 16 `input_standard_input_byte_count_to_read` | 24 `output_standard_input_byte_count_read` | 32 `output_standard_input_bytes_read` | 32 + n |
 
 <!-- end of the generated part -->
 
@@ -161,6 +163,20 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
   `output_os_working_directory_path_byte_count` counts the whole path. It is 0 for files in
   memory, which lie in no directory of the computer.
 
+## Standard input
+
+- `standard-input_read-bytes-to-command-struct` and `standard-input_read-bytes-to-byte-buffer`
+  wait until there is at least one byte, and return the bytes that are there, at most as many
+  as the program asks for. The first one moves at most 16352 bytes at once.
+- `output_standard_input_byte_count_read` 0 with the error 0 is the end of the input. A
+  program that asks for 0 bytes gets 0 at once.
+- They read the same stream as `os.StandardInputLineReadFon` and `read()`, so a program can use
+  both and loses no byte between them.
+- To read lines, use `os.StandardInputLineReadFon`. Finding the new lines of a block in CX takes
+  about 19 times as many instructions on the vm.
+- What the program printed before is written before the command waits.
+- They belong to the library `terminal`, which is enabled by default.
+
 ## Clock and random
 
 - `clock-monotonic_read-nanoseconds` never goes back. Use it to measure.
@@ -190,6 +206,7 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
 | 11 | too many open files |
 | 12 | the file was not opened with this access |
 | 19 to 25 | only for agents, see [CxAbiHostServer.md](CxAbiHostServer.md) |
+| 26 | the host cannot read the standard input |
 | 1001 | the file does not exist |
 | 1002 | the system denies access |
 | 1003, 1004 | the path is invalid or leaves the sandbox |
@@ -202,8 +219,8 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
     cx --enable=file,cx-host-abi --host-abi-replay=run.cxabi program.cx
 
 The command output file holds each command of the run with a checksum of its inputs, its
-error, its outputs and the bytes it read from a file. A replay takes the outputs
-of the file, clock and random commands from it and opens no file. It
+error, its outputs and the bytes it read from a file or the standard input. A replay takes the outputs
+of the file, standard input, clock and random commands from it, opens no file and reads no input. It
 computes the test, string and byte buffer commands again and compares them. The program then prints what
 it printed in the run that wrote the file.
 
@@ -212,7 +229,8 @@ which one. It fails as well when the program ends before the file does. A
 file that was cut off, because its run was killed, is refused.
 
 Only commands of the host ABI are in the file. A program that also calls `sys/os`,
-`sys/time` or the `rand` functions, or reads its input, depends on those too. The net
+`sys/time` or the `rand` functions, or reads its input with `read()` or
+`os.StandardInputLineReadFon`, depends on those too. The net
 library has [its own record](Networking.md).
 
 ## Speed
@@ -269,7 +287,8 @@ replay host does not wait, so a replay takes no longer than its instructions.
 nothing outside the program. The file commands belong to the library `file`, so
 a program that uses them runs with `--enable=file,cx-host-abi`, and the sandbox,
 file log and trace of `sys/os` apply to them. In the same way the clock commands
-belong to the library `clock` and `random-number_generate-i64` to `random`.
+belong to the library `clock`, `random-number_generate-i64` to `random` and those of the standard
+input to `terminal`.
 
 | target | commands | |
 |---|---|---|
@@ -315,6 +334,7 @@ different states may run at the same time.
   gives. Each reading of one of them moves both by a fixed step, 1000 ns by default.
   A wait moves both by its time and returns at once. Nothing else moves them.
 - The random numbers follow from a seed of 32 bytes.
+- The caller gives a reader for the standard input of the commands. Without one it is empty.
 - By default a run has at most 1024 files and directories with 67108864 bytes
   together. A command over a limit gives the error 1011 or 1012 and changes
   nothing. A removed file counts until it is closed.

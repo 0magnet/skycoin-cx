@@ -793,6 +793,14 @@ func (prgrm *CXProgram) ProgramStdinInit(reader io.Reader) {
 	prgrm.ProgramRun.CxIrRunStdin = prgrm.ProgramRun.CxIrRunTerminal.InputSet(reader)
 }
 
+// ProgramStandardInputReaderOf returns the reader ProgramStdinInit made, nil before it.
+func (prgrm *CXProgram) ProgramStandardInputReaderOf() io.Reader {
+	if prgrm.ProgramRun.CxIrRunStdin == nil {
+		return nil
+	}
+	return prgrm.ProgramRun.CxIrRunStdin
+}
+
 // CXProgramFunctionLiveSlots returns which slots of the program's
 // CXFunctionMng hold a live function, for CXProgramFunctionReleaseNew.
 func (cxprogram *CXProgram) CXProgramFunctionLiveSlots() []bool {

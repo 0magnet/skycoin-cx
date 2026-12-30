@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1079
+const OpcodeSignatureTableSize = 1081
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2398,6 +2398,15 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeUndefined, 0},
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeUndefined, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3314,6 +3323,8 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1076: {OpcodeGroupFile, true, 2369, 3, 3},
 	1077: {OpcodeGroupFile, true, 2375, 4, 2},
 	1078: {OpcodeGroupFile, true, 2381, 4, 2},
+	1079: {OpcodeGroupHostAbi, true, 2387, 3, 2},
+	1080: {OpcodeGroupHostAbi, true, 2392, 2, 2},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4433,6 +4444,8 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1076: 987,
 	1077: 988,
 	1078: 989,
+	1079: 990,
+	1080: 991,
 }
 
 // BuiltinFunctionNameTable is every name a program calls a built-in by, the opcodes of
@@ -4547,6 +4560,8 @@ var BuiltinFunctionNameTable = [...]BuiltinFunctionNameTableRow{
 	{"cx_host_abi.os_file_remove", 1061},
 	{"cx_host_abi.os_working_directory_read_path_to_byte_buffer", 1076},
 	{"cx_host_abi.random_number_generate_i64", 1063},
+	{"cx_host_abi.standard_input_read_bytes_to_byte_buffer", 1079},
+	{"cx_host_abi.standard_input_read_bytes_to_command_struct", 1080},
 	{"cx_host_abi.string_create", 1046},
 	{"cx_host_abi.string_remove_reference", 1047},
 	{"cx_host_abi_llm_asynchronous.llm_decode_queue_add_llm_context", 1068},

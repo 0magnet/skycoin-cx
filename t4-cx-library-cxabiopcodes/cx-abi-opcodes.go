@@ -97,3 +97,15 @@ func OpLlmDecodeReadDecodedTokens(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 func OpLlmDecodeQueueRemoveLlmDecode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueRemoveLlmDecode, inputs, outputs)
 }
+
+// OpStandardInputReadBytesToByteBuffer and OpStandardInputReadBytesToCommandStruct belong to
+// the library terminal, as os.StandardInputLineReadFon does.
+func OpStandardInputReadBytesToByteBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToByteBuffer, inputs, outputs)
+}
+
+// OpStandardInputReadBytesToCommandStruct takes (count i64, bytes) and returns (read i64, error
+// i64). The other bytes of the program stay as they were.
+func OpStandardInputReadBytesToCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	CxAbiOpcodeCommandStructWithBytesSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToCommandStruct, inputs, outputs)
+}

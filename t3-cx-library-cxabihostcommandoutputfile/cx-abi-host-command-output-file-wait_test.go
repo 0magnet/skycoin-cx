@@ -21,7 +21,7 @@ func outputFileWaitTestRun(t *testing.T, host cxabi.CxAbiHost, waitNanoseconds i
 // does not wait, and a wait for another time differs from the output file.
 func TestFunctionalReplayWaitNone(t *testing.T) {
 	var outputFile bytes.Buffer
-	writerHost := CxAbiHostCommandOutputFileWriterMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), &outputFile)
+	writerHost := CxAbiHostCommandOutputFileWriterMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), &outputFile)
 	reference, ran := outputFileWaitTestRun(t, writerHost, int64(time.Hour))
 	if !ran || reference.CxAbiCxIrRunHostReferenceClockWaitNanosecondsReadFof() == 0 {
 		t.Fatal("the run that wrote the file does not wait")
@@ -31,7 +31,7 @@ func TestFunctionalReplayWaitNone(t *testing.T) {
 	if err := writerHost.CxAbiHostCommandOutputFileWriterEndWriteFon(); err != nil {
 		t.Fatal(err)
 	}
-	replayHost, err := CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), outputFile.Bytes())
+	replayHost, err := CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), outputFile.Bytes())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestFunctionalReplayWaitNone(t *testing.T) {
 	if err := replayHost.CxAbiHostCommandOutputFileReaderDifferenceReadFof(); err != nil {
 		t.Error(err)
 	}
-	if replayHost, err = CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), outputFile.Bytes()); err != nil {
+	if replayHost, err = CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), outputFile.Bytes()); err != nil {
 		t.Fatal(err)
 	}
 	if _, ran = outputFileWaitTestRun(t, replayHost, 1); ran {

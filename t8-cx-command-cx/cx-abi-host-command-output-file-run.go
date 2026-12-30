@@ -59,7 +59,7 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 // hostAbiCommandHostOf returns commandHost, or a live host for prgrm without one.
 func hostAbiCommandHostOf(prgrm *ast.CXProgram, commandHost cxabi.CxAbiHost) cxabi.CxAbiHost {
 	if commandHost == nil {
-		return cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(prgrm.ProgramHostProviderOf, nil)
+		return cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(prgrm.ProgramHostProviderOf, prgrm.ProgramStandardInputReaderOf, nil)
 	}
 	return commandHost
 }
@@ -71,7 +71,7 @@ func cxAbiHostCommandOutputFileReadStart(prgrm *ast.CXProgram, flagName string, 
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %v", flagName, err)
 	}
-	host, err := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil), outputFile)
+	host, err := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileReaderMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), outputFile)
 	if err != nil {
 		return nil, fmt.Sprintf("%s: %s: %v", flagName, outputFilePath.HostPathTextReadFof(), err)
 	}

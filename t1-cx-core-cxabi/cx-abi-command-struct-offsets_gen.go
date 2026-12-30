@@ -108,6 +108,15 @@ const (
 	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructInputOsFileByteCountToReadOffset                                                   = 32
 	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileByteCountReadOffset                                                    = 40
 	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset                                                        = 48
+	CxAbiCommandStructTypeCodeStandardInputReadBytesToByteBuffer                                                      CxAbiCommandStructTypeCode = 0x0031
+	CxAbiCommandStructStandardInputReadBytesToByteBufferInputByteBufferGidOffset                                                                 = 16
+	CxAbiCommandStructStandardInputReadBytesToByteBufferInputByteBufferFirstByteOffsetFromByteBufferStartOffset                                  = 24
+	CxAbiCommandStructStandardInputReadBytesToByteBufferInputStandardInputByteCountToReadOffset                                                  = 32
+	CxAbiCommandStructStandardInputReadBytesToByteBufferOutputStandardInputByteCountReadOffset                                                   = 40
+	CxAbiCommandStructTypeCodeStandardInputReadBytesToCommandStruct                                                   CxAbiCommandStructTypeCode = 0x8032
+	CxAbiCommandStructStandardInputReadBytesToCommandStructInputStandardInputByteCountToReadOffset                                               = 16
+	CxAbiCommandStructStandardInputReadBytesToCommandStructOutputStandardInputByteCountReadOffset                                                = 24
+	CxAbiCommandStructStandardInputReadBytesToCommandStructOutputStandardInputBytesReadOffset                                                    = 32
 	CxAbiCommandStructTypeCodeLlmContextCreate                                                                        CxAbiCommandStructTypeCode = 0x0101
 	CxAbiCommandStructLlmContextCreateInputLlmContextTokenCountOffset                                                                            = 16
 	CxAbiCommandStructLlmContextCreateOutputLlmContextGidOffset                                                                                  = 24
@@ -157,6 +166,8 @@ var CxAbiCommandStructFixedSizeBytesTable = [...]int{
 	46:  56,
 	47:  48,
 	48:  48,
+	49:  48,
+	50:  32,
 	257: 40,
 	258: 24,
 	273: 32,
@@ -196,6 +207,8 @@ var CxAbiCommandStructInputFieldCountTable = [...]int{
 	46:  3,
 	47:  3,
 	48:  3,
+	49:  3,
+	50:  1,
 	257: 1,
 	258: 1,
 	273: 1,

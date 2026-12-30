@@ -38,6 +38,8 @@ var opcodeHostAbiCommandTypes = [...]cxabi.CxAbiCommandStructTypeCode{
 	OpcodeHostAbiOsWorkingDirectoryReadPathToByteBuffer - OpcodeHostAbiFirst:      cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer,
 	OpcodeHostAbiOsFileDescriptorWriteBytesFromCommandStruct - OpcodeHostAbiFirst: cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromCommandStruct,
 	OpcodeHostAbiOsFileDescriptorReadBytesToCommandStruct - OpcodeHostAbiFirst:    cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct,
+	OpcodeHostAbiStandardInputReadBytesToByteBuffer - OpcodeHostAbiFirst:          cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToByteBuffer,
+	OpcodeHostAbiStandardInputReadBytesToCommandStruct - OpcodeHostAbiFirst:       cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToCommandStruct,
 }
 
 // OpcodeHostAbiCommandType returns the command of op, for which OpcodeHostAbi
@@ -78,4 +80,9 @@ func imageCheckHostAbiOperands(op CxIrOpcode, operands []CxIrInstruction) bool {
 // OpcodeHostAbiFileCheckFof reports whether op is a command of the library file.
 func OpcodeHostAbiFileCheckFof(op CxIrOpcode) bool {
 	return op >= OpcodeHostAbiOsFileOpenWithReadAccess && op <= OpcodeHostAbiOsFileRemove || op >= OpcodeHostAbiOsDirectoryTreeCreate && op <= OpcodeHostAbiOsFileDescriptorReadBytesToCommandStruct
+}
+
+// OpcodeHostAbiStandardInputCheckFof reports whether op is a command that waits for input.
+func OpcodeHostAbiStandardInputCheckFof(op CxIrOpcode) bool {
+	return op == OpcodeHostAbiStandardInputReadBytesToByteBuffer || op == OpcodeHostAbiStandardInputReadBytesToCommandStruct
 }

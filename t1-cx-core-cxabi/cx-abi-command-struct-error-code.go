@@ -58,6 +58,10 @@ const (
 	CxAbiCommandStructErrorCodeAgentConnected CxAbiCommandStructErrorCode = 25
 )
 
+// CxAbiCommandStructErrorCodeStandardInputReadFailed is an input that the host cannot read. Its
+// end is no error.
+const CxAbiCommandStructErrorCodeStandardInputReadFailed CxAbiCommandStructErrorCode = 26
+
 // CxAbiCommandStructErrorCodeRunEndCheckFof reports whether the error ends the run like a runtime error.
 func (commandError CxAbiCommandStructErrorCode) CxAbiCommandStructErrorCodeRunEndCheckFof() bool {
 	return commandError == CxAbiCommandStructErrorCodeLlmDecodeContextTooLong || commandError == CxAbiCommandStructErrorCodeLlmDecodeRequestInvalid

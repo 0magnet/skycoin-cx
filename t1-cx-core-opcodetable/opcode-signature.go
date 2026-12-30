@@ -136,6 +136,7 @@ var opcodeLibraryAssignmentTable = [...]OpcodeLibraryAssignment{
 	{"cx-host-abi.clock-monotonic_read-nanoseconds", LibraryCodeClock}, {"cx-host-abi.clock-wall_read-nanoseconds", LibraryCodeClock},
 	{"cx-host-abi.clock-monotonic_wait-nanoseconds", LibraryCodeClock},
 	{"cx-host-abi.random-number_generate-i64", LibraryCodeRandom},
+	{"cx-host-abi.standard-input_read-bytes-to-byte-buffer", LibraryCodeTerminal}, {"cx-host-abi.standard-input_read-bytes-to-command-struct", LibraryCodeTerminal},
 	{"cx-host-abi-llm-context.llm-context_create", LibraryCodeLlmContext}, {"cx-host-abi-llm-context.llm-context_remove", LibraryCodeLlmContext},
 	{"cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context", LibraryCodeLlmAsynchronous},
 	{"cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens", LibraryCodeLlmAsynchronous},

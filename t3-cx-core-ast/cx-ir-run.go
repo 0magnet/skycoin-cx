@@ -119,7 +119,7 @@ type CxIrRun struct {
 	// CxIrRunStdin is the one reader read() takes lines from for the whole run,
 	// set by ProgramStdinInit, see skycoin/cx#110. Nil reads as end of input.
 	// VIOLATION HOST-078: H, the program holds the stdin of the host.
-	// It needs the new command cx-host-abi.standard-input_bytes-read.
+	// It needs the command cx-host-abi.standard-input_read-bytes-to-byte-buffer.
 	CxIrRunStdin *bufio.Reader
 
 	// CxIrRunTerminal is the terminal library of the program, its arguments,

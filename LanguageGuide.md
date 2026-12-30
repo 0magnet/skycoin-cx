@@ -6177,3 +6177,10 @@ Since 2026-12-29 the commands that read or write a file at an offset leave the p
 file as it is. Before, they moved it. A program sees this only when it gives a `sys/os` function
 the number of a file that a command opened, which [docs/CxHostAbi.md](docs/CxHostAbi.md) says not
 to do.
+
+## Version 2612290010, 2026-12-29
+
+Opcodes 1079 and 1080 are `standard_input_read_bytes_to_byte_buffer` and
+`standard_input_read_bytes_to_command_struct` of `sys/cx_host_abi`. They read bytes of the
+standard input, wait until there is at least one, and give 0 bytes at the end of the input. They
+belong to the library `terminal`. See [docs/CxHostAbi.md](docs/CxHostAbi.md).

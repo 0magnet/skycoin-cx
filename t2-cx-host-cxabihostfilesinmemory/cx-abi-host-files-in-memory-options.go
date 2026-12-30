@@ -1,6 +1,8 @@
 package cxabihostfilesinmemory
 
 import (
+	"io"
+
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
@@ -29,4 +31,7 @@ type CxAbiHostFilesInMemoryOptions struct {
 	CxAbiHostFilesInMemoryOptionsClockReadStepNanoseconds int64
 	// CxAbiHostFilesInMemoryOptionsRandomSeed is the seed of the random numbers.
 	CxAbiHostFilesInMemoryOptionsRandomSeed [32]byte
+	// CxAbiHostFilesInMemoryOptionsStandardInputReader is the input of the commands, nil for an
+	// empty one. sys/os reads SourceFilesExecuteOptionsStdinReader and not this one.
+	CxAbiHostFilesInMemoryOptionsStandardInputReader io.Reader
 }

@@ -25,7 +25,7 @@ HOST-004 F removed 0 - S tools t0-cx-core-objmodelgen/object-model-manager-gener
 HOST-005 F removed 0 - S tools t0-cx-core-objmodelgen/object-model-site-counts.go * a program for developers sits in the core and reads files
 HOST-006 C open 10 - M host t0-cx-core-output/ring-buffer-thread.go * the output buffer of the core starts a goroutine that writes
 HOST-007 S open 1 DSR S new:terminal_bytes-write t0-cx-core-terminal/character-screen-stdout.go ScreenStdoutWrite writes to the stdout of the host
-HOST-008 S open 1 DR S new:standard-input_bytes-read t0-cx-core-terminal/terminal-argument-input.go CxIrRunTerminalState.InputLineRead reads the stdin of the host
+HOST-008 S open 1 DR S standard-input_read-bytes-to-byte-buffer t0-cx-core-terminal/terminal-argument-input.go CxIrRunTerminalState.InputLineRead reads the stdin of the host
 HOST-009 H open 2 D M host t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go baseTable one table of host paths for all programs, it reads the working directory and warns on stderr
 HOST-010 F open 1 D S host t0-cx-library-driver/t0-cx-core-hostpath/workspace-root-resolve.go WorkspaceRootResolve resolves a path from the working directory of the host
 HOST-011 F removed 0 - M host t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go * the files of a browser page
@@ -95,7 +95,7 @@ HOST-074 H removed 0 S S - t3-cx-core-ast/cx-ir-run.go CXProgram.ProgramExitHalt
 HOST-075 H open 0 D S - t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunStopRequested another goroutine stops the run at a step that differs by run, needs that step in the record
 HOST-076 H open 1 - S host t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunOsprocTraceSink the program holds the trace of the host
 HOST-077 H open 1 SR S host t3-cx-core-ast/cx-ir-run.go CxIrRun.cxIrRunFileProvider the program holds the old command layer beside the ABI
-HOST-078 H open 0 DR S new:standard-input_bytes-read t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunStdin the program holds the stdin of the host
+HOST-078 H open 0 DR S standard-input_read-bytes-to-byte-buffer t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunStdin the program holds the stdin of the host
 HOST-079 H open 1 DR M new:terminal_bytes-write t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunTerminal the program holds the terminal of the host
 HOST-080 H open 0 DR M host t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunNet the program holds the sockets of the host
 HOST-081 H removed 0 DR S cx-host-abi.random-number_generate-i64 t3-cx-core-ast/cx-program_def.go CXProgram.ProgramRandomSource the program holds a random source, and without one the numbers cannot be repeated

@@ -14,6 +14,10 @@ func hostBytesReadCountOffset(commandType cxabi.CxAbiCommandStructTypeCode) int 
 		return cxabi.CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferOutputOsDirectoryEntryNamesByteCountReadOffset
 	case cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:
 		return cxabi.CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferOutputOsWorkingDirectoryPathByteCountReadOffset
+	case cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToByteBuffer:
+		return cxabi.CxAbiCommandStructStandardInputReadBytesToByteBufferOutputStandardInputByteCountReadOffset
+	case cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToCommandStruct:
+		return cxabi.CxAbiCommandStructStandardInputReadBytesToCommandStructOutputStandardInputByteCountReadOffset
 	}
 	return 0
 }
@@ -26,6 +30,20 @@ func bufferGidOffset(commandType cxabi.CxAbiCommandStructTypeCode) int {
 		return cxabi.CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferInputByteBufferGidOffset
 	case cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:
 		return cxabi.CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferInputByteBufferGidOffset
+	case cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToByteBuffer:
+		return cxabi.CxAbiCommandStructStandardInputReadBytesToByteBufferInputByteBufferGidOffset
 	}
 	return cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferInputByteBufferGidOffset
+}
+
+// hostBytesInStructOffset returns the offset of the bytes that a command read from outside to
+// its struct, 0 for one that reads them to a byte buffer.
+func hostBytesInStructOffset(commandType cxabi.CxAbiCommandStructTypeCode) int {
+	switch commandType {
+	case cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct:
+		return cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset
+	case cxabi.CxAbiCommandStructTypeCodeStandardInputReadBytesToCommandStruct:
+		return cxabi.CxAbiCommandStructStandardInputReadBytesToCommandStructOutputStandardInputBytesReadOffset
+	}
+	return 0
 }
