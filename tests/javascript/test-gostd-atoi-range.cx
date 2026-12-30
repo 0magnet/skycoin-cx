@@ -1,0 +1,25 @@
+package main
+
+import "sys/gostrconv"
+import "sys/string"
+
+// gostrconv.Atoi of the limits of i32, past them, past i64, and of no number.
+func atoiPrint(text str) {
+	var number i32
+	var failure str
+	number, failure = gostrconv.Atoi(text)
+	i32.print(number)
+	string.PrintLine(failure)
+}
+
+func main() {
+	atoiPrint("2147483647")
+	atoiPrint("2147483648")
+	atoiPrint("-2147483648")
+	atoiPrint("-2147483649")
+	atoiPrint("99999999999999999999")
+	atoiPrint("-99999999999999999999")
+	atoiPrint("+42")
+	atoiPrint("4_2")
+	atoiPrint("")
+}
