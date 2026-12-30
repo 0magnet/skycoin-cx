@@ -11,7 +11,6 @@ t2-cx-tools-declarationextractor/declaration-extract_test.go TestDeclarationExtr
 t2-cx-tools-declarationextractor/declaration-extract_test.go TestDeclarationExtractor_ReDeclarationCheck
 t2-cx-tools-declarationextractor/declaration-extract_test.go TestDeclarationExtractor_ReplaceCommentsWithWhitespaces
 t2-cx-tools-declarationextractor/declaration-extract_test.go TestDeclarationExtractor_ReplaceStringContentsWithWhitespaces
-t3-cx-core-ast/cx-ir-state_test.go TestCxIrState
 t3-cx-core-ast/native-name-index_test.go TestNativeNameIndex
 t3-cx-core-ast/printable-value-append_test.go TestPrintValueInvalidAddress
 t5-cx-library-graphics/cxfx-state_test.go TestCxfxCallbackInputsAllocations

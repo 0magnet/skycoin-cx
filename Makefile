@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables check-string-operations-in-run-loop-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables check-string-operations-in-run-loop-gui test-gui generate-gobindings generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -299,7 +299,7 @@ check-panic-calls: ## Check that no code outside tests and vendor calls panic(, 
 check-assert-calls: ## Check that no code outside tests, vendor and the assert package calls an assert, which ends the process, see scripts-check/assert-calls-allowed.txt
 	./scripts-check/assert-calls-check.sh
 
-check-object-model: ## Check the object model rules of docs/ObjectModel.md and that the generated managers are up to date
+check-object-model: ## Check the object model rules of docs/ObjectModel.md and the type numbers of docs/GidVariants.md
 	./scripts-check/object-model-check.sh
 
 check-vm-loop-inlining: ## Check that the vm loop calls nothing, so the Go inliner inlined its memory accessors
@@ -351,16 +351,7 @@ generate-hostabi: ## Regenerate the struct offsets of t1-cx-core-cxabi and the t
 check-hostabi: ## Check that the struct offsets and tables of the host ABI are up to date with CxAbiCommandStructDefinitionCxHostAbiTable
 	go run ./t2-cx-tools-cxabicommandstructoffsets -check
 
-generate-gidtags: ## Regenerate the tag constants and name table of t0-cx-core-gidtag from gidtag.GidTagTable, see docs/GidVariants.md
-	go run ./t1-cx-tools-gidtaggen
-
-check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to date with gidtag.GidTagTable
-	go run ./t1-cx-tools-gidtaggen -check
-
-generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
-	go run ./t0-cx-tools-objmodelgen -dir t3-cx-core-ast
-
-check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-gidtags check-hostabi check-opcodes check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-hostabi check-opcodes check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .

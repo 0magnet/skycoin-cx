@@ -113,9 +113,8 @@ through `Text`, which joins them. The order in which bases are registered is
 therefore never visible outside the process. Interning order fed the program
 hash in #808, which is why this matters.
 
-`HostPathBaseDirectoryGid` is not a tagged handle of [GidVariants.md](GidVariants.md). Those
-are the handles of CX programs, and `t0-cx-core-gidtag` is tier 0 like
-`t0-cx-library-driver/t0-cx-core-hostpath`, which cannot import it.
+`HostPathBaseDirectoryGid` is not one of the handles of [GidVariants.md](GidVariants.md). Those
+are the handles of CX programs and have a type number.
 
 The existing types, `Path`, `SourceFile`, `CxRuntimeExecutableDirectory` and the rest, carry
 the base Gid with their relative part rather than a second set of types. Their

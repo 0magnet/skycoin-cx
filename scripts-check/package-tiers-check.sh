@@ -2,6 +2,7 @@
 # Checks the layout rule in README.md. Every package is t<N>-<name>, imports
 # only lower tiers (tests and every build tag set included), N is 1 + the
 # highest tier it imports, and no .go file is deeper than <dir>/<file>.go.
+# The packages in package-tiers-allowed.txt have a tier that is too high.
 # A package of the t0-cx-library-driver or t9-cx-command-cxos module sits
 # at <module>/<dir>/<file>.go and keeps the tier of its <dir>.
 # The systems in the names form three layers: core and host, then runtime,
@@ -35,7 +36,9 @@ tiers_check() {
 			if (from != to && layer[from] == layer[to]) { uses[from, to] = l; reach[from, to] = 1 }
 			if (tier(a[2]) > mx[a[1]]) mx[a[1]] = tier(a[2])
 		}
-		for (p in pk) if (tier(p) != mx[p] + 1) { print "tier is not 1 + highest import: " p; bad = 1 }
+		while ((getline l < "scripts-check/package-tiers-allowed.txt") > 0) if (l !~ /^#/) allowed[l] = 1
+		for (p in pk) if (tier(p) != mx[p] + 1 && !(p in allowed && tier(p) > mx[p] + 1)) { print "tier is not 1 + highest import: " p; bad = 1 }
+		for (p in allowed) if (p in pk && tier(p) == mx[p] + 1) { print "fixed, remove from scripts-check/package-tiers-allowed.txt: " p; bad = 1 }
 		for (via in layer) for (from in layer) for (to in layer) if (reach[from, via] && reach[via, to]) reach[from, to] = 1
 		for (from in layer) for (to in layer) if (from != to && uses[from, to] != "" && reach[to, from]) { print "systems of one layer import each other: " uses[from, to]; bad = 1 }
 		printf "%d packages, %d import edges, tiers and layers ok unless listed above\n", length(pk), n

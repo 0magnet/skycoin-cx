@@ -87,12 +87,13 @@ text, and on one whose last statement is not a failed assert of `false`,
 `panic`, `os.Exit` or `ast.RuntimeFaultRaise`.
 
 ```go
-if manager.CXLineMngLen != 0 || capacity < 0 || uint64(capacity) > objmodel.GidCapMax {
-	objmodel.GidMngInitFailureReport(CXLineGidTypeTag, manager.CXLineMngLen, capacity)
+object := state.CXLineMng.CXLineFind(gid)
+if object == nil {
+	cxIrStateGidReport(&state.CxIrStateRunInvariant, CXLineGidTypeNumber, int64(gid), len(state.CXLineMng.CXLineMngObjects))
 }
 ```
 
-The generated managers and the Gid checks of t1-cx-core-objmodel report this
+The Gid checks of t3-cx-core-ast and of the string pool report this
 way, and only reporters call the asserts of t0-cx-core-assert from the run
 path. A failure that a CX program or its caller gets back, such as
 `CXProgramLookupError`, `RuntimeLibraryDisabled` or a serializer error, is
