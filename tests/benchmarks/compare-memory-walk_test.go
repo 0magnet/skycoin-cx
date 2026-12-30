@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 const (
 	compareMemN    = 1048576

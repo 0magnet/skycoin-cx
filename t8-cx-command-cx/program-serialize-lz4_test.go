@@ -1,4 +1,4 @@
-package programgenerator_test
+package cx
 
 import (
 	"bytes"
@@ -60,7 +60,7 @@ func TestFunctionalCompressionLZ4ProgramGolden(t *testing.T) {
 // See #80.
 func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 	c := newProgramCodec(t)
-	prgrm := generateSampleProgramFromCXEvolves(t, false)
+	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, c)
 	if err != nil {
 		t.Fatal(err)
@@ -91,7 +91,7 @@ func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 // Deserialize ignored the decoder error. See #80.
 func TestFunctionalDeserializeCompressed(t *testing.T) {
 	c := newProgramCodec(t)
-	prgrm := generateSampleProgramFromCXEvolves(t, false)
+	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, c)
 	if err != nil {
 		t.Fatal(err)
@@ -119,7 +119,7 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 
 // A codec that is not initialized or is closed is an error, not a panic.
 func TestFunctionalSerializeCodecMisuse(t *testing.T) {
-	prgrm := generateSampleProgramFromCXEvolves(t, false)
+	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
 	closed := &compression.Lz4BlockCodec{}
 	if err := closed.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 1, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: 1}); err != nil {
 		t.Fatal(err)
@@ -148,7 +148,7 @@ func TestFunctionalSerializeCodecMisuse(t *testing.T) {
 // A program serialized under another language version has different opcode
 // numbers, so deserializing it must fail. See #183.
 func TestFunctionalDeserializeRejectsOtherVersion(t *testing.T) {
-	prgrm := generateSampleProgramFromCXEvolves(t, false)
+	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, nil)
 	if err != nil {
 		t.Fatal(err)

@@ -1,4 +1,4 @@
-package programgenerator_test
+package cx
 
 import (
 	"strings"
@@ -25,7 +25,7 @@ func TestFunctionalSerializeDamagedReferenceRefused(t *testing.T) {
 			program.CXTypeSignatureFromArrayGet(fn.Inputs.Fields[0]).Meta = -5
 		}, "value type -5 is not in the program"},
 	} {
-		program := generateSampleProgramFromCXEvolves(t, false)
+		program := sampleProgramWithRandomExpressionsMake(t, false)
 		fn, err := program.FunctionGet(program.CXProgramNameIntern("TestFunction"), program.CxIrState.CxIrStateNameMain)
 		if err != nil {
 			t.Fatal(err)

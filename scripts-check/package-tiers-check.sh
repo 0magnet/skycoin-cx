@@ -7,7 +7,7 @@
 # at <module>/<dir>/<file>.go and keeps the tier of its <dir>.
 # A folder of tests/ may hold Go files, which are all tests and have no tier.
 # The systems in the names form three layers: core and host, then runtime,
-# library and compiler, then command and tools. No package imports one of a
+# library and compiler, then command. No package imports one of a
 # higher layer, and the systems of one layer do not import each other in a
 # circle. Core, compiler and runtime packages do not import a host package.
 # A core package that the code of only one system imports belongs to that system,
@@ -23,7 +23,7 @@ tiers_check() {
 	awk -v E="$E" '
 	function tier(p) { if (p !~ /^t[0-9]+-/) return -1; return substr(p, 2, index(p, "-") - 2) + 0 }
 	function systemof(p, a) { split(p, a, "-"); return a[3] }
-	BEGIN { layer["core"] = layer["host"] = 1; layer["runtime"] = layer["library"] = layer["compiler"] = 2; layer["command"] = layer["tools"] = 3 }
+	BEGIN { layer["core"] = layer["host"] = 1; layer["runtime"] = layer["library"] = layer["compiler"] = 2; layer["command"] = 3 }
 	{ pk[$0] = 1; mx[$0] = -1; if (tier($0) < 0) { print "untiered package: " $0; bad = 1 } }
 	!(systemof($0) in layer) { print "package of no known system: " $0; bad = 1 }
 	END {
@@ -71,5 +71,8 @@ awk '
 ' "$U" || rc=1
 deep=$( (find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -path ./$D -prune -o -path ./$C -prune -o -path "./tests/*/*_test.go" -prune -o -name '*.go' -print | awk -F/ 'NF > 3'; find ./$D ./$C -name '*.go' | awk -F/ 'NF > 4') )
 [ -n "$deep" ] && { echo "go files deeper than <dir>/<file>.go:"; echo "$deep"; rc=1; }
+# A program for developers is a command of cx or a Go test, not a tool.
+tools=$(find . -maxdepth 2 \( -name "t[0-9]*-cx-tools-*" -o -path ./tools \) -type d)
+[ -n "$tools" ] && { echo "folders of the deleted system tools, use a command of cx or a Go test under tests/:"; echo "$tools"; rc=1; }
 rm -f "$E" "$U"
 exit $rc

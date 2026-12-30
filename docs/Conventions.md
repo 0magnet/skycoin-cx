@@ -11,10 +11,10 @@ gets no new files.
 1. **Tiers.** Every Go package sits one level below the root as
    `t<N>-<name>`, where N is 1 plus the highest tier it imports. It imports
    no package of a higher layer, `core` and `host`, then `runtime`, `library`
-   and `compiler`, then `command` and `tools`, and the systems of one layer do
+   and `compiler`, then `command`, and the systems of one layer do
    not import each other in a circle. A `core` package is used by more than
    one system or by another core package, without counting tests. Only
-   `library`, `command` and `tools` packages import a `host` package. `make
+   `library` and `command` packages import a `host` package. `make
    check-package-tiers` runs [package-tiers-check.sh](../scripts-check/package-tiers-check.sh). See the layout
    section of the [README](../README.md#repository-layout). The packages of
    the `t0-cx-library-driver` and `t9-cx-command-cxos` modules sit one

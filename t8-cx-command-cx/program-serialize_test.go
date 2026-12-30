@@ -1,4 +1,4 @@
-package programgenerator_test
+package cx
 
 import (
 	"bytes"
@@ -10,9 +10,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	"github.com/skycoin/skycoin-cx/t6-cx-library-registry" // thin: tests use only MakeProgram, RegisterPackages; no depth gain
+	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
 	"github.com/skycoin/skycoin-cx/t7-cx-compiler-astapi"
-	"github.com/skycoin/skycoin-cx/t8-cx-tools-programgenerator"
 )
 
 // t.Logf("Stack size=%v\n", tc.program.StackSize)
@@ -43,7 +42,7 @@ func TestFunctionalSerialize(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.scenario, func(t *testing.T) {
-			program := generateSampleProgramFromCXEvolves(t, tc.withLiteral)
+			program := sampleProgramWithRandomExpressionsMake(t, tc.withLiteral)
 			var codec ast.SerializeCodec
 			if tc.useCompression {
 				codec = newProgramCodec(t)
@@ -78,7 +77,7 @@ func TestFunctionalSerialize(t *testing.T) {
 	}
 }
 
-func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXProgram {
+func sampleProgramWithRandomExpressionsMake(t *testing.T, withLiteral bool) *ast.CXProgram {
 	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 	// Now a constructor call, site S0013.
 	cxProgram := registry.CxAstWithoutPackagesMakeFof()
@@ -106,11 +105,11 @@ func generateSampleProgramFromCXEvolves(t *testing.T, withLiteral bool) *ast.CXP
 		t.Errorf("want no error, got %v", err)
 	}
 	functionSetNames := []opcodetable.CXBuiltinName{"i32.add", "i32.mul", "i32.sub", "i32.eq", "i32.uneq", "i32.gt", "i32.gteq", "i32.lt", "i32.lteq", "bool.not", "bool.or", "bool.and", "bool.uneq", "bool.eq", "i32.neg", "i32.abs", "i32.bitand", "i32.bitor", "i32.bitxor", "i32.bitclear", "i32.bitshl", "i32.bitshr", "i32.max", "i32.min", "i32.rand"}
-	fns := programgenerator.FunctionSetGet(cxProgram, functionSetNames)
+	fns := FunctionSetGet(cxProgram, functionSetNames)
 
 	fn, _ := cxProgram.FunctionGet(cxProgram.CXProgramNameIntern("TestFunction"), cxProgram.CxIrState.CxIrStateNameMain)
 	pkg, _ := cxProgram.PackageGet(cxProgram.CxIrState.CxIrStateNameMain)
-	programgenerator.RandomExpressionsGenerate(cxProgram, fn, pkg, fns, 30)
+	RandomExpressionsGenerate(cxProgram, fn, pkg, fns, 30)
 
 	if withLiteral {
 		buf := new(bytes.Buffer)

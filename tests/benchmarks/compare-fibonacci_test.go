@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 // compareFibRecursive is fib(n) by the two call recursion.
 func compareFibRecursive(n int32) int32 {

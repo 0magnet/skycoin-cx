@@ -1,4 +1,4 @@
-package programgenerator
+package cx
 
 import (
 	"bytes"
@@ -12,7 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	"github.com/skycoin/skycoin-cx/t6-cx-library-registry" // thin: only MakeProgram, RegisterPackages; no depth gain
+	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
 	"github.com/skycoin/skycoin-cx/t7-cx-compiler-astapi"
 )
 
@@ -291,7 +291,7 @@ func FunctionSetGet(prgrm *ast.CXProgram, builtinNames []opcodetable.CXBuiltinNa
 
 // OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 // Now a constructor, site S0045.
-func SampleCxAstMakeFof(t *testing.T, withLiteral bool) *ast.CXProgram {
+func sampleCxAstMake(t *testing.T, withLiteral bool) *ast.CXProgram {
 	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 	// Now a constructor call, site S0046.
 	cxProgram := registry.CxAstWithoutPackagesMakeFof()

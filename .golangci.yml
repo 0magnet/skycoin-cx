@@ -100,7 +100,7 @@ linters:
         path: (t2-cx-core-stringpool/|t3-cx-runtime-vm/machine-string-format\.go|t4-cx-runtime-opcodes/str-opcodes\.go|t8-cx-command-cx/run-heap_test\.go|t1-cx-core-sandbox/path-file-operation\.go|t2-cx-core-fileprovider/host-command-file-executor\.go|t1-cx-core-networkbatch/net-socket\.go|t4-cx-library-regexp/regexp-opcodes\.go|t5-cx-library-fileopcodes/osproc-run-opcode\.go|t5-cx-library-fileopcodes/osproc-command-run\.go)
       # Lint debt from before golangci-lint ran in CI, one rule per file and
       # linter. Fixing a file removes its rule, and the list only shrinks.
-      - path: ^t0-cx-tools-benchmarks/compare-program_test\.go$
+      - path: ^tests/benchmarks/compare-expected_test\.go$
         linters: [errcheck]
       - path: ^t0-cx-compiler-compression/codec-compress_test\.go$
         linters: [errcheck]
@@ -118,9 +118,9 @@ linters:
         linters: [errcheck, staticcheck]
       - path: ^t7-cx-command-repl/repl-eval_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-tools-programgenerator/program-serialize_test\.go$
+      - path: ^t8-cx-command-cx/program-serialize_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-tools-programgenerator/program-random-generate\.go$
+      - path: ^t8-cx-command-cx/program-random-generate_test\.go$
         linters: [errcheck, unconvert]
       - path: ^t8-cx-command-cx/affordance-literal_test\.go$
         linters: [errcheck]

@@ -282,10 +282,10 @@ check-init-functions: ## Check that no package outside main has func init()
 check-interface-embedding: ## Check that no interface embeds another interface
 	$(SOURCE_CHECK) '^TestIntegrationInterfaceEmbedding$$'
 
-check-core-without-json: ## Check that no core package imports encoding/json, every package but vendor and t0-cx-tools-*, see skycoin-cx#509
+check-core-without-json: ## Check that no core package imports encoding/json, every package but vendor, see skycoin-cx#509
 	./scripts-check/core-without-json-check.sh
 
-check-environment-variable-reads: ## Check that no library package reads the environment, every package but vendor, tests, t*-cx-command-* and t*-cx-tools-*
+check-environment-variable-reads: ## Check that no library package reads the environment, every package but vendor, tests and t*-cx-command-*
 	./scripts-check/environment-variable-reads-check.sh
 
 check-recover-calls: ## Check that no non-vendor code calls recover(, see scripts-check/recover-calls-allowed.txt
@@ -323,10 +323,10 @@ check-names: ## Check the Go names against the Naming section of AGENTS.md, see 
 
 check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
-bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
+bench-compare: ## Time the tests/benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
 	go build -tags="$(TAGS) cxopcount" -o ./bin/cx-opcount$(EXE) .
-	./t0-cx-tools-benchmarks/compare/run.sh
+	./tests/benchmarks/compare/run.sh
 
 records: ## Write tests/execution-records.txt from the old loop, see docs/ExecutionRecords.md. Review the diff before committing it
 	CX_EXECUTION_RECORDS_WRITE=1 go test -count=1 -run '^TestIntegrationExecutionRecords$$' ./t8-cx-command-cx

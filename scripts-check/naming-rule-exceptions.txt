@@ -715,7 +715,6 @@ t8-cx-command-cx/source-files-execute-state-reader.go|method|SourceFilesExecuteS
 t8-cx-command-cx/source-files-execute-state-reader.go|method|SourceFilesExecuteStateReader|SourceFilesExecuteStateReaderCountReadFof
 t8-cx-command-cx/trace-file-writer.go|method|traceFileWriter|HostTraceHostCommandWriteFon
 t8-cx-command-cx/trace-file-writer.go|method|traceFileWriter|HostTraceOsCommandWriteFon
-t8-cx-tools-programgenerator/program-random-generate.go|function||SampleCxAstMakeFof
 #
 # GidTypeNumber is the name in the standard of docs/ObjectModel.md, the number that the
 # table of docs/GidVariants.md gives to an object. It counts nothing.

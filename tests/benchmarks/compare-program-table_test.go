@@ -1,13 +1,14 @@
-// Command t0-cx-tools-benchmarks runs one compare/ benchmark in Go, the
-// reference the CX programs are timed against. Usage: t0-cx-tools-benchmarks
-// name. It prints the FNV-1a hash of the results and the pass line, as the
-// CX programs do. Without a name it lists the names.
-package main
+// Package benchmarks holds the Go versions of the compare/ programs, the
+// reference the CX programs are timed against.
+package benchmarks
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"slices"
+	"strings"
+	"testing"
 )
 
 const (
@@ -42,28 +43,34 @@ var comparePrograms = map[BenchmarkName]func() (uint64, bool){
 	"structserialize": compareStructSerialize,
 }
 
-func main() {
-	if len(os.Args) == 1 {
-		var names []BenchmarkName
-		for programName := range comparePrograms {
-			names = append(names, programName)
-		}
-		slices.Sort(names)
-		for _, programName := range names {
-			fmt.Println(programName)
-		}
-		return
+// TestMain runs one benchmark when its name is the only argument, as
+// compare/run.sh does. It prints the FNV-1a hash of the results and the pass
+// line, as the CX programs do. The name list prints the names.
+func TestMain(m *testing.M) {
+	if len(os.Args) == 2 && !strings.HasPrefix(os.Args[1], "-") {
+		os.Exit(compareProgramRun(os.Args[1]))
 	}
-	program, found := comparePrograms[BenchmarkName(os.Args[1])]
-	if len(os.Args) != 2 || !found {
-		fmt.Fprintln(os.Stderr, "usage: t0-cx-tools-benchmarks [name]")
-		os.Exit(2)
+	os.Exit(m.Run())
+}
+
+func compareProgramRun(programName string) int {
+	if programName == "list" {
+		for _, listedName := range slices.Sorted(maps.Keys(comparePrograms)) {
+			fmt.Println(listedName)
+		}
+		return 0
+	}
+	program, found := comparePrograms[BenchmarkName(programName)]
+	if !found {
+		fmt.Fprintln(os.Stderr, "no benchmark", programName)
+		return 2
 	}
 	hash, pass := program()
 	fmt.Println(hash)
 	if !pass {
-		fmt.Println(os.Args[1], "FAIL")
-		os.Exit(1)
+		fmt.Println(programName, "FAIL")
+		return 1
 	}
-	fmt.Println(os.Args[1], "pass")
+	fmt.Println(programName, "pass")
+	return 0
 }

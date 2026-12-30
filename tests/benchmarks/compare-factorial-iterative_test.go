@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 func compareFactorialLoop(n uint64) uint64 {
 	factorialProduct := uint64(1)

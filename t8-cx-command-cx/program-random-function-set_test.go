@@ -1,4 +1,4 @@
-package programgenerator_test
+package cx
 
 import (
 	"os"
@@ -8,11 +8,10 @@ import (
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
-	"github.com/skycoin/skycoin-cx/t8-cx-tools-programgenerator"
 )
 
 // functionSetGetProgram is a program with the native packages, as
-// SampleCxAstMakeFof makes it.
+// sampleCxAstMake makes it.
 func functionSetGetProgram() *ast.CXProgram {
 	prgrm := registry.CxAstWithoutPackagesMakeFof()
 	registry.PackagesRegister(prgrm)
@@ -24,7 +23,7 @@ func functionSetGetProgram() *ast.CXProgram {
 func TestFunctionalFunctionSetGetBuiltins(t *testing.T) {
 	builtinNames := []opcodetable.CXBuiltinName{"i32.add", "bool.not", "i32.max"}
 	wantOpcodes := []int{383, 133, 395}
-	builtins := programgenerator.FunctionSetGet(functionSetGetProgram(), builtinNames)
+	builtins := FunctionSetGet(functionSetGetProgram(), builtinNames)
 	if len(builtins) != len(wantOpcodes) {
 		t.Fatalf("got %d built-ins, want %d", len(builtins), len(wantOpcodes))
 	}
@@ -39,7 +38,7 @@ func TestFunctionalFunctionSetGetBuiltins(t *testing.T) {
 // runs itself again to see the crash.
 func TestFunctionalFunctionSetGetUnknownBuiltin(t *testing.T) {
 	if os.Getenv("CX_TEST_FUNCTION_SET_GET_UNKNOWN") == "1" {
-		programgenerator.FunctionSetGet(functionSetGetProgram(), []opcodetable.CXBuiltinName{"i32.none"})
+		FunctionSetGet(functionSetGetProgram(), []opcodetable.CXBuiltinName{"i32.none"})
 		return
 	}
 	command := exec.Command(os.Args[0], "-test.run=^TestFunctionalFunctionSetGetUnknownBuiltin$")

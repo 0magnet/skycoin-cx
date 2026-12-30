@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 const compareSieveN = 2000000
 

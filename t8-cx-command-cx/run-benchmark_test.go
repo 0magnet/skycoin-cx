@@ -361,7 +361,7 @@ func TestFunctionalRunVmLibraryCallAllocs(t *testing.T) {
 	}
 }
 
-// runCompareScale shrinks each t0-cx-tools-benchmarks/compare program to a size that
+// runCompareScale shrinks each tests/benchmarks/compare program to a size that
 // runs in milliseconds on the old loop. The code paths, prints included, stay
 // those of the full size, only the pass line prints FAIL.
 var runCompareScale = map[string][][2]string{
@@ -379,12 +379,12 @@ var runCompareScale = map[string][][2]string{
 	"structserialize": {{"round < 76000", "round < 20"}},
 }
 
-// runComparePrograms are the t0-cx-tools-benchmarks/compare programs at the scale of
+// runComparePrograms are the tests/benchmarks/compare programs at the scale of
 // runCompareScale. They allocate nothing during a run (#407).
 func runComparePrograms(tb testing.TB) []runBenchProgram {
 	var programs []runBenchProgram
 	for _, name := range []string{"count", "fib", "array", "struct", "memtest", "primes", "ackermann", "digitalroot", "factorialiter", "factorialrec", "structs", "structserialize"} {
-		source, err := os.ReadFile(filepath.Join("..", "t0-cx-tools-benchmarks", "compare", "cx", name+".cx"))
+		source, err := os.ReadFile(filepath.Join("..", "tests", "benchmarks", "compare", "cx", name+".cx"))
 		if err != nil {
 			tb.Fatal(err)
 		}

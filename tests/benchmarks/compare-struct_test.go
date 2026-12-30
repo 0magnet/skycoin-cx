@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 type comparePoint struct {
 	horizontal int32

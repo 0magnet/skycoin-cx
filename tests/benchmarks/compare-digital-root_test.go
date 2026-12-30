@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 func compareDigitSum(n int32) int32 {
 	sum := int32(0)

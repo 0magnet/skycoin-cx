@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 type compareNumbers struct {
 	ints [16]int32

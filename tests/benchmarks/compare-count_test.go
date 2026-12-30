@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 const compareCountN = 30000000
 

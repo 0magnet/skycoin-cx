@@ -175,3 +175,7 @@ func programsTemporaryDirectoryMake(t *testing.T, parent string, namePrefix stri
 	})
 	return directory
 }
+
+// testsBenchmarksDirectoryName is the folder of tests/ whose CX programs run
+// for seconds and are no tests, so the walks over tests/ leave it out.
+const testsBenchmarksDirectoryName = "benchmarks"

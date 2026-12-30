@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 // compareArray bubble sorts a reversed array of 150 400 times.
 func compareArray() (uint64, bool) {

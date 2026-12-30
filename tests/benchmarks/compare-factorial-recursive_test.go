@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 func compareFactorialRecursive(n uint64) uint64 {
 	if n == 0 {

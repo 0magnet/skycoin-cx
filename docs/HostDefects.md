@@ -63,7 +63,7 @@ belongs to the host moves into the host.
 ### Files
 
 **What is wrong.** The code opens, reads or lists files itself. In the compiler
-and in the tools for developers this only means that the code is in the wrong
+this only means that the code is in the wrong
 place. In the runtime a record of the run does not hold what was read.
 
 **Example.** `HOST-088`. Textures and sounds are opened beside the file commands,

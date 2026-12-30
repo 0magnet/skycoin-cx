@@ -1,4 +1,4 @@
-package main
+package benchmarks
 
 func compareAckermannFunction(m, n int32) int32 {
 	if m == 0 {

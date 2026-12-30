@@ -240,6 +240,9 @@ func lowerComparePrograms(t *testing.T) []string {
 		if err != nil {
 			return err
 		}
+		if entry.IsDir() && entry.Name() == testsBenchmarksDirectoryName {
+			return fs.SkipDir
+		}
 		if !entry.IsDir() && strings.HasSuffix(path, ".cx") {
 			name, err := filepath.Rel(tests, path)
 			if err != nil {

@@ -9,19 +9,19 @@
 # github.com/skycoin/cx-bench.
 #
 # CX is the cx binary and CXOPCOUNT one built with -tags cxopcount. The Go
-# versions are the t0-cx-tools-benchmarks command.
+# versions run in the test binary of tests/benchmarks.
 set -eu
 cd "$(dirname "$0")"
 RUNS=${RUNS:-5}
 CPU=${CPU:-2}
-CX=${CX:-../../bin/cx}
-CXOPCOUNT=${CXOPCOUNT:-../../bin/cx-opcount}
+CX=${CX:-../../../bin/cx}
+CXOPCOUNT=${CXOPCOUNT:-../../../bin/cx-opcount}
 BENCHES=${BENCHES:-count fib array struct memtest primes ackermann digitalroot factorialiter factorialrec structs structserialize henonf32 henonf64}
 LANGS=${LANGS:-cx-old cx-vm cx-native go}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-go build -o "$work/benchmarks" ..
+go test -c -o "$work/benchmarks" ..
 printf 'package main\n\nfunc main() {\n}\n' >"$work/empty.cx"
 if [[ " $LANGS " == *" cx-native "* ]]; then
 	for bench in $BENCHES; do
@@ -41,13 +41,13 @@ command_of() {
 	esac
 }
 
-# The Go command lists the benchmark names when given none.
+# The test binary lists the benchmark names when given "list".
 empty_of() {
 	case $1 in
 	cx-old) echo "$CX --executor=old $work/empty.cx" ;;
 	cx-vm) echo "$CX --executor=vm $work/empty.cx" ;;
 	cx-native) echo "$work/empty-native" ;;
-	go) echo "$work/benchmarks" ;;
+	go) echo "$work/benchmarks list" ;;
 	esac
 }
 

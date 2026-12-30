@@ -1,9 +1,7 @@
-package programgenerator_test
+package cx
 
 import (
 	"testing"
-
-	"github.com/skycoin/skycoin-cx/t8-cx-tools-programgenerator"
 )
 
 func TestFunctionalProgramGenerator(t *testing.T) {
@@ -25,7 +23,7 @@ func TestFunctionalProgramGenerator(t *testing.T) {
 		t.Run(tc.scenario, func(t *testing.T) {
 			// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
 			// Now a constructor call, site S0049.
-			programgenerator.SampleCxAstMakeFof(t, tc.withLiteral)
+			sampleCxAstMake(t, tc.withLiteral)
 		})
 	}
 }

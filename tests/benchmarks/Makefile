@@ -1,4 +1,4 @@
-CX ?= ../bin/cx
+CX ?= ../../bin/cx
 CXBENCH := ackermann digitalroot factorialiter factorialrec structs structserialize
 
 all: cx go

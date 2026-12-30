@@ -17,7 +17,7 @@ builds=${1:-}
 if [ -z "$builds" ]; then
 	builds=$work
 	for build in $(seq "$BUILDS"); do
-		CGO_ENABLED=0 go build -trimpath -tags="netgo osusergo" -ldflags="-s -w -randlayout=$build" -o "$work/cx-$build" ../..
+		CGO_ENABLED=0 go build -trimpath -tags="netgo osusergo" -ldflags="-s -w -randlayout=$build" -o "$work/cx-$build" ../../..
 	done
 fi
 echo "load before: $(cut -d' ' -f1-3 /proc/loadavg)"

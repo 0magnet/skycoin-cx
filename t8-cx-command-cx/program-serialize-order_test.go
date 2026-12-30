@@ -1,4 +1,4 @@
-package programgenerator_test
+package cx
 
 import (
 	"bytes"
@@ -14,7 +14,7 @@ import (
 // declare functions, so the serializer has several packages to order.
 func sampleProgramWithPackages(t *testing.T) *ast.CXProgram {
 	t.Helper()
-	prgrm := generateSampleProgramFromCXEvolves(t, false)
+	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
 	for _, pkg := range []ast.CXNameText{"alpha", "beta", "gamma", "delta"} {
 		// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 		// Now an arena insert, site S0050.

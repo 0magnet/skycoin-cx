@@ -1,8 +1,8 @@
 # Benchmarks
 
 `compare/` holds fourteen long benchmarks. Each has a CX version in
-`compare/cx/` and a pure Go version in this directory, the command
-`t0-cx-tools-benchmarks`, which runs one benchmark by name. Every version
+`compare/cx/` and a pure Go version in this directory. The test binary of the
+package runs one benchmark when its name is the argument. Every version
 runs the same algorithm at the same size, folds every result into a 64 bit
 FNV-1a hash, one 64 bit word per step, prints it and prints `pass` when the
 results match the math.
