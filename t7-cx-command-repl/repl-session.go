@@ -10,7 +10,7 @@ import (
 
 // sessionSourceFileNames and sessionSourceFileTexts are the files the cx
 // command compiled before the REPL starts.
-// VIOLATION: state outside State. Owner: t7-cx-tools-repl; moves to ReplMng in phase 2.
+// VIOLATION: state outside State. Owner: t7-cx-command-repl; moves to ReplMng in phase 2.
 var sessionSourceFileNames []ast.CXSourceFilePathText
 var sessionSourceFileTexts []string
 

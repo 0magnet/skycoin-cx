@@ -33,7 +33,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry" // thin: only MakeProgram, RegisterPackages; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
-	"github.com/skycoin/skycoin-cx/t7-cx-tools-repl" // thin: only Repl, TargetFunctionName; only user of cxrepl, could merge it here
+	"github.com/skycoin/skycoin-cx/t7-cx-command-repl" // thin: only Repl, TargetFunctionName; only user of cxrepl, could merge it here
 )
 
 // CommandExecuteFon runs the cx command with the arguments of the process.

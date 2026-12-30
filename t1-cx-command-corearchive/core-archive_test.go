@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-syspackages"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
+	"github.com/skycoin/skycoin-cx/t1-cx-command-corearchive"
 )
 
 // TestFunctionalLibrarySetsMakefile checks that LibrarySets are the CORE_LIBRARY_SETS

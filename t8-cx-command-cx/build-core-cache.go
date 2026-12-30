@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,7 +19,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
+	"github.com/skycoin/skycoin-cx/t1-cx-command-corearchive"
 )
 
 // coresCommand is the first argument of cx that builds the cx build cores
@@ -240,12 +241,25 @@ func coresArchiveExtract(sources coresSources, coreFileName corearchive.CxRuntim
 // coresRun runs cx cores with args, the arguments after "cores", and returns
 // the exit code.
 func coresRun(cores *cobra.Command, args []string) int {
-	if len(args) > 0 && (command(args[0], "help") || args[0] == "-h") {
+	var options coresOptions
+	flags := coresOptionsFlagSetMake(&options)
+	flags.SetOutput(io.Discard)
+	err := flags.Parse(args)
+	if options.coresOptionsHelp || errors.Is(err, flag.ErrHelp) || len(args) > 0 && args[0] == "help" {
 		commandHelpOf(cores)
 		return valuetypes.CXSuccess
 	}
-	if len(args) > 0 {
-		return coresFail(fmt.Sprintf("cx cores takes no arguments, not %s, see cx cores --help", args[0]))
+	if err != nil {
+		return coresFail(fmt.Sprintf("%v, see cx cores --help", err))
+	}
+	if flags.NArg() > 0 {
+		return coresFail(fmt.Sprintf("cx cores takes no arguments, not %s, see cx cores --help", flags.Arg(0)))
+	}
+	if options.coresOptionsArchiveFileText != "" && options.coresOptionsExecutableFolderText != "" {
+		return coresArchiveWrite(options)
+	}
+	if flags.NFlag() > 0 {
+		return coresFail(fmt.Sprintf("writing an archive needs --%s and --%s, see cx cores --help", coresFlagArchiveWrite, coresFlagRuntimeExecutableFolder))
 	}
 	if len(buildCoresArchive()) > 0 {
 		fmt.Println("cx cores: this cx carries its cores, cx build unpacks them, nothing to do")
@@ -342,10 +356,10 @@ func coresFail(failureText string) int {
 	return valuetypes.CXCompilationError
 }
 
-// commandCores returns cx cores, which takes no arguments but the help.
+// commandCores returns cx cores, which takes flags and no arguments.
 func commandCores() *cobra.Command {
 	command := &cobra.Command{
-		Use:   coresCommand,
+		Use:   coresCommand + " [--" + coresFlagArchiveWrite + " file --" + coresFlagRuntimeExecutableFolder + " folder]",
 		Short: "Build the cx build cores into the user cache, for a cx from go install",
 		Long: `Builds the cx build cores, ` + buildCoreName + ` and one per set of system libraries,
 for this platform into the user cache, where cx build finds them. A cx
@@ -354,14 +368,16 @@ cores and needs this once per version. It runs go mod download for the
 version of cx, from its build information, and go build of each core in the
 module cache, with the flags of the release, so the cores are the ones a
 release cx carries. It needs Go on PATH. A release cx, or cx from make
-build, needs no cx cores.`,
+build, needs no cx cores.
+
+With --` + coresFlagArchiveWrite + ` it writes cores that are built already as one
+archive instead. make build and make release-archives do so with a cx that
+carries no cores, and then build the cx that carries them.`,
 		DisableFlagParsing:    true,
 		DisableFlagsInUseLine: true,
 		Run:                   commandExitRun(coresRun),
 	}
-	helpFlags := flag.NewFlagSet(command.Name(), flag.ContinueOnError)
-	helpFlags.Bool("help", false, "Print this help")
-	command.Flags().AddFlagSet(commandFlagsFromGo(helpFlags, map[string]string{"help": "h"}))
+	command.Flags().AddFlagSet(commandFlagsFromGo(coresOptionsFlagSetMake(&coresOptions{}), map[string]string{"help": "h"}))
 	return command
 }
 

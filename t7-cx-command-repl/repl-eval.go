@@ -22,7 +22,7 @@ import (
 )
 
 // TargetFunctionName is the function a line typed at the REPL is added to.
-// VIOLATION: state outside State. Owner: t7-cx-tools-repl; moves to ReplMng in phase 2.
+// VIOLATION: state outside State. Owner: t7-cx-command-repl; moves to ReplMng in phase 2.
 var TargetFunctionName ast.CXNameText
 
 // programReset makes a fresh program for the next evaluation, keeping the

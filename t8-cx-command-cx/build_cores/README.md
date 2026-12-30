@@ -1,6 +1,7 @@
 # build_cores
 
-make build and make release-archives write build_cores.tar.zst here, the
+make build and make release-archives write build_cores.tar.zst here with
+cx cores --archive-write, the
 cx build cores of one platform as one zstd tar stream, and build cx with the
 cxcoresembedded tag, which embeds this directory (decision D233). The archive
 is gitignored and never committed. This file keeps the embed pattern

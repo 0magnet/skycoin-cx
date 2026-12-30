@@ -1,54 +1,24 @@
-package main
+package cx
 
 import (
 	"archive/tar"
 	"bytes"
-	"errors"
 	"io"
 	"math/rand/v2"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/klauspost/compress/zstd"
 
-	"github.com/skycoin/skycoin-cx/t1-cx-tools-corearchive"
+	"github.com/skycoin/skycoin-cx/t1-cx-command-corearchive"
 )
 
-// corearchivewriteRunMainEnvironment makes the test binary run main, so a
-// test runs the command as make build does.
-const corearchivewriteRunMainEnvironment = "CX_COREARCHIVEWRITE_RUN_MAIN"
-
-func TestMain(m *testing.M) {
-	if os.Getenv(corearchivewriteRunMainEnvironment) == "1" {
-		main()
-		os.Exit(0)
-	}
-	os.Exit(m.Run())
-}
-
-// corearchivewriteRun runs the command with arguments and returns its exit
-// code and standard error.
-func corearchivewriteRun(t *testing.T, arguments ...string) (int, string) {
-	t.Helper()
-	command := exec.Command(os.Args[0], arguments...)
-	command.Env = append(os.Environ(), corearchivewriteRunMainEnvironment+"=1")
-	var errorOutput bytes.Buffer
-	command.Stderr = &errorOutput
-	err := command.Run()
-	var exitError *exec.ExitError
-	if err != nil && !errors.As(err, &exitError) {
-		t.Fatal(err)
-	}
-	return command.ProcessState.ExitCode(), errorOutput.String()
-}
-
-// corearchivewriteCoresWrite writes a stand-in for every core of goos, which
+// coresArchiveTestCoresWrite writes a stand-in for every core of goos, which
 // share most of their bytes as real cores do, and returns the directory and
 // the cores by file name.
-func corearchivewriteCoresWrite(t *testing.T, goos corearchive.PlatformOperatingSystemName) (string, map[corearchive.CxRuntimeExecutableArchiveFileName][]byte) {
+func coresArchiveTestCoresWrite(t *testing.T, goos corearchive.PlatformOperatingSystemName) (string, map[corearchive.CxRuntimeExecutableArchiveFileName][]byte) {
 	t.Helper()
 	directory := t.TempDir()
 	// Random bytes, so only the cores before a core in the window compress it.
@@ -69,9 +39,9 @@ func corearchivewriteCoresWrite(t *testing.T, goos corearchive.PlatformOperating
 	return directory, cores
 }
 
-// corearchiveCoreByteFlip returns archive with one byte of the core
+// coresArchiveTestByteFlip returns archive with one byte of the core
 // coreFileName changed, recompressed, so its sums file no longer matches.
-func corearchiveCoreByteFlip(t *testing.T, archive []byte, coreFileName corearchive.CxRuntimeExecutableArchiveFileName) []byte {
+func coresArchiveTestByteFlip(t *testing.T, archive []byte, coreFileName corearchive.CxRuntimeExecutableArchiveFileName) []byte {
 	t.Helper()
 	decoder, err := zstd.NewReader(bytes.NewReader(archive))
 	if err != nil {
@@ -118,14 +88,14 @@ func corearchiveCoreByteFlip(t *testing.T, archive []byte, coreFileName corearch
 // The archive the command writes holds every core and the platform, reads
 // back through the reader cx uses, is one solid stream, is the same for the
 // same cores, and a changed core in it is refused.
-func TestIntegrationCoreArchiveWrite(t *testing.T) {
+func TestIntegrationCoresArchiveWrite(t *testing.T) {
 	for _, goos := range []corearchive.PlatformOperatingSystemName{"linux", "windows"} {
-		directory, cores := corearchivewriteCoresWrite(t, goos)
+		directory, cores := coresArchiveTestCoresWrite(t, goos)
 		output := t.TempDir()
 		first, second := filepath.Join(output, "first.tar.zst"), filepath.Join(output, "second.tar.zst")
 		for _, path := range []string{first, second} {
-			if code, errorOutput := corearchivewriteRun(t, "-goos", string(goos), "-goarch", "arm64", "-o", path, directory); code != 0 {
-				t.Fatalf("%s: exit %d\n%s", goos, code, errorOutput)
+			if output, succeeded := sourceFilePathRun(t, ".", nil, coresCommand, "--archive-write", path, "--runtime-executable-folder", directory, "--platform-operating-system", string(goos), "--platform-architecture=arm64"); !succeeded {
+				t.Fatalf("%s: %s", goos, output)
 			}
 		}
 		archive, err := os.ReadFile(first)
@@ -156,42 +126,38 @@ func TestIntegrationCoreArchiveWrite(t *testing.T) {
 			t.Errorf("%s: a core the archive lacks was extracted", goos)
 		}
 		name := corearchive.FileName(corearchive.LibrarySets[1], goos)
-		if _, err := corearchive.CxRuntimeExecutableExtractFof(corearchiveCoreByteFlip(t, archive, name), name); err == nil {
+		if _, err := corearchive.CxRuntimeExecutableExtractFof(coresArchiveTestByteFlip(t, archive, name), name); err == nil {
 			t.Errorf("%s: a core that does not match the sums was extracted", goos)
 		}
 	}
 }
 
-func TestIntegrationCoreArchiveWriteRefusals(t *testing.T) {
-	directory, _ := corearchivewriteCoresWrite(t, "linux")
+func TestIntegrationCoresArchiveWriteRefusals(t *testing.T) {
+	directory, _ := coresArchiveTestCoresWrite(t, "linux")
 	if err := os.Remove(filepath.Join(directory, "cx-core-net-cipher")); err != nil {
 		t.Fatal(err)
 	}
-	output := filepath.Join(t.TempDir(), "archive.tar.zst")
-	if code, _ := corearchivewriteRun(t, "-goos", "linux", "-o", output, directory); code != 1 {
-		t.Errorf("a missing core gave exit %d, want 1", code)
-	}
-	if _, err := os.Stat(output); err == nil {
-		t.Error("an archive was written with a core missing")
-	}
-	if code, errorOutput := corearchivewriteRun(t, directory); code != 2 || !strings.Contains(errorOutput, "usage") {
-		t.Errorf("no -o gave exit %d\n%s", code, errorOutput)
-	}
-	// The core directory and -o are host paths, and a core path in a relative
-	// directory of 250 bytes is over 255. An absolute directory outside the
-	// working folder is a system path, see docs/HostPaths.md.
-	longDirectory := strings.Repeat("d", 250)
+	archivePath := filepath.Join(t.TempDir(), "archive.tar.zst")
+	// The core folder and the archive are host paths, and a core path in a
+	// relative folder of 250 bytes is over 255, see docs/HostPaths.md.
 	for _, refusal := range []struct {
 		arguments []string
-		wantCode  int
 		want      string
 	}{
-		{[]string{"-o", output, "caf\u00e9"}, 2, "core directory: path \"caf\u00e9\" holds byte 0xc3 at offset 3"},
-		{[]string{"-o", "caf\u00e9.tar.zst", directory}, 2, "-o: path \"caf\u00e9.tar.zst\" holds byte 0xc3 at offset 3"},
-		{[]string{"-o", output, longDirectory}, 1, "longer than 255"},
+		{[]string{"--archive-write", archivePath, "--runtime-executable-folder", directory, "--platform-operating-system", "linux"}, "cx-core-net-cipher"},
+		{[]string{"--runtime-executable-folder", directory}, "writing an archive needs --archive-write and --runtime-executable-folder"},
+		{[]string{"--archive-write", archivePath}, "writing an archive needs --archive-write and --runtime-executable-folder"},
+		{[]string{"--archive-write", archivePath, "--runtime-executable-folder", directory, "bin"}, "cx cores takes no arguments, not bin"},
+		{[]string{"--archive", archivePath}, "flag provided but not defined: -archive"},
+		{[]string{"--archive-write", archivePath, "--runtime-executable-folder", "caf\u00e9"}, "--runtime-executable-folder: path \"caf\u00e9\" holds byte 0xc3 at offset 3"},
+		{[]string{"--archive-write", "caf\u00e9.tar.zst", "--runtime-executable-folder", directory}, "--archive-write: path \"caf\u00e9.tar.zst\" holds byte 0xc3 at offset 3"},
+		{[]string{"--archive-write", archivePath, "--runtime-executable-folder", strings.Repeat("d", 250)}, "longer than 255"},
 	} {
-		if code, errorOutput := corearchivewriteRun(t, refusal.arguments...); code != refusal.wantCode || !strings.Contains(errorOutput, refusal.want) {
-			t.Errorf("corearchivewrite %s gave exit %d\n%s\nwant exit %d and %q", strings.Join(refusal.arguments, " "), code, errorOutput, refusal.wantCode, refusal.want)
+		if output, succeeded := sourceFilePathRun(t, ".", nil, append([]string{coresCommand}, refusal.arguments...)...); succeeded || !strings.Contains(output, refusal.want) {
+			t.Errorf("cx cores %s succeeded %v, printed\n%s\nwant %q", strings.Join(refusal.arguments, " "), succeeded, output, refusal.want)
 		}
+	}
+	if _, err := os.Stat(archivePath); err == nil {
+		t.Error("a refused cx cores wrote an archive")
 	}
 }

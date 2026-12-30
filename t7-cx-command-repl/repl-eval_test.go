@@ -10,7 +10,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
 	"github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
-	"github.com/skycoin/skycoin-cx/t7-cx-tools-repl"
+	"github.com/skycoin/skycoin-cx/t7-cx-command-repl"
 )
 
 const hello = "package main\nimport \"sys/string\"\nfunc main() {\n\tstring.PrintLine(\"hi\")\n}\n"

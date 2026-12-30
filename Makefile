@@ -63,14 +63,14 @@ CORE_BUILD = for set in $(CORE_LIBRARY_SETS); do \
 
 # CORE_ARCHIVE is the core archive that cx embeds with the cxcoresembedded
 # tag, written from the cores of one platform (decision D233). It is not
-# committed. CORE_ARCHIVE_WRITER writes it, built for the host.
+# committed. CX_WITHOUT_CORES, a cx built for the host without the tag, writes it.
 CORE_ARCHIVE := t8-cx-command-cx/build_cores/build_cores.tar.zst
-CORE_ARCHIVE_WRITER := ./bin/corearchivewrite$(EXE)
+CX_WITHOUT_CORES := ./bin/cx-without-cores$(EXE)
 
 build: ## Build the cx build cores, cx-core and one per system library set, and cx, which carries them, into ./bin
-	go build -o $(CORE_ARCHIVE_WRITER) ./t2-cx-tools-corearchivewrite
+	go build -tags="$(TAGS)" -o $(CX_WITHOUT_CORES) .
 	@coredir=./bin; exe=$(EXE); goflags=-ldflags=-s; $(CORE_BUILD)
-	$(CORE_ARCHIVE_WRITER) -o $(CORE_ARCHIVE) ./bin
+	$(CX_WITHOUT_CORES) cores --archive-write $(CORE_ARCHIVE) --runtime-executable-folder ./bin
 	go build -tags="$(TAGS) cxcoresembedded" -o ./bin/$(CXEXE) .
 
 release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE_PLATFORMS with cgo off, each with one cx that carries the cores of its platform, cx.wasm, cx-core.wasm, cx-core-image.wasm and the wasm_exec files of Go, and SHA256SUMS, into RELEASE_DIR
@@ -78,14 +78,14 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 	@test "$(RELEASE_TAG_REQUIRED)" = 0 || git tag --points-at HEAD | grep -qx "$(VERSION)" || { echo "check out the tag $(VERSION) first, cx takes its version from the tag the go command stamps"; exit 1; }
 	@test "$(RELEASE_TAG_REQUIRED)" = 0 || test -z "$$(git status --porcelain)" || { echo "commit or remove the changes first, or the go command stamps the version +dirty"; git status --short; exit 1; }
 	rm -rf $(RELEASE_DIR)
-	GOOS= GOARCH= go build -o $(CORE_ARCHIVE_WRITER) ./t2-cx-tools-corearchivewrite
+	GOOS= GOARCH= go build -tags="$(TAGS)" -o $(CX_WITHOUT_CORES) .
 	@set -e; for platform in $(RELEASE_PLATFORMS); do \
 		export GOOS=$${platform%/*} GOARCH=$${platform#*/} CGO_ENABLED=0 GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN); \
 		exe=; if test $$GOOS = windows; then exe=.exe; fi; \
 		name=cx-$(VERSION)-$$GOOS-$$GOARCH; coredir=$(RELEASE_DIR)/cores-$$GOOS-$$GOARCH; goflags="-trimpath -buildvcs=false -mod=readonly -ldflags=-s"; \
 		mkdir -p $$coredir $(RELEASE_DIR)/$$name/bin; \
 		$(CORE_BUILD); \
-		$(CORE_ARCHIVE_WRITER) -goos $$GOOS -goarch $$GOARCH -o $(CORE_ARCHIVE) $$coredir; \
+		$(CX_WITHOUT_CORES) cores --archive-write $(CORE_ARCHIVE) --runtime-executable-folder $$coredir --platform-operating-system $$GOOS --platform-architecture $$GOARCH; \
 		rm -r $$coredir; \
 		echo go build -trimpath -ldflags=-s -tags=\"$(TAGS) cxcoresembedded\" -o $(RELEASE_DIR)/$$name/bin/cx$$exe .; \
 		go build -trimpath -ldflags=-s -tags="$(TAGS) cxcoresembedded" -o $(RELEASE_DIR)/$$name/bin/cx$$exe .; \

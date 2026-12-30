@@ -294,10 +294,10 @@ t1-cx-core-opcodetable/library-function-rename.go|function||LibraryFunctionRenam
 t1-cx-core-opcodetable/opcode-name-in-cx-source.go|function||OpcodeNameInCxSourceMakeFof
 t1-cx-core-opcodetable/opcode-set.go|function||LibraryOperationRenamedFindFof
 t1-cx-core-opcodetable/opcode-set.go|function||libraryOperationNameMakeFof
-t1-cx-tools-corearchive/core-archive.go|function||CxRuntimeExecutableArchiveFileHashesReadFof
-t1-cx-tools-corearchive/core-archive.go|function||CxRuntimeExecutableArchivePlatformReadFof
-t1-cx-tools-corearchive/core-archive.go|function||CxRuntimeExecutableArchiveWriteFon
-t1-cx-tools-corearchive/core-archive.go|function||CxRuntimeExecutableExtractFof
+t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableArchiveFileHashesReadFof
+t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableArchivePlatformReadFof
+t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableArchiveWriteFon
+t1-cx-command-corearchive/core-archive.go|function||CxRuntimeExecutableExtractFof
 t1-cx-tools-programtest/program-test-run.go|function||CxTestCommandExecuteFon
 t2-cx-core-fileprovider/host-command-file-executor.go|function||HostCommandFileExecutorMakeFof
 t2-cx-core-fileprovider/host-command-file-executor.go|method|HostCommandFileExecutor|HostCommandExecutorCommandClassReadFof
@@ -732,9 +732,9 @@ t7-cx-compiler-astapi/expression-add-remove.go|function||FunctionBuiltinExpressi
 t7-cx-compiler-astapi/expression-add-remove.go|function||FunctionBuiltinExpressionAtIndexAddFon
 t7-cx-compiler-astapi/function-add-remove.go|function||FunctionInputOfBasicTypeAddFon
 t7-cx-compiler-astapi/function-add-remove.go|function||FunctionOutputOfBasicTypeAddFon
-t7-cx-tools-repl/repl-eval.go|function||CxSourceInReplExecuteFon
-t7-cx-tools-repl/repl-eval.go|function||StandardInputInReplExecuteFon
-t7-cx-tools-repl/repl-session.go|function||CxSourceFilesOfReplSetFon
+t7-cx-command-repl/repl-eval.go|function||CxSourceInReplExecuteFon
+t7-cx-command-repl/repl-eval.go|function||StandardInputInReplExecuteFon
+t7-cx-command-repl/repl-session.go|function||CxSourceFilesOfReplSetFon
 t8-cx-command-cx/flag-parse.go|function||libraryOperationRenamedErrorMakeFof
 t8-cx-command-cx/program-run.go|function||CommandExecuteFon
 t8-cx-command-cx/program-run.go|function||CommandWithArgumentsExecuteFon

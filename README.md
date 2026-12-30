@@ -56,6 +56,10 @@ on `PATH`, which a `go install` user has. A `cx` built with `go build .` in a
 checkout with local changes or unpushed commits has a version Go cannot
 download, so there use `make build` instead.
 
+`make build` and `make release-archives` build the cores themselves and pack
+them with `cx cores --archive-write file --runtime-executable-folder folder`,
+which writes one archive that the final cx embeds.
+
 ## Hello world
 
 ```

@@ -3,7 +3,7 @@ package hostpath
 import "path/filepath"
 
 // HostPathToCxRuntimeExecutableDirectoryConvertFof is a directory that holds cx build cores by their file name,
-// such as the directory corearchivewrite packs. The zero value is no
+// such as the directory cx cores --archive-write packs. The zero value is no
 // directory.
 type CxRuntimeExecutableDirectory struct {
 	parts pathBaseRelative
