@@ -3,6 +3,11 @@
 Every rule of this repository in one list. Each item links to its detailed
 document or check script.
 
+A new script that checks the source goes into
+[scripts-check/](../scripts-check) next to its list, and a new script that
+builds or runs cx goes into [scripts-test/](../scripts-test). The top folder
+gets no new files.
+
 1. **Tiers.** Every Go package sits one level below the root as
    `t<N>-<name>`, where N is 1 plus the highest tier it imports. It imports
    no package of a higher layer, `core` and `host`, then `runtime`, `library`
