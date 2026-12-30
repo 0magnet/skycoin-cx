@@ -2,11 +2,9 @@
 // is one struct in the ring of a program, and a CxAbiHost executes it in place.
 package cxabi
 
-//go:generate go run ../t2-cx-tools-cxabicommandstructoffsets -root ..
-
 // CxAbiCommandStructDefinitionCxHostAbiTable is every command of cx-host-abi in number order. The numbers left out
-// are planned for network, sound and graphics. Run make
-// generate-hostabi after a change. Read only.
+// are planned for network, sound and graphics. A new command also goes into the files that
+// docs/CxHostAbi.md lists. Read only.
 var CxAbiCommandStructDefinitionCxHostAbiTable = [...]CxAbiCommandStructDefinition{
 	{0x0001, "command-struct-test_calculate-i64-sum-and-product", []CxAbiCommandStructFieldNameText{"input_i64_left_operand", "input_i64_right_operand"}, []CxAbiCommandStructFieldNameText{"output_i64_sum", "output_i64_product"}, ""},
 	{0x8002, "string_create", []CxAbiCommandStructFieldNameText{"input_string_byte_count"}, []CxAbiCommandStructFieldNameText{"output_string_gid"}, "input_string_bytes"},

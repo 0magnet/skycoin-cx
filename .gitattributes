@@ -18,7 +18,7 @@ tests/javascript/*.out -text
 # The golden host command records are compared byte for byte, see docs/Sandbox.md.
 t5-cx-library-fileopcodes/testdata/* -text
 
-# check-hostabi compares the tables of this page byte for byte.
+# A test of t1-cx-core-cxabi compares the tables of these pages line by line.
 docs/CxHostAbi.md text eol=lf
 docs/CxHostAbiLlm.md text eol=lf
 

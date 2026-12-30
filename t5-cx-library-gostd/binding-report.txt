@@ -1,4 +1,4 @@
-# Written by t0-cx-tools-gobindings: for each Go package, the CX functions it
+# For each Go package, the CX functions it
 # got, the Go functions it did not get and why, and the functions the test
 # does not call because Go panics for the sample inputs.
 

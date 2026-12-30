@@ -737,10 +737,11 @@ This document does not list the opcodes. The list is
   opcodes.
 * Every live opcode has a row in `constants.OpcodeDefinitionTable`
   ([t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go))
-  with its handler, signature and typed operator form. `make
-  generate-opcodes` runs t2-cx-core-opcodegen, which writes the signature,
-  operator and name tables of `t1-cx-core-opcodetable/opcode-signatures_gen.go` and
-  the opcode switch: `CxLanguageOpcodeExecuteFon` in t5-cx-library-core, with the
+  with its handler, signature and typed operator form. The signature,
+  operator and name tables of `t1-cx-core-opcodetable/opcode-signatures.go` and
+  the opcode switch have the same rows, and a Go test compares them, see
+  [OpcodeAddition.md](OpcodeAddition.md). The switch is
+  `CxLanguageOpcodeExecuteFon` in t5-cx-library-core, with the
   `nocxos` and `noregexp` groups in their own files, and `CxfxOpcodeDispatch`
   in t5-cx-library-graphics under the `cxfx` tag. Each case calls the handler directly,
   or, for a row whose handler is a call such as
@@ -764,8 +765,8 @@ This document does not list the opcodes. The list is
   their own numbers in `constants.LibraryFunctionLifecycleTable` and compile
   to `LibraryCall`. `constants.LibraryFunctionDefinitionTable` in
   t1-cx-core-opcodetable/library-function-definitions.go gives each live one its handler, vm
-  form and signature (decision D96). t2-cx-core-opcodegen writes the library
-  signature tables of `t1-cx-core-opcodetable/library-function-signatures_gen.go` and one
+  form and signature (decision D96). The library signature tables are in
+  `t1-cx-core-opcodetable/library-function-signatures.go`, and there is one
   switch per library in the package of its handlers, under that package's
   build tag, `LibraryProcessDispatch` in t5-cx-library-fileopcodes. The functions of the cipher, net and file libraries are opcodes
   instead, 796 to 875 in `OpcodeGroupCipher`, `OpcodeGroupNet` and

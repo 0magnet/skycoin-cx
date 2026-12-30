@@ -1,6 +1,6 @@
 // Package gostd binds functions of the Go standard library for CX, such as
-// math as sys/gomath and strings as sys/gostrings. t0-cx-tools-gobindings
-// writes the _gen.go files from package-list.txt, see
+// math as sys/gomath and strings as sys/gostrings. Each Go package has its
+// file of handlers, such as gomath-bindings.go, see
 // docs/GoStandardLibrary.md. A Go []string is a CX []str and a [][]byte a
 // CX [][]ui8, converted by binding-slice-convert.go. A Go object such as a
 // *strings.Builder stays in the table of object-reference-table.go, and CX

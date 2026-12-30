@@ -195,12 +195,12 @@ the wrong part.
 
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
-| core | 53 | 39 | 0 | 3 | 11 |
+| core | 53 | 38 | 0 | 3 | 12 |
 | compiler | 17 | 3 | 0 | 0 | 14 |
 | runtime | 30 | 24 | 0 | 2 | 4 |
 | library | 47 | 18 | 0 | 0 | 29 |
 | host | 1 | 1 | 0 | 0 | 0 |
-| all | 148 | 85 | 0 | 5 | 58 |
+| all | 148 | 84 | 0 | 5 | 59 |
 
 ## All places
 
@@ -263,7 +263,7 @@ The text of a removed place says what was wrong before.
 | HOST-039 | `t1-cx-core-gidtaggen/gid-tag-generate.go` | a program for developers sits in the core and writes files | none | removed |
 | HOST-044 | `t1-cx-core-networkbatch/net-record-writer.go` | creates the record file outside the sandbox | none | open |
 | HOST-045 | `t1-cx-core-networkbatch/net-replay.go` | reads the record file outside the sandbox | none | open |
-| HOST-062 | `t2-cx-core-opcodegen/opcode-table-generate.go` | a program for developers sits in the core and writes files | none | open |
+| HOST-062 | `t2-cx-core-opcodegen/opcode-table-generate.go` | a program for developers sits in the core and writes files | none | removed |
 | HOST-063 | `t2-cx-library-cxshell/shell-run.go` | a shell uses the file system directly, needs the file commands (T55j) | replay | open |
 | HOST-088 | `t3-cx-core-ast/program-sandbox-file-open.go` | opens textures and sounds beside the command layer, so no record holds them | replay | open |
 | HOST-090 | `t3-cx-runtime-vm/file-opcode-run.go` | the executor makes and runs commands of the old layer | replay | open |
@@ -281,7 +281,7 @@ The text of a removed place says what was wrong before.
 | HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
 | HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
 | HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
-| HOST-124 | `t5-cx-library-gostd/gotime-bindings_gen.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
+| HOST-124 | `t5-cx-library-gostd/gotime-bindings.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
 | HOST-130 | `t5-cx-library-graphics/window-event.go` | reads the clock of the host for an event | equal runs, replay | open |
 | HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
 | HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | removed |
@@ -364,7 +364,7 @@ The text of a removed place says what was wrong before.
 | HOST-033 | `t0-cx-library-webgl/name-table_js.go` | the WebGL objects of a browser page | none | removed |
 | HOST-034 | `t0-cx-library-webgl/opengl-calls_js.go` | the WebGL calls of a browser page | equal runs, replay | removed |
 | HOST-035 | `t0-cx-library-webgl/staging-buffer_js.go` | the memory that a browser page shares with WebGL | none | removed |
-| HOST-125 | `t5-cx-library-graphics/cxfx-opcode-dispatch_gen.go` | calls OpenGL from the switch over the opcodes | equal runs, replay | open |
+| HOST-125 | `t5-cx-library-graphics/cxfx-opcode-dispatch.go` | calls OpenGL from the switch over the opcodes | equal runs, replay | open |
 | HOST-128 | `t5-cx-library-graphics/font-gltext.go` | draws text with a library that calls OpenGL | none | open |
 | HOST-129 | `t5-cx-library-graphics/gl-desktop-binding.go` | names the constants and functions of OpenGL | none | open |
 | HOST-131 | `t5-cx-library-graphics/cxfx-host-state.go` | pins memory of CX for the graphics processor | none | open |
@@ -396,7 +396,7 @@ The text of a removed place says what was wrong before.
 | HOST-095 | `t3-cx-runtime-vm/machine-loop.go` `Machine.slow` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
 | HOST-110 | `t4-cx-runtime-opcodes/f32-opcodes.go` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
 | HOST-111 | `t4-cx-runtime-opcodes/f64-opcodes.go` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
-| HOST-123 | `t5-cx-library-gostd/gomath-bindings_gen.go` | the functions of Go math differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
+| HOST-123 | `t5-cx-library-gostd/gomath-bindings.go` | the functions of Go math differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
 
 ### Places: Goroutines
 

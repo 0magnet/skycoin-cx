@@ -2,9 +2,9 @@ package opcodetable
 
 // LibraryFunctionDefinitionTable gives every live function of
 // LibraryFunctionLifecycleTable its handler and signature, by library and
-// then number. t2-cx-core-opcodegen reads it and writes the signature
-// tables of library-function-signatures_gen.go and one switch per library, so the
-// library functions are fixed when cx is compiled (decision D96). Only
+// then number. The signature tables of library-function-signatures.go and one
+// switch per library follow from it, and the tests of this package compare them, so
+// the library functions are fixed when cx is compiled (decision D96). Only
 // osproc.CommandExecuteWithJoinedOutput and cxshell.ShellScriptExecute are left here, as the functions of the other
 // libraries are opcodes (decision D119).
 //

@@ -2,15 +2,9 @@
 
 cx calls functions of the Go standard library by name, as
 `sys/go<package>`: `gomath.Sqrt`, `gostrings.ToUpper`, `gostrconv.Itoa`,
-`gohex.EncodeToString` and so on. The bindings are generated, so adding a
-package is one command:
-
-```
-go run ./t0-cx-tools-gobindings -root . -add encoding/base32
-```
-
-`make generate-gobindings` writes them again for every package of
-[t5-cx-library-gostd/package-list.txt](../t5-cx-library-gostd/package-list.txt).
+`gohex.EncodeToString` and so on. The bindings are normal Go source in
+[t5-cx-library-gostd](../t5-cx-library-gostd), and a person who adds a function or a
+package writes them by hand, see [Adding a function or a package](#adding-a-function-or-a-package).
 
 ## Packages
 
@@ -51,8 +45,7 @@ or `utf8.RuneError` are not bound, a program writes their value.
 
 ## What is bound
 
-[t0-cx-tools-gobindings](../t0-cx-tools-gobindings) reads each package with
-go/types and binds:
+A package has a CX function for:
 
 - each exported function,
 - each exported method of an exported variable, such as
@@ -60,18 +53,18 @@ go/types and binds:
 - each exported method of an exported type whose underlying type is a
   number, bool or string, with the value as its first input, such as
   `time.Duration.Hours` as `gotime.DurationHours(d i64)`,
-- each exported method of a type the package line binds as an object
+- each exported method of a type that CX holds as an object
   reference, with the reference as its first input, such as
   `strings.Builder.WriteString` as `gostrings.BuilderWriteString(b i32, s str)`,
-- each exported method of an interface of another package that the package
-  line binds as an object reference, such as `hash.Hash32.Sum32` of the
+- each exported method of an interface of another package that CX holds
+  as an object reference, such as `hash.Hash32.Sum32` of the
   `fnv.New32a()` hash as `gofnv.Hash32Sum32(h i32)`,
-- each exported field of a struct the package line binds as an object
+- each exported field of a struct that CX holds as an object
   reference, as a getter and a setter that ends in `Set`, such as
   `list.Element.Value` as `golist.ElementValue(e i32)` and
   `golist.ElementValueSet(e i32, value i32)`.
 
-It keeps those whose inputs and outputs all have a CX type:
+All inputs and outputs of a bound function have a CX type:
 
 | Go | CX |
 |---|---|
@@ -84,19 +77,18 @@ It keeps those whose inputs and outputs all have a CX type:
 | a slice of a number type | a slice of its CX type, []int as []i32 |
 | []string | []str |
 | [][]byte | [][]ui8 |
-| a type of the package line marked `*Name` or `+Name`, or a pointer to one | i32, an object reference |
-| an interface marked `*Name`, of the package or another, such as `*hash.Hash32` or `*io.Reader` | i32, an object reference |
+| a type of the package that is kept in the table of object references, or a pointer to one | i32, an object reference |
+| an interface that is kept there, such as `hash.Hash32` or `io.Reader` | i32, an object reference |
 | an array of a number type, as an output, such as the `[32]byte` of `sha256.Sum256` | a slice, `[]ui8` |
-| any, in a package line with `any=i32` | i32 |
+| any, in container/list | i32 |
 | a func of scalar inputs and results, as an input, such as the `func(rune) bool` of `strings.IndexFunc` | the CX function type, `func (i32) (bool)` |
 
-It skips other interfaces, other pointers, other functions and functions as
+Not bound are other interfaces, other pointers, other functions and functions as
 outputs, channels, maps,
 array inputs, generic functions, other slices of slices, complex numbers
-and other structs. A function that a package line names with `-Name`, or a method
-with `-Type.Method`, is left out, as the ones of time that read the clock.
+and other structs. The functions of time that read the clock are left out too.
 [binding-report.txt](../t5-cx-library-gostd/binding-report.txt) lists, for
-each package, what it got and what it skipped and why.
+each package, what it has and what it does not have and why.
 
 A slice input is copied in and its elements are written back after the
 call, so `gosort.Float64s(values)` sorts the CX slice. A `[]str` element gets
@@ -105,10 +97,9 @@ A panic of the Go function, such as an index out of range, ends cx, as the
 no recovery rule of [ErrorHandling.md](ErrorHandling.md) asks.
 
 A handler that passes a `str` to Go or takes one back is a boundary of
-[StringsHotPath.md](StringsHotPath.md). The generator gives each one a
-STRHOT code in scripts-check/string-operations-in-run-loop-codes.txt and the VIOLATION comment that names it. A
-handler keeps its code when the bindings are written again, and the code of
-a handler that is no longer written is marked removed.
+[StringsHotPath.md](StringsHotPath.md). Each one has a
+STRHOT code in scripts-check/string-operations-in-run-loop-codes.txt and the VIOLATION comment
+that names it. The code of a handler that is deleted is marked removed.
 
 ## Callbacks
 
@@ -142,8 +133,7 @@ is one, so a `strings.Reader`, `bytes.Buffer`, `strings.Builder`,
 or writer. The data stays in Go: `io.Copy` from a
 reader to a writer, or a gzip writer over a bufio writer over a buffer,
 copies nothing through CX. A reference to an object without the methods
-ends the run with `Go object reference N is not an io.Writer`. A package
-line marks the interfaces it takes or returns, as `*io.Reader *io.Writer`.
+ends the run with `Go object reference N is not an io.Writer`.
 
 ```
 var packed i32 = gobytes.NewBufferString("")
@@ -172,9 +162,8 @@ allowed in the core (skycoin-cx#509, decision D46).
 A Go object such as a `*strings.Builder` or a `time.Time` stays in Go, in
 the object reference table of
 [object-reference-table.go](../t5-cx-library-gostd/object-reference-table.go),
-and CX holds an `i32` reference to it. The package line marks the types:
-`*Builder` binds `*strings.Builder`, used by pointer, and `+Time` binds
-`time.Time`, used by value and kept in the table as a `*time.Time`. Bound
+and CX holds an `i32` reference to it. `strings.Builder` is used by pointer.
+`time.Time` is used by value and kept in the table as a `*time.Time`. Bound
 now are `strings.Builder`, `Reader` and `Replacer`, `bytes.Buffer` and
 `Reader`, `time.Time` and `Location`, the `Table` of crc32 and crc64, and
 `list.List` and `Element`. A type the package has no constructor for gets
@@ -188,8 +177,7 @@ string.PrintLine(gostrings.BuilderString(builder))
 gostrings.ReferenceRelease(builder)
 ```
 
-`*hash.Hash32` names an interface of another package, here the
-`hash.Hash32` that `fnv.New32a` returns. The table holds the interface
+`fnv.New32a` returns a `hash.Hash32`, an interface of another package. The table holds the interface
 value as it is, and its methods are bound with the reference first, so the
 hashes of hash/fnv, hash/adler32, hash/crc32, hash/crc64, crypto/md5,
 crypto/sha1, crypto/sha256 and crypto/sha512 are written to and summed the
@@ -202,8 +190,8 @@ written, failure = gosha256.HashWrite(hash, []ui8{97UB, 98UB, 99UB})
 var digest []ui8 = gosha256.HashSum(hash, []ui8{})
 ```
 
-`any=i32` makes each `any` of a package an `i32` of CX, which Go holds as an
-`int32`. A `list.List` then holds `i32` values, such as the indexes or Gids
+Each `any` of container/list is an `i32` of CX, which Go holds as an
+`int32`. A `list.List` holds `i32` values, such as the indexes or Gids
 of objects the program keeps in its own slices, and an `any` that holds no
 `int32`, as the `Value` of `golist.ElementNew()`, reads as 0.
 
@@ -251,13 +239,33 @@ and chain mode run no registered function, see
 [Wrappinggolanglibraries.md](Wrappinggolanglibraries.md), so a program
 that imports them does not build into a native executable yet.
 
+## Adding a function or a package
+
+1. Write the handler in `t5-cx-library-gostd/go<package>-bindings.go` as the ones next to
+   it are. [gohtml-bindings.go](../t5-cx-library-gostd/gohtml-bindings.go) is the
+   smallest file. The helpers in the files `binding-*.go` convert slices and
+   functions, and `object-reference-table.go` holds Go objects.
+2. Add its row to `go<package>Functions` in the same file, with the CX types of
+   its inputs and outputs.
+3. For a new package, call its `go<package>Functions` in
+   [library-table.go](../t5-cx-library-gostd/library-table.go).
+4. When the handler takes or gives text as a Go string, add a code to
+   scripts-check/string-operations-in-run-loop-codes.txt and name it in a VIOLATION comment.
+   `make check-string-operations-in-run-loop` prints what is missing.
+5. Add the function to [binding-report.txt](../t5-cx-library-gostd/binding-report.txt)
+   and raise the count there and in the table above. A test compares the
+   report with the library.
+6. Call the function in `testdata/go<package>.cx`, make the same call in
+   `testdata/go<package>-oracle.txt`, and run the oracle with `go run` to write
+   `testdata/go<package>.txt`.
+
 ## Tests
 
-For each package the generator writes `testdata/go<package>.cx`, which
+Each package has `testdata/go<package>.cx`, which
 calls every bound function with sample inputs and prints the outputs,
 `testdata/go<package>-oracle.txt`, the Go program of the same calls, and
-`testdata/go<package>.txt`, what that program printed on the machine that
-ran the generator. A function Go panics for with the sample inputs, such as
+`testdata/go<package>.txt`, what that program printed on one
+machine. A function Go panics for with the sample inputs, such as
 `hex.Encode` into a short slice, is bound but not called by the test, and
 the report says so. `TestFunctionalGoStandardLibrary` of t8-cx-command-cx
 runs each program on the old loop and with `--executor=auto` and compares

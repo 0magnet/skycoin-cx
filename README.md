@@ -505,6 +505,8 @@ move a program from it.
 - [docs/CompilerDevelopment.md](docs/CompilerDevelopment.md)
 - [docs/Wrappinggolanglibraries.md](docs/Wrappinggolanglibraries.md), how to
   wrap a Go library for CX
+- [docs/OpcodeAddition.md](docs/OpcodeAddition.md), every file that a new opcode
+  changes
 - [docs/cx-tutorials.md](docs/cx-tutorials.md) and
   [docs/cx-resources.md](docs/cx-resources.md), older tutorials and links
 

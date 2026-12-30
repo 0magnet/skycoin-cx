@@ -106,11 +106,19 @@ the runtime doing as little work as possible.
 Each scalar opcode has a runtime function in the C runtime,
 `cx_rt_i32_add` for `i32.add`, which computes what vm computes. An opcode
 may also have a template, inline LLVM IR, and then compiles to the template
-(decision D10). `llvmTemplate` in `t2-cx-core-opcodegen` holds the templates,
-and `make generate-opcodes` writes them into the opcode table of the target
-with the type and operation of each opcode, from its row of
-`OpcodeDefinitionTable`. Adding a template moves one opcode to inline code
-and changes nothing else.
+(decision D10). `opcodeFacts` in
+[llvm-opcode-facts.go](../t3-cx-compiler-llvm/llvm-opcode-facts.go) has one row for
+each scalar opcode with its name, operation, operand type, count of inputs,
+result type and template. A Go test compares the row with the row of
+`OpcodeDefinitionTable`, and checks that an operation has the same template for
+all signed, all unsigned and all float types. Adding a template moves one opcode
+to inline code and changes nothing else.
+
+In a template `{a}` and `{b}` are the loaded operands and `{r}` is the result.
+`{T}` is the operand type, `{R}` the result type, `{W}` the bit width, `{W1}` one
+less, `{F}` is `f32` or `f64` in a float intrinsic and `{t1}` to `{t9}` are fresh
+temporaries. A line `check {t1} DivideByZero` stops the run as the vm does when
+`{t1}` is true.
 
 297 of the 340 scalar opcodes have a template. The 43 without are the 11
 prints, the float mod, max and min, which follow `math.Mod`, `math.Max`

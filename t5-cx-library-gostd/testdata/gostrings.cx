@@ -1,4 +1,4 @@
-// Written by t0-cx-tools-gobindings. Calls each function of sys/gostrings that Go
+// Calls each function of sys/gostrings that Go
 // does not panic for with the sample inputs. gostrings.txt is what Go prints.
 package main
 
