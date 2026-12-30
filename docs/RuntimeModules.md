@@ -334,8 +334,6 @@ Exists today:
   managers.
 * `serialize.CxValueEncodeToBytes` and `CxValueDecodeFromBytes`, which
   encode a value from the reflect type table ([LanguageGuide.md](../LanguageGuide.md)).
-* The package loader and the package graph tools
-  (`t1-cx-tools-packageloader`, `t2-cx-tools-packagegraph`).
 
 To build, in order:
 
