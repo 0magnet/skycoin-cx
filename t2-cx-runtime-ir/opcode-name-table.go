@@ -219,6 +219,8 @@ var OpcodeNameTable = [OpcodeCount]OpcodeName{
 	"HostAbiOsFileOpenWithReadWriteAccess",
 	"HostAbiOsDirectoryTreeRemove",
 	"HostAbiOsWorkingDirectoryReadPathToByteBuffer",
+	"HostAbiOsFileDescriptorWriteBytesFromCommandStruct",
+	"HostAbiOsFileDescriptorReadBytesToCommandStruct",
 	"ExtensionCall",
 	"OldLoopOperatorRun",
 	"FunctionValueCall",

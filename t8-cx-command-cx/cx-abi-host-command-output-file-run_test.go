@@ -12,7 +12,7 @@ import (
 // A replay prints what the run that wrote the file printed, on either loop, and leaves its
 // empty sandbox empty.
 func TestIntegrationHostAbiReplayEqual(t *testing.T) {
-	for _, name := range []string{"test-host-abi-file.cx", "test-host-abi-file-directory.cx"} {
+	for _, name := range []string{"test-host-abi-file.cx", "test-host-abi-file-directory.cx", "test-host-abi-file-bytes.cx"} {
 		t.Run(name, func(t *testing.T) { hostAbiReplayEqualCheck(t, name) })
 	}
 }

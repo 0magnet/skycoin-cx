@@ -96,6 +96,18 @@ const (
 	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferInputOsWorkingDirectoryPathByteCountToReadOffset                                     = 32
 	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferOutputOsWorkingDirectoryPathByteCountOffset                                          = 40
 	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferOutputOsWorkingDirectoryPathByteCountReadOffset                                      = 48
+	CxAbiCommandStructTypeCodeOsFileDescriptorWriteBytesFromCommandStruct                                             CxAbiCommandStructTypeCode = 0x802F
+	CxAbiCommandStructOsFileDescriptorWriteBytesFromCommandStructInputOsFileDescriptorOffset                                                     = 16
+	CxAbiCommandStructOsFileDescriptorWriteBytesFromCommandStructInputOsFileWriteFirstByteOffsetFromFileStartOffset                              = 24
+	CxAbiCommandStructOsFileDescriptorWriteBytesFromCommandStructInputOsFileByteCountToWriteOffset                                               = 32
+	CxAbiCommandStructOsFileDescriptorWriteBytesFromCommandStructOutputOsFileByteCountWrittenOffset                                              = 40
+	CxAbiCommandStructOsFileDescriptorWriteBytesFromCommandStructInputOsFileBytesToWriteOffset                                                   = 48
+	CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct                                                CxAbiCommandStructTypeCode = 0x8030
+	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructInputOsFileDescriptorOffset                                                        = 16
+	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructInputOsFileReadFirstByteOffsetFromFileStartOffset                                  = 24
+	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructInputOsFileByteCountToReadOffset                                                   = 32
+	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileByteCountReadOffset                                                    = 40
+	CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileBytesReadOffset                                                        = 48
 	CxAbiCommandStructTypeCodeLlmContextCreate                                                                        CxAbiCommandStructTypeCode = 0x0101
 	CxAbiCommandStructLlmContextCreateInputLlmContextTokenCountOffset                                                                            = 16
 	CxAbiCommandStructLlmContextCreateOutputLlmContextGidOffset                                                                                  = 24
@@ -143,6 +155,8 @@ var CxAbiCommandStructFixedSizeBytesTable = [...]int{
 	44:  32,
 	45:  24,
 	46:  56,
+	47:  48,
+	48:  48,
 	257: 40,
 	258: 24,
 	273: 32,
@@ -180,6 +194,8 @@ var CxAbiCommandStructInputFieldCountTable = [...]int{
 	44:  1,
 	45:  1,
 	46:  3,
+	47:  3,
+	48:  3,
 	257: 1,
 	258: 1,
 	273: 1,

@@ -13,8 +13,8 @@ A CX name cannot hold a hyphen, so the package is `cx_host_abi` and
 
 A function takes the inputs of its command in order and returns the outputs and then
 the error. The bytes of `string_create` are a `str`, which gives their count too. Those of
-the two commands that copy between a byte buffer and the struct are a `ui8` array or
-slice.
+a command whose name ends in `command-struct` are a `ui8` array or slice. A function with a
+slice there runs on the old loop.
 
 ## Struct
 
@@ -40,7 +40,7 @@ host does. The fields of the header are
 
 All numbers are little endian. n is the count of bytes, rounded up to a multiple of 8.
 
-With an error the other outputs are 0, except for the two commands that read or write a
+With an error the other outputs are 0, except for the commands that read or write a
 file. They return the count of bytes that they moved before the error.
 
 ## Commands
@@ -78,6 +78,8 @@ A number before a field is its offset.
 | `0x002C` | `os-file_open-with-read-write-access` | 16 `input_os_file_path_string_gid` | 24 `output_os_file_descriptor` | none | 32 |
 | `0x002D` | `os-directory-tree_remove` | 16 `input_os_directory_path_string_gid` | none | none | 24 |
 | `0x002E` | `os-working-directory_read-path-to-byte-buffer` | 16 `input_byte_buffer_gid`, 24 `input_byte_buffer_first_byte_offset_from_byte_buffer_start`, 32 `input_os_working_directory_path_byte_count_to_read` | 40 `output_os_working_directory_path_byte_count`, 48 `output_os_working_directory_path_byte_count_read` | none | 56 |
+| `0x802F` | `os-file-descriptor_write-bytes-from-command-struct` | 16 `input_os_file_descriptor`, 24 `input_os_file_write_first_byte_offset_from_file_start`, 32 `input_os_file_byte_count_to_write` | 40 `output_os_file_byte_count_written` | 48 `input_os_file_bytes_to_write` | 48 + n |
+| `0x8030` | `os-file-descriptor_read-bytes-to-command-struct` | 16 `input_os_file_descriptor`, 24 `input_os_file_read_first_byte_offset_from_file_start`, 32 `input_os_file_byte_count_to_read` | 40 `output_os_file_byte_count_read` | 48 `output_os_file_bytes_read` | 48 + n |
 
 <!-- end of the generated part -->
 
@@ -125,6 +127,9 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
   `os-file_create` can be written, and one opened with read write access both.
 - At the end of the file fewer bytes are read than the program asked for, and the error
   is 0.
+- `os-file-descriptor_write-bytes-from-command-struct` and
+  `os-file-descriptor_read-bytes-to-command-struct` need no byte buffer and move at most 16336
+  bytes at once. A read leaves the bytes of the array after the ones it read as they were.
 - When the disk is full, the bytes that fit are written. The command returns their count
   with the error 1006, or 1012 for files in memory.
 - A file opened with append access is written at its end, and
@@ -230,8 +235,8 @@ times as fast as `os.FileDescriptorUi8SliceReadFon`, and a write is a little slo
 than `os.FileDescriptorUi8SliceWriteFon`.
 
 The vm copies the `i64` fields of a command straight between the variables of
-the program and the struct. A command with bytes, `string_create` and the two
-that copy the bytes of a buffer, first copies its fields to a block on the
+the program and the struct. A command with bytes, `string_create` and those whose
+name ends in `command-struct`, first copies its fields to a block on the
 stack, which takes longer.
 
 ## Waiting

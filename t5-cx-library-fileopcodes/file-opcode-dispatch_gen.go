@@ -160,6 +160,10 @@ func FileOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 		OpHostAbiOsDirectoryTreeRemove(prgrm, inputs, outputs)
 	case 1076:
 		OpHostAbiOsWorkingDirectoryReadPathToByteBuffer(prgrm, inputs, outputs)
+	case 1077:
+		OpHostAbiOsFileDescriptorWriteBytesFromCommandStruct(prgrm, inputs, outputs)
+	case 1078:
+		OpHostAbiOsFileDescriptorReadBytesToCommandStruct(prgrm, inputs, outputs)
 	default:
 		return false
 	}

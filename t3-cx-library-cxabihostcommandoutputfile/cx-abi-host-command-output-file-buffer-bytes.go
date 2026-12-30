@@ -2,12 +2,14 @@ package cxabihostcommandoutputfile
 
 import cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 
-// bufferBytesReadCountOffset returns the offset of the output that counts the bytes a
-// command read into a byte buffer, 0 for a command that reads none. They follow its entry.
-func bufferBytesReadCountOffset(commandType cxabi.CxAbiCommandStructTypeCode) int {
+// hostBytesReadCountOffset returns the offset of the output that counts the bytes a
+// command read from outside, 0 for a command that reads none. They follow its entry.
+func hostBytesReadCountOffset(commandType cxabi.CxAbiCommandStructTypeCode) int {
 	switch commandType {
 	case cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer:
 		return cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferOutputOsFileByteCountReadOffset
+	case cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToCommandStruct:
+		return cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToCommandStructOutputOsFileByteCountReadOffset
 	case cxabi.CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer:
 		return cxabi.CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferOutputOsDirectoryEntryNamesByteCountReadOffset
 	case cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:

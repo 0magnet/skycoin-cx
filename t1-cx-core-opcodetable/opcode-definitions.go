@@ -927,4 +927,6 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1074, "cx-host-abi.os-file_open-with-read-write-access", "fileopcodes.OpHostAbiOsFileOpenWithReadWriteAccess", "i64", "i64 i64", ""},
 	{1075, "cx-host-abi.os-directory-tree_remove", "fileopcodes.OpHostAbiOsDirectoryTreeRemove", "i64", "i64", ""},
 	{1076, "cx-host-abi.os-working-directory_read-path-to-byte-buffer", "fileopcodes.OpHostAbiOsWorkingDirectoryReadPathToByteBuffer", "i64 i64 i64", "i64 i64 i64", ""},
+	{1077, "cx-host-abi.os-file-descriptor_write-bytes-from-command-struct", "fileopcodes.OpHostAbiOsFileDescriptorWriteBytesFromCommandStruct", "i64 i64 i64 und", "i64 i64", ""},
+	{1078, "cx-host-abi.os-file-descriptor_read-bytes-to-command-struct", "fileopcodes.OpHostAbiOsFileDescriptorReadBytesToCommandStruct", "i64 i64 i64 und", "i64 i64", ""},
 }

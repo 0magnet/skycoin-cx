@@ -1,7 +1,6 @@
 package cxabiopcodes
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
@@ -41,53 +40,13 @@ func OpByteBufferRemoveReference(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 // OpByteBufferWriteBytesFromCommandStruct takes (buffer i64, start i64, count i64, bytes)
 // and returns (error i64), with the bytes in a ui8 array or slice.
 func OpByteBufferWriteBytesFromCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferWriteBytesFromCommandStruct, inputs, outputs)
-	if command == nil {
-		return
-	}
-	copy(command[cxabi.CxAbiCommandStructByteBufferWriteBytesFromCommandStructInputByteBufferBytesToWriteOffset:], content)
-	cxAbiCommandFinish(prgrm, command, 3, outputs)
+	CxAbiOpcodeCommandStructWithBytesSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferWriteBytesFromCommandStruct, inputs, outputs)
 }
 
 // OpByteBufferReadBytesToCommandStruct takes (buffer i64, start i64, count i64, bytes),
 // and returns (error i64). An error leaves the bytes of the program as they were.
 func OpByteBufferReadBytesToCommandStruct(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	command, content := cxAbiBytesCommandTake(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferReadBytesToCommandStruct, inputs, outputs)
-	if command == nil {
-		return
-	}
-	if cxAbiCommandFinish(prgrm, command, 3, outputs) && command.CxAbiCommandStructErrorCodeReadFof() == cxabi.CxAbiCommandStructErrorCodeNone {
-		copy(content, command[cxabi.CxAbiCommandStructByteBufferReadBytesToCommandStructOutputByteBufferBytesReadOffset:])
-	}
-}
-
-// cxAbiBytesCommandTake takes a command with the inputs buffer, start, count
-// and bytes. It returns the count bytes in program memory, or a nil command.
-func cxAbiBytesCommandTake(prgrm *ast.CXProgram, commandType cxabi.CxAbiCommandStructTypeCode, inputs []ast.CXValue, outputs []ast.CXValue) (cxabi.CxAbiCommandStructBytes, []byte) {
-	signature := inputs[3].TypeSignature
-	var content []byte
-	switch {
-	case signature.TypeGet(prgrm) == valuetypes.CxTypeCodeUi8 && signature.Type == ast.TypeArrayAtomic:
-		content = prgrm.Memory[inputs[3].Offset : inputs[3].Offset+signature.ArraySizeGet(prgrm)]
-	case signature.TypeGet(prgrm) == valuetypes.CxTypeCodeUi8 && signature.Type == ast.TypeSliceAtomic:
-		content = inputs[3].SliceBytesGet(prgrm)
-	default:
-		ast.RuntimeFaultRaise(prgrm, cxAbiBytesTypeInvalid{})
-		return nil, nil
-	}
-	count := inputs[2].I64Get(prgrm)
-	if count < 0 || count > int64(len(content)) {
-		cxAbiErrorSet(prgrm, outputs, cxabi.CxAbiCommandStructErrorCodeInputOutOfRange)
-		return nil, nil
-	}
-	command, taken := cxAbiCommandTake(prgrm, commandType, int(count), outputs)
-	if !taken {
-		return nil, nil
-	}
-	for index := range 3 {
-		command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructHeaderSizeBytes+cxabi.CxAbiCommandStructFieldSizeBytes*index, inputs[index].I64Get(prgrm))
-	}
-	return command, content[:count]
+	CxAbiOpcodeCommandStructWithBytesSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeByteBufferReadBytesToCommandStruct, inputs, outputs)
 }
 
 // OpClockMonotonicReadNanoseconds and OpClockWallReadNanoseconds belong to the

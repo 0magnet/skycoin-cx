@@ -6166,3 +6166,9 @@ Opcodes 1071 to 1076 are commands of the host ABI for directories and files,
 `os_file_descriptor_sync_written_bytes_to_disk`, `os_file_open_with_read_write_access`,
 `os_directory_tree_remove` and `os_working_directory_read_path_to_byte_buffer` of
 `sys/cx_host_abi`. They belong to the library `file`. See [docs/CxHostAbi.md](docs/CxHostAbi.md).
+
+## Version 2612290009, 2026-12-29
+
+Opcodes 1077 and 1078 are `os_file_descriptor_write_bytes_from_command_struct` and
+`os_file_descriptor_read_bytes_to_command_struct` of `sys/cx_host_abi`. They copy bytes between
+a file and a `ui8` array or slice without a byte buffer, and belong to the library `file`.

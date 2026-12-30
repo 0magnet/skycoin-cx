@@ -72,10 +72,15 @@ func hostAbiTargetPrograms(t *testing.T) []hostAbiTargetProgram {
 	if err != nil {
 		t.Fatal(err)
 	}
+	bytesOutput, err := os.ReadFile("testdata/host-abi-file-bytes.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
 	programs := []hostAbiTargetProgram{
 		{"test, string and buffer", testsProgramPathText("test-host-abi.cx"), "cx-host-abi", ""},
 		{"file", testsProgramPathText("test-host-abi-file.cx"), "file,cx-host-abi", string(fileOutput)},
 		{"file directory", testsProgramPathText("test-host-abi-file-directory.cx"), "file,cx-host-abi", string(directoryOutput)},
+		{"file bytes", testsProgramPathText("test-host-abi-file-bytes.cx"), "file,cx-host-abi", string(bytesOutput)},
 		{"clock wait", testsProgramPathText("test-host-abi-clock-wait.cx"), "clock", "waited 0\nwaited 1\nwaited 2\ndone\n"},
 		{"clock read", hostAbiProgramWrite(t, hostAbiClockSource), "clock", ""},
 		{"random", hostAbiProgramWrite(t, hostAbiTargetRandomSource), "random", "errors 0 0, two numbers differ true\n"},
