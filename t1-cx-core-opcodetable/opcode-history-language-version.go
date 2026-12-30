@@ -674,6 +674,12 @@ package opcodetable
 // 2612290007  renamed       981 osproc.RunKill osproc.CommandKillFon
 // 2612290007  renamed       982 osproc.RunWait osproc.CommandEndWaitFon
 // 2612290007  renamed       983 osproc.EnvironmentVariableRead osproc.EnvironmentVariableReadFof
+// 2612290008  assigned     1071 cx-host-abi.os-directory-tree_create
+// 2612290008  assigned     1072 cx-host-abi.os-directory_read-entry-names-to-byte-buffer
+// 2612290008  assigned     1073 cx-host-abi.os-file-descriptor_sync-written-bytes-to-disk
+// 2612290008  assigned     1074 cx-host-abi.os-file_open-with-read-write-access
+// 2612290008  assigned     1075 cx-host-abi.os-directory-tree_remove
+// 2612290008  assigned     1076 cx-host-abi.os-working-directory_read-path-to-byte-buffer
 // 2711200001  reassignable  559 str.eq
 // 2711200001  reassignable  560 str.uneq
 // 2711200001  reassignable  582 str.lt

@@ -44,7 +44,7 @@ func (state *CxAbiHostState) fileClose(command CxAbiCommandStructBytes) {
 // fileBytesRead reads into the buffer in place.
 func (state *CxAbiHostState) fileBytesRead(command CxAbiCommandStructBytes, bufferMemory []byte) {
 	resource, access, content, commandError := state.fileBytes(command, bufferMemory)
-	if commandError == CxAbiCommandStructErrorCodeNone && access != CxAbiOsFileDescriptorAccessCodeRead {
+	if commandError == CxAbiCommandStructErrorCodeNone && access != CxAbiOsFileDescriptorAccessCodeRead && access != CxAbiOsFileDescriptorAccessCodeReadWrite {
 		commandError = CxAbiCommandStructErrorCodeOsFileDescriptorAccessRefused
 	}
 	if commandError == CxAbiCommandStructErrorCodeNone {
@@ -103,14 +103,19 @@ func (state *CxAbiHostState) fileSizeRead(command CxAbiCommandStructBytes) {
 	command.CxAbiCommandStructErrorCodeWriteFon(commandError)
 }
 
-func (state *CxAbiHostState) fileRemove(command CxAbiCommandStructBytes) {
-	path, stored := state.cxAbiHostStateStrings.CxAbiStringMngStringBytesFindFof(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileRemoveInputOsFilePathStringGidOffset))
-	switch {
-	case !stored:
-		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeStringGidInvalid)
-	case state.CxAbiHostStateFileSystem == nil:
-		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeCommandUnsupported)
-	default:
-		command.CxAbiCommandStructErrorCodeWriteFon(state.CxAbiHostStateFileSystem.CxAbiHostFileSystemFileRemoveFon(path))
+func (state *CxAbiHostState) fileWrittenBytesSync(command CxAbiCommandStructBytes) {
+	resource, _, open := state.cxAbiHostStateOsFileDescriptors.CxAbiOsFileDescriptorMngDescriptorFindFof(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileDescriptorSyncWrittenBytesToDiskInputOsFileDescriptorOffset))
+	if !open {
+		command.CxAbiCommandStructErrorCodeWriteFon(CxAbiCommandStructErrorCodeOsFileDescriptorInvalid)
+		return
 	}
+	command.CxAbiCommandStructErrorCodeWriteFon(state.CxAbiHostStateFileSystem.CxAbiHostFileSystemFileWrittenBytesSyncFon(resource))
+}
+
+func (state *CxAbiHostState) fileRemove(command CxAbiCommandStructBytes) {
+	path, commandError := state.fileSystemPath(command.CxAbiCommandStructFieldReadFof(CxAbiCommandStructOsFileRemoveInputOsFilePathStringGidOffset))
+	if commandError == CxAbiCommandStructErrorCodeNone {
+		commandError = state.CxAbiHostStateFileSystem.CxAbiHostFileSystemFileRemoveFon(path)
+	}
+	command.CxAbiCommandStructErrorCodeWriteFon(commandError)
 }

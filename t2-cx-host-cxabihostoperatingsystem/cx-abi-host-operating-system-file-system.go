@@ -91,3 +91,30 @@ func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileByteCoun
 func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
 	return store.commandRun(hostcommand.HostCommandFileRemoveMakeFof(path))
 }
+
+// CxAbiHostFileSystemFileWrittenBytesSyncFon returns when the written bytes are on the disk.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemFileWrittenBytesSyncFon(resource int64) cxabi.CxAbiCommandStructErrorCode {
+	return store.commandRun(hostcommand.HostCommandFileSyncMakeFof(resource))
+}
+
+// CxAbiHostFileSystemDirectoryTreeCreateFon makes the directory and each missing one above it.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemDirectoryTreeCreateFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
+	return store.commandRun(hostcommand.HostCommandDirectoryTreeCreateMakeFof(path))
+}
+
+// CxAbiHostFileSystemDirectoryTreeRemoveFon removes path and everything below it.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemDirectoryTreeRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
+	return store.commandRun(hostcommand.HostCommandDirectoryTreeRemoveMakeFof(path))
+}
+
+// CxAbiHostFileSystemDirectoryEntryNamesReadFon returns the sorted names of the entries.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemDirectoryEntryNamesReadFon(path []byte) ([]byte, cxabi.CxAbiCommandStructErrorCode) {
+	commandError := store.commandRun(hostcommand.HostCommandDirectoryEntriesReadMakeFof(path))
+	return store.cxAbiHostOperatingSystemFileSystemResult.HostCommandResultBytes, commandError
+}
+
+// CxAbiHostFileSystemWorkingDirectoryPathReadFon returns the working directory of cx.
+func (store *cxAbiHostOperatingSystemFileSystem) CxAbiHostFileSystemWorkingDirectoryPathReadFon() []byte {
+	store.commandRun(hostcommand.HostCommandWorkingDirectoryReadMakeFof())
+	return store.cxAbiHostOperatingSystemFileSystemResult.HostCommandResultBytes
+}

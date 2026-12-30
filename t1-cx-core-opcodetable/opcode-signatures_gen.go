@@ -7,7 +7,7 @@ import (
 )
 
 // OpcodeSignatureTableSize is one past the highest live opcode number.
-const OpcodeSignatureTableSize = 1071
+const OpcodeSignatureTableSize = 1077
 
 // OpcodeParameterTable holds the parameters of every opcode signature. Read only.
 var OpcodeParameterTable = [...]OpcodeParameter{
@@ -2364,6 +2364,28 @@ var OpcodeParameterTable = [...]OpcodeParameter{
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
+	{OpcodeParameterFormAtomic, valuetypes.CxTypeCodeI64, 0},
 }
 
 // OpcodeParameterStructTable holds the struct types of struct parameters. Read only.
@@ -3272,6 +3294,12 @@ var OpcodeSignatureTable = [OpcodeSignatureTableSize]OpcodeSignature{
 	1068: {OpcodeGroupHostAbi, true, 2344, 1, 2},
 	1069: {OpcodeGroupHostAbi, true, 2347, 1, 3},
 	1070: {OpcodeGroupHostAbi, true, 2351, 1, 1},
+	1071: {OpcodeGroupFile, true, 2353, 1, 1},
+	1072: {OpcodeGroupFile, true, 2355, 4, 3},
+	1073: {OpcodeGroupFile, true, 2362, 1, 1},
+	1074: {OpcodeGroupFile, true, 2364, 1, 2},
+	1075: {OpcodeGroupFile, true, 2367, 1, 1},
+	1076: {OpcodeGroupFile, true, 2369, 3, 3},
 }
 
 // OpcodeOperatorTable is the typed form of each untyped operator by operand
@@ -4383,6 +4411,12 @@ var OpcodeNameRowTable = [OpcodeSignatureTableSize]uint16{
 	1068: 979,
 	1069: 980,
 	1070: 981,
+	1071: 982,
+	1072: 983,
+	1073: 984,
+	1074: 985,
+	1075: 986,
+	1076: 987,
 }
 
 // BuiltinFunctionNameTable is every name a program calls a built-in by, the opcodes of
@@ -4479,15 +4513,21 @@ var BuiltinFunctionNameTable = [...]BuiltinFunctionNameTableRow{
 	{"cx_host_abi.clock_monotonic_wait_nanoseconds", 1065},
 	{"cx_host_abi.clock_wall_read_nanoseconds", 1064},
 	{"cx_host_abi.command_struct_test_calculate_i64_sum_and_product", 1045},
+	{"cx_host_abi.os_directory_read_entry_names_to_byte_buffer", 1072},
+	{"cx_host_abi.os_directory_tree_create", 1071},
+	{"cx_host_abi.os_directory_tree_remove", 1075},
 	{"cx_host_abi.os_file_create", 1056},
 	{"cx_host_abi.os_file_descriptor_close", 1057},
 	{"cx_host_abi.os_file_descriptor_read_bytes_to_byte_buffer", 1058},
 	{"cx_host_abi.os_file_descriptor_read_file_byte_count", 1060},
+	{"cx_host_abi.os_file_descriptor_sync_written_bytes_to_disk", 1073},
 	{"cx_host_abi.os_file_descriptor_write_bytes_from_byte_buffer", 1059},
 	{"cx_host_abi.os_file_open_with_append_access", 1055},
 	{"cx_host_abi.os_file_open_with_read_access", 1053},
+	{"cx_host_abi.os_file_open_with_read_write_access", 1074},
 	{"cx_host_abi.os_file_open_with_write_access", 1054},
 	{"cx_host_abi.os_file_remove", 1061},
+	{"cx_host_abi.os_working_directory_read_path_to_byte_buffer", 1076},
 	{"cx_host_abi.random_number_generate_i64", 1063},
 	{"cx_host_abi.string_create", 1046},
 	{"cx_host_abi.string_remove_reference", 1047},

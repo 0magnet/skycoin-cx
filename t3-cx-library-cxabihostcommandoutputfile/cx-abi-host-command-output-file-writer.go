@@ -40,8 +40,8 @@ func (host *CxAbiHostCommandOutputFileWriter) CxAbiHostCommandExecuteFon(command
 	host.cxAbiHostCommandOutputFileWriterAddresses.bufferAddressLearn(command)
 	host.cxAbiHostCommandOutputFileWriterContexts.cxAbiLlmContextTokenPlaceLearn(command)
 	host.cxAbiHostCommandOutputFileWriterEntries = cxAbiHostCommandOutputFileEntryAppend(host.cxAbiHostCommandOutputFileWriterEntries, command, inputs)
-	if command.CxAbiCommandStructTypeCodeReadFof() == cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorReadBytesToByteBuffer {
-		host.cxAbiHostCommandOutputFileWriterEntries = append(host.cxAbiHostCommandOutputFileWriterEntries, host.cxAbiHostCommandOutputFileWriterAddresses.fileBytes(command, command.CxAbiCommandStructFieldReadFof(cxabi.CxAbiCommandStructOsFileDescriptorReadBytesToByteBufferOutputOsFileByteCountReadOffset), bufferMemory)...)
+	if countOffset := bufferBytesReadCountOffset(command.CxAbiCommandStructTypeCodeReadFof()); countOffset != 0 {
+		host.cxAbiHostCommandOutputFileWriterEntries = append(host.cxAbiHostCommandOutputFileWriterEntries, host.cxAbiHostCommandOutputFileWriterAddresses.bufferBytes(command, command.CxAbiCommandStructFieldReadFof(countOffset), bufferMemory)...)
 	}
 	host.cxAbiHostCommandOutputFileWriterEntries = host.cxAbiHostCommandOutputFileWriterContexts.commandTokensAppend(host.cxAbiHostCommandOutputFileWriterEntries, command, bufferMemory)
 	host.cxAbiHostCommandOutputFileWriterCommandCount++

@@ -6158,3 +6158,11 @@ former method and a former library function such as `osproc.Run` too. The consta
 | 983 | `osproc.EnvironmentVariableRead` | `osproc.EnvironmentVariableReadFof` |
 | `LibraryCall` | `osproc.Run` | `osproc.CommandWithJoinedOutputExecuteFon` |
 | `LibraryCall` | `cxshell.Run` | `cxshell.ShellScriptExecuteFon` |
+
+## Version 2612290008, 2026-12-29
+
+Opcodes 1071 to 1076 are commands of the host ABI for directories and files,
+`os_directory_tree_create`, `os_directory_read_entry_names_to_byte_buffer`,
+`os_file_descriptor_sync_written_bytes_to_disk`, `os_file_open_with_read_write_access`,
+`os_directory_tree_remove` and `os_working_directory_read_path_to_byte_buffer` of
+`sys/cx_host_abi`. They belong to the library `file`. See [docs/CxHostAbi.md](docs/CxHostAbi.md).

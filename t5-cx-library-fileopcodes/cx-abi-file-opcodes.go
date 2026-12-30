@@ -46,3 +46,27 @@ func OpHostAbiOsFileDescriptorReadFileByteCount(prgrm *ast.CXProgram, inputs []a
 func OpHostAbiOsFileRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsFileRemove, inputs, outputs)
 }
+
+func OpHostAbiOsDirectoryTreeCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsDirectoryTreeCreate, inputs, outputs)
+}
+
+func OpHostAbiOsDirectoryReadEntryNamesToByteBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer, inputs, outputs)
+}
+
+func OpHostAbiOsFileDescriptorSyncWrittenBytesToDisk(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorSyncWrittenBytesToDisk, inputs, outputs)
+}
+
+func OpHostAbiOsFileOpenWithReadWriteAccess(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsFileOpenWithReadWriteAccess, inputs, outputs)
+}
+
+func OpHostAbiOsDirectoryTreeRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsDirectoryTreeRemove, inputs, outputs)
+}
+
+func OpHostAbiOsWorkingDirectoryReadPathToByteBuffer(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer, inputs, outputs)
+}

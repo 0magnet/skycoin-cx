@@ -1021,6 +1021,12 @@ var OpcodeLifecycleTable = [...]OpcodeLifecycle{
 	{1068, "cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context", 2612280005, 0, 0},
 	{1069, "cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens", 2612280005, 0, 0},
 	{1070, "cx-host-abi-llm-asynchronous.llm-decode-queue_remove-llm-decode", 2612280005, 0, 0},
+	{1071, "cx-host-abi.os-directory-tree_create", 2612290008, 0, 0},
+	{1072, "cx-host-abi.os-directory_read-entry-names-to-byte-buffer", 2612290008, 0, 0},
+	{1073, "cx-host-abi.os-file-descriptor_sync-written-bytes-to-disk", 2612290008, 0, 0},
+	{1074, "cx-host-abi.os-file_open-with-read-write-access", 2612290008, 0, 0},
+	{1075, "cx-host-abi.os-directory-tree_remove", 2612290008, 0, 0},
+	{1076, "cx-host-abi.os-working-directory_read-path-to-byte-buffer", 2612290008, 0, 0},
 }
 
 // OpcodeRenameTable is every opcode rename, in version order. A renamed opcode
@@ -1485,7 +1491,7 @@ const (
 	// cx-host-abi come first, the others belong to file, clock and random.
 	OpcodeHostAbiFirst       = 1045
 	OpcodeHostAbiLibraryLast = 1052
-	OpcodeHostAbiLast        = 1070
+	OpcodeHostAbiLast        = 1076
 
 	// The file library, decision D119.
 	OpcodeFileGetWorkingDirectory = 820

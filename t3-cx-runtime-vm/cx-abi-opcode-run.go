@@ -25,7 +25,7 @@ func (machine *CxIrVirtualMachine) hostAbiOpcodeRun() CxIrRunStopCode {
 	if reference == nil {
 		return machine.slowStop(CxIrRunStopCodeOpcodeInvalid)
 	}
-	if op >= ir.OpcodeHostAbiOsFileOpenWithReadAccess && op <= ir.OpcodeHostAbiOsFileRemove {
+	if op >= ir.OpcodeHostAbiOsFileOpenWithReadAccess && op <= ir.OpcodeHostAbiOsFileRemove || op >= ir.OpcodeHostAbiOsDirectoryTreeCreate && op <= ir.OpcodeHostAbiOsWorkingDirectoryReadPathToByteBuffer {
 		if machine.fileLogOutputFlushNeeded() {
 			machine.cxIrVirtualMachineResumeProgramCounter = machine.CxIrVirtualMachineProgramCounter
 			return CxIrRunStopCodeOutputFlush

@@ -38,6 +38,18 @@ func (state *CxAbiHostState) CxAbiHostStateCommandExecuteFon(command CxAbiComman
 		state.fileSizeRead(command)
 	case CxAbiCommandStructTypeCodeOsFileRemove:
 		state.fileRemove(command)
+	case CxAbiCommandStructTypeCodeOsFileOpenWithReadWriteAccess:
+		state.fileOpen(command, CxAbiOsFileDescriptorAccessCodeReadWrite, false)
+	case CxAbiCommandStructTypeCodeOsFileDescriptorSyncWrittenBytesToDisk:
+		state.fileWrittenBytesSync(command)
+	case CxAbiCommandStructTypeCodeOsDirectoryTreeCreate:
+		state.directoryTreeCreate(command)
+	case CxAbiCommandStructTypeCodeOsDirectoryTreeRemove:
+		state.directoryTreeRemove(command)
+	case CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer:
+		state.directoryEntryNamesRead(command, bufferMemory)
+	case CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer:
+		state.workingDirectoryPathRead(command, bufferMemory)
 	case CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds:
 		state.clockMonotonicNanosecondsRead(command)
 	case CxAbiCommandStructTypeCodeClockWallReadNanoseconds:

@@ -7,4 +7,6 @@ const (
 	CxAbiOsFileDescriptorAccessCodeRead CxAbiOsFileDescriptorAccessCode = iota + 1
 	CxAbiOsFileDescriptorAccessCodeWrite
 	CxAbiOsFileDescriptorAccessCodeAppend
+	// CxAbiOsFileDescriptorAccessCodeReadWrite allows both commands on one file.
+	CxAbiOsFileDescriptorAccessCodeReadWrite
 )

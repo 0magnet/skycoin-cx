@@ -66,6 +66,15 @@ const (
 	CxAbiCommandStructOsFileDescriptorReadFileByteCountOutputOsFileByteCountOffset                                                               = 24
 	CxAbiCommandStructTypeCodeOsFileRemove                                                                            CxAbiCommandStructTypeCode = 0x0011
 	CxAbiCommandStructOsFileRemoveInputOsFilePathStringGidOffset                                                                                 = 16
+	CxAbiCommandStructTypeCodeOsDirectoryTreeCreate                                                                   CxAbiCommandStructTypeCode = 0x0012
+	CxAbiCommandStructOsDirectoryTreeCreateInputOsDirectoryPathStringGidOffset                                                                   = 16
+	CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer                                                   CxAbiCommandStructTypeCode = 0x0013
+	CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferInputOsDirectoryPathStringGidOffset                                                   = 16
+	CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferInputByteBufferGidOffset                                                              = 24
+	CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferInputByteBufferFirstByteOffsetFromByteBufferStartOffset                               = 32
+	CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferInputOsDirectoryEntryNamesByteCountToReadOffset                                       = 40
+	CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferOutputOsDirectoryEntryCountOffset                                                     = 48
+	CxAbiCommandStructOsDirectoryReadEntryNamesToByteBufferOutputOsDirectoryEntryNamesByteCountReadOffset                                        = 56
 	CxAbiCommandStructTypeCodeClockMonotonicReadNanoseconds                                                           CxAbiCommandStructTypeCode = 0x001A
 	CxAbiCommandStructClockMonotonicReadNanosecondsOutputClockMonotonicNanosecondsSinceRunStartOffset                                            = 16
 	CxAbiCommandStructTypeCodeRandomNumberGenerateI64                                                                 CxAbiCommandStructTypeCode = 0x001B
@@ -74,6 +83,19 @@ const (
 	CxAbiCommandStructClockWallReadNanosecondsOutputClockWallNanosecondsSince1970UtcOffset                                                       = 16
 	CxAbiCommandStructTypeCodeClockMonotonicWaitNanoseconds                                                           CxAbiCommandStructTypeCode = 0x002A
 	CxAbiCommandStructClockMonotonicWaitNanosecondsInputClockMonotonicNanosecondsToWaitOffset                                                    = 16
+	CxAbiCommandStructTypeCodeOsFileDescriptorSyncWrittenBytesToDisk                                                  CxAbiCommandStructTypeCode = 0x002B
+	CxAbiCommandStructOsFileDescriptorSyncWrittenBytesToDiskInputOsFileDescriptorOffset                                                          = 16
+	CxAbiCommandStructTypeCodeOsFileOpenWithReadWriteAccess                                                           CxAbiCommandStructTypeCode = 0x002C
+	CxAbiCommandStructOsFileOpenWithReadWriteAccessInputOsFilePathStringGidOffset                                                                = 16
+	CxAbiCommandStructOsFileOpenWithReadWriteAccessOutputOsFileDescriptorOffset                                                                  = 24
+	CxAbiCommandStructTypeCodeOsDirectoryTreeRemove                                                                   CxAbiCommandStructTypeCode = 0x002D
+	CxAbiCommandStructOsDirectoryTreeRemoveInputOsDirectoryPathStringGidOffset                                                                   = 16
+	CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer                                                  CxAbiCommandStructTypeCode = 0x002E
+	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferInputByteBufferGidOffset                                                             = 16
+	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferInputByteBufferFirstByteOffsetFromByteBufferStartOffset                              = 24
+	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferInputOsWorkingDirectoryPathByteCountToReadOffset                                     = 32
+	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferOutputOsWorkingDirectoryPathByteCountOffset                                          = 40
+	CxAbiCommandStructOsWorkingDirectoryReadPathToByteBufferOutputOsWorkingDirectoryPathByteCountReadOffset                                      = 48
 	CxAbiCommandStructTypeCodeLlmContextCreate                                                                        CxAbiCommandStructTypeCode = 0x0101
 	CxAbiCommandStructLlmContextCreateInputLlmContextTokenCountOffset                                                                            = 16
 	CxAbiCommandStructLlmContextCreateOutputLlmContextGidOffset                                                                                  = 24
@@ -111,10 +133,16 @@ var CxAbiCommandStructFixedSizeBytesTable = [...]int{
 	15:  64,
 	16:  32,
 	17:  24,
+	18:  24,
+	19:  64,
 	26:  24,
 	27:  24,
 	41:  24,
 	42:  24,
+	43:  24,
+	44:  32,
+	45:  24,
+	46:  56,
 	257: 40,
 	258: 24,
 	273: 32,
@@ -142,10 +170,16 @@ var CxAbiCommandStructInputFieldCountTable = [...]int{
 	15:  5,
 	16:  1,
 	17:  1,
+	18:  1,
+	19:  4,
 	26:  0,
 	27:  0,
 	41:  0,
 	42:  1,
+	43:  1,
+	44:  1,
+	45:  1,
+	46:  3,
 	257: 1,
 	258: 1,
 	273: 1,

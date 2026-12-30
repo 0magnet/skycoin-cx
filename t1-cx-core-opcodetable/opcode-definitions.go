@@ -921,4 +921,10 @@ var OpcodeDefinitionTable = [...]OpcodeDefinition{
 	{1068, "cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context", "cxabiopcodes.OpLlmDecodeQueueAddLlmContext", "i64", "i64 i64", ""},
 	{1069, "cx-host-abi-llm-asynchronous.llm-decode_read-decoded-tokens", "cxabiopcodes.OpLlmDecodeReadDecodedTokens", "i64", "i64 i64 i64", ""},
 	{1070, "cx-host-abi-llm-asynchronous.llm-decode-queue_remove-llm-decode", "cxabiopcodes.OpLlmDecodeQueueRemoveLlmDecode", "i64", "i64", ""},
+	{1071, "cx-host-abi.os-directory-tree_create", "fileopcodes.OpHostAbiOsDirectoryTreeCreate", "i64", "i64", ""},
+	{1072, "cx-host-abi.os-directory_read-entry-names-to-byte-buffer", "fileopcodes.OpHostAbiOsDirectoryReadEntryNamesToByteBuffer", "i64 i64 i64 i64", "i64 i64 i64", ""},
+	{1073, "cx-host-abi.os-file-descriptor_sync-written-bytes-to-disk", "fileopcodes.OpHostAbiOsFileDescriptorSyncWrittenBytesToDisk", "i64", "i64", ""},
+	{1074, "cx-host-abi.os-file_open-with-read-write-access", "fileopcodes.OpHostAbiOsFileOpenWithReadWriteAccess", "i64", "i64 i64", ""},
+	{1075, "cx-host-abi.os-directory-tree_remove", "fileopcodes.OpHostAbiOsDirectoryTreeRemove", "i64", "i64", ""},
+	{1076, "cx-host-abi.os-working-directory_read-path-to-byte-buffer", "fileopcodes.OpHostAbiOsWorkingDirectoryReadPathToByteBuffer", "i64 i64 i64", "i64 i64 i64", ""},
 }

@@ -123,3 +123,46 @@ func (store *cxAbiHostFilesInMemoryFileSystem) fileAt(resource int64, position i
 	_, err := file.Seek(position, whence)
 	return file, errorCommandError(sandbox.FileOperationRead, err)
 }
+
+// CxAbiHostFileSystemFileWrittenBytesSyncFon only checks the file, as memory has no disk.
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileWrittenBytesSyncFon(resource int64) cxabi.CxAbiCommandStructErrorCode {
+	file := store.cxAbiHostFilesInMemoryFileSystemFiles.FileGet(int32(resource))
+	if file == nil {
+		return cxabi.CxAbiCommandStructErrorCode(sandbox.FileErrorCodeResourceNotOpen)
+	}
+	return errorCommandError(sandbox.FileOperationWrite, file.Sync())
+}
+
+// CxAbiHostFileSystemDirectoryTreeCreateFon makes the directory and each missing one above it.
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryTreeCreateFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
+	if fileError == nil {
+		fileError = sandbox.DirectoryCreate(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
+	}
+	return fileErrorCommandError(fileError)
+}
+
+// CxAbiHostFileSystemDirectoryTreeRemoveFon removes path and everything below it.
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryTreeRemoveFon(path []byte) cxabi.CxAbiCommandStructErrorCode {
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
+	if fileError == nil {
+		fileError = sandbox.DirectoryRemove(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
+	}
+	return fileErrorCommandError(fileError)
+}
+
+// CxAbiHostFileSystemDirectoryEntryNamesReadFon returns the sorted names of the entries.
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemDirectoryEntryNamesReadFon(path []byte) ([]byte, cxabi.CxAbiCommandStructErrorCode) {
+	programPath, fileError := sandbox.CxProgramFilePathInBufferMakeFon(nil, path)
+	if fileError != nil {
+		return nil, fileErrorCommandError(fileError)
+	}
+	entries, fileError := sandbox.DirectoryList(nil, store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
+	return entries, fileErrorCommandError(fileError)
+}
+
+// CxAbiHostFileSystemWorkingDirectoryPathReadFon returns no path, as the files of memory lie in no
+// directory of the computer.
+func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemWorkingDirectoryPathReadFon() []byte {
+	return nil
+}

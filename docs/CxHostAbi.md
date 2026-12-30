@@ -68,10 +68,16 @@ A number before a field is its offset.
 | `0x000F` | `os-file-descriptor_write-bytes-from-byte-buffer` | 16 `input_os_file_descriptor`, 24 `input_os_file_write_first_byte_offset_from_file_start`, 32 `input_byte_buffer_gid`, 40 `input_byte_buffer_first_byte_offset_from_byte_buffer_start`, 48 `input_os_file_byte_count_to_write` | 56 `output_os_file_byte_count_written` | none | 64 |
 | `0x0010` | `os-file-descriptor_read-file-byte-count` | 16 `input_os_file_descriptor` | 24 `output_os_file_byte_count` | none | 32 |
 | `0x0011` | `os-file_remove` | 16 `input_os_file_path_string_gid` | none | none | 24 |
+| `0x0012` | `os-directory-tree_create` | 16 `input_os_directory_path_string_gid` | none | none | 24 |
+| `0x0013` | `os-directory_read-entry-names-to-byte-buffer` | 16 `input_os_directory_path_string_gid`, 24 `input_byte_buffer_gid`, 32 `input_byte_buffer_first_byte_offset_from_byte_buffer_start`, 40 `input_os_directory_entry_names_byte_count_to_read` | 48 `output_os_directory_entry_count`, 56 `output_os_directory_entry_names_byte_count_read` | none | 64 |
 | `0x001A` | `clock-monotonic_read-nanoseconds` | none | 16 `output_clock_monotonic_nanoseconds_since_run_start` | none | 24 |
 | `0x001B` | `random-number_generate-i64` | none | 16 `output_random_number_i64` | none | 24 |
 | `0x0029` | `clock-wall_read-nanoseconds` | none | 16 `output_clock_wall_nanoseconds_since_1970_utc` | none | 24 |
 | `0x002A` | `clock-monotonic_wait-nanoseconds` | 16 `input_clock_monotonic_nanoseconds_to_wait` | none | none | 24 |
+| `0x002B` | `os-file-descriptor_sync-written-bytes-to-disk` | 16 `input_os_file_descriptor` | none | none | 24 |
+| `0x002C` | `os-file_open-with-read-write-access` | 16 `input_os_file_path_string_gid` | 24 `output_os_file_descriptor` | none | 32 |
+| `0x002D` | `os-directory-tree_remove` | 16 `input_os_directory_path_string_gid` | none | none | 24 |
+| `0x002E` | `os-working-directory_read-path-to-byte-buffer` | 16 `input_byte_buffer_gid`, 24 `input_byte_buffer_first_byte_offset_from_byte_buffer_start`, 32 `input_os_working_directory_path_byte_count_to_read` | 40 `output_os_working_directory_path_byte_count`, 48 `output_os_working_directory_path_byte_count_read` | none | 56 |
 
 <!-- end of the generated part -->
 
@@ -112,9 +118,11 @@ An OS file descriptor is the `i64` that the CX host returns when it opens a file
 not the number of the Linux kernel. The host refuses the descriptor of a closed file.
 
 - The path rules are those of `sys/os`, see [Sandbox.md](Sandbox.md).
-- `os-file_create` makes a file or empties it. `os-file_open-with-write-access` and
-  `os-file_open-with-append-access` keep the content and give error 1001 for a missing file.
-- Only a file opened with read access can be read, and only the others written.
+- `os-file_create` makes a file or empties it. The commands `os-file_open-with-write-access`,
+  `os-file_open-with-append-access` and `os-file_open-with-read-write-access` keep the content
+  and give the error 1001 for a missing file.
+- A file opened with read access can be read, one opened with write access, append access or
+  `os-file_create` can be written, and one opened with read write access both.
 - At the end of the file fewer bytes are read than the program asked for, and the error
   is 0.
 - When the disk is full, the bytes that fit are written. The command returns their count
@@ -123,6 +131,24 @@ not the number of the Linux kernel. The host refuses the descriptor of a closed 
   `input_os_file_write_first_byte_offset_from_file_start` must be 0.
 - A program holds at most 256 of these files open. They close when it ends.
 - `sys/os` has other numbers for its open files. Do not pass one of them to a command.
+- `os-file-descriptor_sync-written-bytes-to-disk` returns when the disk has the bytes that were
+  written. For files in memory it only checks the descriptor.
+
+## Directories
+
+- `os-directory-tree_create` makes the directory and each missing one above it. A directory
+  that is already there gives the error 0.
+- `os-directory-tree_remove` removes the directory with everything in it, or a single file. A
+  missing path gives the error 0, and the sandbox itself the error 1003. It removes a link
+  and nothing behind it.
+- `os-directory_read-entry-names-to-byte-buffer` writes the sorted names, each with a new line
+  (byte 10) after it, and with a slash before the new line for a directory. It writes only
+  whole names. `output_os_directory_entry_count` counts all entries, so a program sees that its
+  part of the byte buffer was too small.
+- `os-working-directory_read-path-to-byte-buffer` writes the path of the working directory of
+  cx, or its start when the part is too small.
+  `output_os_working_directory_path_byte_count` counts the whole path. It is 0 for files in
+  memory, which lie in no directory of the computer.
 
 ## Clock and random
 

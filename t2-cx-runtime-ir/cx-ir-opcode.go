@@ -363,6 +363,12 @@ const (
 	OpcodeHostAbiLlmDecodeQueueAddLlmContext
 	OpcodeHostAbiLlmDecodeReadDecodedTokens
 	OpcodeHostAbiLlmDecodeQueueRemoveLlmDecode
+	OpcodeHostAbiOsDirectoryTreeCreate
+	OpcodeHostAbiOsDirectoryReadEntryNamesToByteBuffer
+	OpcodeHostAbiOsFileDescriptorSyncWrittenBytesToDisk
+	OpcodeHostAbiOsFileOpenWithReadWriteAccess
+	OpcodeHostAbiOsDirectoryTreeRemove
+	OpcodeHostAbiOsWorkingDirectoryReadPathToByteBuffer
 	// OpcodeExtensionCall runs the vm form of the registered function CxIrInstructionN on
 	// the block at sp, through the MachineExtensionCall of the host.
 	OpcodeExtensionCall

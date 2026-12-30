@@ -30,6 +30,12 @@ var opcodeHostAbiCommandTypes = [...]cxabi.CxAbiCommandStructTypeCode{
 	OpcodeHostAbiLlmDecodeQueueAddLlmContext - OpcodeHostAbiFirst:                cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueAddLlmContext,
 	OpcodeHostAbiLlmDecodeReadDecodedTokens - OpcodeHostAbiFirst:                 cxabi.CxAbiCommandStructTypeCodeLlmDecodeReadDecodedTokens,
 	OpcodeHostAbiLlmDecodeQueueRemoveLlmDecode - OpcodeHostAbiFirst:              cxabi.CxAbiCommandStructTypeCodeLlmDecodeQueueRemoveLlmDecode,
+	OpcodeHostAbiOsDirectoryTreeCreate - OpcodeHostAbiFirst:                      cxabi.CxAbiCommandStructTypeCodeOsDirectoryTreeCreate,
+	OpcodeHostAbiOsDirectoryReadEntryNamesToByteBuffer - OpcodeHostAbiFirst:      cxabi.CxAbiCommandStructTypeCodeOsDirectoryReadEntryNamesToByteBuffer,
+	OpcodeHostAbiOsFileDescriptorSyncWrittenBytesToDisk - OpcodeHostAbiFirst:     cxabi.CxAbiCommandStructTypeCodeOsFileDescriptorSyncWrittenBytesToDisk,
+	OpcodeHostAbiOsFileOpenWithReadWriteAccess - OpcodeHostAbiFirst:              cxabi.CxAbiCommandStructTypeCodeOsFileOpenWithReadWriteAccess,
+	OpcodeHostAbiOsDirectoryTreeRemove - OpcodeHostAbiFirst:                      cxabi.CxAbiCommandStructTypeCodeOsDirectoryTreeRemove,
+	OpcodeHostAbiOsWorkingDirectoryReadPathToByteBuffer - OpcodeHostAbiFirst:     cxabi.CxAbiCommandStructTypeCodeOsWorkingDirectoryReadPathToByteBuffer,
 }
 
 // OpcodeHostAbiCommandType returns the command of op, for which OpcodeHostAbi
