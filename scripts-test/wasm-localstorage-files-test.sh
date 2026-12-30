@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the file opcodes on the localstorage backing of cx.wasm under Node. It
 # gives the results of the OS backing, and a file outlives the run that wrote it.
-# Usage: check-wasm-localstorage.sh path/to/cx path/to/cx.wasm
+# Usage: scripts-test/wasm-localstorage-files-test.sh path/to/cx path/to/cx.wasm
 set -e
 cx=$1
 wasm=$2

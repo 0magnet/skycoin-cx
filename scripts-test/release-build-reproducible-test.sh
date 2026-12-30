@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds cx and cx-core with the release flags twice, the second time with an
 # empty build cache, for each platform of $1 (default linux/amd64), and fails
-# when a binary differs. make check-reproducible runs it with GOTOOLCHAIN set
+# when a binary differs. make check-release-build-reproducible runs it with GOTOOLCHAIN set
 # to the Go of the go line of go.mod and TAGS set to the tags of the Makefile.
-# Usage: check-reproducible.sh [platform ...]
+# Usage: scripts-test/release-build-reproducible-test.sh [platform ...]
 set -e
 dir=$(mktemp -d)
 trap 'chmod -R u+w "$dir"; rm -rf "$dir"' EXIT

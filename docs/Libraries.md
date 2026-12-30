@@ -175,7 +175,7 @@ runs offline. `CXPATH`, `--cxpath` and `~/cx` are removed, and `cx --new`
 makes a project in the current directory.
 
 cx already works this way for Go. Its modules are vendored in `vendor/`,
-the toolchain is pinned, `make check-reproducible` compares two builds, and
+the toolchain is pinned, `make check-release-build-reproducible` compares two builds, and
 docs/dependencies.md lists every module with its reason.
 
 ### Compatibility

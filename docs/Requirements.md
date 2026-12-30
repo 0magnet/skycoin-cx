@@ -51,7 +51,7 @@ The ways to run a host, from a function call to a server, have their own
     command packages read environment variables. `make check-environment-variable-reads`
     enforces this.
 11. **Builds are reproducible.** (2026-12-02) The same commit gives the same
-    release binary on any machine. `make check-reproducible` builds every
+    release binary on any machine. `make check-release-build-reproducible` builds every
     release platform twice and compares hashes.
 
 ## Programs and agents
