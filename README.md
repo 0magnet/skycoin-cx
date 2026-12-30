@@ -475,6 +475,9 @@ This repository merged [skycoin/cx](https://github.com/skycoin/cx), which
 saw its last activity in 2023, with the CX playground repositories in
 November 2026. Development continues here. Open issues from skycoin/cx that
 still apply were filed again here with a link to the original.
+skycoin/cx is deprecated.
+[docs/MigrationFromSkycoinCx.md](docs/MigrationFromSkycoinCx.md) says how to
+move a program from it.
 
 ## Further reading
 
