@@ -58,7 +58,19 @@ mkdir makes a directory.
 - Name the thing. "The agent", "the tool" or "the server" is not enough when
   a reader can ask which one. Write cx-agent, femtoclaw, the agent server, or
   the name of the person.
-- The rule holds for messages, reports, pull requests, comments and documents.
+- The first sentence names its subject. Do not open with "it" or "this" for
+  something in an earlier message.
+- Write "the X" only after X has a name or an explanation in the same text.
+- Explain a term before you use it, or in the same sentence.
+- One word means one thing. CX is the language, cx is the program that
+  compiles and runs CX source files, and CX OS is the desktop in the browser.
+- Every verb has its object, and every actor has a name. Look the name of a
+  function up in the source.
+- A number says what was measured, on which computer, and compared with what.
+- A list holds things of one kind.
+- Say where a thing is. A file has a path, a pull request has a repository and
+  a number.
+- These rules hold for messages, reports, pull requests, comments and documents.
 
 ## Changes
 
