@@ -12,7 +12,7 @@ import "sys/reflect"
 func sourceRead() (source [4096]ui8, size i32) {
 	var line [256]ui8
 	var i i32
-	var length i32 = os.StandardInputLineReadFon(line)
+	var length i32 = os.StandardInputReadLine(line)
 	for length >= 0 {
 		for i = 0; i < length; i++ {
 			source[size] = line[i]
@@ -20,14 +20,14 @@ func sourceRead() (source [4096]ui8, size i32) {
 		}
 		source[size] = 10UB
 		size++
-		length = os.StandardInputLineReadFon(line)
+		length = os.StandardInputReadLine(line)
 	}
 }
 
 // namePrint prints the bytes of a cxir name.
 func namePrint(label str, name i64) {
 	var text [32]ui8
-	var length i32 = cxir.CxStringPoolTextReadFon(name, text)
+	var length i32 = cxir.CxStringPoolReadText(name, text)
 	printf("%s %d bytes:", label, length)
 	var i i32
 	for i = 0; i < length; i++ {
@@ -39,7 +39,7 @@ func namePrint(label str, name i64) {
 // reflectNamePrint prints the bytes of a reflect name.
 func reflectNamePrint(label str, name i64) {
 	var text [32]ui8
-	var length i32 = reflect.CxStringPoolTextReadFon(name, text)
+	var length i32 = reflect.CxStringPoolReadText(name, text)
 	printf("%s %d bytes:", label, length)
 	var i i32
 	for i = 0; i < length; i++ {
@@ -52,39 +52,39 @@ func main() {
 	var source [4096]ui8
 	var size i32
 	source, size = sourceRead()
-	var file i32 = compiler.CxCompilerSourceFileAppendFon(cxir.CxStringPoolTextAppendFon([6]ui8{97UB, 115UB, 116UB, 46UB, 99UB, 120UB}, 6), source, size)
-	var ast i64 = compiler.CxCompilerSourceFilesParseFon()
-	printf("file %d, parsed %v, type check %d, packages %d\n", file, ast > 0L, compiler.CxCompilerAstErrorCountReadFof(ast), compiler.CxAstPackageCountReadFof(ast))
-	namePrint("package", compiler.CxAstPackageNameGidReadFof(ast, 0))
+	var file i32 = compiler.CxCompilerAppendSourceFile(cxir.CxStringPoolAppendText([6]ui8{97UB, 115UB, 116UB, 46UB, 99UB, 120UB}, 6), source, size)
+	var ast i64 = compiler.CxCompilerParseSourceFiles()
+	printf("file %d, parsed %v, type check %d, packages %d\n", file, ast > 0L, compiler.CxAstReadErrorCount(ast), compiler.CxAstReadPackageCount(ast))
+	namePrint("package", compiler.CxAstPackageReadNameGid(ast, 0))
 
 	var i i32
-	var count i32 = compiler.CxAstPackageFunctionCountReadFof(ast, 0)
+	var count i32 = compiler.CxAstPackageReadFunctionCount(ast, 0)
 	printf("functions %d\n", count)
 	var function i64
 	for i = 0; i < count; i++ {
-		function = compiler.CxAstPackageFunctionReadFon(ast, 0, i)
-		reflectNamePrint("function", reflect.CxFunctionNameGidReadFof(function))
-		printf("inputs %d, outputs %d\n", reflect.CxFunctionInputCountReadFof(function), reflect.CxFunctionOutputCountReadFof(function))
+		function = compiler.CxAstPackageReadFunction(ast, 0, i)
+		reflectNamePrint("function", reflect.CxFunctionReadNameGid(function))
+		printf("inputs %d, outputs %d\n", reflect.CxFunctionReadInputCount(function), reflect.CxFunctionReadOutputCount(function))
 	}
 
-	count = compiler.CxAstPackageStructCountReadFof(ast, 0)
+	count = compiler.CxAstPackageReadStructCount(ast, 0)
 	printf("structs %d\n", count)
-	var strct i64 = compiler.CxAstPackageStructTypeReadFon(ast, 0, 0)
-	reflectNamePrint("struct", reflect.CxTypeNameGidReadFof(strct))
-	printf("kind %d, size %d, fields %d, methods %d\n", reflect.CxTypeKindReadFof(strct), reflect.CxTypeSizeInBytesReadFof(strct), reflect.CxStructFieldCountReadFof(strct), reflect.CxStructMethodCountReadFof(strct))
-	reflectNamePrint("field 1", reflect.CxStructFieldNameGidReadFof(strct, 1))
-	printf("field 1 at %d, kind %d\n", reflect.CxStructFieldOffsetInBytesFromStructStartReadFof(strct, 1), reflect.CxTypeKindReadFof(reflect.CxStructFieldTypeReadFof(strct, 1)))
-	reflectNamePrint("method", reflect.CxStructMethodNameGidReadFof(strct, 0))
-	printf("the same struct again %v\n", compiler.CxAstPackageStructTypeReadFon(ast, 0, 0) == strct)
+	var strct i64 = compiler.CxAstPackageReadStructType(ast, 0, 0)
+	reflectNamePrint("struct", reflect.CxTypeReadNameGid(strct))
+	printf("kind %d, size %d, fields %d, methods %d\n", reflect.CxTypeReadKind(strct), reflect.CxTypeReadSizeInBytes(strct), reflect.CxStructReadFieldCount(strct), reflect.CxStructReadMethodCount(strct))
+	reflectNamePrint("field 1", reflect.CxStructReadFieldNameGid(strct, 1))
+	printf("field 1 at %d, kind %d\n", reflect.CxStructReadFieldOffsetInBytes(strct, 1), reflect.CxTypeReadKind(reflect.CxStructReadFieldType(strct, 1)))
+	reflectNamePrint("method", reflect.CxStructReadMethodNameGid(strct, 0))
+	printf("the same struct again %v\n", compiler.CxAstPackageReadStructType(ast, 0, 0) == strct)
 
-	count = compiler.CxAstPackageGlobalVariableCountReadFof(ast, 0)
+	count = compiler.CxAstPackageReadGlobalVariableCount(ast, 0)
 	printf("globals %d\n", count)
 	for i = 0; i < count; i++ {
-		namePrint("global", compiler.CxAstPackageGlobalVariableNameGidReadFof(ast, 0, i))
+		namePrint("global", compiler.CxAstPackageReadGlobalVariableNameGid(ast, 0, i))
 	}
-	printf("no package %d, no struct %d, no global %d, no AST %d\n", compiler.CxAstPackageFunctionCountReadFof(ast, 1), compiler.CxAstPackageStructTypeReadFon(ast, 0, 1), compiler.CxAstPackageGlobalVariableNameGidReadFof(ast, 0, 9), compiler.CxAstPackageCountReadFof(0L))
+	printf("no package %d, no struct %d, no global %d, no AST %d\n", compiler.CxAstPackageReadFunctionCount(ast, 1), compiler.CxAstPackageReadStructType(ast, 0, 1), compiler.CxAstPackageReadGlobalVariableNameGid(ast, 0, 9), compiler.CxAstReadPackageCount(0L))
 
-	var image i64 = compiler.CxCompilerAstToCxIrImageConvertFon(ast)
-	printf("lowered %v, run %d\n", image > 0L, cxir.CxIrImageExecuteFon(image))
-	printf("release the image %d, again %d\n", cxir.CxIrImageReleaseFon(image), cxir.CxIrImageReleaseFon(image))
+	var image i64 = compiler.CxAstConvertToCxIrImage(ast)
+	printf("lowered %v, run %d\n", image > 0L, cxir.CxIrImageExecute(image))
+	printf("release the image %d, again %d\n", cxir.CxIrImageRelease(image), cxir.CxIrImageRelease(image))
 }

@@ -80,7 +80,7 @@ func hexOfBytes(input []ui8) (text str) {
 		out = append(out, hexDigit(input[i]/16UB))
 		out = append(out, hexDigit(input[i]%16UB))
 	}
-	text = string.BytesToStringConvertFof(out)
+	text = string.ConvertBytesToString(out)
 }
 
 func vectorInput(length i32) (input []ui8) {
@@ -90,12 +90,12 @@ func vectorInput(length i32) (input []ui8) {
 }
 
 func hashPrint(length i32) {
-	string.PrintLine(hexOfBytes(cipher.Blake3DigestOfBytesComputeFof(vectorInput(length))))
+	string.PrintLine(hexOfBytes(cipher.Blake3ComputeDigestOfBytes(vectorInput(length))))
 }
 
 func piecesHashPrint(length i32, piece i32) {
 	var input []ui8 = vectorInput(length)
-	var state i32 = cipher.Blake3HashStateCreateFon()
+	var state i32 = cipher.Blake3HashStateCreate()
 	for offset := 0; offset < length; offset = offset + piece {
 		var part []ui8
 		for i := offset; i < offset+piece; i++ {
@@ -103,10 +103,10 @@ func piecesHashPrint(length i32, piece i32) {
 				part = append(part, input[i])
 			}
 		}
-		cipher.Blake3HashStateBytesAppendFon(state, part)
+		cipher.Blake3HashStateAppendBytes(state, part)
 	}
-	string.PrintLine(hexOfBytes(cipher.Blake3HashStateDigestComputeFof(state)))
-	cipher.Blake3HashStateReleaseFon(state)
+	string.PrintLine(hexOfBytes(cipher.Blake3HashStateComputeDigest(state)))
+	cipher.Blake3HashStateRelease(state)
 }
 
 func sumThenWritePrint() {
@@ -115,15 +115,15 @@ func sumThenWritePrint() {
 	for i := 0; i < 1024; i++ {
 		head = append(head, input[i])
 	}
-	var state i32 = cipher.Blake3HashStateCreateFon()
-	cipher.Blake3HashStateBytesAppendFon(state, head)
-	string.PrintLine(hexOfBytes(cipher.Blake3HashStateDigestComputeFof(state)))
-	cipher.Blake3HashStateBytesAppendFon(state, []ui8{input[1024]})
-	string.PrintLine(hexOfBytes(cipher.Blake3HashStateDigestComputeFof(state)))
-	cipher.Blake3HashStateReleaseFon(state)
-	var reused i32 = cipher.Blake3HashStateCreateFon()
-	string.PrintLine(hexOfBytes(cipher.Blake3HashStateDigestComputeFof(reused)))
-	cipher.Blake3HashStateReleaseFon(reused)
+	var state i32 = cipher.Blake3HashStateCreate()
+	cipher.Blake3HashStateAppendBytes(state, head)
+	string.PrintLine(hexOfBytes(cipher.Blake3HashStateComputeDigest(state)))
+	cipher.Blake3HashStateAppendBytes(state, []ui8{input[1024]})
+	string.PrintLine(hexOfBytes(cipher.Blake3HashStateComputeDigest(state)))
+	cipher.Blake3HashStateRelease(state)
+	var reused i32 = cipher.Blake3HashStateCreate()
+	string.PrintLine(hexOfBytes(cipher.Blake3HashStateComputeDigest(reused)))
+	cipher.Blake3HashStateRelease(reused)
 }
 `
 
@@ -137,7 +137,7 @@ func programRunExecutable() (string, []string) {
 }
 
 // TestFunctionalCipherHashMatchesBlake3Vectors hashes the BLAKE3 vectors with
-// cipher.Blake3DigestOfBytesComputeFof, and with a hash state written in pieces of several
+// cipher.Blake3ComputeDigestOfBytes, and with a hash state written in pieces of several
 // sizes, across the block, chunk and tree boundaries. It also checks that a
 // sum leaves the state as it was and that a reused state starts empty. Run
 // it with CX_EXECUTION_RECORDS_CX set to check the portable hash of TinyGo.

@@ -121,7 +121,7 @@ func (e *emitter) instrLibrary(pc uint32, in *ir.CxIrInstruction) error {
 	memorySizeBytes := uint64(e.dataEnd) + uint64(e.image.CxIrImageScratchSizeBytes)
 	if ir.OpcodeTypeTableUses(in.CxIrInstructionOpcode) {
 		// A reflect, serialize or meta function also takes the address of the type
-		// table and the type number of CxValueTypeReadFof (decision D150).
+		// table and the type number of CxValueReadType (decision D150).
 		e.declarationAdd(function, "declare void @%s(ptr, i64, i32, ptr, i32, i32) nounwind", function)
 		e.line("call void @%s(ptr @cx_mem, i64 %d, i32 %d, ptr %s, i32 %d, i32 %d)", function, memorySizeBytes, pointerSizeBytes, block, in.CxIrInstructionAux, in.CxIrInstructionN)
 	} else if stop, fallible := libraryRuntimeStops[in.CxIrInstructionOpcode]; fallible {

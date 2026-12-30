@@ -8,7 +8,7 @@ func main () (out i32) {
 		var value str
 		value = read()
 
-		if i32.gt(string.DecimalStringToI32ConvertFof(value), 0) {
+		if i32.gt(string.ParseDecimalI32(value), 0) {
 			string.PrintLine("Good, good.")
 		} else {
 			halt("The number was not greater than 0.")

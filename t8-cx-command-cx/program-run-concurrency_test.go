@@ -22,7 +22,7 @@ import "sys/os"
 
 func main() {
 	printf("started\n")
-	os.StandardOutputBufferFlushFon()
+	os.StandardOutputFlushBuffer()
 	var count i64
 	for true {
 		count = count + 1L
@@ -130,7 +130,7 @@ func TestFunctionalProgramRunConcurrent(t *testing.T) {
 	wait.Wait()
 }
 
-// Runs that call osproc.CommandWithJoinedOutputExecuteFon on several goroutines at once each get the
+// Runs that call osproc.CommandExecuteWithJoinedOutput on several goroutines at once each get the
 // answer of their own runner, on both loops.
 func TestFunctionalProgramRunConcurrentOsproc(t *testing.T) {
 	dir := t.TempDir()

@@ -7,7 +7,7 @@ import "sys/net"
 
 func main() {
 	var datagram [32]ui8
-	var server i32 = net.UdpSocketBindFon("127.0.0.1", 0)
+	var server i32 = net.UdpSocketBind("127.0.0.1", 0)
 	var client i32
 	var count i32
 	var handle i32
@@ -20,26 +20,26 @@ func main() {
 	var updates i32
 	var done bool
 	for done == false && updates < 500 {
-		count = net.SocketEventBatchUpdateFon(20)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(20)
 		updates++
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerListening {
-				client = net.UdpSocketConnectFon("127.0.0.1", detail)
+				client = net.UdpSocketConnect("127.0.0.1", detail)
 			}
 			if trigger == net.TriggerConnected {
 				datagram[0] = 112UB
-				i32.print(net.SocketSendQueueBytesAppendFon(client, datagram, 4))
+				i32.print(net.SocketSendQueueAppendBytes(client, datagram, 4))
 			}
 			if trigger == net.TriggerData {
 				if handle == server {
-					length, peer = net.UdpSocketEventDatagramReadFon(server, message, datagram, 0)
+					length, peer = net.UdpSocketEventReadDatagram(server, message, datagram, 0)
 					printf("server got %d bytes from peer %d, first %d\n", length, peer, ui8.i32(datagram[0]))
 					datagram[0] = 113UB
-					i32.print(net.UdpSocketSendQueueDatagramAppendFon(server, peer, datagram, 1))
+					i32.print(net.UdpSocketSendQueueAppendDatagram(server, peer, datagram, 1))
 				}
 				if handle == client {
-					length = net.SocketEventBytesReadFon(client, message, datagram, 0)
+					length = net.SocketEventReadBytes(client, message, datagram, 0)
 					printf("client got %d bytes, first %d\n", length, ui8.i32(datagram[0]))
 					done = true
 				}
@@ -48,7 +48,7 @@ func main() {
 	}
 	// Peer 1 is the client as the server saw it, peer 2 the server as the
 	// client saw it.
-	test(net.UdpPeerTableAddressAddFon("127.0.0.1", 9), 3, "a new address is the next peer")
-	test(net.SocketCloseFon(client), true, "close the client")
-	test(net.SocketCloseFon(server), true, "close the server")
+	test(net.UdpPeerTableAddAddress("127.0.0.1", 9), 3, "a new address is the next peer")
+	test(net.SocketClose(client), true, "close the client")
+	test(net.SocketClose(server), true, "close the server")
 }

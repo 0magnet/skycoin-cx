@@ -5,7 +5,7 @@ package opcodetable
 // then number. t2-cx-core-opcodegen reads it and writes the signature
 // tables of library-function-signatures_gen.go and one switch per library, so the
 // library functions are fixed when cx is compiled (decision D96). Only
-// osproc.CommandWithJoinedOutputExecuteFon and cxshell.ShellScriptExecuteFon are left here, as the functions of the other
+// osproc.CommandExecuteWithJoinedOutput and cxshell.ShellScriptExecute are left here, as the functions of the other
 // libraries are opcodes (decision D119).
 //
 // GoFunction is the Go function the switch of the old loop calls,
@@ -15,8 +15,8 @@ package opcodetable
 // OpcodeDefinitionTable. Read only.
 var LibraryFunctionDefinitionTable = [...]LibraryFunctionDefinition{
 	// library, number, name, handler, inputs, outputs
-	{LibraryCodeOsproc, 1, "osproc.CommandWithJoinedOutputExecuteFon", "fileopcodes.OpOsprocCommandWithJoinedOutputExecuteFon", "str i32 i32 str", "i32 i32 str"},
-	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecuteFon", "cxshellopcodes.OpCxshellShellScriptExecuteFon", "str", "i32 str str"},
+	{LibraryCodeOsproc, 1, "osproc.CommandExecuteWithJoinedOutput", "fileopcodes.OpOsprocCommandWithJoinedOutputExecuteFon", "str i32 i32 str", "i32 i32 str"},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecute", "cxshellopcodes.OpCxshellShellScriptExecuteFon", "str", "i32 str str"},
 }
 
 // LibraryFunctionDefinition is one row of LibraryFunctionDefinitionTable.

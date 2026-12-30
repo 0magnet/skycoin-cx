@@ -107,7 +107,7 @@ outside the standard library is a system library instead, see
    `constants.OpcodeLifecycleTable` in
    [t1-cx-core-opcodetable/opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go), taking the next
    number after the highest, and mirror it in [opcodes.csv](opcodes.csv).
-   t4-cx-library-regexp has the `regexp.RegularExpressionWithErrorTextCompileFon` row and the rows after it. See
+   t4-cx-library-regexp has the `regexp.RegularExpressionCompileOrReturnErrorText` row and the rows after it. See
    [Conventions.md](Conventions.md) rules 7 and 8.
 
 2. **Write the handlers.** A handler is an exported function with the
@@ -121,7 +121,7 @@ outside the standard library is a system library instead, see
 3. **Define each function.** Add a row to `constants.OpcodeDefinitionTable`
    in [t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go)
    with the number, name, handler, inputs and outputs, for example
-   `{203, "regexp.RegularExpressionWithErrorTextCompileFon", "regexp.OpRegexpCompile", "str", "r:regexp.Regexp str", ""}`.
+   `{203, "regexp.RegularExpressionCompileOrReturnErrorText", "regexp.OpRegexpCompile", "str", "r:regexp.Regexp str", ""}`.
    A new handler package also needs its group in `constants.OpcodeGroup`, an
    entry in `goFunctionPackages` of t2-cx-core-opcodegen and, for a build tag,
    a pair of `opcodes_linked_*.go` files and a `dispatchGroups` entry. Run
@@ -173,7 +173,7 @@ A system library function has no opcode row. It is called through
 3. **Define it.** Add a row to `constants.LibraryFunctionDefinitionTable` in
    [t1-cx-core-opcodetable/library-function-definitions.go](../t1-cx-core-opcodetable/library-function-definitions.go),
    for example
-   `{LibraryCodeOsproc, 1, "osproc.CommandWithJoinedOutputExecuteFon", "fileopcodes.OpOsprocRun", "str i32 i32 str", "i32 i32 str"}`.
+   `{LibraryCodeOsproc, 1, "osproc.CommandExecuteWithJoinedOutput", "fileopcodes.OpOsprocRun", "str i32 i32 str", "i32 i32 str"}`.
    Run `make generate-opcodes`, which writes the signature tables and adds the
    handler to the switch of its library (decision D96). There is no
    registration. A new library also needs its number in `LibraryTable`, a

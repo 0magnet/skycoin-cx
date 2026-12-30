@@ -96,7 +96,7 @@ type CxIrVirtualMachine struct {
 	// MachineClockHostAbi is the host ABI that the clock opcodes read. An image
 	// of sys/cxir has it too and no MachineHostAbi. The host sets it.
 	CxIrVirtualMachineClockCxAbiCxIrRunHostReference *cxabi.CxAbiCxIrRunHostReference
-	// CxIrVirtualMachineExitCode is the code of the os.CxIrRunExitFon that stopped the run with
+	// CxIrVirtualMachineExitCode is the code of the os.ProgramExitWithCode that stopped the run with
 	// CxIrRunStopCodeExit.
 	CxIrVirtualMachineExitCode int32
 	// CxIrVirtualMachineArguments are the program arguments os.Args gets before main, at
@@ -104,7 +104,7 @@ type CxIrVirtualMachine struct {
 	// ArgumentsWrite.
 	CxIrVirtualMachineArguments        [][]byte
 	CxIrVirtualMachineArgumentsAddress uint32
-	// CxIrVirtualMachineProgramRun runs osproc.CommandWithJoinedOutputExecuteFon for OpcodeOsprocRun, set by the host,
+	// CxIrVirtualMachineProgramRun runs osproc.CommandExecuteWithJoinedOutput for OpcodeOsprocRun, set by the host,
 	// nil where the osproc library is not linked.
 	// VIOLATION HOST-104: H, the machine holds a function that starts a process. It moves to a host package.
 	CxIrVirtualMachineProgramRun OsCommandExecutor
@@ -116,7 +116,7 @@ type CxIrVirtualMachine struct {
 	CxIrVirtualMachineOldLoopOperatorRun OldLoopOperatorExecutor
 	// cxIrVirtualMachinePath holds the cleaned path of a file opcode.
 	cxIrVirtualMachinePath []byte
-	// cxIrVirtualMachineWriteSizeHeaderBytes holds the length os.FileDescriptorStringWithByteCountWriteFon writes before
+	// cxIrVirtualMachineWriteSizeHeaderBytes holds the length os.FileDescriptorWriteByteCountAndString writes before
 	// the bytes, as 8 little endian bytes.
 	cxIrVirtualMachineWriteSizeHeaderBytes [8]byte
 }

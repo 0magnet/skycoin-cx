@@ -9,7 +9,7 @@ import (
 )
 
 // The file commands of the host ABI, docs/CxHostAbi.md. They belong to the
-// library file, so what allows os.FileWithReadAccessOpenFon allows them.
+// library file, so what allows os.FileOpenWithReadAccess allows them.
 
 func OpHostAbiOsFileOpenWithReadAccess(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	cxabiopcodes.CxAbiOpcodeCommandStructSendFon(prgrm, cxabi.CxAbiCommandStructTypeCodeOsFileOpenWithReadAccess, inputs, outputs)

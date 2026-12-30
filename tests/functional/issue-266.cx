@@ -9,15 +9,15 @@ func main () {
 beginning:
 	cmd = "P"
 
-	if string.BytesEqualToCheckFof(cmd, "C") {
+	if string.CheckBytesEqual(cmd, "C") {
 		goto cat
 	}
 
-	if string.BytesEqualToCheckFof(cmd, "D") {
+	if string.CheckBytesEqual(cmd, "D") {
 		goto dog
 	}
 
-	if string.BytesEqualToCheckFof(cmd, "P") {
+	if string.CheckBytesEqual(cmd, "P") {
 		goto pigeon
 	}
 

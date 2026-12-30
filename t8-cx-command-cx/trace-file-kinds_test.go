@@ -17,23 +17,23 @@ import "sys/string"
 import "sys/cx_host_abi"
 
 func main() {
-	var file i32 = os.FileCreateFon("out.txt")
-	var done bool = os.FileDescriptorUi8SliceWriteFon(file, string.StringToBytesConvertFof("text\n"))
-	var position i64 = os.FileDescriptorOffsetSetFon(file, 0L, 0)
-	done = os.FileDescriptorSyncFon(file)
-	done = os.FileDescriptorCloseFon(file)
-	text, found := os.FileTextReadFof("out.txt")
+	var file i32 = os.FileCreate("out.txt")
+	var done bool = os.FileDescriptorWriteUi8Slice(file, string.ConvertStringToBytes("text\n"))
+	var position i64 = os.FileDescriptorSetOffset(file, 0L, 0)
+	done = os.FileDescriptorSyncWrittenBytesToDisk(file)
+	done = os.FileDescriptorClose(file)
+	text, found := os.FileReadAllText("out.txt")
 	path, pathError := cx_host_abi.string_create("out.txt")
 	descriptor, openError := cx_host_abi.os_file_open_with_read_write_access(path)
 	var bytes [4]ui8
 	countWritten, writeError := cx_host_abi.os_file_descriptor_write_bytes_from_command_struct(descriptor, 0L, 4L, bytes)
 	countRead, readError := cx_host_abi.os_file_descriptor_read_bytes_to_command_struct(descriptor, 0L, 4L, bytes)
 	closeError := cx_host_abi.os_file_descriptor_close(descriptor)
-	done = os.FileRemoveFon("out.txt")
-	done = os.DirectoryTreeCreateFon("tree/leaf")
-	names, listed := os.DirectoryEntryNamesReadFof("tree")
-	done = os.DirectoryTreeRemoveFon("tree")
-	var directory str = os.WorkingDirectoryPathReadFof()
+	done = os.FileRemove("out.txt")
+	done = os.DirectoryCreateWithParents("tree/leaf")
+	names, listed := os.DirectoryReadEntryNames("tree")
+	done = os.DirectoryRemoveWithContents("tree")
+	var directory str = os.WorkingDirectoryReadPath()
 }
 `
 

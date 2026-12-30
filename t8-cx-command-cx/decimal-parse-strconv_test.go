@@ -36,9 +36,9 @@ var decimalParseOperations = []decimalParseOperation{
 }
 
 // decimalParseOperationName returns the CX name of the operation, such as
-// string.DecimalStringToUi16ConvertFof.
+// string.ParseDecimalUi16.
 func decimalParseOperationName(operation decimalParseOperation) string {
-	return "string.DecimalStringTo" + strings.ToUpper(operation.operationTypeName[:1]) + operation.operationTypeName[1:] + "ConvertFof"
+	return "string.ParseDecimal" + strings.ToUpper(operation.operationTypeName[:1]) + operation.operationTypeName[1:]
 }
 
 // decimalParseExpected returns the text strconv parses text to for the

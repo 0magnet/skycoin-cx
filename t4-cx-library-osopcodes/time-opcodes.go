@@ -22,7 +22,7 @@ func OpTimeUnixTimeInNanosecondsReadFof(prgrm *ast.CXProgram, inputs []ast.CXVal
 }
 
 // OpTimeClockMonotonicMillisecondsWaitFon waits on the host clock for the clock library, discouraged as it
-// breaks self-containment. Count steps or net.SocketEventBatchUpdateFon batches instead.
+// breaks self-containment. Count steps or net.SocketsSendQueuedBytesAndCollectEvents batches instead.
 func OpTimeClockMonotonicMillisecondsWaitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramTimeSleep(inputs[0].I32Get(prgrm))
 }

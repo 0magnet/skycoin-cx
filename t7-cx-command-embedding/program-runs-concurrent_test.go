@@ -52,7 +52,7 @@ func check(seed i32) (wrong i32) {
 		}
 	}
 	for i := 0; i < len(cells); i++ {
-		if !string.BytesEqualToCheckFof(cells[i].name, names[i]) || cells[i].value != seed * 1000 + i % 40 {
+		if !string.CheckBytesEqual(cells[i].name, names[i]) || cells[i].value != seed * 1000 + i % 40 {
 			wrong++
 		}
 	}
@@ -60,7 +60,7 @@ func check(seed i32) (wrong i32) {
 
 func main() {
 	global os.Args, literal, names, table
-	seed := string.DecimalStringToI32ConvertFof(os.Args[0])
+	seed := string.ParseDecimalI32(os.Args[0])
 	wrong := 0
 	for round := 0; round < 20; round++ {
 		fill(seed)

@@ -38,7 +38,7 @@ would leave or continue an outer loop.
 
 CX needs to have maps implemented
 
-## Runtime error when calling string.DecimalStringToI32ConvertFof with a string not representing a valid i32 number.
+## Runtime error when calling string.ParseDecimalI32 with a string not representing a valid i32 number.
 
 To Reproduce:
 ```
@@ -46,8 +46,8 @@ package main
 
 import "sys/string"
 func main()() {
-	i := string.DecimalStringToI32ConvertFof("a") // gives runtime error
-	k := string.DecimalStringToI32ConvertFof("-2147483649") // gives runtime error
+	i := string.ParseDecimalI32("a") // gives runtime error
+	k := string.ParseDecimalI32("-2147483649") // gives runtime error
 }
 ```
 

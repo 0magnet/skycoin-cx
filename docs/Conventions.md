@@ -71,7 +71,9 @@ document or check script.
    order in [t1-cx-core-opcodetable/opcode-history-language-version.go](../t1-cx-core-opcodetable/opcode-history-language-version.go).
    A renamed opcode keeps its number and row, which takes the new name, and
    `constants.OpcodeRenameTable` records the old name and the version as a
-   `renamed` event. An old name is a compile error and is never reused.
+   `renamed` event. An old name is a compile error and is never given to
+   another opcode. A later rename may give it back to its own opcode, as
+   2612300001 did with `string.ParseDecimalI8`.
    `go test ./t1-cx-core-opcodetable` fails when the table, the CSV and the history
    disagree.
 9. **Language version.** The integer `yymmddnnnn`, the release date and the
@@ -102,7 +104,7 @@ document or check script.
     and a program must still import it explicitly (`import "sys/string"`).
     Using a `sys/` package without the import, or importing it without
     `sys/`, is a compile error. Its functions have verbose upper camel case
-    names, for example `string.BytesOrderCompareFof`, and are never exposed
+    names, for example `string.CompareBytesOrder`, and are never exposed
     as operators. `packages.DefaultPackages` in t0-cx-core-syspackages lists them. See
     #380 and #379.
 15. **GC reach.** The vm executor (`t3-cx-runtime-vm`) and the IR base
@@ -120,7 +122,7 @@ document or check script.
     from the library down, `constants.OpcodeCipherHashStateNew`. Nothing is
     loaded or registered at run time (decision D119). The loader refuses a
     program that uses an opcode of a library its run does not enable, once
-    before the run, so the run loop never checks a library. `osproc.CommandWithJoinedOutputExecuteFon` of the
+    before the run, so the run loop never checks a library. `osproc.CommandExecuteWithJoinedOutput` of the
     osproc library is still called through the opcode `LibraryCall` with a
     library number and a function number, and the run checks at every
     call that the library is enabled. The other osproc functions are

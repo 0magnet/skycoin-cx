@@ -9,15 +9,15 @@ import "sys/string"
 
 func main() {
 	var wd str
-	wd = os.WorkingDirectoryPathReadFof()
-	test(string.BytesEqualToCheckFof(wd, ""), false, "working directory is empty")
+	wd = os.WorkingDirectoryReadPath()
+	test(string.CheckBytesEqual(wd, ""), false, "working directory is empty")
 
 	var handle i32
-	handle = os.FileWithReadAccessOpenFon("testdata/json/test-0.json")
+	handle = os.FileOpenWithReadAccess("testdata/json/test-0.json")
 	test(handle >= 0, true, "cannot open a file relative to the working directory")
-	test(os.FileDescriptorCloseFon(handle), true, "close")
+	test(os.FileDescriptorClose(handle), true, "close")
 
 	var absolute str
-	absolute = string.StringsConcatenateFof(wd, "testdata/json/test-0.json")
-	test(os.FileWithReadAccessOpenFon(absolute), -1, "an absolute path was opened")
+	absolute = string.Concatenate(wd, "testdata/json/test-0.json")
+	test(os.FileOpenWithReadAccess(absolute), -1, "an absolute path was opened")
 }

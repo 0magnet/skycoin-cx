@@ -17,7 +17,7 @@ func (host *CxAbiHostOperatingSystem) clockMonotonicNanosecondsRead(command cxab
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockMonotonicReadNanosecondsOutputClockMonotonicNanosecondsSinceRunStartOffset, time.Since(host.cxAbiHostOperatingSystemClockStart).Nanoseconds())
 }
 
-// clockWallNanosecondsRead gives the time since 1970 UTC, as time.UnixTimeInNanosecondsReadFof.
+// clockWallNanosecondsRead gives the time since 1970 UTC, as time.ClockWallReadNanosecondsSince1970.
 func clockWallNanosecondsRead(command cxabi.CxAbiCommandStructBytes) {
 	command.CxAbiCommandStructFieldWriteFon(cxabi.CxAbiCommandStructClockWallReadNanosecondsOutputClockWallNanosecondsSince1970UtcOffset, time.Now().UnixNano())
 }

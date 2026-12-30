@@ -16,8 +16,8 @@ var TOO_SIZE i32 = 4 + cx.POINTER_SIZE + 4
 // getAddr reads the address %v prints in hexadecimal, as 0x2a.
 func getAddr(addr *i32) (out i32) {
 	text := sprintf("%v", addr)
-	for i := 2; i < string.ByteCountReadFof(text); i++ {
-		out = out*16 + string.SubstringFirstByteIndexFindFof("0123456789abcdef", string.SubstringByByteRangeMakeFof(text, i, i+1))
+	for i := 2; i < string.ReadByteCount(text); i++ {
+		out = out*16 + string.FindFirstSubstringByteIndex("0123456789abcdef", string.CopySubstringByByteRange(text, i, i+1))
 	}
 }
 

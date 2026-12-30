@@ -30,7 +30,7 @@ import "sys/net"
 var buffer [64]ui8
 
 func main() { global buffer
-	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 0)
+	var listener i32 = net.TcpSocketListen("127.0.0.1", 0)
 	var handle i32
 	var trigger i32
 	var message i32
@@ -39,16 +39,16 @@ func main() { global buffer
 	var count i32
 	var i i32
 	for true {
-		count = net.SocketEventBatchUpdateFon(3600000)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(3600000)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerListening {
 				printf("listening %%d\n", detail)
 			}
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
+				length = net.SocketEventReadBytes(handle, message, buffer, 0)
 				buffer[0] = %dUB
-				length = net.SocketSendQueueBytesAppendFon(handle, buffer, length)
+				length = net.SocketSendQueueAppendBytes(handle, buffer, length)
 			}
 		}
 	}
@@ -66,7 +66,7 @@ import "sys/net"
 var buffer [64]ui8
 
 func main() { global buffer
-	var client i32 = net.TcpSocketConnectFon("127.0.0.1", %d)
+	var client i32 = net.TcpSocketConnect("127.0.0.1", %d)
 	var handle i32
 	var trigger i32
 	var message i32
@@ -76,16 +76,16 @@ func main() { global buffer
 	var i i32
 	var rounds i32
 	for rounds < %d {
-		count = net.SocketEventBatchUpdateFon(1000)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(1000)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
+				length = net.SocketEventReadBytes(handle, message, buffer, 0)
 				rounds = rounds + 1
 				printf("round %%d answer %%d\n", rounds, ui8.i32(buffer[0]))
 			}
 			if trigger == net.TriggerData || trigger == net.TriggerConnected {
-				length = net.SocketSendQueueBytesAppendFon(client, buffer, 8)
+				length = net.SocketSendQueueAppendBytes(client, buffer, 8)
 			}
 			if trigger == net.TriggerError || trigger == net.TriggerClosed {
 				printf("trigger %%d detail %%d\n", trigger, detail)

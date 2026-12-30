@@ -35,21 +35,21 @@ func main() {
 	var i i32
 	name[0] = 97UB
 	name[1] = 98UB
-	t = reflect.CxValueTypeReadFof(number)
+	t = reflect.CxValueReadType(number)
 	for i = 0; i < 100; i++ {
-		n = meta.CxStringPoolTextAppendFon(name, 2)
-		f = meta.CxFunctionDefinitionStartFon(n)
-		total = total + meta.CxFunctionDefinitionInputAppendFon(f, n, t) + meta.CxFunctionDefinitionOutputAppendFon(f, 0L, meta.CxArrayTypeCreateFon(t, 2))
-		total = total + meta.CxFunctionDefinitionFinishFon(f)
-		s = meta.CxStructDefinitionStartFon(n)
-		total = total + meta.CxStructDefinitionFieldAppendFon(s, n, t) + meta.CxStructDefinitionMethodAppendFon(s, n, f)
-		total = total + meta.CxStructDefinitionFinishFon(s)
-		if meta.CxPointerTypeCreateFon(meta.CxSliceTypeCreateFon(s)) == 0L {
+		n = meta.CxStringPoolAppendText(name, 2)
+		f = meta.CxFunctionDefinitionStart(n)
+		total = total + meta.CxFunctionDefinitionAppendInput(f, n, t) + meta.CxFunctionDefinitionAppendOutput(f, 0L, meta.CxArrayTypeCreate(t, 2))
+		total = total + meta.CxFunctionDefinitionFinish(f)
+		s = meta.CxStructDefinitionStart(n)
+		total = total + meta.CxStructDefinitionAppendField(s, n, t) + meta.CxStructDefinitionAppendMethod(s, n, f)
+		total = total + meta.CxStructDefinitionFinish(s)
+		if meta.CxPointerTypeCreate(meta.CxSliceTypeCreate(s)) == 0L {
 			total = total - 1
 		}
-		total = total + serialize.CxValueToBytesEncodeFon(number, s, buffer)
-		p = meta.CxPackageDefinitionStartFon(n)
-		total = total + meta.CxPackageDefinitionFinishFon(p)
+		total = total + serialize.CxValueEncodeToBytes(number, s, buffer)
+		p = meta.CxPackageDefinitionStart(n)
+		total = total + meta.CxPackageDefinitionFinish(p)
 	}
 	printf("%d\n", total)
 }

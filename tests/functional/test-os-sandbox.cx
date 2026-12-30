@@ -8,11 +8,11 @@ import "sys/os"
 func rejected(path str, message str) {
 	var text str
 	var ok bool
-	test(os.FileWithReadAccessOpenFon(path), -1, message)
-	text, ok = os.FileTextReadFof(path)
+	test(os.FileOpenWithReadAccess(path), -1, message)
+	text, ok = os.FileReadAllText(path)
 	test(ok, false, message)
-	test(os.FileWithReadWriteAccessOpenFon(path), -1, message)
-	test(os.FileRemoveFon(path), false, message)
+	test(os.FileOpenWithReadWriteAccess(path), -1, message)
+	test(os.FileRemove(path), false, message)
 }
 
 func main() {
@@ -24,14 +24,14 @@ func main() {
 	rejected("test-os-sandbox\000.cx", "NUL byte")
 	rejected("", "empty path")
 
-	test(os.FileCreateFon("../test-os-sandbox-escape.tmp"), -1, "create ../x")
-	test(os.FileCreateFon("a/../../test-os-sandbox-escape.tmp"), -1, "create a/../../x")
-	test(os.FileCreateFon("/test-os-sandbox-escape.tmp"), -1, "create /x")
-	test(os.FileCreateFon("test-os-sandbox\000.tmp"), -1, "create with a NUL byte")
-	test(os.FileRemoveFon("."), false, "remove the sandbox root")
+	test(os.FileCreate("../test-os-sandbox-escape.tmp"), -1, "create ../x")
+	test(os.FileCreate("a/../../test-os-sandbox-escape.tmp"), -1, "create a/../../x")
+	test(os.FileCreate("/test-os-sandbox-escape.tmp"), -1, "create /x")
+	test(os.FileCreate("test-os-sandbox\000.tmp"), -1, "create with a NUL byte")
+	test(os.FileRemove("."), false, "remove the sandbox root")
 
 	var text str
 	var ok bool
-	text, ok = os.FileTextReadFof("./testdata/json/../json/test-0.json")
+	text, ok = os.FileReadAllText("./testdata/json/../json/test-0.json")
 	test(ok, true, "relative path inside the sandbox")
 }

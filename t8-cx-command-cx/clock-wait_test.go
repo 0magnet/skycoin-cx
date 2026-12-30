@@ -172,17 +172,17 @@ const timeSleepSource = `package main
 import "sys/time"
 
 func main() {
-	start := time.UnixTimeInNanosecondsReadFof()
-	time.ClockMonotonicMillisecondsWaitFon(30)
-	printf("slept %v\n", time.UnixTimeInNanosecondsReadFof() - start >= 25000000L)
-	time.ClockMonotonicMillisecondsWaitFon(-1)
-	time.ClockMonotonicMillisecondsWaitFon(0)
-	time.ClockMonotonicMillisecondsWaitFon(3600000)
+	start := time.ClockWallReadNanosecondsSince1970()
+	time.ClockMonotonicWaitMilliseconds(30)
+	printf("slept %v\n", time.ClockWallReadNanosecondsSince1970() - start >= 25000000L)
+	time.ClockMonotonicWaitMilliseconds(-1)
+	time.ClockMonotonicWaitMilliseconds(0)
+	time.ClockMonotonicWaitMilliseconds(3600000)
 	printf("after an hour\n")
 }
 `
 
-// time.ClockMonotonicMillisecondsWaitFon gives the run back to the caller and a stop ends it. A negative
+// time.ClockMonotonicWaitMilliseconds gives the run back to the caller and a stop ends it. A negative
 // time and 0 do not wait.
 func TestFunctionalClockWaitTimeSleep(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)

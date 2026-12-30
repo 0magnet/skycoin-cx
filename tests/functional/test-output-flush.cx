@@ -12,9 +12,9 @@ func main() {
 		i32.print(index)
 		f64.print(1.5D)
 		bool.print(index == 1)
-		os.StandardOutputBufferFlushFon()
+		os.StandardOutputFlushBuffer()
 	}
 	string.PrintLine("done")
-	os.StandardOutputBufferFlushFon()
-	os.StandardOutputBufferFlushFon()
+	os.StandardOutputFlushBuffer()
+	os.StandardOutputFlushBuffer()
 }

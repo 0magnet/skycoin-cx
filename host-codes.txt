@@ -91,7 +91,7 @@ HOST-070 H open 1 SR M host t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunFileSyste
 HOST-071 H open 1 SR M host t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunHostCommandExecutor the program holds the old command layer beside the ABI
 HOST-072 H open 0 DSR M host t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunOsprocRun the program holds a function that starts a process
 HOST-073 H open 0 R M host t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunStdoutWriter the program holds the output streams of the host
-HOST-074 H removed 0 S S - t3-cx-core-ast/cx-ir-run.go CXProgram.ProgramExitHaltEnabled a setting of the host decides if os.CxIrRunExitFon ends the process, it must always end only the run
+HOST-074 H removed 0 S S - t3-cx-core-ast/cx-ir-run.go CXProgram.ProgramExitHaltEnabled a setting of the host decides if os.ProgramExitWithCode ends the process, it must always end only the run
 HOST-075 H open 0 D S - t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunStopRequested another goroutine stops the run at a step that differs by run, needs that step in the record
 HOST-076 H open 1 - S host t3-cx-core-ast/cx-ir-run.go CxIrRun.CxIrRunOsprocTraceSink the program holds the trace of the host
 HOST-077 H open 1 SR S host t3-cx-core-ast/cx-ir-run.go CxIrRun.cxIrRunFileProvider the program holds the old command layer beside the ABI
@@ -123,7 +123,7 @@ HOST-102 H open 0 D S - t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.Machin
 HOST-103 H open 1 DR M host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineTerminal the machine holds the terminal of the host
 HOST-104 H open 0 DSR M host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineProgramRun the machine holds a function that starts a process
 HOST-105 H open 1 - S host t3-cx-runtime-vm/cx-ir-virtual-machine.go CxIrVirtualMachineMakeFof makes a terminal state of the host for every machine
-HOST-106 P removed 0 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsCxIrRunExitFon os.CxIrRunExitFon ends the process, needs the exit code in the result of the run
+HOST-106 P removed 0 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsCxIrRunExitFon os.ProgramExitWithCode ends the process, needs the exit code in the result of the run
 HOST-107 T removed 0 DR S new:clock-wall_read-nanoseconds t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
 HOST-108 T removed 0 DR S new:clock-wall_read-nanoseconds t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host
 HOST-109 T removed 0 DR S new:clock-monotonic_wait-nanoseconds t4-cx-library-osopcodes/time-opcodes.go OpTimeSleep sleeps in the process of the host

@@ -13,7 +13,7 @@ import (
 )
 
 // The call stack a runtime error prints names a call of a system library
-// function, osproc.CommandWithJoinedOutputExecuteFon here, by its live name.
+// function, osproc.CommandExecuteWithJoinedOutput here, by its live name.
 func TestIntegrationStackNamesLibraryFunction(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the program runs sh")
@@ -23,7 +23,7 @@ func TestIntegrationStackNamesLibraryFunction(t *testing.T) {
 	source := `package main
 import "sys/osproc"
 func main() {
-	runError, code, output := osproc.CommandWithJoinedOutputExecuteFon("sh -c 'exit 3'", 0, 0, ".")
+	runError, code, output := osproc.CommandExecuteWithJoinedOutput("sh -c 'exit 3'", 0, 0, ".")
 	var zero i32
 	var quotient i32 = code / zero
 }
@@ -39,7 +39,7 @@ func main() {
 	if !errors.As(err, &exitError) {
 		t.Fatalf("cx did not fail: %v\n%s", err, output)
 	}
-	if !strings.Contains(string(output), "stack.cx:4 : osproc.CommandWithJoinedOutputExecuteFon() : 3") || !strings.Contains(string(output), "integer divide by zero") {
+	if !strings.Contains(string(output), "stack.cx:4 : osproc.CommandExecuteWithJoinedOutput() : 3") || !strings.Contains(string(output), "integer divide by zero") {
 		t.Fatalf("output:\n%s", output)
 	}
 }

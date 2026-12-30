@@ -30,21 +30,21 @@ func main() {
 	record.id = 7
 	record.ready = true
 	record.score = 9H
-	t = reflect.CxValueTypeReadFof(record)
+	t = reflect.CxValueReadType(record)
 
-	printf("encode into 6 bytes %d\n", serialize.CxValueToBytesEncodeFon(record, t, short))
-	printf("encode into 16 bytes %d\n", serialize.CxValueToBytesEncodeFon(record, t, buffer))
+	printf("encode into 6 bytes %d\n", serialize.CxValueEncodeToBytes(record, t, short))
+	printf("encode into 16 bytes %d\n", serialize.CxValueEncodeToBytes(record, t, buffer))
 
 	var back Record
 	back.id = 1
 	short[0] = 2UB
-	printf("decode from 6 bytes %d, id %d\n", serialize.CxValueFromBytesDecodeFon(short, back, t), back.id)
+	printf("decode from 6 bytes %d, id %d\n", serialize.CxValueDecodeFromBytes(short, back, t), back.id)
 
 	// The bool byte must be 0 or 1. The id before it is not written either.
 	buffer[4] = 2UB
-	printf("decode a bool of 2 %d, id %d, ready %v\n", serialize.CxValueFromBytesDecodeFon(buffer, back, t), back.id, back.ready)
+	printf("decode a bool of 2 %d, id %d, ready %v\n", serialize.CxValueDecodeFromBytes(buffer, back, t), back.id, back.ready)
 	buffer[4] = 1UB
-	printf("decode %d, id %d, ready %v, score %d\n", serialize.CxValueFromBytesDecodeFon(buffer, back, t), back.id, back.ready, back.score)
+	printf("decode %d, id %d, ready %v, score %d\n", serialize.CxValueDecodeFromBytes(buffer, back, t), back.id, back.ready, back.score)
 
 	// A str is the 8 bytes of its handle, and one that names no object in
 	// memory is refused.
@@ -53,14 +53,14 @@ func main() {
 	for i = 0; i < 8; i++ {
 		buffer[i] = 255UB
 	}
-	printf("decode a bad str %d\n", serialize.CxValueFromBytesDecodeFon(buffer, labelled, reflect.CxValueTypeReadFof(labelled)))
+	printf("decode a bad str %d\n", serialize.CxValueDecodeFromBytes(buffer, labelled, reflect.CxValueReadType(labelled)))
 
 	// A pointer does not encode, and neither does a handle that is no type.
 	var linked Linked
-	printf("pointer size %d, encode %d\n", serialize.CxTypeEncodedSizeInBytesComputeFof(reflect.CxValueTypeReadFof(linked)), serialize.CxValueToBytesEncodeFon(linked, reflect.CxValueTypeReadFof(linked), buffer))
-	printf("no type size %d, encode %d, decode %d\n", serialize.CxTypeEncodedSizeInBytesComputeFof(0L), serialize.CxValueToBytesEncodeFon(record, 0L, buffer), serialize.CxValueFromBytesDecodeFon(buffer, record, 0L))
+	printf("pointer size %d, encode %d\n", serialize.CxTypeComputeEncodedSizeInBytes(reflect.CxValueReadType(linked)), serialize.CxValueEncodeToBytes(linked, reflect.CxValueReadType(linked), buffer))
+	printf("no type size %d, encode %d, decode %d\n", serialize.CxTypeComputeEncodedSizeInBytes(0L), serialize.CxValueEncodeToBytes(record, 0L, buffer), serialize.CxValueDecodeFromBytes(buffer, record, 0L))
 
 	// The type of a smaller value is refused for a value too small for it.
 	var tiny i8
-	printf("value smaller than its type %d\n", serialize.CxValueToBytesEncodeFon(tiny, t, buffer))
+	printf("value smaller than its type %d\n", serialize.CxValueEncodeToBytes(tiny, t, buffer))
 }

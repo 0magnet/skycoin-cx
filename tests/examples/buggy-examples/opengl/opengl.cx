@@ -451,7 +451,7 @@ func main () () {
 
 	stop := not(glfw.ShouldClose(gameWindow))
 
-	wd := os.WorkingDirectoryPathReadFof()
+	wd := os.WorkingDirectoryReadPath()
 	
 	tex_characters := gl.NewTexture("textures/roguelike_characters.png")
 	tex_city := gl.NewTexture("textures/roguelike_city.png")

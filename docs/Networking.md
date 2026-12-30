@@ -8,7 +8,7 @@ cx --enable=net program.cx
 ```
 
 A program never reads a socket. The runtime reads every socket in the
-background and buffers what arrives. The program calls `net.SocketEventBatchUpdateFon`, which
+background and buffers what arrives. The program calls `net.SocketsSendQueuedBytesAndCollectEvents`, which
 makes everything that arrived since the last update one fixed batch, and then
 reads the entries of the batch. Nothing the program can see changes between
 two updates. See [skycoin-cx#508](https://github.com/skycoin/skycoin-cx/issues/508)
@@ -26,31 +26,31 @@ deprecated since 2611240004 and reassignable from 2711240001.
 
 | Number | Function | Does |
 | --- | --- | --- |
-| 805 | `net.SocketEventBatchUpdateFon(waitMilliseconds i32) (count i32)` | makes the new batch and returns its entry count. When nothing has arrived it waits up to `waitMilliseconds` for something to arrive, 0 does not wait |
-| 806 | `net.SocketEventUnreadCountReadFof() (count i32)` | the entries of the batch `net.SocketEventNextReadFon` has not returned yet |
-| 807 | `net.SocketEventNextReadFon() (socket i32, trigger i32, messageId i32, detail i32)` | the next entry, or `net.TriggerNone` after the last |
-| 808 | `net.SocketEventBatchTimeInMillisecondsReadFof() (milliseconds i64)` | the clock reading of the last update, milliseconds since the run started |
-| 809 | `net.SocketEventBytesReadFon(socket i32, messageId i32, buffer [N]ui8, offset i32) (length i32)` | copies the payload of a data entry from byte `offset` on into `buffer` and returns the bytes copied |
-| 810 | `net.SocketSendQueueBytesAppendFon(socket i32, buffer [N]ui8, length i32) (queued i32)` | queues the first `length` bytes of `buffer` for the next update and returns the bytes queued |
-| 811 | `net.SocketCloseFon(socket i32) (closed bool)` | closes and frees the socket. What was written since the last update is still sent |
-| 812 | `net.SocketTimeoutInMillisecondsSetFon(socket i32, milliseconds i32) (set bool)` | starts a timeout on the socket, 0 stops it |
-| 813 | `net.TcpSocketListenFon(host str, port i32) (socket i32)` | opens a TCP listener. Port 0 takes a free port |
-| 814 | `net.TcpSocketConnectFon(host str, port i32) (socket i32)` | starts a TCP connection |
-| 815 | `net.UdpSocketBindFon(host str, port i32) (socket i32)` | opens a UDP socket bound to the address |
-| 816 | `net.UdpSocketConnectFon(host str, port i32) (socket i32)` | opens a UDP socket whose `net.SocketSendQueueBytesAppendFon` goes to the address |
-| 817 | `net.UdpSocketEventDatagramReadFon(socket i32, messageId i32, buffer [N]ui8, offset i32) (length i32, peer i32)` | `net.SocketEventBytesReadFon` for UDP, and the peer the datagram came from |
-| 818 | `net.UdpSocketSendQueueDatagramAppendFon(socket i32, peer i32, buffer [N]ui8, length i32) (queued i32)` | queues one datagram to the peer, and returns its length or 0 when it does not fit |
-| 819 | `net.UdpPeerTableAddressAddFon(host str, port i32) (peer i32)` | the peer of a numeric address, added to the peer table |
-| 1043 | `net.TcpSocketSendWaitEnabledSetFon(socket i32, wait bool) (set bool)` | with `false`, a TCP peer that stops reading holds up no other socket, see [Slow peers](#slow-peers). Call it before the first write |
-| 1044 | `net.TcpSocketReceivePauseEnabledSetFon(socket i32, paused bool) (set bool)` | stops or resumes the reads of a TCP connection |
+| 805 | `net.SocketsSendQueuedBytesAndCollectEvents(waitMilliseconds i32) (count i32)` | makes the new batch and returns its entry count. When nothing has arrived it waits up to `waitMilliseconds` for something to arrive, 0 does not wait |
+| 806 | `net.SocketEventBatchCountUnreadEvents() (count i32)` | the entries of the batch `net.SocketEventBatchReadNextEvent` has not returned yet |
+| 807 | `net.SocketEventBatchReadNextEvent() (socket i32, trigger i32, messageId i32, detail i32)` | the next entry, or `net.TriggerNone` after the last |
+| 808 | `net.SocketEventBatchReadTimeInMilliseconds() (milliseconds i64)` | the clock reading of the last update, milliseconds since the run started |
+| 809 | `net.SocketEventReadBytes(socket i32, messageId i32, buffer [N]ui8, offset i32) (length i32)` | copies the payload of a data entry from byte `offset` on into `buffer` and returns the bytes copied |
+| 810 | `net.SocketSendQueueAppendBytes(socket i32, buffer [N]ui8, length i32) (queued i32)` | queues the first `length` bytes of `buffer` for the next update and returns the bytes queued |
+| 811 | `net.SocketClose(socket i32) (closed bool)` | closes and frees the socket. What was written since the last update is still sent |
+| 812 | `net.SocketSetTimeoutInMilliseconds(socket i32, milliseconds i32) (set bool)` | starts a timeout on the socket, 0 stops it |
+| 813 | `net.TcpSocketListen(host str, port i32) (socket i32)` | opens a TCP listener. Port 0 takes a free port |
+| 814 | `net.TcpSocketConnect(host str, port i32) (socket i32)` | starts a TCP connection |
+| 815 | `net.UdpSocketBind(host str, port i32) (socket i32)` | opens a UDP socket bound to the address |
+| 816 | `net.UdpSocketConnect(host str, port i32) (socket i32)` | opens a UDP socket whose `net.SocketSendQueueAppendBytes` goes to the address |
+| 817 | `net.UdpSocketEventReadDatagram(socket i32, messageId i32, buffer [N]ui8, offset i32) (length i32, peer i32)` | `net.SocketEventReadBytes` for UDP, and the peer the datagram came from |
+| 818 | `net.UdpSocketSendQueueAppendDatagram(socket i32, peer i32, buffer [N]ui8, length i32) (queued i32)` | queues one datagram to the peer, and returns its length or 0 when it does not fit |
+| 819 | `net.UdpPeerTableAddAddress(host str, port i32) (peer i32)` | the peer of a numeric address, added to the peer table |
+| 1043 | `net.TcpSocketSetWaitForSlowReceiver(socket i32, wait bool) (set bool)` | with `false`, a TCP peer that stops reading holds up no other socket, see [Slow peers](#slow-peers). Call it before the first write |
+| 1044 | `net.TcpSocketSetReceivePaused(socket i32, paused bool) (set bool)` | stops or resumes the reads of a TCP connection |
 
 Decision D19 asked for `tcp.Read`, `tcp.Write` and the UDP functions
-`Listen`, `Dial`, `ReadFrom`, `WriteTo` and `Close`. They are `net.SocketEventBytesReadFon` and
-`net.SocketSendQueueBytesAppendFon` on a TCP socket, and `net.UdpSocketBindFon`, `net.UdpSocketConnectFon`,
-`net.UdpSocketEventDatagramReadFon`, `net.UdpSocketSendQueueDatagramAppendFon` and `net.SocketCloseFon`, tested by
+`Listen`, `Dial`, `ReadFrom`, `WriteTo` and `Close`. They are `net.SocketEventReadBytes` and
+`net.SocketSendQueueAppendBytes` on a TCP socket, and `net.UdpSocketBind`, `net.UdpSocketConnect`,
+`net.UdpSocketEventReadDatagram`, `net.UdpSocketSendQueueAppendDatagram` and `net.SocketClose`, tested by
 `tests/integration/test-net-tcp.cx` and `tests/integration/test-net-udp.cx` with their replay
-records. The file functions of D19 are `os.FileWithReadWriteAccessOpenFon`, `os.FileDescriptorSyncFon` and
-`os.FileRemoveFon` of the file library.
+records. The file functions of D19 are `os.FileOpenWithReadWriteAccess`, `os.FileDescriptorSyncWrittenBytesToDisk` and
+`os.FileRemove` of the file library.
 
 A function that opens a socket returns its number at once, or 0 when the
 socket table is full. Its result is an entry of a later update: listening,
@@ -63,7 +63,7 @@ not lower on vm.
 ## Entries
 
 An entry is a socket, a trigger, a message id and a detail. The
-message id is the index of the entry in the batch, which `net.SocketEventBytesReadFon` takes.
+message id is the index of the entry in the batch, which `net.SocketEventReadBytes` takes.
 
 | Trigger | Value | Detail |
 | --- | --- | --- |
@@ -74,9 +74,9 @@ message id is the index of the entry in the batch, which `net.SocketEventBytesRe
 | `net.TriggerListening` | 4 | the port the listener is bound to |
 | `net.TriggerClosed` | 5 | 0. The peer closed the TCP connection |
 | `net.TriggerError` | 6 | the error, below |
-| `net.TriggerTimeout` | 7 | 0. A timeout `net.SocketTimeoutInMillisecondsSetFon` started expired |
+| `net.TriggerTimeout` | 7 | 0. A timeout `net.SocketSetTimeoutInMilliseconds` started expired |
 | `net.TriggerDropped` | 8 | the UDP datagrams dropped since the last dropped entry of the socket |
-| `net.TriggerSent` | 9 | 0. The peer took the block before, for a socket set with `net.TcpSocketSendWaitEnabledSetFon` |
+| `net.TriggerSent` | 9 | 0. The peer took the block before, for a socket set with `net.TcpSocketSetWaitForSlowReceiver` |
 
 | Error | Value |
 | --- | --- |
@@ -96,7 +96,7 @@ import "sys/net"
 var buffer [1024]ui8
 
 func main() { global buffer
-	var listener i32 = net.TcpSocketListenFon("127.0.0.1", 9000)
+	var listener i32 = net.TcpSocketListen("127.0.0.1", 9000)
 	var count i32
 	var socket i32
 	var trigger i32
@@ -106,12 +106,12 @@ func main() { global buffer
 	var queued i32
 	var i i32
 	for true {
-		count = net.SocketEventBatchUpdateFon(1000)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(1000)
 		for i = 0; i < count; i++ {
-			socket, trigger, message, detail = net.SocketEventNextReadFon()
+			socket, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(socket, message, buffer, 0)
-				queued = net.SocketSendQueueBytesAppendFon(socket, buffer, length) // echo
+				length = net.SocketEventReadBytes(socket, message, buffer, 0)
+				queued = net.SocketSendQueueAppendBytes(socket, buffer, length) // echo
 			}
 		}
 	}
@@ -120,14 +120,14 @@ func main() { global buffer
 
 ## The update
 
-`net.SocketEventBatchUpdateFon` does these steps, in order.
+`net.SocketsSendQueuedBytesAndCollectEvents` does these steps, in order.
 
 1. Frees the receive ring bytes of the batch before, so the readers waiting
    for space go on.
 2. Hands what each socket was written since the last update to its writer.
    It waits for a writer still sending the update before, which only a
    peer that stopped reading makes slow. It does not wait for a socket set
-   with `net.TcpSocketSendWaitEnabledSetFon`.
+   with `net.TcpSocketSetWaitForSlowReceiver`.
 3. Waits up to `waitMilliseconds` when nothing has arrived.
 4. Reads the clock.
 5. Takes what arrived: the events the socket goroutines put on the arrival
@@ -144,7 +144,7 @@ Every step works on the entries and the sockets that have one, never on the
 open sockets as a whole, so the work of an update grows with the ready count
 and not with the number of sockets. `TestIntegrationNetUpdateWorkGrowsWithReady` in
 `t1-cx-core-networkbatch` counts it, and `BenchmarkNetUpdate` times it. Measured on an
-Intel i7-3770S, the time of `net.SocketEventBatchUpdateFon` alone, in ns:
+Intel i7-3770S, the time of `net.SocketsSendQueuedBytesAndCollectEvents` alone, in ns:
 
 | Sockets open | 1 ready | 16 ready | 64 ready |
 | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ buffers and the batch are fixed in size and made once, when the run of a
 program with the library starts or when a socket opens. Each run has its own
 `networkbatch.NetState`, so programs that run at the same time in one process,
 as with `cx.SourceFilesExecuteFon`, share no socket, batch or clock, and the end of one
-closes only its own sockets. A program its host stops leaves its `net.SocketEventBatchUpdateFon`
+closes only its own sockets. A program its host stops leaves its `net.SocketsSendQueuedBytesAndCollectEvents`
 at once.
 
 | Limit | Size |
@@ -182,10 +182,10 @@ lowest free one, an update numbers the accepted connections, and a close
 frees it at once. An event of a socket the program closed is dropped, and a
 socket opened again never meets one of the old socket.
 
-`net.SocketSendQueueBytesAppendFon` queues nothing before the program has seen the socket connected,
+`net.SocketSendQueueAppendBytes` queues nothing before the program has seen the socket connected,
 accepted or bound, so how much a program may write depends only on what it
 has seen. A UDP peer is numbered the first time the program meets its
-address, in a received datagram or `net.UdpPeerTableAddressAddFon`, so peers too depend
+address, in a received datagram or `net.UdpPeerTableAddAddress`, so peers too depend
 only on the batches.
 
 ## The replay record
@@ -237,27 +237,27 @@ see [ExecutionRecords.md](ExecutionRecords.md).
 An update waits for a peer that has not taken the bytes written before, so
 one peer that stops reading stops the program and all its connections. A
 server with more than one peer turns the wait off, right after
-`net.TriggerAccepted` or `net.TcpSocketConnectFon`.
+`net.TriggerAccepted` or `net.TcpSocketConnect`.
 
 ```
-set = net.TcpSocketSendWaitEnabledSetFon(socket, false)
+set = net.TcpSocketSetWaitForSlowReceiver(socket, false)
 ```
 
-`net.SocketSendQueueBytesAppendFon` then takes one block of 16 KiB while the block before is being
+`net.SocketSendQueueAppendBytes` then takes one block of 16 KiB while the block before is being
 sent, and after that returns 0. A `net.TriggerSent` entry says there is room
-again. A program that ignores what `net.SocketSendQueueBytesAppendFon` returns loses bytes, so the
-wait stays on unless a program turns it off. `net.SocketCloseFon` does not wait
+again. A program that ignores what `net.SocketSendQueueAppendBytes` returns loses bytes, so the
+wait stays on unless a program turns it off. `net.SocketClose` does not wait
 either. The rest is sent in the background for up to 30 seconds.
 
 A program that passes data from one connection to another, such as a proxy,
-also has to stop the fast side, or its memory fills. `net.TcpSocketReceivePauseEnabledSetFon`
+also has to stop the fast side, or its memory fills. `net.TcpSocketSetReceivePaused`
 does that. At most one receive ring still arrives, then TCP slows the peer.
 A pause also holds back `net.TriggerClosed` while the ring is full.
 `tests/integration/test-net-stall.cx` shows both.
 
 ## Timeouts
 
-`net.SocketTimeoutInMillisecondsSetFon` keeps one timeout per socket in a hashed timer wheel of 256
+`net.SocketSetTimeoutInMilliseconds` keeps one timeout per socket in a hashed timer wheel of 256
 slots of one millisecond (Varghese and Lauck, "Hashed and hierarchical timing
 wheels", SOSP 1987). Starting and stopping cost O(1), and an update costs the
 slots it passes, at most one turn, and the timeouts in them. A timeout
@@ -267,13 +267,13 @@ once per update (decision D51).
 
 ## Allocations
 
-`net.SocketEventBatchUpdateFon`, `net.SocketEventUnreadCountReadFof`, `net.SocketEventNextReadFon`, `net.SocketEventBatchTimeInMillisecondsReadFof`, `net.SocketEventBytesReadFon`,
-`net.SocketSendQueueBytesAppendFon`, `net.UdpSocketEventDatagramReadFon` and `net.UdpSocketSendQueueDatagramAppendFon` make no Go allocation.
+`net.SocketsSendQueuedBytesAndCollectEvents`, `net.SocketEventBatchCountUnreadEvents`, `net.SocketEventBatchReadNextEvent`, `net.SocketEventBatchReadTimeInMilliseconds`, `net.SocketEventReadBytes`,
+`net.SocketSendQueueAppendBytes`, `net.UdpSocketEventReadDatagram` and `net.UdpSocketSendQueueAppendDatagram` make no Go allocation.
 `TestIntegrationNetUpdateAllocs` in `t1-cx-core-networkbatch` requires 0 for an update with data on
 four sockets, the reads and the writes, and `TestFunctionalRunNetAllocs` and
 `TestFunctionalRunVmNetAllocs` in `t8-cx-command-cx` require 0 for a CX program that calls them
 on the old loop and on vm. Opening a socket allocates its buffers, its
-goroutines and Go's `net.Conn`, VMALLOC-018, and so does `net.UdpPeerTableAddressAddFon`
+goroutines and Go's `net.Conn`, VMALLOC-018, and so does `net.UdpPeerTableAddAddress`
 parsing its address. Those happen in the open, not in an update.
 
 ## The vm
@@ -293,7 +293,7 @@ functions take the host and the port apart.
 The native form of each function is a C function of the LLVM runtime,
 `cx_rt_net_update` and so on in `t3-cx-compiler-llvm/runtime.c.txt`, which
 runs the batches as t1-cx-core-networkbatch does. It polls the sockets with `poll`, and
-with `WSAPoll` of Winsock on Windows, when the program calls `net.SocketEventBatchUpdateFon`,
+with `WSAPoll` of Winsock on Windows, when the program calls `net.SocketsSendQueuedBytesAndCollectEvents`,
 instead of reading them in goroutines, and it sends what a batch wrote at
 the next update. With `CX_NET_REPLAY` it reads the batches from the record
 and opens no socket, so the execution records check the native form of

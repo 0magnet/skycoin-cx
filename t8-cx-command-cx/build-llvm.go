@@ -324,9 +324,9 @@ const buildLlvmHostAbiRefusal = "the program uses the cx-host-abi library, which
 // form yet: the C runtime has no heap, append, collector or len of a str.
 const buildLlvmHeapRefusal = "the program uses the heap or a str operation, which have no native form yet, run it with cx"
 
-// buildLlvmHostRefusal is why a program that reads the clock or calls os.CxIrRunExitFon
+// buildLlvmHostRefusal is why a program that reads the clock or calls os.ProgramExitWithCode
 // has no native program yet.
-const buildLlvmHostRefusal = "the program reads the clock or calls os.CxIrRunExitFon, which have no native form yet, run it with cx"
+const buildLlvmHostRefusal = "the program reads the clock or calls os.ProgramExitWithCode, which have no native form yet, run it with cx"
 
 // buildLlvmFloatMathRefusal is why a program that calls float math such as
 // f64.sin has no native form yet: the C library can differ from Go's math in

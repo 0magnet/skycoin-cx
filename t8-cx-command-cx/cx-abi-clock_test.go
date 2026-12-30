@@ -18,9 +18,9 @@ import "sys/time"
 
 func main() {
 	first, error1 := cx_host_abi.clock_monotonic_read_nanoseconds()
-	before := time.UnixTimeInNanosecondsReadFof()
+	before := time.ClockWallReadNanosecondsSince1970()
 	wall, error2 := cx_host_abi.clock_wall_read_nanoseconds()
-	after := time.UnixTimeInNanosecondsReadFof()
+	after := time.ClockWallReadNanosecondsSince1970()
 	second, error3 := cx_host_abi.clock_monotonic_read_nanoseconds()
 	test(error1 + error2 + error3, 0L, "errors")
 	test(first >= 0L && second >= first, true, "monotonic order")
@@ -92,7 +92,7 @@ func TestIntegrationHostAbiClockImageRefused(t *testing.T) {
 	for _, build := range []struct {
 		source string
 		code   int
-	}{{hostAbiClockSource, valuetypes.CXCompilationError}, {"package main\n\nimport \"sys/time\"\n\nfunc main() {\n\tnow := time.UnixTimeInNanosecondsReadFof()\n}\n", valuetypes.CXSuccess}} {
+	}{{hostAbiClockSource, valuetypes.CXCompilationError}, {"package main\n\nimport \"sys/time\"\n\nfunc main() {\n\tnow := time.ClockWallReadNanosecondsSince1970()\n}\n", valuetypes.CXSuccess}} {
 		cmd := exec.Command(os.Args[0], buildCommand, "--target=image", "--enable=clock", "-o", image, hostAbiProgramWrite(t, build.source))
 		cmd.Env = append(os.Environ(), "CX_TEST_RUN_MAIN=1")
 		if out, err := cmd.CombinedOutput(); cmd.ProcessState.ExitCode() != build.code {

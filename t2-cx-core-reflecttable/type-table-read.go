@@ -191,7 +191,7 @@ func typeGidOf(table []byte, index int32) int64 {
 }
 
 // ReflectTableTypeByIndexReadFof returns the handle of type number index, which the compiler
-// gives CxValueTypeReadFof.
+// gives CxValueReadType.
 func ReflectTableTypeByIndexReadFof(table []byte, index int32) int64 {
 	return typeGidOf(table, index)
 }

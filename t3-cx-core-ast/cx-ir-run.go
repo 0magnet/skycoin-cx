@@ -43,11 +43,11 @@ type CxIrRun struct {
 	// file commands on CxIrRunFileSystem, see ProgramHostProviderOf.
 	// VIOLATION HOST-071: H, the program holds the old command layer beside the ABI. It moves to a host package.
 	CxIrRunHostCommandExecutor hostcommand.HostCommandExecutor
-	// CxIrRunOsprocRun runs osproc.CommandWithJoinedOutputExecuteFon for vm, set by the osproc library when it
+	// CxIrRunOsprocRun runs osproc.CommandExecuteWithJoinedOutput for vm, set by the osproc library when it
 	// links, see fileopcodes.OsCommandExecuteFon. Nil in a build without it.
 	// VIOLATION HOST-072: H, the program holds a function that starts a process. It moves to a host package.
 	CxIrRunOsprocRun OsprocProgramCommandRunFunction
-	// CxIrRunOsprocCommandRun answers the osproc.CommandWithJoinedOutputExecuteFon calls of both loops in
+	// CxIrRunOsprocCommandRun answers the osproc.CommandExecuteWithJoinedOutput calls of both loops in
 	// place of a started process, set by a host that embeds the run. Nil
 	// starts a process. The trace of the run records what it returns.
 	CxIrRunOsprocCommandRun OsprocCommandRunFunction
@@ -59,7 +59,7 @@ type CxIrRun struct {
 	CxIrRunStdoutWriter io.Writer
 	CxIrRunStderrWriter io.Writer
 
-	// os.CxIrRunExitFon on the old loop sets CxIrRunExitCalled and CxIrRunExitCode and
+	// os.ProgramExitWithCode on the old loop sets CxIrRunExitCalled and CxIrRunExitCode and
 	// halts the program. It never ends the process.
 	CxIrRunExitCalled bool
 	CxIrRunExitCode   int32
@@ -84,8 +84,8 @@ type CxIrRun struct {
 	// through, one per output mode, made at the first run in the mode.
 	CxIrRunVmOutputWriters [output.CxIrRunOutputModeCount]*output.CxIrRunOutputWriter
 
-	// CxIrRunOsprocTraceSink receives each osproc.CommandWithJoinedOutputExecuteFon and
-	// osproc.CommandWithSeparateOutputsExecuteFon when the host traces the run, nil otherwise.
+	// CxIrRunOsprocTraceSink receives each osproc.CommandExecuteWithJoinedOutput and
+	// osproc.CommandExecuteWithSeparateOutputs when the host traces the run, nil otherwise.
 	// CxIrRunOsprocCallPool and CxIrRunOsprocCommandWords hold the words of
 	// the command of one osproc call and are reset when the call starts.
 	// VIOLATION HOST-076: H, the program holds the trace of the host. It moves to a host package.

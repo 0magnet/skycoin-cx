@@ -30,7 +30,7 @@ func testAccept(t *testing.T, s *NetState, listener int32, port int32) (net.Conn
 }
 
 // testStall writes to handle until its peer takes nothing more, and returns
-// the bytes net.SocketSendQueueBytesAppendFon queued.
+// the bytes net.SocketSendQueueAppendBytes queued.
 func testStall(t *testing.T, s *NetState, handle int32) int {
 	t.Helper()
 	chunk := bytes.Repeat([]byte{'x'}, NetSendSizeBytes)

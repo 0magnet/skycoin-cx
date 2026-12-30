@@ -26,31 +26,31 @@ refused before it runs, with `CX_RUNTIME_LIBRARY_DISABLED` (12).
 
 | Opcode | Function | Does |
 | --- | --- | --- |
-| 796 | `cipher.Blake3DigestOfBytesComputeFof(data []ui8) (digest []ui8)` | the 32 byte digest of `data` |
-| 797 | `cipher.Blake3HashStateCreateFon() (state i32)` | a new incremental hash |
-| 798 | `cipher.Blake3HashStateBytesAppendFon(state i32, data []ui8)` | adds `data` to the state |
-| 799 | `cipher.Blake3HashStateDigestComputeFof(state i32) (digest []ui8)` | the digest of what was written. The state keeps it and takes more writes |
-| 800 | `cipher.Blake3HashStateReleaseFon(state i32)` | frees the state |
-| 801 | `cipher.Secp256k1SignatureVerifyFof(hash []ui8, signature []ui8, pubKey []ui8) (valid bool)` | whether `signature` is a signature of `hash` by `pubKey` |
-| 802 | `cipher.Secp256k1PublicKeyFromSignatureRecoverFof(hash []ui8, signature []ui8) (pubKey []ui8, recovered bool)` | the public key that made `signature` |
-| 803 | `cipher.Secp256k1SignatureCreateFon(hash []ui8, secKey []ui8) (signature []ui8, signed bool)` | the signature of `hash` by `secKey` |
-| 804 | `cipher.Secp256k1KeyPairGenerateFon() (pubKey []ui8, secKey []ui8)` | a new random key pair |
-| 984 | `cipher.Sha256DigestOfBytesComputeFof(data []ui8) (digest []ui8)` | the 32 byte SHA-256 digest of `data` |
-| 985 | `cipher.HmacSha256AuthenticationCodeComputeFof(key []ui8, message []ui8) (mac []ui8)` | the 32 byte HMAC-SHA256 of `message` under `key` |
-| 986 | `cipher.ChaCha20Poly1305PlaintextEncryptFof(key []ui8, nonce []ui8, associatedBytes []ui8, plaintext []ui8) (ciphertext []ui8, sealed bool)` | `plaintext` sealed with its 16 byte tag appended |
-| 987 | `cipher.ChaCha20Poly1305CiphertextDecryptFof(key []ui8, nonce []ui8, associatedBytes []ui8, ciphertext []ui8) (plaintext []ui8, opened bool)` | the plaintext, or false when the tag does not verify |
-| 988 | `cipher.Secp256k1PublicKeyFromSecretKeyDeriveFof(secKey []ui8) (pubKey []ui8, derived bool)` | the compressed public key of `secKey` |
-| 989 | `cipher.Secp256k1SharedSecretDeriveFof(pubKey []ui8, secKey []ui8) (secret []ui8, derived bool)` | the SHA-256 of the compressed point `secKey` times `pubKey` |
-| 990 | `cipher.MlKem768KeyPairGenerateFon() (encapsulationKey []ui8, seed []ui8)` | a new random ML-KEM-768 key, its 1184 byte encapsulation key and the 64 byte seed of its decapsulation key |
-| 991 | `cipher.MlKem768EncapsulationKeyFromSeedDeriveFof(seed []ui8) (encapsulationKey []ui8, derived bool)` | the encapsulation key of the decapsulation key `seed` |
-| 992 | `cipher.MlKem768SharedKeyEncapsulateFon(encapsulationKey []ui8) (sharedKey []ui8, ciphertext []ui8, encapsulated bool)` | a random 32 byte shared key and its 1088 byte ciphertext |
-| 993 | `cipher.MlKem768SharedKeyFromRandomBytesEncapsulateFof(encapsulationKey []ui8, random []ui8) (sharedKey []ui8, ciphertext []ui8, encapsulated bool)` | the same from the 32 bytes `random`, for known answer tests only |
-| 994 | `cipher.MlKem768SharedKeyDecapsulateFof(seed []ui8, ciphertext []ui8) (sharedKey []ui8, decapsulated bool)` | the shared key of `ciphertext` |
+| 796 | `cipher.Blake3ComputeDigestOfBytes(data []ui8) (digest []ui8)` | the 32 byte digest of `data` |
+| 797 | `cipher.Blake3HashStateCreate() (state i32)` | a new incremental hash |
+| 798 | `cipher.Blake3HashStateAppendBytes(state i32, data []ui8)` | adds `data` to the state |
+| 799 | `cipher.Blake3HashStateComputeDigest(state i32) (digest []ui8)` | the digest of what was written. The state keeps it and takes more writes |
+| 800 | `cipher.Blake3HashStateRelease(state i32)` | frees the state |
+| 801 | `cipher.Secp256k1SignatureVerify(hash []ui8, signature []ui8, pubKey []ui8) (valid bool)` | whether `signature` is a signature of `hash` by `pubKey` |
+| 802 | `cipher.Secp256k1PublicKeyRecoverFromSignature(hash []ui8, signature []ui8) (pubKey []ui8, recovered bool)` | the public key that made `signature` |
+| 803 | `cipher.Secp256k1SignatureCreate(hash []ui8, secKey []ui8) (signature []ui8, signed bool)` | the signature of `hash` by `secKey` |
+| 804 | `cipher.Secp256k1KeyPairGenerate() (pubKey []ui8, secKey []ui8)` | a new random key pair |
+| 984 | `cipher.Sha256ComputeDigestOfBytes(data []ui8) (digest []ui8)` | the 32 byte SHA-256 digest of `data` |
+| 985 | `cipher.HmacSha256ComputeAuthenticationCode(key []ui8, message []ui8) (mac []ui8)` | the 32 byte HMAC-SHA256 of `message` under `key` |
+| 986 | `cipher.ChaCha20Poly1305EncryptPlaintext(key []ui8, nonce []ui8, associatedBytes []ui8, plaintext []ui8) (ciphertext []ui8, sealed bool)` | `plaintext` sealed with its 16 byte tag appended |
+| 987 | `cipher.ChaCha20Poly1305DecryptCiphertext(key []ui8, nonce []ui8, associatedBytes []ui8, ciphertext []ui8) (plaintext []ui8, opened bool)` | the plaintext, or false when the tag does not verify |
+| 988 | `cipher.Secp256k1PublicKeyDeriveFromSecretKey(secKey []ui8) (pubKey []ui8, derived bool)` | the compressed public key of `secKey` |
+| 989 | `cipher.Secp256k1SharedSecretDerive(pubKey []ui8, secKey []ui8) (secret []ui8, derived bool)` | the SHA-256 of the compressed point `secKey` times `pubKey` |
+| 990 | `cipher.MlKem768KeyPairGenerate() (encapsulationKey []ui8, seed []ui8)` | a new random ML-KEM-768 key, its 1184 byte encapsulation key and the 64 byte seed of its decapsulation key |
+| 991 | `cipher.MlKem768EncapsulationKeyDeriveFromSeed(seed []ui8) (encapsulationKey []ui8, derived bool)` | the encapsulation key of the decapsulation key `seed` |
+| 992 | `cipher.MlKem768SharedKeyEncapsulate(encapsulationKey []ui8) (sharedKey []ui8, ciphertext []ui8, encapsulated bool)` | a random 32 byte shared key and its 1088 byte ciphertext |
+| 993 | `cipher.MlKem768SharedKeyEncapsulateWithGivenRandomBytes(encapsulationKey []ui8, random []ui8) (sharedKey []ui8, ciphertext []ui8, encapsulated bool)` | the same from the 32 bytes `random`, for known answer tests only |
+| 994 | `cipher.MlKem768SharedKeyDecapsulate(seed []ui8, ciphertext []ui8) (sharedKey []ui8, decapsulated bool)` | the shared key of `ciphertext` |
 
 A hash is 32 bytes, a public key 33 (compressed), a secret key 32 and a
 signature 65, 64 bytes of signature and the recovery byte, as Skycoin
 stores them. An input of another length does not verify, recover or sign,
-and the function returns false and the nil slice. `Secp256k1SignatureCreateFon` also
+and the function returns false and the nil slice. `Secp256k1SignatureCreate` also
 returns false for a secret key that is not valid and a hash of zeros.
 
 ```cx
@@ -62,12 +62,12 @@ import "sys/string"
 func main() {
 	var pubKey []ui8
 	var secKey []ui8
-	pubKey, secKey = cipher.Secp256k1KeyPairGenerateFon()
-	var digest []ui8 = cipher.Blake3DigestOfBytesComputeFof(string.StringToBytesConvertFof("Hello World!"))
+	pubKey, secKey = cipher.Secp256k1KeyPairGenerate()
+	var digest []ui8 = cipher.Blake3ComputeDigestOfBytes(string.ConvertStringToBytes("Hello World!"))
 	var signature []ui8
 	var signed bool
-	signature, signed = cipher.Secp256k1SignatureCreateFon(digest, secKey)
-	printf("%v %v\n", signed, cipher.Secp256k1SignatureVerifyFof(digest, signature, pubKey)) // true true
+	signature, signed = cipher.Secp256k1SignatureCreate(digest, secKey)
+	printf("%v %v\n", signed, cipher.Secp256k1SignatureVerify(digest, signature, pubKey)) // true true
 }
 ```
 
@@ -96,11 +96,11 @@ the old loop and on vm. The table belongs to the run, see
 
 Signatures are secp256k1 through the `cipher` package of Skycoin (decision
 D22), so a signature Skycoin makes verifies here and the other way round.
-`Secp256k1SignatureVerifyFof` is `cipher.VerifyPubKeySignedHash` of Skycoin, which
+`Secp256k1SignatureVerify` is `cipher.VerifyPubKeySignedHash` of Skycoin, which
 recovers the key from the signature, compares it with `pubKey` and then
-checks the signature. `Secp256k1PublicKeyFromSignatureRecoverFof` is `cipher.PubKeyFromSig`,
-`Secp256k1SignatureCreateFon` is `cipher.SignHash`, which picks a random nonce, and
-`Secp256k1KeyPairGenerateFon` is `cipher.GenerateKeyPair`. The hash a program signs is
+checks the signature. `Secp256k1PublicKeyRecoverFromSignature` is `cipher.PubKeyFromSig`,
+`Secp256k1SignatureCreate` is `cipher.SignHash`, which picks a random nonce, and
+`Secp256k1KeyPairGenerate` is `cipher.GenerateKeyPair`. The hash a program signs is
 the 32 bytes it passes, whatever hash made them.
 
 ## Noise handshake primitives
@@ -111,22 +111,22 @@ Opcodes 984 to 994 are the primitives of the Noise handshake that dmsg runs,
 program runs the handshake state machine and calls these for the
 cryptography, so no cipher is written in CX.
 
-- `Sha256DigestOfBytesComputeFof` is `crypto/sha256` and `HmacSha256AuthenticationCodeComputeFof` is
+- `Sha256ComputeDigestOfBytes` is `crypto/sha256` and `HmacSha256ComputeAuthenticationCode` is
   `crypto/hmac` over SHA-256 (RFC 2104). HKDF is two HMAC calls and is left
   to the program.
-- `ChaCha20Poly1305PlaintextEncryptFof` and `ChaCha20Poly1305CiphertextDecryptFof` are
+- `ChaCha20Poly1305EncryptPlaintext` and `ChaCha20Poly1305DecryptCiphertext` are
   `golang.org/x/crypto/chacha20poly1305` (RFC 8439). The key is 32 bytes and
   the nonce 12. Another length, or a tag that does not verify, returns false
   and the nil slice.
-- `Secp256k1PublicKeyFromSecretKeyDeriveFof` is `cipher.PubKeyFromSecKey` of Skycoin, and
-  `Secp256k1SharedSecretDeriveFof` is `cipher.ECDH` of Skycoin, the SHA-256 of the
+- `Secp256k1PublicKeyDeriveFromSecretKey` is `cipher.PubKeyFromSecKey` of Skycoin, and
+  `Secp256k1SharedSecretDerive` is `cipher.ECDH` of Skycoin, the SHA-256 of the
   compressed shared point, the value dmsg's noise DH hashes.
 - The ML-KEM-768 functions are `crypto/mlkem` (FIPS 203). A decapsulation
   key is its 64 byte seed, as `DecapsulationKey768.Bytes` gives it.
-  `MlKem768SharedKeyFromRandomBytesEncapsulateFof` is `crypto/mlkem/mlkemtest.Encapsulate768`,
+  `MlKem768SharedKeyEncapsulateWithGivenRandomBytes` is `crypto/mlkem/mlkemtest.Encapsulate768`,
   which takes the 32 random bytes of the encapsulation. It exists so a
   program can be checked against fixed vectors, and a real handshake uses
-  `MlKem768SharedKeyEncapsulateFon`.
+  `MlKem768SharedKeyEncapsulate`.
 
 The values are checked by `tests/functional/test-cipher-noise-primitives.cx` and
 `op_cipher_noise_test.go`, against FIPS 180-2, RFC 4231 test case 2 and
@@ -142,8 +142,8 @@ returns is a new `[]ui8` in program memory. Program memory is not Go memory
 make no Go allocation. `TestFunctionalRunCipherAllocs` in `t8-cx-command-cx` requires 0 per run
 of 100 calls.
 
-`Secp256k1SignatureVerifyFof`, `Secp256k1PublicKeyFromSignatureRecoverFof`, `Secp256k1SignatureCreateFon` and
-`Secp256k1KeyPairGenerateFon` allocate inside Skycoin, whose `secp256k1-go2` computes
+`Secp256k1SignatureVerify`, `Secp256k1PublicKeyRecoverFromSignature`, `Secp256k1SignatureCreate` and
+`Secp256k1KeyPairGenerate` allocate inside Skycoin, whose `secp256k1-go2` computes
 with `math/big`, VMALLOC-024. A verify makes 108 allocations there, and
 `TestFunctionalRunCipherAllocs` requires that the library adds none. Removing them
 means fixed size field arithmetic in Skycoin's secp256k1, see decision D76.
@@ -156,17 +156,17 @@ Go call is `BenchmarkCxHashOfBytes` in `t0-cx-core-digest` and
 
 | Call | Run, ns/call | Go call, ns/op | Go allocations per call |
 | --- | --- | --- | --- |
-| `Blake3DigestOfBytesComputeFof`, 64 bytes | 3800 | 980 | 0 |
-| `Blake3DigestOfBytesComputeFof`, 1024 bytes | 14400 | 7400 | 0 |
-| `Blake3HashStateBytesAppendFon`, 1024 bytes | 14900 | | 0 |
-| `Secp256k1SignatureVerifyFof` | 585000 | 486000 | 108 |
+| `Blake3ComputeDigestOfBytes`, 64 bytes | 3800 | 980 | 0 |
+| `Blake3ComputeDigestOfBytes`, 1024 bytes | 14400 | 7400 | 0 |
+| `Blake3HashStateAppendBytes`, 1024 bytes | 14900 | | 0 |
+| `Secp256k1SignatureVerify` | 585000 | 486000 | 108 |
 
 ## The vm
 
 The vm has no heap. A slice lives in the heap, the lowering rejects a slice
 operand (`ReasonOperandHeap`, `ReasonOperandNotScalar`), and a library
-opcode on vm reads only the scalars of its block. So `Blake3HashStateCreateFon` and
-`Blake3HashStateReleaseFon`, which take and return only an `i32`, are the image
+opcode on vm reads only the scalars of its block. So `Blake3HashStateCreate` and
+`Blake3HashStateRelease`, which take and return only an `i32`, are the image
 opcodes `ir.OpcodeCipherHashStateNew` and `ir.OpcodeCipherHashStateRelease`,
 which the vm runs in its switch, and the other seven run on the old loop
 only. The native form of the two is a C function of the LLVM runtime,
@@ -188,7 +188,7 @@ standard library a core links, see decision D75.
 
 `cipher.GenerateKeyPair`, opcode 134, returned the structs `cipher.PubKey`
 and `cipher.SecKey`. It is deprecated, reassignable from `2711240001`, and
-the structs are gone. `cipher.Secp256k1KeyPairGenerateFon` returns the keys as `[]ui8`.
+the structs are gone. `cipher.Secp256k1KeyPairGenerate` returns the keys as `[]ui8`.
 
 ## Before 2611250003
 

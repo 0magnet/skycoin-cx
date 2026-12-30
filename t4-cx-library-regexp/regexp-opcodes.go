@@ -128,10 +128,10 @@ func OpRegexpFirstMatchTextFindFof(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 	outputs[0].StrBytesSet(prgrm, r.Find(inputs[1].StrBytesGet(prgrm)))
 }
 
-// regexpFindFailureReport writes that FirstMatchTextFindFof ran on a Regexp whose expression
+// regexpFindFailureReport writes that FindFirstMatchText ran on a Regexp whose expression
 // exp did not compile and raises CXRuntimeError.
 // STRHOT REPORTER: builds the text from the expression bytes, #412.
 func regexpFindFailureReport(prgrm *ast.CXProgram, exp []byte) {
-	regexpStderrWrite(prgrm, fmt.Sprintf("regexp: FirstMatchTextFindFof on a Regexp that did not compile: %s\n", exp))
+	regexpStderrWrite(prgrm, fmt.Sprintf("regexp: FindFirstMatchText on a Regexp that did not compile: %s\n", exp))
 	ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeError)
 }

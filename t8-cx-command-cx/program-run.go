@@ -80,7 +80,7 @@ var programRunExtensionTurn = make(chan struct{}, 1)
 // SourceFilesExecuteFon compiles and runs the source files of args, which take the
 // flags of cx, inside the calling process, and returns the exit code cx would
 // end with. Unlike cx it does not lock the OS thread, set GOMAXPROCS, take
-// the terminal, profile or start the REPL, and os.CxIrRunExitFon in the program ends
+// the terminal, profile or start the REPL, and os.ProgramExitWithCode in the program ends
 // only the program.
 //
 // SourceFilesExecuteFon may be called from several goroutines at once. The compiles

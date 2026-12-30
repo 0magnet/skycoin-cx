@@ -1,5 +1,5 @@
-// The host calls of the agents on vm: os.Args, the clock, os.FileCreateFon,
-// os.FileDescriptorStringWithByteCountWriteFon, os.FileDescriptorUi8SliceWriteFon, os.FileTextReadFof, osproc.CommandWithJoinedOutputExecuteFon and os.CxIrRunExitFon.
+// The host calls of the agents on vm: os.Args, the clock, os.FileCreate,
+// os.FileDescriptorWriteByteCountAndString, os.FileDescriptorWriteUi8Slice, os.FileReadAllText, osproc.CommandExecuteWithJoinedOutput and os.ProgramExitWithCode.
 
 package main
 
@@ -10,41 +10,41 @@ import "sys/time"
 
 func main() { global os.Args
 	i32.print(len(os.Args))
-	var start i64 = time.UnixTimeInNanosecondsReadFof()
+	var start i64 = time.ClockWallReadNanosecondsSince1970()
 	test(start > 0L, true, "the clock reads a time")
-	test(time.UnixTimeInMillisecondsReadFof() >= start / 1000000L, true, "milliseconds follow nanoseconds")
+	test(time.ClockWallReadMillisecondsSince1970() >= start / 1000000L, true, "milliseconds follow nanoseconds")
 
-	var handle i32 = os.FileCreateFon("test-vm-host.tmp")
+	var handle i32 = os.FileCreate("test-vm-host.tmp")
 	test(handle >= 0, true, "create a file")
-	test(os.FileDescriptorStringWithByteCountWriteFon(handle, "abc"), true, "write a str")
-	test(os.FileDescriptorUi8SliceWriteFon(handle, string.StringToBytesConvertFof("xyz")), true, "write bytes")
+	test(os.FileDescriptorWriteByteCountAndString(handle, "abc"), true, "write a str")
+	test(os.FileDescriptorWriteUi8Slice(handle, string.ConvertStringToBytes("xyz")), true, "write bytes")
 	var none []ui8
-	test(os.FileDescriptorUi8SliceWriteFon(handle, none), false, "an empty slice writes nothing")
-	test(os.FileDescriptorCloseFon(handle), true, "close the file")
+	test(os.FileDescriptorWriteUi8Slice(handle, none), false, "an empty slice writes nothing")
+	test(os.FileDescriptorClose(handle), true, "close the file")
 
 	var text str
 	var ok bool
-	text, ok = os.FileTextReadFof("test-vm-host.tmp")
+	text, ok = os.FileReadAllText("test-vm-host.tmp")
 	test(ok, true, "read the file back")
-	test(string.ByteCountReadFof(text), 14, "a length of 8 bytes, the str and the bytes")
-	test(string.SubstringByByteRangeMakeFof(text, 8, 14), "abcxyz", "the bytes after the length")
-	text, ok = os.FileTextReadFof("test-vm-host-missing.tmp")
+	test(string.ReadByteCount(text), 14, "a length of 8 bytes, the str and the bytes")
+	test(string.CopySubstringByByteRange(text, 8, 14), "abcxyz", "the bytes after the length")
+	text, ok = os.FileReadAllText("test-vm-host-missing.tmp")
 	test(ok, false, "a missing file")
-	test(string.ByteCountReadFof(text), 14, "a failed read leaves the str as it was")
-	text, ok = os.FileTextReadFof("../README.md")
+	test(string.ReadByteCount(text), 14, "a failed read leaves the str as it was")
+	text, ok = os.FileReadAllText("../README.md")
 	test(ok, false, "a path outside the sandbox")
-	test(os.FileRemoveFon("test-vm-host.tmp"), true, "remove the file")
+	test(os.FileRemove("test-vm-host.tmp"), true, "remove the file")
 
 	var runError i32
 	var exitCode i32
 	var output str
-	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("", 1024, 2000, "")
+	runError, exitCode, output = osproc.CommandExecuteWithJoinedOutput("", 1024, 2000, "")
 	test(runError, 1, "an empty command")
-	test(string.ByteCountReadFof(output), 0, "an empty command has no output")
-	runError, exitCode, output = osproc.CommandWithJoinedOutputExecuteFon("'unterminated", 1024, 2000, "")
+	test(string.ReadByteCount(output), 0, "an empty command has no output")
+	runError, exitCode, output = osproc.CommandExecuteWithJoinedOutput("'unterminated", 1024, 2000, "")
 	test(runError, 3, "an unterminated quote does not start")
 
 	string.PrintLine("before exit")
-	os.CxIrRunExitFon(3)
+	os.ProgramExitWithCode(3)
 	string.PrintLine("after exit")
 }

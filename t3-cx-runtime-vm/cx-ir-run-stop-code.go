@@ -42,11 +42,11 @@ const (
 	// CxIrRunStopCodeHeapExhausted is an allocation past the heap cap, the out of memory
 	// error of the old loop. CxIrVirtualMachineHeapRequest holds the bytes it asked for.
 	CxIrRunStopCodeHeapExhausted
-	// CxIrRunStopCodeStrParseInvalid is a str that string.DecimalStringToI32ConvertFof,
-	// string.DecimalStringToI64ConvertFof or string.NumberStringToF64ConvertFof cannot parse, the
+	// CxIrRunStopCodeStrParseInvalid is a str that string.ParseDecimalI32,
+	// string.ParseDecimalI64 or string.ParseFloatF64 cannot parse, the
 	// runtime error the old loop raises with the code CXRuntimeError.
 	CxIrRunStopCodeStrParseInvalid
-	// CxIrRunStopCodeExit is os.CxIrRunExitFon. CxIrVirtualMachineExitCode holds its code, which the host
+	// CxIrRunStopCodeExit is os.ProgramExitWithCode. CxIrVirtualMachineExitCode holds its code, which the host
 	// exits with once the output is written.
 	CxIrRunStopCodeExit
 	// CxIrRunStopCodeStopRequest is a run its host stopped through CxIrVirtualMachineStopRequested,

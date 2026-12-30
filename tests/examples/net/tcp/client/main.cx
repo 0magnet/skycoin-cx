@@ -7,7 +7,7 @@ import "sys/net"
 var buffer [1024]ui8
 
 func main() { global buffer
-	var connection i32 = net.TcpSocketConnectFon("127.0.0.1", 9000)
+	var connection i32 = net.TcpSocketConnect("127.0.0.1", 9000)
 	var count i32
 	var handle i32
 	var trigger i32
@@ -17,20 +17,20 @@ func main() { global buffer
 	var queued i32
 	var i i32
 	for true {
-		count = net.SocketEventBatchUpdateFon(1000)
+		count = net.SocketsSendQueuedBytesAndCollectEvents(1000)
 		for i = 0; i < count; i++ {
-			handle, trigger, message, detail = net.SocketEventNextReadFon()
+			handle, trigger, message, detail = net.SocketEventBatchReadNextEvent()
 			if trigger == net.TriggerConnected {
 				buffer[0] = 104UB
 				buffer[1] = 105UB
-				queued = net.SocketSendQueueBytesAppendFon(connection, buffer, 2)
+				queued = net.SocketSendQueueAppendBytes(connection, buffer, 2)
 			}
 			if trigger == net.TriggerError {
 				printf("error %d\n", detail)
 				return
 			}
 			if trigger == net.TriggerData {
-				length = net.SocketEventBytesReadFon(handle, message, buffer, 0)
+				length = net.SocketEventReadBytes(handle, message, buffer, 0)
 				printf("the server answered %d bytes\n", length)
 				return
 			}

@@ -4,18 +4,18 @@ import "sys/regexp"
 
 func main() {
 	var r regexp.Regexp
-	r = regexp.RegularExpressionWithRunFaultCompileFon("world")
+	r = regexp.RegularExpressionCompileOrExitProgram("world")
 
 	var string str
 	var found str
 
 	// Regexp should find "world" in `string`.
 	string = "Hello, world!"
-	found = r.FirstMatchTextFindFof(string)
+	found = r.FindFirstMatchText(string)
 	test(found, "world", "")
 
 	// Changing string. Regexp should not find anything.
 	string = "¡Hola, mundo!"
-	found = r.FirstMatchTextFindFof(string)
+	found = r.FindFirstMatchText(string)
 	test(found, "", "")
 }
