@@ -1,10 +1,10 @@
 #!/bin/sh
 # Checks the one type per file rule of docs/Conventions.md (#756). A Go file
 # in a tier folder declares at most one package level type. The files listed
-# in file-types-allowlist.txt are still to be split, and the list only
+# in scripts-check/go-file-one-type-allowed.txt are still to be split, and the list only
 # shrinks.
 export LC_ALL=C
-A=file-types-allowlist.txt
+A=scripts-check/go-file-one-type-allowed.txt
 F=$(mktemp)
 go run ./t0-cx-tools-filetypecount >"$F" || { rm -f "$F"; exit 1; }
 rc=0

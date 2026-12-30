@@ -9,13 +9,13 @@ import (
 )
 
 const (
-	strhotCodesFileName = "strhot-codes.txt"
-	// strhotBindingNote is the note of a handler's code in strhot-codes.txt
+	strhotCodesFileName = "scripts-check/string-operations-in-run-loop-codes.txt"
+	// strhotBindingNote is the note of a handler's code in scripts-check/string-operations-in-run-loop-codes.txt
 	// and the reason of its VIOLATION comment.
 	strhotBindingNote = "the bound Go function takes or gives text as Go strings, copied from or into program memory, see docs/GoStandardLibrary.md"
 )
 
-// strhotCodeTable is strhot-codes.txt of docs/StringsHotPath.md, which gives
+// strhotCodeTable is scripts-check/string-operations-in-run-loop-codes.txt of docs/StringsHotPath.md, which gives
 // each handler of a bound function that passes a string a code. A code keeps
 // its number across runs, and the code of a handler no longer written is
 // marked removed, never deleted.

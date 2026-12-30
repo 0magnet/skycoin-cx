@@ -12,8 +12,7 @@ import (
 )
 
 // packageKindHostImports are the Go standard packages that reach host state.
-// A utility package imports none of them unless packagekind-allowlist.txt
-// names the pair with its reason.
+// A utility package imports none of them.
 var packageKindHostImports = []string{"crypto/rand", "math/rand", "math/rand/v2", "net", "os", "os/exec", "os/signal", "os/user", "syscall", "syscall/js", "time"}
 
 func TestFunctionalPackageClassTableCoversDefaultPackages(t *testing.T) {
@@ -87,28 +86,6 @@ func packageKindImports(t *testing.T, dir string) []string {
 	return slices.Compact(imports)
 }
 
-// packageKindAllowlist reads the "directory import reason" lines of
-// packagekind-allowlist.txt.
-func packageKindAllowlist(t *testing.T) map[string]bool {
-	allowlist, err := os.ReadFile("../packagekind-allowlist.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	allowed := map[string]bool{}
-	for _, line := range strings.Split(string(allowlist), "\n") {
-		fields := strings.Fields(line)
-		if len(fields) == 0 || strings.HasPrefix(fields[0], "#") {
-			continue
-		}
-		if len(fields) < 3 {
-			t.Errorf("packagekind-allowlist.txt entry without a reason: %q", line)
-			continue
-		}
-		allowed[fields[0]+" "+fields[1]] = true
-	}
-	return allowed
-}
-
 // TestFunctionalPackageKindUtilityImports fails when a Go package of a utility package
 // imports a system package, the host command layer or a host standard
 // package, directly or through other library packages. Core packages such as
@@ -120,8 +97,6 @@ func TestFunctionalPackageKindUtilityImports(t *testing.T) {
 	}
 	modulePath := strings.Fields(strings.SplitN(string(module), "\n", 2)[0])[1] + "/"
 	kinds := packageKindOfGoPackages(t)
-	allowed := packageKindAllowlist(t)
-	used := map[string]bool{}
 	for _, class := range PackageClassTable {
 		if class.PackageClassHostStateAccessCode != PackageHostStateAccessCodeUnused {
 			continue
@@ -137,10 +112,7 @@ func TestFunctionalPackageKindUtilityImports(t *testing.T) {
 			seen[dir] = true
 			for _, path := range packageKindImports(t, string(dir)) {
 				if slices.Contains(packageKindHostImports, path) {
-					if !allowed[string(dir)+" "+path] {
-						t.Errorf("utility package %s: %s imports the host package %s", class.PackageClassName, dir, path)
-					}
-					used[string(dir)+" "+path] = true
+					t.Errorf("utility package %s: %s imports the host package %s", class.PackageClassName, dir, path)
 					continue
 				}
 				imported, found := strings.CutPrefix(path, modulePath)
@@ -154,11 +126,6 @@ func TestFunctionalPackageKindUtilityImports(t *testing.T) {
 					queue = append(queue, PackageModuleDirectoryName(imported))
 				}
 			}
-		}
-	}
-	for entry := range allowed {
-		if !used[entry] {
-			t.Errorf("packagekind-allowlist.txt entry no longer needed, remove it: %s", entry)
 		}
 	}
 }

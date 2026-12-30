@@ -42,7 +42,7 @@ the C runtime of `cx build --target=llvm` does today.
 
 1. It is only for a trusted program on the computer of its user, because nothing checks
    the permission of each command.
-2. No new library uses it. HOST-064 of `host-codes.txt` lists the calls that
+2. No new library uses it. HOST-064 of `scripts-check/host-use-codes.txt` lists the calls that
    are left, and the list only shrinks.
 3. `cx build` says so when an executable contains such calls.
 

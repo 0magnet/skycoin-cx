@@ -2,7 +2,7 @@
 
 This page lists every place in the core, the compiler, the runtime and the
 libraries of CX that uses the computer directly, and explains why each one has
-to go. The tables are generated from [host-codes.txt](../host-codes.txt), so
+to go. The tables are generated from [host-use-codes.txt](../scripts-check/host-use-codes.txt), so
 they always match the code. [HostSeparation.md](HostSeparation.md) describes
 the check behind the list.
 

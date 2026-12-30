@@ -932,7 +932,7 @@ as `execute.RunCompiled` does.
   caller which writer to use (decision D142).
 * An index is checked against the length of its array dimension, `Aux` of
   `OpcodeAddressIndex`, with one unsigned compare, so a negative index fails
-  the same compare (optimization 0007). `CxIrRunStopCodeIndexNegative` is a negative
+  the same compare (docs/llvm-compiler-optimization-specifications/0007). `CxIrRunStopCodeIndexNegative` is a negative
   index, `CX_RUNTIME_INVALID_CAST` as in `types.I32ToPtrCast`, and
   `CxIrRunStopCodeIndexOutOfRange` an index at or past the length,
   `CX_RUNTIME_SLICE_INDEX_OUT_OF_RANGE` as for a slice. `CxIrRunStopCodeAddressInvalid` is a computed address or str
@@ -1160,7 +1160,7 @@ built or loaded, never per instruction.
 
 The old loop still reads compiler records. Each field it reads that is a
 slice, map or pointer has a `// VIOLATION VMSIZE-nnn` comment, and
-`make check-vmsize` fails when the comments and `vmsize-codes.txt` differ,
+`make check-variable-size-fields` fails when the comments and `scripts-check/variable-size-fields-codes.txt` differ,
 so the list only shrinks. A code closes when the old loop stops reading the
 field or the program runs on vm.
 

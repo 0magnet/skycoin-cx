@@ -12,7 +12,7 @@ const ExitCode = 3
 
 // SharedInvariantTrue ends the process when condition is false, such as for a
 // damaged table all runs share. A program or its input must not be able to
-// cause it. Every use needs a reason in assert-allowlist.txt.
+// cause it. Every use needs a reason in scripts-check/assert-calls-allowed.txt.
 // VIOLATION HOST-003: P, ends the process and all runs in it, only for what no run can cause.
 func SharedInvariantTrue(condition bool, violationText ViolationText) {
 	if !condition {

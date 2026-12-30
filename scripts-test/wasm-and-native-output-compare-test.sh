@@ -3,7 +3,7 @@
 # under Node, and fails when the output or the exit code differ. A program
 # of several files is one argument with the names apart by spaces. The cx
 # program tests of make test check the exit codes and outputs themselves.
-# Usage: check-wasm-tests.sh path/to/cx path/to/cx.wasm program...
+# Usage: scripts-test/wasm-and-native-output-compare-test.sh path/to/cx path/to/cx.wasm program...
 set -e
 cx=$1
 wasm="node --no-concurrent-sparkplug --no-concurrent-recompilation $(go env GOROOT)/lib/wasm/wasm_exec_node.js $2"

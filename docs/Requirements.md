@@ -48,10 +48,10 @@ The ways to run a host, from a function call to a server, have their own
    [skycoin-cx-fiber](https://github.com/skycoin/skycoin-cx-fiber), so CX
    does not depend on the Skycoin daemon, gnet or pex.
 10. **Library packages do not read the environment.** (2026-12-02) Only the
-    command packages read environment variables. `make check-environment`
+    command packages read environment variables. `make check-environment-variable-reads`
     enforces this.
 11. **Builds are reproducible.** (2026-12-02) The same commit gives the same
-    release binary on any machine. `make check-reproducible` builds every
+    release binary on any machine. `make check-release-build-reproducible` builds every
     release platform twice and compares hashes.
 
 ## Programs and agents

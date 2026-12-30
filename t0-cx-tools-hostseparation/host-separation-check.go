@@ -1,6 +1,6 @@
 // Command hostseparation finds the places where the core, the compiler, the
 // runtime and the libraries use the host, and checks that each one has a HOST
-// code of host-codes.txt. It reads the source of every build at once, without
+// code of scripts-check/host-use-codes.txt. It reads the source of every build at once, without
 // types. make check-hostseparation runs it, see docs/HostSeparation.md.
 package main
 
@@ -32,7 +32,7 @@ var (
 
 func main() {
 	list := flag.Bool("l", false, "list every site with its code")
-	codesPath := flag.String("codes", "host-codes.txt", "the HOST code table")
+	codesPath := flag.String("codes", "scripts-check/host-use-codes.txt", "the HOST code table")
 	documentUpdate := flag.Bool("document", false, "write the tables of docs/HostDefects.md")
 	documentCheck := flag.Bool("check-document", false, "fail when the tables of docs/HostDefects.md are out of date")
 	flag.Parse()
@@ -65,7 +65,7 @@ func main() {
 	}
 }
 
-// codesRead reads the code table. host-codes.txt explains its columns.
+// codesRead reads the code table. scripts-check/host-use-codes.txt explains its columns.
 func codesRead(path string) (map[string]hostCode, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -356,13 +356,13 @@ func report(w io.Writer, sites []hostSite, comments map[string]string, codes map
 		case site.siteCode == "":
 			problems = append(problems, position+" uses the host without a HOST code")
 		case found && code.codeClass != site.siteCodeClass:
-			problems = append(problems, fmt.Sprintf("%s: %s says class %q, host-codes.txt %s", position, site.siteCode, site.siteCodeClass, code.codeClass))
+			problems = append(problems, fmt.Sprintf("%s: %s says class %q, scripts-check/host-use-codes.txt %s", position, site.siteCode, site.siteCodeClass, code.codeClass))
 		}
 		siteCounts[site.siteCode]++
 	}
 	for codeName, file := range comments {
 		if _, found := codes[codeName]; !found {
-			problems = append(problems, fmt.Sprintf("%s: %s is not in host-codes.txt", file, codeName))
+			problems = append(problems, fmt.Sprintf("%s: %s is not in scripts-check/host-use-codes.txt", file, codeName))
 		}
 	}
 	codeCount := 0
@@ -370,16 +370,16 @@ func report(w io.Writer, sites []hostSite, comments map[string]string, codes map
 		file, commented := comments[codeName]
 		switch {
 		case code.codeRemoved && commented:
-			problems = append(problems, fmt.Sprintf("%s: %s is marked removed in host-codes.txt", file, codeName))
+			problems = append(problems, fmt.Sprintf("%s: %s is marked removed in scripts-check/host-use-codes.txt", file, codeName))
 		case code.codeRemoved:
 		case !commented:
-			problems = append(problems, codeName+" has no comment left, mark it removed in host-codes.txt")
+			problems = append(problems, codeName+" has no comment left, mark it removed in scripts-check/host-use-codes.txt")
 		case file != code.codeFile:
-			problems = append(problems, fmt.Sprintf("%s: %s belongs to %s in host-codes.txt", file, codeName, code.codeFile))
+			problems = append(problems, fmt.Sprintf("%s: %s belongs to %s in scripts-check/host-use-codes.txt", file, codeName, code.codeFile))
 		case siteCounts[codeName] > code.codeSiteCount:
-			problems = append(problems, fmt.Sprintf("%s: %s covers %d sites, host-codes.txt allows %d", file, codeName, siteCounts[codeName], code.codeSiteCount))
+			problems = append(problems, fmt.Sprintf("%s: %s covers %d sites, scripts-check/host-use-codes.txt allows %d", file, codeName, siteCounts[codeName], code.codeSiteCount))
 		case siteCounts[codeName] < code.codeSiteCount:
-			problems = append(problems, fmt.Sprintf("%s covers %d sites now, lower the %d in host-codes.txt", codeName, siteCounts[codeName], code.codeSiteCount))
+			problems = append(problems, fmt.Sprintf("%s covers %d sites now, lower the %d in scripts-check/host-use-codes.txt", codeName, siteCounts[codeName], code.codeSiteCount))
 		}
 		if !code.codeRemoved {
 			codeCount++

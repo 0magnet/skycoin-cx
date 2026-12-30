@@ -309,7 +309,7 @@ func main() {
 
 // TestFunctionalLlvmIndexChecks checks that an index of a power of two array gets the
 // mask check and any other the unsigned compare, each with its comment
-// (optimizations 0006 and 0007).
+// (docs/llvm-compiler-optimization-specifications/0006 and 0007).
 func TestFunctionalLlvmIndexChecks(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	initProgram(compileState)
@@ -390,7 +390,7 @@ func TestIntegrationLlvmCompareBenchmarks(t *testing.T) {
 // TestIntegrationLlvmFramePointer checks that a function with one result returns the
 // value and one with two a struct, and that only a function whose frame
 // stays in cx_mem takes fp, unless the stack is too small for the deepest
-// call chain (optimizations 0002 and 0003).
+// call chain (docs/llvm-compiler-optimization-specifications/0002 and 0003).
 func TestIntegrationLlvmFramePointer(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	initProgram(compileState)
@@ -464,7 +464,7 @@ func main() {
 
 // TestIntegrationLlvmArraysGlobals checks that an array whose address stays in its
 // function is an alloca and a global its own LLVM global, while an array or
-// global whose address is taken stays in cx_mem (optimization 0005).
+// global whose address is taken stays in cx_mem (docs/llvm-compiler-optimization-specifications/0005).
 func TestIntegrationLlvmArraysGlobals(t *testing.T) {
 	compileState := astbuild.CxCompileStateMakeFof(nil, nil)
 	initProgram(compileState)

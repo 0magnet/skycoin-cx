@@ -19,7 +19,7 @@ default tags and walks those calls. Interface calls and
 function values other than handlers are not followed, and neither are calls
 into a reporter, see [Reporters](#reporters). t5-cx-library-graphics is built
 only with `-tags cxfx`, and its codes have the status `cxfx`, open in that
-build only. `./check-strhot.sh -tags cxfx` checks it (#432).
+build only. `./scripts-check/string-operations-in-run-loop-check.sh -tags cxfx` checks it (#432).
 
 A string operation is a comparison, concatenation, switch, index, slice or
 range on a string, a conversion between a string and bytes, a lookup in a
@@ -30,7 +30,7 @@ values and build no text, are not operations.
 
 ## Codes
 
-[strhot-codes.txt](../strhot-codes.txt) lists one code per function with its
+[string-operations-in-run-loop-codes.txt](../scripts-check/string-operations-in-run-loop-codes.txt) lists one code per function with its
 class and status. A code keeps its number. A new finding takes the next
 free number, and a fixed one is marked removed, never deleted.
 
@@ -72,7 +72,7 @@ string exists only at the call into Go or the OS that takes one, such as
 `os.Root.Open` or `net.Dial`. It is a view of the pool or program bytes made
 with `unsafe.String` and held for that call only, so it does not allocate.
 That call keeps its VIOLATION comment and its code has the status
-`boundary` in strhot-codes.txt, with the reason in the note, or
+`boundary` in scripts-check/string-operations-in-run-loop-codes.txt, with the reason in the note, or
 `boundary-cxfx` when only the cxfx build reaches it. Where Go has a
 `[]byte` API the call uses it and no code is needed.
 
@@ -102,12 +102,12 @@ it is printed. A runtime error of a CX program is data in
 
 ## Check
 
-`make check-strhot`, part of `make check`, runs
-[check-strhot.sh](../check-strhot.sh). It checks the default build, then the
+`make check-string-operations-in-run-loop`, part of `make check`, runs
+[string-operations-in-run-loop-check.sh](../scripts-check/string-operations-in-run-loop-check.sh). It checks the default build, then the
 cxfx build when cgo and the GL, X11 and OpenAL headers are there, and
-`make check-strhot-gui`, which the vet-gui job of CI runs, fails when the
+`make check-string-operations-in-run-loop-gui`, which the vet-gui job of CI runs, fails when the
 cxfx build does not compile. It fails when a site on the run path
 has no code, when a comment names a code or class that differs from
-strhot-codes.txt, and when an open code has no site left. `./check-strhot.sh
+scripts-check/string-operations-in-run-loop-codes.txt, and when an open code has no site left. `./scripts-check/string-operations-in-run-loop-check.sh
 -l` lists every site with its code, and `-inventory -why` lists the sites
 without one with a suggested class and the call chain that reaches them.

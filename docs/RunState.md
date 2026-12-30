@@ -164,11 +164,11 @@ and no run can cause, such as a damaged opcode table. It ends the process. It
 must never happen.
 
 A check that a CX program or its input can make fail is always the first one.
-`make check-assert` counts every use of the second one, with its reason, in
-`assert-allowlist.txt`.
+`make check-assert-calls` counts every use of the second one, with its reason, in
+`scripts-check/assert-calls-allowed.txt`.
 
 ## The check
 
-`make check-packagestate` looks for package variables with state in the core,
-the runtime and the libraries. It fails on a new one. `package-state-allowlist.txt` lists
+`make check-package-level-variables` looks for package variables with state in the core,
+the runtime and the libraries. It fails on a new one. `scripts-check/package-level-variables-allowed.txt` lists
 those that are left, and the list only gets shorter.

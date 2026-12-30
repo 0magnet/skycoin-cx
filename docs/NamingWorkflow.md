@@ -14,7 +14,7 @@ the verb goes.
 | Kind | Form | Example |
 |---|---|---|
 | Go package folder | `t<N>-cx-<layer>-<subject>`, the tier first | `t0-cx-tools-names` |
-| Go file | lower case words joined by hyphens, named after the one type it declares, so the files of a system sort together. Methods and `<Type>...` functions sit beside the type (`make check-file-types`) | `ir-opcode.go` |
+| Go file | lower case words joined by hyphens, named after the one type it declares, so the files of a system sort together. Methods and `<Type>...` functions sit beside the type (`make check-go-file-one-type`) | `ir-opcode.go` |
 | Go file with functions of one object | `<object>_fon.go` for functions that write to it, `<object>_fof.go` for functions that only read it (R29) | `cx-abi-host-state_fon.go` |
 | CX project folder | `t<N>-<project>-cx`, the tier first | `t0-cxtui-cx` |
 | CX file | `N` and five digits, the system times 100 plus the object, then `-<project>-<system>-<object>.cx`. Systems are numbered in import order, one type per file | `N00202-tui-terminal-input-line-read.cx` |
@@ -69,11 +69,11 @@ own allowlist.
 
 ```
 make check-names
-go run github.com/skycoin/skycoin-cx/t0-cx-tools-names -check naming-rule-exceptions.txt .
+go run github.com/skycoin/skycoin-cx/t0-cx-tools-names -check scripts-check/naming-rule-exceptions.txt .
 ```
 
 A finding is keyed as `file|kind|parent|name`, without the line, so an edit
-elsewhere in the file does not move it. `naming-rule-exceptions.txt` lists the
+elsewhere in the file does not move it. `scripts-check/naming-rule-exceptions.txt` lists the
 findings that are left, each with its reason in a comment. The check fails on
 a finding that is not listed and on a listed entry that is fixed, so the
 allowlist only shrinks. Never add a new name to it. Rename the name instead.
@@ -92,7 +92,7 @@ repositories, with the function or `Type.Method` each use is in.
 
 ```
 go run ./t0-cx-tools-names -references CXProgramRun,CXProgramStep .
-go run ./t0-cx-tools-names -check naming-rule-exceptions.txt . > bin/findings.txt
+go run ./t0-cx-tools-names -check scripts-check/naming-rule-exceptions.txt . > bin/findings.txt
 go run ./t0-cx-tools-names -references-file bin/findings.txt -format csv -out bin/references.csv .
 ```
 

@@ -1,9 +1,9 @@
 #!/bin/sh
 # Checks the no recovery rule in docs/ErrorHandling.md. No recover( call
-# outside vendor, except the path:count lines in recover-allowlist.txt, which
+# outside vendor, except the path:count lines in scripts-check/recover-calls-allowed.txt, which
 # must only shrink.
 export LC_ALL=C
-A=recover-allowlist.txt
+A=scripts-check/recover-calls-allowed.txt
 F=$(mktemp)
 find . -path ./vendor -prune -o -path ./.git -prune -o -path ./.claude -prune -o -name '*.go' -print |
 	xargs grep -H -c -E '(^|[^A-Za-z0-9_.])recover\(' | grep -v ':0$' | sed 's#^\./##' | sort >"$F"

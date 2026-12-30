@@ -251,7 +251,7 @@ func buildLlvmTinygoNative(modulePath hostpath.CxBuildOutputFile, output hostpat
 
 // buildLlvmTinygoSchedulerArgs returns -scheduler=none for a wasm triple. The
 // default asyncify scheduler rewrites every function that can reach
-// cx_rt_stop, and a CX program starts no goroutine, see optimizations/0001.
+// cx_rt_stop, and a CX program starts no goroutine, see docs/llvm-compiler-optimization-specifications/0001.
 // Boards keep their scheduler, as no board run is tested.
 func buildLlvmTinygoSchedulerArgs(triple string) []string {
 	if strings.HasPrefix(triple, "wasm") {

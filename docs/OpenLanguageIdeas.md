@@ -1,9 +1,7 @@
-TODO.md
-
-# Todo List for CX
+# Open language ideas
 
 This is a list of notes for compiler issues to fix. Items that were fixed
-are removed, and the fixes are in [CHANGELOG.md](CHANGELOG.md). The
+are removed, and the fixes are in [CHANGELOG.md](../CHANGELOG.md). The
 [open issues](https://github.com/skycoin/skycoin-cx/issues) are the main
 list.
 

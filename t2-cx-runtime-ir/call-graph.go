@@ -1,7 +1,7 @@
 package ir
 
 // CallGraph is the graph of the OpcodeCall instructions of an image,
-// decision D144 and optimizations/0004. The slices are indexed by function
+// decision D144 and docs/llvm-compiler-optimization-specifications/0004. The slices are indexed by function
 // id. A function in a cycle calls itself, or calls a function that calls it
 // back. CallGraphCycleCalls are the calls that close a cycle, one per cycle
 // at least, in the order a depth first walk from the entries finds them.

@@ -371,7 +371,7 @@ is `gidtag.GidTagNameTable`, which `make generate-gidtags` writes from
 `gidtag.GidTagTable`, see [GidVariants.md](GidVariants.md). The
 generated files are committed and start with a `Code generated ... DO NOT
 EDIT.` line.
-`make check-objmodel` fails when one is stale, when a generated file is no
+`make check-object-model` fails when one is stale, when a generated file is no
 longer in the table, or when a `<obj>_def.go` has no table entry. A new
 object type is a new row in that table. The generator was picked over 14
 written copies because a fix to the manager is one template change that
@@ -389,7 +389,7 @@ object's own fields.
 * It does not use any manager or `CxIrState`. It never calls Alloc, Release
   or Get, of its own type or any other. In Go terms it names no `*Mng` type
   and no `CxIrState`, which is what "cannot import the manager" means inside
-  one package. `make check-objmodel` checks it on every `_fon.go` and
+  one package. `make check-object-model` checks it on every `_fon.go` and
   `_fof.go`, and also that every `_def.go` holds one type and no function.
 * A function in a Fof file does not write to the object or anything it reaches.
 * Both files may be empty, or absent.
@@ -789,7 +789,7 @@ columns are
 * `issue`, the issue of that object and phase,
 * `depends_on`, the phase that must be done first.
 
-`make check-objmodel` fails when a row names a site that no comment
+`make check-object-model` fails when a row names a site that no comment
 names, when a comment names a site that has no row, or when the file of a
 row does not hold the comment. A site fixed by a PR loses its row and its
 comment in that PR. The line numbers are not checked.

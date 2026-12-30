@@ -11,12 +11,12 @@ trap 'rm -rf "$dir"' EXIT
 go build -tags=cxcore -o "$dir/cx-core-image" ./t4-cx-command-image
 go tool objdump -s 'vm\.\(\*CxIrVirtualMachine\)\.loop$' "$dir/cx-core-image" >"$dir/loop.s"
 if ! grep -q 'machine-loop.go' "$dir/loop.s"; then
-	echo "check-vmloop: (*CxIrVirtualMachine).loop not found in cx-core-image" >&2
+	echo "check-vm-loop-inlining: (*CxIrVirtualMachine).loop not found in cx-core-image" >&2
 	exit 1
 fi
 calls=$(grep -E '\sCALL\s' "$dir/loop.s" | grep -vE 'CALL runtime\.' || true)
 if [ -n "$calls" ]; then
-	echo "check-vmloop: (*CxIrVirtualMachine).loop calls out of the runtime, it is too big for the Go inliner:" >&2
+	echo "check-vm-loop-inlining: (*CxIrVirtualMachine).loop calls out of the runtime, it is too big for the Go inliner:" >&2
 	echo "$calls" | awk '{print $NF}' | sort | uniq -c | sort -rn >&2
 	exit 1
 fi

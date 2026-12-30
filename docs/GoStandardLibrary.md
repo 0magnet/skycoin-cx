@@ -106,7 +106,7 @@ no recovery rule of [ErrorHandling.md](ErrorHandling.md) asks.
 
 A handler that passes a `str` to Go or takes one back is a boundary of
 [StringsHotPath.md](StringsHotPath.md). The generator gives each one a
-STRHOT code in strhot-codes.txt and the VIOLATION comment that names it. A
+STRHOT code in scripts-check/string-operations-in-run-loop-codes.txt and the VIOLATION comment that names it. A
 handler keeps its code when the bindings are written again, and the code of
 a handler that is no longer written is marked removed.
 

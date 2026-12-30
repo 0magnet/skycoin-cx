@@ -135,7 +135,7 @@ func (e *emitter) framePointerEntry() uint32 {
 
 // framePointerPlan decides which functions check the native stack pointer
 // and take the frame pointer fp, and whether a call checks fp against the
-// stack end (optimizations 0003 and 0004, decision D143). With
+// stack end (docs/llvm-compiler-optimization-specifications/0003 and 0004, decision D143). With
 // CxIrLlvmModuleOptionsStackOverflowCheck a function checks the native stack at entry when it
 // is in a cycle of calls or calls into one. No function counts the depth.
 //
@@ -284,7 +284,7 @@ func (e *emitter) funcName(funcIndex uint32) llvmValueText {
 }
 
 // returnType is the LLVM type a function returns: void, the value of a
-// single result, or a struct of two or more (optimizations/0002).
+// single result, or a struct of two or more (docs/llvm-compiler-optimization-specifications/0002).
 func (e *emitter) returnType(fn *ir.CxIrFunction) llvmTypeText {
 	switch len(fn.CxIrFunctionOutputs) {
 	case 0:
@@ -513,7 +513,7 @@ func (e *emitter) check(cond llvmValueText, stop CxIrLlvmModuleRunStopCode, pc u
 }
 
 // checkIndex stops the run when index is not below elementCount, with one
-// compare and one branch (optimizations 0006 and 0007). An elementCount
+// compare and one branch (docs/llvm-compiler-optimization-specifications/0006 and 0007). An elementCount
 // that is a power of two is checked with a mask, any other as an unsigned
 // compare.
 func (e *emitter) checkIndex(index llvmValueText, elementCount uint32, pc uint32) {

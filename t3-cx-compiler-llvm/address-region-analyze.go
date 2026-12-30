@@ -226,7 +226,7 @@ func (e *emitter) addressProducerLocal(pc uint32) (addressProducer, bool) {
 // against its end as memAt checks a vm address. addressAnalyze proved the
 // check never fails, but without it LLVM moved the constant stores of
 // structserialize out of its loop and could not forward them, see
-// optimizations/0005.
+// docs/llvm-compiler-optimization-specifications/0005.
 func (e *emitter) addressAt(addr llvmValueText, offset uint32, sizeBytes uint32, pc uint32) llvmValueText {
 	layout := &e.layouts[e.function]
 	producer, found := layout.funcLayoutUses[pc]

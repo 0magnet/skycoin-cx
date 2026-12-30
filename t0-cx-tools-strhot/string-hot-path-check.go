@@ -2,7 +2,7 @@
 // the old executor and checks that each one has a STRHOT code (#412). The
 // run path is RunCxAst, every opcode handler and every HostCommandExecutorCommandExecuteFon,
 // followed through static calls into this module, except into a STRHOT
-// REPORTER. check-strhot.sh runs it, see docs/StringsHotPath.md.
+// REPORTER. scripts-check/string-operations-in-run-loop-check.sh runs it, see docs/StringsHotPath.md.
 package main
 
 import (
@@ -44,7 +44,7 @@ func main() {
 	list := flag.Bool("l", false, "list every site with its code")
 	inventory := flag.Bool("inventory", false, "list every site without a code, with a suggested class")
 	listFunctions := flag.Bool("functions", false, "list every function on the run path with its lines")
-	codesPath := flag.String("codes", "strhot-codes.txt", "the STRHOT code table")
+	codesPath := flag.String("codes", "scripts-check/string-operations-in-run-loop-codes.txt", "the STRHOT code table")
 	why := flag.Bool("why", false, "with -inventory, add the call chain from a root to each function")
 	flag.Parse()
 	functions, err := load(*tags)
@@ -581,13 +581,13 @@ func report(w io.Writer, functions map[functionQualifiedName]*function, codes ma
 			fmt.Fprintf(w, "%s: %s: %s on the run path without a STRHOT code\n", key, s.function, s.category)
 			rc = 1
 		case codes[s.code].class == "":
-			fmt.Fprintf(w, "%s: %s is not in strhot-codes.txt\n", key, s.code)
+			fmt.Fprintf(w, "%s: %s is not in scripts-check/string-operations-in-run-loop-codes.txt\n", key, s.code)
 			rc = 1
 		case codes[s.code].class != s.commentClass:
-			fmt.Fprintf(w, "%s: %s says class %q, strhot-codes.txt %s\n", key, s.code, s.commentClass, codes[s.code].class)
+			fmt.Fprintf(w, "%s: %s says class %q, scripts-check/string-operations-in-run-loop-codes.txt %s\n", key, s.code, s.commentClass, codes[s.code].class)
 			rc = 1
 		case codes[s.code].removed:
-			fmt.Fprintf(w, "%s: %s is marked removed in strhot-codes.txt\n", key, s.code)
+			fmt.Fprintf(w, "%s: %s is marked removed in scripts-check/string-operations-in-run-loop-codes.txt\n", key, s.code)
 			rc = 1
 		}
 		used[s.code] = true
@@ -614,7 +614,7 @@ func report(w io.Writer, functions map[functionQualifiedName]*function, codes ma
 	}
 	slices.Sort(stale)
 	for _, code := range stale {
-		fmt.Fprintf(w, "%s has no site on the run path, mark it removed in strhot-codes.txt\n", code)
+		fmt.Fprintf(w, "%s has no site on the run path, mark it removed in scripts-check/string-operations-in-run-loop-codes.txt\n", code)
 		rc = 1
 	}
 	counts := map[siteClassName]int{}

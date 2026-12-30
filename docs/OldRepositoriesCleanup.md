@@ -66,7 +66,7 @@ Counts are files, not rows.
 | cx | `cx/packages/cxos/` | 7 | keep | `t5-cx-library-fileopcodes` | CX os, json, time and profile packages, on by default now |
 | cx | `cx/packages/regexp/` | 3 | keep | `t4-cx-library-regexp` | CX regexp package, on by default now |
 | cx | `cx/packages/tcp/` | 2 | keep | `t4-cx-library-netopcodes` | CX net library, batched since skycoin-cx 508 |
-| cx-games | `libs/utest/` | 4 | merge | `skycoin-cx/lib/utest` | CX unit test library, runs on the current compiler |
+| cx-games | `libs/utest/` | 4 | delete | - | CX unit test library, nothing in skycoin-cx used it |
 
 ## New compiler (WIP)
 

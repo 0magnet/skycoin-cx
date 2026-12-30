@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-tiers check-file-names check-file-types check-test-names check-inits check-ifaces check-json check-environment check-dependencies dependencies check-recovers check-panic check-assert check-objmodel check-names check-parser check-vmloop check-vmsize check-strhot check-hostseparation generate-hostdefects check-hostdefects check-packagestate check-strhot-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
+.PHONY: records llvm-clang build build-tinygo build-wasm-tinygo build-image-core build-mcu run-mcu flash-mcu release-archives check-release-build-reproducible release-notes lint vulncheck build-gui build-debug build-wasm test-wasm test-race test-fuzz build-tests test test-all test-ptr64 test-386 test-go vet vet-gui check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names check-init-functions check-interface-embedding check-core-without-json check-environment-variable-reads check-module-dependencies dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-names check-parser-matches-grammar check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation generate-hostdefects check-hostdefects check-package-level-variables check-string-operations-in-run-loop-gui test-gui generate-objmodel generate-gobindings generate-gidtags check-gidtags generate-hostabi check-hostabi names-csv check build-parser bench-compare clean help
 
 CXEXE := cx
 EXE :=
@@ -25,7 +25,7 @@ CORE_LIBRARY_SETS := none file net osproc file,net file,osproc net,osproc file,n
 GOLANGCI_LINT_VERSION := v2.15.0
 GOVULNCHECK_VERSION := v1.10.0
 
-# WASM_TESTS are the programs in tests that check-wasm-tests.sh runs on the
+# WASM_TESTS are the programs in tests that scripts-test/wasm-and-native-output-compare-test.sh runs on the
 # native old loop and on cx.wasm under Node.
 WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strings-b.cx" test-preliminary-strings-type.cx test-terminal-screen.cx issue-683-call.cx issue-683-len.cx issue-683-andnot.cx test-const.cx test-const-str.cx "test-const-library.cx test-const-import.cx" test-compile-time-if.cx
 
@@ -47,7 +47,7 @@ RELEASE_DIR ?= bin/release
 RELEASE_PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64
 
 # GO_RELEASE_TOOLCHAIN is exactly the Go of the go line of go.mod. The release
-# builds and check-reproducible run with it as GOTOOLCHAIN, so every builder
+# builds and check-release-build-reproducible run with it as GOTOOLCHAIN, so every builder
 # links the same binaries. A toolchain line equal to the go line is what go mod
 # tidy removes, and it would only set the lowest Go anyway.
 GO_RELEASE_TOOLCHAIN := go$(shell awk '/^go / { print $$2 }' go.mod)
@@ -103,8 +103,8 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 	rm -f $(CORE_ARCHIVE)
 	cd $(RELEASE_DIR) && sha256sum cx-* cx.wasm wasm_exec.js wasm_exec_node.js > SHA256SUMS && cat SHA256SUMS
 
-check-reproducible: ## Build cx and cx-core for RELEASE_PLATFORMS twice with the release flags and GO_RELEASE_TOOLCHAIN, the second time with an empty build cache, and fail when a binary differs
-	GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN) TAGS="$(TAGS)" ./check-reproducible.sh $(RELEASE_PLATFORMS)
+check-release-build-reproducible: ## Build cx and cx-core for RELEASE_PLATFORMS twice with the release flags and GO_RELEASE_TOOLCHAIN, the second time with an empty build cache, and fail when a binary differs
+	GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN) TAGS="$(TAGS)" ./scripts-test/release-build-reproducible-test.sh $(RELEASE_PLATFORMS)
 
 release-notes: ## Print the release notes of VERSION, its CHANGELOG.md section or else the Unreleased section, without the entries the CHANGELOG.md of the tag PREVIOUS already had
 	@echo "The GUI build of cx (the cxfx tag with sys/gl, sys/glfw and sys/gltext) is not included, since it needs cgo. Build it from source with make build-gui. \`cx build --target=llvm\` needs clang on your machine, see docs/LlvmTarget.md."
@@ -161,11 +161,11 @@ test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js t
 	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm --enable=file tests/functional/test-file-system-backing.cx > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
 	@sandbox=$$(mktemp -d); trap 'rm -rf "$$sandbox"' EXIT; \
-	./bin/$(CXEXE) shell --file-system=os --sandbox "$$sandbox" tests/integration/cxshell-determinism.sh > "$$sandbox.os" && \
-	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell tests/integration/cxshell-determinism.sh > "$$sandbox.wasm" && \
+	./bin/$(CXEXE) shell --file-system=os --sandbox "$$sandbox" scripts-test/cxshell-wasm-and-native-compare-test.sh > "$$sandbox.os" && \
+	node $(WASM_NODE_FLAGS) "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" ./bin/cx.wasm shell scripts-test/cxshell-wasm-and-native-compare-test.sh > "$$sandbox.wasm" && \
 	diff "$$sandbox.os" "$$sandbox.wasm" && rm -f "$$sandbox.os" "$$sandbox.wasm"
-	./check-wasm-localstorage.sh ./bin/$(CXEXE) ./bin/cx.wasm
-	./check-wasm-tests.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)
+	./scripts-test/wasm-localstorage-files-test.sh ./bin/$(CXEXE) ./bin/cx.wasm
+	./scripts-test/wasm-and-native-output-compare-test.sh $(CURDIR)/bin/$(CXEXE) $(CURDIR)/bin/cx.wasm $(WASM_TESTS)
 	GOOS=js GOARCH=wasm go test -tags="$(TAGS)" -exec="node $(WASM_NODE_FLAGS) --stack-size=8192 $$(go env GOROOT)/lib/wasm/wasm_exec_node.js" $(WASM_GO_TESTS)
 
 # The TinyGo targets are opt in, the Go builds stay the default, see
@@ -261,76 +261,76 @@ llvm-clang: ## Print the clang that cx build --target=llvm and the native form o
 	@command -v "$${CX_CLANG:-clang}" >/dev/null && "$${CX_CLANG:-clang}" --version | head -n 1 || echo "no clang, the native form of the execution records is not run"
 
 dependencies: ## Write docs/dependencies.md, one line per module outside the standard library that cx or a tool imports
-	./check-dependencies.sh -w
+	./scripts-check/module-dependencies-check.sh -w
 
-check-dependencies: ## Check the modules, importers, paths and cgo of docs/dependencies.md and that cx links no cgo package
-	./check-dependencies.sh
+check-module-dependencies: ## Check the modules, importers, paths and cgo of docs/dependencies.md and that cx links no cgo package
+	./scripts-check/module-dependencies-check.sh
 
-check-tiers: ## Check the tiers and layers, that core serves more than one system, and that files sit at <dir>/<file>.go
-	./check-tiers.sh
+check-package-tiers: ## Check the tiers and layers, that core serves more than one system, and that files sit at <dir>/<file>.go
+	./scripts-check/package-tiers-check.sh
 
-check-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens, see file-names-allowlist.txt
-	./check-file-names.sh
+check-go-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens
+	./scripts-check/go-file-names-check.sh
 
-check-file-types: ## Check that every Go file of a tier folder declares at most one package level type, see file-types-allowlist.txt
-	./check-file-types.sh
+check-go-file-one-type: ## Check that every Go file of a tier folder declares at most one package level type, see scripts-check/go-file-one-type-allowed.txt
+	./scripts-check/go-file-one-type-check.sh
 
-check-test-names: ## Check that every Go test of a tier folder is named TestFunctional, TestIntegration or TestUnreachableAssert, see test-names-allowlist.txt and docs/Testing.md
-	./check-test-names.sh
+check-go-test-names: ## Check that every Go test of a tier folder is named TestFunctional, TestIntegration or TestUnreachableAssert, see scripts-check/go-test-names-allowed.txt and docs/Testing.md
+	./scripts-check/go-test-names-check.sh
 
-check-inits: ## Check that no package outside main has func init(), see init-allowlist.txt
-	./check-inits.sh
+check-init-functions: ## Check that no package outside main has func init()
+	./scripts-check/init-functions-check.sh
 
-check-ifaces: ## Check that no interface embeds another interface, see iface-allowlist.txt
-	./check-ifaces.sh
+check-interface-embedding: ## Check that no interface embeds another interface
+	./scripts-check/interface-embedding-check.sh
 
-check-json: ## Check that no core package imports encoding/json, every package but vendor and t0-cx-tools-*, see skycoin-cx#509
-	./check-json.sh
+check-core-without-json: ## Check that no core package imports encoding/json, every package but vendor and t0-cx-tools-*, see skycoin-cx#509
+	./scripts-check/core-without-json-check.sh
 
-check-environment: ## Check that no library package reads the environment, every package but vendor, tests, t*-cx-command-* and t*-cx-tools-*
-	./check-environment.sh
+check-environment-variable-reads: ## Check that no library package reads the environment, every package but vendor, tests, t*-cx-command-* and t*-cx-tools-*
+	./scripts-check/environment-variable-reads-check.sh
 
-check-recovers: ## Check that no non-vendor code calls recover(, see recover-allowlist.txt
-	./check-recovers.sh
+check-recover-calls: ## Check that no non-vendor code calls recover(, see scripts-check/recover-calls-allowed.txt
+	./scripts-check/recover-calls-check.sh
 
-check-panic: ## Check that no code outside tests and vendor calls panic(, see panic-allowlist.txt
-	./check-panic.sh
+check-panic-calls: ## Check that no code outside tests and vendor calls panic(, see scripts-check/panic-calls-allowed.txt
+	./scripts-check/panic-calls-check.sh
 
-check-assert: ## Check that no code outside tests, vendor and the assert package calls an assert, which ends the process, see assert-allowlist.txt
-	./check-assert.sh
+check-assert-calls: ## Check that no code outside tests, vendor and the assert package calls an assert, which ends the process, see scripts-check/assert-calls-allowed.txt
+	./scripts-check/assert-calls-check.sh
 
-check-objmodel: ## Check the object model rules of docs/ObjectModel.md and that the generated managers are up to date
-	./check-objmodel.sh
+check-object-model: ## Check the object model rules of docs/ObjectModel.md and that the generated managers are up to date
+	./scripts-check/object-model-check.sh
 
-check-vmloop: ## Check that the vm loop calls nothing, so the Go inliner inlined its memory accessors
-	./check-vmloop.sh
+check-vm-loop-inlining: ## Check that the vm loop calls nothing, so the Go inliner inlined its memory accessors
+	./scripts-check/vm-loop-inlining-check.sh
 
-check-vmsize: ## Check that every open VMSIZE code of vmsize-codes.txt marks a variable size field the old loop reads and that the list only shrinks, see docs/IR.md
-	./check-vmsize.sh
+check-variable-size-fields: ## Check that every open VMSIZE code of scripts-check/variable-size-fields-codes.txt marks a variable size field the old loop reads and that the list only shrinks, see docs/IR.md
+	./scripts-check/variable-size-fields-check.sh
 
-check-gcreach: ## Check that the vm and IR base stay GC free and every other GC reach has a GCREACH comment, see docs/GarbageCollector.md
-	./check-gcreach.sh
+check-garbage-collector-access: ## Check that the vm and IR base stay GC free and every other GC reach has a GCREACH comment, see docs/GarbageCollector.md
+	./scripts-check/garbage-collector-access-check.sh
 
-check-strhot: ## Check that every string operation on the run path of the old loop has a STRHOT code, see docs/StringsHotPath.md. Checks t5-cx-library-graphics too when the cxfx build compiles
-	./check-strhot.sh
+check-string-operations-in-run-loop: ## Check that every string operation on the run path of the old loop has a STRHOT code, see docs/StringsHotPath.md. Checks t5-cx-library-graphics too when the cxfx build compiles
+	./scripts-check/string-operations-in-run-loop-check.sh
 
-check-strhot-gui: ## check-strhot, failing when the cxfx build of t5-cx-library-graphics does not compile (needs cgo and X11/GL/OpenAL headers)
-	CX_STRHOT_CXFX=1 ./check-strhot.sh
+check-string-operations-in-run-loop-gui: ## check-string-operations-in-run-loop, failing when the cxfx build of t5-cx-library-graphics does not compile (needs cgo and X11/GL/OpenAL headers)
+	CX_STRHOT_CXFX=1 ./scripts-check/string-operations-in-run-loop-check.sh
 
 check-hostseparation: ## Check that every use of the host outside of the host packages has a HOST code and that the list only shrinks, see docs/HostSeparation.md
 	go run ./t0-cx-tools-hostseparation
 
-generate-hostdefects: ## Regenerate the tables of docs/HostDefects.md from host-codes.txt
+generate-hostdefects: ## Regenerate the tables of docs/HostDefects.md from scripts-check/host-use-codes.txt
 	go run ./t0-cx-tools-hostseparation -document
 
-check-hostdefects: ## Check that the tables of docs/HostDefects.md are up to date with host-codes.txt
+check-hostdefects: ## Check that the tables of docs/HostDefects.md are up to date with scripts-check/host-use-codes.txt
 	go run ./t0-cx-tools-hostseparation -check-document
 
-check-packagestate: ## Check that the core and the runtime get no new package variable with state, see docs/RunState.md
+check-package-level-variables: ## Check that the core and the runtime get no new package variable with state, see docs/RunState.md
 	go run ./t0-cx-tools-packagestate
 
-check-names: ## Check the Go names against the Naming section of AGENTS.md, see naming-rule-exceptions.txt
-	go run ./t0-cx-tools-names -check naming-rule-exceptions.txt .
+check-names: ## Check the Go names against the Naming section of AGENTS.md, see scripts-check/naming-rule-exceptions.txt
+	go run ./t0-cx-tools-names -check scripts-check/naming-rule-exceptions.txt .
 
 names-csv: ## Write one CSV row per declared Go and CX name to NAMES_CSV, for skycoin-cx and the repositories in REPOS
 	mkdir -p $(dir $(NAMES_CSV))
@@ -360,7 +360,7 @@ check-gidtags: ## Check that t0-cx-core-gidtag/gid-tag-constants_gen.go is up to
 generate-objmodel: ## Regenerate the Gid, manager and manager test files of t3-cx-core-ast and the site counts of docs/ObjectModel.md
 	go run ./t0-cx-tools-objmodelgen -dir t3-cx-core-ast
 
-check: check-tiers check-file-names check-file-types check-test-names llvm-clang check-inits check-ifaces check-names check-parser check-json check-environment check-dependencies check-recovers check-panic check-assert check-objmodel check-gidtags check-hostabi check-opcodes check-gcreach check-vmloop check-vmsize check-strhot check-hostseparation check-hostdefects check-packagestate vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
+check: check-package-tiers check-go-file-names check-go-file-one-type check-go-test-names llvm-clang check-init-functions check-interface-embedding check-names check-parser-matches-grammar check-core-without-json check-environment-variable-reads check-module-dependencies check-recover-calls check-panic-calls check-assert-calls check-object-model check-gidtags check-hostabi check-opcodes check-garbage-collector-access check-vm-loop-inlining check-variable-size-fields check-string-operations-in-run-loop check-hostseparation check-hostdefects check-package-level-variables vet test-go test test-ptr64 test-386 ## tier, file name, one type per file, init, interface, naming, JSON, environment, recover, panic, assert, object model, opcode table, GC reach, vm loop, STRHOT and HOST checks, vet, Go tests and CX program tests (default, ptr64 and 386)
 
 bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go (needs taskset, and clang for cx native)
 	go build -tags="$(TAGS)" -o ./bin/$(CXEXE) .
@@ -370,8 +370,8 @@ bench-compare: ## Time the t0-cx-tools-benchmarks/compare programs in cx and Go 
 records: ## Write tests/execution-records.txt from the old loop, see docs/ExecutionRecords.md. Review the diff before committing it
 	CX_EXECUTION_RECORDS_WRITE=1 go test -count=1 -run '^TestIntegrationExecutionRecords$$' ./t8-cx-command-cx
 
-check-parser: ## Check that the CX parsers are what make build-parser writes from the .y grammars
-	./check-parser.sh
+check-parser-matches-grammar: ## Check that the CX parsers are what make build-parser writes from the .y grammars
+	./scripts-check/parser-matches-grammar-check.sh
 
 # A hand-written parser is planned to compare with these and replace goyacc,
 # see https://github.com/skycoin/skycoin-cx/issues/795.
@@ -385,4 +385,4 @@ clean: ## Remove binaries
 	rm -rf ./bin
 
 help:
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-14s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-42s\033[0m %s\n", $$1, $$2}'

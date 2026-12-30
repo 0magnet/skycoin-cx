@@ -29,7 +29,7 @@ func (machine *CxIrVirtualMachine) loop() CxIrRunStopCode {
 		b := in.CxIrInstructionB + fp&-(mode>>1&1)
 		c := in.CxIrInstructionC + fp&-(mode>>2&1)
 		// Opcodes that store the same bits share a case, so loop stays small enough
-		// for the Go inliner to inline the memory accessors, see check-vmloop.sh.
+		// for the Go inliner to inline the memory accessors, see scripts-check/vm-loop-inlining-check.sh.
 		switch in.CxIrInstructionOpcode {
 		case ir.OpcodeReturn:
 			if machine.CxIrVirtualMachineDepth == 0 {
@@ -112,7 +112,7 @@ func (machine *CxIrVirtualMachine) loop() CxIrRunStopCode {
 				return machine.stopAt(stopSlow, pc, fp, sp)
 			}
 		case ir.OpcodeAddressIndexStatic:
-			// One unsigned compare checks both ends (optimization 0007).
+			// One unsigned compare checks both ends (docs/llvm-compiler-optimization-specifications/0007).
 			index := rI32(mem, b)
 			if uint32(index) >= in.CxIrInstructionAux {
 				return machine.stopAt(indexStop(index), pc, fp, sp)

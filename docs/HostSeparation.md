@@ -10,7 +10,7 @@ that is not so yet, and the check that keeps the list complete.
 
 ## Codes
 
-[host-codes.txt](../host-codes.txt) lists the codes, and
+[host-use-codes.txt](../scripts-check/host-use-codes.txt) lists the codes, and
 [HostDefects.md](HostDefects.md) explains them. The first lines of the list explain
 the columns. A comment above the place names the code:
 
@@ -52,7 +52,7 @@ behind an interface, a loop over a Go map, or a C function. Such a place has a
 code with 0 uses, and the check only makes sure that its comment is there.
 The commands and the tools are not checked, as they are the caller that picks
 the host. Packages of the system `host` need no code, as they are the
-host itself, and a code in one marks a defect. `make check-tiers` refuses an import of one by the core, the
+host itself, and a code in one marks a defect. `make check-package-tiers` refuses an import of one by the core, the
 compiler or the runtime.
 
 The compiler reads no file. Its caller gives it the files of an imported
