@@ -14,14 +14,6 @@ func cxAbiLlmDecodeGidMake(generation uint32, index uint32) cxAbiLlmDecodeGid {
 	return cxAbiLlmDecodeGid(uint64(cxAbiLlmDecodeGidTypeNumber)<<56 | uint64(generation&cxAbiLlmDecodeGidGenerationLast)<<32 | uint64(index))
 }
 
-func cxAbiLlmDecodeGidReadTypeNumber(gid cxAbiLlmDecodeGid) uint8 {
-	return uint8(uint64(gid) >> 56)
-}
-
-func cxAbiLlmDecodeGidReadGeneration(gid cxAbiLlmDecodeGid) uint32 {
-	return uint32(uint64(gid)>>32) & cxAbiLlmDecodeGidGenerationLast
-}
-
 func cxAbiLlmDecodeGidReadIndex(gid cxAbiLlmDecodeGid) uint32 {
 	return uint32(uint64(gid))
 }
