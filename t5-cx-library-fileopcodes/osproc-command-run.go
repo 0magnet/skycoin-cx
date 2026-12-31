@@ -87,12 +87,12 @@ func commandRunWaitTimed(cmd *exec.Cmd, done chan struct{}, timeoutMilliseconds 
 	}
 }
 
-// OpOsprocCommandWithSeparateOutputsExecuteFon is osproc.CommandExecuteWithSeparateOutputs(command str, maxSize i32,
+// OpOsprocCommandExecuteWithSeparateOutputs is osproc.CommandExecuteWithSeparateOutputs(command str, maxSize i32,
 // timeoutMs i32, dir str) (runError i32, exitCode i32, stdout str, stderr
 // str): osproc.CommandExecuteWithJoinedOutput with the standard output and the standard error of the
 // command apart.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsprocCommandWithSeparateOutputsExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocCommandExecuteWithSeparateOutputs(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var stdout, stderr bytes.Buffer
 	sink := prgrm.ProgramRun.CxIrRunOsprocTraceSink
 	var start time.Time
@@ -139,12 +139,12 @@ func commandRunBlocking(prgrm *ast.CXProgram, inputs []ast.CXValue, stdout *byte
 	return runError, exitCode
 }
 
-// OpOsprocCommandStartFon is osproc.CommandStart(command str, maxSize i32, dir str) (runError
+// OpOsprocCommandStart is osproc.CommandStart(command str, maxSize i32, dir str) (runError
 // i32, handle i64): starts the command in dir without waiting for it. Each
 // stream keeps its first maxSize bytes, all of them when maxSize is 0, for
 // osproc.CommandWaitUntilFinished. The handle is 0 when runError is not osproc.RUN_SUCCESS.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsprocCommandStartFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocCommandStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	runError, gid := commandRunStart(prgrm, inputs)
 	outputs[0].I32Set(prgrm, runError)
 	outputs[1].I64Set(prgrm, gid)
@@ -180,10 +180,10 @@ func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) 
 	return OsprocRunSuccess, int64(gid)
 }
 
-// OpOsprocCommandRunningCheckFof is osproc.CommandCheckRunning(handle i64) (running bool, runError i32): whether
+// OpOsprocCommandCheckRunning is osproc.CommandCheckRunning(handle i64) (running bool, runError i32): whether
 // the process of handle still runs, and osproc.RUN_HANDLE_INVALID for a handle
 // that names no process.
-func OpOsprocCommandRunningCheckFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocCommandCheckRunning(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	running, runError := false, int32(OsprocRunGidInvalid)
 	if commandRun := commandRunMngOf(prgrm).CommandRunFind(CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
 		runError = OsprocRunSuccess
@@ -197,10 +197,10 @@ func OpOsprocCommandRunningCheckFof(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 	outputs[1].I32Set(prgrm, runError)
 }
 
-// OpOsprocCommandKillFon is osproc.CommandKill(handle i64) (runError i32): kills the process of
+// OpOsprocCommandKill is osproc.CommandKill(handle i64) (runError i32): kills the process of
 // handle. A process that has ended is no failure, and osproc.RUN_WAIT_FAILED is
 // a kill the system refuses. The handle stays valid for osproc.CommandWaitUntilFinished.
-func OpOsprocCommandKillFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocCommandKill(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	runError := int32(OsprocRunGidInvalid)
 	if commandRun := commandRunMngOf(prgrm).CommandRunFind(CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
 		runError = OsprocRunSuccess
@@ -216,13 +216,13 @@ func OpOsprocCommandKillFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 	outputs[0].I32Set(prgrm, runError)
 }
 
-// OpOsprocCommandEndWaitFon is osproc.CommandWaitUntilFinished(handle i64, timeoutMs i32) (runError i32,
+// OpOsprocCommandWaitUntilFinished is osproc.CommandWaitUntilFinished(handle i64, timeoutMs i32) (runError i32,
 // exitCode i32, stdout str, stderr str): waits for the process of handle, at
 // most timeoutMs milliseconds when above 0, after which it kills it and
 // returns osproc.RUN_TIMEOUT. It frees the handle, unless the handle names no
 // process, osproc.RUN_HANDLE_INVALID.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsprocCommandEndWaitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocCommandWaitUntilFinished(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	commandRuns, gid := commandRunMngOf(prgrm), CommandRunGid(inputs[0].I64Get(prgrm))
 	commandRun := commandRuns.CommandRunFind(gid)
 	if commandRun == nil {
@@ -244,13 +244,13 @@ func OpOsprocCommandEndWaitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outpu
 	commandRuns.CommandRunRemove(gid)
 }
 
-// OpOsprocEnvironmentVariableReadFof is osproc.EnvironmentVariableRead(name str) (value
+// OpOsprocEnvironmentVariableRead is osproc.EnvironmentVariableRead(name str) (value
 // str, found bool): the value of the environment variable name of the cx
 // process, and false when it is not set. Under js/wasm it reads what the
 // host gave the Go runtime, every variable of Node and none in a browser.
 // VIOLATION HOST-120: E, reads any environment variable of the host once osproc is enabled. It needs the new
 // command cx-host-abi.environment_variable-read.
-func OpOsprocEnvironmentVariableReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocEnvironmentVariableRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	variableNameBytes := inputs[0].StrBytesGet(prgrm)
 	variableText, found := "", false
 	if len(variableNameBytes) > 0 && bytes.IndexByte(variableNameBytes, '=') < 0 && bytes.IndexByte(variableNameBytes, 0) < 0 {

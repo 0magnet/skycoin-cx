@@ -15,65 +15,65 @@ func table(prgrm *ast.CXProgram) []byte {
 	return prgrm.ProgramReflectTableOf().ReflectTableBytes
 }
 
-func OpCxStructDefinitionStartFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructDefinitionStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.StructDefinitionBegin(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxStructDefinitionFieldAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructDefinitionAppendField(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructDefinitionFieldAppend(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
 }
 
-func OpCxStructDefinitionMethodAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructDefinitionAppendMethod(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructDefinitionMethodAppend(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
 }
 
-func OpCxStructDefinitionFinishFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStructDefinitionFinish(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.StructDefinitionFinish(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxArrayTypeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxArrayTypeCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.ArrayTypeCreate(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I32Get(prgrm)))
 }
 
-func OpCxSliceTypeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxSliceTypeCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.SliceTypeCreate(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxPointerTypeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxPointerTypeCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.PointerTypeCreate(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxFunctionDefinitionStartFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxFunctionDefinitionStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.ReflectTableFunctionDefinitionStartFon(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxFunctionDefinitionInputAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxFunctionDefinitionAppendInput(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionDefinitionInputAppendFon(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
 }
 
-func OpCxFunctionDefinitionOutputAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxFunctionDefinitionAppendOutput(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionDefinitionOutputAppendFon(table(prgrm), inputs[0].I64Get(prgrm), inputs[1].I64Get(prgrm), inputs[2].I64Get(prgrm)))
 }
 
-func OpCxFunctionDefinitionFinishFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxFunctionDefinitionFinish(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.ReflectTableFunctionDefinitionEndFon(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxPackageDefinitionStartFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxPackageDefinitionStart(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.PackageDefinitionBegin(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxPackageDefinitionFinishFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxPackageDefinitionFinish(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.PackageDefinitionFinish(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-func OpCxPackageDefinitionNameGidReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxPackageDefinitionReadNameGid(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I64Set(prgrm, reflecttable.PackageDefinitionNameGet(table(prgrm), inputs[0].I64Get(prgrm)))
 }
 
-// OpCxStringPoolTextAppendFon adds the first bufferUsedBytes bytes of the buffer as a
+// OpCxStringPoolAppendText adds the first bufferUsedBytes bytes of the buffer as a
 // member name, 0 when bufferUsedBytes is outside the buffer.
-func OpCxStringPoolTextAppendFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxStringPoolAppendText(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	bufferUsedBytes := inputs[1].I32Get(prgrm)
 	end := uint64(inputs[0].Offset) + uint64(bufferUsedBytes)
 	if bufferUsedBytes < 0 || uint32(bufferUsedBytes) > uint32(inputs[0].SizeBytes) || end > uint64(len(prgrm.Memory)) {

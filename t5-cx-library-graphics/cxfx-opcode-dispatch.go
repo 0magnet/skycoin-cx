@@ -349,23 +349,23 @@ func CxfxOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, ou
 	case 759:
 		OpGlfwGetMonitorContentScale(prgrm, inputs, outputs)
 	case 760:
-		OpGltextFontTrueTypeFileWithFixedPipelineLoadFon(prgrm, inputs, outputs)
+		OpGltextFontLoadTrueTypeFileForFixedPipeline(prgrm, inputs, outputs)
 	case 761:
-		OpGltextFontTrueTypeFileWithCoreProfileLoadFon(prgrm, inputs, outputs)
+		OpGltextFontLoadTrueTypeFileForCoreProfile(prgrm, inputs, outputs)
 	case 762:
-		OpGltextFontTextDrawFon(prgrm, inputs, outputs)
+		OpGltextFontDrawText(prgrm, inputs, outputs)
 	case 763:
-		OpGltextFontTextSizeInPixelsReadFof(prgrm, inputs, outputs)
+		OpGltextFontComputeTextSizeInPixels(prgrm, inputs, outputs)
 	case 764:
-		OpGltextFontTextureNumberReadFof(prgrm, inputs, outputs)
+		OpGltextFontReadTextureNumber(prgrm, inputs, outputs)
 	case 765:
-		OpGltextFontGlyphAtTextByteIndexReadFof(prgrm, inputs, outputs)
+		OpGltextFontReadGlyphAtTextByteIndex(prgrm, inputs, outputs)
 	case 766:
-		OpGltextFontGlyphLargestSizeInPixelsReadFof(prgrm, inputs, outputs)
+		OpGltextFontReadLargestGlyphSizeInPixels(prgrm, inputs, outputs)
 	case 767:
-		OpGltextFontGlyphSizeInPixelsReadFof(prgrm, inputs, outputs)
+		OpGltextFontReadGlyphSizeInPixels(prgrm, inputs, outputs)
 	case 768:
-		OpGltextFontGlyphTextureRectangleReadFof(prgrm, inputs, outputs)
+		OpGltextFontReadGlyphTextureRectangle(prgrm, inputs, outputs)
 	case 769:
 		OpAlLoadWav(prgrm, inputs, outputs)
 	case 770:

@@ -9,55 +9,55 @@ import (
 func ReflectOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 880:
-		OpCxValueTypeReadFof(prgrm, inputs, outputs)
+		OpCxValueReadType(prgrm, inputs, outputs)
 	case 881:
-		OpCxTypeKindReadFof(prgrm, inputs, outputs)
+		OpCxTypeReadKind(prgrm, inputs, outputs)
 	case 882:
-		OpCxTypeNameGidReadFof(prgrm, inputs, outputs)
+		OpCxTypeReadNameGid(prgrm, inputs, outputs)
 	case 883:
-		OpCxTypeSizeInBytesReadFof(prgrm, inputs, outputs)
+		OpCxTypeReadSizeInBytes(prgrm, inputs, outputs)
 	case 884:
-		OpCxTypeAlignmentInBytesReadFof(prgrm, inputs, outputs)
+		OpCxTypeReadAlignmentInBytes(prgrm, inputs, outputs)
 	case 885:
-		OpCxStructFieldCountReadFof(prgrm, inputs, outputs)
+		OpCxStructReadFieldCount(prgrm, inputs, outputs)
 	case 886:
-		OpCxStructFieldNameGidReadFof(prgrm, inputs, outputs)
+		OpCxStructReadFieldNameGid(prgrm, inputs, outputs)
 	case 887:
-		OpCxStructFieldTypeReadFof(prgrm, inputs, outputs)
+		OpCxStructReadFieldType(prgrm, inputs, outputs)
 	case 888:
-		OpCxStructFieldOffsetInBytesFromStructStartReadFof(prgrm, inputs, outputs)
+		OpCxStructReadFieldOffsetInBytes(prgrm, inputs, outputs)
 	case 889:
-		OpCxStructFieldOrdinalByNameFindFof(prgrm, inputs, outputs)
+		OpCxStructFindFieldOrdinalByNameGid(prgrm, inputs, outputs)
 	case 890:
-		OpCxStructFieldBytesReadFon(prgrm, inputs, outputs)
+		OpCxStructReadFieldBytes(prgrm, inputs, outputs)
 	case 891:
-		OpCxStructFieldBytesWriteFon(prgrm, inputs, outputs)
+		OpCxStructWriteFieldBytes(prgrm, inputs, outputs)
 	case 892:
-		OpCxStructMethodCountReadFof(prgrm, inputs, outputs)
+		OpCxStructReadMethodCount(prgrm, inputs, outputs)
 	case 893:
-		OpCxStructMethodNameGidReadFof(prgrm, inputs, outputs)
+		OpCxStructReadMethodNameGid(prgrm, inputs, outputs)
 	case 894:
-		OpCxStructMethodFunctionReadFof(prgrm, inputs, outputs)
+		OpCxStructReadMethodFunction(prgrm, inputs, outputs)
 	case 895:
-		OpCxArrayElementCountReadFof(prgrm, inputs, outputs)
+		OpCxArrayReadElementCount(prgrm, inputs, outputs)
 	case 896:
-		OpCxArrayElementTypeReadFof(prgrm, inputs, outputs)
+		OpCxArrayReadElementType(prgrm, inputs, outputs)
 	case 897:
-		OpCxSliceElementTypeReadFof(prgrm, inputs, outputs)
+		OpCxSliceReadElementType(prgrm, inputs, outputs)
 	case 898:
-		OpCxPointerTargetTypeReadFof(prgrm, inputs, outputs)
+		OpCxPointerReadTargetType(prgrm, inputs, outputs)
 	case 899:
-		OpCxFunctionNameGidReadFof(prgrm, inputs, outputs)
+		OpCxFunctionReadNameGid(prgrm, inputs, outputs)
 	case 900:
-		OpCxFunctionInputCountReadFof(prgrm, inputs, outputs)
+		OpCxFunctionReadInputCount(prgrm, inputs, outputs)
 	case 901:
-		OpCxFunctionInputTypeReadFof(prgrm, inputs, outputs)
+		OpCxFunctionReadInputType(prgrm, inputs, outputs)
 	case 902:
-		OpCxFunctionOutputCountReadFof(prgrm, inputs, outputs)
+		OpCxFunctionReadOutputCount(prgrm, inputs, outputs)
 	case 903:
-		OpCxFunctionOutputTypeReadFof(prgrm, inputs, outputs)
+		OpCxFunctionReadOutputType(prgrm, inputs, outputs)
 	case 904:
-		OpCxStringPoolTextReadFon(prgrm, inputs, outputs)
+		OpCxStringPoolReadText(prgrm, inputs, outputs)
 	default:
 		return false
 	}

@@ -9,35 +9,35 @@ import (
 func MetaOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 908:
-		OpCxStructDefinitionStartFon(prgrm, inputs, outputs)
+		OpCxStructDefinitionStart(prgrm, inputs, outputs)
 	case 909:
-		OpCxStructDefinitionFieldAppendFon(prgrm, inputs, outputs)
+		OpCxStructDefinitionAppendField(prgrm, inputs, outputs)
 	case 910:
-		OpCxStructDefinitionMethodAppendFon(prgrm, inputs, outputs)
+		OpCxStructDefinitionAppendMethod(prgrm, inputs, outputs)
 	case 911:
-		OpCxStructDefinitionFinishFon(prgrm, inputs, outputs)
+		OpCxStructDefinitionFinish(prgrm, inputs, outputs)
 	case 912:
-		OpCxArrayTypeCreateFon(prgrm, inputs, outputs)
+		OpCxArrayTypeCreate(prgrm, inputs, outputs)
 	case 913:
-		OpCxSliceTypeCreateFon(prgrm, inputs, outputs)
+		OpCxSliceTypeCreate(prgrm, inputs, outputs)
 	case 914:
-		OpCxPointerTypeCreateFon(prgrm, inputs, outputs)
+		OpCxPointerTypeCreate(prgrm, inputs, outputs)
 	case 915:
-		OpCxFunctionDefinitionStartFon(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionStart(prgrm, inputs, outputs)
 	case 916:
-		OpCxFunctionDefinitionInputAppendFon(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionAppendInput(prgrm, inputs, outputs)
 	case 917:
-		OpCxFunctionDefinitionOutputAppendFon(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionAppendOutput(prgrm, inputs, outputs)
 	case 918:
-		OpCxFunctionDefinitionFinishFon(prgrm, inputs, outputs)
+		OpCxFunctionDefinitionFinish(prgrm, inputs, outputs)
 	case 919:
-		OpCxPackageDefinitionStartFon(prgrm, inputs, outputs)
+		OpCxPackageDefinitionStart(prgrm, inputs, outputs)
 	case 920:
-		OpCxPackageDefinitionFinishFon(prgrm, inputs, outputs)
+		OpCxPackageDefinitionFinish(prgrm, inputs, outputs)
 	case 921:
-		OpCxPackageDefinitionNameGidReadFof(prgrm, inputs, outputs)
+		OpCxPackageDefinitionReadNameGid(prgrm, inputs, outputs)
 	case 922:
-		OpCxStringPoolTextAppendFon(prgrm, inputs, outputs)
+		OpCxStringPoolAppendText(prgrm, inputs, outputs)
 	default:
 		return false
 	}

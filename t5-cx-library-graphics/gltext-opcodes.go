@@ -23,32 +23,32 @@ func loadTrueType(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 	outputs[0].I32Set(prgrm, fontIndex)
 }
 
-func OpGltextFontTrueTypeFileWithFixedPipelineLoadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontLoadTrueTypeFileForFixedPipeline(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	loadTrueType(prgrm, inputs, outputs, true)
 }
 
-func OpGltextFontTrueTypeFileWithCoreProfileLoadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontLoadTrueTypeFileForCoreProfile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	loadTrueType(prgrm, inputs, outputs, false)
 }
 
-func OpGltextFontTextDrawFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontDrawText(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if err := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Printf(inputs[1].F32Get(prgrm), inputs[2].F32Get(prgrm), "%s", stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[3]))); err != nil {
 		ast.RuntimeFaultRaise(prgrm, err)
 		return
 	}
 }
 
-func OpGltextFontTextSizeInPixelsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontComputeTextSizeInPixels(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	width, height := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Metrics(stringpool.StringView(ast.ProgramStringBytesRead(prgrm, &inputs[1])))
 	outputs[0].I32Set(prgrm, int32(width))
 	outputs[1].I32Set(prgrm, int32(height))
 }
 
-func OpGltextFontTextureNumberReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontReadTextureNumber(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, int32(cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).Texture()))
 }
 
-func OpGltextFontGlyphAtTextByteIndexReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontReadGlyphAtTextByteIndex(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	font := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm))
 	text := ast.ProgramStringBytesRead(prgrm, &inputs[1])
 	index := int(inputs[2].I32Get(prgrm))
@@ -68,19 +68,19 @@ func OpGltextFontGlyphAtTextByteIndexReadFof(prgrm *ast.CXProgram, inputs []ast.
 	outputs[6].I32Set(prgrm, int32(advance))
 }
 
-func OpGltextFontGlyphLargestSizeInPixelsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontReadLargestGlyphSizeInPixels(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	maxGlyphWidth, maxGlyphHeight := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).GlyphBounds()
 	outputs[0].I32Set(prgrm, int32(maxGlyphWidth))
 	outputs[1].I32Set(prgrm, int32(maxGlyphHeight))
 }
 
-func OpGltextFontGlyphSizeInPixelsReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontReadGlyphSizeInPixels(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	width, height := cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)).GlyphMetrics(uint32(inputs[1].I32Get(prgrm)))
 	outputs[0].I32Set(prgrm, int32(width))
 	outputs[1].I32Set(prgrm, int32(height))
 }
 
-func OpGltextFontGlyphTextureRectangleReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpGltextFontReadGlyphTextureRectangle(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	left, top, width, height, advance := fontGlyphGet(cxfxFontGet(prgrm, inputs[0].I32Get(prgrm)), int(inputs[1].I32Get(prgrm)))
 	outputs[0].I32Set(prgrm, int32(left))
 	outputs[1].I32Set(prgrm, int32(top))

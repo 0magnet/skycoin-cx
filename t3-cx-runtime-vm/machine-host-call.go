@@ -10,7 +10,7 @@ import (
 // The host opcodes and the program arguments, see docs/IR.md "Host calls".
 
 // timeRead runs OpcodeTimeUnixNano and OpcodeTimeUnixMilli with the wall clock
-// command of the host ABI, as OpTimeUnixTimeInNanosecondsReadFof and OpTimeUnixTimeInMillisecondsReadFof do.
+// command of the host ABI, as OpTimeClockWallReadNanosecondsSince1970 and OpTimeClockWallReadMillisecondsSince1970 do.
 func (machine *CxIrVirtualMachine) timeRead(op ir.CxIrOpcode, c uint32) CxIrRunStopCode {
 	reference := machine.CxIrVirtualMachineClockCxAbiCxIrRunHostReference
 	if reference == nil {
@@ -55,7 +55,7 @@ func (machine *CxIrVirtualMachine) ArgumentsWrite() CxIrRunStopCode {
 
 // osprocRun runs OpcodeOsprocRun on the block at offset, the inputs command
 // str, maxSize i32, timeoutMs i32 and dir str, then the outputs runError
-// i32, exitCode i32 and output str, as OpOsprocCommandWithJoinedOutputExecuteFon.
+// i32, exitCode i32 and output str, as OpOsprocCommandExecuteWithJoinedOutput.
 func (machine *CxIrVirtualMachine) osprocRun(offset uint32) CxIrRunStopCode {
 	if machine.CxIrVirtualMachineProgramRun == nil {
 		return machine.slowStop(CxIrRunStopCodeOpcodeInvalid)

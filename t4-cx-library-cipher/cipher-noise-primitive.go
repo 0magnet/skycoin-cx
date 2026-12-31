@@ -16,8 +16,8 @@ import (
 // The primitives of a Noise handshake as dmsg runs it (skycoin-cx#643):
 // SHA-256, HMAC-SHA256, ChaCha20-Poly1305, secp256k1 ECDH and ML-KEM-768.
 
-// OpCipherSha256DigestOfBytesComputeFof is cipher.Sha256ComputeDigestOfBytes, the SHA-256 digest of a []ui8.
-func OpCipherSha256DigestOfBytesComputeFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+// OpCipherSha256ComputeDigestOfBytes is cipher.Sha256ComputeDigestOfBytes, the SHA-256 digest of a []ui8.
+func OpCipherSha256ComputeDigestOfBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	digest := sha256.Sum256(cipherBytesView(prgrm, &inputs[0]))
 	cipherBytesOutput(prgrm, &outputs[0], digest[:])
 }
@@ -31,9 +31,9 @@ func HmacSha256OfBytes(key []byte, authenticatedBytes []byte) [sha256.Size]byte 
 	return mac
 }
 
-// OpCipherHmacSha256AuthenticationCodeComputeFof is cipher.HmacSha256ComputeAuthenticationCode(key, message).
+// OpCipherHmacSha256ComputeAuthenticationCode is cipher.HmacSha256ComputeAuthenticationCode(key, message).
 // VIOLATION VMALLOC-025: crypto/hmac allocates its hashes, #643.
-func OpCipherHmacSha256AuthenticationCodeComputeFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherHmacSha256ComputeAuthenticationCode(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	mac := HmacSha256OfBytes(cipherBytesView(prgrm, &inputs[0]), cipherBytesView(prgrm, &inputs[1]))
 	cipherBytesOutput(prgrm, &outputs[0], mac[:])
 }
@@ -66,28 +66,28 @@ func ChaCha20Poly1305Open(key []byte, nonce []byte, associatedBytes []byte, ciph
 	return plaintext, err == nil
 }
 
-// OpCipherChaCha20Poly1305PlaintextEncryptFof is cipher.ChaCha20Poly1305EncryptPlaintext(key, nonce,
+// OpCipherChaCha20Poly1305EncryptPlaintext is cipher.ChaCha20Poly1305EncryptPlaintext(key, nonce,
 // associatedBytes, plaintext).
 // VIOLATION VMALLOC-025: the AEAD and its output are Go memory, #643.
-func OpCipherChaCha20Poly1305PlaintextEncryptFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherChaCha20Poly1305EncryptPlaintext(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	ciphertext, sealed := ChaCha20Poly1305Seal(cipherBytesView(prgrm, &inputs[0]), cipherBytesView(prgrm, &inputs[1]), cipherBytesView(prgrm, &inputs[2]), cipherBytesView(prgrm, &inputs[3]))
 	cipherSliceOutput(prgrm, &outputs[0], ciphertext, sealed)
 	outputs[1].BoolSet(prgrm, sealed)
 }
 
-// OpCipherChaCha20Poly1305CiphertextDecryptFof is cipher.ChaCha20Poly1305DecryptCiphertext(key, nonce,
+// OpCipherChaCha20Poly1305DecryptCiphertext is cipher.ChaCha20Poly1305DecryptCiphertext(key, nonce,
 // associatedBytes, ciphertext).
 // VIOLATION VMALLOC-025: the AEAD and its output are Go memory, #643.
-func OpCipherChaCha20Poly1305CiphertextDecryptFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherChaCha20Poly1305DecryptCiphertext(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	plaintext, opened := ChaCha20Poly1305Open(cipherBytesView(prgrm, &inputs[0]), cipherBytesView(prgrm, &inputs[1]), cipherBytesView(prgrm, &inputs[2]), cipherBytesView(prgrm, &inputs[3]))
 	cipherSliceOutput(prgrm, &outputs[0], plaintext, opened)
 	outputs[1].BoolSet(prgrm, opened)
 }
 
-// OpCipherSecp256k1PublicKeyFromSecretKeyDeriveFof is cipher.Secp256k1PublicKeyDeriveFromSecretKey(secKey), the compressed
+// OpCipherSecp256k1PublicKeyDeriveFromSecretKey is cipher.Secp256k1PublicKeyDeriveFromSecretKey(secKey), the compressed
 // public key of a secret key, and false for a key that is not valid.
 // VIOLATION VMALLOC-024: secp256k1-go2 of Skycoin computes with math/big, #510.
-func OpCipherSecp256k1PublicKeyFromSecretKeyDeriveFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherSecp256k1PublicKeyDeriveFromSecretKey(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var secKey cipher.SecKey
 	var pubKey cipher.PubKey
 	derived := cipherArrayFromView(secKey[:], cipherBytesView(prgrm, &inputs[0]))
@@ -112,19 +112,19 @@ func EcdhSharedSecret(pubKeyView []byte, secKeyView []byte) ([]byte, bool) {
 	return secret, err == nil
 }
 
-// OpCipherSecp256k1SharedSecretDeriveFof is cipher.Secp256k1SharedSecretDerive(pubKey, secKey).
+// OpCipherSecp256k1SharedSecretDerive is cipher.Secp256k1SharedSecretDerive(pubKey, secKey).
 // VIOLATION VMALLOC-024: secp256k1-go2 of Skycoin computes with math/big, #510.
-func OpCipherSecp256k1SharedSecretDeriveFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherSecp256k1SharedSecretDerive(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	secret, derived := EcdhSharedSecret(cipherBytesView(prgrm, &inputs[0]), cipherBytesView(prgrm, &inputs[1]))
 	cipherSliceOutput(prgrm, &outputs[0], secret, derived)
 	outputs[1].BoolSet(prgrm, derived)
 }
 
-// OpCipherMlKem768KeyPairGenerateFon is cipher.MlKem768KeyPairGenerate(), a new
+// OpCipherMlKem768KeyPairGenerate is cipher.MlKem768KeyPairGenerate(), a new
 // random ML-KEM-768 encapsulation key and the 64 byte seed of its
 // decapsulation key (FIPS 203).
 // VIOLATION VMALLOC-025: crypto/mlkem keeps its keys in Go memory, #643.
-func OpCipherMlKem768KeyPairGenerateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherMlKem768KeyPairGenerate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	dk, err := mlkem.GenerateKey768()
 	if err != nil {
 		ast.RuntimeFaultRaise(prgrm, err)
@@ -144,10 +144,10 @@ func MlKem768EncapsulationKeyOfSeed(seed []byte) ([]byte, bool) {
 	return dk.EncapsulationKey().Bytes(), true
 }
 
-// OpCipherMlKem768EncapsulationKeyFromSeedDeriveFof is
+// OpCipherMlKem768EncapsulationKeyDeriveFromSeed is
 // cipher.MlKem768EncapsulationKeyDeriveFromSeed(seed).
 // VIOLATION VMALLOC-025: crypto/mlkem keeps its keys in Go memory, #643.
-func OpCipherMlKem768EncapsulationKeyFromSeedDeriveFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherMlKem768EncapsulationKeyDeriveFromSeed(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	encapsulationKey, derived := MlKem768EncapsulationKeyOfSeed(cipherBytesView(prgrm, &inputs[0]))
 	cipherSliceOutput(prgrm, &outputs[0], encapsulationKey, derived)
 	outputs[1].BoolSet(prgrm, derived)
@@ -169,20 +169,20 @@ func MlKem768Encapsulate(encapsulationKey []byte, random []byte) (sharedKey []by
 	return sharedKey, ciphertext, err == nil
 }
 
-// OpCipherMlKem768SharedKeyEncapsulateFon is cipher.MlKem768SharedKeyEncapsulate(encapsulationKey).
+// OpCipherMlKem768SharedKeyEncapsulate is cipher.MlKem768SharedKeyEncapsulate(encapsulationKey).
 // VIOLATION VMALLOC-025: crypto/mlkem keeps its keys in Go memory, #643.
-func OpCipherMlKem768SharedKeyEncapsulateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherMlKem768SharedKeyEncapsulate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	sharedKey, ciphertext, encapsulated := MlKem768Encapsulate(cipherBytesView(prgrm, &inputs[0]), nil)
 	cipherSliceOutput(prgrm, &outputs[0], sharedKey, encapsulated)
 	cipherSliceOutput(prgrm, &outputs[1], ciphertext, encapsulated)
 	outputs[2].BoolSet(prgrm, encapsulated)
 }
 
-// OpCipherMlKem768SharedKeyFromRandomBytesEncapsulateFof is
+// OpCipherMlKem768SharedKeyEncapsulateWithGivenRandomBytes is
 // cipher.MlKem768SharedKeyEncapsulateWithGivenRandomBytes(encapsulationKey, random), for known
 // answer tests only. A random that is not 32 bytes does not encapsulate.
 // VIOLATION VMALLOC-025: crypto/mlkem keeps its keys in Go memory, #643.
-func OpCipherMlKem768SharedKeyFromRandomBytesEncapsulateFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherMlKem768SharedKeyEncapsulateWithGivenRandomBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	random := cipherBytesView(prgrm, &inputs[1])
 	sharedKey, ciphertext, encapsulated := []byte(nil), []byte(nil), false
 	if len(random) == 32 {
@@ -205,9 +205,9 @@ func MlKem768Decapsulate(seed []byte, ciphertext []byte) ([]byte, bool) {
 	return sharedKey, err == nil
 }
 
-// OpCipherMlKem768SharedKeyDecapsulateFof is cipher.MlKem768SharedKeyDecapsulate(seed, ciphertext).
+// OpCipherMlKem768SharedKeyDecapsulate is cipher.MlKem768SharedKeyDecapsulate(seed, ciphertext).
 // VIOLATION VMALLOC-025: crypto/mlkem keeps its keys in Go memory, #643.
-func OpCipherMlKem768SharedKeyDecapsulateFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCipherMlKem768SharedKeyDecapsulate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	sharedKey, decapsulated := MlKem768Decapsulate(cipherBytesView(prgrm, &inputs[0]), cipherBytesView(prgrm, &inputs[1]))
 	cipherSliceOutput(prgrm, &outputs[0], sharedKey, decapsulated)
 	outputs[1].BoolSet(prgrm, decapsulated)

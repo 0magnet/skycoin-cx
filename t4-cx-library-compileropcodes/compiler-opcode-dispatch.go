@@ -9,39 +9,39 @@ import (
 func CompilerOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 958:
-		OpCxCompilerSourceFileAppendFon(prgrm, inputs, outputs)
+		OpCxCompilerAppendSourceFile(prgrm, inputs, outputs)
 	case 959:
-		OpCxCompilerSourceFilesParseFon(prgrm, inputs, outputs)
+		OpCxCompilerParseSourceFiles(prgrm, inputs, outputs)
 	case 960:
-		OpCxCompilerAstErrorCountReadFof(prgrm, inputs, outputs)
+		OpCxAstReadErrorCount(prgrm, inputs, outputs)
 	case 961:
-		OpCxCompilerAstToCxIrImageConvertFon(prgrm, inputs, outputs)
+		OpCxAstConvertToCxIrImage(prgrm, inputs, outputs)
 	case 962:
-		OpCxCompilerSourceFilesCompileFon(prgrm, inputs, outputs)
+		OpCxCompilerCompileSourceFiles(prgrm, inputs, outputs)
 	case 963:
-		OpCxCompilerErrorCountReadFof(prgrm, inputs, outputs)
+		OpCxCompilerReadErrorCount(prgrm, inputs, outputs)
 	case 964:
-		OpCxCompilerErrorTextReadFon(prgrm, inputs, outputs)
+		OpCxCompilerReadErrorText(prgrm, inputs, outputs)
 	case 965:
-		OpCxCompilerErrorSourceLineNumberReadFof(prgrm, inputs, outputs)
+		OpCxCompilerReadErrorSourceLineNumber(prgrm, inputs, outputs)
 	case 966:
-		OpCxAstPackageCountReadFof(prgrm, inputs, outputs)
+		OpCxAstReadPackageCount(prgrm, inputs, outputs)
 	case 967:
-		OpCxAstPackageNameGidReadFof(prgrm, inputs, outputs)
+		OpCxAstPackageReadNameGid(prgrm, inputs, outputs)
 	case 968:
-		OpCxAstPackageFunctionCountReadFof(prgrm, inputs, outputs)
+		OpCxAstPackageReadFunctionCount(prgrm, inputs, outputs)
 	case 969:
-		OpCxAstPackageFunctionReadFon(prgrm, inputs, outputs)
+		OpCxAstPackageReadFunction(prgrm, inputs, outputs)
 	case 970:
-		OpCxAstPackageStructCountReadFof(prgrm, inputs, outputs)
+		OpCxAstPackageReadStructCount(prgrm, inputs, outputs)
 	case 971:
-		OpCxAstPackageStructTypeReadFon(prgrm, inputs, outputs)
+		OpCxAstPackageReadStructType(prgrm, inputs, outputs)
 	case 972:
-		OpCxAstPackageGlobalVariableCountReadFof(prgrm, inputs, outputs)
+		OpCxAstPackageReadGlobalVariableCount(prgrm, inputs, outputs)
 	case 973:
-		OpCxAstPackageGlobalVariableNameGidReadFof(prgrm, inputs, outputs)
+		OpCxAstPackageReadGlobalVariableNameGid(prgrm, inputs, outputs)
 	case 974:
-		OpCxCompilerAstReleaseFon(prgrm, inputs, outputs)
+		OpCxAstRelease(prgrm, inputs, outputs)
 	default:
 		return false
 	}

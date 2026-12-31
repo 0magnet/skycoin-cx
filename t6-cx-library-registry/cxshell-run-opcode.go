@@ -17,11 +17,11 @@ import (
 	"github.com/skycoin/skycoin-cx/t4-cx-runtime-opcodes" // thin: only LibraryLink; registration API, keep
 )
 
-// OpCxshellShellScriptExecuteFon is cxshell.ShellScriptExecute(script str) (exitCode i32, stdout str,
+// OpCxshellShellScriptExecute is cxshell.ShellScriptExecute(script str) (exitCode i32, stdout str,
 // stderr str): runs script with the cxshell builtins on the file backing of
 // prgrm, from its root, with no environment and the clock at 0.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpCxshellShellScriptExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxshellShellScriptExecute(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	if prgrm.ProgramRun.CxIrRunFileSystem == nil {
 		outputs[0].I32Set(prgrm, cxshell.ExitCodeRefused)
 		outputs[1].StrBytesSet(prgrm, nil)

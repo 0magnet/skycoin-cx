@@ -15,8 +15,8 @@ package opcodetable
 // OpcodeDefinitionTable. Read only.
 var LibraryFunctionDefinitionTable = [...]LibraryFunctionDefinition{
 	// library, number, name, handler, inputs, outputs
-	{LibraryCodeOsproc, 1, "osproc.CommandExecuteWithJoinedOutput", "fileopcodes.OpOsprocCommandWithJoinedOutputExecuteFon", "str i32 i32 str", "i32 i32 str"},
-	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecute", "registry.OpCxshellShellScriptExecuteFon", "str", "i32 str str"},
+	{LibraryCodeOsproc, 1, "osproc.CommandExecuteWithJoinedOutput", "fileopcodes.OpOsprocCommandExecuteWithJoinedOutput", "str i32 i32 str", "i32 i32 str"},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecute", "registry.OpCxshellShellScriptExecute", "str", "i32 str str"},
 }
 
 // LibraryFunctionDefinition is one row of LibraryFunctionDefinitionTable.

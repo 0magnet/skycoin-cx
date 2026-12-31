@@ -11,123 +11,123 @@ import (
 func FileOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 820:
-		OpOsWorkingDirectoryPathReadFof(prgrm, inputs, outputs)
+		OpOsWorkingDirectoryReadPath(prgrm, inputs, outputs)
 	case 821:
-		OpOsFileAccessLogEnabledSetFon(prgrm, inputs, outputs)
+		OpOsFileAccessLogSetEnabled(prgrm, inputs, outputs)
 	case 822:
-		OpOsFileWithReadAccessOpenFon(prgrm, inputs, outputs)
+		OpOsFileOpenWithReadAccess(prgrm, inputs, outputs)
 	case 823:
-		OpOsFileCreateFon(prgrm, inputs, outputs)
+		OpOsFileCreate(prgrm, inputs, outputs)
 	case 824:
-		OpOsFileDescriptorCloseFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorClose(prgrm, inputs, outputs)
 	case 825:
-		OpOsFileDescriptorOffsetSetFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorSetOffset(prgrm, inputs, outputs)
 	case 826:
-		OpOsFileDescriptorStringWithByteCountReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadByteCountAndString(prgrm, inputs, outputs)
 	case 827:
-		OpOsFileDescriptorF64ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadF64(prgrm, inputs, outputs)
 	case 828:
-		OpOsFileDescriptorF32ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadF32(prgrm, inputs, outputs)
 	case 829:
-		OpOsFileDescriptorUi64ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi64(prgrm, inputs, outputs)
 	case 830:
-		OpOsFileDescriptorUi32ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi32(prgrm, inputs, outputs)
 	case 831:
-		OpOsFileDescriptorUi16ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi16(prgrm, inputs, outputs)
 	case 832:
-		OpOsFileDescriptorUi8ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi8(prgrm, inputs, outputs)
 	case 833:
-		OpOsFileDescriptorI64ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI64(prgrm, inputs, outputs)
 	case 834:
-		OpOsFileDescriptorI32ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI32(prgrm, inputs, outputs)
 	case 835:
-		OpOsFileDescriptorI16ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI16(prgrm, inputs, outputs)
 	case 836:
-		OpOsFileDescriptorI8ReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI8(prgrm, inputs, outputs)
 	case 837:
-		OpOsFileDescriptorBoolReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadBool(prgrm, inputs, outputs)
 	case 838:
-		OpOsFileDescriptorF64SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadF64Slice(prgrm, inputs, outputs)
 	case 839:
-		OpOsFileDescriptorF32SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadF32Slice(prgrm, inputs, outputs)
 	case 840:
-		OpOsFileDescriptorUi64SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi64Slice(prgrm, inputs, outputs)
 	case 841:
-		OpOsFileDescriptorUi32SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi32Slice(prgrm, inputs, outputs)
 	case 842:
-		OpOsFileDescriptorUi16SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi16Slice(prgrm, inputs, outputs)
 	case 843:
-		OpOsFileDescriptorUi8SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadUi8Slice(prgrm, inputs, outputs)
 	case 844:
-		OpOsFileDescriptorI64SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI64Slice(prgrm, inputs, outputs)
 	case 845:
-		OpOsFileDescriptorI32SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI32Slice(prgrm, inputs, outputs)
 	case 846:
-		OpOsFileDescriptorI16SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI16Slice(prgrm, inputs, outputs)
 	case 847:
-		OpOsFileDescriptorI8SliceReadFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorReadI8Slice(prgrm, inputs, outputs)
 	case 848:
-		OpOsFileTextReadFof(prgrm, inputs, outputs)
+		OpOsFileReadAllText(prgrm, inputs, outputs)
 	case 849:
-		OpOsFileDescriptorStringWithByteCountWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteByteCountAndString(prgrm, inputs, outputs)
 	case 850:
-		OpOsFileDescriptorF64WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteF64(prgrm, inputs, outputs)
 	case 851:
-		OpOsFileDescriptorF32WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteF32(prgrm, inputs, outputs)
 	case 852:
-		OpOsFileDescriptorUi64WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi64(prgrm, inputs, outputs)
 	case 853:
-		OpOsFileDescriptorUi32WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi32(prgrm, inputs, outputs)
 	case 854:
-		OpOsFileDescriptorUi16WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi16(prgrm, inputs, outputs)
 	case 855:
-		OpOsFileDescriptorUi8WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi8(prgrm, inputs, outputs)
 	case 856:
-		OpOsFileDescriptorI64WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI64(prgrm, inputs, outputs)
 	case 857:
-		OpOsFileDescriptorI32WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI32(prgrm, inputs, outputs)
 	case 858:
-		OpOsFileDescriptorI16WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI16(prgrm, inputs, outputs)
 	case 859:
-		OpOsFileDescriptorI8WriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI8(prgrm, inputs, outputs)
 	case 860:
-		OpOsFileDescriptorBoolWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteBool(prgrm, inputs, outputs)
 	case 861:
-		OpOsFileDescriptorF64SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteF64Slice(prgrm, inputs, outputs)
 	case 862:
-		OpOsFileDescriptorF32SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteF32Slice(prgrm, inputs, outputs)
 	case 863:
-		OpOsFileDescriptorUi64SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi64Slice(prgrm, inputs, outputs)
 	case 864:
-		OpOsFileDescriptorUi32SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi32Slice(prgrm, inputs, outputs)
 	case 865:
-		OpOsFileDescriptorUi16SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi16Slice(prgrm, inputs, outputs)
 	case 866:
-		OpOsFileDescriptorUi8SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteUi8Slice(prgrm, inputs, outputs)
 	case 867:
-		OpOsFileDescriptorI64SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI64Slice(prgrm, inputs, outputs)
 	case 868:
-		OpOsFileDescriptorI32SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI32Slice(prgrm, inputs, outputs)
 	case 869:
-		OpOsFileDescriptorI16SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI16Slice(prgrm, inputs, outputs)
 	case 870:
-		OpOsFileDescriptorI8SliceWriteFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorWriteI8Slice(prgrm, inputs, outputs)
 	case 871:
 		OpStartProfile(prgrm, inputs, outputs)
 	case 872:
 		OpStopProfile(prgrm, inputs, outputs)
 	case 873:
-		OpOsFileWithReadWriteAccessOpenFon(prgrm, inputs, outputs)
+		OpOsFileOpenWithReadWriteAccess(prgrm, inputs, outputs)
 	case 874:
-		OpOsFileDescriptorSyncFon(prgrm, inputs, outputs)
+		OpOsFileDescriptorSyncWrittenBytesToDisk(prgrm, inputs, outputs)
 	case 875:
-		OpOsFileRemoveFon(prgrm, inputs, outputs)
+		OpOsFileRemove(prgrm, inputs, outputs)
 	case 975:
-		OpOsDirectoryTreeCreateFon(prgrm, inputs, outputs)
+		OpOsDirectoryCreateWithParents(prgrm, inputs, outputs)
 	case 976:
-		OpOsDirectoryTreeRemoveFon(prgrm, inputs, outputs)
+		OpOsDirectoryRemoveWithContents(prgrm, inputs, outputs)
 	case 977:
-		OpOsDirectoryEntryNamesReadFof(prgrm, inputs, outputs)
+		OpOsDirectoryReadEntryNames(prgrm, inputs, outputs)
 	case 1053:
 		OpHostAbiOsFileOpenWithReadAccess(prgrm, inputs, outputs)
 	case 1054:

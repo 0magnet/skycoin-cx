@@ -335,7 +335,7 @@ The text of a removed place says what was wrong before.
 | HOST-059 | `t1-cx-runtime-profiling/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
 | HOST-060 | `t1-cx-runtime-profiling/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
 | HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
-| HOST-106 | `t5-cx-library-core/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.ProgramExitWithCode ends the process, needs the exit code in the result of the run | limits | removed |
+| HOST-106 | `t5-cx-library-core/os-exit-opcode.go` `OpOsProgramExitWithCode` | os.ProgramExitWithCode ends the process, needs the exit code in the result of the run | limits | removed |
 | HOST-116 | `t5-cx-library-fileopcodes/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
 | HOST-119 | `t5-cx-library-fileopcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
 | HOST-122 | `t5-cx-library-fileopcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |
@@ -381,7 +381,7 @@ The text of a removed place says what was wrong before.
 | HOST-067 | `t3-cx-compiler-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
 | HOST-089 | `t3-cx-core-ast/runtime-error-record.go` `runtimeErrorRecordSet` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
 | HOST-115 | `t4-cx-runtime-printer/vm-stop-print.go` `VmErrorPrint` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
-| HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsWorkingDirectoryPathReadFof` | adds the path separator of the host, needs always a slash | equal runs | open |
+| HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsWorkingDirectoryReadPath` | adds the path separator of the host, needs always a slash | equal runs | open |
 | HOST-118 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
 | HOST-120 | `t5-cx-library-fileopcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |
 | HOST-136 | `t6-cx-compiler-parsing/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | removed |

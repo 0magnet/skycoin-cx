@@ -11,25 +11,25 @@ import (
 func coreOpcodeDispatchTerminal(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 876:
-		OpOsCommandLineArgumentCountReadFof(prgrm, inputs, outputs)
+		OpOsCommandLineReadArgumentCount(prgrm, inputs, outputs)
 	case 877:
-		OpOsCommandLineArgumentBytesReadFon(prgrm, inputs, outputs)
+		OpOsCommandLineReadArgumentBytes(prgrm, inputs, outputs)
 	case 878:
-		OpOsStandardInputLineReadFon(prgrm, inputs, outputs)
+		OpOsStandardInputReadLine(prgrm, inputs, outputs)
 	case 1007:
-		OpOsTerminalWindowSizeReadFof(prgrm, inputs, outputs)
+		OpOsTerminalReadWindowSize(prgrm, inputs, outputs)
 	case 1008:
-		OpOsTerminalScreenClearFon(prgrm, inputs, outputs)
+		OpOsTerminalClearScreen(prgrm, inputs, outputs)
 	case 1009:
-		OpOsTerminalCursorMoveFon(prgrm, inputs, outputs)
+		OpOsTerminalMoveCursor(prgrm, inputs, outputs)
 	case 1010:
-		OpOsTerminalCursorVisibilitySetFon(prgrm, inputs, outputs)
+		OpOsTerminalSetCursorVisible(prgrm, inputs, outputs)
 	case 1011:
-		OpOsTerminalTextStyleSetFon(prgrm, inputs, outputs)
+		OpOsTerminalSetTextStyle(prgrm, inputs, outputs)
 	case 1012:
-		OpOsTerminalRawInputModeSetFon(prgrm, inputs, outputs)
+		OpOsTerminalSetRawInputMode(prgrm, inputs, outputs)
 	case 1013:
-		OpOsTerminalPressedKeyCodeReadFon(prgrm, inputs, outputs)
+		OpOsTerminalReadPressedKeyCode(prgrm, inputs, outputs)
 	default:
 		return false
 	}

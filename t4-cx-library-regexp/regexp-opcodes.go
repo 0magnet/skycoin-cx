@@ -39,8 +39,8 @@ func expOffset(cxValue ast.CXValue) valuetypes.CxMemoryAddress {
 	return cxValue.Offset
 }
 
-// regexpCompile is a helper function for `OpRegexpRegularExpressionWithRunFaultCompileFon` and
-// `OpRegexpRegularExpressionWithErrorTextCompileFon`. It writes the CX structure `regexp.Regexp` and compiles
+// regexpCompile is a helper function for `OpRegexpRegularExpressionCompileOrExitProgram` and
+// `OpRegexpRegularExpressionCompileOrReturnErrorText`. It writes the CX structure `regexp.Regexp` and compiles
 // its expression once, interned in LibraryPool.
 // GCREACH: allocates the expression str, which adds to the GC pressure,
 // see docs/GarbageCollector.md.
@@ -70,8 +70,8 @@ func regexpCompile(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 	return nil
 }
 
-// OpRegexpRegularExpressionWithRunFaultCompileFon is a wrapper for golang's `regexp`'s `MustCompile`.
-func OpRegexpRegularExpressionWithRunFaultCompileFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+// OpRegexpRegularExpressionCompileOrExitProgram is a wrapper for golang's `regexp`'s `MustCompile`.
+func OpRegexpRegularExpressionCompileOrExitProgram(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	err := regexpCompile(prgrm, inputs, outputs)
 
 	if err != nil {
@@ -94,9 +94,9 @@ func regexpStderrWrite(prgrm *ast.CXProgram, text string) {
 	}
 }
 
-// OpRegexpRegularExpressionWithErrorTextCompileFon is a wrapper for golang's `regexp`'s `Compile`. Its second
+// OpRegexpRegularExpressionCompileOrReturnErrorText is a wrapper for golang's `regexp`'s `Compile`. Its second
 // output is the text of the error, empty on success.
-func OpRegexpRegularExpressionWithErrorTextCompileFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpRegexpRegularExpressionCompileOrReturnErrorText(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	err := regexpCompile(prgrm, inputs, outputs)
 	if prgrm.RuntimeFaultRaised() {
 		return
@@ -110,9 +110,9 @@ func OpRegexpRegularExpressionWithErrorTextCompileFon(prgrm *ast.CXProgram, inpu
 	outputs[1].StrBytesSet(prgrm, errText)
 }
 
-// OpRegexpFirstMatchTextFindFof is a wrapper for golang's `regexp`'s `Find`.
+// OpRegexpFindFirstMatchText is a wrapper for golang's `regexp`'s `Find`.
 // VIOLATION VMALLOC-017: compiles and matches with the Go regexp package, #407.
-func OpRegexpFirstMatchTextFindFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpRegexpFindFirstMatchText(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	exp := valuetypes.StrBytesRead(prgrm.Memory, expOffset(inputs[0]))
 	library := LibraryStateOf(prgrm)
 	expression, found := library.LibraryPool.StringPoolFind(exp)

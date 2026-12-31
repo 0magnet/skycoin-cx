@@ -83,11 +83,11 @@ func osWriteEncoded(prgrm *ast.CXProgram, resource int32, encoded []byte) bool {
 	return osFileWrite(prgrm, resource, encoded)
 }
 
-func OpOsFileAccessLogEnabledSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileAccessLogSetEnabled(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramFileLogEnable(inputs[0].BoolGet(prgrm))
 }
 
-func OpOsFileTextReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileReadAllText(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	commandResult, read := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandFileReadWholeMakeFof)
 	if read {
 		outputs[0].StrBytesSet(prgrm, commandResult.HostCommandResultBytes)
@@ -96,52 +96,52 @@ func OpOsFileTextReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []a
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileWithReadAccessOpenFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileOpenWithReadAccess(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeRead))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileCreate(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeCreate))
 }
 
-// OpOsFileWithReadWriteAccessOpenFon is os.FileOpenWithReadWriteAccess(path str) (fileDescriptor i32): the file at
+// OpOsFileOpenWithReadWriteAccess is os.FileOpenWithReadWriteAccess(path str) (fileDescriptor i32): the file at
 // path opened for reading and writing, created when it does not exist, or -1.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileWithReadWriteAccessOpenFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileOpenWithReadWriteAccess(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, osFileOpen(prgrm, &inputs[0], hostcommand.HostCommandFileOpenModeReadWrite))
 }
 
-// OpOsFileRemoveFon is os.FileRemove(path str) (removed bool): removes the file or empty
+// OpOsFileRemove is os.FileRemove(path str) (removed bool): removes the file or empty
 // directory at path inside the sandbox.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileRemove(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	_, removed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandFileRemoveMakeFof)
 	outputs[0].BoolSet(prgrm, removed)
 }
 
-// OpOsDirectoryTreeCreateFon is os.DirectoryCreateWithParents(path str) (created bool): creates
+// OpOsDirectoryCreateWithParents is os.DirectoryCreateWithParents(path str) (created bool): creates
 // the directory at path and the missing directories above it inside the
 // sandbox, true as well when it exists.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsDirectoryTreeCreateFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsDirectoryCreateWithParents(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	_, created := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandDirectoryTreeCreateMakeFof)
 	outputs[0].BoolSet(prgrm, created)
 }
 
-// OpOsDirectoryTreeRemoveFon is os.DirectoryRemoveWithContents(path str) (removed bool): removes
+// OpOsDirectoryRemoveWithContents is os.DirectoryRemoveWithContents(path str) (removed bool): removes
 // the file or directory at path and everything below it inside the sandbox.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsDirectoryTreeRemoveFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsDirectoryRemoveWithContents(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	_, removed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandDirectoryTreeRemoveMakeFof)
 	outputs[0].BoolSet(prgrm, removed)
 }
 
-// OpOsDirectoryEntryNamesReadFof is os.DirectoryReadEntryNames(path str) (names str, listed bool):
+// OpOsDirectoryReadEntryNames is os.DirectoryReadEntryNames(path str) (names str, listed bool):
 // the entry names of the directory at path inside the sandbox, sorted, each
 // on its own line, with '/' after the name of a directory.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsDirectoryEntryNamesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsDirectoryReadEntryNames(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var text []byte
 	commandResult, listed := osFilePathCommandRun(prgrm, &inputs[0], hostcommand.HostCommandDirectoryEntriesReadMakeFof)
 	if listed {
@@ -151,19 +151,19 @@ func OpOsDirectoryEntryNamesReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 	outputs[1].BoolSet(prgrm, listed)
 }
 
-func OpOsFileDescriptorCloseFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorClose(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileCloseMakeFof(int64(inputs[0].I32Get(prgrm)))
 	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).HostCommandResultCode == 0)
 }
 
-// OpOsFileDescriptorSyncFon is os.FileDescriptorSyncWrittenBytesToDisk(fileDescriptor i32) (synced bool): commits what was written to
+// OpOsFileDescriptorSyncWrittenBytesToDisk is os.FileDescriptorSyncWrittenBytesToDisk(fileDescriptor i32) (synced bool): commits what was written to
 // the file of fileDescriptor to stable storage.
-func OpOsFileDescriptorSyncFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorSyncWrittenBytesToDisk(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSyncMakeFof(int64(inputs[0].I32Get(prgrm)))
 	outputs[0].BoolSet(prgrm, osFileCommandRun(prgrm).HostCommandResultCode == 0)
 }
 
-func OpOsFileDescriptorOffsetSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorSetOffset(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandFileSeekMakeFof(int64(inputs[0].I32Get(prgrm)), inputs[1].I64Get(prgrm), int64(inputs[2].I32Get(prgrm)))
 	position := int64(-1)
 	if commandResult := osFileCommandRun(prgrm); commandResult.HostCommandResultCode == 0 {
@@ -172,9 +172,9 @@ func OpOsFileDescriptorOffsetSetFon(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 	outputs[0].I64Set(prgrm, position)
 }
 
-// OpOsFileDescriptorStringWithByteCountReadFon reads a ui64 length and then that many bytes.
+// OpOsFileDescriptorReadByteCountAndString reads a ui64 length and then that many bytes.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorStringWithByteCountReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadByteCountAndString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var strBytes []byte
 	resource := inputs[0].I32Get(prgrm)
 	sizeHeaderBytes, read := osFileRead(prgrm, resource, 8)
@@ -189,7 +189,7 @@ func OpOsFileDescriptorStringWithByteCountReadFon(prgrm *ast.CXProgram, inputs [
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF64ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadF64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedFloat float64
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 8)
 	if read {
@@ -200,7 +200,7 @@ func OpOsFileDescriptorF64ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF32ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadF32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedFloat float32
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 4)
 	if read {
@@ -211,7 +211,7 @@ func OpOsFileDescriptorF32ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi64ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedUint uint64
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 8)
 	if read {
@@ -222,7 +222,7 @@ func OpOsFileDescriptorUi64ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi32ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedUint uint32
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 4)
 	if read {
@@ -233,7 +233,7 @@ func OpOsFileDescriptorUi32ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi16ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedUint uint16
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 2)
 	if read {
@@ -244,7 +244,7 @@ func OpOsFileDescriptorUi16ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi8ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedUint uint8
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 1)
 	if read {
@@ -255,7 +255,7 @@ func OpOsFileDescriptorUi8ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI64ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedInt int64
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 8)
 	if read {
@@ -266,7 +266,7 @@ func OpOsFileDescriptorI64ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI32ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedInt int32
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 4)
 	if read {
@@ -277,7 +277,7 @@ func OpOsFileDescriptorI32ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI16ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedInt int16
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 2)
 	if read {
@@ -288,7 +288,7 @@ func OpOsFileDescriptorI16ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, ou
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI8ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var decodedInt int8
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 1)
 	if read {
@@ -299,7 +299,7 @@ func OpOsFileDescriptorI8ReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, out
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorBoolReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadBool(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var fileBool bool
 	content, read := osFileRead(prgrm, inputs[0].I32Get(prgrm), 1)
 	if read {
@@ -309,10 +309,10 @@ func OpOsFileDescriptorBoolReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, o
 	outputs[1].BoolSet(prgrm, read)
 }
 
-// OpOsFileDescriptorStringWithByteCountWriteFon writes the length of the str as a ui64 and then its bytes,
+// OpOsFileDescriptorWriteByteCountAndString writes the length of the str as a ui64 and then its bytes,
 // two writes as binary.Write made them before commands.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorStringWithByteCountWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteByteCountAndString(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	resource := inputs[0].I32Get(prgrm)
 	strBytes := inputs[1].StrBytesGet(prgrm)
 	written := osWriteEncoded(prgrm, resource, binary.LittleEndian.AppendUint64(osWriteBuffer(prgrm), uint64(len(strBytes)))) && osFileWrite(prgrm, resource, strBytes)
@@ -320,57 +320,57 @@ func OpOsFileDescriptorStringWithByteCountWriteFon(prgrm *ast.CXProgram, inputs 
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF64WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteF64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint64(osWriteBuffer(prgrm), math.Float64bits(inputs[1].F64Get(prgrm)))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF32WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteF32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint32(osWriteBuffer(prgrm), math.Float32bits(inputs[1].F32Get(prgrm)))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi64WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint64(osWriteBuffer(prgrm), inputs[1].UI64Get(prgrm))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi32WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint32(osWriteBuffer(prgrm), uint32(inputs[1].I32Get(prgrm)))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi16WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint16(osWriteBuffer(prgrm), inputs[1].UI16Get(prgrm))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi8WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), append(osWriteBuffer(prgrm), inputs[1].UI8Get(prgrm))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI64WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI64(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint64(osWriteBuffer(prgrm), uint64(inputs[1].I64Get(prgrm)))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI32WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI32(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint32(osWriteBuffer(prgrm), uint32(inputs[1].I32Get(prgrm)))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI16WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI16(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), binary.LittleEndian.AppendUint16(osWriteBuffer(prgrm), uint16(inputs[1].I16Get(prgrm)))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI8WriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI8(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].BoolSet(prgrm, osWriteEncoded(prgrm, inputs[0].I32Get(prgrm), append(osWriteBuffer(prgrm), byte(inputs[1].I8Get(prgrm)))))
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorBoolWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteBool(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	var boolByte byte
 	if inputs[1].BoolGet(prgrm) {
 		boolByte = 1
@@ -461,7 +461,7 @@ func osSliceRead(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVal
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF64SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadF64Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 8, osReadF64Decode)
 }
 
@@ -470,7 +470,7 @@ func osReadF64Decode(elements []byte, offset valuetypes.CxMemoryAddress, content
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF32SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadF32Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 4, osReadF32Decode)
 }
 
@@ -479,7 +479,7 @@ func osReadF32Decode(elements []byte, offset valuetypes.CxMemoryAddress, content
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi64SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi64Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 8, osReadUI64Decode)
 }
 
@@ -488,7 +488,7 @@ func osReadUI64Decode(elements []byte, offset valuetypes.CxMemoryAddress, conten
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi32SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi32Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 4, osReadUI32Decode)
 }
 
@@ -497,7 +497,7 @@ func osReadUI32Decode(elements []byte, offset valuetypes.CxMemoryAddress, conten
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi16SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi16Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 2, osReadUI16Decode)
 }
 
@@ -506,7 +506,7 @@ func osReadUI16Decode(elements []byte, offset valuetypes.CxMemoryAddress, conten
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi8SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadUi8Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 1, osReadUI8Decode)
 }
 
@@ -515,7 +515,7 @@ func osReadUI8Decode(elements []byte, offset valuetypes.CxMemoryAddress, content
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI64SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI64Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 8, osReadI64Decode)
 }
 
@@ -524,7 +524,7 @@ func osReadI64Decode(elements []byte, offset valuetypes.CxMemoryAddress, content
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI32SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI32Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 4, osReadI32Decode)
 }
 
@@ -533,7 +533,7 @@ func osReadI32Decode(elements []byte, offset valuetypes.CxMemoryAddress, content
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI16SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI16Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 2, osReadI16Decode)
 }
 
@@ -542,7 +542,7 @@ func osReadI16Decode(elements []byte, offset valuetypes.CxMemoryAddress, content
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI8SliceReadFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorReadI8Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceRead(prgrm, inputs, outputs, 1, osReadI8Decode)
 }
 
@@ -564,60 +564,60 @@ func osSliceWrite(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF64SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteF64Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 8)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorF32SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteF32Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 4)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi64SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi64Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 8)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi32SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi32Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 4)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi16SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi16Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 2)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorUi8SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteUi8Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 1)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI64SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI64Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 8)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI32SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI32Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 4)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI16SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI16Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 2)
 }
 
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsFileDescriptorI8SliceWriteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsFileDescriptorWriteI8Slice(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	osSliceWrite(prgrm, inputs, outputs, 1)
 }
 
-// OpOsWorkingDirectoryPathReadFof is os.WorkingDirectoryReadPath() (dir str): the working
+// OpOsWorkingDirectoryReadPath is os.WorkingDirectoryReadPath() (dir str): the working
 // directory the file system backing gives, ending in the path separator, or
 // the empty str when it has none, as the ram disk.
 // VIOLATION HOST-117: E, adds the path separator of the host, needs always a slash.
-func OpOsWorkingDirectoryPathReadFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsWorkingDirectoryReadPath(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	prgrm.ProgramRun.CxIrRunOsLibrary.OsLibraryCommand = hostcommand.HostCommandWorkingDirectoryReadMakeFof()
 	dir := osFileCommandRun(prgrm).HostCommandResultBytes
 	separator := osPathSeparator[:]

@@ -63,7 +63,7 @@ var libraryDispatchFiles = map[int]string{
 // opcodeGroupOfCoreHandler returns the group of a handler of t5-cx-library-core, which has the
 // time opcodes and the end of a run beside the terminal opcodes.
 func opcodeGroupOfCoreHandler(function string) OpcodeGroup {
-	if strings.HasPrefix(function, "OpTime") || function == "OpOsCxIrRunExitFon" {
+	if strings.HasPrefix(function, "OpTime") || function == "OpOsProgramExitWithCode" {
 		return OpcodeGroupOsWithoutFiles
 	}
 	return OpcodeGroupTerminal

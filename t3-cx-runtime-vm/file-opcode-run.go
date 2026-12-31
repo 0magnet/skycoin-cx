@@ -67,7 +67,7 @@ func (machine *CxIrVirtualMachine) fileOpcodeRun(op ir.CxIrOpcode, memory []byte
 		valuetypes.I32Write(memory, valuetypes.CxMemoryAddress(offset+pointer), opened)
 	case ir.OpcodeFileReadAllText:
 		// A failed read leaves the str output as the lowering copied it in,
-		// the value the variable had, as OpOsFileTextReadFof leaves it.
+		// the value the variable had, as OpOsFileReadAllText leaves it.
 		path, cleaned, stop := machine.filePath(memory, offset)
 		if stop != stopSlow {
 			return stop

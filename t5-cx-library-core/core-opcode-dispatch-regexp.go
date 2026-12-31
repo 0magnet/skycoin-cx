@@ -14,11 +14,11 @@ import (
 func coreOpcodeDispatchRegexp(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 203:
-		regexp.OpRegexpRegularExpressionWithErrorTextCompileFon(prgrm, inputs, outputs)
+		regexp.OpRegexpRegularExpressionCompileOrReturnErrorText(prgrm, inputs, outputs)
 	case 204:
-		regexp.OpRegexpRegularExpressionWithRunFaultCompileFon(prgrm, inputs, outputs)
+		regexp.OpRegexpRegularExpressionCompileOrExitProgram(prgrm, inputs, outputs)
 	case 205:
-		regexp.OpRegexpFirstMatchTextFindFof(prgrm, inputs, outputs)
+		regexp.OpRegexpFindFirstMatchText(prgrm, inputs, outputs)
 	default:
 		return false
 	}

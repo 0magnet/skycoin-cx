@@ -19,14 +19,14 @@ func cxValueBytes(prgrm *ast.CXProgram, cxValue *ast.CXValue) []byte {
 	return prgrm.Memory[cxValue.Offset:end]
 }
 
-func OpCxTypeEncodedSizeInBytesComputeFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxTypeComputeEncodedSizeInBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.ReflectTableTypeEncodedSizeInBytesReadFof(prgrm.ProgramReflectTableOf().ReflectTableBytes, inputs[0].I64Get(prgrm)))
 }
 
-func OpCxValueToBytesEncodeFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxValueEncodeToBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.ValueEncode(prgrm.ProgramReflectTableOf().ReflectTableBytes, prgrm.Memory, cxValueBytes(prgrm, &inputs[0]), inputs[1].I64Get(prgrm), cxValueBytes(prgrm, &inputs[2])))
 }
 
-func OpCxValueFromBytesDecodeFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpCxValueDecodeFromBytes(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	outputs[0].I32Set(prgrm, reflecttable.ValueDecode(prgrm.ProgramReflectTableOf().ReflectTableBytes, prgrm.Memory, cxValueBytes(prgrm, &inputs[0]), cxValueBytes(prgrm, &inputs[1]), inputs[2].I64Get(prgrm)))
 }

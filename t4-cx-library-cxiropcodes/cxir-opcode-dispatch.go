@@ -9,75 +9,75 @@ import (
 func CxirOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 923:
-		OpCxIrImageRunningReadFof(prgrm, inputs, outputs)
+		OpCxIrRunReadImageGid(prgrm, inputs, outputs)
 	case 924:
-		OpCxIrImageCreateFon(prgrm, inputs, outputs)
+		OpCxIrImageCreate(prgrm, inputs, outputs)
 	case 925:
-		OpCxIrImageFunctionCountReadFof(prgrm, inputs, outputs)
+		OpCxIrImageReadFunctionCount(prgrm, inputs, outputs)
 	case 926:
-		OpCxIrImageMainFunctionIndexReadFof(prgrm, inputs, outputs)
+		OpCxIrImageReadMainFunctionIndex(prgrm, inputs, outputs)
 	case 927:
-		OpCxIrImageInitializationFunctionIndexReadFof(prgrm, inputs, outputs)
+		OpCxIrImageReadInitializationFunctionIndex(prgrm, inputs, outputs)
 	case 928:
-		OpCxIrImageStackSizeInBytesReadFof(prgrm, inputs, outputs)
+		OpCxIrImageReadStackSizeInBytes(prgrm, inputs, outputs)
 	case 929:
-		OpCxIrImageInitialMemoryStartAddressReadFof(prgrm, inputs, outputs)
+		OpCxIrImageReadInitialMemoryStartAddress(prgrm, inputs, outputs)
 	case 930:
-		OpCxIrImageInitialMemoryBytesReadFon(prgrm, inputs, outputs)
+		OpCxIrImageReadInitialMemoryBytes(prgrm, inputs, outputs)
 	case 931:
-		OpCxIrImageInitialMemoryBytesWriteFon(prgrm, inputs, outputs)
+		OpCxIrImageWriteInitialMemoryBytes(prgrm, inputs, outputs)
 	case 932:
-		OpCxIrImageToFileBytesEncodeFon(prgrm, inputs, outputs)
+		OpCxIrImageEncodeToFileBytes(prgrm, inputs, outputs)
 	case 933:
-		OpCxIrImageFromFileBytesDecodeFon(prgrm, inputs, outputs)
+		OpCxIrImageDecodeFromFileBytes(prgrm, inputs, outputs)
 	case 934:
-		OpCxIrImageExecuteFon(prgrm, inputs, outputs)
+		OpCxIrImageExecute(prgrm, inputs, outputs)
 	case 935:
-		OpCxIrFunctionNameGidReadFof(prgrm, inputs, outputs)
+		OpCxIrFunctionReadNameGid(prgrm, inputs, outputs)
 	case 936:
-		OpCxIrFunctionFrameSizeInBytesReadFof(prgrm, inputs, outputs)
+		OpCxIrFunctionReadFrameSizeInBytes(prgrm, inputs, outputs)
 	case 937:
-		OpCxIrFunctionInputCountReadFof(prgrm, inputs, outputs)
+		OpCxIrFunctionReadInputCount(prgrm, inputs, outputs)
 	case 938:
-		OpCxIrFunctionInputSlotReadFon(prgrm, inputs, outputs)
+		OpCxIrFunctionReadInputSlot(prgrm, inputs, outputs)
 	case 939:
-		OpCxIrFunctionOutputCountReadFof(prgrm, inputs, outputs)
+		OpCxIrFunctionReadOutputCount(prgrm, inputs, outputs)
 	case 940:
-		OpCxIrFunctionOutputSlotReadFon(prgrm, inputs, outputs)
+		OpCxIrFunctionReadOutputSlot(prgrm, inputs, outputs)
 	case 941:
-		OpCxIrFunctionLocalVariableCountReadFof(prgrm, inputs, outputs)
+		OpCxIrFunctionReadLocalVariableCount(prgrm, inputs, outputs)
 	case 942:
-		OpCxIrFunctionLocalVariableReadFon(prgrm, inputs, outputs)
+		OpCxIrFunctionReadLocalVariable(prgrm, inputs, outputs)
 	case 943:
-		OpCxIrFunctionAppendFon(prgrm, inputs, outputs)
+		OpCxIrImageAppendFunction(prgrm, inputs, outputs)
 	case 944:
-		OpCxIrFunctionInstructionCountReadFof(prgrm, inputs, outputs)
+		OpCxIrFunctionReadInstructionCount(prgrm, inputs, outputs)
 	case 945:
-		OpCxIrFunctionInstructionReadFon(prgrm, inputs, outputs)
+		OpCxIrFunctionReadInstruction(prgrm, inputs, outputs)
 	case 946:
-		OpCxIrFunctionInstructionWriteFon(prgrm, inputs, outputs)
+		OpCxIrFunctionWriteInstruction(prgrm, inputs, outputs)
 	case 947:
-		OpCxIrFunctionInstructionAppendFon(prgrm, inputs, outputs)
+		OpCxIrFunctionAppendInstruction(prgrm, inputs, outputs)
 	case 948:
-		OpCxIrOpcodeNameGidReadFof(prgrm, inputs, outputs)
+		OpCxIrOpcodeReadNameGid(prgrm, inputs, outputs)
 	case 949:
-		OpCxIrOpcodeByNameFindFof(prgrm, inputs, outputs)
+		OpCxIrOpcodeFindByNameGid(prgrm, inputs, outputs)
 	case 950:
-		OpCxIrOpcodeLibraryRequiredCheckFof(prgrm, inputs, outputs)
+		OpCxIrOpcodeCheckNeedsLibraryEnabled(prgrm, inputs, outputs)
 	case 951:
-		OpCxIrFunctionSourceLineAtProgramCounterReadFon(prgrm, inputs, outputs)
+		OpCxIrFunctionReadSourceLineAtProgramCounter(prgrm, inputs, outputs)
 	case 952:
-		OpCxIrImageSourceFileNameGidReadFof(prgrm, inputs, outputs)
+		OpCxIrImageReadSourceFileNameGid(prgrm, inputs, outputs)
 	case 953:
-		OpCxIrImageMainFunctionIndexSetFon(prgrm, inputs, outputs)
+		OpCxIrImageSetMainFunctionIndex(prgrm, inputs, outputs)
 	case 954:
-		OpCxIrImageLocalVariableNameGidReadFof(prgrm, inputs, outputs)
+		OpCxIrImageReadLocalVariableNameGid(prgrm, inputs, outputs)
 	case 955:
-		OpCxStringPoolTextAppendFon(prgrm, inputs, outputs)
+		OpCxStringPoolAppendText(prgrm, inputs, outputs)
 	case 956:
-		OpCxStringPoolTextReadFon(prgrm, inputs, outputs)
+		OpCxStringPoolReadText(prgrm, inputs, outputs)
 	case 957:
-		OpCxIrImageReleaseFon(prgrm, inputs, outputs)
+		OpCxIrImageRelease(prgrm, inputs, outputs)
 	default:
 		return false
 	}

@@ -9,39 +9,39 @@ import (
 func NetOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 805:
-		OpNetSocketEventBatchUpdateFon(prgrm, inputs, outputs)
+		OpNetSocketsSendQueuedBytesAndCollectEvents(prgrm, inputs, outputs)
 	case 806:
-		OpNetSocketEventUnreadCountReadFof(prgrm, inputs, outputs)
+		OpNetSocketEventBatchCountUnreadEvents(prgrm, inputs, outputs)
 	case 807:
-		OpNetSocketEventNextReadFon(prgrm, inputs, outputs)
+		OpNetSocketEventBatchReadNextEvent(prgrm, inputs, outputs)
 	case 808:
-		OpNetSocketEventBatchTimeInMillisecondsReadFof(prgrm, inputs, outputs)
+		OpNetSocketEventBatchReadTimeInMilliseconds(prgrm, inputs, outputs)
 	case 809:
-		OpNetSocketEventBytesReadFon(prgrm, inputs, outputs)
+		OpNetSocketEventReadBytes(prgrm, inputs, outputs)
 	case 810:
-		OpNetSocketSendQueueBytesAppendFon(prgrm, inputs, outputs)
+		OpNetSocketSendQueueAppendBytes(prgrm, inputs, outputs)
 	case 811:
-		OpNetSocketCloseFon(prgrm, inputs, outputs)
+		OpNetSocketClose(prgrm, inputs, outputs)
 	case 812:
-		OpNetSocketTimeoutInMillisecondsSetFon(prgrm, inputs, outputs)
+		OpNetSocketSetTimeoutInMilliseconds(prgrm, inputs, outputs)
 	case 813:
-		OpNetTcpSocketListenFon(prgrm, inputs, outputs)
+		OpNetTcpSocketListen(prgrm, inputs, outputs)
 	case 814:
-		OpNetTcpSocketConnectFon(prgrm, inputs, outputs)
+		OpNetTcpSocketConnect(prgrm, inputs, outputs)
 	case 815:
-		OpNetUdpSocketBindFon(prgrm, inputs, outputs)
+		OpNetUdpSocketBind(prgrm, inputs, outputs)
 	case 816:
-		OpNetUdpSocketConnectFon(prgrm, inputs, outputs)
+		OpNetUdpSocketConnect(prgrm, inputs, outputs)
 	case 817:
-		OpNetUdpSocketEventDatagramReadFon(prgrm, inputs, outputs)
+		OpNetUdpSocketEventReadDatagram(prgrm, inputs, outputs)
 	case 818:
-		OpNetUdpSocketSendQueueDatagramAppendFon(prgrm, inputs, outputs)
+		OpNetUdpSocketSendQueueAppendDatagram(prgrm, inputs, outputs)
 	case 819:
-		OpNetUdpPeerTableAddressAddFon(prgrm, inputs, outputs)
+		OpNetUdpPeerTableAddAddress(prgrm, inputs, outputs)
 	case 1043:
-		OpNetTcpSocketSendWaitEnabledSetFon(prgrm, inputs, outputs)
+		OpNetTcpSocketSetWaitForSlowReceiver(prgrm, inputs, outputs)
 	case 1044:
-		OpNetTcpSocketReceivePauseEnabledSetFon(prgrm, inputs, outputs)
+		OpNetTcpSocketSetReceivePaused(prgrm, inputs, outputs)
 	default:
 		return false
 	}

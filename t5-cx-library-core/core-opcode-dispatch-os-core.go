@@ -13,13 +13,13 @@ import (
 func coreOpcodeDispatchOsCore(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 135:
-		OpTimeClockMonotonicMillisecondsWaitFon(prgrm, inputs, outputs)
+		OpTimeClockMonotonicWaitMilliseconds(prgrm, inputs, outputs)
 	case 136:
-		OpTimeUnixTimeInMillisecondsReadFof(prgrm, inputs, outputs)
+		OpTimeClockWallReadMillisecondsSince1970(prgrm, inputs, outputs)
 	case 137:
-		OpTimeUnixTimeInNanosecondsReadFof(prgrm, inputs, outputs)
+		OpTimeClockWallReadNanosecondsSince1970(prgrm, inputs, outputs)
 	case 190:
-		OpOsCxIrRunExitFon(prgrm, inputs, outputs)
+		OpOsProgramExitWithCode(prgrm, inputs, outputs)
 	default:
 		return false
 	}

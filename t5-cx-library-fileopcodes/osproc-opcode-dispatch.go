@@ -11,17 +11,17 @@ import (
 func OsprocOpcodeDispatch(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 978:
-		OpOsprocCommandWithSeparateOutputsExecuteFon(prgrm, inputs, outputs)
+		OpOsprocCommandExecuteWithSeparateOutputs(prgrm, inputs, outputs)
 	case 979:
-		OpOsprocCommandStartFon(prgrm, inputs, outputs)
+		OpOsprocCommandStart(prgrm, inputs, outputs)
 	case 980:
-		OpOsprocCommandRunningCheckFof(prgrm, inputs, outputs)
+		OpOsprocCommandCheckRunning(prgrm, inputs, outputs)
 	case 981:
-		OpOsprocCommandKillFon(prgrm, inputs, outputs)
+		OpOsprocCommandKill(prgrm, inputs, outputs)
 	case 982:
-		OpOsprocCommandEndWaitFon(prgrm, inputs, outputs)
+		OpOsprocCommandWaitUntilFinished(prgrm, inputs, outputs)
 	case 983:
-		OpOsprocEnvironmentVariableReadFof(prgrm, inputs, outputs)
+		OpOsprocEnvironmentVariableRead(prgrm, inputs, outputs)
 	default:
 		return false
 	}

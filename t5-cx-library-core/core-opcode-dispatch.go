@@ -800,7 +800,7 @@ func CxLanguageOpcodeExecuteFon(prgrm *ast.CXProgram, code int, inputs []ast.CXV
 	case 794:
 		opcodes.OpStrStringOfBytes(prgrm, inputs, outputs)
 	case 879:
-		opcodes.OpOsStandardOutputBufferFlushFon(prgrm, inputs, outputs)
+		opcodes.OpOsStandardOutputFlushBuffer(prgrm, inputs, outputs)
 	case 995:
 		opcodes.OpI8Bitnot(prgrm, inputs, outputs)
 	case 996:

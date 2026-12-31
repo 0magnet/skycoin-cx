@@ -19,11 +19,11 @@ import (
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// OpOsprocCommandWithJoinedOutputExecuteFon is osproc.CommandExecuteWithJoinedOutput(command str, maxSize i32, timeoutMs i32, dir str)
+// OpOsprocCommandExecuteWithJoinedOutput is osproc.CommandExecuteWithJoinedOutput(command str, maxSize i32, timeoutMs i32, dir str)
 // (runError i32, exitCode i32, output str): runs command in dir and returns
 // its standard output and standard error together.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func OpOsprocCommandWithJoinedOutputExecuteFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
+func OpOsprocCommandExecuteWithJoinedOutput(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	runError, exitCode, output := OsCommandExecuteFon(prgrm, inputs[0].StrBytesGet(prgrm), inputs[1].I32Get(prgrm), inputs[2].I32Get(prgrm), inputs[3].StrBytesGet(prgrm))
 	outputs[0].I32Set(prgrm, runError)
 	outputs[1].I32Set(prgrm, exitCode)
