@@ -165,9 +165,7 @@ t0-cx-runtime-program-output-writer/cx-ir-run-output-writer.go|method|CxIrRunOut
 t0-cx-compiler-built-in-package-names/package-host-state-access-code.go|function||PackageHostStateAccessCodeReadFof
 t0-cx-runtime-value-types-in-memory/cx-type-code.go|method|CxTypeCode|CxTypeCodePrimitiveCheckFof
 t0-cx-runtime-value-types-in-memory/cx-type-code.go|method|CxTypeCode|CxTypeCodeSizeInBytesReadFof
-t0-cx-runtime-value-types-in-memory/type-definition-read.go|method|CxMemoryAddress|CxMemoryAddressOffsetInBytesAddFon
 t0-cx-runtime-value-types-in-memory/type-definition-read.go|method|CxMemoryAddress|CxMemoryAddressValidCheckFof
-t3-cx-terminal-program-source-file-arguments/source-argument-parse.go|function||SourceFileArgumentsParseFof
 t0-cx-operating-system-access-opengl-calls-on-webgl/browser-webgl-context-read_js.go|function||BrowserWebglContextReadFof
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/cx-build-output-file.go|function||CxBuildOutputFileMakeFof
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/cx-build-output-file.go|method|CxBuildOutputFile|HostPathTextReadFof
@@ -254,9 +252,6 @@ t0-cx-runtime-abi-between-program-and-host/cx-abi-string-mng.go|method|CxAbiStri
 t1-cx-runtime-trace-of-commands-program-sends-to-host/host-trace-command-executor.go|function||HostTraceCommandExecutorMakeFof
 t1-cx-runtime-trace-of-commands-program-sends-to-host/host-trace-command-executor.go|method|HostTraceCommandExecutor|HostCommandExecutorCommandClassReadFof
 t1-cx-runtime-trace-of-commands-program-sends-to-host/host-trace-command-executor.go|method|HostTraceCommandExecutor|HostCommandExecutorCommandExecuteFon
-t1-cx-runtime-trace-of-commands-program-sends-to-host/host-trace-text-append.go|function||HostTraceHostCommandTextAppendFon
-t1-cx-runtime-trace-of-commands-program-sends-to-host/host-trace-text-append.go|function||HostTraceOsCommandTextAppendFon
-t1-cx-runtime-trace-of-commands-program-sends-to-host/host-trace-text-append.go|function||HostTraceTextEscapedAppendFon
 t1-cx-runtime-program-network-sockets/net-batch-state.go|method|NetState|NetSocketEventBatchUpdateFon
 t1-cx-compiler-opcode-table/library-definition.go|function||LibraryInEveryCxRuntimeExecutableCheckFof
 t1-cx-compiler-opcode-table/library-function-rename.go|function||LibraryFunctionRenamedFindFof

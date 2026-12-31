@@ -1,7 +1,5 @@
 package ast
 
-import stringpool "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-names-stored-once"
-
 // ----------------------------------------------------------------
 //                             `CXAtomicOperator` Getters
 
@@ -116,9 +114,3 @@ func (op *CXAtomicOperator) OutputsGet(prgrm *CXProgram) []CXTypeSignatureIndex 
 // 		op.Outputs = op.Outputs[:len(op.Outputs)-1]
 // 	}
 // }
-
-// LabelAdd ...
-func (op *CXAtomicOperator) LabelAdd(lbl stringpool.StringGid) *CXAtomicOperator {
-	op.Label = lbl
-	return op
-}
