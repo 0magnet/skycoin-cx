@@ -1,7 +1,5 @@
 package sandbox
 
-import ()
-
 // FileSystem is the backing every file opcode reaches its files through, the
 // one interception point of the sandbox (decision D170). The host, cx or an
 // embedder, picks the backing before the run and sets it as
