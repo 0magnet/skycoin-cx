@@ -491,17 +491,6 @@ func (cxprogram *CXProgram) CXArgFromArrayGet(index CXArgumentIndex) *CXArgument
 	return cxprogram.CXArgGet(index)
 }
 
-func (cxprogram *CXProgram) IndexArgsToPointerArgsConvert(idxs []CXArgumentIndex) []*CXArgument {
-	var cxArgs []*CXArgument
-	for _, idx := range idxs {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
-		// Now an arena getter, site S0218.
-		arg := cxprogram.CXArgFromArrayGet(idx)
-		cxArgs = append(cxArgs, arg)
-	}
-	return cxArgs
-}
-
 func (cxprogram *CXProgram) PointerArgsToCXArgsArrayAdd(cxArgs []*CXArgument) []CXArgumentIndex {
 	var cxArgsIdxs []CXArgumentIndex
 	for _, cxArg := range cxArgs {
@@ -511,44 +500,6 @@ func (cxprogram *CXProgram) PointerArgsToCXArgsArrayAdd(cxArgs []*CXArgument) []
 		cxArgsIdxs = append(cxArgsIdxs, cxArgIdx)
 	}
 	return cxArgsIdxs
-}
-
-// Temporary only for intitial new struct def implementation.
-func (cxprogram *CXProgram) IndexTypeSignaturesToPointerArgsConvert(idxs []CXTypeSignatureIndex) []*CXArgument {
-	var cxArgs []*CXArgument
-	for _, typeSignatureIdx := range idxs {
-		// OBJMODEL: state.CXTypeSignatureMng.CXTypeSignatureFind(gid), phase 5 #332.
-		// Now an arena getter, site S0220.
-		typeSignature := cxprogram.CXTypeSignatureFromArrayGet(typeSignatureIdx)
-		if typeSignature.Type == TypeCXArgumentDeprecate {
-			idx := typeSignature.Meta
-			// OBJMODEL: state.CXArgumentMng.CXArgumentFind(gid), phase 5 #327.
-			// Now an arena getter, site S0221.
-			arg := cxprogram.CXArgFromArrayGet(CXArgumentIndex(idx))
-			cxArgs = append(cxArgs, arg)
-		}
-	}
-	return cxArgs
-}
-
-// Temporary only for intitial new struct def implementation.
-func (cxprogram *CXProgram) PointerArgsToTypeSignaturesArrayAdd(cxArgs []*CXArgument) []CXTypeSignatureIndex {
-	var cxTypeSignaturesIdxs []CXTypeSignatureIndex
-	for _, cxArg := range cxArgs {
-		// OBJMODEL: state.CXArgumentMng.CXArgumentCreate(), phase 4 #326.
-		// Now an arena insert, site S0222.
-		cxArgIdx := cxprogram.CXArgInArrayAdd(cxArg)
-
-		_, newCXTypeSignature := cxprogram.CXTypeSignatureAllocateFon()
-		newCXTypeSignature.NameGid = cxArg.NameGid
-		newCXTypeSignature.Package = cxArg.Package
-		newCXTypeSignature.Offset = cxArg.Offset
-		newCXTypeSignature.Type = TypeCXArgumentDeprecate
-		newCXTypeSignature.Meta = int(cxArgIdx)
-		newCXTypeSignature.ArgDetails = cxArg.ArgDetails
-		cxTypeSignaturesIdxs = append(cxTypeSignaturesIdxs, newCXTypeSignature.Index)
-	}
-	return cxTypeSignaturesIdxs
 }
 
 // ----------------------------------------------------------------

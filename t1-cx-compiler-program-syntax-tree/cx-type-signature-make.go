@@ -118,18 +118,6 @@ func (typeSignature *CXTypeSignature) SizeGet(prgrm *CXProgram, forSymbolsTableU
 	return 0
 }
 
-func (typeSignature *CXTypeSignature) ArrayLengthGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
-	switch typeSignature.Type {
-	case TypeArrayAtomic:
-		// OBJMODEL: state.CXTypeSignatureArrayMng.CXTypeSignatureArrayFind(gid), phase 5 #317.
-		// Now an arena getter, site S0282.
-		typeSignatureForArray := prgrm.CXTypeSignatureArrayFromArrayGet(typeSignature.Meta)
-		return valuetypes.TotalLength(typeSignatureForArray.Lengths)
-	}
-
-	return 0
-}
-
 func (typeSignature *CXTypeSignature) ArraySizeGet(prgrm *CXProgram) valuetypes.CxMemoryAddress {
 	switch typeSignature.Type {
 	case TypeArrayAtomic, TypePointerArrayAtomic:

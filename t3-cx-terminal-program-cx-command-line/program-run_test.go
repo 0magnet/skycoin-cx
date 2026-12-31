@@ -9,7 +9,6 @@ import (
 
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
-	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-trace-of-commands-program-sends-to-host"
 )
 
 // programRunTestSource prints, asks osproc.CommandExecuteWithJoinedOutput a command that no process
@@ -82,7 +81,7 @@ func TestFunctionalProgramRunOutputOsprocExit(t *testing.T) {
 				t.Fatal(err)
 			}
 			lines := strings.Split(strings.TrimSuffix(string(content), "\n"), "\n")
-			if len(lines) != 2 || hosttrace.HostTraceHeaderText(lines[0]+"\n") != hosttrace.HostTraceTextHeader {
+			if len(lines) != 2 || hostTraceHeaderText(lines[0]+"\n") != hostTraceTextHeader {
 				t.Fatalf("trace:\n%s", content)
 			}
 			fields := strings.Split(lines[1], "\t")

@@ -147,14 +147,6 @@ func (arg *CXArgument) TypeGet(prgrm *CXProgram) valuetypes.CxTypeCode {
 	return arg.Type
 }
 
-func (arg *CXArgument) SizeGet() valuetypes.CxMemoryAddress {
-	if arg.Type != valuetypes.CxTypeCodeI8 {
-		return arg.Type.CxTypeCodeSizeInBytesReadFof()
-	}
-
-	return arg.SizeBytes
-}
-
 // ----------------------------------------------------------------
 //                     `CXArgument` Member handling
 
@@ -170,18 +162,6 @@ func (arg *CXArgument) TypeSet(typeCode valuetypes.CxTypeCode) *CXArgument {
 	sizeBytes := typeCode.CxTypeCodeSizeInBytesReadFof()
 	arg.SizeBytes = sizeBytes
 	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationBasic)
-	return arg
-}
-
-// PointerMake takes an already defined `CXArgument` and turns it into a pointer.
-// Only used once, deprecate
-// TODO: only used by HTTP, create a better module system
-func PointerMake(arg *CXArgument) *CXArgument {
-	arg.DeclarationSpecifiers = append(arg.DeclarationSpecifiers, opcodetable.DeclarationPointer)
-	arg.PointerTargetType = arg.Type
-	arg.Type = valuetypes.CxTypeCodePointer
-	arg.SizeBytes = valuetypes.PointerSizeBytes
-
 	return arg
 }
 
@@ -282,16 +262,6 @@ func FieldMake(prgrm *CXProgram, fieldName stringpool.StringGid, typeCode valuet
 	gid, arg := ArgumentMake(prgrm, fieldName, fileName, fileLine)
 	arg.Type = typeCode
 	return gid, arg
-}
-
-// GlobalMake allocates a global of type typeCode like ArgumentMake and gives
-// it the next offset in the heap segment.
-func GlobalMake(prgrm *CXProgram, globalName stringpool.StringGid, typeCode valuetypes.CxTypeCode, fileName SourceFileGid, fileLine int) (CXArgumentGid, *CXArgument) {
-	gid, global := FieldMake(prgrm, globalName, typeCode, fileName, fileLine)
-	global.SizeBytes = typeCode.CxTypeCodeSizeInBytesReadFof()
-	global.Offset = prgrm.Heap.GlobalsOffset
-	prgrm.Heap.GlobalsOffset += global.SizeBytes
-	return gid, global
 }
 
 // ------------------------------------------------------------------------------------------

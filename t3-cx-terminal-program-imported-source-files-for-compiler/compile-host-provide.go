@@ -15,7 +15,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
 	profiling "github.com/skycoin/skycoin-cx/t1-cx-operating-system-access-cpu-and-memory-profile-files"
-	sourceargs "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-source-file-arguments"
 )
 
 // CompileHostProvide gives prgrm the files, timers and target of this
@@ -58,7 +57,7 @@ func packageSourcesRead(prgrm *ast.CXProgram, importPath syspackages.PackageImpo
 	if err != nil {
 		return nil, importErrorShown(prgrm, directoryText, err)
 	}
-	_, sourceFiles, sourceCode, err := sourceargs.ProjectDirectoryParse([]string{directory.HostPathTextReadFof()}, false, hostpath.SourceFileInDirectoryNew)
+	_, sourceFiles, sourceCode, err := ProjectDirectoryParse([]string{directory.HostPathTextReadFof()}, false)
 	if err != nil {
 		return nil, importErrorShown(prgrm, directoryText, err)
 	}

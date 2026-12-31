@@ -136,15 +136,6 @@ func (pkg *CXPackage) ImportAdd(prgrm *CXProgram, imp *CXPackage) {
 
 }
 
-// ImportRemove ...
-func (pkg *CXPackage) ImportRemove(impName stringpool.StringGid) {
-	if _, ok := pkg.Imports[impName]; ok {
-		// OBJMODEL: state.CXPackageMng.CXPackageRemove(gid), phase 4 #361.
-		// Now a dropped object, site S0177.
-		delete(pkg.Imports, impName)
-	}
-}
-
 // FunctionAdd adds fn, allocated by FunctionMake, to pkg. A second function of the same name is an
 // error and stays out of pkg.Functions, so the first keeps the name as in Go.
 func (pkg *CXPackage) FunctionAdd(prgrm *CXProgram, fn *CXFunction) CXFunctionGid {
@@ -211,16 +202,6 @@ func (pkg *CXPackage) StructAdd(prgrm *CXProgram, strct *CXStruct) *CXPackage {
 	pkg.Structs[strct.NameGid] = strctIdx
 
 	return pkg
-}
-
-// StructRemove ...
-func (pkg *CXPackage) StructRemove(strctName stringpool.StringGid) {
-	if _, ok := pkg.Structs[strctName]; !ok {
-		return
-	}
-	// OBJMODEL: state.CXStructMng.CXStructRemove(gid), phase 4 #336.
-	// Now a dropped object, site S0181.
-	delete(pkg.Structs, strctName)
 }
 
 // GlobalAdd ...

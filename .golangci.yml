@@ -104,8 +104,6 @@ linters:
         linters: [errcheck]
       - path: ^t0-cx-runtime-value-types-in-memory/type-definition-read\.go$
         linters: [unconvert, unparam]
-      - path: ^t3-cx-terminal-program-source-file-arguments/source-argument-parse\.go$
-        linters: [errcheck, staticcheck]
       - path: ^t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/path-file-operation\.go$
         linters: [errcheck]
       # The approved FileLog names keep the error kind last (NamingStandard.md R4).

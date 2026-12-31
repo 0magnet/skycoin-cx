@@ -31,19 +31,6 @@ func PackageDeclare(compileState *CxCompileState, pkgName ast.CXNameText) {
 	}
 }
 
-// ImportDeclare()
-//
-// Input arguments description:
-//
-//	prgrm - a CXProgram that contains all the data and arrays of the program.
-//	impName - name of the import to declare.
-//	currentFile - the current cx source code file.
-//	lineNo - the current line number from the source code.
-func ImportDeclare(compileState *CxCompileState, impName syspackages.PackageImportPathText, currentFile ast.SourceFileGid, lineNo int) {
-	prgrm := compileState.CxCompileStateAst
-	ImportDeclareAt(compileState, impName, currentFile, lineNo, prgrm.CXProgramCompileErrorColumn(currentFile, lineNo))
-}
-
 // ImportDeclareAt is ImportDeclare of the path at column, which a local
 // named like the package reports as the import it shadows (#486).
 func ImportDeclareAt(compileState *CxCompileState, impName syspackages.PackageImportPathText, currentFile ast.SourceFileGid, lineNo int, column int) {

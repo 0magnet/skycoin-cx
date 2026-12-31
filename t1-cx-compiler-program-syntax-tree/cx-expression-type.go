@@ -2,7 +2,6 @@ package ast
 
 import (
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"
-	stringpool "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-names-stored-once"
 )
 
 /*
@@ -89,14 +88,3 @@ func (cxe CXExpression) UndTyped(prgrm *CXProgram) bool {
 
 // ----------------------------------------------------------------
 //                             `CXExpression` Getters
-
-func (cxe CXExpression) LabelGet(prgrm *CXProgram) stringpool.StringGid {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
-	// Now an arena getter, site S0126.
-	expression, err := prgrm.CXAtomicOpGet(cxe.Index)
-	if err != nil {
-		prgrm.RunInvariantErrorReport(err)
-	}
-
-	return expression.Label
-}

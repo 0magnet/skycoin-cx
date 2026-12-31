@@ -1,7 +1,6 @@
 package ast
 
 import (
-	"errors"
 	"fmt"
 
 	stringpool "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-names-stored-once"
@@ -10,10 +9,6 @@ import (
 // BuiltIn determines if opcode is not 0
 // True if the function is native to CX, e.g. int32.add()
 func (cxf CXFunction) BuiltIn() bool {
-	return cxf.Opcode != 0
-}
-
-func (cxf CXFunction) Atomic() bool {
 	return cxf.Opcode != 0
 }
 
@@ -36,16 +31,6 @@ func FunctionMake(prgrm *CXProgram, functionName stringpool.StringGid, fileName 
 
 // ----------------------------------------------------------------
 //                             `CXFunction` Getters
-
-// ExpressionsGet is not used
-func (fn *CXFunction) ExpressionsGet(prgrm *CXProgram) ([]CXExpression, error) {
-	if fn.Expressions == nil {
-		return nil, fmt.Errorf("function '%s' has no expressions", prgrm.CXProgramNameText(fn.NameGid))
-	}
-
-	return fn.Expressions, nil
-
-}
 
 // ExpressionByLineGet ...
 func (fn *CXFunction) ExpressionByLineGet(prgrm *CXProgram, line int) (*CXExpression, error) {
@@ -194,47 +179,6 @@ func (fn *CXFunction) ExpressionAdd(prgrm *CXProgram, expr *CXExpression) {
 	fn.ExpressionCount++
 }
 
-func (fn *CXFunction) ExpressionByLineNumberAdd(prgrm *CXProgram, expr *CXExpression, line int) {
-	// OBJMODEL: state.CXAtomicOperatorMng.CXAtomicOperatorFind(gid), phase 5 #342.
-	// Now an arena getter, site S0143.
-	cxAtomicOp, err := prgrm.CXAtomicOpGet(expr.Index)
-	if err != nil {
-		prgrm.RunInvariantErrorReport(err)
-	}
-	cxAtomicOp.Package = fn.Package
-	cxAtomicOp.EnclosingFunction = prgrm.CXProgramFunctionGid(fn)
-
-	lenExprs := len(fn.Expressions)
-	if lenExprs == line {
-		fn.Expressions = append(fn.Expressions, *expr)
-	} else {
-		// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
-		// Now a dropped object, site S0144.
-		fn.Expressions = append(fn.Expressions[:line+1], fn.Expressions[line:]...)
-		// OBJMODEL: state.CXExpressionMng.CXExpressionCreate(), phase 4 #346.
-		// Now an object copy, site S0145.
-		fn.Expressions[line] = *expr
-	}
-
-	fn.ExpressionCount++
-}
-
-// ExpressionRemove ...
-func (fn *CXFunction) ExpressionRemove(line int) {
-	if len(fn.Expressions) > 0 {
-		lenExprs := len(fn.Expressions)
-		if line >= lenExprs-1 || line < 0 {
-			// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
-			// Now a dropped object, site S0146.
-			fn.Expressions = fn.Expressions[:len(fn.Expressions)-1]
-		} else {
-			// OBJMODEL: state.CXExpressionMng.CXExpressionRemove(gid), phase 4 #346.
-			// Now a dropped object, site S0147.
-			fn.Expressions = append(fn.Expressions[:line], fn.Expressions[line+1:]...)
-		}
-	}
-}
-
 func (fn *CXFunction) LocalVariableNameAdd(localName stringpool.StringGid) {
 	fn.LocalVariables = append(fn.LocalVariables, localName)
 }
@@ -305,33 +249,4 @@ func CXLineExpressionMake(prgrm *CXProgram, fileName SourceFileGid, lineNo int, 
 		Index: index,
 		Type:  CXOperationTypeLine,
 	}
-}
-
-// SelectExpression ...
-func (fn *CXFunction) SelectExpression(line int) (*CXExpression, error) {
-	// prgrmStep := &CXProgramStep{
-	// 	Action: func(cxt *CXProgram) {
-	// 		if mod, err := cxt.CurrentPackageGet(); err == nil {
-	// 			if fn, err := mod.CurrentFunctionGet(); err == nil {
-	// 				fn.SelectExpression(line)
-	// 			}
-	// 		}
-	// 	},
-	// }
-	// saveProgramStep(prgrmStep, fn.Context)
-	if len(fn.Expressions) == 0 {
-		return nil, errors.New("There are no expressions in this function")
-	}
-
-	if line >= len(fn.Expressions) {
-		line = len(fn.Expressions) - 1
-	}
-
-	if line < 0 {
-		line = 0
-	}
-
-	expr := fn.Expressions[line]
-
-	return &expr, nil
 }

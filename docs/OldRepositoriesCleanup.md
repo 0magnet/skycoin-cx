@@ -36,7 +36,7 @@ Counts are files, not rows.
 | cx | `cx/globals/` | 3 | removed | `CXProgram`, `CompileErrorList` | Its state moved into the program, and the cx command resolves CXPATH |
 | cx | `cx/init/` | 1 | keep | `t2-cx-built-in-package-registration-of-all-packages` | Builds an empty program and registers the stdlib |
 | cx | `cx/types/` | 5 | keep | `t0-cx-runtime-value-types-in-memory` | Leaf type codes and pointer size, imported by everything |
-| cx | `cx/util/` | 1 | keep | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system`, `t3-cx-terminal-program-source-file-arguments`, `t0-cx-operating-system-access-files-with-call-log` | Split by subject |
+| cx | `cx/util/` | 1 | keep | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system`, `t3-cx-terminal-program-imported-source-files-for-compiler`, `t0-cx-operating-system-access-files-with-call-log` | Split by subject |
 
 ## Compiler
 

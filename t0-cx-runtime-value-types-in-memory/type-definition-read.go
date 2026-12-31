@@ -102,16 +102,6 @@ func (pointer CxMemoryAddress) CxMemoryAddressValidCheckFof() bool {
 	return pointer != InvalidPointer
 }
 
-func (pointer *CxMemoryAddress) CxMemoryAddressOffsetInBytesAddFon(addend CxMemoryAddress) bool {
-	if pointer.CxMemoryAddressValidCheckFof() && addend.CxMemoryAddressValidCheckFof() {
-		*pointer += addend
-		return true
-	}
-
-	*pointer = InvalidPointer
-	return false
-}
-
 func SintToSptrCast(integers []int) []CxMemoryAddress {
 	l := len(integers)
 	if l == 0 {

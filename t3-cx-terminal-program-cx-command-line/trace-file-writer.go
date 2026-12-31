@@ -28,13 +28,13 @@ func (writer *traceFileWriter) lineWrite() {
 
 func (writer *traceFileWriter) HostTraceHostCommandWriteFon(entry *hosttrace.HostTraceHostCommand) {
 	writer.traceFileWriterSequence++
-	writer.traceFileWriterLine = hosttrace.HostTraceHostCommandTextAppendFon(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, entry)
+	writer.traceFileWriterLine = hostTraceHostCommandTextAppend(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, entry)
 	writer.lineWrite()
 }
 
 func (writer *traceFileWriter) HostTraceOsCommandWriteFon(run *hosttrace.HostTraceOsCommand) {
 	writer.traceFileWriterSequence++
-	writer.traceFileWriterLine = hosttrace.HostTraceOsCommandTextAppendFon(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, run)
+	writer.traceFileWriterLine = hostTraceOsCommandTextAppend(writer.traceFileWriterLine[:0], writer.traceFileWriterSequence, run)
 	writer.lineWrite()
 }
 
@@ -55,7 +55,7 @@ func traceStart(prgrm *ast.CXProgram, traceText string) (stop func(), problem st
 	}
 	writer := &traceFileWriter{traceFileWriterFile: file}
 	if status, err := file.Stat(); err == nil && status.Size() == 0 {
-		writer.traceFileWriterLine = append(writer.traceFileWriterLine[:0], hosttrace.HostTraceTextHeader...)
+		writer.traceFileWriterLine = append(writer.traceFileWriterLine[:0], hostTraceTextHeader...)
 		writer.lineWrite()
 	}
 	prgrm.ProgramRun.CxIrRunHostCommandExecutor = hosttrace.HostTraceCommandExecutorMakeFof(prgrm.ProgramHostProviderOf(), writer)
