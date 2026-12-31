@@ -1,4 +1,4 @@
-package filelogdriver
+package filelog
 
 import (
 	"bytes"

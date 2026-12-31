@@ -7,14 +7,12 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 )
 
 // fileProgramRun does what one program does on fileSystem: it writes a file
 // under a file index of its own table, reads it back and lists the root, its
 // file log going to log.
-func fileProgramRun(fileSystem FileSystem, table *filetable.FileTable, log *FileAccessLog, content string) error {
+func fileProgramRun(fileSystem FileSystem, table *FileTable, log *FileAccessLog, content string) error {
 	programPath, fileError := CxProgramFilePathInBufferWithFileAccessLogMakeFon(nil, []byte(content+"/./data"), log)
 	if fileError != nil {
 		return fmt.Errorf("path: %s", fileError.FileErrorTextOf(nil))
@@ -60,7 +58,7 @@ func TestFunctionalFileSystemProgramsAtOnce(t *testing.T) {
 	names := [2]string{"first", "second"}
 	for program, name := range names {
 		programs.Go(func() {
-			var table filetable.FileTable
+			var table FileTable
 			if err := fileProgramRun(fileSystem, &table, &FileAccessLog{FileAccessLogWriter: &logs[program]}, name); err != nil {
 				t.Errorf("program %s: %v", name, err)
 			}
@@ -80,8 +78,8 @@ func TestFunctionalFileSystemProgramsAtOnce(t *testing.T) {
 func TestFunctionalFileTableClose(t *testing.T) {
 	fileSystem := FileSystemMemoryMake()
 	programPath, _ := CxProgramFilePathInBufferMakeFon(nil, []byte("data"))
-	var ending, running filetable.FileTable
-	var files [3]filetable.HostOpenFile
+	var ending, running FileTable
+	var files [3]HostOpenFile
 	for index := range files {
 		file, fileError := FileCreate(fileSystem, programPath)
 		if fileError != nil {

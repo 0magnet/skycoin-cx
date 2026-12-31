@@ -1,4 +1,4 @@
-package filelogdriver
+package filelog
 
 // FileLogDirectoryEntry is a file or a directory below a directory, at a
 // path relative to it. Bytes is empty for a directory.

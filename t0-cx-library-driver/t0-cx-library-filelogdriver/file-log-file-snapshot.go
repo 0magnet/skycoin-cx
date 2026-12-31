@@ -1,4 +1,4 @@
-package filelogdriver
+package filelog
 
 // FileLogFileSnapshot is the content and permission of one file.
 type FileLogFileSnapshot struct {

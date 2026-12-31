@@ -7,8 +7,6 @@ import (
 	"path"
 	"strings"
 	"sync"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 )
 
 // FileSystemMemory is the ram disk backing, a tree of files and directories
@@ -66,7 +64,7 @@ func (fileSystem *FileSystemMemory) fileSystemMemoryParentCheck(operation fileSy
 // os.OpenFile does.
 // VIOLATION HOST-012: F, takes the open flags of the host, whose numbers differ by system.
 // cx-host-abi.file_open-write replaces it.
-func (fileSystem *FileSystemMemory) FileSystemFileOpen(programPath FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
+func (fileSystem *FileSystemMemory) FileSystemFileOpen(programPath FileSystemPathText, flag int) (HostOpenFile, error) {
 	fileSystem.fileSystemMemoryLock.Lock()
 	defer fileSystem.fileSystemMemoryLock.Unlock()
 	node, found := fileSystem.fileSystemMemoryNodes[programPath]

@@ -423,10 +423,10 @@ under CX. It imports nothing from CX, so another program can use it alone.
 It holds the file system driver, the sandbox with its OS, memory and
 browser local storage backings, the host paths and the open file table.
 It also holds FileLog, the redo and undo journal of file system operations
-on a memory file tree, from skycoin-cx-agents: `t0-cx-library-filelogdriver`
-the tree and its primitive operations, `t1-cx-library-filelogre` the redo
-only (Re) operation sequence and `t2-cx-library-filelogun` the undoable (Un)
-operation pairs. FileLog is not `t0-cx-runtime-filelog`, the text log of the
+on a memory file tree, from skycoin-cx-agents. `t0-cx-library-filelogdriver`
+has the tree and its primitive operations, the redo only (Re) operation
+sequence and the undoable (Un) operation pairs. FileLog is not
+`t0-cx-runtime-filelog`, the text log of the
 file calls a run makes that `cx --log-file` turns on.
 Its packages sit one level below it and keep the tier of their folder.
 

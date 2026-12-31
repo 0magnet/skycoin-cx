@@ -4,8 +4,6 @@ import (
 	"io"
 	"math"
 	"testing"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 )
 
 func limitsTestPath(t *testing.T, text string) CxProgramFilePath {
@@ -18,7 +16,7 @@ func limitsTestPath(t *testing.T, text string) CxProgramFilePath {
 }
 
 // limitsTestCreate creates the file text and checks the code of its failure.
-func limitsTestCreate(t *testing.T, fileSystem FileSystem, text string, want FileErrorCode) filetable.HostOpenFile {
+func limitsTestCreate(t *testing.T, fileSystem FileSystem, text string, want FileErrorCode) HostOpenFile {
 	t.Helper()
 	file, fileError := FileCreate(fileSystem, limitsTestPath(t, text))
 	if fileError == nil {
@@ -30,7 +28,7 @@ func limitsTestCreate(t *testing.T, fileSystem FileSystem, text string, want Fil
 	return file
 }
 
-func limitsTestWrite(t *testing.T, file filetable.HostOpenFile, position int64, byteCount int, writtenWant int, want FileErrorCode) {
+func limitsTestWrite(t *testing.T, file HostOpenFile, position int64, byteCount int, writtenWant int, want FileErrorCode) {
 	t.Helper()
 	if _, err := file.Seek(position, io.SeekStart); err != nil {
 		t.Fatal(err)
@@ -45,7 +43,7 @@ func limitsTestWrite(t *testing.T, file filetable.HostOpenFile, position int64, 
 	}
 }
 
-func limitsTestClose(t *testing.T, file filetable.HostOpenFile) {
+func limitsTestClose(t *testing.T, file HostOpenFile) {
 	t.Helper()
 	if err := file.Close(); err != nil {
 		t.Fatal(err)

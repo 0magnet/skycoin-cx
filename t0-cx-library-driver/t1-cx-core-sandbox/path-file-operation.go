@@ -8,8 +8,6 @@ import (
 	"os"
 	"sort"
 	"unsafe"
-
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 )
 
 // CxProgramFilePathLengthMaximum is the longest path a program may pass, in bytes. Synth
@@ -95,7 +93,7 @@ func rootCheck(fileSystem FileSystem, operation FileOperationCode) *FileError {
 
 // FileOpen opens a program path for reading inside root.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileOpen(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.HostOpenFile, *FileError) {
+func FileOpen(fileSystem FileSystem, programPath CxProgramFilePath) (HostOpenFile, *FileError) {
 	if fileError := rootCheck(fileSystem, FileOperationOpen); fileError != nil {
 		return nil, fileError
 	}
@@ -111,7 +109,7 @@ func FileOpen(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.H
 
 // FileCreate creates or truncates a program path inside root.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileCreate(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.HostOpenFile, *FileError) {
+func FileCreate(fileSystem FileSystem, programPath CxProgramFilePath) (HostOpenFile, *FileError) {
 	if fileError := rootCheck(fileSystem, FileOperationCreate); fileError != nil {
 		return nil, fileError
 	}
@@ -129,7 +127,7 @@ func FileCreate(fileSystem FileSystem, programPath CxProgramFilePath) (filetable
 // reading and writing at any offset, creating it when it does not exist and
 // keeping its content when it does.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
-func FileOpenReadWrite(fileSystem FileSystem, programPath CxProgramFilePath) (filetable.HostOpenFile, *FileError) {
+func FileOpenReadWrite(fileSystem FileSystem, programPath CxProgramFilePath) (HostOpenFile, *FileError) {
 	if fileError := rootCheck(fileSystem, FileOperationOpenReadWrite); fileError != nil {
 		return nil, fileError
 	}

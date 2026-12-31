@@ -3,7 +3,6 @@ package sandboxfiles
 import (
 	"os"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
@@ -29,7 +28,7 @@ func (fileSystem *FileSystemOs) FileSystemName() sandbox.FileAccessLogFileSystem
 }
 
 // FileSystemFileOpen opens programPath in the root directory.
-func (fileSystem *FileSystemOs) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
+func (fileSystem *FileSystemOs) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (sandbox.HostOpenFile, error) {
 	file, err := rootFileOpen(fileSystem.fileSystemOsRoot, programPath, flag, 0o666)
 	if err != nil {
 		return nil, err

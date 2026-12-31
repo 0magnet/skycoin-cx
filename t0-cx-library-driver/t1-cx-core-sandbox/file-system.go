@@ -1,8 +1,6 @@
 package sandbox
 
-import (
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-)
+import ()
 
 // FileSystem is the backing every file opcode reaches its files through, the
 // one interception point of the sandbox (decision D170). The host, cx or an
@@ -16,7 +14,7 @@ type FileSystem interface {
 	FileSystemName() FileAccessLogFileSystemName
 	// FileSystemFileOpen opens programPath with the os.OpenFile flag, O_RDONLY,
 	// O_RDWR|O_CREATE|O_TRUNC or O_RDWR|O_CREATE.
-	FileSystemFileOpen(programPath FileSystemPathText, flag int) (filetable.HostOpenFile, error)
+	FileSystemFileOpen(programPath FileSystemPathText, flag int) (HostOpenFile, error)
 	// FileSystemFileRemove removes the file or empty directory programPath.
 	FileSystemFileRemove(programPath FileSystemPathText) error
 	// FileSystemDirectoryTreeCreate creates the directory programPath and every

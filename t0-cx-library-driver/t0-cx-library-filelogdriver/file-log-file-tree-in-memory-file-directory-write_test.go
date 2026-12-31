@@ -1,11 +1,11 @@
-package filelogdriver
+package filelog
 
 import (
 	"errors"
 	"testing"
 )
 
-func fileLogTestDriver(t testing.TB) *FileLogFileTreeInMemory {
+func fileLogTestSmallTree(t testing.TB) *FileLogFileTreeInMemory {
 	t.Helper()
 	driver, err := FileLogFileTreeInMemoryMakeFof(FileLogFileTree{Entries: map[FileLogPathText]FileLogFileTreeNode{
 		"/":          {FileLogFileTreeNodeDirectory: true, FileLogFileTreeNodePermissionCode: 0o755},
@@ -39,7 +39,7 @@ func TestFunctionalFileLogDriverWriteInvalid(t *testing.T) {
 		"FileBytesRemoveNegative": func(driver *FileLogFileTreeInMemory) error { return driver.FileBytesRemove("/log.bin", 0, -1) },
 	}
 	for caseName, write := range cases {
-		driver := fileLogTestDriver(t)
+		driver := fileLogTestSmallTree(t)
 		before := driver.FileTreeHashBytes()
 		if err := write(driver); !errors.Is(err, FileLogOperationInvalidError) {
 			t.Errorf("%s: want invalid, got %v", caseName, err)
@@ -64,7 +64,7 @@ func TestFunctionalFileLogDriverWriteConflict(t *testing.T) {
 		"DirectoryRemoveFile":    func(driver *FileLogFileTreeInMemory) error { return driver.DirectoryRemove("/log.bin") },
 	}
 	for caseName, write := range cases {
-		driver := fileLogTestDriver(t)
+		driver := fileLogTestSmallTree(t)
 		before := driver.FileTreeHashBytes()
 		if err := write(driver); !errors.Is(err, FileLogOperationConflictError) {
 			t.Errorf("%s: want a conflict, got %v", caseName, err)

@@ -1,4 +1,4 @@
-package filelogdriver
+package filelog
 
 // FileLogFileTreeNode is a file or a directory of a FileLogFileTree.
 // Bytes is empty for a directory.

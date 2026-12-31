@@ -1973,7 +1973,7 @@ CX_NET_FUNCTION(udp_peer_resolve) {
 // The file opcodes that run on vm, decision D119. Every function that opens
 // a file takes or returns a str and runs on the old loop only, so a program
 // that lowers holds no open file: os.FileDescriptorClose and os.FileDescriptorSyncWrittenBytesToDisk of any handle report
-// false and os.FileDescriptorSetOffset -1, as t0-cx-library-driver/t0-cx-core-filetable does for a handle that is not open.
+// false and os.FileDescriptorSetOffset -1, as t0-cx-library-driver/t1-cx-core-sandbox does for a handle that is not open.
 void cx_rt_file_close(uint8_t *mem, uint64_t size, uint32_t ptrSize, uint8_t *block) {
 	(void)mem, (void)size, (void)ptrSize;
 	block[4] = 0;

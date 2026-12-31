@@ -2,12 +2,12 @@
 
 package sandboxfiles
 
-import "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+import sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 
 // fileSystemLocalStorageFile is an open file of the local storage backing,
 // a ram disk file that saves after every write.
 type fileSystemLocalStorageFile struct {
-	fileSystemLocalStorageFileMemory filetable.HostOpenFile
+	fileSystemLocalStorageFileMemory sandbox.HostOpenFile
 	fileSystemLocalStorageFileOwner  *FileSystemLocalStorage
 }
 

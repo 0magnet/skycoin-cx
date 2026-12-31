@@ -7,7 +7,6 @@ import (
 	"strings"
 	"syscall/js"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 
@@ -88,7 +87,7 @@ func (fileSystem *FileSystemLocalStorage) FileSystemName() sandbox.FileAccessLog
 
 // FileSystemFileOpen opens programPath on the ram disk and saves a created or
 // truncated file.
-func (fileSystem *FileSystemLocalStorage) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
+func (fileSystem *FileSystemLocalStorage) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (sandbox.HostOpenFile, error) {
 	file, err := fileSystem.FileSystemMemory.FileSystemFileOpen(programPath, flag)
 	if err != nil {
 		return nil, err
