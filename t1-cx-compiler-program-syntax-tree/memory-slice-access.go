@@ -208,85 +208,17 @@ func SliceCopy(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, outputSliceOffse
 	SliceCopyEx(prgrm, outputSliceOffset, inputSliceOffset, count, sizeofElement)
 }
 
-// SliceAppendResize prepares a slice to be able to store a new object of length `sizeofElement`. It checks if the slice needs to be relocated in memory, and if it is needed it relocates it and a new `outputSliceOffset` is calculated for the new slice.
-func SliceAppendResize(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, out *CXTypeSignature, inp *CXTypeSignature, sizeofElement valuetypes.CxMemoryAddress, appendElementCount valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
-	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
-	if prgrm.RuntimeFaultRaised() {
-		return inputSliceOffset
-	}
-	var inputElementCount valuetypes.CxMemoryAddress
-	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
-		inputElementCount = SliceLenGet(prgrm, inputSliceOffset)
-	}
-
-	outputSliceOffset := SliceResize(prgrm, fp, out, inp, inputElementCount+appendElementCount, sizeofElement)
-	return outputSliceOffset
-}
-
-// SliceAppendWrite writes `object` to a slice that is guaranteed to be able to hold `object`, i.e. it had to be checked by `SliceAppendResize` first in case it needed to be resized.
+// SliceAppendWrite writes `object` to a slice that is guaranteed to be able to hold `object`, i.e. it had to be checked by `sliceAppendResize` first in case it needed to be resized.
 func SliceAppendWrite(prgrm *CXProgram, outputSliceOffset valuetypes.CxMemoryAddress, elementBytes []byte, index valuetypes.CxMemoryAddress) {
 	sizeofElement := valuetypes.IntToPtrCast(len(elementBytes))
 	outputSliceElements := SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
 	copy(outputSliceElements[index*sizeofElement:], elementBytes)
 }
 
-// SliceAppendWriteByte writes `object` to a slice that is guaranteed to be able to hold `object`, i.e. it had to be checked by `SliceAppendResize` first in case it needed to be resized.
+// SliceAppendWriteByte writes `object` to a slice that is guaranteed to be able to hold `object`, i.e. it had to be checked by `sliceAppendResize` first in case it needed to be resized.
 func SliceAppendWriteByte(prgrm *CXProgram, outputSliceOffset valuetypes.CxMemoryAddress, elementBytes []byte, index valuetypes.CxMemoryAddress) {
 	outputSliceElements := SliceElementsGet(prgrm, outputSliceOffset, 1)
 	copy(outputSliceElements[index:], elementBytes)
-}
-
-// SliceInsert ...
-func SliceInsert(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, out *CXTypeSignature, inp *CXTypeSignature, index valuetypes.CxMemoryAddress, elementBytes []byte) valuetypes.CxMemoryAddress {
-	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
-	if prgrm.RuntimeFaultRaised() {
-		return inputSliceOffset
-	}
-
-	var inputElementCount valuetypes.CxMemoryAddress
-	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
-		inputElementCount = SliceLenGet(prgrm, inputSliceOffset)
-	}
-
-	if index > inputElementCount {
-		RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
-		return inputSliceOffset
-	}
-
-	var outputElementCount = inputElementCount + 1
-	sizeofElement := valuetypes.IntToPtrCast(len(elementBytes))
-	outputSliceOffset := SliceResize(prgrm, fp, out, inp, outputElementCount, sizeofElement)
-	if prgrm.RuntimeFaultRaised() {
-		return inputSliceOffset
-	}
-	outputSliceElements := SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
-	copy(outputSliceElements[(index+1)*sizeofElement:], outputSliceElements[index*sizeofElement:])
-	copy(outputSliceElements[index*sizeofElement:], elementBytes)
-	return outputSliceOffset
-}
-
-// SliceRemove removes the element at index in place and returns the input
-// slice object, which the result shares with the input as append does.
-func SliceRemove(prgrm *CXProgram, fp valuetypes.CxMemoryAddress, inp *CXTypeSignature, index valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
-	inputSliceOffset := SliceOffsetGet(prgrm, fp, inp)
-	if prgrm.RuntimeFaultRaised() {
-		return inputSliceOffset
-	}
-
-	var inputElementCount valuetypes.CxMemoryAddress
-	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
-		inputElementCount = SliceLenGet(prgrm, inputSliceOffset)
-	}
-
-	if index >= inputElementCount {
-		RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
-		return inputSliceOffset
-	}
-
-	sliceElements := SliceElementsGet(prgrm, inputSliceOffset, sizeofElement)
-	copy(sliceElements[index*sizeofElement:], sliceElements[(index+1)*sizeofElement:])
-	valuetypes.PtrWrite(SliceHeaderGet(prgrm, inputSliceOffset), valuetypes.PointerSizeBytes, inputElementCount-1)
-	return inputSliceOffset
 }
 
 // SliceWrite is used to create slices in the backend, i.e. not by calling `append`

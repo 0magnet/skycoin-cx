@@ -438,7 +438,7 @@ same sink through `CxIrRun.CxIrRunOsprocTraceSink`, so each program
 of the process traces to its own sink.
 
 `cx --trace=FILE` installs both and appends the text form of
-`hosttrace.HostTraceTextHeader` to FILE, one line per entry, fields separated
+`hostTraceTextHeader` to FILE, one line per entry, fields separated
 by tabs and escaped as in the agent tapes. Without the flag nothing is
 wrapped and the sink stays nil, so an untraced run does no trace work
 (requirement 14). The trace holds typed records, not JSON; the NDJSON form

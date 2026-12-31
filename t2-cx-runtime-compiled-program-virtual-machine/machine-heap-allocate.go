@@ -167,7 +167,7 @@ func (machine *CxIrVirtualMachine) sliceCapacityGrow(capacity valuetypes.CxMemor
 	return max(grown, requiredElementCount), true
 }
 
-// sliceAppend runs OpcodeSliceAppend as OpSliceAppend, SliceAppendResize and
+// sliceAppend runs OpcodeSliceAppend as OpSliceAppend, sliceAppendResize and
 // SliceResizeEx do: a slice without room for the new elements moves to a
 // new object of twice the capacity, which gets the old elements.
 func (machine *CxIrVirtualMachine) sliceAppend(in *ir.CxIrInstruction, a uint32, b uint32, c uint32) CxIrRunStopCode {

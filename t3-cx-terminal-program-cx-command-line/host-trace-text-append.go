@@ -1,12 +1,13 @@
-package hosttrace
+package cx
 
 import (
 	"strconv"
 
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-commands-program-sends-to-host"
+	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-trace-of-commands-program-sends-to-host"
 )
 
-// HostTraceTextHeader starts the text form of a trace, which cx --trace
+// hostTraceTextHeader starts the text form of a trace, which cx --trace
 // writes. Each line after it is one entry, its fields separated by tabs,
 // with \n, \t, \r and \\ escaped as in the tapes of the CX agents:
 //
@@ -18,14 +19,14 @@ import (
 // a path instead. MODE is the open mode of a FileOpen, 0 otherwise. COUNT
 // is the bytes read or written. The last three fields of a file line are
 // only on the FileClose of a written file.
-const HostTraceTextHeader HostTraceHeaderText = "# cx host trace 1\n"
+const hostTraceTextHeader hostTraceHeaderText = "# cx host trace 1\n"
 
-// HostTraceHeaderText is the first line of the text form of a trace.
-type HostTraceHeaderText string
+// hostTraceHeaderText is the first line of the text form of a trace.
+type hostTraceHeaderText string
 
-// HostTraceHostCommandTextAppendFon appends the text line of entry, numbered sequence,
+// hostTraceHostCommandTextAppend appends the text line of entry, numbered sequence,
 // to buffer.
-func HostTraceHostCommandTextAppendFon(buffer []byte, sequence uint64, entry *HostTraceHostCommand) []byte {
+func hostTraceHostCommandTextAppend(buffer []byte, sequence uint64, entry *hosttrace.HostTraceHostCommand) []byte {
 	command, entryResult := entry.HostTraceHostCommandInput, entry.HostTraceHostCommandResult
 	count, mode, resource, resourceNamed := int64(0), int64(0), command.HostCommandResource, true
 	switch command.HostCommandTypeCode {
@@ -60,21 +61,21 @@ func HostTraceHostCommandTextAppendFon(buffer []byte, sequence uint64, entry *Ho
 	buffer = append(buffer, '\t')
 	buffer = strconv.AppendInt(buffer, count, 10)
 	buffer = append(buffer, '\t')
-	buffer = HostTraceTextEscapedAppendFon(buffer, entry.HostTraceHostCommandPath)
+	buffer = hostTraceTextEscapedAppend(buffer, entry.HostTraceHostCommandPath)
 	if entry.HostTraceHostCommandWritten {
 		buffer = append(buffer, '\t')
 		buffer = strconv.AppendBool(buffer, entry.HostTraceHostCommandContentBeforeFound)
 		buffer = append(buffer, '\t')
-		buffer = HostTraceTextEscapedAppendFon(buffer, entry.HostTraceHostCommandContentBefore)
+		buffer = hostTraceTextEscapedAppend(buffer, entry.HostTraceHostCommandContentBefore)
 		buffer = append(buffer, '\t')
-		buffer = HostTraceTextEscapedAppendFon(buffer, entry.HostTraceHostCommandContentAfter)
+		buffer = hostTraceTextEscapedAppend(buffer, entry.HostTraceHostCommandContentAfter)
 	}
 	return append(buffer, '\n')
 }
 
-// HostTraceOsCommandTextAppendFon appends the text line of run, numbered
+// hostTraceOsCommandTextAppend appends the text line of run, numbered
 // sequence, to buffer.
-func HostTraceOsCommandTextAppendFon(buffer []byte, sequence uint64, run *HostTraceOsCommand) []byte {
+func hostTraceOsCommandTextAppend(buffer []byte, sequence uint64, run *hosttrace.HostTraceOsCommand) []byte {
 	buffer = append(buffer, "proc\t"...)
 	buffer = strconv.AppendUint(buffer, sequence, 10)
 	buffer = append(buffer, '\t')
@@ -86,19 +87,19 @@ func HostTraceOsCommandTextAppendFon(buffer []byte, sequence uint64, run *HostTr
 	buffer = append(buffer, '\t')
 	buffer = strconv.AppendInt(buffer, int64(run.HostTraceOsCommandExitCode), 10)
 	buffer = append(buffer, '\t')
-	buffer = HostTraceTextEscapedAppendFon(buffer, run.HostTraceOsCommandLineBytes)
+	buffer = hostTraceTextEscapedAppend(buffer, run.HostTraceOsCommandLineBytes)
 	buffer = append(buffer, '\t')
-	buffer = HostTraceTextEscapedAppendFon(buffer, run.HostTraceOsCommandDirectory)
+	buffer = hostTraceTextEscapedAppend(buffer, run.HostTraceOsCommandDirectory)
 	buffer = append(buffer, '\t')
-	buffer = HostTraceTextEscapedAppendFon(buffer, run.HostTraceOsCommandOutputBytes)
+	buffer = hostTraceTextEscapedAppend(buffer, run.HostTraceOsCommandOutputBytes)
 	buffer = append(buffer, '\t')
-	buffer = HostTraceTextEscapedAppendFon(buffer, run.HostTraceOsCommandStandardErrorBytes)
+	buffer = hostTraceTextEscapedAppend(buffer, run.HostTraceOsCommandStandardErrorBytes)
 	return append(buffer, '\n')
 }
 
-// HostTraceTextEscapedAppendFon appends text to buffer with \n, \t, \r and \\
+// hostTraceTextEscapedAppend appends text to buffer with \n, \t, \r and \\
 // escaped.
-func HostTraceTextEscapedAppendFon(buffer []byte, text []byte) []byte {
+func hostTraceTextEscapedAppend(buffer []byte, text []byte) []byte {
 	for _, c := range text {
 		switch c {
 		case '\\':

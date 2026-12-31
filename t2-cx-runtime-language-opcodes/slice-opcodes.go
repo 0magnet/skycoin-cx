@@ -198,7 +198,7 @@ func OpSliceAppend(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXV
 
 	// Preparing slice in case more memory is needed for the new element.
 	elementSizeBytes := ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature)
-	outputSliceOffset := ast.SliceAppendResize(prgrm, inputs[0].FramePointer, outputs[0].TypeSignature, inputs[0].TypeSignature, elementSizeBytes, sliceInputCount)
+	outputSliceOffset := sliceAppendResize(prgrm, inputs[0].FramePointer, outputs[0].TypeSignature, inputs[0].TypeSignature, elementSizeBytes, sliceInputCount)
 	if prgrm.RuntimeFaultRaised() {
 		return
 	}
@@ -392,10 +392,10 @@ func OpSliceInsertElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	if inp2Type == valuetypes.CxTypeCodeText {
 		var obj [valuetypes.PointerSizeBytes]byte
 		valuetypes.PtrWrite(obj[:], 0, valuetypes.PtrRead(prgrm.Memory, inputs[2].Offset))
-		outputSliceOffset = ast.SliceInsert(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, index, obj[:])
+		outputSliceOffset = sliceInsert(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, index, obj[:])
 	} else {
 		obj := inputs[2].BytesGet(prgrm)
-		outputSliceOffset = ast.SliceInsert(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, index, obj)
+		outputSliceOffset = sliceInsert(prgrm, fp, outputs[0].TypeSignature, inputs[0].TypeSignature, index, obj)
 	}
 	if prgrm.RuntimeFaultRaised() {
 		return
@@ -458,7 +458,7 @@ func OpSliceRemoveElement(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []
 	if !valid {
 		return
 	}
-	outputSliceOffset := ast.SliceRemove(prgrm, fp, inputs[0].TypeSignature, index, ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
+	outputSliceOffset := sliceRemove(prgrm, fp, inputs[0].TypeSignature, index, ast.DerefSizeSliceGet(prgrm, inputs[0].TypeSignature))
 	if prgrm.RuntimeFaultRaised() {
 		return
 	}
@@ -561,4 +561,72 @@ func opcodeIndexRead(prgrm *ast.CXProgram, cxValue ast.CXValue) (valuetypes.CxMe
 		return 0, false
 	}
 	return valuetypes.CxMemoryAddress(index), true
+}
+
+// sliceAppendResize prepares a slice to be able to store a new object of length `sizeofElement`. It checks if the slice needs to be relocated in memory, and if it is needed it relocates it and a new `outputSliceOffset` is calculated for the new slice.
+func sliceAppendResize(prgrm *ast.CXProgram, fp valuetypes.CxMemoryAddress, out *ast.CXTypeSignature, inp *ast.CXTypeSignature, sizeofElement valuetypes.CxMemoryAddress, appendElementCount valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
+	inputSliceOffset := ast.SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
+	var inputElementCount valuetypes.CxMemoryAddress
+	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
+		inputElementCount = ast.SliceLenGet(prgrm, inputSliceOffset)
+	}
+
+	outputSliceOffset := ast.SliceResize(prgrm, fp, out, inp, inputElementCount+appendElementCount, sizeofElement)
+	return outputSliceOffset
+}
+
+// sliceInsert puts an element before the one at index, in a slice object that it grows by one.
+func sliceInsert(prgrm *ast.CXProgram, fp valuetypes.CxMemoryAddress, out *ast.CXTypeSignature, inp *ast.CXTypeSignature, index valuetypes.CxMemoryAddress, elementBytes []byte) valuetypes.CxMemoryAddress {
+	inputSliceOffset := ast.SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
+
+	var inputElementCount valuetypes.CxMemoryAddress
+	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
+		inputElementCount = ast.SliceLenGet(prgrm, inputSliceOffset)
+	}
+
+	if index > inputElementCount {
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
+		return inputSliceOffset
+	}
+
+	var outputElementCount = inputElementCount + 1
+	sizeofElement := valuetypes.IntToPtrCast(len(elementBytes))
+	outputSliceOffset := ast.SliceResize(prgrm, fp, out, inp, outputElementCount, sizeofElement)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
+	outputSliceElements := ast.SliceElementsGet(prgrm, outputSliceOffset, sizeofElement)
+	copy(outputSliceElements[(index+1)*sizeofElement:], outputSliceElements[index*sizeofElement:])
+	copy(outputSliceElements[index*sizeofElement:], elementBytes)
+	return outputSliceOffset
+}
+
+// sliceRemove removes the element at index in place and returns the input
+// slice object, which the result shares with the input as append does.
+func sliceRemove(prgrm *ast.CXProgram, fp valuetypes.CxMemoryAddress, inp *ast.CXTypeSignature, index valuetypes.CxMemoryAddress, sizeofElement valuetypes.CxMemoryAddress) valuetypes.CxMemoryAddress {
+	inputSliceOffset := ast.SliceOffsetGet(prgrm, fp, inp)
+	if prgrm.RuntimeFaultRaised() {
+		return inputSliceOffset
+	}
+
+	var inputElementCount valuetypes.CxMemoryAddress
+	if inputSliceOffset != 0 && inputSliceOffset.CxMemoryAddressValidCheckFof() {
+		inputElementCount = ast.SliceLenGet(prgrm, inputSliceOffset)
+	}
+
+	if index >= inputElementCount {
+		ast.RuntimeFaultRaise(prgrm, valuetypes.CXRuntimeSliceIndexOutOfRange)
+		return inputSliceOffset
+	}
+
+	sliceElements := ast.SliceElementsGet(prgrm, inputSliceOffset, sizeofElement)
+	copy(sliceElements[index*sizeofElement:], sliceElements[(index+1)*sizeofElement:])
+	valuetypes.PtrWrite(ast.SliceHeaderGet(prgrm, inputSliceOffset), valuetypes.PointerSizeBytes, inputElementCount-1)
+	return inputSliceOffset
 }

@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
+	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"
 	runstate "github.com/skycoin/skycoin-cx/t1-cx-runtime-program-state-outside-memory"
 	// GCREACH: t1-cx-compiler-program-syntax-tree owns the heap and the GC roots. This file allocates strs, which
 	// adds to the GC pressure, see docs/GarbageCollector.md.
@@ -134,5 +135,24 @@ func OpPanicIfNot(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXVa
 }
 
 func OpStrError(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	outputs[0].StrBytesSet(prgrm, ast.ErrorBytes(int(inputs[0].I32Get(prgrm))))
+	outputs[0].StrBytesSet(prgrm, errorBytes(int(inputs[0].I32Get(prgrm))))
+}
+
+// errorBytes returns the bytes of ErrorString(code) from a table built once,
+// for the opcode that writes them to a str without a Go string (#412).
+func errorBytes(code int) []byte {
+	if text, found := errorBytesTable[code]; found {
+		return text
+	}
+	return errorBytesTable[valuetypes.CXRuntimeError]
+}
+
+var errorBytesTable = errorBytesTableMake()
+
+func errorBytesTableMake() map[int][]byte {
+	table := make(map[int][]byte, len(opcodetable.ErrorStrings))
+	for code, text := range opcodetable.ErrorStrings {
+		table[code] = []byte(text)
+	}
+	return table
 }

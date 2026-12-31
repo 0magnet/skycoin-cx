@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
-	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-runtime-trace-of-commands-program-sends-to-host"
 )
 
 // Without --trace nothing wraps the provider or watches osproc, so a run
@@ -83,7 +82,7 @@ func main() {
 		"file\tFileRead\t0\t-\t0\t4\tout.txt",
 		"proc\t0\t3\tsh -c 'echo hi; exit 3'\t.\thi\\n\t",
 	}
-	if hosttrace.HostTraceHeaderText(lines[0]+"\n") != hosttrace.HostTraceTextHeader || len(lines) != len(want)+1 {
+	if hostTraceHeaderText(lines[0]+"\n") != hostTraceTextHeader || len(lines) != len(want)+1 {
 		t.Fatalf("trace:\n%s", content)
 	}
 	for i, line := range lines[1:] {
