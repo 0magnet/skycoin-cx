@@ -29,7 +29,7 @@ import (
 	astbuild "github.com/skycoin/skycoin-cx/t2-cx-compiler-syntax-tree-builder"
 	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-operating-system-access-abi-command-executor"
 	embedding "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-compiler-inside-go-program"
-	compilehost "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-imported-source-files-for-compiler"
+	compilehost "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-source-files-read-for-compiler"
 	programrun "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-virtual-machine-or-interpreter-choice"
 )
 

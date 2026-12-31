@@ -152,10 +152,10 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t0-cx-core-terminal` | `t0-cx-runtime-program-terminal` |
 | `t0-cx-core-valuetypes` | `t0-cx-runtime-value-types-in-memory` |
 | `t0-cx-host-glfw` | `t0-cx-operating-system-access-glfw-windows-and-input` |
-| `t0-cx-host-sourceargs` | moved into `t3-cx-terminal-program-imported-source-files-for-compiler` |
+| `t0-cx-host-sourceargs` | moved into `t3-cx-terminal-program-source-files-read-for-compiler` |
 | `t0-cx-host-webgl` | `t0-cx-operating-system-access-opengl-calls-on-webgl` |
 | `t0-cx-library-driver/t0-cx-core-hostpath` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths` |
-| `t0-cx-library-driver/t0-cx-library-filelogdriver` | `t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal` |
+| `t0-cx-library-driver/t0-cx-library-filelogdriver` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-file-change-journal` |
 | `t0-cx-library-driver` | `t0-cx-runtime-file-system-go-module` |
 | `t0-cx-library-driver/t1-cx-core-sandbox` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system` |
 | `t0-cx-library-driver/t2-cx-host-sandboxfiles` | `t0-cx-runtime-file-system-go-module/t2-cx-operating-system-access-file-system-on-disk-or-in-browser` |
@@ -179,7 +179,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t3-cx-host-cxabihostserver` | `t2-cx-operating-system-access-abi-server-for-several-agents` |
 | `t3-cx-library-cxabihostcommandoutputfile` | `t2-cx-operating-system-access-abi-command-output-replay-file` |
 | `t3-cx-runtime-vm` | `t2-cx-runtime-compiled-program-virtual-machine` |
-| `t4-cx-command-compilehost` | `t3-cx-terminal-program-imported-source-files-for-compiler` |
+| `t4-cx-command-compilehost` | `t3-cx-terminal-program-source-files-read-for-compiler` |
 | `t4-cx-command-image` | `t3-cx-terminal-program-compiled-program-runner-for-microcontroller` |
 | `t4-cx-compiler-astbuild` | `t2-cx-compiler-syntax-tree-builder` |
 | `t4-cx-compiler-lower` | `t2-cx-compiler-syntax-tree-to-compiled-program` |
@@ -224,8 +224,8 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t7-cx-command-repl` | code moved into `t3-cx-terminal-program-cx-command-line` |
 | `t2-cx-host-cxabihostfilesinmemory` | code moved into `t2-cx-operating-system-access-abi-server-for-several-agents` |
 | `t0-cx-library-driver/t0-cx-core-filetable` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system` |
-| `t0-cx-library-driver/t1-cx-library-filelogre` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal` |
-| `t0-cx-library-driver/t2-cx-library-filelogun` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal` |
+| `t0-cx-library-driver/t1-cx-library-filelogre` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-runtime-file-change-journal` |
+| `t0-cx-library-driver/t2-cx-library-filelogun` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-runtime-file-change-journal` |
 | `t0-cx-compiler-compression` | deleted |
 | `t7-cx-compiler-astapi` | deleted |
 

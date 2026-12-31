@@ -15,7 +15,7 @@ import (
 	parsing "github.com/skycoin/skycoin-cx/t2-cx-compiler-source-to-syntax-tree"
 	astbuild "github.com/skycoin/skycoin-cx/t2-cx-compiler-syntax-tree-builder"
 	printer "github.com/skycoin/skycoin-cx/t2-cx-runtime-program-error-printer"
-	compilehost "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-imported-source-files-for-compiler"
+	compilehost "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-source-files-read-for-compiler"
 )
 
 // LibrariesConstantTableMakeFof returns the constants of cx and of the libraries. A host

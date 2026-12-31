@@ -434,7 +434,7 @@ nothing from CX, so another program can use it alone.
 It holds the file system of a program with its limits, open files and backings
 in memory, on disk and in the storage of a browser, and the host paths.
 It also holds FileLog, the redo and undo journal of file system operations
-on a memory file tree, from skycoin-cx-agents. `t0-cx-built-in-package-file-change-journal`
+on a memory file tree, from skycoin-cx-agents. `t0-cx-runtime-file-change-journal`
 has the tree and its primitive operations, the redo only (Re) operation
 sequence and the undoable (Un) operation pairs. FileLog is not
 `t0-cx-operating-system-access-files-with-call-log`, the text log of the
