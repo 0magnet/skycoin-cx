@@ -3,7 +3,7 @@ module github.com/skycoin/skycoin-cx/t3-cx-terminal-program-cx-task-server-go-mo
 go 1.27.5
 
 require (
-	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261231194146-f8864ed36eb1
+	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261231201413-a412df00b46b
 	github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module v0.0.0-20261231194146-f8864ed36eb1
 )
 
@@ -31,7 +31,6 @@ require (
 	github.com/mattn/go-runewidth v0.0.34 // indirect
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14 // indirect
 	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5 // indirect
-	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261230033146-e73931b1deff // indirect
 	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	golang.org/x/crypto v0.62.0 // indirect
