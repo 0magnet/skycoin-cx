@@ -11,8 +11,8 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
+	sandboxfiles "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t2-cx-operating-system-access-file-system-on-disk-or-in-browser"
 	assert "github.com/skycoin/skycoin-cx/t0-cx-runtime-invariant-asserts"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"

@@ -5,8 +5,8 @@ import (
 	"encoding/binary"
 	"slices"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t0-cx-runtime-abi-between-program-and-host"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // cxAbiHostServerStateCommandExecute executes one command in place and sends its output. The

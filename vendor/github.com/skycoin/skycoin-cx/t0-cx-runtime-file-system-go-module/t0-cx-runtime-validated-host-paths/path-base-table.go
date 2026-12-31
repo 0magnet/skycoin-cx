@@ -11,7 +11,7 @@ import (
 
 // baseTable holds every base of the process, indexed by HostPathBaseDirectoryGid. Row 0 is
 // HostPathBaseDirectoryGidWorkingDirectory, whose text is empty.
-// VIOLATION: state outside State. Owner: t0-cx-core-hostpath; the bases are host state shared by every program of the process.
+// VIOLATION: state outside State. Owner: t0-cx-runtime-validated-host-paths; the bases are host state shared by every program of the process.
 // VIOLATION HOST-009: H, one table of host paths for all programs, it reads the working directory and warns on
 // stderr. It moves to a host package.
 var baseTable = struct {

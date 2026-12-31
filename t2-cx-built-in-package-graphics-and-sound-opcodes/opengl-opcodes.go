@@ -18,8 +18,7 @@ import (
 	"math"
 	"runtime"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
 	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
 
@@ -68,7 +67,7 @@ var (
 
 // imageDecode decodes the png, jpeg or gif in file, picked by its first bytes
 // as image.Decode picks it, without the format name image.Decode returns.
-func imageDecode(file filetable.HostOpenFile) (image.Image, error) {
+func imageDecode(file sandbox.HostOpenFile) (image.Image, error) {
 	reader := bufio.NewReader(file)
 	magic, _ := reader.Peek(len(imageMagicPng))
 	switch {
@@ -82,7 +81,7 @@ func imageDecode(file filetable.HostOpenFile) (image.Image, error) {
 	return nil, image.ErrFormat
 }
 
-func decodeImg(prgrm *ast.CXProgram, file filetable.HostOpenFile, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
+func decodeImg(prgrm *ast.CXProgram, file sandbox.HostOpenFile, cpuCopy bool) (pixelBytes []byte, width int32, height int32, pixels []float32) {
 	img, err := imageDecode(file)
 	if err != nil {
 		ast.RuntimeFaultRaise(prgrm, err)
@@ -126,7 +125,7 @@ const (
 	rgbeChannelExponent = 3
 )
 
-func unpack(file filetable.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
+func unpack(file sandbox.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
 	if width < RgbeRunLengthRowWidthInPixelsMinimum || width > RgbeRunLengthRowWidthInPixelsMaximum {
 		return unpack_(file, width, line)
 	}
@@ -164,7 +163,7 @@ func unpack(file filetable.HostOpenFile, width valuetypes.CxMemoryAddress, line 
 	return true
 }
 
-func unpack_(file filetable.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
+func unpack_(file sandbox.HostOpenFile, width valuetypes.CxMemoryAddress, line []byte) bool {
 	var rshift uint
 	var repeat [4]byte
 	for width > 0 {
@@ -197,7 +196,7 @@ var (
 
 // hdrSizeRead reads the "-Y height +X width" line that follows the header of
 // an HDR file, through its newline.
-func hdrSizeRead(file filetable.HostOpenFile) (width int, height int, ok bool) {
+func hdrSizeRead(file sandbox.HostOpenFile) (width int, height int, ok bool) {
 	var line [64]byte
 	lineSizeBytes := 0
 	for {
@@ -243,7 +242,7 @@ func hdrDecimal(field []byte) (int, bool) {
 	return sign * parsedInt, true
 }
 
-func decodeHdr(file filetable.HostOpenFile) (pixelBytes []byte, i32Width int32, i32Height int32) {
+func decodeHdr(file sandbox.HostOpenFile) (pixelBytes []byte, i32Width int32, i32Height int32) {
 	pixelBytes = nil
 	i32Width = 0
 	i32Height = 0

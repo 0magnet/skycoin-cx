@@ -18,7 +18,7 @@ type WorkspaceRoot struct {
 // WorkspaceRootResolve picks the workspace from the --cxpath flag, made
 // absolute, else from the CXPATH environment value, else cx in the home
 // directory that homeDirectoryRead returns. The command reads the
-// environment and passes it in, as check-environment.sh asks. The workspace
+// environment and passes it in, as scripts-check/environment-variable-reads-check.sh asks. The workspace
 // is a project base, so an import below it is checked from the workspace down.
 // VIOLATION HOST-010: F, resolves a path from the working directory of the host. It moves to a host package.
 func WorkspaceRootResolve(flagText string, environmentText string, homeDirectoryRead func() (string, error)) (WorkspaceRoot, error) {

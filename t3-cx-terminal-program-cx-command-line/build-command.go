@@ -11,9 +11,9 @@ import (
 	"github.com/spf13/cobra"
 
 	syspackages "github.com/skycoin/skycoin-cx/t0-cx-compiler-built-in-package-names"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-operating-system-access-files-with-call-log"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"
 	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"

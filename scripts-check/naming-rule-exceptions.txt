@@ -188,10 +188,10 @@ t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/profile-f
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/sandbox-root-new.go|method|SandboxRoot|HostPathTextReadFof
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/shell-script-file.go|method|ShellScriptFile|HostPathTextReadFof
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/source-file.go|method|SourceFile|HostPathTextReadFof
-t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal/file-log-file-tree-in-memory-create-read-hash.go|function||FileLogFileTreeInMemoryMakeFof
-t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal/file-log-file-tree-in-memory-create-read-hash.go|method|FileLogFileTreeInMemory|FileLogFileTreeInMemoryPermissionCodeReadFof
-t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal/file-log-file-tree-in-memory-create-read-hash.go|method|FileLogFileTree|FileLogFileTreeCopyMakeFof
-t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal/file-log-file-tree-in-memory-file-directory-write.go|method|FileLogFileTreeInMemory|FileLogFileTreeInMemoryPermissionCodeSetFon
+t0-cx-runtime-file-system-go-module/t0-cx-runtime-file-change-journal/file-log-file-tree-in-memory-create-read-hash.go|function||FileLogFileTreeInMemoryMakeFof
+t0-cx-runtime-file-system-go-module/t0-cx-runtime-file-change-journal/file-log-file-tree-in-memory-create-read-hash.go|method|FileLogFileTreeInMemory|FileLogFileTreeInMemoryPermissionCodeReadFof
+t0-cx-runtime-file-system-go-module/t0-cx-runtime-file-change-journal/file-log-file-tree-in-memory-create-read-hash.go|method|FileLogFileTree|FileLogFileTreeCopyMakeFof
+t0-cx-runtime-file-system-go-module/t0-cx-runtime-file-change-journal/file-log-file-tree-in-memory-file-directory-write.go|method|FileLogFileTreeInMemory|FileLogFileTreeInMemoryPermissionCodeSetFon
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/cx-program-file-path.go|function||CxProgramFilePathFromBytesMakeFof
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/cx-program-file-path.go|function||CxProgramFilePathInBufferMakeFon
 t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/cx-program-file-path.go|function||CxProgramFilePathInBufferWithFileAccessLogMakeFon

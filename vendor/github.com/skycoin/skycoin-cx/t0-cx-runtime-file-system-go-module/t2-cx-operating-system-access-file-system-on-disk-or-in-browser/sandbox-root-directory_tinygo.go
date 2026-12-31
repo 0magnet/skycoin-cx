@@ -10,7 +10,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // SandboxRootDirectory is the directory every program path resolves in.

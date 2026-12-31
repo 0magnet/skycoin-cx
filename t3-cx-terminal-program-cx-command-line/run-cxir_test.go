@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"
 	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
 	cxiropcodes "github.com/skycoin/skycoin-cx/t2-cx-built-in-package-cxir-opcodes"

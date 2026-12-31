@@ -5,9 +5,9 @@ import (
 	"io"
 	"sync/atomic"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t0-cx-runtime-abi-between-program-and-host"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-commands-program-sends-to-host"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 	output "github.com/skycoin/skycoin-cx/t0-cx-runtime-program-output-writer"
 	terminal "github.com/skycoin/skycoin-cx/t0-cx-runtime-program-terminal"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"

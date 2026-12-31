@@ -29,10 +29,7 @@ func hostMemoryImportsFind(files *token.FileSet, file *ast.File, relative string
 }
 
 // hostMemoryImportAllowed reports whether a host in memory may import the package
-// folder. The module that go.mod requires still has the old names of its folders.
+// folder.
 func hostMemoryImportAllowed(folder string) bool {
-	if strings.HasPrefix(folder, "t0-cx-library-driver/") {
-		return strings.Contains(folder, "-cx-core-")
-	}
 	return (strings.HasPrefix(folder, "t0-") || strings.HasPrefix(folder, "t1-")) && !strings.Contains(folder, "-cx-operating-system-access-")
 }

@@ -5,15 +5,14 @@
 package ast
 
 import (
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // ProgramFileState is empty in a build without the file library.
 type ProgramFileState = struct{}
 
 // ProgramFileGet returns no file in a build without the file library.
-func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) filetable.HostOpenFile { return nil }
+func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) sandbox.HostOpenFile { return nil }
 
 // ProgramFileLogOf returns no file log in a build without the file library.
 func (prgrm *CXProgram) ProgramFileLogOf() *sandbox.FileAccessLog { return nil }

@@ -1,10 +1,10 @@
 package cx
 
-import "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+import sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 
 // programRunFileCounted is an open file of a programRunFileCounter.
 type programRunFileCounted struct {
-	filetable.HostOpenFile
+	sandbox.HostOpenFile
 	programRunFileCountedOwner *programRunFileCounter
 }
 

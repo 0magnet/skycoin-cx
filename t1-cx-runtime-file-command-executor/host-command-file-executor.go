@@ -10,9 +10,8 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-commands-program-sends-to-host"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // hostCommandFileExecutorReadKeep is the largest read buffer the provider keeps
@@ -167,7 +166,7 @@ func (provider *HostCommandFileExecutor) fileOpen(command *hostcommand.HostComma
 		return
 	}
 	fileSystem := provider.HostCommandFileExecutorFileSystem
-	var file filetable.HostOpenFile
+	var file sandbox.HostOpenFile
 	var fileError *sandbox.FileError
 	switch command.HostCommandIntegers[0] {
 	case hostcommand.HostCommandFileOpenModeRead:
@@ -270,7 +269,7 @@ func (provider *HostCommandFileExecutor) pathCommand(command *hostcommand.HostCo
 
 // hostCommandFileExecutorFileOf returns the file table index in resource and
 // its open file, nil for one that is not open or outside int32.
-func (provider *HostCommandFileExecutor) hostCommandFileExecutorFileOf(resource int64) (int32, filetable.HostOpenFile) {
+func (provider *HostCommandFileExecutor) hostCommandFileExecutorFileOf(resource int64) (int32, sandbox.HostOpenFile) {
 	if resource < math.MinInt32 || resource > math.MaxInt32 {
 		return -1, nil
 	}
