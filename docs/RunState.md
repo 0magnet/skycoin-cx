@@ -20,12 +20,12 @@ A host that wants N runs of one program compiles it once.
    on at the same time, each on its own goroutine.
 5. `ast.ProgramMemoryRelease(run)` gives the memory of a run that ended to the next one.
 
-`TestFunctionalProgramRunsConcurrent` in `t7-cx-command-embedding` does this, and
+`TestFunctionalProgramRunsConcurrent` in `t3-cx-terminal-program-compiler-inside-go-program` does this, and
 `make test-race` runs it under the race detector of Go.
 
 ## The four parts
 
-* **One state struct.** `CxRunState` in `t2-cx-core-runstate` owns everything
+* **One state struct.** `CxRunState` in `t1-cx-runtime-program-state-outside-memory` owns everything
   that a run makes. `CXProgram` holds it, and the old loop and the vm use the
   same one. No package variable holds state of a run.
 * **One manager for each type of object.** `HashStateMng` owns every
@@ -55,17 +55,17 @@ releases its objects through its managers.
 
 | State | Owner | Package |
 | --- | --- | --- |
-| hashes of the cipher library | `HashStateMng`, `HashTable` | `t1-cx-core-cipherstate`, `t4-cx-library-cipher` |
-| environments of the host in memory | `CxAbiHostStateMng`, held by the Go program that embeds cx | `t1-cx-core-cxabi` |
-| agents and runs of the server | `CxAbiHostServerState`, with `CxAbiHostConnectionMng` | `t3-cx-host-cxabihostserver` |
-| processes of `osproc.CommandStart` | `CommandRunMng` | `t5-cx-library-fileopcodes` |
-| where the net library reads from | `NetSource` | `t2-cx-core-runstate` |
-| types that reflect, serialize and meta read | `ReflectTableRunState` | `t3-cx-core-ast` |
-| images of the cxir library | `LibraryState` | `t4-cx-library-cxiropcodes` |
-| source files, programs and errors of the compiler library | `LibraryState` | `t4-cx-library-compileropcodes` |
-| compiled regular expressions | `CompiledMng`, `LibraryState` | `t4-cx-library-regexp` |
-| Go objects that a program holds by number | `objectReferenceTable` | `t5-cx-library-gostd` |
-| windows, events, fonts, pictures and callbacks | `RunState` | `t5-cx-library-graphics` |
+| hashes of the cipher library | `HashStateMng`, `HashTable` | `t0-cx-runtime-cipher-hash-states-in-use`, `t2-cx-built-in-package-cipher-opcodes` |
+| environments of the host in memory | `CxAbiHostStateMng`, held by the Go program that embeds cx | `t0-cx-runtime-abi-between-program-and-host` |
+| agents and runs of the server | `CxAbiHostServerState`, with `CxAbiHostConnectionMng` | `t2-cx-operating-system-access-abi-server-for-several-agents` |
+| processes of `osproc.CommandStart` | `CommandRunMng` | `t2-cx-built-in-package-os-file-and-osproc-opcodes` |
+| where the net library reads from | `NetSource` | `t1-cx-runtime-program-state-outside-memory` |
+| types that reflect, serialize and meta read | `ReflectTableRunState` | `t1-cx-compiler-program-syntax-tree` |
+| images of the cxir library | `LibraryState` | `t2-cx-built-in-package-cxir-opcodes` |
+| source files, programs and errors of the compiler library | `LibraryState` | `t2-cx-built-in-package-compiler-opcodes` |
+| compiled regular expressions | `CompiledMng`, `LibraryState` | `t2-cx-built-in-package-regexp-opcodes` |
+| Go objects that a program holds by number | `objectReferenceTable` | `t2-cx-built-in-package-go-standard-library-bindings` |
+| windows, events, fonts, pictures and callbacks | `RunState` | `t2-cx-built-in-package-graphics-and-sound-opcodes` |
 
 The tables of the graphics library do not have the standard form yet. One text
 buffer for the GL calls still belongs to the process.
@@ -148,7 +148,7 @@ count as 0 ns there.
 ## The two asserts
 
 An assert checks something that must be true. There are two, in
-`t0-cx-core-assert`, and they share no code that chooses between them.
+`t0-cx-runtime-invariant-asserts`, and they share no code that chooses between them.
 
 **`assert.RunInvariantTrue(run, condition, text)`** belongs to one run. `run`
 is `CxIrState.CxIrStateRunInvariant` of its program. When the check fails, the

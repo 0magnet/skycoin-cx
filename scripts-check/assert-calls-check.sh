@@ -8,7 +8,7 @@ export LC_ALL=C
 A=scripts-check/assert-calls-allowed.txt
 F=$(mktemp)
 L=$(mktemp)
-find . \( -path '*/vendor' -o -path ./.git -o -path ./.claude -o -path ./t0-cx-core-assert \) -prune -o -name '*.go' ! -name '*_test.go' -print |
+find . \( -path '*/vendor' -o -path ./.git -o -path ./.claude -o -path ./t0-cx-runtime-invariant-asserts \) -prune -o -name '*.go' ! -name '*_test.go' -print |
 	xargs grep -H -E 'assert\.SharedInvariantTrue\(' | grep -v -E '^[^:]*:[[:space:]]*//' |
 	cut -d: -f1 | sed 's#^\./##' | sort | uniq -c | awk '{print $2 ":" $1}' >"$F"
 rc=0

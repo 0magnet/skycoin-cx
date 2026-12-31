@@ -1,2 +1,2 @@
-t5-cx-compiler-fullparsing/full-parser-yacc.go
-t5-cx-compiler-partialparsing/partial-parser-yacc.go
+t2-cx-compiler-function-bodies-parser/full-parser-yacc.go
+t2-cx-compiler-declarations-parser/partial-parser-yacc.go

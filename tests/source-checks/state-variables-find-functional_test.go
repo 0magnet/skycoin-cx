@@ -10,7 +10,7 @@ import (
 func TestFunctionalStateVariablesFind(t *testing.T) {
 	root := t.TempDir()
 	for name, source := range map[string]string{
-		"t0-cx-core-sample/sample.go": `package sample
+		"t0-cx-runtime-sample/sample.go": `package sample
 
 import "errors"
 
@@ -33,8 +33,8 @@ func change() *int {
 	return &addressed
 }
 `,
-		"t0-cx-core-sample/sample_test.go": "package sample\n\nvar testOnly int\n",
-		"t1-cx-command-other/other.go":     "package other\n\nimport \"github.com/skycoin/skycoin-cx/t0-cx-core-sample\"\n\nvar notCore int\n\nfunc change() { sample.Elsewhere = 2 }\n",
+		"t0-cx-runtime-sample/sample_test.go":   "package sample\n\nvar testOnly int\n",
+		"t3-cx-terminal-program-other/other.go": "package other\n\nimport \"github.com/skycoin/skycoin-cx/t0-cx-runtime-sample\"\n\nvar notCore int\n\nfunc change() { sample.Elsewhere = 2 }\n",
 	} {
 		path := filepath.Join(root, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -50,7 +50,7 @@ func change() *int {
 	}
 	var want []string
 	for _, name := range []string{"Counted", "Elsewhere", "Unset", "addressed", "cache", "parts"} {
-		want = append(want, "t0-cx-core-sample/sample.go|"+name)
+		want = append(want, "t0-cx-runtime-sample/sample.go|"+name)
 	}
 	if !slices.Equal(variables, want) {
 		t.Errorf("found %q, want %q", variables, want)

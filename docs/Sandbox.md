@@ -23,7 +23,7 @@ section 10 the implementation tasks.
 ### Libraries, flags and build tags
 
 A system library is a group of opcodes that reach the host. Its rows are in
-`LibraryTable` of `t1-cx-core-opcodetable/library-table.go`. The run enables
+`LibraryTable` of `t1-cx-compiler-opcode-table/library-table.go`. The run enables
 libraries or single operations with `cx --enable=` and `--disable=`, which
 become `CXProgram.ProgramLibrariesEnabled` and the opcode bit set
 `CXProgram.ProgramOperationsEnabled` (`opcodetable.OpcodeSet`). A program
@@ -47,7 +47,7 @@ that uses an operation that is not enabled is refused at load with
 | `js` | registered | off | `sys/js`, see JavascriptLibrary.md | none, cx for js/wasm only |
 
 `nocxos` drops the os opcodes entirely. The graphics opcodes of
-`t5-cx-library-graphics` are linked only with the `cxfx` tag and need cgo.
+`t2-cx-built-in-package-graphics-and-sound-opcodes` are linked only with the `cxfx` tag and need cgo.
 `clock`, `random` and `graphics` always ran until #822. They are gated
 because they break the determinism and self-containment of a program, and
 are discouraged. `clock` reads the host clock, so a program should take the
@@ -72,7 +72,7 @@ the host.
 
 ### File system (T31, D171)
 
-`sandbox.FileSystem` in `t0-cx-library-driver/t1-cx-core-sandbox/file-system.go` is the one
+`sandbox.FileSystem` in `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/file-system.go` is the one
 interception point of every file opcode, set by the host as
 `CxIrRun.CxIrRunFileSystem`. Backings are `os` (a host directory opened
 with `os.Root`, `--sandbox` names it), `memory` (a ram disk that starts
@@ -80,15 +80,15 @@ empty) and `localstorage` (the ram disk kept in browser localStorage under
 js/wasm). `sandbox.CxProgramFilePathInBufferMakeFon` rejects absolute paths and paths that leave the
 virtual root. `FileSystemDirectoryEntry` carries no size, mode or time, so no backing
 leaks them. `TestIntegrationFileSystemBackingsDeterministic` checks the same results on every
-backing. Under TinyGo there is no `os.Root`, so `t2-cx-host-sandboxfiles/root-directory_tinygo.go` checks the
-path in Go (D130), and CI runs the `TestIntegrationProgramSandbox` tests of t8-cx-command-cx with the TinyGo cx. Since T55b every file opcode issues a file command to the
+backing. Under TinyGo there is no `os.Root`, so `t2-cx-operating-system-access-file-system-on-disk-or-in-browser/root-directory_tinygo.go` checks the
+path in Go (D130), and CI runs the `TestIntegrationProgramSandbox` tests of t3-cx-terminal-program-cx-command-line with the TinyGo cx. Since T55b every file opcode issues a file command to the
 provider of section 2, which runs it on this backing. Nothing records file
 results yet (T55c). A program on the `os` backing depends on what the
 directory holds when it starts.
 
 ### Networking (#508, D48 to D53, D82, D86)
 
-`t1-cx-core-networkbatch` reads every socket in the background. The
+`t1-cx-runtime-program-network-sockets` reads every socket in the background. The
 program only sees a fixed batch made by `net.SocketsSendQueuedBytesAndCollectEvents`, and nothing it sees
 changes between two updates. `net.SocketEventBatchReadTimeInMilliseconds` is the monotonic clock read once
 per update (D51). `--net-record` writes every batch to a text sections replay
@@ -111,7 +111,7 @@ process has every right of the user that runs cx.
 
 ### Shell (cxshell, D172, #687)
 
-`t2-cx-library-cxshell` runs a shell script inside the executor with the
+`t2-cx-built-in-package-shell-script-runner` runs a shell script inside the executor with the
 0magnet/sh interpreter and the in-process applets of websh. Every file goes
 through the run's `sandbox.FileSystem`. `date` reads a clock given in
 `Options.OptionsClock`, and `sleep` moves that clock instead of waiting. The
@@ -132,7 +132,7 @@ execution record. Keys and terminal size are not recorded.
 
 ### Graphics and input (cxfx)
 
-`t5-cx-library-graphics` binds go-gl, glfw and OpenAL. Input arrives as glfw
+`t2-cx-built-in-package-graphics-and-sound-opcodes` binds go-gl, glfw and OpenAL. Input arrives as glfw
 callbacks that call a CX function through the interpreter's `Callback`
 (`event-queue.go`, event types `AppKeyboard` to `AppPaint`). Nothing is recorded,
 and the order of events depends on the window system.
@@ -181,11 +181,11 @@ CX program -> host opcode -> HostCommand -> policy check -> HostCommandExecutor 
 
 ### Types
 
-The layer is two packages below the opcodes. `t0-cx-core-hostcommand`
+The layer is two packages below the opcodes. `t0-cx-runtime-commands-program-sends-to-host`
 holds the kinds, `HostCommand`, `HostCommandResult`, their encoding and `HostCommandExecutor`,
 and imports nothing of the module, so the vm and every core can import it.
-`t2-cx-core-fileprovider` runs the file kinds on
-`t0-cx-library-driver/t1-cx-core-sandbox`.
+`t1-cx-runtime-file-command-executor` runs the file kinds on
+`t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system`.
 
 ```go
 // HostCommandTypeCode numbers a command. Numbers follow the rules of opcode
@@ -239,7 +239,7 @@ load, as the output mode is (D142).
 The kinds are numbered by group in blocks of 100, file from 101, net from
 201, program from 301, shell 401, terminal from 501, graphics from 601,
 input 701, clock from 801, random 901 and environment 1001, in the order of
-this table. `HostCommandTypeTable` of `t0-cx-core-hostcommand` holds the
+this table. `HostCommandTypeTable` of `t0-cx-runtime-commands-program-sends-to-host` holds the
 numbers, which are stored in records and never change. Names go from the
 general to the specific so related kinds sort together. The process kinds
 are named `Program*`, because the naming check refuses the word process.
@@ -276,11 +276,11 @@ encoding, so a varint longer than its value needs or a count that ends in
 a zero integer is refused. The encoding is what the record
 holds, what a remote provider sends, and what the C runtime of the LLVM
 target reads, so it must stay simple enough to write in C (see
-`t3-cx-compiler-llvm/runtime.c.txt`, which already reads the net record).
+`t2-cx-compiler-compiled-program-to-llvm/runtime.c.txt`, which already reads the net record).
 
 ### File commands (T55b)
 
-The file opcodes of `t5-cx-library-fileopcodes` and the three file opcodes
+The file opcodes of `t2-cx-built-in-package-os-file-and-osproc-opcodes` and the three file opcodes
 of the vm build a file command, hand it to the provider and read the result.
 What a program sees did not change: the execution records, the cxshell
 determinism hashes and `TestIntegrationFileSystemBackingsDeterministic` are the same.
@@ -423,12 +423,12 @@ answers each command from the next entry, resource numbers included, so
 the opcodes never touch `filetable` or a backing on replay. For a pure
 entry it runs the command on a fresh `HostCommandFileExecutor` over
 `sandbox.FileSystemMemoryMake()` and compares the result hash.
-`TestFunctionalFileSyncVm` in `t8-cx-command-cx` shows the vm file opcodes
+`TestFunctionalFileSyncVm` in `t3-cx-terminal-program-cx-command-line` shows the vm file opcodes
 answering from the backing the run chose.
 
 ### The trace provider (T57)
 
-`t1-cx-core-hosttrace` uses the same seam to show a run to a person
+`t1-cx-runtime-trace-of-commands-program-sends-to-host` uses the same seam to show a run to a person
 rather than replay it. `hosttrace.HostTraceCommandExecutorMakeFof(inner, sink)` wraps the
 provider of the run and hands every command, its result and its time to a
 `HostTraceSink`. For a file the run creates or writes it reads the content
@@ -459,7 +459,7 @@ command, since the chain profile allows only pure ones. If question 4 allows
 a per-call ram disk, the chain entry adds the head hash of the call's record
 so a node checks the call's file effects too.
 
-The execution records harness of `t8-cx-command-cx` keeps its tuple. The
+The execution records harness of `t3-cx-terminal-program-cx-command-line` keeps its tuple. The
 record joins the input hash where the net record is now (D53).
 
 ## 5. Providers
@@ -636,7 +636,7 @@ Each task is one pull request with its acceptance test. The order is the
 build order. The `make check` vm comparison must stay at 0 mismatches and the
 vm at 0 allocations after every task.
 
-- T55a, done. `t0-cx-core-hostcommand`: `HostCommandTypeCode` table, `HostCommand`,
+- T55a, done. `t0-cx-runtime-commands-program-sends-to-host`: `HostCommandTypeCode` table, `HostCommand`,
   `HostCommandResult` and encoding. The record writer and reader with the hash chain were
   moved to `t1-cx-runtime-hostrecord` in T55b and deleted in #753.
   Accepted when encode and decode round trip for every kind.

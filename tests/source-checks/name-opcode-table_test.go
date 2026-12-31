@@ -12,11 +12,11 @@ import (
 )
 
 // OpcodeTableFile holds OpcodeLifecycleTable, the CX opcode names.
-const OpcodeTableFile NameFilePathText = "t1-cx-core-opcodetable/opcode-lifecycle-table.go"
+const OpcodeTableFile NameFilePathText = "t1-cx-compiler-opcode-table/opcode-lifecycle-table.go"
 
 // LibraryFunctionTableFile holds LibraryFunctionLifecycleTable, the CX functions called by library
 // and function number, such as osproc.CommandExecuteWithJoinedOutput.
-const LibraryFunctionTableFile NameFilePathText = "t1-cx-core-opcodetable/library-table.go"
+const LibraryFunctionTableFile NameFilePathText = "t1-cx-compiler-opcode-table/library-table.go"
 
 // OpcodeNames records every CX function name of OpcodeLifecycleTable and of
 // LibraryFunctionLifecycleTable.

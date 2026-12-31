@@ -24,8 +24,8 @@ the package clause covers the whole file. The innermost comment counts.
 
 ## The check
 
-`make check-hostseparation` reads the Go source of the systems core,
-compiler, runtime and library, and the headers of the C runtime. It reads the
+`make check-hostseparation` reads the Go source of the systems compiler, runtime,
+operating-system-access and built-in-package, and the headers of the C runtime. It reads the
 files of every build, also those of the browser, TinyGo and graphics builds.
 It finds
 
@@ -41,16 +41,16 @@ for a code whose uses fell until the list has the lower number. A fixed code
 becomes `removed` and stays in the list. `go test -v -run
 TestIntegrationHostSeparation ./tests/source-checks` prints every use with its code.
 
-The files `cx-abi-host-files-in-memory*.go` of `t3-cx-host-cxabihostserver` keep everything in
+The files `cx-abi-host-files-in-memory*.go` of `t2-cx-operating-system-access-abi-server-for-several-agents` keep everything in
 memory, so the check reads them like a library. It also refuses the imports `os`, `net`, `time`,
-`syscall`, `runtime` and `unsafe` there, and every package of CX that is not a core package.
+`syscall`, `runtime` and `unsafe` there, and every package of CX that is not in tier `t0` or `t1` or that is operating system access.
 
 The check has no types. It does not see a field that holds a host object
 behind an interface, a loop over a Go map, or a C function. Such a place has a
 code with 0 uses, and the check only makes sure that its comment is there.
 The commands are not checked, as they are the caller that picks
-the host. Packages of the system `host` need no code, as they are the
-host itself, and a code in one marks a defect. `make check-package-tiers` refuses an import of one by the core, the
+the host. Packages of the system `operating-system-access` need no code, as they are the
+host itself, and a code in one marks a defect. `make check-package-tiers` refuses an import of one by the
 compiler or the runtime.
 
 The compiler reads no file. Its caller gives it the files of an imported

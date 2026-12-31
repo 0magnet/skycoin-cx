@@ -1,0 +1,21 @@
+package cxabihostserver
+
+import (
+	"context"
+	"io"
+
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	cxabi "github.com/skycoin/skycoin-cx/t0-cx-runtime-abi-between-program-and-host"
+)
+
+// CxAbiHostServerCxIrRunInput is all that one run in the server gets.
+type CxAbiHostServerCxIrRunInput struct {
+	// CxAbiHostServerCxIrRunInputHost executes the commands of the run by function calls.
+	CxAbiHostServerCxIrRunInputHost       cxabi.CxAbiHost
+	CxAbiHostServerCxIrRunInputFileSystem *sandbox.FileSystemMemory
+	CxAbiHostServerCxIrRunInputCxSource   []byte
+	// CxAbiHostServerCxIrRunInputPrintedWriter takes what the run and its compiler print.
+	CxAbiHostServerCxIrRunInputPrintedWriter io.Writer
+	// CxAbiHostServerCxIrRunInputStop ends the run when it is done.
+	CxAbiHostServerCxIrRunInputStop context.Context
+}

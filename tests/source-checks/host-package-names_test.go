@@ -47,7 +47,7 @@ var hostPackageNames = map[string][]string{
 // hostFilesMemory are the starts of the paths of the host files that keep everything in memory.
 // These files use nothing of the computer and import none of hostImportsMemoryRefused.
 var hostFilesMemory = []string{
-	"t3-cx-host-cxabihostserver/cx-abi-host-files-in-memory",
+	"t2-cx-operating-system-access-abi-server-for-several-agents/cx-abi-host-files-in-memory",
 }
 
 // hostFileMemory reports whether the file at the path relative is one of hostFilesMemory.
@@ -75,18 +75,20 @@ var hostPackageNamesPure = map[string]bool{
 }
 
 // hostPackagesOwn are the packages of this repository that hold files,
-// sockets, the terminal, traces and profiles. Core, compiler and runtime
+// sockets, the terminal, traces and profiles. Other compiler and runtime
 // packages name none of them.
 var hostPackagesOwn = map[string]bool{
-	"t0-cx-core-hostcommand":                    true,
-	"t0-cx-core-terminal":                       true,
-	"t0-cx-library-driver/t0-cx-core-filetable": true,
-	"t0-cx-library-driver/t1-cx-core-sandbox":   true,
-	"t0-cx-runtime-filelog":                     true,
-	"t1-cx-core-hosttrace":                      true,
-	"t1-cx-core-networkbatch":                   true,
-	"t1-cx-runtime-profiling":                   true,
-	"t2-cx-core-fileprovider":                   true,
+	"t0-cx-runtime-commands-program-sends-to-host": true,
+	"t0-cx-runtime-program-terminal":               true,
+	// The module that go.mod requires still has the old names of its folders.
+	"t0-cx-library-driver/t0-cx-core-filetable":                             true,
+	"t0-cx-library-driver/t1-cx-core-sandbox":                               true,
+	"t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system": true,
+	"t0-cx-operating-system-access-files-with-call-log":                     true,
+	"t1-cx-runtime-trace-of-commands-program-sends-to-host":                 true,
+	"t1-cx-runtime-program-network-sockets":                                 true,
+	"t1-cx-operating-system-access-cpu-and-memory-profile-files":            true,
+	"t1-cx-runtime-file-command-executor":                                   true,
 }
 
 // hostHeadersPure are the C headers that reach no host.

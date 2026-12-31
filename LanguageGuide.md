@@ -1201,7 +1201,7 @@ it is built, so it never runs an operation that is not enabled.
 
 Libraries other than `terminal` are disabled unless `--enable` names them. The setting
 `constants.LibraryPolicyEnabledWhenImported` in
-`t1-cx-core-opcodetable/library-table.go` holds this default. Set to `true`, it
+`t1-cx-compiler-opcode-table/library-table.go` holds this default. Set to `true`, it
 enables every library the program calls. See
 [skycoin-cx#492](https://github.com/skycoin/skycoin-cx/issues/492),
 decision D17.
@@ -1386,10 +1386,10 @@ The screen functions draw a text interface and read its keys. They are part
 of `sys/os` and the `terminal` library and run on the old loop. A program
 that calls them does not lower, so `--executor=auto` runs it on the old loop
 and vm, an image and a native executable refuse it. cx draws on the terminal
-of the process, `TerminalOsScreenMake` of `t8-cx-command-cx`. Without
+of the process, `TerminalOsScreenMake` of `t3-cx-terminal-program-cx-command-line`. Without
 it the control sequences go to standard output and there is no size, raw
 mode or key. A host that embeds CX, such as a wasm page, or a test gives
-its own terminal to `terminal.ScreenSet` of `t0-cx-core-terminal`.
+its own terminal to `terminal.ScreenSet` of `t0-cx-runtime-program-terminal`.
 
 | function | does |
 |---|---|
@@ -4880,7 +4880,7 @@ call and the order of `os.DirectoryReadEntryNames`, and none gives a size, mode 
 time. The one difference is `os.WorkingDirectoryReadPath`, the host directory on
 `os` and the empty `str` on the others. A host that embeds cx sets its own
 backing, an implementation of `sandbox.FileSystem` in
-`t0-cx-library-driver/t1-cx-core-sandbox`, as `CxIrRun.CxIrRunFileSystem`, to wrap, limit
+`t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system`, as `CxIrRun.CxIrRunFileSystem`, to wrap, limit
 or replace the files a program sees.
 
 File paths passed to `os`, `gl`, `al` and `StartCPUProfile` are relative
@@ -5251,7 +5251,7 @@ it is loaded, so it must be compiled again from source.
 ## Opcode numbers
 
 Every opcode has a fixed number, listed in number order in
-`t1-cx-core-opcodetable/opcode-lifecycle-table.go` and in `docs/opcodes.csv`. The number never
+`t1-cx-compiler-opcode-table/opcode-lifecycle-table.go` and in `docs/opcodes.csv`. The number never
 depends on registration order or build tags. A new opcode takes the next
 number after the highest in the table.
 
@@ -5265,7 +5265,7 @@ its reassignable version.
 
 Reassignable is the deprecated version plus one year, same month and day,
 release 0001. Deprecated `2611200001` is reassignable from `2711200001`. A
-29 February deprecation moves to 1 March. `t1-cx-core-opcodetable/opcode-history-language-version.go`
+29 February deprecation moves to 1 March. `t1-cx-compiler-opcode-table/opcode-history-language-version.go`
 lists every lifecycle event in version order. See
 [docs/Conventions.md](docs/Conventions.md).
 

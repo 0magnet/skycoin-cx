@@ -8,8 +8,8 @@
 set -e
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-go build -tags=cxcore -o "$dir/cx-core-image" ./t4-cx-command-image
-go tool objdump -s 'vm\.\(\*CxIrVirtualMachine\)\.loop$' "$dir/cx-core-image" >"$dir/loop.s"
+go build -tags=cxcore -o "$dir/cx-core-image" ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller
+go tool objdump -s 'virtual-machine\.\(\*CxIrVirtualMachine\)\.loop$' "$dir/cx-core-image" >"$dir/loop.s"
 if ! grep -q 'machine-loop.go' "$dir/loop.s"; then
 	echo "check-vm-loop-inlining: (*CxIrVirtualMachine).loop not found in cx-core-image" >&2
 	exit 1

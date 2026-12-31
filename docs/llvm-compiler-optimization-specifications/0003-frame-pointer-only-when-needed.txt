@@ -1,7 +1,7 @@
 0003 Pass the frame pointer only to functions that need it
 Status: built in #616, with 0002.
 
-Where: t3-cx-compiler-llvm/cx-ir-llvm-module-emit.go, instrCall and instrCallFrame (line 812).
+Where: t2-cx-compiler-compiled-program-to-llvm/cx-ir-llvm-module-emit.go, instrCall and instrCallFrame (line 812).
 
 Problem: the CX LLVM compiler gives every CX function an extra parameter fp,
 the address of its frame in CX memory. Before every call, the calling

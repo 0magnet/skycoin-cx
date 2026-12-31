@@ -22,7 +22,7 @@ func TestIntegrationGoFileOneType(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The packages of the t0-cx-library-driver and t9-cx-command-cxos modules.
+	// The packages of the t0-cx-runtime-file-system-go-module and t3-cx-terminal-program-cx-task-server-go-module modules.
 	modulePackageFiles, err := filepath.Glob("t[0-9]*-*/t[0-9]*-*/*.go")
 	if err != nil {
 		t.Fatal(err)

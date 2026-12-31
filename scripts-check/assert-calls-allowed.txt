@@ -1,3 +1,3 @@
-t3-cx-compiler-llvm/llvm-emitter.go:1 the instruction templates are constants of cx that every compile shares, no source changes them
-t4-cx-compiler-lower/lower-program.go:1 the opcode table is a constant of cx that every run shares, the names looked up are constants too
-t4-cx-compiler-lower/opcode-table.go:2 the opcode table is a constant of cx that every run shares, checked when the table is built
+t2-cx-compiler-compiled-program-to-llvm/llvm-emitter.go:1 the instruction templates are constants of cx that every compile shares, no source changes them
+t2-cx-compiler-syntax-tree-to-compiled-program/lower-program.go:1 the opcode table is a constant of cx that every run shares, the names looked up are constants too
+t2-cx-compiler-syntax-tree-to-compiled-program/opcode-table.go:2 the opcode table is a constant of cx that every run shares, checked when the table is built

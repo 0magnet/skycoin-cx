@@ -10,11 +10,11 @@ program: text, math, encoding, hashing, ciphers, compression, parsing, or
 reading and changing the program itself.
 
 The classification is data in code, `syspackages.PackageClassTable` in
-`t0-cx-core-syspackages/package-class-table.go`, which the compiler can read with
+`t0-cx-compiler-built-in-package-names/package-class-table.go`, which the compiler can read with
 `syspackages.PackageHostStateAccessCodeReadFof`. Its tests fail when a built-in package or a
 `LibraryTable` library has no row, and when a Go package of a utility
 imports a system package, the host command layer
-(`t0-cx-core-hostcommand`) or a host package of the Go standard library
+(`t0-cx-runtime-commands-program-sends-to-host`) or a host package of the Go standard library
 (`os`, `net`, `os/exec`, `syscall`, `time`, `crypto/rand`, `math/rand` and
 the like). The rule has no exceptions.
 
@@ -33,7 +33,7 @@ those of docs/Sandbox.md section 2.
 | `sys/os`, files | system | `file` (1) | `cxcorelibraryfile`, `nocxos` drops | file 101 to 111 | no |
 | `sys/os`, args, stdin, screen | system | `terminal` (5), on | every core | terminal 501 to 507 | no |
 | `sys/os`, `os.ProgramExitWithCode` | system | none | `nocxos` drops | none | no |
-| `sys/net` (`t1-cx-core-networkbatch`) | system | `net` (2) | `cxcorelibrarynet` | net 201 to 210 | no |
+| `sys/net` (`t1-cx-runtime-program-network-sockets`) | system | `net` (2) | `cxcorelibrarynet` | net 201 to 210 | no |
 | `sys/osproc` | system | `osproc` (3) | `cxcorelibraryosproc`, `nocxos` drops | program 301 to 305, environment 1001 | no |
 | `sys/cxshell` | system | `cxshell` (11) | none, `cx build` refuses | shell 401 | no |
 | `sys/time` | system | `clock` (12), discouraged | `nocxos` drops | clock 801 and 802 | no |
@@ -56,12 +56,12 @@ those of docs/Sandbox.md section 2.
 | `sys/cx` (language constants) | utility | none | every build | none | yes |
 
 `sys/gl` calls OpenGL 3.2 through go-gl on the desktop and WebGL2 through
-t0-cx-host-webgl in the browser, with the same names. Both have float
+t0-cx-operating-system-access-opengl-calls-on-webgl in the browser, with the same names. Both have float
 render targets (`gl.RGBA32F`, `gl.R32F`, `gl.RG32F` and the 16F formats),
 `gl.ReadPixels`, `gl.GetBufferSubData`, `gl.GetExtension` and transform
 feedback, so a program can compute on the GPU. In the browser `gl.Init`
 enables `EXT_color_buffer_float`, which the desktop has in core. See the
-package documentation of t0-cx-host-webgl.
+package documentation of t0-cx-operating-system-access-opengl-calls-on-webgl.
 
 That is 19 import names, 10 system and 9 utility. `sys/js` is registered by cx for js/wasm and is not in `LibraryTable`, and so are the `sys/go<package>` bindings of the Go standard library, 28 packages from `sys/gomath` and `sys/gostrings` to `sys/gogzip` and `sys/goflate`, see [GoStandardLibrary.md](GoStandardLibrary.md). `sys/os` holds three
 system areas. Printing is core and maps to `TerminalOutputWrite` (503). The
@@ -102,7 +102,7 @@ Utilities that still read the host:
   expression on `os.Stderr`, past the terminal output.
 
 
-The core vm (`t3-cx-runtime-vm`) imports `t1-cx-core-networkbatch` for
+The core vm (`t2-cx-runtime-compiled-program-virtual-machine`) imports `t1-cx-runtime-program-network-sockets` for
 `net.SocketsSendQueuedBytesAndCollectEvents`. That goes away when `NetUpdate` becomes a command (T55f).
 
 ## 2. Proposal
@@ -146,7 +146,7 @@ do not change.
 ### Local dependencies
 
 Today an import resolves only under `$CXPATH/src` (`--cxpath`, else
-`CXPATH`, else `~/cx`, in `t8-cx-command-cx/source-parse-compile.go`). That is one
+`CXPATH`, else `~/cx`, in `t3-cx-terminal-program-cx-command-line/source-parse-compile.go`). That is one
 global workspace per user, outside the project and not versioned with it.
 
 ```

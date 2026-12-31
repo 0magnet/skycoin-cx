@@ -3,7 +3,7 @@
 `cx abi-host-server` is one operating system process that runs the CX code of
 several agents. Each environment has its own `CxAbiHostState` with its own files
 in memory, clock and random numbers. The code is in
-`t3-cx-host-cxabihostserver`, and [HostRequirements.md](HostRequirements.md)
+`t2-cx-operating-system-access-abi-server-for-several-agents`, and [HostRequirements.md](HostRequirements.md)
 section F says what it must do.
 
     cx abi-host-server --agents=3 --environments=4

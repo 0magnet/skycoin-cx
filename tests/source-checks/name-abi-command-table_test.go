@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// NameAbiCommandDefinitionTypeName is the struct type of t1-cx-core-cxabi whose
+// NameAbiCommandDefinitionTypeName is the struct type of t0-cx-runtime-abi-between-program-and-host whose
 // values define the commands of a host ABI.
 const NameAbiCommandDefinitionTypeName = "CxAbiCommandStructDefinition"
 

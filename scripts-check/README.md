@@ -7,7 +7,7 @@ still break the rule, or the codes that mark them.
 | script | what it checks | list | make command |
 |---|---|---|---|
 | [assert-calls-check.sh](assert-calls-check.sh) | no new code calls an assert that ends the process | [assert-calls-allowed.txt](assert-calls-allowed.txt) | `make check-assert-calls` |
-| [core-without-json-check.sh](core-without-json-check.sh) | no core package imports `encoding/json` | none | `make check-core-without-json` |
+| [core-without-json-check.sh](core-without-json-check.sh) | no package but the task server and the file change journal imports `encoding/json` | none | `make check-core-without-json` |
 | [environment-variable-reads-check.sh](environment-variable-reads-check.sh) | no library package reads an environment variable | [environment-variable-reads-allowed.txt](environment-variable-reads-allowed.txt) | `make check-environment-variable-reads` |
 | [garbage-collector-access-check.sh](garbage-collector-access-check.sh) | only the allowed packages reach the garbage collector, and each reach has a comment | none | `make check-garbage-collector-access` |
 | [go-file-names-check.sh](go-file-names-check.sh) | each Go file is named in lower case words joined by hyphens | none | `make check-go-file-names` |
@@ -15,7 +15,7 @@ still break the rule, or the codes that mark them.
 | [init-functions-check.sh](init-functions-check.sh) | no package outside main has `func init()` | none | `make check-init-functions` |
 | [module-dependencies-check.sh](module-dependencies-check.sh) | [docs/dependencies.md](../docs/dependencies.md) lists the modules cx imports, and cx needs no cgo | [module-dependencies-reasons.txt](module-dependencies-reasons.txt) | `make check-module-dependencies` |
 | [object-model-check.sh](object-model-check.sh) | the object model files follow [docs/ObjectModel.md](../docs/ObjectModel.md) | none | `make check-object-model` |
-| [package-tiers-check.sh](package-tiers-check.sh) | each package imports only lower tiers and allowed layers | none | `make check-package-tiers` |
+| [package-tiers-check.sh](package-tiers-check.sh) | each package imports its own tier or a lower one and only allowed systems | [package-tiers-allowed.txt](package-tiers-allowed.txt), empty | `make check-package-tiers` |
 | [panic-calls-check.sh](panic-calls-check.sh) | no new code calls `panic` | [panic-calls-allowed.txt](panic-calls-allowed.txt) | `make check-panic-calls` |
 | [parser-matches-grammar-check.sh](parser-matches-grammar-check.sh) | each parser is what goyacc writes from its `.y` grammar | none | `make check-parser-matches-grammar` |
 | [recover-calls-check.sh](recover-calls-check.sh) | no new code calls `recover` | [recover-calls-allowed.txt](recover-calls-allowed.txt) | `make check-recover-calls` |
@@ -32,4 +32,4 @@ and `make` runs one each. They read these lists.
 | `TestIntegrationHostSeparation` | each use of the host outside the host packages has a HOST code | [host-use-codes.txt](host-use-codes.txt) | `make check-hostseparation` |
 | `TestIntegrationInterfaceEmbedding` | no interface embeds another interface | none | `make check-interface-embedding` |
 | `TestIntegrationNames` | each name follows [docs/NamingStandard.md](../docs/NamingStandard.md) | [naming-rule-exceptions.txt](naming-rule-exceptions.txt) | `make check-names` |
-| `TestIntegrationPackageState` | the core, the runtime and the libraries get no new package variable with state | [package-level-variables-allowed.txt](package-level-variables-allowed.txt) | `make check-package-level-variables` |
+| `TestIntegrationPackageState` | the packages that run as part of a run get no new package variable with state | [package-level-variables-allowed.txt](package-level-variables-allowed.txt) | `make check-package-level-variables` |

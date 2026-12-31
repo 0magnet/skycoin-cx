@@ -1,7 +1,7 @@
 # Host paths
 
 This page is the policy for the paths of the host file system that cx and
-the tools read and write, the types of `t0-cx-library-driver/t0-cx-core-hostpath`. Program
+the tools read and write, the types of `t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths`. Program
 paths inside the sandbox, `sandbox.CxProgramFilePath`, are covered in the file library
 section of the language guide and are unchanged by this page.
 

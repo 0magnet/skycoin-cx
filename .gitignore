@@ -106,8 +106,8 @@ gen
 
 ## Files the CX tests write
 tests/*.tmp
-t4-cx-command-image/program.cximage
+t3-cx-terminal-program-compiled-program-runner-for-microcontroller/program.cximage
 _cx-mcu-*/
 
 ## The core archive make build and make release-archives write (D233)
-t8-cx-command-cx/build_cores/build_cores.tar.zst
+t3-cx-terminal-program-cx-command-line/build_cores/build_cores.tar.zst

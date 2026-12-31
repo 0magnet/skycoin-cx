@@ -31,7 +31,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t6-cx-library-registry ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-cxabihostoperatingsystem ./t3-cx-host-cxabihostserver
+WASM_GO_TESTS := ./t3-cx-terminal-program-compiler-inside-go-program ./t2-cx-built-in-package-shell-script-runner ./t2-cx-built-in-package-registration-of-all-packages ./t0-cx-runtime-commands-program-sends-to-host ./t2-cx-built-in-package-os-file-and-osproc-opcodes ./t2-cx-operating-system-access-abi-command-executor ./t2-cx-operating-system-access-abi-server-for-several-agents
 
 # release-archives writes one archive per RELEASE_PLATFORMS entry, and
 # SHA256SUMS, into RELEASE_DIR for the tag VERSION.
@@ -53,14 +53,14 @@ GO_RELEASE_TOOLCHAIN := go$(shell awk '/^go / { print $$2 }' go.mod)
 CORE_BUILD = for set in $(CORE_LIBRARY_SETS); do \
 		suffix=$$(echo "-$$set" | sed "s/^-none$$//; s/,/-/g"); \
 		tags=$$(echo "$$set" | sed "s/^none$$//; s/[a-z][a-z]*/cxcorelibrary&/g; s/,/ /g"); \
-		echo go build $$goflags -tags=\"$(TAGS) cxcore $$tags\" -o $$coredir/cx-core$$suffix$$exe ./t7-cx-command-core; \
-		go build $$goflags -tags="$(TAGS) cxcore $$tags" -o $$coredir/cx-core$$suffix$$exe ./t7-cx-command-core || exit 1; \
+		echo go build $$goflags -tags=\"$(TAGS) cxcore $$tags\" -o $$coredir/cx-core$$suffix$$exe ./t3-cx-terminal-program-serialized-program-runner; \
+		go build $$goflags -tags="$(TAGS) cxcore $$tags" -o $$coredir/cx-core$$suffix$$exe ./t3-cx-terminal-program-serialized-program-runner || exit 1; \
 	done
 
 # CORE_ARCHIVE is the core archive that cx embeds with the cxcoresembedded
 # tag, written from the cores of one platform (decision D233). It is not
 # committed. CX_WITHOUT_CORES, a cx built for the host without the tag, writes it.
-CORE_ARCHIVE := t8-cx-command-cx/build_cores/build_cores.tar.zst
+CORE_ARCHIVE := t3-cx-terminal-program-cx-command-line/build_cores/build_cores.tar.zst
 CX_WITHOUT_CORES := ./bin/cx-without-cores$(EXE)
 
 build: ## Build the cx build cores, cx-core and one per system library set, and cx, which carries them, into ./bin
@@ -93,8 +93,8 @@ release-archives: ## Build the archives of release VERSION (a v tag) for RELEASE
 	@set -e; export GOOS=js GOARCH=wasm CGO_ENABLED=0 GOTOOLCHAIN=$(GO_RELEASE_TOOLCHAIN); \
 		echo go build -trimpath -ldflags=-s -tags=\"$(TAGS)\" -o $(RELEASE_DIR)/cx.wasm .; \
 		go build -trimpath -ldflags=-s -tags="$(TAGS)" -o $(RELEASE_DIR)/cx.wasm .; \
-		go build -trimpath -ldflags=-s -tags="$(TAGS) cxcore" -o $(RELEASE_DIR)/cx-core.wasm ./t7-cx-command-core; \
-		go build -trimpath -ldflags=-s -tags="$(TAGS)" -o $(RELEASE_DIR)/cx-core-image.wasm ./t4-cx-command-image; \
+		go build -trimpath -ldflags=-s -tags="$(TAGS) cxcore" -o $(RELEASE_DIR)/cx-core.wasm ./t3-cx-terminal-program-serialized-program-runner; \
+		go build -trimpath -ldflags=-s -tags="$(TAGS)" -o $(RELEASE_DIR)/cx-core-image.wasm ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller; \
 		cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" "$$(go env GOROOT)/lib/wasm/wasm_exec_node.js" $(RELEASE_DIR)/
 	rm -f $(CORE_ARCHIVE)
 	cd $(RELEASE_DIR) && sha256sum cx-* cx.wasm wasm_exec.js wasm_exec_node.js > SHA256SUMS && cat SHA256SUMS
@@ -132,16 +132,16 @@ build-wasm: ## Compile check cx for js/wasm with the default tags, as the playgr
 FUZZ_TIME ?= 15s
 
 test-fuzz: ## Give the two lexers and the whole compile random source text for FUZZ_TIME each, which must never make them panic
-	go test -run=^$$ -fuzz=^FuzzLexer$$ -fuzztime=$(FUZZ_TIME) ./t5-cx-compiler-partialparsing
-	go test -run=^$$ -fuzz=^FuzzLexer$$ -fuzztime=$(FUZZ_TIME) ./t5-cx-compiler-fullparsing
-	go test -run=^$$ -fuzz=^FuzzProgramCompile$$ -fuzztime=$(FUZZ_TIME) ./t7-cx-command-embedding
+	go test -run=^$$ -fuzz=^FuzzLexer$$ -fuzztime=$(FUZZ_TIME) ./t2-cx-compiler-declarations-parser
+	go test -run=^$$ -fuzz=^FuzzLexer$$ -fuzztime=$(FUZZ_TIME) ./t2-cx-compiler-function-bodies-parser
+	go test -run=^$$ -fuzz=^FuzzProgramCompile$$ -fuzztime=$(FUZZ_TIME) ./t3-cx-terminal-program-compiler-inside-go-program
 
 # Node 24 can hang when it exits after a wasm program (nodejs/node#64274). go_js_wasm_exec
 # takes no flags, so test-wasm calls node itself, with the same stack size.
 WASM_NODE_FLAGS := --no-concurrent-sparkplug --no-concurrent-recompilation
 
 test-race: ## Run several runs of one compiled program at the same time under the race detector (needs cgo)
-	go test -race -count=1 -run ^TestFunctionalProgramRunsConcurrent$$ ./t7-cx-command-embedding
+	go test -race -count=1 -run ^TestFunctionalProgramRunsConcurrent$$ ./t3-cx-terminal-program-compiler-inside-go-program
 
 test-wasm: ## Build cx for js/wasm, run the hello world example and the sys/js test under Node and check that the wasm ram disk and localstorage give the file and cx shell results of the native OS backing
 	GOOS=js GOARCH=wasm go build -tags="$(TAGS)" -o ./bin/cx.wasm .
@@ -170,7 +170,7 @@ TINYGO ?= tinygo
 
 build-tinygo: ## Build cx and cx-core with TinyGo, ./bin/cx-tinygo and ./bin/cx-core-tinygo (needs tinygo). noasm keeps the amd64 assembly of klauspost/compress, which TinyGo does not link, out of cx
 	$(TINYGO) build -tags="$(TAGS) noasm" -o ./bin/cx-tinygo$(EXE) .
-	$(TINYGO) build -tags="$(TAGS) cxcore" -o ./bin/cx-core-tinygo$(EXE) ./t7-cx-command-core
+	$(TINYGO) build -tags="$(TAGS) cxcore" -o ./bin/cx-core-tinygo$(EXE) ./t3-cx-terminal-program-serialized-program-runner
 
 build-wasm-tinygo: ## Build cx for js/wasm with TinyGo, ./bin/cx-tinygo.wasm, which runs with the wasm_exec.js of TinyGo
 	$(TINYGO) build -target=wasm -tags="$(TAGS) noasm" -o ./bin/cx-tinygo.wasm .
@@ -184,26 +184,26 @@ MCU_STACK ?= 16K
 MCU_PORT ?=
 
 build-image-core: ## Build cx-core-image, which runs the image cx build --target=image writes, with Go
-	go build -tags=cxcore -o ./bin/cx-core-image$(EXE) ./t4-cx-command-image
+	go build -tags=cxcore -o ./bin/cx-core-image$(EXE) ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller
 
 build-mcu: ## Build MCU_PROGRAM into cx-core-image for the TinyGo target MCU_TARGET, ./bin/cx-mcu-MCU_TARGET.elf
 	go build -o ./bin/$(CXEXE) .
-	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t4-cx-command-image/program.cximage
-	$(TINYGO) build -target=$(MCU_TARGET) -tags="cxcore cximageembed" -o ./bin/cx-mcu-$(MCU_TARGET).elf ./t4-cx-command-image
+	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t3-cx-terminal-program-compiled-program-runner-for-microcontroller/program.cximage
+	$(TINYGO) build -target=$(MCU_TARGET) -tags="cxcore cximageembed" -o ./bin/cx-mcu-$(MCU_TARGET).elf ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller
 
 run-mcu: ## Run MCU_PROGRAM on vm in the emulator of MCU_TARGET: cortex-m-qemu, riscv-qemu, wasip1, esp32 or esp32c3
 	go build -o ./bin/$(CXEXE) .
 	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o ./bin/mcu.cximage
-	CX_MCU_TARGET=$(MCU_TARGET) TINYGO=$(TINYGO) ./t4-cx-command-image/emulator-run.sh ./bin/mcu.cximage
+	CX_MCU_TARGET=$(MCU_TARGET) TINYGO=$(TINYGO) ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller/emulator-run.sh ./bin/mcu.cximage
 
 flash-mcu: ## Flash MCU_PROGRAM in cx-core-image to a board of MCU_TARGET at MCU_PORT, such as xiao-esp32c6
 	go build -o ./bin/$(CXEXE) .
-	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t4-cx-command-image/program.cximage
-	$(TINYGO) flash -target=$(MCU_TARGET) $(if $(MCU_PORT),-port=$(MCU_PORT)) -tags="cxcore cximageembed cximagemarkers" ./t4-cx-command-image
+	./bin/$(CXEXE) build --target=image -stack-size=$(MCU_STACK) $(MCU_PROGRAM) -o t3-cx-terminal-program-compiled-program-runner-for-microcontroller/program.cximage
+	$(TINYGO) flash -target=$(MCU_TARGET) $(if $(MCU_PORT),-port=$(MCU_PORT)) -tags="cxcore cximageembed cximagemarkers" ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller
 
 # CX_PROGRAMS_TEST runs the CX programs of tests/ with the cx of CX_EXECUTION_RECORDS_CX,
 # -run ^TestIntegrationCxPrograms$/test-i32.cx selects one of them.
-CX_PROGRAMS_TEST := go test -count=1 -timeout 30m -run '^TestIntegrationCxPrograms$$' ./t8-cx-command-cx
+CX_PROGRAMS_TEST := go test -count=1 -timeout 30m -run '^TestIntegrationCxPrograms$$' ./t3-cx-terminal-program-cx-command-line
 
 test: build ## Run the stable CX program tests
 	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/$(CXEXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
@@ -219,34 +219,34 @@ test-386: ## Run the stable CX program tests with a GOARCH=386 build, where the 
 	@case "$$(go env GOHOSTOS)/$$(go env GOHOSTARCH)" in linux/amd64) ;; *) echo "test-386: skipped on $$(go env GOHOSTOS)/$$(go env GOHOSTARCH)"; exit 0;; esac; \
 	set -e; \
 	GOARCH=386 go build -tags="$(TAGS)" -o ./bin/cx386$(EXE) .; \
-	GOARCH=386 go test ./t0-cx-core-hostcommand; \
+	GOARCH=386 go test ./t0-cx-runtime-commands-program-sends-to-host; \
 	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx386$(EXE) CX_PROGRAM_TEST_SETS=stable,examples $(CX_PROGRAMS_TEST)
 
-# t8-cx-command-cx takes 6 to 9 minutes on the macOS and Windows runners, close to the 10 minute default.
-test-go: ## Run the Go tests of the cx module but the CX programs, which make test runs, the t0-cx-library-driver module and the t9-cx-command-cxos module
+# t3-cx-terminal-program-cx-command-line takes 6 to 9 minutes on the macOS and Windows runners, close to the 10 minute default.
+test-go: ## Run the Go tests of the cx module but the CX programs, which make test runs, the t0-cx-runtime-file-system-go-module module and the t3-cx-terminal-program-cx-task-server-go-module module
 	go test -timeout 20m -skip '^TestIntegrationCxPrograms$$' ./...
-	cd t0-cx-library-driver && go test -timeout 20m ./...
-	cd t9-cx-command-cxos && go test -timeout 20m ./...
+	cd t0-cx-runtime-file-system-go-module && go test -timeout 20m ./...
+	cd t3-cx-terminal-program-cx-task-server-go-module && go test -timeout 20m ./...
 
 vet: ## go vet with default and ptr64 tags, and gofmt
 	go vet ./...
-	cd t0-cx-library-driver && go vet ./... && GOOS=js GOARCH=wasm go vet ./...
-	cd t9-cx-command-cxos && go vet ./...
+	cd t0-cx-runtime-file-system-go-module && go vet ./... && GOOS=js GOARCH=wasm go vet ./...
+	cd t3-cx-terminal-program-cx-task-server-go-module && go vet ./...
 	@files=$$(gofmt -l $$(git ls-files '*.go' | grep -v '^vendor/')); test -z "$$files" || { echo "gofmt -l lists: $$files"; exit 1; }
-	go vet -tags ptr64 ./t0-cx-core-valuetypes ./t3-cx-core-ast
+	go vet -tags ptr64 ./t0-cx-runtime-value-types-in-memory ./t1-cx-compiler-program-syntax-tree
 
 vet-gui: ## go vet with the cxfx tag (needs cgo and X11/GL/OpenAL headers)
-	go vet -tags cxfx ./t5-cx-library-graphics ./t6-cx-library-registry ./t8-cx-command-cx
+	go vet -tags cxfx ./t2-cx-built-in-package-graphics-and-sound-opcodes ./t2-cx-built-in-package-registration-of-all-packages ./t3-cx-terminal-program-cx-command-line
 
-test-gui: ## Run the cxfx Go tests of t5-cx-library-graphics, build cx with cxfx and run the gui CX program tests, under xvfb-run when DISPLAY is unset (needs cgo, X11/GL/OpenAL headers and a GL driver)
-	go test -tags="$(TAGS) $(GUI_TAGS)" ./t5-cx-library-graphics
+test-gui: ## Run the cxfx Go tests of t2-cx-built-in-package-graphics-and-sound-opcodes, build cx with cxfx and run the gui CX program tests, under xvfb-run when DISPLAY is unset (needs cgo, X11/GL/OpenAL headers and a GL driver)
+	go test -tags="$(TAGS) $(GUI_TAGS)" ./t2-cx-built-in-package-graphics-and-sound-opcodes
 	go build -tags="$(TAGS) $(GUI_TAGS)" -o ./bin/cx-gui$(EXE) .
 	CX_EXECUTION_RECORDS_CX=$(CURDIR)/bin/cx-gui$(EXE) CX_PROGRAM_TEST_SETS=gui $(if $(DISPLAY),,xvfb-run -a) $(CX_PROGRAMS_TEST)
 
-lint: ## golangci-lint with .golangci.yml of the cx module, the t0-cx-library-driver module and the t9-cx-command-cxos module, the version the lint job of CI pins
+lint: ## golangci-lint with .golangci.yml of the cx module, the t0-cx-runtime-file-system-go-module module and the t3-cx-terminal-program-cx-task-server-go-module module, the version the lint job of CI pins
 	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c .golangci.yml ./...
-	cd t0-cx-library-driver && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c ../.golangci.yml ./...
-	cd t9-cx-command-cxos && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c ../.golangci.yml --modules-download-mode=readonly ./...
+	cd t0-cx-runtime-file-system-go-module && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c ../.golangci.yml ./...
+	cd t3-cx-terminal-program-cx-task-server-go-module && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION) run -c ../.golangci.yml --modules-download-mode=readonly ./...
 
 vulncheck: ## govulncheck of the module and the Go standard library
 	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
@@ -264,7 +264,7 @@ dependencies: ## Write docs/dependencies.md, one line per module outside the sta
 check-module-dependencies: ## Check the modules, importers, paths and cgo of docs/dependencies.md and that cx links no cgo package
 	./scripts-check/module-dependencies-check.sh
 
-check-package-tiers: ## Check the tiers and layers, that core serves more than one system, and that files sit at <dir>/<file>.go
+check-package-tiers: ## Check the tiers and systems of the package folders and their imports, and that files sit at <folder>/<file>.go
 	./scripts-check/package-tiers-check.sh
 
 check-go-file-names: ## Check that every Go file of a tier folder is named in lower case words joined by hyphens
@@ -282,10 +282,10 @@ check-init-functions: ## Check that no package outside main has func init()
 check-interface-embedding: ## Check that no interface embeds another interface
 	$(SOURCE_CHECK) '^TestIntegrationInterfaceEmbedding$$'
 
-check-core-without-json: ## Check that no core package imports encoding/json, every package but vendor, see skycoin-cx#509
+check-core-without-json: ## Check that no package but the task server and the file change journal imports encoding/json, see skycoin-cx#509
 	./scripts-check/core-without-json-check.sh
 
-check-environment-variable-reads: ## Check that no library package reads the environment, every package but vendor, tests and t*-cx-command-*
+check-environment-variable-reads: ## Check that no library package reads the environment, every package but vendor, tests and the terminal programs t3-*
 	./scripts-check/environment-variable-reads-check.sh
 
 check-recover-calls: ## Check that no non-vendor code calls recover(, see scripts-check/recover-calls-allowed.txt
@@ -329,7 +329,7 @@ bench-compare: ## Time the tests/benchmarks/compare programs in cx and Go (needs
 	./tests/benchmarks/compare/run.sh
 
 records: ## Write tests/execution-records.txt from the old loop, see docs/ExecutionRecords.md. Review the diff before committing it
-	CX_EXECUTION_RECORDS_WRITE=1 go test -count=1 -run '^TestIntegrationExecutionRecords$$' ./t8-cx-command-cx
+	CX_EXECUTION_RECORDS_WRITE=1 go test -count=1 -run '^TestIntegrationExecutionRecords$$' ./t3-cx-terminal-program-cx-command-line
 
 check-parser-matches-grammar: ## Check that the CX parsers are what make build-parser writes from the .y grammars
 	./scripts-check/parser-matches-grammar-check.sh
@@ -338,9 +338,9 @@ check-parser-matches-grammar: ## Check that the CX parsers are what make build-p
 # see https://github.com/skycoin/skycoin-cx/issues/795.
 build-parser: ## Regenerate the CX parsers from the .y grammars
 	mkdir -p bin
-	go tool goyacc -o t5-cx-compiler-partialparsing/partial-parser-yacc.go -v bin/goyacc.output t5-cx-compiler-partialparsing/cxpartialparsing.y
-	go tool goyacc -o t5-cx-compiler-fullparsing/full-parser-yacc.go -v bin/goyacc.output t5-cx-compiler-fullparsing/parsingcompletor.y
-	gofmt -w t5-cx-compiler-partialparsing t5-cx-compiler-fullparsing
+	go tool goyacc -o t2-cx-compiler-declarations-parser/partial-parser-yacc.go -v bin/goyacc.output t2-cx-compiler-declarations-parser/cxpartialparsing.y
+	go tool goyacc -o t2-cx-compiler-function-bodies-parser/full-parser-yacc.go -v bin/goyacc.output t2-cx-compiler-function-bodies-parser/parsingcompletor.y
+	gofmt -w t2-cx-compiler-declarations-parser t2-cx-compiler-function-bodies-parser
 
 clean: ## Remove binaries
 	rm -rf ./bin

@@ -1,0 +1,13 @@
+package fileopcodes
+
+import (
+	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-commands-program-sends-to-host"
+)
+
+// fileScriptStep is one command of the script. fileScriptStepResource is the
+// index of the earlier step whose result resource is the handle, so the
+// script does not depend on the handles other tests hold.
+type fileScriptStep struct {
+	fileScriptStepCommand  hostcommand.HostCommand
+	fileScriptStepResource int
+}

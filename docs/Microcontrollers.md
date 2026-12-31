@@ -8,14 +8,14 @@ everywhere.
 ## The vm on a microcontroller
 
 `cx build --target=image` writes the `ir.CxIrImage` that vm runs, the image of
-[IR.md](IR.md#the-runtime-image), to a file. `t4-cx-command-image` is a vm
+[IR.md](IR.md#the-runtime-image), to a file. `t3-cx-terminal-program-compiled-program-runner-for-microcontroller` is a vm
 runner with no parser, compiler or AST, which runs such a file. It imports
 the vm, the image and the constants only, so it builds with TinyGo for a
 microcontroller.
 
 ```
 ./bin/cx build --target=image -stack-size=16K program.cx -o program.cximage
-go build -tags=cxcore -o cx-core-image ./t4-cx-command-image
+go build -tags=cxcore -o cx-core-image ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller
 ./cx-core-image program.cximage
 ```
 
@@ -23,11 +23,11 @@ cx-core-image checks every image with `ir.CxIrImageCheckFon` before it runs it,
 see [The image check](IR.md#the-image-check), and refuses a damaged one.
 
 On a board the image is embedded. The `cximageembed` tag embeds
-`t4-cx-command-image/program.cximage` as a string, which stays in flash:
+`t3-cx-terminal-program-compiled-program-runner-for-microcontroller/program.cximage` as a string, which stays in flash:
 
 ```
 make build-mcu MCU_TARGET=pico MCU_PROGRAM=tests/examples/hello-world.cx
-tinygo flash -target=pico -tags="cxcore cximageembed" ./t4-cx-command-image
+tinygo flash -target=pico -tags="cxcore cximageembed" ./t3-cx-terminal-program-compiled-program-runner-for-microcontroller
 ```
 
 * The image takes the programs vm takes, and refuses one that uses the file
@@ -50,7 +50,7 @@ tinygo flash -target=pico -tags="cxcore cximageembed" ./t4-cx-command-image
 ### In emulators
 
 `make run-mcu MCU_TARGET=<target>` builds the image of MCU_PROGRAM, embeds
-it, and runs it with `t4-cx-command-image/emulator-run.sh` in the emulator of
+it, and runs it with `t3-cx-terminal-program-compiled-program-runner-for-microcontroller/emulator-run.sh` in the emulator of
 the target. The script reads the output between two marker lines that the
 `cximagemarkers` tag prints, because the ESP32 ROM prints boot text and
 because QEMU passes no exit code from a Cortex-M or an ESP32.
@@ -67,9 +67,9 @@ The script is also a runner for the `image-core` form of the execution
 records, see [ExecutionRecords.md](ExecutionRecords.md):
 
 ```
-CX_EXECUTION_RECORDS_IMAGE_CORE=$PWD/t4-cx-command-image/emulator-run.sh \
+CX_EXECUTION_RECORDS_IMAGE_CORE=$PWD/t3-cx-terminal-program-compiled-program-runner-for-microcontroller/emulator-run.sh \
 CX_EXECUTION_RECORDS_IMAGE_FLAGS=-stack-size=16K CX_MCU_TARGET=cortex-m-qemu \
-go test -count=1 -run '^TestIntegrationExecutionRecords$' ./t8-cx-command-cx
+go test -count=1 -run '^TestIntegrationExecutionRecords$' ./t3-cx-terminal-program-cx-command-line
 ```
 
 With TinyGo 0.45.0-dev of the 0magnet fork and `-stack-size=16K`, all 236
@@ -150,7 +150,7 @@ therefore uses, by the `tinygo` build tag:
   local and no part of it may be a symlink, except the last one for a
   remove. A symlink made between the check and the call is not caught,
   which `os.Root` catches;
-* a portable BLAKE3 in `t0-cx-core-digest`, which a Go test checks against
+* a portable BLAKE3 in `t0-cx-runtime-hash-blake3-256`, which a Go test checks against
   `lukechampine.com/blake3`;
 * a path comparison with symlinks resolved in place of `os.SameFile`;
 * no CPU profile rate.

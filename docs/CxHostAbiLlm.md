@@ -22,7 +22,7 @@ ABI, so a later store of contexts can replace that one.
 
 ## Commands
 
-<!-- table of the commands, compared by the tests of t1-cx-core-cxabi -->
+<!-- table of the commands, compared by the tests of t0-cx-runtime-abi-between-program-and-host -->
 
 | type | command | INPUT | OUTPUT | BYTES | size |
 |---|---|---|---|---|---|
@@ -95,9 +95,9 @@ runs the command. The old loop waits in place. `ProgramStopRequest` ends a wait.
 
 ## The LLM executor
 
-`CxAbiLlmDecodeExecutor` in `t1-cx-core-cxabi` is what a host gives a run, as
+`CxAbiLlmDecodeExecutor` in `t0-cx-runtime-abi-between-program-and-host` is what a host gives a run, as
 `SourceFilesExecuteOptionsDecodeExecutor` of `SourceFilesExecuteFon`, or as the executor of the `CxAbiHostLlmServer`
-of `t8-cx-command-cx` in `ProgramHostAbiHost` of a `CXProgram`. Without an
+of `t3-cx-terminal-program-cx-command-line` in `ProgramHostAbiHost` of a `CXProgram`. Without an
 `CxAbiHostLlmServer` every command of these host ABIs gives the error 9. CX has no executor of
 its own and knows no server or vendor. The one for servers with an HTTP interface is
 `llmexecutor-go` in [skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents).

@@ -10,7 +10,7 @@ import (
 // counts, as it marks a defect.
 func TestFunctionalHostLayerScan(t *testing.T) {
 	root := t.TempDir()
-	folder := filepath.Join(root, "t0-cx-host-clock")
+	folder := filepath.Join(root, "t0-cx-operating-system-access-clock")
 	if err := os.Mkdir(folder, 0o700); err != nil {
 		t.Fatal(err)
 	}

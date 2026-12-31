@@ -2,7 +2,7 @@
 
 Every way of running a CX program must give the result the program gives
 itself. An execution record holds that result once, as hashes of the
-program, its input and its output, and `TestIntegrationExecutionRecords` in `t8-cx-command-cx`
+program, its input and its output, and `TestIntegrationExecutionRecords` in `t3-cx-terminal-program-cx-command-line`
 runs every recorded program in every form and checks it against its record.
 See [skycoin-cx#507](https://github.com/skycoin/skycoin-cx/issues/507).
 
@@ -10,7 +10,7 @@ See [skycoin-cx#507](https://github.com/skycoin/skycoin-cx/issues/507).
 
 | Hash | Of |
 | --- | --- |
-| program | the serialized program as `cx build` appends it to the core, from `buildProgramImage` in `t8-cx-command-cx/build-command.go` (decision D44) |
+| program | the serialized program as `cx build` appends it to the core, from `buildProgramImage` in `t3-cx-terminal-program-cx-command-line/build-command.go` (decision D44) |
 | source | the `.cx` files the program names on the command line, one after the other. It is kept beside the program hash for reference and is not part of the record hash |
 | input | the decimal number of arguments and a zero byte, each argument and a zero byte, then stdin, and for a program with a net replay record a zero byte, the decimal length of the record, a zero byte and the record (decision D53) |
 | output | stdout |
@@ -27,7 +27,7 @@ what differs from form to form and is no result of the program: the Go
 stack of a crash, with its addresses, the refusal of vm for a program that
 does not lower, and the messages of `cx build` and of the core.
 
-Every hash is the hash of CX, `cxhash.CxHashOfBytes` in `t0-cx-core-digest`, which
+Every hash is the hash of CX, `cxhash.CxHashOfBytes` in `t0-cx-runtime-hash-blake3-256`, which
 the cipher library hashes with too. It is BLAKE3-256, BLAKE3 with a 256 bit
 output (decision D23). The file names its hash in the format section, so a
 file written with another hash is refused, not misread. Format 1 files were
@@ -39,7 +39,7 @@ changed every hash and no output.
 [tests/execution-records.txt](../tests/execution-records.txt) is text. Each
 section is a header line in brackets naming the section and its columns,
 then one entry per line, and a blank line before the next header. Lines
-starting with `#` are comments. `t1-cx-core-networkbatch` reads and writes this
+starting with `#` are comments. `t1-cx-runtime-program-network-sockets` reads and writes this
 form, for the package loader too (#509). A program is named by its cx arguments
 relative to `tests/`, or to the `functional/` or `integration/` folder that
 holds it and that it runs in, its flags and files, and the name is the last column
@@ -94,7 +94,7 @@ the compiler and two runs on the old loop. Those two are listed by hand in
 | image-vm | the same on vm, when every function lowers |
 | built | the executable `cx build` writes, which runs vm when the program lowers and the old loop otherwise. Not for a program that passes a run time flag of cx, such as `--executor`, which a built program cannot take, one that uses an opcode the core leaves out, or one that calls the compiler library, which no core links. `-heap-max` is stored in the built program, so programs that pass it are compared |
 | native | the executable `cx build --target=llvm` writes, see [LlvmTarget.md](LlvmTarget.md), when the program lowers, passes no run time flag and calls no system library. A program that calls the cxir, compiler or host ABI library is listed as having no native form. It needs clang and is listed as not run without one. After a runtime error it prints the error line and no call stack, so its stdout is checked against the recorded stdout up to the call stack |
-| image-core | the image `cx build --target=image` writes, run by `t4-cx-command-image`, see [Microcontrollers.md](Microcontrollers.md), when the program lowers, passes no run time flag and uses no file, net, compiler or host ABI library. `CX_EXECUTION_RECORDS_IMAGE_CORE` names another runner, such as a TinyGo build in an emulator, which skips the programs that take arguments or stdin, and `CX_EXECUTION_RECORDS_IMAGE_FLAGS` adds cx flags to the image build. Its stdout is checked as the native one is |
+| image-core | the image `cx build --target=image` writes, run by `t3-cx-terminal-program-compiled-program-runner-for-microcontroller`, see [Microcontrollers.md](Microcontrollers.md), when the program lowers, passes no run time flag and uses no file, net, compiler or host ABI library. `CX_EXECUTION_RECORDS_IMAGE_CORE` names another runner, such as a TinyGo build in an emulator, which skips the programs that take arguments or stdin, and `CX_EXECUTION_RECORDS_IMAGE_FLAGS` adds cx flags to the image build. Its stdout is checked as the native one is |
 
 ## The harness
 

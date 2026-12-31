@@ -85,7 +85,7 @@ linters:
       - linters:
           - gosec
         text: "G(204|702):"
-        path: (_test\.go|t8-cx-command-cx/build-core-cache\.go|t8-cx-command-cx/build-llvm\.go|t8-cx-command-cx/build-llvm-tinygo-link\.go|t5-cx-library-fileopcodes/osproc-run-opcode\.go|t5-cx-library-fileopcodes/osproc-command-run\.go)
+        path: (_test\.go|t3-cx-terminal-program-cx-command-line/build-core-cache\.go|t3-cx-terminal-program-cx-command-line/build-llvm\.go|t3-cx-terminal-program-cx-command-line/build-llvm-tinygo-link\.go|t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-run-opcode\.go|t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-command-run\.go)
       # Tests run the binaries they build on the files they write, in their
       # own temporary directories.
       - linters:
@@ -97,155 +97,155 @@ linters:
       - linters:
           - gosec
         text: "G103:"
-        path: (t2-cx-core-stringpool/|t3-cx-runtime-vm/machine-string-format\.go|t4-cx-runtime-opcodes/str-opcodes\.go|t8-cx-command-cx/run-heap_test\.go|t1-cx-core-sandbox/path-file-operation\.go|t2-cx-core-fileprovider/host-command-file-executor\.go|t1-cx-core-networkbatch/net-socket\.go|t4-cx-library-regexp/regexp-opcodes\.go|t5-cx-library-fileopcodes/osproc-run-opcode\.go|t5-cx-library-fileopcodes/osproc-command-run\.go)
+        path: (t1-cx-compiler-program-names-stored-once/|t2-cx-runtime-compiled-program-virtual-machine/machine-string-format\.go|t2-cx-runtime-language-opcodes/str-opcodes\.go|t3-cx-terminal-program-cx-command-line/run-heap_test\.go|t0-cx-runtime-program-file-system/path-file-operation\.go|t1-cx-runtime-file-command-executor/host-command-file-executor\.go|t1-cx-runtime-program-network-sockets/net-socket\.go|t2-cx-built-in-package-regexp-opcodes/regexp-opcodes\.go|t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-run-opcode\.go|t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-command-run\.go)
       # Lint debt from before golangci-lint ran in CI, one rule per file and
       # linter. Fixing a file removes its rule, and the list only shrinks.
       - path: ^tests/benchmarks/compare-expected_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-core-valuetypes/type-definition-read\.go$
+      - path: ^t0-cx-runtime-value-types-in-memory/type-definition-read\.go$
         linters: [unconvert, unparam]
-      - path: ^t0-cx-host-sourceargs/source-argument-parse\.go$
+      - path: ^t3-cx-terminal-program-source-file-arguments/source-argument-parse\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation\.go$
+      - path: ^t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/path-file-operation\.go$
         linters: [errcheck]
       # The approved FileLog names keep the error kind last (NamingStandard.md R4).
-      - path: ^t0-cx-library-driver/t0-cx-library-filelogdriver/file-log-operation-conflict-invalid-errors\.go$
+      - path: ^t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal/file-log-operation-conflict-invalid-errors\.go$
         linters: [staticcheck]
         text: "ST1012:"
-      - path: ^t8-cx-command-cx/repl-eval\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/repl-eval\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t8-cx-command-cx/repl-eval_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/repl-eval_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/program-serialize_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/program-serialize_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/program-random-generate_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/program-random-generate_test\.go$
         linters: [errcheck, unconvert]
-      - path: ^t8-cx-command-cx/affordance-literal_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/affordance-literal_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/build-command\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/build-command\.go$
         linters: [gosec]
-      - path: ^t8-cx-command-cx/build-llvm\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/build-llvm\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/execution-records_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/execution-records_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/execution-record-harness_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/execution-record-harness_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/flag-parse\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/flag-parse\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t8-cx-command-cx/source-parse-compile\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/source-parse-compile\.go$
         linters: [errcheck, unparam]
-      - path: ^t8-cx-command-cx/lower-compare_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/lower-compare_test\.go$
         linters: [errcheck, gosec, unparam]
-      - path: ^t8-cx-command-cx/program-run\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/program-run\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/profile-cpu-path_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/profile-cpu-path_test\.go$
         linters: [errcheck, gosec]
-      - path: ^t8-cx-command-cx/run-benchmark_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/run-benchmark_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/run-cipher_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/run-cipher_test\.go$
         linters: [unparam]
-      - path: ^t8-cx-command-cx/run-heap_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/run-heap_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/run-net_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/run-net_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/run-parse-float_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/run-parse-float_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/serialize-declaration_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/serialize-declaration_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/run-compiled-max-ops_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/run-compiled-max-ops_test\.go$
         linters: [errcheck]
-      - path: ^t8-cx-command-cx/test-output-message_test\.go$
+      - path: ^t3-cx-terminal-program-cx-command-line/test-output-message_test\.go$
         linters: [errcheck, gosec]
-      - path: ^t1-cx-core-opcodetable/opcode-lifecycle-table_test\.go$
+      - path: ^t1-cx-compiler-opcode-table/opcode-lifecycle-table_test\.go$
         linters: [errcheck]
-      - path: ^t1-cx-core-networkbatch/net-batch-state\.go$
+      - path: ^t1-cx-runtime-program-network-sockets/net-batch-state\.go$
         linters: [errcheck]
-      - path: ^t1-cx-core-networkbatch/net-batch-state_test\.go$
+      - path: ^t1-cx-runtime-program-network-sockets/net-batch-state_test\.go$
         linters: [errcheck]
-      - path: ^t1-cx-core-networkbatch/net-record-writer\.go$
+      - path: ^t1-cx-runtime-program-network-sockets/net-record-writer\.go$
         linters: [errcheck]
-      - path: ^t1-cx-core-networkbatch/net-socket\.go$
+      - path: ^t1-cx-runtime-program-network-sockets/net-socket\.go$
         linters: [errcheck]
-      - path: ^t1-cx-runtime-profiling/profile-start-stop\.go$
+      - path: ^t1-cx-operating-system-access-cpu-and-memory-profile-files/profile-start-stop\.go$
         linters: [errcheck]
-      - path: ^t3-cx-core-ast/cx-package-make\.go$
+      - path: ^t1-cx-compiler-program-syntax-tree/cx-package-make\.go$
         linters: [staticcheck, unconvert]
-      - path: ^t3-cx-core-ast/cx-program-object-access\.go$
+      - path: ^t1-cx-compiler-program-syntax-tree/cx-program-object-access\.go$
         linters: [unconvert]
-      - path: ^t3-cx-core-ast/cx-type-signature-make\.go$
+      - path: ^t1-cx-compiler-program-syntax-tree/cx-type-signature-make\.go$
         linters: [staticcheck, unconvert]
-      - path: ^t3-cx-core-ast/runtime-error-record\.go$
+      - path: ^t1-cx-compiler-program-syntax-tree/runtime-error-record\.go$
         linters: [unconvert]
-      - path: ^t3-cx-core-ast/printable-value-append\.go$
+      - path: ^t1-cx-compiler-program-syntax-tree/printable-value-append\.go$
         linters: [gosec]
-      - path: ^t3-cx-core-ast/syntax-tree-text\.go$
+      - path: ^t1-cx-compiler-program-syntax-tree/syntax-tree-text\.go$
         linters: [errcheck]
-      - path: ^t3-cx-compiler-llvm/llvm-emitter\.go$
+      - path: ^t2-cx-compiler-compiled-program-to-llvm/llvm-emitter\.go$
         linters: [unparam]
-      - path: ^t3-cx-runtime-vm/machine-loop\.go$
+      - path: ^t2-cx-runtime-compiled-program-virtual-machine/machine-loop\.go$
         linters: [unconvert, unparam]
-      - path: ^t4-cx-compiler-astbuild/assignment-statement\.go$
+      - path: ^t2-cx-compiler-syntax-tree-builder/assignment-statement\.go$
         linters: [errcheck, unconvert]
-      - path: ^t4-cx-compiler-astbuild/expression-build\.go$
+      - path: ^t2-cx-compiler-syntax-tree-builder/expression-build\.go$
         linters: [nakedret, unconvert]
-      - path: ^t4-cx-compiler-astbuild/function-declaration\.go$
+      - path: ^t2-cx-compiler-syntax-tree-builder/function-declaration\.go$
         linters: [errcheck, staticcheck, unconvert]
-      - path: ^t4-cx-compiler-astbuild/literal-expression\.go$
+      - path: ^t2-cx-compiler-syntax-tree-builder/literal-expression\.go$
         linters: [errcheck]
-      - path: ^t4-cx-compiler-astbuild/postfix-expression\.go$
+      - path: ^t2-cx-compiler-syntax-tree-builder/postfix-expression\.go$
         linters: [errcheck, unconvert]
-      - path: ^t4-cx-compiler-astbuild/variable-declare\.go$
+      - path: ^t2-cx-compiler-syntax-tree-builder/variable-declare\.go$
         linters: [unconvert]
-      - path: ^t4-cx-library-cipher/cipher-hash-signature_test\.go$
+      - path: ^t2-cx-built-in-package-cipher-opcodes/cipher-hash-signature_test\.go$
         linters: [errcheck]
-      - path: ^t4-cx-runtime-printer/compile-error-print\.go$
+      - path: ^t2-cx-runtime-program-error-printer/compile-error-print\.go$
         linters: [errcheck]
-      - path: ^t4-cx-runtime-printer/runtime-error-print\.go$
+      - path: ^t2-cx-runtime-program-error-printer/runtime-error-print\.go$
         linters: [errcheck]
-      - path: ^t4-cx-runtime-printer/stack-print\.go$
+      - path: ^t2-cx-runtime-program-error-printer/stack-print\.go$
         linters: [errcheck]
-      - path: ^t4-cx-runtime-interpreter/program-run\.go$
+      - path: ^t2-cx-runtime-syntax-tree-interpreter/program-run\.go$
         linters: [staticcheck]
-      - path: ^t4-cx-runtime-opcodes/format-print-opcodes\.go$
+      - path: ^t2-cx-runtime-language-opcodes/format-print-opcodes\.go$
         linters: [errcheck, unconvert]
-      - path: ^t4-cx-runtime-opcodes/format-buffer\.go$
+      - path: ^t2-cx-runtime-language-opcodes/format-buffer\.go$
         linters: [errcheck]
-      - path: ^t4-cx-runtime-opcodes/i16-opcodes\.go$
+      - path: ^t2-cx-runtime-language-opcodes/i16-opcodes\.go$
         linters: [unconvert]
-      - path: ^t4-cx-runtime-opcodes/i64-opcodes\.go$
+      - path: ^t2-cx-runtime-language-opcodes/i64-opcodes\.go$
         linters: [unconvert]
-      - path: ^t4-cx-runtime-opcodes/assert-panic-opcodes\.go$
+      - path: ^t2-cx-runtime-language-opcodes/assert-panic-opcodes\.go$
         linters: [errcheck, staticcheck, unparam]
-      - path: ^t4-cx-library-regexp/package-register\.go$
+      - path: ^t2-cx-built-in-package-regexp-opcodes/package-register\.go$
         linters: [errcheck]
-      - path: ^t3-cx-core-ast/program-file-state\.go$
+      - path: ^t1-cx-compiler-program-syntax-tree/program-file-state\.go$
         linters: [errcheck]
-      - path: ^t5-cx-library-fileopcodes/profile-opcodes\.go$
+      - path: ^t2-cx-built-in-package-os-file-and-osproc-opcodes/profile-opcodes\.go$
         linters: [errcheck]
-      - path: ^t5-cx-library-fileopcodes/os-file-opcodes\.go$
+      - path: ^t2-cx-built-in-package-os-file-and-osproc-opcodes/os-file-opcodes\.go$
         linters: [errcheck, nakedret, unconvert, unparam]
-      - path: ^t5-cx-compiler-partialparsing/cx-declarations-lexer\.go$
+      - path: ^t2-cx-compiler-declarations-parser/cx-declarations-lexer\.go$
         linters: [ineffassign, unconvert]
-      - path: ^t6-cx-command-programrun/executor-run-plan\.go$
+      - path: ^t3-cx-terminal-program-virtual-machine-or-interpreter-choice/executor-run-plan\.go$
         linters: [errcheck]
-      - path: ^t6-cx-command-programrun/cx-executable-file-trailer\.go$
+      - path: ^t3-cx-terminal-program-virtual-machine-or-interpreter-choice/cx-executable-file-trailer\.go$
         linters: [errcheck]
-      - path: ^t7-cx-command-core/core-run\.go$
+      - path: ^t3-cx-terminal-program-serialized-program-runner/core-run\.go$
         linters: [errcheck]
-      - path: ^t5-cx-compiler-fullparsing/lexer-scan\.go$
+      - path: ^t2-cx-compiler-function-bodies-parser/lexer-scan\.go$
         linters: [ineffassign, unconvert]
-      - path: ^t5-cx-compiler-fullparsing/parser-action\.go$
+      - path: ^t2-cx-compiler-function-bodies-parser/parser-action\.go$
         linters: [staticcheck]
-      - path: ^t5-cx-compiler-fullparsing/tokenize-name-value\.go$
+      - path: ^t2-cx-compiler-function-bodies-parser/tokenize-name-value\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t6-cx-compiler-parsing/preliminary-stage\.go$
+      - path: ^t2-cx-compiler-source-to-syntax-tree/preliminary-stage\.go$
         linters: [errcheck]
       # The bindings name the Go type of each input and bind what Go has, also MD5 and Title.
-      - path: ^t5-cx-library-gostd/.*-bindings\.go$
+      - path: ^t2-cx-built-in-package-go-standard-library-bindings/.*-bindings\.go$
         linters: [unconvert]
-      - path: ^t5-cx-library-gostd/go(md5|sha1)-bindings\.go$
+      - path: ^t2-cx-built-in-package-go-standard-library-bindings/go(md5|sha1)-bindings\.go$
         linters: [gosec]
-      - path: ^t5-cx-library-gostd/go(bytes|strings)-bindings\.go$
+      - path: ^t2-cx-built-in-package-go-standard-library-bindings/go(bytes|strings)-bindings\.go$
         text: "SA1019:"
         linters: [staticcheck]
 issues:

@@ -10,7 +10,7 @@ removed on 2026-12-30.
 
 ## The run path
 
-The run path is `RunCxAst` in t4-cx-runtime-interpreter and every opcode handler, a
+The run path is `RunCxAst` in t2-cx-runtime-syntax-tree-interpreter and every opcode handler, a
 function with the `OpcodeGoFunction` signature, and every `HostCommandExecutorCommandExecuteFon`
 method, which the host opcodes call through the `hostcommand.HostCommandExecutor`
 interface (docs/Sandbox.md), with everything they call in this module.
@@ -29,7 +29,7 @@ and library function names, and numbers with `strconv.Append*`.
 
 D139 sets how the system libraries hold text. Each library has one state
 struct, a single global, that holds managers with fixed size slots in a
-backing array, like the managers of t3-cx-core-ast. A string field is a
+backing array, like the managers of t1-cx-compiler-program-syntax-tree. A string field is a
 `stringpool.StringGid`, never a Go string, and every allocation names the
 pool it goes to. The pool keeps the bytes of every string in one arena with
 the offset and length of each slot, and finds a string by a hash table over
@@ -55,8 +55,8 @@ if object == nil {
 }
 ```
 
-The Gid checks of t3-cx-core-ast and of the string pool report this
-way, and only reporters call the asserts of t0-cx-core-assert from the run
+The Gid checks of t1-cx-compiler-program-syntax-tree and of the string pool report this
+way, and only reporters call the asserts of t0-cx-runtime-invariant-asserts from the run
 path. A failure that a CX program or its caller gets back, such as
 `CXProgramLookupError`, `RuntimeLibraryDisabled` or a serializer error, is
 a struct of integers or byte views whose `Error` method builds the text when

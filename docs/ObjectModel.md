@@ -1,6 +1,6 @@
 # Object model of the CX IR
 
-This is the standard for how the compiler IR in `t3-cx-core-ast` and the packages
+This is the standard for how the compiler IR in `t1-cx-compiler-program-syntax-tree` and the packages
 around it hold their objects. Every IR object type has a definition, a
 manager that owns every object of that type, and a generational index that
 names one object. One struct, `CxIrState`, owns every manager.
@@ -162,10 +162,10 @@ free indexes is needed.
 
 | Object | Limit | Package |
 | --- | --- | --- |
-| `HashState` | 64 | `t1-cx-core-cipherstate` |
-| `CommandRun` | 16 | `t5-cx-library-fileopcodes` |
-| `CxAbiHostState` | from the Go program | `t1-cx-core-cxabi` |
-| `CxAbiHostConnection` | one for each agent key | `t3-cx-host-cxabihostserver` |
+| `HashState` | 64 | `t0-cx-runtime-cipher-hash-states-in-use` |
+| `CommandRun` | 16 | `t2-cx-built-in-package-os-file-and-osproc-opcodes` |
+| `CxAbiHostState` | from the Go program | `t0-cx-runtime-abi-between-program-and-host` |
+| `CxAbiHostConnection` | one for each agent key | `t2-cx-operating-system-access-abi-server-for-several-agents` |
 
 ## Object types
 
@@ -197,9 +197,9 @@ Not managed, with the reason.
   every expression in a reused scratch slice. It is not part of the IR. Its
   pointer fields `TypeSignature` and `Expr` become Gids in the Gid phase of
   the objects they point at.
-* `DereferenceStruct` (`t3-cx-core-ast/memory-offset-dereference.go`) lives on the stack of
+* `DereferenceStruct` (`t1-cx-compiler-program-syntax-tree/memory-offset-dereference.go`) lives on the stack of
   `FinalOffsetGet` only.
-* The serializer (`t3-cx-core-ast/serialize-program.go`) writes the managers and arenas as
+* The serializer (`t1-cx-compiler-program-syntax-tree/serialize-program.go`) writes the managers and arenas as
   bytes and reads them back slot for slot, so it holds no objects.
 * `CXArgumentSlice`, `CXArgumentStruct` and `CXArgumentPointer` were
   unused and were removed with the Def files.
@@ -278,7 +278,7 @@ list and holds nothing else.
 
 Code that needs more than the three functions reads the two lists, for example the
 serializer or a walk over all functions. It is in another file, such as
-`t3-cx-core-ast/cx-ir-state.go`, and not in the manager file.
+`t1-cx-compiler-program-syntax-tree/cx-ir-state.go`, and not in the manager file.
 
 ### A gid that names no object
 
@@ -317,7 +317,7 @@ such code.
 
 ## CxIrState, the single owner
 
-`CxIrState` (`t3-cx-core-ast/cx-ir-state.go`) holds one manager of each type and is
+`CxIrState` (`t1-cx-compiler-program-syntax-tree/cx-ir-state.go`) holds one manager of each type and is
 the only owner of every IR object.
 
 ```go
@@ -358,7 +358,7 @@ type CxIrStateMngLen struct {
   parse, may hold it for that call.
 * The program's runtime data, `Memory`, the segments and the call stack,
   stays in `CXProgram`. Its arena slices become the managers.
-* The opcode and library function tables are constant data in t1-cx-core-opcodetable
+* The opcode and library function tables are constant data in t1-cx-compiler-opcode-table
   (decisions D21 and D96). `ast.OpcodeDispatch` and `ast.LibraryDispatches`,
   which say which switches a binary links, are
   package state today. Moving them into
@@ -410,11 +410,11 @@ The steps are pull requests of their own.
    that shares the parsed parts, until step 4. No run changes those parts.
 4. The opcode handlers take `*CxIrRun` and reach the program through it.
 5. `CXProgram` is `CxAst`, `CxIrRun` gets a package of its own, and the
-   names of `t3-cx-core-ast` follow.
+   names of `t1-cx-compiler-program-syntax-tree` follow.
 
 ### String pool
 
-`StringPool` (`t2-cx-core-stringpool`, #413) interns the names of the IR.
+`StringPool` (`t1-cx-compiler-program-names-stored-once`, #413) interns the names of the IR.
 It is the first field of `CxIrState` and is not a manager of the standard
 form, because a string is never removed. `StringGid` has its own gid file
 with type number `0x0F`, and every slot keeps `StringGidGenerationFirst`.
@@ -448,7 +448,7 @@ the pool's own index, which `StringPoolFreeze` drops, read text.
 
 ### Source files
 
-`SourceFileMng` (`t3-cx-core-ast`, #413) holds the path of every source file once,
+`SourceFileMng` (`t1-cx-compiler-program-syntax-tree`, #413) holds the path of every source file once,
 as a `StringGid`. Like the string pool it has its own form, because a
 file is never removed. `SourceFileGid` has its own gid file with type number
 `0x10`, every slot keeps `SourceFileGidGenerationFirst`, and `SourceFileGidNil`
@@ -569,8 +569,8 @@ Names follow the verbose, prefixed style of
 
 Every object model failure is a programming error, class B in
 [ErrorHandling.md](ErrorHandling.md), and ends the run through
-`t0-cx-core-assert`. A manager has no import, so it returns nil or false, and
-`cxIrStateGidReport` in `t3-cx-core-ast/cx-ir-state-gid-report.go` reports it.
+`t0-cx-runtime-invariant-asserts`. A manager has no import, so it returns nil or false, and
+`cxIrStateGidReport` in `t1-cx-compiler-program-syntax-tree/cx-ir-state-gid-report.go` reports it.
 
 | Failure | Report |
 | --- | --- |
@@ -583,7 +583,7 @@ No object model function returns an error value.
 
 ## Compile benchmark
 
-`BenchmarkCompile` in `t8-cx-command-cx/compile-benchmark_test.go` compiles seven programs
+`BenchmarkCompile` in `t3-cx-terminal-program-cx-command-line/compile-benchmark_test.go` compiles seven programs
 from `tests/` with no run. It registers the opcodes once, as `cx` does.
 Each iteration makes a fresh program with `registry.CxAstWithoutPackagesMakeFof` and
 `cxinit.PackagesRegister` outside the timer, then times
@@ -593,7 +593,7 @@ B/op, allocs/op and `irobjects/op`, the number of objects in the arenas after
 the compile.
 
 ```
-go test -run '^$' -bench BenchmarkCompile -count=10 ./t8-cx-command-cx
+go test -run '^$' -bench BenchmarkCompile -count=10 ./t3-cx-terminal-program-cx-command-line
 ```
 
 Every phase PR runs it, compares with the baseline using `benchstat`, and
@@ -746,5 +746,5 @@ generated parser sites mapped to their grammar through the `//line`
 directives. The call counts agree with the codebase-memory call graph, for
 example 30 `ArgumentMake` callers, 34 `CXTypeSignatureInArrayAdd` callers,
 19 `CXArgInArrayAdd` callers and 90 `CXArgFromArrayGet` callers. GC here
-means Go's garbage collector. `t3-cx-core-ast/garbage_collector.go` collects the CX
+means Go's garbage collector. `t1-cx-compiler-program-syntax-tree/garbage_collector.go` collects the CX
 heap in `CXProgram.Memory`, which holds no IR objects.

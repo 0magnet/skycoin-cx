@@ -67,20 +67,20 @@ func (widget Widget) widgetLabelReadFof() {}
 `
 
 func TestFunctionalNamesCheckRepresentationAndGenericName(test *testing.T) {
-	repositoryPath := fixtureRepositoryWrite(test, map[string]string{"t0-cx-library-demo/demo.go": fixtureCheckGo})
+	repositoryPath := fixtureRepositoryWrite(test, map[string]string{"t0-cx-built-in-package-demo/demo.go": fixtureCheckGo})
 	allowlistPath := filepath.Join(test.TempDir(), "allowlist.txt")
 	if err := os.WriteFile(allowlistPath, []byte("# empty\n"), 0o600); err != nil {
 		test.Fatal(err)
 	}
 	clean, output := namesCheckOutput(test, repositoryPath, allowlistPath)
-	want := `name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|field|Widget|ElementNumber  (representation number, R6 takes Count or Index)
-name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|field|Widget|LabelString  (representation string, R6 takes Text)
-name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|field|Widget|OwnerId  (representation id, R6 takes Identifier)
-name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|field|Widget|Size  (representation size, R6 takes Count or Bytes)
-name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|field|Widget|Timeout  (representation timeout, R6 takes a unit, Seconds or Milliseconds)
-name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|function||Get  (generic name Get)
-name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|function||WidgetLabelStringFormatFof  (Fof and Fon are ends of file names, C7)
-name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.go|method|Widget|widgetLabelReadFof  (Fof and Fon are ends of file names, C7)
+	want := `name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|field|Widget|ElementNumber  (representation number, R6 takes Count or Index)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|field|Widget|LabelString  (representation string, R6 takes Text)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|field|Widget|OwnerId  (representation id, R6 takes Identifier)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|field|Widget|Size  (representation size, R6 takes Count or Bytes)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|field|Widget|Timeout  (representation timeout, R6 takes a unit, Seconds or Milliseconds)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|function||Get  (generic name Get)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|function||WidgetLabelStringFormatFof  (Fof and Fon are ends of file names, C7)
+name breaks the Naming section of AGENTS.md, rename it: t0-cx-built-in-package-demo/demo.go|method|Widget|widgetLabelReadFof  (Fof and Fon are ends of file names, C7)
 0 allowlisted names
 `
 	if clean || output != want {
@@ -91,7 +91,7 @@ name breaks the Naming section of AGENTS.md, rename it: t0-cx-library-demo/demo.
 // fixtureFindingFiles hold a name for each finding of the check and
 // names it accepts, keyed by relative path.
 var fixtureFindingFiles = map[string]string{
-	"t8-cx-command-cx/program-run.go": `package main
+	"t3-cx-terminal-program-cx-command-line/program-run.go": `package main
 
 func main() {}
 `,
@@ -100,7 +100,7 @@ func main() {}
 // GCState repeats the package name.
 type GCState struct{}
 `,
-	"t2-cx-core-stringpool/pool.go": `package pool
+	"t1-cx-compiler-program-names-stored-once/pool.go": `package namePool
 
 // Pool holds strings.
 type Pool struct{}
@@ -110,7 +110,7 @@ type Pool struct{}
 // Node is a node.
 type Node struct{}
 `,
-	"t3-cx-core-ast/ast.go": `package ast
+	"t1-cx-compiler-program-syntax-tree/ast.go": `package ast
 
 // CXProgram holds a program.
 type CXProgram struct{ b int }
@@ -187,7 +187,7 @@ func Run(prgrm int) {
 	_, _, _, _, _, _, _, _, _, _ = nameText, tool, Result, hasSlash, isThereDeclPointer, island, Hash, metadata, netUDPOpen, ImageDataStart
 }
 `,
-	"t3-cx-core-ast/ast_test.go": `package ast
+	"t1-cx-compiler-program-syntax-tree/ast_test.go": `package ast
 
 import "testing"
 
@@ -201,7 +201,7 @@ func TestFunctionalRun(t *testing.T) {
 // Thing is vague.
 type Thing struct{}
 `,
-	"t7-cx-compiler-astapi/argument-add_test.go": `package astapi_test
+	"t2-cx-compiler-astapi/argument-add_test.go": `package astapi_test
 
 import "testing"
 
@@ -212,37 +212,37 @@ func TestFunctionalArguments(t *testing.T) {}
 func TestFunctionalNamesCheckFindings(test *testing.T) {
 	repositoryPath := fixtureRepositoryWrite(test, fixtureFindingFiles)
 	allowlistPath := filepath.Join(test.TempDir(), "allowlist.txt")
-	allowlist := "t3-cx-core-ast/ast.go|function||IsOpen\nt3-cx-core-ast/ast.go|function||isGone\n"
+	allowlist := "t1-cx-compiler-program-syntax-tree/ast.go|function||IsOpen\nt1-cx-compiler-program-syntax-tree/ast.go|function||isGone\n"
 	if err := os.WriteFile(allowlistPath, []byte(allowlist), 0o600); err != nil {
 		test.Fatal(err)
 	}
 	clean, output := namesCheckOutput(test, repositoryPath, allowlistPath)
 	output = strings.ReplaceAll(output, allowlistPath, "ALLOWLIST")
-	want := `name breaks the Naming section of AGENTS.md, rename it: t1-cx-runtime-gc/gc.go|struct||GCState  (repeats the package name)
-name breaks the Naming section of AGENTS.md, rename it: t2-cx-core-stringpool|directory||t2-cx-core-stringpool  (package clause is not the directory subject stringpool)
-name breaks the Naming section of AGENTS.md, rename it: t3-ast|directory||t3-ast  (directory not t<N>-cx-<layer>-<subject>)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|constant||CONST_GL_INFO_LOG  (vague word info)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|constant||OBJECT_HEADER_SIZE  (underscore, not Java type name style)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|field|CXProgram|b  (single letter)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|function||IsTypeStruct  (is/has prefix)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|function||Set_i8  (underscore, not Java type name style)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|function||exprLine  (abbreviation expr)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|ImageDataStart  (vague word data)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|Result  (unqualified result)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|hasSlash  (is/has prefix)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|isThereDeclPointer  (is/has prefix)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|nameText  (unqualified name)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|outputSliceData  (vague word data)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|replyMessage  (vague word message)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|tool  (unqualified tool)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|utf8Data  (vague word data)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|value  (unqualified value)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|local_variable|Run|valueStr  (unqualified value)
-name breaks the Naming section of AGENTS.md, rename it: t3-cx-core-ast/ast.go|method|CXProgram|GetCXAtomicOp  (verb first, the subject leads)
+	want := `name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-names-stored-once|directory||t1-cx-compiler-program-names-stored-once  (package clause namePool is not lower case letters and digits)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|constant||CONST_GL_INFO_LOG  (vague word info)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|constant||OBJECT_HEADER_SIZE  (underscore, not Java type name style)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|field|CXProgram|b  (single letter)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|function||IsTypeStruct  (is/has prefix)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|function||Set_i8  (underscore, not Java type name style)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|function||exprLine  (abbreviation expr)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|ImageDataStart  (vague word data)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|Result  (unqualified result)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|hasSlash  (is/has prefix)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|isThereDeclPointer  (is/has prefix)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|nameText  (unqualified name)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|outputSliceData  (vague word data)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|replyMessage  (vague word message)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|tool  (unqualified tool)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|utf8Data  (vague word data)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|value  (unqualified value)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|local_variable|Run|valueStr  (unqualified value)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-compiler-program-syntax-tree/ast.go|method|CXProgram|GetCXAtomicOp  (verb first, the subject leads)
+name breaks the Naming section of AGENTS.md, rename it: t1-cx-runtime-gc/gc.go|struct||GCState  (repeats the package name)
+name breaks the Naming section of AGENTS.md, rename it: t3-ast|directory||t3-ast  (directory not t<N>-cx-<system>-<subject>)
 name breaks the Naming section of AGENTS.md, rename it: t4-cx-misc-thing/thing.go|struct||Thing  (vague word thing)
-name breaks the Naming section of AGENTS.md, rename it: t4-cx-misc-thing|directory||t4-cx-misc-thing  (directory not t<N>-cx-<layer>-<subject>)
+name breaks the Naming section of AGENTS.md, rename it: t4-cx-misc-thing|directory||t4-cx-misc-thing  (directory not t<N>-cx-<system>-<subject>)
 name breaks the Naming section of AGENTS.md, rename it: t4-cx-misc-thing|package||thing  (vague word thing)
-fixed, remove from ALLOWLIST: t3-cx-core-ast/ast.go|function||isGone
+fixed, remove from ALLOWLIST: t1-cx-compiler-program-syntax-tree/ast.go|function||isGone
 2 allowlisted names
 `
 	if clean || output != want {
@@ -285,7 +285,7 @@ outer:
 `
 
 func TestFunctionalNamesDeclarations(test *testing.T) {
-	repositoryPath := fixtureRepositoryWrite(test, map[string]string{"t0-cx-library-demo/demo.go": fixtureDeclarationsGo})
+	repositoryPath := fixtureRepositoryWrite(test, map[string]string{"t0-cx-built-in-package-demo/demo.go": fixtureDeclarationsGo})
 	rows, err := RepositoryNames(repositoryPath)
 	if err != nil {
 		test.Fatal(err)

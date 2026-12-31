@@ -1,14 +1,14 @@
 this is first draft
 
-The CX grammar is defined in two yacc files, [t5-cx-compiler-partialparsing/cxpartialparsing.y](../t5-cx-compiler-partialparsing/cxpartialparsing.y) for the first pass and [t5-cx-compiler-fullparsing/parsingcompletor.y](../t5-cx-compiler-fullparsing/parsingcompletor.y) for the second.
+The CX grammar is defined in two yacc files, [t2-cx-compiler-declarations-parser/cxpartialparsing.y](../t2-cx-compiler-declarations-parser/cxpartialparsing.y) for the first pass and [t2-cx-compiler-function-bodies-parser/parsingcompletor.y](../t2-cx-compiler-function-bodies-parser/parsingcompletor.y) for the second.
 
 cx grammer is used to generate cx parser which is used to generate program ast.
 
 `make build-parser` passes them to goyacc to regenerate the parsers:
 
 ```
-go tool goyacc -o t5-cx-compiler-partialparsing/partial-parser-yacc.go -v /dev/null t5-cx-compiler-partialparsing/cxpartialparsing.y
-go tool goyacc -o t5-cx-compiler-fullparsing/full-parser-yacc.go -v /dev/null t5-cx-compiler-fullparsing/parsingcompletor.y
+go tool goyacc -o t2-cx-compiler-declarations-parser/partial-parser-yacc.go -v /dev/null t2-cx-compiler-declarations-parser/cxpartialparsing.y
+go tool goyacc -o t2-cx-compiler-function-bodies-parser/full-parser-yacc.go -v /dev/null t2-cx-compiler-function-bodies-parser/parsingcompletor.y
 ```
 
 
@@ -40,7 +40,7 @@ function_declaration:
 if we found grammer function_declaration at the time of parsing then its corresponding action is perform 
 actions.FunctionDeclaration()
 
-All CX actions are defined in [t4-cx-compiler-astbuild](../t4-cx-compiler-astbuild).
+All CX actions are defined in [t2-cx-compiler-syntax-tree-builder](../t2-cx-compiler-syntax-tree-builder).
 
 
 at the end of SourceStringsParse() we get complete CXProgram as object.

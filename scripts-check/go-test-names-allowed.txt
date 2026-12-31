@@ -1,6 +1,6 @@
-t3-cx-core-ast/native-name-index_test.go TestNativeNameIndex
-t3-cx-core-ast/printable-value-append_test.go TestPrintValueInvalidAddress
-t5-cx-library-graphics/cxfx-state_test.go TestCxfxCallbackInputsAllocations
-t5-cx-library-graphics/cxfx-state_test.go TestCxfxTextViewAllocations
-t5-cx-library-graphics/opengl-opcodes_test.go TestDecodeHdr
-t8-cx-command-cx/trace-file-writer_test.go TestTraceOffWrapsNothing
+t1-cx-compiler-program-syntax-tree/native-name-index_test.go TestNativeNameIndex
+t1-cx-compiler-program-syntax-tree/printable-value-append_test.go TestPrintValueInvalidAddress
+t2-cx-built-in-package-graphics-and-sound-opcodes/cxfx-state_test.go TestCxfxCallbackInputsAllocations
+t2-cx-built-in-package-graphics-and-sound-opcodes/cxfx-state_test.go TestCxfxTextViewAllocations
+t2-cx-built-in-package-graphics-and-sound-opcodes/opengl-opcodes_test.go TestDecodeHdr
+t3-cx-terminal-program-cx-command-line/trace-file-writer_test.go TestTraceOffWrapsNothing

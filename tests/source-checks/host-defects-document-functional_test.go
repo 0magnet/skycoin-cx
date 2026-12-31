@@ -8,15 +8,15 @@ import (
 
 func TestFunctionalDocumentTablesListCodes(t *testing.T) {
 	codes := map[string]hostCode{
-		"HOST-001": {codeClass: "T", codeStatus: "open", codeEffects: "DR", codeFile: "t0-cx-core-clock/clock-read.go", codeFunction: "ClockRead", codeNote: "reads the clock"},
-		"HOST-002": {codeClass: "F", codeStatus: "removed", codeEffects: "-", codeFile: "t4-cx-library-files/file-open.go", codeFunction: "*", codeNote: "opens a file"},
+		"HOST-001": {codeClass: "T", codeStatus: "open", codeEffects: "DR", codeFile: "t0-cx-runtime-clock/clock-read.go", codeFunction: "ClockRead", codeNote: "reads the clock"},
+		"HOST-002": {codeClass: "F", codeStatus: "removed", codeEffects: "-", codeFile: "t2-cx-built-in-package-files/file-open.go", codeFunction: "*", codeNote: "opens a file"},
 	}
 	for _, want := range []string{
-		"| core | 1 | 1 | 0 | 0 | 0 |",
-		"| library | 1 | 0 | 0 | 0 | 1 |",
+		"| runtime | 1 | 1 | 0 | 0 | 0 |",
+		"| built-in-package | 1 | 0 | 0 | 0 | 1 |",
 		"| all | 2 | 1 | 0 | 0 | 1 |",
-		"| HOST-001 | `t0-cx-core-clock/clock-read.go` `ClockRead` | reads the clock | equal runs, replay | open |",
-		"| HOST-002 | `t4-cx-library-files/file-open.go` | opens a file | none | removed |",
+		"| HOST-001 | `t0-cx-runtime-clock/clock-read.go` `ClockRead` | reads the clock | equal runs, replay | open |",
+		"| HOST-002 | `t2-cx-built-in-package-files/file-open.go` | opens a file | none | removed |",
 	} {
 		if !strings.Contains(string(documentTables(codes)), want) {
 			t.Errorf("no %q in\n%s", want, documentTables(codes))
@@ -26,9 +26,9 @@ func TestFunctionalDocumentTablesListCodes(t *testing.T) {
 
 func TestFunctionalDocumentDifferencesNameTheRows(t *testing.T) {
 	codes := map[string]hostCode{
-		"HOST-001": {codeClass: "T", codeStatus: "open", codeEffects: "DR", codeFile: "t0-cx-core-clock/clock-read.go", codeFunction: "ClockRead", codeNote: "reads the clock"},
+		"HOST-001": {codeClass: "T", codeStatus: "open", codeEffects: "DR", codeFile: "t0-cx-runtime-clock/clock-read.go", codeFunction: "ClockRead", codeNote: "reads the clock"},
 	}
-	row := "| HOST-001 | `t0-cx-core-clock/clock-read.go` `ClockRead` | reads the clock | equal runs, replay | open |"
+	row := "| HOST-001 | `t0-cx-runtime-clock/clock-read.go` `ClockRead` | reads the clock | equal runs, replay | open |"
 	tables := string(documentTables(codes))
 	for _, test := range []struct {
 		tables string

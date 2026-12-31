@@ -1,0 +1,75 @@
+// Package compileropcodes holds the compiler library, the opcodes of
+// opcodetable.OpcodeGroupCompiler (decision D152). A CX program hands it
+// source text, and it runs the Go compiler of cx on it: parse, check and
+// lower. A lowered program is an image in the ir.CxIrImageStore of sys/cxir, and
+// the structs and functions of a parsed program are sys/reflect handles.
+// The Go compiler is not linked here: cx gives the library a Compiler. The
+// old loop runs the Op functions and vm runs VmOpcodeRun.
+package compileropcodes
+
+import (
+	output "github.com/skycoin/skycoin-cx/t0-cx-runtime-program-output-writer"
+	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"
+	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
+	ir "github.com/skycoin/skycoin-cx/t2-cx-runtime-compiled-program"
+)
+
+// LibraryRoomDefault is the room of a program that calls the library, about
+// 272 KiB.
+var LibraryRoomDefault = LibraryRoom{
+	LibraryRoomSourceFiles: 16,
+	LibraryRoomSourceBytes: 256 << 10,
+	LibraryRoomAsts:        4,
+	LibraryRoomErrors:      64,
+	LibraryRoomErrorBytes:  16 << 10,
+}
+
+// The texts of the errors the library adds itself.
+var (
+	errorTextUnlinked   = []byte("error: this build of cx does not link the Go compiler, run the program with cx")
+	errorTextNoSource   = []byte("error: no source files, append one with compiler.CxCompilerAppendSourceFile")
+	errorTextStoreFull  = []byte("error: the image does not fit the image store")
+	errorTextAstsFull   = []byte("error: every AST of the compiler library is in use, release one")
+	errorTextAstInvalid = []byte("error: no such AST")
+)
+
+// LibraryPrepare makes the room of a run of prgrm that enables operations and writes
+// in output mode mode. table is the type table of reflect and store the
+// images of the old loop, nil on vm, which passes its own to every call. It
+// keeps LibraryCompiler.
+func LibraryPrepare(prgrm *ast.CXProgram, operations *opcodetable.OpcodeSet, mode output.CxIrRunOutputMode, table []byte, store *ir.CxIrImageStore) {
+	room, state := LibraryRoomDefault, LibraryStateOf(prgrm)
+	*state = LibraryState{
+		LibraryCompiler:      state.LibraryCompiler,
+		LibraryOperations:    *operations,
+		LibraryOutputMode:    mode,
+		LibraryTypeTable:     table,
+		LibraryImageStore:    store,
+		librarySourceNames:   make([][]byte, 0, room.LibraryRoomSourceFiles),
+		librarySourceTexts:   make([][]byte, 0, room.LibraryRoomSourceFiles),
+		librarySourceBytes:   make([]byte, room.LibraryRoomSourceBytes),
+		libraryAsts:          make([]astSlot, room.LibraryRoomAsts),
+		libraryErrorLines:    make([]int32, room.LibraryRoomErrors),
+		libraryErrorTexts:    make([][]byte, room.LibraryRoomErrors),
+		libraryErrorBytes:    make([]byte, room.LibraryRoomErrorBytes),
+		libraryNamesScratch:  make([][]byte, room.LibraryRoomSourceFiles),
+		librarySourceScratch: make([][]byte, room.LibraryRoomSourceFiles),
+	}
+	for i := range state.libraryAsts {
+		state.libraryAsts[i].astGeneration = CompilerAstGidGenerationFirst
+	}
+}
+
+// LibraryCompilerSet gives the library of prgrm the Go compiler, before prgrm
+// runs.
+func LibraryCompilerSet(prgrm *ast.CXProgram, compiler CxSourceCompiler) {
+	LibraryStateOf(prgrm).LibraryCompiler = compiler
+}
+
+// wordAt returns header word index of a type table.
+func wordAt(table []byte, index int) int32 {
+	if 4*index+4 > len(table) {
+		return 0
+	}
+	return int32(uint32(table[4*index]) | uint32(table[4*index+1])<<8 | uint32(table[4*index+2])<<16 | uint32(table[4*index+3])<<24)
+}

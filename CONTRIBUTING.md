@@ -42,7 +42,7 @@ of tests:
   issues on github.com.
 * `test-*.cx` which are more thorough tests that test specific aspects of CX.
 
-Every test is registered in `programsOfTableCheck` in `t8-cx-command-cx/cx-programs-table_test.go`, which
+Every test is registered in `programsOfTableCheck` in `t3-cx-terminal-program-cx-command-line/cx-programs-table_test.go`, which
 gives the expected exit code and a description. `make test` builds cx
 and runs the stable tests, each as a subtest. It also compiles every `cx` code block in
 `LanguageGuide.md` that has a `func main`. A block fenced as `cx compile-error`
@@ -219,7 +219,7 @@ To run some of the tests, name them. A space in the arguments of a test is an
 underscore in its name:
 
 ```
-go test -count=1 -v -run '^TestIntegrationCxPrograms$/issue-234.cx' ./t8-cx-command-cx
+go test -count=1 -v -run '^TestIntegrationCxPrograms$/issue-234.cx' ./t3-cx-terminal-program-cx-command-line
 ```
 
 Without `make`, the test binary itself is the cx that runs the programs.
@@ -249,7 +249,7 @@ find a bug in CX, please do the following:
 2. Write a new test in the `tests/` subdirectory that fails, showing the
    issue. Name the test file issue-<xx>.cx, where <xx> is the actual issue
    number from step 1.
-3. Register it in `programsOfTableCheck` in `t8-cx-command-cx/cx-programs-table_test.go` with
+3. Register it in `programsOfTableCheck` in `t3-cx-terminal-program-cx-command-line/cx-programs-table_test.go` with
    `tests.programCheckExitCodeInSets(..., cxProgramTestSetIssue)` and a comment that names the issue,
    so `make test` skips it and `make test-all` runs it.
 4. Create a pull request for the new test.

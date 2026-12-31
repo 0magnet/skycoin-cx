@@ -20,7 +20,7 @@ const modulePath = "github.com/skycoin/skycoin-cx/"
 
 var (
 	codePattern    = regexp.MustCompile(`VIOLATION (HOST-[0-9]{3}): ([A-Z]?)`)
-	folderPattern  = regexp.MustCompile(`^(t0-cx-library-driver/)?t[0-9]+-cx-(core|host|compiler|runtime|library)-[a-z0-9]+/[^/]+$`)
+	folderPattern  = regexp.MustCompile(`^(t0-cx-runtime-file-system-go-module/)?t[0-3]-cx-(compiler|runtime|operating-system-access|built-in-package)-[a-z0-9-]+/[^/]+$`)
 	includePattern = regexp.MustCompile(`^\s*#\s*include\s*<([^>]+)>`)
 )
 
@@ -109,7 +109,7 @@ func sourceScan(root string) ([]hostSite, map[string]string, error) {
 		case strings.HasSuffix(relative, ".c.txt"):
 			found, err = cFileScan(path, relative, comments)
 		}
-		if strings.Contains(relative, "-cx-host-") && !hostFileMemory(relative) {
+		if strings.Contains(relative, "-cx-operating-system-access-") && !hostFileMemory(relative) {
 			// The host itself needs no code. One it has marks a defect that is left there.
 			found = slices.DeleteFunc(found, func(site hostSite) bool { return site.siteCode == "" })
 		}
@@ -237,7 +237,7 @@ func hostImports(file *ast.File, relative string) map[string]string {
 		if ownPath, own := strings.CutPrefix(importPath, modulePath); own {
 			// A library is the host side, and a host package may use another. The rule
 			// for a host in memory is that of hostMemoryImportsFind.
-			if !hostPackagesOwn[ownPath] || hostPackagesOwn[folder] || hostFileMemory(relative) || strings.Contains(folder, "-cx-library-") {
+			if !hostPackagesOwn[ownPath] || hostPackagesOwn[folder] || hostFileMemory(relative) || strings.Contains(folder, "-cx-built-in-package-") {
 				continue
 			}
 			importPath = ownPath
@@ -250,7 +250,8 @@ func hostImports(file *ast.File, relative string) map[string]string {
 }
 
 // importName is the name a file uses for an import: the one it gives, or the
-// last element of the path without its version, and without its tier.
+// last element of the path without its version. A folder of this repository says
+// what the package holds, not its name, so TestIntegrationImportNames asks for a name.
 func importName(imported *ast.ImportSpec, importPath string) string {
 	if imported.Name != nil {
 		return imported.Name.Name
