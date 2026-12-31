@@ -53,7 +53,7 @@ loading programs one after another allocates and clears them once (D106).
   `net.SocketsSendQueuedBytesAndCollectEvents`, `net.SocketEventBatchReadNextEvent`, `net.SocketEventReadBytes` and `net.SocketSendQueueAppendBytes` with data on
   four loopback sockets, see [Networking.md](Networking.md).
 - `TestFunctionalRunCallbackAllocs` requires 0 for a `Callback`, the nested loop
-  t5-cx-library-graphics runs for an event.
+  t2-cx-built-in-package-graphics-and-sound-opcodes runs for an event.
 
 ## Codes
 
@@ -81,7 +81,7 @@ allocates only when it fails, and has no code (see
 | VMALLOC-015 | fixed | `PrintableValueAppend` and the stack dump of the debug opcode and of a runtime error append to the format buffer |
 | VMALLOC-016 | fixed | assert builds its text only when it fails |
 | VMALLOC-017 | open, boundary | regexp compile and find |
-| VMALLOC-018 | open, boundary | the file, process, profile and read opcodes, and the net functions that open a socket. `os.FileDescriptorSyncWrittenBytesToDisk`, `os.FileDescriptorSetOffset` and `os.StandardInputReadLine` on vm allocate nothing, `TestFunctionalRunVmLibraryLoopAllocs` in t8-cx-command-cx. The net update, ready reads, reads and writes allocate nothing, see [Networking.md](Networking.md) |
+| VMALLOC-018 | open, boundary | the file, process, profile and read opcodes, and the net functions that open a socket. `os.FileDescriptorSyncWrittenBytesToDisk`, `os.FileDescriptorSetOffset` and `os.StandardInputReadLine` on vm allocate nothing, `TestFunctionalRunVmLibraryLoopAllocs` in t3-cx-terminal-program-cx-command-line. The net update, ready reads, reads and writes allocate nothing, see [Networking.md](Networking.md) |
 | VMALLOC-019 | open, boundary | `serialize` of a selection runs the encoder of the serialized form, compiler code, `ast.AffordanceSerialize`. The aff literal is resolved at compile time and an aff value is four i32, which move without a Go allocation (D5, #500) |
 | VMALLOC-020 | not heap | CXArgument stack temporaries, #408 |
 | VMALLOC-021 | fixed but nesting | `Callback` runs its nested loop on operand buffers `RunBuffersPrepare` sizes. A callback made inside a callback sizes a set for its depth once |
@@ -95,14 +95,12 @@ allocates only when it fails, and has no code (see
 Measured with `go list` on the default build.
 
 ```
-t4-cx-runtime-interpreter -> t3-cx-core-ast -> t2-cx-core-gc -> t1-cx-core-opcodetable -> t0-cx-core-valuetypes
-t4-cx-runtime-opcodes -> t3-cx-core-ast, t3-cx-runtime-vm
-t3-cx-runtime-vm -> t2-cx-runtime-ir -> t1-cx-core-opcodetable -> t0-cx-core-valuetypes
+t2-cx-runtime-syntax-tree-interpreter -> t1-cx-compiler-program-syntax-tree -> t1-cx-compiler-opcode-table -> t0-cx-runtime-value-types-in-memory
+t2-cx-runtime-language-opcodes -> t1-cx-compiler-program-syntax-tree, t2-cx-runtime-compiled-program-virtual-machine
+t2-cx-runtime-compiled-program-virtual-machine -> t2-cx-runtime-compiled-program -> t1-cx-compiler-opcode-table -> t0-cx-runtime-value-types-in-memory
 ```
 
-The old loop is five levels deep and the vm four. t3-cx-core-ast is tier 3
-because of two tier 2 packages, the string pool and the collector.
-t2-cx-core-environment, which #411 meant to drop, is removed. Each package name carries its tier, so any
-flattening renames packages. It is left to #408, which separates the IR
-definitions from the builders. Tiers cost nothing at run time, call depth
-per instruction does.
+The old loop and the vm are four levels deep. The tiers in the folder names
+are a convention since 2026-12-31 and do not count these levels.
+#408 separates the IR definitions from the builders. The levels cost nothing
+at run time, call depth per instruction does.

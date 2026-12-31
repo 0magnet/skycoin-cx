@@ -76,8 +76,8 @@ The agreed projects, in import order, are these.
 These rules supersede the following.
 
 - The example ProgramCompile of S11 and R5, and the names CXProgramNew and ProgramCompile in [NamingWorkflow.md](NamingWorkflow.md), use the word program, which R20 rejects. They stay examples of word order only, and new names do not use program.
-- The package folder form `t<N>-cx-<layer>-<subject>` and the CX file form `N00202-tui-terminal-input-line-read.cx` of NamingWorkflow.md join levels with hyphens and carry a tier number. Under R11 the levels are joined with dots and hyphens join words inside one level. Existing folders and files are renamed in their own changes, as AGENTS.md requires for renames.
-- The tier number of a package (Conventions.md, rule 1) is one plus the highest tier it imports. It is a depth, not the import order number of R15. Where the two disagree, R15 orders projects and systems.
+- The package folder form `t<N>-cx-<system>-<subject>` and the CX file form `N00202-tui-terminal-input-line-read.cx` of NamingWorkflow.md join levels with hyphens and carry a tier number. Under R11 the levels are joined with dots and hyphens join words inside one level. Existing folders and files are renamed in their own changes, as AGENTS.md requires for renames.
+- The tier number of a package (Conventions.md, rule 1) is a convention with four values. It is not the import order number of R15. Where the two disagree, R15 orders projects and systems.
 - R10 holds names that leave the process. The library name cxshell leaves the process, as programs import `sys/cxshell`, yet R20 renames it to shellscript by the owner's decision. The rename is a language change with its own version and changelog entry.
 
 ## The host ABI commands

@@ -26,38 +26,38 @@ generator. The rules are
 
 | Number | Object | Variant | Package | Names |
 | --- | --- | --- | --- | --- |
-| `0x01` | `CXProgram` | object | `t3-cx-core-ast` | program |
-| `0x02` | `CXPackage` | object | `t3-cx-core-ast` | package |
-| `0x03` | `CXFunction` | object | `t3-cx-core-ast` | function |
-| `0x04` | `CXNativeFunction` | object | `t3-cx-core-ast` | function of the runtime |
-| `0x05` | `CXStruct` | object | `t3-cx-core-ast` | struct type |
-| `0x06` | `CXExpression` | object | `t3-cx-core-ast` | expression |
-| `0x07` | `CXAtomicOperator` | object | `t3-cx-core-ast` | operator with its inputs and outputs |
-| `0x08` | `CXLine` | object | `t3-cx-core-ast` | source line of an expression |
-| `0x09` | `CXArgument` | object | `t3-cx-core-ast` | argument |
-| `0x0A` | `CXArgumentDebug` | object | `t3-cx-core-ast` | source place of an argument |
-| `0x0B` | `CXTypeSignature` | object | `t3-cx-core-ast` | type of a variable |
-| `0x0C` | `CXTypeSignatureArray` | object | `t3-cx-core-ast` | array or slice type |
-| `0x0D` | `CXTypeSignatureStruct` | object | `t3-cx-core-ast` | struct type of a variable |
-| `0x0E` | `CXCall` | object | `t3-cx-core-ast` | call on the call stack |
-| `0x0F` | `String` | interned | `t2-cx-core-stringpool` | name in the string pool |
-| `0x10` | `SourceFile` | interned | `t3-cx-core-ast` | path of a source file |
-| `0x11` | `ReflectTypeName` | interned | `t2-cx-core-reflecttable` | type name, `reflect.CxTypeReadNameGid` |
-| `0x12` | `CxIrImageName` | interned | `t2-cx-runtime-ir` | name in the image store of sys/cxir |
-| `0x20` | `CommandRun` | object with a limit | `t1-cx-library-osprocstate` | process, `osproc.CommandStart` |
-| `0x21` | `CxAbiString` | reused | `t1-cx-core-cxabi` | string, `cx-host-abi.string_create` |
-| `0x22` | `CxAbiBuffer` | reused | `t1-cx-core-cxabi` | buffer, `cx-host-abi.byte-buffer_create` |
-| `0x23` | `CxAbiOsFileDescriptor` | reused | `t1-cx-core-cxabi` | open file, `cx-host-abi.os-file_open-with-read-access` |
-| `0x24` | `HashState` | object with a limit | `t1-cx-core-cipherstate` | hash, `cipher.Blake3HashStateCreate` |
-| `0x25` | `CxAbiLlmContext` | reused | `t2-cx-host-cxabihostllmserver` | context, `cx-host-abi-llm-context.llm-context_create` |
-| `0x26` | `CxAbiLlmDecode` | reused | `t2-cx-host-cxabihostllmserver` | decode, `cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context` |
-| `0x27` | `CxAbiHostState` | object with a limit | `t1-cx-core-cxabi` | environment of the host in memory |
-| `0x28` | `CxAbiHostConnection` | object with a limit | `t3-cx-host-cxabihostserver` | agent that is connected to the server |
-| `0x40` | `ReflectType` | type | `t2-cx-core-reflecttable` | type, `reflect.CxValueReadType` |
-| `0x41` | `ReflectFunction` | interned | `t2-cx-core-reflecttable` | function, `reflect.CxStructReadMethodFunction`, `meta.CxFunctionDefinitionStart` |
-| `0x42` | `MetaPackage` | interned | `t2-cx-core-reflecttable` | package, `meta.CxPackageDefinitionStart` |
-| `0x43` | `CxIrImage` | reused | `t2-cx-runtime-ir` | image, `cxir.CxIrRunReadImageGid`, `cxir.CxIrImageCreate` |
-| `0x44` | `CompilerAst` | reused | `t4-cx-library-compileropcodes` | AST, `compiler.CxCompilerParseSourceFiles` |
+| `0x01` | `CXProgram` | object | `t1-cx-compiler-program-syntax-tree` | program |
+| `0x02` | `CXPackage` | object | `t1-cx-compiler-program-syntax-tree` | package |
+| `0x03` | `CXFunction` | object | `t1-cx-compiler-program-syntax-tree` | function |
+| `0x04` | `CXNativeFunction` | object | `t1-cx-compiler-program-syntax-tree` | function of the runtime |
+| `0x05` | `CXStruct` | object | `t1-cx-compiler-program-syntax-tree` | struct type |
+| `0x06` | `CXExpression` | object | `t1-cx-compiler-program-syntax-tree` | expression |
+| `0x07` | `CXAtomicOperator` | object | `t1-cx-compiler-program-syntax-tree` | operator with its inputs and outputs |
+| `0x08` | `CXLine` | object | `t1-cx-compiler-program-syntax-tree` | source line of an expression |
+| `0x09` | `CXArgument` | object | `t1-cx-compiler-program-syntax-tree` | argument |
+| `0x0A` | `CXArgumentDebug` | object | `t1-cx-compiler-program-syntax-tree` | source place of an argument |
+| `0x0B` | `CXTypeSignature` | object | `t1-cx-compiler-program-syntax-tree` | type of a variable |
+| `0x0C` | `CXTypeSignatureArray` | object | `t1-cx-compiler-program-syntax-tree` | array or slice type |
+| `0x0D` | `CXTypeSignatureStruct` | object | `t1-cx-compiler-program-syntax-tree` | struct type of a variable |
+| `0x0E` | `CXCall` | object | `t1-cx-compiler-program-syntax-tree` | call on the call stack |
+| `0x0F` | `String` | interned | `t1-cx-compiler-program-names-stored-once` | name in the string pool |
+| `0x10` | `SourceFile` | interned | `t1-cx-compiler-program-syntax-tree` | path of a source file |
+| `0x11` | `ReflectTypeName` | interned | `t1-cx-compiler-type-table-for-reflection` | type name, `reflect.CxTypeReadNameGid` |
+| `0x12` | `CxIrImageName` | interned | `t2-cx-runtime-compiled-program` | name in the image store of sys/cxir |
+| `0x20` | `CommandRun` | object with a limit | `t2-cx-built-in-package-os-file-and-osproc-opcodes` | process, `osproc.CommandStart` |
+| `0x21` | `CxAbiString` | reused | `t0-cx-runtime-abi-between-program-and-host` | string, `cx-host-abi.string_create` |
+| `0x22` | `CxAbiBuffer` | reused | `t0-cx-runtime-abi-between-program-and-host` | buffer, `cx-host-abi.byte-buffer_create` |
+| `0x23` | `CxAbiOsFileDescriptor` | reused | `t0-cx-runtime-abi-between-program-and-host` | open file, `cx-host-abi.os-file_open-with-read-access` |
+| `0x24` | `HashState` | object with a limit | `t0-cx-runtime-cipher-hash-states-in-use` | hash, `cipher.Blake3HashStateCreate` |
+| `0x25` | `cxAbiLlmContext` | reused | `t3-cx-terminal-program-cx-command-line` | context, `cx-host-abi-llm-context.llm-context_create` |
+| `0x26` | `cxAbiLlmDecode` | reused | `t3-cx-terminal-program-cx-command-line` | decode, `cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context` |
+| `0x27` | `CxAbiHostState` | object with a limit | `t0-cx-runtime-abi-between-program-and-host` | environment of the host in memory |
+| `0x28` | `CxAbiHostConnection` | object with a limit | `t2-cx-operating-system-access-abi-server-for-several-agents` | agent that is connected to the server |
+| `0x40` | `ReflectType` | type | `t1-cx-compiler-type-table-for-reflection` | type, `reflect.CxValueReadType` |
+| `0x41` | `ReflectFunction` | interned | `t1-cx-compiler-type-table-for-reflection` | function, `reflect.CxStructReadMethodFunction`, `meta.CxFunctionDefinitionStart` |
+| `0x42` | `MetaPackage` | interned | `t1-cx-compiler-type-table-for-reflection` | package, `meta.CxPackageDefinitionStart` |
+| `0x43` | `CxIrImage` | reused | `t2-cx-runtime-compiled-program` | image, `cxir.CxIrRunReadImageGid`, `cxir.CxIrImageCreate` |
+| `0x44` | `CompilerAst` | reused | `t2-cx-built-in-package-compiler-opcodes` | AST, `compiler.CxCompilerParseSourceFiles` |
 
 The member names of sys/reflect, which are fields, methods, functions and packages, also
 have number `0x0F`. They have the form of a `StringGid`, but index the member name pool of

@@ -36,7 +36,7 @@ var documentClasses = [][2]string{
 }
 
 // documentLayers are the parts of CX that the check reads.
-var documentLayers = []string{"core", "compiler", "runtime", "library", "host"}
+var documentLayers = []string{"compiler", "runtime", "operating-system-access", "built-in-package"}
 
 // documentStatusTexts says what each status of scripts-check/host-use-codes.txt means on the page.
 var documentStatusTexts = map[string]string{"open": "open", "host": "open, only has to move", "accepted": "stays", "removed": "removed"}
@@ -98,7 +98,7 @@ func documentDifferencesFind(document string, codes map[string]hostCode) ([]stri
 // documentTables returns the counts per layer and the codes of each class.
 func documentTables(codes map[string]hostCode) []byte {
 	var b bytes.Buffer
-	b.WriteString("\n## The state of the work\n\nA layer is a part of CX. \"Only has to move\" is code that is right and sits in\nthe wrong part.\n\n| layer | places | open | only has to move | stays | removed |\n|---|---|---|---|---|---|\n")
+	b.WriteString("\n## The state of the work\n\nA layer is a part of CX, a system in the folder names. \"Only has to move\" is code that is right and sits in\nthe wrong part.\n\n| layer | places | open | only has to move | stays | removed |\n|---|---|---|---|---|---|\n")
 	for _, layer := range append(slices.Clone(documentLayers), "all") {
 		counts, total := map[string]int{}, 0
 		for _, code := range codes {

@@ -1,0 +1,123 @@
+package ast
+
+import (
+	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
+	runstate "github.com/skycoin/skycoin-cx/t1-cx-runtime-program-state-outside-memory"
+)
+
+// GarbageCollectorCheck reports whether the heap has taken more bytes since
+// the last collection than it had free then. The old loop calls it once per
+// step, so it reads two fields and allocates nothing.
+// GCREACH: reads the GC pressure, see docs/GarbageCollector.md.
+func GarbageCollectorCheck(prgrm *CXProgram) bool {
+	return prgrm.Heap.Pressure > prgrm.Heap.PressureLimit
+}
+
+// GarbageCollectorPrepare builds the roots of the globals and of every
+// function and allocates the scratch of the collector and the frames of the
+// root table for the heap cap, once before the run (D42). It allocates
+// nothing for a program it prepared.
+// GCREACH: builds the root table and the collector scratch,
+// see docs/GarbageCollector.md.
+func GarbageCollectorPrepare(prgrm *CXProgram) {
+	memorySizeBytes := valuetypes.IntToPtrCast(cap(prgrm.Memory))
+	GarbageCollectorRootsPrepare(prgrm, memorySizeBytes-prgrm.Heap.StartsAt, memorySizeBytes)
+}
+
+// GarbageCollectorTrigger collects the heap at a safe point of the old loop,
+// between two steps, where every root is in a global or a frame slot. It
+// hands the collector a root table and the heap, then resizes the heap to
+// keep MinHeapFreeRatio to MaxHeapFreeRatio of it free. It allocates
+// nothing, as GarbageCollectorPrepare built the roots and the scratch.
+// GCREACH: builds the root table and runs the collector,
+// see docs/GarbageCollector.md.
+func GarbageCollectorTrigger(prgrm *CXProgram) {
+	heap := &prgrm.Heap
+	roots := &heap.Roots
+	roots.CollectionRootTableGlobals = gcGlobalRoots(prgrm)
+	roots.CollectionRootTableStackSizeBytes = prgrm.Stack.SizeBytes
+	frames := roots.CollectionRootTableFrames[:0]
+	// After the last return CxIrRunCallStackTop is invalid and no frame is live.
+	for c := valuetypes.CxMemoryAddress(0); prgrm.ProgramRun.CxIrRunCallStackTop.CxMemoryAddressValidCheckFof() && c <= prgrm.ProgramRun.CxIrRunCallStackTop; c++ {
+		call := &prgrm.ProgramRun.CxIrRunCallStack[c]
+		// A callback a native pushes onto CxIrRunCallStack has no operator.
+		if call.Function == CXFunctionGidNil {
+			continue
+		}
+		frames = append(frames, CollectionRootFrame{CollectionRootFramePointer: call.FramePointer, CollectionRootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function))})
+	}
+	roots.CollectionRootTableFrames = frames
+	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHeapCollect)
+	heap.Pointer = GarbageCollectorCollect(prgrm.Memory, heap.StartsAt, heap.Pointer, roots, &heap.Collector)
+	heapFreeRatioKeep(prgrm)
+	heap.Pressure = 0
+	heap.PressureLimit = heapPressureLimit(prgrm)
+	prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(previous)
+}
+
+// heapFreeRatioKeep grows the heap when less than MinHeapFreeRatio of it
+// is free and shrinks it, never below HeapSizeInit, when more than
+// MaxHeapFreeRatio is.
+func heapFreeRatioKeep(prgrm *CXProgram) {
+	used := prgrm.Heap.Pointer
+	free := 1.0 - float32(used)/float32(prgrm.Heap.SizeBytes)
+	if free < prgrm.ProgramHeapFreeRatioMinimumOf() {
+		// GCREACH: grows the heap after a collection,
+		// see docs/GarbageCollector.md.
+		MemoryResize(prgrm, valuetypes.F32ToPtrCast(float32(used)/(1.0-prgrm.ProgramHeapFreeRatioMinimumOf())), true)
+	}
+	if free > prgrm.ProgramHeapFreeRatioMaximumOf() {
+		heapSizeBytes := valuetypes.F32ToPtrCast(float32(used) / (1.0 - prgrm.ProgramHeapFreeRatioMaximumOf()))
+		if heapSizeBytes > prgrm.ProgramHeapInitialSizeOf() {
+			// GCREACH: shrinks the heap after a collection,
+			// see docs/GarbageCollector.md.
+			MemoryResize(prgrm, heapSizeBytes, false)
+		}
+	}
+}
+
+// GarbageCollectorRootsPrepare builds the roots of the globals and of every
+// function and the collector scratch for a run of prgrm, on the old loop or
+// vm, whose memory holds memorySizeBytes bytes and whose heap grows to heapCap,
+// before the run.
+// GCREACH: builds the roots and the collector scratch,
+// see docs/GarbageCollector.md "The vm".
+func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.CxMemoryAddress, memorySizeBytes valuetypes.CxMemoryAddress) {
+	heap := &prgrm.Heap
+	cache := gcTypeCache(prgrm)
+	gcGlobalRoots(prgrm)
+	if functions := prgrm.CXProgramFunctionSlotCount(); cache.GCTypeCacheFunctions != functions {
+		for i := 0; i < functions; i++ {
+			if fn := prgrm.CXProgramFunctionSlotLive(i); fn != nil {
+				gcFrameRoots(prgrm, fn)
+			}
+		}
+		cache.GCTypeCacheFunctions = functions
+	}
+	if cap(heap.Roots.CollectionRootTableFrames) < len(prgrm.ProgramRun.CxIrRunCallStack) {
+		heap.Roots.CollectionRootTableFrames = make([]CollectionRootFrame, 0, len(prgrm.ProgramRun.CxIrRunCallStack))
+	}
+	CollectionScratchMemoryAllocateFon(&heap.Collector, heapCap, memorySizeBytes)
+}
+
+// GarbageCollectorVmCollect collects the heap of a vm run, from heapStartsAt
+// to heapStartsAt+heapPointer of memory, and returns the new heap pointer.
+// The roots are the globals and frameCount frames, the function slot and
+// frame pointer of frame i given by frameAt, outermost first, the frames the
+// call stack of the old loop holds at the same point.
+// GCREACH: builds the root table of a vm run and runs the collector,
+// see docs/GarbageCollector.md "The vm".
+func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt valuetypes.CxMemoryAddress, heapPointer valuetypes.CxMemoryAddress, frameCount int, frameAt func(int) (uint32, uint32)) valuetypes.CxMemoryAddress {
+	heap := &prgrm.Heap
+	roots := &heap.Roots
+	roots.CollectionRootTableGlobals = gcGlobalRoots(prgrm)
+	roots.CollectionRootTableStackSizeBytes = prgrm.Stack.SizeBytes
+	frames := roots.CollectionRootTableFrames[:0]
+	for i := 0; i < frameCount; i++ {
+		function, framePointer := frameAt(i)
+		fn := prgrm.CXProgramFunctionSlotLive(int(function))
+		frames = append(frames, CollectionRootFrame{CollectionRootFramePointer: valuetypes.CxMemoryAddress(framePointer), CollectionRootFrameRoots: gcFrameRoots(prgrm, fn)})
+	}
+	roots.CollectionRootTableFrames = frames
+	return GarbageCollectorCollect(memory, heapStartsAt, heapPointer, roots, &heap.Collector)
+}

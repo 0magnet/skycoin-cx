@@ -29,7 +29,7 @@ adds flags after it, so `CX_TINYGO_FLAGS=-no-debug=false` keeps the DWARF.
 
 ## What it compiles
 
-`t3-cx-compiler-llvm` reads the `ir.CxIrImage` that `lower.CxAstToCxIrImageConvertFof` makes, see
+`t2-cx-compiler-compiled-program-to-llvm` reads the `ir.CxIrImage` that `lower.CxAstToCxIrImageConvertFof` makes, see
 [IR.md](IR.md#the-runtime-image), and its three side tables. It is pure Go
 and links no LLVM.
 
@@ -107,7 +107,7 @@ Each scalar opcode has a runtime function in the C runtime,
 `cx_rt_i32_add` for `i32.add`, which computes what vm computes. An opcode
 may also have a template, inline LLVM IR, and then compiles to the template
 (decision D10). `opcodeFacts` in
-[llvm-opcode-facts.go](../t3-cx-compiler-llvm/llvm-opcode-facts.go) has one row for
+[llvm-opcode-facts.go](../t2-cx-compiler-compiled-program-to-llvm/llvm-opcode-facts.go) has one row for
 each scalar opcode with its name, operation, operand type, count of inputs,
 result type and template. A Go test compares the row with the row of
 `OpcodeDefinitionTable`, and checks that an operation has the same template for
@@ -166,7 +166,7 @@ by TinyGo they call back into the Go side for `os.Args` and `os.Stdin`.
 
 The reflect functions take two more arguments, the address of the type
 table in `cx_mem` and the type number of `CxValueReadType`, and read the
-table as `t2-cx-core-reflecttable` does. They need nothing from the Go
+table as `t1-cx-compiler-type-table-for-reflection` does. They need nothing from the Go
 side, so a TinyGo build links the same C.
 
 The serialize functions take the same two arguments and encode as

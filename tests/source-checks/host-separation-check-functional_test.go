@@ -26,7 +26,7 @@ func PathRead(os pathTable) string { return os.Name }
 func testSites(t *testing.T, fileName string, source string) ([]hostSite, map[string]string) {
 	t.Helper()
 	root := t.TempDir()
-	folder := filepath.Join(root, "t0-cx-core-clock")
+	folder := filepath.Join(root, "t0-cx-runtime-clock")
 	if err := os.Mkdir(folder, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -50,13 +50,13 @@ func TestFunctionalSourceScanFindsUses(t *testing.T) {
 	if got := strings.Join(found, ","); got != want {
 		t.Errorf("sites %q, want %q", got, want)
 	}
-	if comments["HOST-001"] != "t0-cx-core-clock/clock-read.go" {
+	if comments["HOST-001"] != "t0-cx-runtime-clock/clock-read.go" {
 		t.Errorf("comments %v", comments)
 	}
 }
 
 func TestFunctionalReportComparesCodes(t *testing.T) {
-	file := "t0-cx-core-clock/clock-read.go"
+	file := "t0-cx-runtime-clock/clock-read.go"
 	coded := []hostSite{{siteFile: file, siteLine: 9, siteUse: "time.Now", siteCode: "HOST-001", siteCodeClass: "T"}}
 	uncoded := []hostSite{{siteFile: file, siteLine: 9, siteUse: "time.Now"}}
 	comments := map[string]string{"HOST-001": file}
@@ -86,7 +86,7 @@ func TestFunctionalReportComparesCodes(t *testing.T) {
 
 func TestFunctionalGeneratedSitesTakeTheListedCode(t *testing.T) {
 	sites, comments := testSites(t, "clock-read_gen.go", "package clock\n\nimport \"os\"\n\nvar exit = os.Exit\n")
-	file := "t0-cx-core-clock/clock-read_gen.go"
+	file := "t0-cx-runtime-clock/clock-read_gen.go"
 	generatedSitesCode(sites, comments, map[string]hostCode{"HOST-002": {codeClass: "P", codeSiteCount: 1, codeFile: file}})
 	if len(sites) != 1 || sites[0].siteCode != "HOST-002" || comments["HOST-002"] != file {
 		t.Errorf("sites %v, comments %v", sites, comments)

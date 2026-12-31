@@ -1,2 +1,2 @@
-t1-cx-core-networkbatch/net-socket-open_js.go:1 js/wasm: BOTTLE_PID of the bottle page host, read at package init, to move into the command
-t5-cx-library-fileopcodes/osproc-command-run.go:1 language: osproc.EnvironmentVariableRead, gated behind --enable=osproc (decision D170)
+t1-cx-runtime-program-network-sockets/net-socket-open_js.go:1 js/wasm: BOTTLE_PID of the bottle page host, read at package init, to move into the command
+t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-command-run.go:1 language: osproc.EnvironmentVariableRead, gated behind --enable=osproc (decision D170)

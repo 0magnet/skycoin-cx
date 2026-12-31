@@ -11,8 +11,8 @@ Go already moves values between wasm and JavaScript, with a reference table
 on the JavaScript side (`wasm_exec.js`). sys/js reuses it, so it adds no
 JavaScript file of its own and works with the `wasm_exec.js` the playground
 already loads. The library is a Go package,
-[t5-cx-library-javascript](../t5-cx-library-javascript), registered through
-[t4-cx-runtime-extension](../t4-cx-runtime-extension), so it needs no opcode
+[t2-cx-built-in-package-js-bindings](../t2-cx-built-in-package-js-bindings), registered through
+[t2-cx-built-in-package-go-functions-callable-from-cx](../t2-cx-built-in-package-go-functions-callable-from-cx), so it needs no opcode
 rows and costs a desktop build nothing.
 
 ## Values are references

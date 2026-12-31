@@ -13,7 +13,7 @@ the verb goes.
 
 | Kind | Form | Example |
 |---|---|---|
-| Go package folder | `t<N>-cx-<layer>-<subject>`, the tier first | `t0-cx-core-valuetypes` |
+| Go package folder | `t<N>-cx-<system>-<subject>`, the tier first | `t0-cx-runtime-value-types-in-memory` |
 | Go file | lower case words joined by hyphens, named after the one type it declares, so the files of a system sort together. Methods and `<Type>...` functions sit beside the type (`make check-go-file-one-type`) | `ir-opcode.go` |
 | Go file with functions of one object | `<object>_fon.go` for functions that write to it, `<object>_fof.go` for functions that only read it (R29) | `cx-abi-host-state_fon.go` |
 | CX project folder | `t<N>-<project>-cx`, the tier first | `t0-cxtui-cx` |
@@ -70,7 +70,7 @@ their positions, for a Go name at `file:line:column`. For a CX name, or a name
 in text and comments, `git grep -nw` lists the lines.
 
 ```
-gopls references t3-cx-core-ast/cx-program_def.go:15:6
+gopls references t1-cx-compiler-program-syntax-tree/cx-program_def.go:15:6
 git grep -nw CXProgramRun
 ```
 

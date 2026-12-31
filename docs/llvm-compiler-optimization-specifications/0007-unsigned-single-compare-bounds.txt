@@ -1,7 +1,7 @@
 0007 Index check as one unsigned compare
 Status: requested by Synth (message 777), the slow path of 0006. Built in #614.
 
-Where: the index check in the LLVM output (t3-cx-compiler-llvm) and in the
+Where: the index check in the LLVM output (t2-cx-compiler-compiled-program-to-llvm) and in the
 vm (OpcodeAddressIndex in the vm loop).
 
 Problem: today the index check tests only index < 0 and the end of all data

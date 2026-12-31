@@ -78,7 +78,7 @@ skycoin-cx uses this layout, approved on 2026-12-05:
   their class, with the fixture folders they read beside them.
 - `tests/examples/` holds the example programs. `make test` runs them too.
 - `make test` and the execution records run each program in the folder that
-  holds it (`testsClassDirectoryFind` in t8-cx-command-cx), so the
+  holds it (`testsClassDirectoryFind` in t3-cx-terminal-program-cx-command-line), so the
   paths a program prints and opens do not name the class folder, and a
   record names its program without it.
 

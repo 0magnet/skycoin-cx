@@ -75,16 +75,16 @@ func main() {
 
 The hash is BLAKE3 with a 256 bit output, BLAKE3-256 (decision D23). It
 replaced SHA-256, and a digest stays 32 bytes. It is one function,
-`cxhash.CxHashOfBytes` in `t0-cx-core-digest`, with `cxhash.CxHashNew` for the
+`cxhash.CxHashOfBytes` in `t0-cx-runtime-hash-blake3-256`, with `cxhash.CxHashNew` for the
 incremental form and `cxhash.CxHashName`. The execution records hash
 through the same functions, so a change of hash changes the cipher library
 and the records at once. The implementation is `lukechampine.com/blake3`,
 pure Go with assembly for amd64 and arm64, and the published BLAKE3 vectors
-are checked in `t0-cx-core-digest/cx-hash-new_test.go` and `tests/functional/test-cipher-library.cx`.
+are checked in `t0-cx-runtime-hash-blake3-256/cx-hash-new_test.go` and `tests/functional/test-cipher-library.cx`.
 Signatures still sign a 32 byte digest, which is now a BLAKE3-256 digest.
 
 An incremental state is an `i32` handle into a fixed table of 64 states,
-`HashStateMngObjectCountMaximum` in `t1-cx-core-cipherstate`, which the old loop and the vm
+`HashStateMngObjectCountMaximum` in `t0-cx-runtime-cipher-hash-states-in-use`, which the old loop and the vm
 share. The run makes the table and each hash once,
 and a state is reset when it is taken again, so a run allocates nothing for
 a call. A handle out of range, released or never returned, and a 65th state
@@ -139,7 +139,7 @@ The byte slices are read as views of program memory and copied into fixed
 arrays on the Go stack, and every digest, key and signature a function
 returns is a new `[]ui8` in program memory. Program memory is not Go memory
 (see [RunPathAllocations.md](RunPathAllocations.md)), so the hash functions
-make no Go allocation. `TestFunctionalRunCipherAllocs` in `t8-cx-command-cx` requires 0 per run
+make no Go allocation. `TestFunctionalRunCipherAllocs` in `t3-cx-terminal-program-cx-command-line` requires 0 per run
 of 100 calls.
 
 `Secp256k1SignatureVerify`, `Secp256k1PublicKeyRecoverFromSignature`, `Secp256k1SignatureCreate` and
@@ -149,10 +149,10 @@ with `math/big`, VMALLOC-024. A verify makes 108 allocations there, and
 means fixed size field arithmetic in Skycoin's secp256k1, see decision D76.
 
 Measured on an Intel i7-3770S on 2026-11-24 (#520). The run is `BenchmarkRunCipher` in
-`t8-cx-command-cx`, a run of the old loop divided by its 100 calls, which includes
+`t3-cx-terminal-program-cx-command-line`, a run of the old loop divided by its 100 calls, which includes
 about 2000 ns per call of run start and loop, its `LoopWithoutCalls`. The
-Go call is `BenchmarkCxHashOfBytes` in `t0-cx-core-digest` and
-`BenchmarkCipherSignatureVerify` in `t4-cx-library-cipher`.
+Go call is `BenchmarkCxHashOfBytes` in `t0-cx-runtime-hash-blake3-256` and
+`BenchmarkCipherSignatureVerify` in `t2-cx-built-in-package-cipher-opcodes`.
 
 | Call | Run, ns/call | Go call, ns/op | Go allocations per call |
 | --- | --- | --- | --- |

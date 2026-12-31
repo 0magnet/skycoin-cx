@@ -4,7 +4,7 @@ go install github.com/skycoin/skycoin-cx@latest installs it.
 */
 package main
 
-import cx "github.com/skycoin/skycoin-cx/t8-cx-command-cx"
+import cx "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-cx-command-line"
 
 func main() {
 	cx.CommandExecuteFon()

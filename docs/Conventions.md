@@ -9,18 +9,23 @@ builds or runs cx goes into [scripts-test/](../scripts-test). The top folder
 gets no new files.
 
 1. **Tiers.** Every Go package sits one level below the root as
-   `t<N>-<name>`, where N is 1 plus the highest tier it imports. It imports
-   no package of a higher layer, `core` and `host`, then `runtime`, `library`
-   and `compiler`, then `command`, and the systems of one layer do
-   not import each other in a circle. A `core` package is used by more than
-   one system or by another core package, without counting tests. Only
-   `library` and `command` packages import a `host` package. `make
+   `t<N>-cx-<system>-<subject>`. The systems are `compiler`, `runtime`,
+   `operating-system-access`, `built-in-package` and `terminal-program`. The
+   tier is a convention. A `t0` package imports no other CX package, `t1` is for
+   the other shared packages, `t2` for the compiler, the runtime, operating
+   system access and built-in packages, and `t3` for the terminal programs.
+   A package imports its own tier or a lower one. A compiler or runtime package
+   imports no operating system access and no built-in package. `make
    check-package-tiers` runs [package-tiers-check.sh](../scripts-check/package-tiers-check.sh). See the layout
    section of the [README](../README.md#repository-layout). The packages of
-   the `t0-cx-library-driver` and `t9-cx-command-cxos` modules sit one
-   level below their folder.
+   the `t0-cx-runtime-file-system-go-module` and
+   `t3-cx-terminal-program-cx-task-server-go-module` modules sit one
+   level below their folder. An import of a package of this repository has a name,
+   which `TestIntegrationImportNames` checks.
+   A package that only one package of this repository uses, of up to about 500
+   lines, moves into that package.
 2. **Explicit Init.** No `func init()` outside package main. Setup is an
-   exported Init function that the cx command (`t8-cx-command-cx`) calls in order. `make
+   exported Init function that the cx command (`t3-cx-terminal-program-cx-command-line`) calls in order. `make
    check-init-functions` runs [init-functions-check.sh](../scripts-check/init-functions-check.sh), which has no
    exceptions.
 3. **No interface embedding.** An interface lists its methods and never
@@ -36,7 +41,7 @@ gets no new files.
    [assert-calls-allowed.txt](../scripts-check/assert-calls-allowed.txt) the same way for asserts.
 5. **Two classes of error.** Path, file and network failures return their
    module's error struct, and every other failure is a crashing assert from
-   `t0-cx-core-assert`. See [ErrorHandling.md](ErrorHandling.md).
+   `t0-cx-runtime-invariant-asserts`. See [ErrorHandling.md](ErrorHandling.md).
 6. **Naming.** Self describing, hierarchical, lexicographically prefixed
    names in Java type name style. See the Naming section of
    [AGENTS.md](../AGENTS.md#naming) and
@@ -56,14 +61,14 @@ gets no new files.
    [skycoin-cx#756](https://github.com/skycoin/skycoin-cx/issues/756).
 7. **Opcode numbers are fixed.** Every opcode has a fixed number in
    `constants.OpcodeLifecycleTable` in
-   [t1-cx-core-opcodetable/opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go), mirrored in
+   [t1-cx-compiler-opcode-table/opcode-lifecycle-table.go](../t1-cx-compiler-opcode-table/opcode-lifecycle-table.go), mirrored in
    [opcodes.csv](opcodes.csv). A new opcode takes the next number after the
    highest. A deleted opcode keeps its row as deprecated, gets no handler, and
    its number is never reused before the row's reassignable version.
    Every live opcode also has a row in `constants.OpcodeDefinitionTable` in
-   [t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go)
+   [t1-cx-compiler-opcode-table/opcode-definitions.go](../t1-cx-compiler-opcode-table/opcode-definitions.go)
    with its handler and signature. The signature tables and the opcode
-   switches are written by hand, and the tests of t1-cx-core-opcodetable fail
+   switches are written by hand, and the tests of t1-cx-compiler-opcode-table fail
    when they differ from it (decision D21). [OpcodeAddition.md](OpcodeAddition.md)
    lists every file that a new opcode changes.
 8. **Opcode lifecycle.** Each row records the version the number was added,
@@ -72,13 +77,13 @@ gets no new files.
    version plus one year (`OpcodeReassignmentIntervalYears`), same month and
    day, release 0001, so deprecated 2611200001 is reassignable from
    2711200001, and 29 February moves to 1 March. Every event is listed in
-   order in [t1-cx-core-opcodetable/opcode-history-language-version.go](../t1-cx-core-opcodetable/opcode-history-language-version.go).
+   order in [t1-cx-compiler-opcode-table/opcode-history-language-version.go](../t1-cx-compiler-opcode-table/opcode-history-language-version.go).
    A renamed opcode keeps its number and row, which takes the new name, and
    `constants.OpcodeRenameTable` records the old name and the version as a
    `renamed` event. An old name is a compile error and is never given to
    another opcode. A later rename may give it back to its own opcode, as
    2612300001 did with `string.ParseDecimalI8`.
-   `go test ./t1-cx-core-opcodetable` fails when the table, the CSV and the history
+   `go test ./t1-cx-compiler-opcode-table` fails when the table, the CSV and the history
    disagree.
 9. **Language version.** The integer `yymmddnnnn`, the release date and the
    release number that day, for example 2611200001 is 2026-11-20 release
@@ -109,11 +114,11 @@ gets no new files.
     Using a `sys/` package without the import, or importing it without
     `sys/`, is a compile error. Its functions have verbose upper camel case
     names, for example `string.CompareBytesOrder`, and are never exposed
-    as operators. `packages.DefaultPackages` in t0-cx-core-syspackages lists them. See
+    as operators. `packages.DefaultPackages` in t0-cx-compiler-built-in-package-names lists them. See
     #380 and #379.
-15. **GC reach.** The vm executor (`t3-cx-runtime-vm`) and the IR base
-    (`t2-cx-runtime-ir`) never import t3-cx-core-ast or the collector
-    (`t2-cx-core-gc`), which only t3-cx-core-ast imports. Every other place that
+15. **GC reach.** The vm executor (`t2-cx-runtime-compiled-program-virtual-machine`) and the IR base
+    (`t2-cx-runtime-compiled-program`) never import t1-cx-compiler-program-syntax-tree, which holds the collector.
+    Every other place that
     allocates on the heap, ticks the collector or touches a GC root table
     has a two line `GCREACH:` comment above it or above its function. `make
     check-garbage-collector-access` runs [garbage-collector-access-check.sh](../scripts-check/garbage-collector-access-check.sh). See
@@ -134,7 +139,7 @@ gets no new files.
     package of the file library, so `OpcodeOsprocOf` tells them apart by number.
     Library numbers (`constants.LibraryTable`) and the function numbers of
     each library (`constants.LibraryFunctionLifecycleTable`) in
-    [t1-cx-core-opcodetable/library-table.go](../t1-cx-core-opcodetable/library-table.go) follow rules 7
+    [t1-cx-compiler-opcode-table/library-table.go](../t1-cx-compiler-opcode-table/library-table.go) follow rules 7
     and 8: fixed for life, a new one takes the next number, a deleted one is
     deprecated and not reused before its reassignable version, 0 is never
     assigned. `constants.LibraryPolicyEnabledWhenImported` is the default
@@ -153,7 +158,7 @@ gets no new files.
     result, loop variable or `:=` name never has the name of a global, an
     imported package, a function or a type of its package, or a variable
     of an enclosing block. The compiler keeps the statements in
-    `t4-cx-compiler-astbuild/scope-global-declare.go`, checks each use where a body resolves
+    `t2-cx-compiler-syntax-tree-builder/scope-global-declare.go`, checks each use where a body resolves
     a global (`GlobalSymbolGet`) and each declaration where it enters the
     symbol table (`SymbolTableSymbolAddFon`).
     `import "pkg"` reaches the members of `pkg` only as `pkg.name`. An
@@ -164,7 +169,7 @@ gets no new files.
     global, function, type, imported package or name of another import.
     Masking is a compile error, and a warning in a function under a
     `//cx:masking warning` directive on the line before it. The compiler
-    keeps the imports in `t4-cx-compiler-astbuild/scope-import-directive.go`, resolves a
+    keeps the imports in `t2-cx-compiler-syntax-tree-builder/scope-import-directive.go`, resolves a
     shorthand where a body names an identifier (`PrimaryIdentifier`) or
     a type (`DeclarationSpecifiersStruct`), and checks masking once the
     declarations of a package are known (`ImportScopedCheck`) and where a

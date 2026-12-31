@@ -98,7 +98,7 @@ draws on a WebGL2 canvas, see [In the browser](#in-the-browser).
 ## The language today
 
 The language has versions. The current one is
-`constants.LanguageVersionCurrent` in `t1-cx-core-opcodetable/compiler-name-constants.go`,
+`constants.LanguageVersionCurrent` in `t1-cx-compiler-opcode-table/compiler-name-constants.go`,
 2612190002, an integer of the form `yymmddnnnn`. It is stored in every
 serialized program, and a program serialized under another version must be
 compiled again. Each version is described in
@@ -204,7 +204,7 @@ image. There are two loops that run a program.
   growth of the heap and the CX collector, which `TestFunctionalRunAllocs` and
   `TestFunctionalRunNoGC` check. See
   [docs/RunPathAllocations.md](docs/RunPathAllocations.md).
-- The vm (`t3-cx-runtime-vm`) runs the lowered image in one switch loop. It
+- The vm (`t2-cx-runtime-compiled-program-virtual-machine`) runs the lowered image in one switch loop. It
   makes no Go allocation while it runs, which `TestFunctionalRunVmAllocs` checks. It
   runs a program only when every function lowers, and the lowering does not
   yet cover slices, the heap or most library calls.
@@ -342,8 +342,8 @@ Older numbers: [docs/benchmarks-archive/](docs/benchmarks-archive/).
 - `make check` runs every check below, `go vet` and gofmt, the Go tests, and
   the stable CX program tests with a default, a `ptr64` and a 386 build. CI
   runs it on Linux, macOS and Windows.
-  - `check-package-tiers`, a package imports only packages of lower tiers and none of
-    a higher layer.
+  - `check-package-tiers`, a package has a tier and a system in its folder name and
+    imports no package of a higher tier.
   - `check-go-file-names`, every Go file of a tier folder is named in lower
     case words joined by hyphens.
   - `check-init-functions`, no `func init()` outside package main.
@@ -391,51 +391,65 @@ that [docs/ObjectModel.md](docs/ObjectModel.md) and
 ## Repository layout
 
 Every Go package, binaries included, sits one level below the root as
-`t<N>-<name>`, where N is its tier in the import graph. A tier N package
-imports only packages of lower tiers. `t8-cx-command-cx` is the cx command,
-and `cx.go` at the root its main package, so
-`go install github.com/skycoin/skycoin-cx@main` works.
-`t7-cx-command-core` is the `cx build` core, and the CX program tests are Go tests of
-`t8-cx-command-cx`. `tests/` holds the CX test programs and `tests/benchmarks/` the
+`t<N>-cx-<system>-<subject>`. The subject says what the package holds.
+`t3-cx-terminal-program-cx-command-line` is the cx command, and `cx.go` at the
+root its main package, so `go install github.com/skycoin/skycoin-cx@main` works.
+`t3-cx-terminal-program-serialized-program-runner` is the `cx build` core, and
+the CX program tests are Go tests of `t3-cx-terminal-program-cx-command-line`.
+`tests/` holds the CX test programs and `tests/benchmarks/` the
 benchmarks. `scripts-check/` holds the scripts that check the source and
 `scripts-test/` the scripts that run cx and compare results.
 [docs/OldRepositoriesCleanup.md](docs/OldRepositoriesCleanup.md) lists every file
 of the former CX repositories with a keep, merge or delete recommendation.
 
+The tier N is a convention. A package imports its own tier or a lower one.
 
-The names are `t<N>-cx-<system>-<subject>`, and the systems form three
-layers. A package imports only its own layer and the layers below, and the
-systems of one layer do not import each other in a circle.
-Core holds only what more than one system or another core package uses. A
-package that one system uses, or that holds the settings of one program, has
-the name of that system.
+| Tier | Holds |
+|---|---|
+| `t0` | the shared packages that import no other CX package |
+| `t1` | the other shared packages |
+| `t2` | the compiler, the runtime, operating system access and the built-in packages |
+| `t3` | the terminal programs, and only these |
 
-| Layer | Systems | Holds |
-|---|---|---|
-| 0 | `core` | the values, opcode tables and program (`t3-cx-core-ast`), and what a program reaches the host with, its files, sockets, terminal, output and host commands |
-| 1 | `runtime`, `library`, `compiler` | `runtime` runs a program, `library` has the system libraries and uses `runtime`, `compiler` goes from source to the image vm runs and uses both |
-| 2 | `command` | the cx, cx-core and cxos binaries and the Go packages a host embeds CX with |
+| System | Holds |
+|---|---|
+| `compiler` | CX source and the program as text, tree, names and opcode definitions |
+| `runtime` | a run: its memory, output, terminal, sockets, state and the commands it sends to the host |
+| `operating-system-access` | the code that uses files, windows, sockets and the clock of the computer |
+| `built-in-package` | the packages a CX program imports with `sys/`, and what adds one |
+| `terminal-program` | the cx, cx-core and cxos commands, and the code that only these and a Go program with CX inside use |
 
-`make check-package-tiers` checks the tiers and the layers.
+A package of the compiler or the runtime does not import operating system
+access or a built-in package. `make check-package-tiers` checks all of this.
 
-`t0-cx-library-driver/` is a Go module of its own, the base library layer
-under CX. It imports nothing from CX, so another program can use it alone.
-It holds the file system driver, the sandbox with its OS, memory and
-browser local storage backings, the host paths and the open file table.
+Go code gives every import of a package of this repository a name, because the
+folder says what the package holds and not its short Go name.
+
+```go
+import ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
+```
+
+`t0-cx-runtime-file-system-go-module/` is a Go module of its own. It imports
+nothing from CX, so another program can use it alone.
+It holds the file system of a program with its limits, open files and backings
+in memory, on disk and in the storage of a browser, and the host paths.
 It also holds FileLog, the redo and undo journal of file system operations
-on a memory file tree, from skycoin-cx-agents: `t0-cx-library-filelogdriver`
-the tree and its primitive operations, `t1-cx-library-filelogre` the redo
-only (Re) operation sequence and `t2-cx-library-filelogun` the undoable (Un)
-operation pairs. FileLog is not `t0-cx-runtime-filelog`, the text log of the
+on a memory file tree, from skycoin-cx-agents. `t0-cx-built-in-package-file-change-journal`
+has the tree and its primitive operations, the redo only (Re) operation
+sequence and the undoable (Un) operation pairs. FileLog is not
+`t0-cx-operating-system-access-files-with-call-log`, the text log of the
 file calls a run makes that `cx --log-file` turns on.
-Its packages sit one level below it and keep the tier of their folder.
+Its packages sit one level below it and have a tier of their own.
 
-`t9-cx-command-cxos/` is a Go module of its own too, cxos, the CX process
-server. It runs CX programs as tasks, each in a child process, and reports
-their state, open files and output, as a Go library and as a JSON HTTP API
-that the `cxos` command serves. The layers are base drivers
-(`t0-cx-library-driver`), the CX language and VM, cxos, then agents and
-skills. See [its README](t9-cx-command-cxos/README.md).
+`t3-cx-terminal-program-cx-task-server-go-module/` is a Go module of its own
+too, the CX task server. It runs CX programs as tasks, each in a child process,
+and reports their state, open files and output, as a Go library and as a JSON
+HTTP API that the `cxos` command serves. See
+[its README](t3-cx-terminal-program-cx-task-server-go-module/README.md).
+
+The two modules are used by their published versions. The cx module and the task
+server still require versions from before the folders got these names, so
+their imports have the old names until the next version bump.
 
 The code follows these rules, each listed in
 [docs/Conventions.md](docs/Conventions.md).

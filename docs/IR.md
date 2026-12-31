@@ -1,7 +1,7 @@
 # The CX intermediate representation
 
 This document describes what the CX compiler produces. That is the
-in-memory program the VM executes, a `*ast.CXProgram` from `t3-cx-core-ast`, and
+in-memory program the VM executes, a `*ast.CXProgram` from `t1-cx-compiler-program-syntax-tree`, and
 the byte form `ast.CXProgramSerialize` writes. Every type, field and
 function named here is in this repository, and the worked example was
 produced by compiling a real program and dumping it.
@@ -29,11 +29,11 @@ numbers quoted below are the same in every build. See [Opcodes](#opcodes).
 
 ## Pipeline
 
-The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this order.
+The `cx` command (`t3-cx-terminal-program-cx-command-line/program-run.go`) builds the program in this order.
 
 1. `embedding.LibrariesConstantTableMakeFof` returns the table of the constants
    of cx and its libraries.
-2. `registry.CxAstWithoutPackagesMakeFof` (`t6-cx-library-registry/library-package-register.go`) returns an empty
+2. `registry.CxAstWithoutPackagesMakeFof` (`t2-cx-built-in-package-registration-of-all-packages/library-package-register.go`) returns an empty
    `*ast.CXProgram`. An `astbuild.CxCompileState` holds the program and the table,
    and every later stage of the compile takes it.
 3. `cxinit.PackagesRegister` adds the native packages and registers the
@@ -46,23 +46,23 @@ The `cx` command (`t8-cx-command-cx/program-run.go`) builds the program in this 
    of a name with the sorted names of `ast.NativeNames` once and caches the
    result by Gids in `CxIrState.CxIrStateNativeNames`. Constants such as
    `cx.SUCCESS` are found the same way in the constant table of the compile.
-4. `compileSourceStrings` (`t8-cx-command-cx/source-parse-compile.go`), which the cx command and
+4. `compileSourceStrings` (`t3-cx-terminal-program-cx-command-line/source-parse-compile.go`), which the cx command and
    the tests share, calls `cxparsing.SourceStringsParse`, which runs the
    two passes below.
-5. `cxparsing.SysInitFunctionAdd` (`t6-cx-compiler-parsing/preliminary-stage.go`) adds the function
+5. `cxparsing.SysInitFunctionAdd` (`t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go`) adds the function
    `*init` (`constants.SYS_INIT_FUNC`) to package `main`. Its body is
    `CXProgram.SysInitExpressions`, the global initializers collected by
    `actions.GlobalInPackageDeclare`.
-6. `execute.RunCompiled` (`t4-cx-runtime-interpreter/program-run.go`) calls
+6. `execute.RunCompiled` (`t2-cx-runtime-syntax-tree-interpreter/program-run.go`) calls
    `CXProgram.EnsureMinimumHeapSize`, runs `*init`, pushes `main` onto the
    call stack and runs it.
 
 ### Pass 1, declarations
 
-`cxparsing.Preliminarystage` (`t6-cx-compiler-parsing/preliminary-stage.go`) first scans every
+`cxparsing.Preliminarystage` (`t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go`) first scans every
 file with regular expressions for `package`, `type`, `var` and `import`
 lines. It then calls `cxparsing.Passone` for each file, which calls
-`cxpartialparsing.Parse` (`t5-cx-compiler-partialparsing`, generated from
+`cxpartialparsing.Parse` (`t2-cx-compiler-declarations-parser`, generated from
 `cxpartialparsing.y`). The pass 1 grammar only calls
 `actions.PackageDeclare`, `actions.ImportDeclare`, `actions.StructDeclare`,
 `actions.GlobalInPackageDeclare` and the `actions.DeclarationSpecifiers*`
@@ -73,15 +73,15 @@ global, but no function.
 
 `SourceStringsParse` then calls `cxparsing.Passtwo` for each file, which
 calls `cxparsingcompletor.Parse(cxparsingcompletor.LexerNew(b))`
-(`t5-cx-compiler-fullparsing`, generated from `parsingcompletor.y`). The grammar
-actions call into `t4-cx-compiler-astbuild`. They build expression lists bottom up, for
+(`t2-cx-compiler-function-bodies-parser`, generated from `parsingcompletor.y`). The grammar
+actions call into `t2-cx-compiler-syntax-tree-builder`. They build expression lists bottom up, for
 example `actions.OperatorExpression`, `actions.PostfixExpressionFunCall`,
 `actions.SelectionExpressions`, `actions.IterationExpressions`,
 `actions.PrimaryExpressionsWrite` and `actions.Assignment`.
 
 A function is finished by `actions.FunctionHeader`, which adds the
 `CXFunction`, and `actions.FunctionDeclaration`
-(`t4-cx-compiler-astbuild/function-declaration.go`), which
+(`t2-cx-compiler-syntax-tree-builder/function-declaration.go`), which
 
 * adds the parameters with `FunctionAddParameters`,
 * resolves `goto` targets with `GoTosResolve`,
@@ -97,7 +97,7 @@ A function is finished by `actions.FunctionHeader`, which adds the
 
 ## The program
 
-`ast.CXProgram` (`t3-cx-core-ast/cx-program_def.go`) is the root of the IR.
+`ast.CXProgram` (`t1-cx-compiler-program-syntax-tree/cx-program_def.go`) is the root of the IR.
 
 | Field | Type | Contents |
 | --- | --- | --- |
@@ -144,13 +144,13 @@ in the source and becomes a generational index under the object model in
 
 ## Packages, functions and structs
 
-`ast.CXPackage` (`t3-cx-core-ast/cx-package_def.go`) has a `Name`, its own `Index`
+`ast.CXPackage` (`t1-cx-compiler-program-syntax-tree/cx-package_def.go`) has a `Name`, its own `Index`
 in `CXPackages`, and three name maps, `Imports` (to `CXPackageIndex`),
 `Functions` (to `CXFunctionGid`) and `Structs` (to `CXStructIndex`).
 `Globals` is a `*CXStruct` whose `Fields` are the global variables.
 `CurrentFunction` is the function being parsed.
 
-`ast.CXFunction` (`t3-cx-core-ast/cx-function_def.go`) has
+`ast.CXFunction` (`t1-cx-compiler-program-syntax-tree/cx-function_def.go`) has
 
 * `Index`, `Name` and `Package`,
 * `Opcode`, the opcode number, 0 for a user function.
@@ -167,7 +167,7 @@ in `CXPackages`, and three name maps, `Imports` (to `CXPackageIndex`),
 * `ListOfPointers []*CXArgument` and `ListOfSlots []CXFunctionSlot`, the GC
   roots of the frame. A slot is a local with its declared type, and the GC
   walks it by the `ast.Type` that `ast.GCTypeOf` builds from that type
-  (`t3-cx-core-ast/garbage-collector-type-cache.go`).
+  (`t1-cx-compiler-program-syntax-tree/garbage-collector-type-cache.go`).
 
 `CXFunctionMng` holds more than the user's functions. Every expression that
 calls a native operator gets its own copy of the native, made by
@@ -180,7 +180,7 @@ is also its code in `ast.NativeNames`. Its copy has `Opcode`
 `OP_LIBRARY_CALL` and the two library numbers, and adding it marks the
 library in `CXProgram.ProgramLibrariesUsed`.
 
-`ast.CXStruct` (`t3-cx-core-ast/cx-struct_def.go`) has `Index`, `Name`, `Package`,
+`ast.CXStruct` (`t1-cx-compiler-program-syntax-tree/cx-struct_def.go`) has `Index`, `Name`, `Package`,
 `Fields []CXTypeSignatureIndex`, and `FileName`, `FileLine` and
 `FileColumn`, the position of a declared type name, used while compiling.
 The same type is reused as the parameter list of a function or operator and
@@ -191,7 +191,7 @@ as a package's globals.
 A function body is a flat `[]CXExpression`. There are no nested blocks.
 Scopes, branches and loops become jumps over this list.
 
-`ast.CXExpression` (`t3-cx-core-ast/cx-expression_def.go`) has three fields.
+`ast.CXExpression` (`t1-cx-compiler-program-syntax-tree/cx-expression_def.go`) has three fields.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ Scopes, branches and loops become jumps over this list.
 | `Index` | `int` | Index into `CXAtomicOps` for `CX_ATOMIC_OPERATOR`, the slot in `CxIrState.CXLineMng` for `CX_LINE` |
 | `ExpressionType` | `CXEXPR_TYPE` | `CXEXPR_UNUSED` (0), `CXEXPR_METHOD_CALL` (1), `CXEXPR_STRUCT_LITERAL` (2), `CXEXPR_ARRAY_LITERAL` (3), `CXEXPR_SCOPE_NEW` (4), `CXEXPR_SCOPE_DEL` (5) |
 
-`CXOPERATION_TYPE` (`t3-cx-core-ast/cx-operation-type.go`) also defines `UNUSED`
+`CXOPERATION_TYPE` (`t1-cx-compiler-program-syntax-tree/cx-operation-type.go`) also defines `UNUSED`
 (0) and `CX_ARGUMENT` (2), which no expression uses. `ExpressionType`
 only matters while compiling. `CXEXPR_SCOPE_NEW` and `CXEXPR_SCOPE_DEL`
 open and close a symbol scope in `FunctionDeclaration`.
@@ -207,7 +207,7 @@ open and close a symbol scope in `FunctionDeclaration`.
 ### Line markers
 
 A `CX_LINE` expression points at an `ast.CXLine`
-(`t3-cx-core-ast/cx-line_def.go`) with `FileName`, `LineSourceIndex`, `LineColumn` and
+(`t1-cx-compiler-program-syntax-tree/cx-line_def.go`) with `FileName`, `LineSourceIndex`, `LineColumn` and
 `LineSourceTextGid`. `ast.CXLineExpressionMake` creates them. The parser puts one before each
 statement, and error messages use the nearest preceding marker. The VM
 skips them, but they take a slot in `Expressions`, so jump distances
@@ -216,7 +216,7 @@ count them.
 ### Atomic operators
 
 A `CX_ATOMIC_OPERATOR` expression points at an `ast.CXAtomicOperator`
-(`t3-cx-core-ast/cx-atomic-operator_def.go`).
+(`t1-cx-compiler-program-syntax-tree/cx-atomic-operator_def.go`).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -250,7 +250,7 @@ no outputs, and nested calls get temporaries named `*tmp_<n>`
 ### Jumps and labels
 
 All control flow uses four opcodes, each with handlers in
-`t4-cx-runtime-opcodes/control-flow-opcodes.go`.
+`t2-cx-runtime-language-opcodes/control-flow-opcodes.go`.
 
 | Opcode | Number | Handler | Effect on `CXCall.ExpressionIndex` before the VM adds 1 |
 | --- | --- | --- | --- |
@@ -290,7 +290,7 @@ used for many operands. A type signature can point at one.
 
 ### CXTypeSignature
 
-`ast.CXTypeSignature` (`t3-cx-core-ast/cx-type-signature_def.go`) has `Index`,
+`ast.CXTypeSignature` (`t1-cx-compiler-program-syntax-tree/cx-type-signature_def.go`) has `Index`,
 `Name`, `Offset`, `Type`, `Package`, `PassBy`
 (`constants.PASSBY_VALUE` 0 or `PASSBY_REFERENCE` 1), `Deref`, `Meta`
 and `ArgDetails`. `Type` is a `CXTypeSignatureType`, and `Meta` depends
@@ -322,7 +322,7 @@ a struct field access, a slice of structs or a function value, becomes
 
 ### CXArgument
 
-`ast.CXArgument` (`t3-cx-core-ast/cx-argument_def.go`) is the general operand. The
+`ast.CXArgument` (`t1-cx-compiler-program-syntax-tree/cx-argument_def.go`) is the general operand. The
 fields the VM reads are
 
 * `Type` and `PointerTargetType`, both `types.Code`,
@@ -340,12 +340,12 @@ fields the VM reads are
 * `Inputs` and `Outputs` for a function value,
 * `StructType` and `PassBy`.
 
-`ast.FinalOffsetGet` (`t3-cx-core-ast/memory-offset-dereference.go`) turns an operand and a frame
+`ast.FinalOffsetGet` (`t1-cx-compiler-program-syntax-tree/memory-offset-dereference.go`) turns an operand and a frame
 pointer into an absolute address in `Memory`, applying the dereferences.
 
 ### Type codes
 
-`types.Code` (`t0-cx-core-valuetypes/type-definition-read.go`) numbers the base types. `UNUSED` 0,
+`types.Code` (`t0-cx-runtime-value-types-in-memory/type-definition-read.go`) numbers the base types. `UNUSED` 0,
 `BOOL` 1, `I8` 2, `I16` 3, `I32` 4, `I64` 5, `UI8` 6, `UI16` 7, `UI32` 8,
 `UI64` 9, `F32` 10, `F64` 11, `POINTER` 12, `STR` 13, `ARRAY` 14,
 `SLICE` 15, `STRUCT` 16, `FUNC` 17, `AFF` 18, `UNDEFINED` 19,
@@ -381,16 +381,16 @@ of a compiled program, see [RunState.md](RunState.md).
   `CXCall.FramePointer`. Parameters, then outputs, then locals and
   temporaries get offsets from 0 in declaration order. A local's
   `Offset` is relative to the frame.
-* Data. `actions.PrimaryWrite` (`t4-cx-compiler-astbuild/primary-expression-write.go`) appends every
+* Data. `actions.PrimaryWrite` (`t2-cx-compiler-syntax-tree-builder/primary-expression-write.go`) appends every
   literal and global to the data segment at compile time, grows
   `Data.Size` and moves `Heap.StartsAt` to `Data.StartsAt + Data.Size`.
   `registry.CxAstWithoutPackagesMakeFof` starts both at the stack size, so a program
   without data has its heap right after the stack.
   A literal's `Offset` is absolute.
-* Heap. `ast.SequenceAllocate` (`t3-cx-core-ast/program-memory-allocate.go`) allocates objects.
+* Heap. `ast.SequenceAllocate` (`t1-cx-compiler-program-syntax-tree/program-memory-allocate.go`) allocates objects.
   `Heap.Pointer` is relative to `Heap.StartsAt`, and the first
   `NULL_HEAP_ADDRESS_OFFSET` bytes are the `nil` address. Each object has
-  a header of `types.OBJECT_HEADER_SIZE` bytes (`t0-cx-core-valuetypes/object-header.go`),
+  a header of `types.OBJECT_HEADER_SIZE` bytes (`t0-cx-runtime-value-types-in-memory/object-header.go`),
   a 1 byte GC mark, a forwarding address and the object size.
 
 `FinalOffsetGet` tells a frame offset from an absolute one by value. An
@@ -400,15 +400,15 @@ used as it is.
 ### Pointer size
 
 `types.Pointer` is `uint32` and `types.POINTER_SIZE` is 4 in the default
-build (`t0-cx-core-valuetypes/pointer-cast_ptr32.go`). With `-tags ptr64` it is `uint64` and 8
-(`t0-cx-core-valuetypes/pointer-cast_ptr64.go`). The pointer size changes the size of every
+build (`t0-cx-runtime-value-types-in-memory/pointer-cast_ptr32.go`). With `-tags ptr64` it is `uint64` and 8
+(`t0-cx-runtime-value-types-in-memory/pointer-cast_ptr64.go`). The pointer size changes the size of every
 pointer, string, slice and array header, the object header, and with them
 every offset after such an operand. `make check` runs the tests in both
 builds.
 
 ## How the VM runs an expression
 
-`ast.CXCall` (`t3-cx-core-ast/cx-call_def.go`) is a frame with `Function`
+`ast.CXCall` (`t1-cx-compiler-program-syntax-tree/cx-call_def.go`) is a frame with `Function`
 (`*CXFunction`), `ExpressionIndex` and `FramePointer`. `CXCall.Call` runs
 `Function.Expressions[ExpressionIndex]`.
 
@@ -532,22 +532,19 @@ per-expression native copies.
 `ast.CXProgramSerialize(prgrm, includeMemory, codec)`,
 `ast.Deserialize(b, codec)`, `ast.SerializedHeaderCheck(b)` and
 `ast.SerializedSizesOf(prgrm, includeMemory, wholeMemory)` are in
-`t3-cx-core-ast/serialize-program.go`.
+`t1-cx-compiler-program-syntax-tree/serialize-program.go`.
 
 * A serialized program is a snapshot of the arenas and managers of a
   compiled program. `Deserialize` gives back a program that lowers and runs
   as the original does, on vm and on the old loop. The image-old and
-  image-vm forms of `TestIntegrationExecutionRecords` in `t8-cx-command-cx` check this for every
+  image-vm forms of `TestIntegrationExecutionRecords` in `t3-cx-terminal-program-cx-command-line` check this for every
   recorded program, see [ExecutionRecords.md](ExecutionRecords.md).
 * With `includeMemory` the memory goes in too, from its first to its last
   nonzero byte. Without it `Deserialize` makes zeroed memory of the same
   size, so literals in the data segment read as zero.
-* With a non-nil `ast.SerializeCodec`, such as a `*compression.Lz4BlockCodec`
-  (`t0-cx-compiler-compression`), the memory always goes
-  in and the result is one LZ4 block from `Lz4BlockCodec.SerializedBytesCompressFon`. The block does
-  not store the original length, so `Lz4BlockCodec.SerializedBytesDecompressFon` relies on the limits
-  set in `compression.Lz4BlockCodecSizeLimits`. `Deserialize` must be given a codec when the
-  bytes were compressed.
+* With a non-nil `ast.SerializeCodec` the memory always goes in, and the result is what the
+  codec makes of the bytes. cx itself gives no codec. `Deserialize` must be given the codec when
+  the bytes were compressed.
 * `Deserialize` leaves `CompileErrorPrint` nil. The caller sets it, as
   `printer.CompileErrorsRegister` does.
 * `Deserialize` returns an error, never panics, for bytes that are
@@ -557,7 +554,7 @@ per-expression native copies.
   section. They add up to the length of the uncompressed bytes.
 
 The CX functions `serialize(aff) []ui8` and `deserialize([]ui8)`
-(`t4-cx-runtime-opcodes/serialize-opcodes.go`) serialize what an aff value selects, see
+(`t2-cx-runtime-language-opcodes/serialize-opcodes.go`) serialize what an aff value selects, see
 [Affordances](#affordances), and check that bytes hold a program this cx
 can load. Bytes that do not are the runtime error
 `CX_RUNTIME_INVALID_ARGUMENT`. Both take a slice, so they run on the old
@@ -633,7 +630,7 @@ stack entry writes the index of its function.
 
 `CXProgramSerialize` fails when one of the managers no compile stage fills
 yet, such as `CXFunctionMng`, holds an object. `TestFunctionalSerializeFieldCounts`
-in `t3-cx-core-ast` fails when a type the serializer writes gains a field.
+in `t1-cx-compiler-program-syntax-tree` fails when a type the serializer writes gains a field.
 
 ### Language version and pointer size
 
@@ -641,7 +638,7 @@ in `t3-cx-core-ast` fails when a type the serializer writes gains a field.
 builds anything, and returns an error unless the format, the pointer size
 and the language version are this cx's. The language version is the
 integer `yymmddnnnn` of `constants.LanguageVersionCurrent`
-(`t1-cx-core-opcodetable/compiler-name-constants.go`), and `constants.LanguageVersionValid` checks
+(`t1-cx-compiler-opcode-table/compiler-name-constants.go`), and `constants.LanguageVersionValid` checks
 it. The versions are listed in the
 [Language versions](../LanguageGuide.md#language-versions) section of the
 language guide, and the rule is item 9 of
@@ -680,8 +677,8 @@ after one, so a program only loads in a build with its pointer size
 
 ### Built programs
 
-`cx build` (`t8-cx-command-cx/build-command.go`) writes one executable file: the core binary
-of `t7-cx-command-core`, then the serialized program with its memory and no
+`cx build` (`t3-cx-terminal-program-cx-command-line/build-command.go`) writes one executable file: the core binary
+of `t3-cx-terminal-program-serialized-program-runner`, then the serialized program with its memory and no
 compression, then a 32 byte trailer, little endian.
 
 | Offset from the trailer start | Size | Field |
@@ -695,16 +692,16 @@ compression, then a 32 byte trailer, little endian.
 The serialized form has no total length, so the trailer gives both the
 offset and the length, and the offset plus the length plus 32 must be the
 file size. `programrun.TrailerAppend` writes it and `programrun.TrailerRead`
-(`t6-cx-command-programrun/trailer-append-read.go`) reads it from `os.Executable()` when the
+(`t3-cx-terminal-program-virtual-machine-or-interpreter-choice/trailer-append-read.go`) reads it from `os.Executable()` when the
 core starts. A file without the magic is no built program, and the core
 prints a message and exits with `CX_COMPILATION_ERROR`. A trailer that does
 not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 
-`core.CxLanguagePackagesRegisterFon` registers the opcodes of the core, the built-in ones,
+`minimumpackages.CxLanguagePackagesRegisterFon` registers the opcodes of the core, the built-in ones,
 `LibraryCall` and those of `sys/regexp`, `sys/time` and `os.ProgramExitWithCode`
-(`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
+(`t2-cx-built-in-package-registration-of-minimum-packages`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
-`cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t7-cx-command-core` adds its register
+`cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t3-cx-terminal-program-serialized-program-runner` adds its register
 function and its opcode switch. Every core is also built with the tag
 `cxcore`, so the vm and the run start leave the net library out of a core
 without `cxcorelibrarynet` (D119). `make build` builds a core for every set, named by
@@ -725,7 +722,7 @@ it was built with (D42).
 
 This document does not list the opcodes. The list is
 `constants.OpcodeLifecycleTable` in
-[t1-cx-core-opcodetable/opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go), mirrored in
+[t1-cx-compiler-opcode-table/opcode-lifecycle-table.go](../t1-cx-compiler-opcode-table/opcode-lifecycle-table.go), mirrored in
 [opcodes.csv](opcodes.csv). Each row is an `OpcodeLifecycle` with
 `Number`, `Name`, `VersionAdded`, `VersionDeprecated` and
 `VersionReassignable`. The numbering and lifecycle rules are items 7 and
@@ -736,14 +733,14 @@ This document does not list the opcodes. The list is
   and the `START_OF_*` and `END_OF_*` markers bound ranges and are not
   opcodes.
 * Every live opcode has a row in `constants.OpcodeDefinitionTable`
-  ([t1-cx-core-opcodetable/opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go))
+  ([t1-cx-compiler-opcode-table/opcode-definitions.go](../t1-cx-compiler-opcode-table/opcode-definitions.go))
   with its handler, signature and typed operator form. The signature,
-  operator and name tables of `t1-cx-core-opcodetable/opcode-signatures.go` and
+  operator and name tables of `t1-cx-compiler-opcode-table/opcode-signatures.go` and
   the opcode switch have the same rows, and a Go test compares them, see
   [OpcodeAddition.md](OpcodeAddition.md). The switch is
-  `CxLanguageOpcodeExecuteFon` in t5-cx-library-core, with the
+  `CxLanguageOpcodeExecuteFon` in t2-cx-built-in-package-registration-of-minimum-packages, with the
   `nocxos` and `noregexp` groups in their own files, and `CxfxOpcodeDispatch`
-  in t5-cx-library-graphics under the `cxfx` tag. Each case calls the handler directly,
+  in t2-cx-built-in-package-graphics-and-sound-opcodes under the `cxfx` tag. Each case calls the handler directly,
   or, for a row whose handler is a call such as
   `cxfx.gl.Clear(uint32(%0))`, makes that call inline with the operands read
   at their offsets, which the simple GL and GLFW calls do (#432).
@@ -758,17 +755,17 @@ This document does not list the opcodes. The list is
   functions, adds opcodes outside the table. It names each one in
   `ast.NativeNames`, gives the compiler its native through
   `ast.NativeFunctionHost` and runs it from a wrapper of `ast.OpcodeDispatch`.
-  These opcodes run on the old loop only. `TestFunctionalNativeFunctionHost` in t8-cx-command-cx
+  These opcodes run on the old loop only. `TestFunctionalNativeFunctionHost` in t3-cx-terminal-program-cx-command-line
   shows the three steps.
 * `LibraryCall` (795, `constants.OP_LIBRARY_CALL`) has no definition row
   and no name, so no program calls it by name, and the loop runs it. The system library functions have
   their own numbers in `constants.LibraryFunctionLifecycleTable` and compile
   to `LibraryCall`. `constants.LibraryFunctionDefinitionTable` in
-  t1-cx-core-opcodetable/library-function-definitions.go gives each live one its handler, vm
+  t1-cx-compiler-opcode-table/library-function-definitions.go gives each live one its handler, vm
   form and signature (decision D96). The library signature tables are in
-  `t1-cx-core-opcodetable/library-function-signatures.go`, and there is one
+  `t1-cx-compiler-opcode-table/library-function-signatures.go`, and there is one
   switch per library in the package of its handlers, under that package's
-  build tag, `LibraryProcessDispatch` in t5-cx-library-fileopcodes. The functions of the cipher, net and file libraries are opcodes
+  build tag, `LibraryProcessDispatch` in t2-cx-built-in-package-os-file-and-osproc-opcodes. The functions of the cipher, net and file libraries are opcodes
   instead, 796 to 875 in `OpcodeGroupCipher`, `OpcodeGroupNet` and
   `OpcodeGroupFile`, which `cipher.CipherOpcodeDispatch`,
   `cxnet.NetOpcodeDispatch` and `cxos.FileOpcodeDispatch` run (D119).
@@ -789,9 +786,9 @@ moved with build tags
 
 ## The runtime image
 
-`lower.CxAstToCxIrImageConvertFof` (`t4-cx-compiler-lower`) turns a compiled program into an
-`ir.CxIrImage` (`t2-cx-runtime-ir`), the flat form that `vm.CxIrVirtualMachine`
-(`t3-cx-runtime-vm`) runs, steps 4 and 5 of
+`lower.CxAstToCxIrImageConvertFof` (`t2-cx-compiler-syntax-tree-to-compiled-program`) turns a compiled program into an
+`ir.CxIrImage` (`t2-cx-runtime-compiled-program`), the flat form that `vm.CxIrVirtualMachine`
+(`t2-cx-runtime-compiled-program-virtual-machine`) runs, steps 4 and 5 of
 [#408](https://github.com/skycoin/skycoin-cx/issues/408). cx lowers every
 program after compiling it. When every function lowers it runs the image on
 vm, otherwise on the old loop. `cx --executor=old` or `--executor=vm` forces

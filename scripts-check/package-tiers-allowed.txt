@@ -1,7 +1,2 @@
-# Packages whose tier is higher than 1 + the highest tier they import. They lost their
-# import of the gid packages, and the pull request that renames the packages gives them
-# their tier. The list only shrinks.
-t1-cx-core-cipherstate
-t1-cx-core-cxabi
-t1-cx-library-osprocstate
-t2-cx-core-stringpool
+# Imports that break the rules of package-tiers-check.sh, one "importer imported" pair a line.
+# The list only shrinks.

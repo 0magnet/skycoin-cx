@@ -62,9 +62,9 @@ pull request may refine one where the mechanical form reads badly, saying so.
 
 1. `make check-names` with all rules, the full allowlist and this plan.
 2. `t0-util` is split by subject. The sandbox paths and file errors go to
-   `t1-cx-core-sandbox` (package `sandbox`), the source arguments to
+   `t0-cx-runtime-program-file-system` (package `sandbox`), the source arguments to
    `t0-cx-compiler-sourceargs` (`sourceargs.Parse`), the logged file calls to
-   `t0-cx-runtime-filelog` (`filelog.Open`, `Create`, `Stat`, `Enable`), and
+   `t0-cx-operating-system-access-files-with-call-log` (`filelog.Open`, `Create`, `Stat`, `Enable`), and
    `ProgramTextStringView` to `stringpool.StringView`.
 3. Vague words and `is` or `has`, rules 1 and 2: t0 to t2, then t3-ast, then
    t4-actions, then the rest (253 names).
@@ -82,83 +82,156 @@ Exported renames get a CHANGELOG line in their pull request.
 
 ## Package directories
 
-Every package directory reads `t<N>-cx-<layer>-<subject>`, and its Go
-package is the subject, or `main` for a command. The tier N does not
-change. The layers are
-
-- `core`, what more than one system uses, the language model that the
-  compiler and the runtime share, with
-  the host state a program holds, its files, sockets, terminal and output;
-- `host`, code that reaches the computer for a caller or a library, files,
-  windows and the terminal, which the core, the compiler and the runtime do
-  not import;
-- `compiler`, from source to the IR;
-- `runtime`, running a program;
-- `library`, the system libraries;
-- `tools`, the developer commands and test harnesses, a system that no longer
-  exists since 2026-12-30: its programs are Go tests, commands of cx or deleted;
-- `command`, the binaries that ship, cx, cx-core and cxos, and what a Go
-  program embeds CX with.
+Every package directory reads `t<N>-cx-<system>-<subject>`, as rule 1 of
+[Conventions.md](Conventions.md) says. Synth set this form on 2026-12-31. It
+replaced the systems core, host, library and command of the first plan.
 
 `make check-names` reports a directory outside this form, or a package
-clause that is not its subject. These renames are step 8, a few
+clause that is not lower case letters and digits. These renames are step 8, a few
 directories per pull request. They change import paths, so
 skycoin-cx-playground and skycoin-cx-playground-android update their
 imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 
-| Old | New | Package | Holds |
+| Old | Now | Package | Holds |
 |---|---|---|---|
 | `t0-benchmarks` | `t0-cx-tools-benchmarks` | `benchmarks` | the Go benchmarks and the language comparison |
 | `t0-benchmarks-structser` | `t0-cx-tools-benchmarkserialize` | `main` | the struct serialization benchmark |
 | `t0-cxfiles` | `t0-cx-core-filetable` | `filetable` | the open files of the file library by i32 handle |
-| `t0-cxhash` | `t0-cx-core-digest` | `digest` | the BLAKE3-256 digest of CX |
+| `t0-cxhash` | `t0-cx-runtime-hash-blake3-256` | `digest` | the BLAKE3-256 digest of CX |
 | `t0-cxtestrunner` | `t0-cx-tools-testrunner` | `testrunner` | the runner of the CX program tests |
 | `t0-ifacecheck` | `t0-cx-tools-interfacecheck` | `main` | the interface embedding check |
-| `t0-lz4codec` | `t0-cx-compiler-compression` | `compression` | the LZ4 block codec of serialized programs |
-| `t0-packages` | `t0-cx-core-syspackages` | `syspackages` | the built-in sys/ packages |
+| `t0-packages` | `t0-cx-compiler-built-in-package-names` | `syspackages` | the built-in sys/ packages |
 | `t0-plbolt` | `t0-cx-tools-packagestore` | `packagestore` | the bolt store of the package loader |
-| `t0-textsections` | `t0-cx-core-textsections` | `textsections` | the CX text form of stored files |
-| `t0-types` | `t0-cx-core-valuetypes` | `valuetypes` | the CX value types, their sizes and memory form |
-| `t1-cipherstate` | `t1-cx-core-cipherstate` | `cipherstate` | the hash states of the cipher library |
-| `t1-constants` | `t1-cx-core-opcodetable` | `opcodetable` | the opcode and library tables and their constants |
+| `t0-textsections` | `t1-cx-runtime-program-network-sockets` | `textsections` | the CX text form of stored files |
+| `t0-types` | `t0-cx-runtime-value-types-in-memory` | `valuetypes` | the CX value types, their sizes and memory form |
+| `t1-cipherstate` | `t0-cx-runtime-cipher-hash-states-in-use` | `cipherstate` | the hash states of the cipher library |
+| `t1-constants` | `t1-cx-compiler-opcode-table` | `opcodetable` | the opcode and library tables and their constants |
 | `t1-cxtest` | `t1-cx-tools-programtest` | `main` | the command that runs the CX program tests |
-| `t1-netbatch` | `t1-cx-core-networkbatch` | `networkbatch` | the batched runtime of the net library |
+| `t1-netbatch` | `t1-cx-runtime-program-network-sockets` | `networkbatch` | the batched runtime of the net library |
 | `t1-plloader` | `t1-cx-tools-packageloader` | `packageloader` | the package loader |
-| `t1-profiling` | `t1-cx-runtime-profiling` | `profiling` | the CPU and memory profiles |
+| `t1-profiling` | `t1-cx-operating-system-access-cpu-and-memory-profile-files` | `profiling` | the CPU and memory profiles |
 | `t2-globals` | removed | | CXPATH, the debug switches and the error exit, now in the program and the cx command |
 | `t2-plencoder` | `t2-cx-tools-packageencoder` | `packageencoder` | writes stored packages to disk |
 | `t2-plgraph` | `t2-cx-tools-packagegraph` | `packagegraph` | the import graph of stored packages |
 | `t2-pltree` | `t2-cx-tools-packagetree` | `packagetree` | the import tree of stored packages |
-| `t3-ast` | `t3-cx-core-ast` | `ast` | the compiler IR of a CX program |
+| `t3-ast` | `t1-cx-compiler-program-syntax-tree` | `ast` | the compiler IR of a CX program |
 | `t3-packageloader` | `t3-cx-tools-packagecli` | `main` | the package loader command |
-| `t4-actions` | `t4-cx-compiler-astbuild` | `astbuild` | the parser actions that build the AST |
-| `t4-cipher` | `t4-cx-library-cipher` | `cipher` | the cipher library opcodes |
-| `t4-cxnet` | `t4-cx-library-netopcodes` | `netopcodes` | the net library opcodes |
-| `t4-cxos-core` | `t4-cx-library-osopcodes` | `osopcodes` | the time and os opcodes without a file system |
-| `t4-execute` | `t4-cx-runtime-interpreter` | `interpreter` | the old loop that runs a CXProgram |
-| `t4-opcodes` | `t4-cx-runtime-opcodes` | `opcodes` | the core opcodes |
-| `t4-regexp` | `t4-cx-library-regexp` | `regexp` | the regexp library opcodes |
-| `t5-cxos` | `t5-cx-library-fileopcodes` | `fileopcodes` | the file library opcodes |
-| `t5-cxpartialparsing` | `t5-cx-compiler-partialparsing` | `partialparsing` | the declaration pass parser |
+| `t4-actions` | `t2-cx-compiler-syntax-tree-builder` | `astbuild` | the parser actions that build the AST |
+| `t4-cipher` | `t2-cx-built-in-package-cipher-opcodes` | `cipher` | the cipher library opcodes |
+| `t4-cxnet` | `t2-cx-built-in-package-net-opcodes` | `netopcodes` | the net library opcodes |
+| `t4-cxos-core` | `t2-cx-built-in-package-registration-of-minimum-packages` | `osopcodes` | the time and os opcodes without a file system |
+| `t4-execute` | `t2-cx-runtime-syntax-tree-interpreter` | `interpreter` | the old loop that runs a CXProgram |
+| `t4-opcodes` | `t2-cx-runtime-language-opcodes` | `opcodes` | the core opcodes |
+| `t4-regexp` | `t2-cx-built-in-package-regexp-opcodes` | `regexp` | the regexp library opcodes |
+| `t5-cxos` | `t2-cx-built-in-package-os-file-and-osproc-opcodes` | `fileopcodes` | the file library opcodes |
+| `t5-cxpartialparsing` | `t2-cx-compiler-declarations-parser` | `partialparsing` | the declaration pass parser |
 | `t5-plfileoutput` | `t5-cx-tools-packagefiles` | `packagefiles` | the files of stored packages |
-| `t6-cx-core-run` | `t7-cx-command-core` | `main` | the cx-core command of cx build |
-| `t6-cxfx` | `t5-cx-library-graphics` | `graphics` | the GL, GLFW, AL and gltext libraries |
+| `t6-cx-core-run` | `t3-cx-terminal-program-serialized-program-runner` | `main` | the cx-core command of cx build |
+| `t6-cxfx` | `t2-cx-built-in-package-graphics-and-sound-opcodes` | `graphics` | the GL, GLFW, AL and gltext libraries |
 | `t6-declextractor` | `t6-cx-compiler-declarationextractor` | `declarationextractor` | the declaration extractor |
 | `t7-cxmobile` | `t7-cx-command-mobile` | `main` | the mobile command |
-| `t7-init` | `t6-cx-library-registry` | `libraries` | registers the libraries of a program |
-| `t8-cxparsingcompletor` | `t5-cx-compiler-fullparsing` | `fullparsing` | the parser of function bodies |
+| `t7-init` | `t2-cx-built-in-package-registration-of-all-packages` | `libraries` | registers the libraries of a program |
+| `t8-cxparsingcompletor` | `t2-cx-compiler-function-bodies-parser` | `fullparsing` | the parser of function bodies |
 | `t8-typechecker` | `t7-cx-tools-typechecker` | `typechecker` | the type checker |
-| `t9-astapi` | `t7-cx-compiler-astapi` | `astapi` | the AST editing API |
-| `t9-cxparsing` | `t6-cx-compiler-parsing` | `parsing` | the parse driver |
+| `t9-cxparsing` | `t2-cx-compiler-source-to-syntax-tree` | `parsing` | the parse driver |
 | `t9-token-fuzzer` | `t6-cx-tools-tokenfuzzer` | `main` | the token fuzzer |
-| `t10-cxrepl` | `t7-cx-command-repl` | `repl` | the REPL |
+| `t10-cxrepl` | `t3-cx-terminal-program-cx-command-line` | `repl` | the REPL |
 | `t10-generator` | `t8-cx-tools-programgenerator` | `programgenerator` | the random program generator |
-| `t11-cx` | `t8-cx-command-cx` | `main` | the cx command |
-| `t4-cx-core-image` | `t4-cx-command-image` | `main` | the command that runs a vm image with no parser |
+| `t11-cx` | `t3-cx-terminal-program-cx-command-line` | `main` | the cx command |
+| `t4-cx-core-image` | `t3-cx-terminal-program-compiled-program-runner-for-microcontroller` | `main` | the command that runs a vm image with no parser |
+
+### The folder names of 2026-12-31
+
+| Before | Now |
+|---|---|
+| `t0-cx-core-assert` | `t0-cx-runtime-invariant-asserts` |
+| `t0-cx-core-digest` | `t0-cx-runtime-hash-blake3-256` |
+| `t0-cx-core-hostcommand` | `t0-cx-runtime-commands-program-sends-to-host` |
+| `t0-cx-core-output` | `t0-cx-runtime-program-output-writer` |
+| `t0-cx-core-syspackages` | `t0-cx-compiler-built-in-package-names` |
+| `t0-cx-core-terminal` | `t0-cx-runtime-program-terminal` |
+| `t0-cx-core-valuetypes` | `t0-cx-runtime-value-types-in-memory` |
+| `t0-cx-host-glfw` | `t0-cx-operating-system-access-glfw-windows-and-input` |
+| `t0-cx-host-sourceargs` | `t3-cx-terminal-program-source-file-arguments` |
+| `t0-cx-host-webgl` | `t0-cx-operating-system-access-opengl-calls-on-webgl` |
+| `t0-cx-library-driver/t0-cx-core-hostpath` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths` |
+| `t0-cx-library-driver/t0-cx-library-filelogdriver` | `t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal` |
+| `t0-cx-library-driver` | `t0-cx-runtime-file-system-go-module` |
+| `t0-cx-library-driver/t1-cx-core-sandbox` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system` |
+| `t0-cx-library-driver/t2-cx-host-sandboxfiles` | `t0-cx-runtime-file-system-go-module/t2-cx-operating-system-access-file-system-on-disk-or-in-browser` |
+| `t0-cx-runtime-buildversion` | `t3-cx-terminal-program-cx-version-text` |
+| `t0-cx-runtime-filelog` | `t0-cx-operating-system-access-files-with-call-log` |
+| `t1-cx-core-cipherstate` | `t0-cx-runtime-cipher-hash-states-in-use` |
+| `t1-cx-core-cxabi` | `t0-cx-runtime-abi-between-program-and-host` |
+| `t1-cx-core-hosttrace` | `t1-cx-runtime-trace-of-commands-program-sends-to-host` |
+| `t1-cx-core-networkbatch` | `t1-cx-runtime-program-network-sockets` |
+| `t1-cx-core-opcodetable` | `t1-cx-compiler-opcode-table` |
+| `t1-cx-runtime-profiling` | `t1-cx-operating-system-access-cpu-and-memory-profile-files` |
+| `t2-cx-core-fileprovider` | `t1-cx-runtime-file-command-executor` |
+| `t2-cx-core-reflecttable` | `t1-cx-compiler-type-table-for-reflection` |
+| `t2-cx-core-runstate` | `t1-cx-runtime-program-state-outside-memory` |
+| `t2-cx-core-stringpool` | `t1-cx-compiler-program-names-stored-once` |
+| `t2-cx-host-cxabihostoperatingsystem` | `t2-cx-operating-system-access-abi-command-executor` |
+| `t2-cx-library-cxshell` | `t2-cx-built-in-package-shell-script-runner` |
+| `t2-cx-runtime-ir` | `t2-cx-runtime-compiled-program` |
+| `t3-cx-compiler-llvm` | `t2-cx-compiler-compiled-program-to-llvm` |
+| `t3-cx-core-ast` | `t1-cx-compiler-program-syntax-tree` |
+| `t3-cx-host-cxabihostserver` | `t2-cx-operating-system-access-abi-server-for-several-agents` |
+| `t3-cx-library-cxabihostcommandoutputfile` | `t2-cx-operating-system-access-abi-command-output-replay-file` |
+| `t3-cx-runtime-vm` | `t2-cx-runtime-compiled-program-virtual-machine` |
+| `t4-cx-command-compilehost` | `t3-cx-terminal-program-imported-source-files-for-compiler` |
+| `t4-cx-command-image` | `t3-cx-terminal-program-compiled-program-runner-for-microcontroller` |
+| `t4-cx-compiler-astbuild` | `t2-cx-compiler-syntax-tree-builder` |
+| `t4-cx-compiler-lower` | `t2-cx-compiler-syntax-tree-to-compiled-program` |
+| `t4-cx-library-cipher` | `t2-cx-built-in-package-cipher-opcodes` |
+| `t4-cx-library-compileropcodes` | `t2-cx-built-in-package-compiler-opcodes` |
+| `t4-cx-library-cxabiopcodes` | `t2-cx-built-in-package-cx-host-abi-opcodes` |
+| `t4-cx-library-cxiropcodes` | `t2-cx-built-in-package-cxir-opcodes` |
+| `t4-cx-library-metaopcodes` | `t2-cx-built-in-package-meta-opcodes` |
+| `t4-cx-library-netopcodes` | `t2-cx-built-in-package-net-opcodes` |
+| `t4-cx-library-reflectopcodes` | `t2-cx-built-in-package-reflect-opcodes` |
+| `t4-cx-library-regexp` | `t2-cx-built-in-package-regexp-opcodes` |
+| `t4-cx-library-serializeopcodes` | `t2-cx-built-in-package-serialize-opcodes` |
+| `t4-cx-runtime-extension` | `t2-cx-built-in-package-go-functions-callable-from-cx` |
+| `t4-cx-runtime-interpreter` | `t2-cx-runtime-syntax-tree-interpreter` |
+| `t4-cx-runtime-opcodes` | `t2-cx-runtime-language-opcodes` |
+| `t4-cx-runtime-printer` | `t2-cx-runtime-program-error-printer` |
+| `t5-cx-compiler-fullparsing` | `t2-cx-compiler-function-bodies-parser` |
+| `t5-cx-compiler-partialparsing` | `t2-cx-compiler-declarations-parser` |
+| `t5-cx-library-core` | `t2-cx-built-in-package-registration-of-minimum-packages` |
+| `t5-cx-library-fileopcodes` | `t2-cx-built-in-package-os-file-and-osproc-opcodes` |
+| `t5-cx-library-gostd` | `t2-cx-built-in-package-go-standard-library-bindings` |
+| `t5-cx-library-graphics` | `t2-cx-built-in-package-graphics-and-sound-opcodes` |
+| `t5-cx-library-javascript` | `t2-cx-built-in-package-js-bindings` |
+| `t6-cx-command-programrun` | `t3-cx-terminal-program-virtual-machine-or-interpreter-choice` |
+| `t6-cx-compiler-parsing` | `t2-cx-compiler-source-to-syntax-tree` |
+| `t6-cx-library-registry` | `t2-cx-built-in-package-registration-of-all-packages` |
+| `t7-cx-command-core` | `t3-cx-terminal-program-serialized-program-runner` |
+| `t7-cx-command-embedding` | `t3-cx-terminal-program-compiler-inside-go-program` |
+| `t8-cx-command-cx` | `t3-cx-terminal-program-cx-command-line` |
+| `t9-cx-command-cxos/t10-cx-command-main` | `t3-cx-terminal-program-cx-task-server-go-module/t3-cx-terminal-program-cx-task-server-executable` |
+| `t9-cx-command-cxos` | `t3-cx-terminal-program-cx-task-server-go-module` |
+| `t9-cx-command-cxos/t9-cx-command-cxos` | `t3-cx-terminal-program-cx-task-server-go-module/t3-cx-terminal-program-cx-task-server` |
+| `t0-cx-core-textsections` | code moved into `t1-cx-runtime-program-network-sockets` |
+| `t2-cx-core-gc` | code moved into `t1-cx-compiler-program-syntax-tree` |
+| `t1-cx-library-osprocstate` | code moved into `t2-cx-built-in-package-os-file-and-osproc-opcodes` |
+| `t4-cx-library-osopcodes` | code moved into `t2-cx-built-in-package-registration-of-minimum-packages` |
+| `t4-cx-library-terminalopcodes` | code moved into `t2-cx-built-in-package-registration-of-minimum-packages` |
+| `t5-cx-library-cxshellopcodes` | code moved into `t2-cx-built-in-package-registration-of-all-packages` |
+| `t1-cx-host-terminalos` | code moved into `t3-cx-terminal-program-cx-command-line` |
+| `t1-cx-command-corearchive` | code moved into `t3-cx-terminal-program-cx-command-line` |
+| `t2-cx-host-cxabihostllmserver` | code moved into `t3-cx-terminal-program-cx-command-line` |
+| `t7-cx-command-repl` | code moved into `t3-cx-terminal-program-cx-command-line` |
+| `t2-cx-host-cxabihostfilesinmemory` | code moved into `t2-cx-operating-system-access-abi-server-for-several-agents` |
+| `t0-cx-library-driver/t0-cx-core-filetable` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system` |
+| `t0-cx-library-driver/t1-cx-library-filelogre` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal` |
+| `t0-cx-library-driver/t2-cx-library-filelogun` | code moved into `t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal` |
+| `t0-cx-compiler-compression` | deleted |
+| `t7-cx-compiler-astapi` | deleted |
 
 ## Renames
 
-### t0-cx-core-assert
+### t0-cx-runtime-invariant-asserts
 
 | Step | Kind | Old | New |
 |---|---|---|---|
@@ -552,7 +625,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 3 | global_variable | `handlerPackages` | `goFunctionPackages` |
 | 3 | local_variable | `librariesGenerated.dispatchFiles handler` | `goFunction` |
 
-### t2-cx-core-gc
+### t1-cx-compiler-program-syntax-tree
 
 | Step | Kind | Old | New |
 |---|---|---|---|
@@ -937,7 +1010,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 7 | field | `CXValue.Expr` | `Expression` |
 | 7 | field | `DereferenceStruct.idxCounter` | `indexCounter` |
 
-### t3-cx-compiler-llvm
+### t2-cx-compiler-compiled-program-to-llvm
 
 | Step | Kind | Old | New |
 |---|---|---|---|
@@ -1060,7 +1133,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 5 | struct | `CipherHashTable` | `HashTable` |
 | 5 | function | `CipherSignatureVerify` | `SignatureVerify` |
 
-### t4-cx-compiler-lower
+### t2-cx-compiler-syntax-tree-to-compiled-program
 
 | Step | Kind | Old | New |
 |---|---|---|---|
@@ -1073,7 +1146,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 4 | function | `InitConstants` | `ConstantsInit` |
 | 4 | function | `RegisterPackage` | `PackageRegister` |
 
-### t4-cx-runtime-printer
+### t2-cx-runtime-program-error-printer
 
 | Step | Kind | Old | New |
 |---|---|---|---|
@@ -1162,7 +1235,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 7 | field | `Lexer.l` | `l` |
 | 7 | field | `Lexer.r` | `r` |
 
-### t5-cx-library-core
+### t2-cx-built-in-package-registration-of-minimum-packages
 
 | Step | Kind | Old | New |
 |---|---|---|---|

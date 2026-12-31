@@ -46,7 +46,7 @@ file. They return the count of bytes that they moved before the error.
 
 A number before a field is its offset.
 
-<!-- table of the commands, compared by the tests of t1-cx-core-cxabi -->
+<!-- table of the commands, compared by the tests of t0-cx-runtime-abi-between-program-and-host -->
 
 | type | command | INPUT | OUTPUT | BYTES | size |
 |---|---|---|---|---|---|
@@ -84,10 +84,10 @@ A number before a field is its offset.
 
 <!-- end of the table -->
 
-The commands are defined in `CxAbiDefinitionTable` in `t1-cx-core-cxabi`. A new command
+The commands are defined in `CxAbiDefinitionTable` in `t0-cx-runtime-abi-between-program-and-host`. A new command
 goes by hand into the definition table, into the constants and the two tables of
-[cx-abi-command-struct-offsets.go](../t1-cx-core-cxabi/cx-abi-command-struct-offsets.go)
-and into the table above. `go test ./t1-cx-core-cxabi` compares the three and prints each
+[cx-abi-command-struct-offsets.go](../t0-cx-runtime-abi-between-program-and-host/cx-abi-command-struct-offsets.go)
+and into the table above. `go test ./t0-cx-runtime-abi-between-program-and-host` compares the three and prints each
 constant and each row that differs. [OpcodeAddition.md](OpcodeAddition.md) has the files of
 its opcode. [CxHostAbiLlm.md](CxHostAbiLlm.md) has the host ABIs of the LLM.
 
@@ -278,7 +278,7 @@ stack, which takes longer.
 - The vm returns to its caller with `CxIrRunStopCodeTimeWait`. `CxIrVirtualMachine.CxIrVirtualMachineRunResumeFon` waits for
   the rest, so a caller that only resumes also works without a change.
 - `ExecutorRunProgressStart` and `ExecutorRunProgressRunResumeFon` of
-  `t6-cx-command-programrun` give the run back at each wait of `main` on both
+  `t3-cx-terminal-program-virtual-machine-or-interpreter-choice` give the run back at each wait of `main` on both
   loops. `ExecutorRunProgressWaitNanosecondsRead` says for how long. One
   goroutine, or a timer of a browser page, can then serve many runs. A wait
   inside `*init` or a callback of the old loop stays in place.
@@ -300,7 +300,7 @@ input to `terminal`.
 | old loop | yes | `cx --executor=old` |
 | vm | yes | `cx --executor=vm` |
 | output file and replay | yes | on both loops |
-| host in memory | yes | both loops, `t2-cx-host-cxabihostfilesinmemory`, from Go only |
+| host in memory | yes | both loops, `t2-cx-operating-system-access-abi-server-for-several-agents`, from Go only |
 | `cx build` | yes | the files are those of the working directory |
 | `cx build --target=llvm` | no, refused | the C runtime has no ring and no host |
 | `cx build --target=image` | no, refused | `cx-core-image` executes only `time.ClockWallReadNanosecondsSince1970` and `time.ClockWallReadMillisecondsSince1970` |
@@ -314,13 +314,13 @@ not part of it.
 
 ## The host
 
-`CxAbiHost` in `t1-cx-core-cxabi` is the one boundary between a program and
+`CxAbiHost` in `t0-cx-runtime-abi-between-program-and-host` is the one boundary between a program and
 what executes its commands. It gets a struct and `byte_buffer_memory` and writes the
 outputs.
 
 ## The host in memory
 
-`CxAbiHostFilesInMemory` of `t2-cx-host-cxabihostfilesinmemory` executes every command of this page
+`CxAbiHostFilesInMemory` of `t2-cx-operating-system-access-abi-server-for-several-agents` executes every command of this page
 and reaches nothing of the computer. A Go program that embeds cx picks it with
 `SourceFilesExecuteOptionsCxAbiHost` of `SourceFilesExecuteFon`, a new one for each run. The `cx`
 command has no flag for it.

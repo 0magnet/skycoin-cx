@@ -190,17 +190,16 @@ each run.
 
 ## The state of the work
 
-A layer is a part of CX. "Only has to move" is code that is right and sits in
+A layer is a part of CX, a system in the folder names. "Only has to move" is code that is right and sits in
 the wrong part.
 
 | layer | places | open | only has to move | stays | removed |
 |---|---|---|---|---|---|
-| core | 53 | 38 | 0 | 3 | 12 |
-| compiler | 17 | 3 | 0 | 0 | 14 |
-| runtime | 30 | 24 | 0 | 2 | 4 |
-| library | 47 | 18 | 0 | 0 | 29 |
-| host | 1 | 1 | 0 | 0 | 0 |
-| all | 148 | 84 | 0 | 5 | 59 |
+| compiler | 36 | 20 | 0 | 1 | 15 |
+| runtime | 49 | 38 | 0 | 3 | 8 |
+| operating-system-access | 8 | 8 | 0 | 0 | 0 |
+| built-in-package | 25 | 18 | 0 | 0 | 7 |
+| all | 148 | 84 | 0 | 4 | 60 |
 
 ## All places
 
@@ -210,39 +209,39 @@ The text of a removed place says what was wrong before.
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-009 | `t0-cx-library-driver/t0-cx-core-hostpath/path-base-table.go` `baseTable` | one table of host paths for all programs, it reads the working directory and warns on stderr | equal runs | open |
-| HOST-043 | `t1-cx-core-networkbatch/net-batch-state.go` `NetRunMode` | one record or replay mode for all programs of the process | replay | removed |
-| HOST-070 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunFileSystem` | the program holds the files of the host | replay, limits | open |
-| HOST-071 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunHostCommandExecutor` | the program holds the old command layer beside the ABI | replay, limits | open |
-| HOST-072 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
-| HOST-073 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStdoutWriter` | the program holds the output streams of the host | replay | open |
-| HOST-074 | `t3-cx-core-ast/cx-ir-run.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.ProgramExitWithCode ends the process, it must always end only the run | limits | removed |
-| HOST-075 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
-| HOST-076 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunOsprocTraceSink` | the program holds the trace of the host | none | open |
-| HOST-077 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.cxIrRunFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
-| HOST-078 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunStdin` | the program holds the stdin of the host | equal runs, replay | open |
-| HOST-079 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunTerminal` | the program holds the terminal of the host | equal runs, replay | open |
-| HOST-080 | `t3-cx-core-ast/cx-ir-run.go` `CxIrRun.CxIrRunNet` | the program holds the sockets of the host | equal runs, replay | open |
-| HOST-081 | `t3-cx-core-ast/cx-program_def.go` `CXProgram.ProgramRandomSource` | the program holds a random source, and without one the numbers cannot be repeated | equal runs, replay | removed |
-| HOST-082 | `t3-cx-core-ast/os-library-state.go` | the state of the file opcodes holds commands of the old layer | replay | open |
-| HOST-083 | `t3-cx-core-ast/program-file-state.go` | the program holds the open files and the file log | replay, limits | open |
-| HOST-084 | `t3-cx-core-ast/program-file-state_nocxcorelibraryfile.go` | the program holds the open files and the file log | none | open |
-| HOST-085 | `t3-cx-core-ast/program-net-state.go` | the program holds the sockets of the host | equal runs, replay | open |
-| HOST-091 | `t3-cx-runtime-vm/file-opcode-run_nocxos.go` | the executor names the old command layer | none | open |
-| HOST-092 | `t3-cx-runtime-vm/cx-ir-image-executor.go` `CxIrImageExecutor.CxIrImageExecuteFon` | gives an image a terminal state of the host | none | open |
-| HOST-093 | `t3-cx-runtime-vm/cx-ir-virtual-machine-file-state.go` | the machine holds the open files and the file log | replay, limits | open |
-| HOST-096 | `t3-cx-runtime-vm/cx-ir-virtual-machine-net-state.go` | the machine holds the sockets of the host | equal runs, replay | open |
-| HOST-099 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineHostProvider` | the machine holds the old command layer beside the ABI | replay, limits | open |
-| HOST-100 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.machineCommand` | the machine holds a command of the old layer | none | open |
-| HOST-101 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.machineCommandResult` | the machine holds a result of the old layer | none | open |
-| HOST-102 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
-| HOST-103 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineTerminal` | the machine holds the terminal of the host | equal runs, replay | open |
-| HOST-104 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
-| HOST-105 | `t3-cx-runtime-vm/cx-ir-virtual-machine.go` `CxIrVirtualMachineMakeFof` | makes a terminal state of the host for every machine | none | open |
-| HOST-121 | `t5-cx-library-fileopcodes/osproc-library-state.go` `osprocCommandRunSlots` | one table of processes for all programs of the process | equal runs, limits | removed |
-| HOST-126 | `t5-cx-library-graphics/cxfx-state.go` `cxfxState` | one text buffer for the GL calls of all programs of the process | equal runs | open |
-| HOST-127 | `t5-cx-library-graphics/event-queue.go` `events` | one queue of window events for all programs of the process | equal runs, replay | removed |
-| HOST-147 | `t2-cx-core-runstate/net-source.go` `NetSource` | the state of a run names the record file of the host | replay | open |
+| HOST-009 | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/path-base-table.go` `baseTable` | one table of host paths for all programs, it reads the working directory and warns on stderr | equal runs | open |
+| HOST-043 | `t1-cx-runtime-program-network-sockets/net-batch-state.go` `NetRunMode` | one record or replay mode for all programs of the process | replay | removed |
+| HOST-070 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunFileSystem` | the program holds the files of the host | replay, limits | open |
+| HOST-071 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunHostCommandExecutor` | the program holds the old command layer beside the ABI | replay, limits | open |
+| HOST-072 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunOsprocRun` | the program holds a function that starts a process | equal runs, replay, limits | open |
+| HOST-073 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunStdoutWriter` | the program holds the output streams of the host | replay | open |
+| HOST-074 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CXProgram.ProgramExitHaltEnabled` | a setting of the host decides if os.ProgramExitWithCode ends the process, it must always end only the run | limits | removed |
+| HOST-075 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
+| HOST-076 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunOsprocTraceSink` | the program holds the trace of the host | none | open |
+| HOST-077 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.cxIrRunFileProvider` | the program holds the old command layer beside the ABI | replay, limits | open |
+| HOST-078 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunStdin` | the program holds the stdin of the host | equal runs, replay | open |
+| HOST-079 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunTerminal` | the program holds the terminal of the host | equal runs, replay | open |
+| HOST-080 | `t1-cx-compiler-program-syntax-tree/cx-ir-run.go` `CxIrRun.CxIrRunNet` | the program holds the sockets of the host | equal runs, replay | open |
+| HOST-081 | `t1-cx-compiler-program-syntax-tree/cx-program_def.go` `CXProgram.ProgramRandomSource` | the program holds a random source, and without one the numbers cannot be repeated | equal runs, replay | removed |
+| HOST-082 | `t1-cx-compiler-program-syntax-tree/os-library-state.go` | the state of the file opcodes holds commands of the old layer | replay | open |
+| HOST-083 | `t1-cx-compiler-program-syntax-tree/program-file-state.go` | the program holds the open files and the file log | replay, limits | open |
+| HOST-084 | `t1-cx-compiler-program-syntax-tree/program-file-state_nocxcorelibraryfile.go` | the program holds the open files and the file log | none | open |
+| HOST-085 | `t1-cx-compiler-program-syntax-tree/program-net-state.go` | the program holds the sockets of the host | equal runs, replay | open |
+| HOST-091 | `t2-cx-runtime-compiled-program-virtual-machine/file-opcode-run_nocxos.go` | the executor names the old command layer | none | open |
+| HOST-092 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-image-executor.go` `CxIrImageExecutor.CxIrImageExecuteFon` | gives an image a terminal state of the host | none | open |
+| HOST-093 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine-file-state.go` | the machine holds the open files and the file log | replay, limits | open |
+| HOST-096 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine-net-state.go` | the machine holds the sockets of the host | equal runs, replay | open |
+| HOST-099 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine.go` `Machine.MachineHostProvider` | the machine holds the old command layer beside the ABI | replay, limits | open |
+| HOST-100 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine.go` `Machine.machineCommand` | the machine holds a command of the old layer | none | open |
+| HOST-101 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine.go` `Machine.machineCommandResult` | the machine holds a result of the old layer | none | open |
+| HOST-102 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine.go` `Machine.MachineStopRequested` | another goroutine stops the run at a step that differs by run, needs that step in the record | equal runs | open |
+| HOST-103 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine.go` `Machine.MachineTerminal` | the machine holds the terminal of the host | equal runs, replay | open |
+| HOST-104 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine.go` `Machine.MachineProgramRun` | the machine holds a function that starts a process | equal runs, replay, limits | open |
+| HOST-105 | `t2-cx-runtime-compiled-program-virtual-machine/cx-ir-virtual-machine.go` `CxIrVirtualMachineMakeFof` | makes a terminal state of the host for every machine | none | open |
+| HOST-121 | `t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-library-state.go` `osprocCommandRunSlots` | one table of processes for all programs of the process | equal runs, limits | removed |
+| HOST-126 | `t2-cx-built-in-package-graphics-and-sound-opcodes/cxfx-state.go` `cxfxState` | one text buffer for the GL calls of all programs of the process | equal runs | open |
+| HOST-127 | `t2-cx-built-in-package-graphics-and-sound-opcodes/event-queue.go` `events` | one queue of window events for all programs of the process | equal runs, replay | removed |
+| HOST-147 | `t1-cx-runtime-program-state-outside-memory/net-source.go` `NetSource` | the state of a run names the record file of the host | replay | open |
 
 ### Places: Files
 
@@ -252,95 +251,95 @@ The text of a removed place says what was wrong before.
 | HOST-002 | `t0-cx-compiler-sourceargs/source-argument-parse.go` | the compiler opens and lists source files itself | limits | removed |
 | HOST-004 | `t0-cx-core-objmodelgen/object-model-manager-generate.go` | a program for developers sits in the core and writes files | none | removed |
 | HOST-005 | `t0-cx-core-objmodelgen/object-model-site-counts.go` | a program for developers sits in the core and reads files | none | removed |
-| HOST-010 | `t0-cx-library-driver/t0-cx-core-hostpath/workspace-root-resolve.go` `WorkspaceRootResolve` | resolves a path from the working directory of the host | equal runs | open |
-| HOST-011 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-local-storage_js.go` | the files of a browser page | none | removed |
-| HOST-012 | `t0-cx-library-driver/t1-cx-core-sandbox/file-system-memory.go` `FileSystemMemory.FileSystemFileOpen` | takes the open flags of the host, whose numbers differ by system | none | open |
-| HOST-014 | `t0-cx-library-driver/t1-cx-core-sandbox/path-file-operation.go` | passes the open flags of the host, whose numbers differ by system | none | open |
-| HOST-015 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory.go` | the files of the real computer | none | removed |
-| HOST-016 | `t0-cx-library-driver/t1-cx-core-sandbox/root-directory_tinygo.go` | the files of the real computer without os.Root, D130 | limits | removed |
-| HOST-037 | `t0-cx-runtime-filelog/file-log-open.go` | opens files outside the sandbox for the cx command and keeps one switch per process | none | open |
+| HOST-010 | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths/workspace-root-resolve.go` `WorkspaceRootResolve` | resolves a path from the working directory of the host | equal runs | open |
+| HOST-011 | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/file-system-local-storage_js.go` | the files of a browser page | none | removed |
+| HOST-012 | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/file-system-memory.go` `FileSystemMemory.FileSystemFileOpen` | takes the open flags of the host, whose numbers differ by system | none | open |
+| HOST-014 | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/path-file-operation.go` | passes the open flags of the host, whose numbers differ by system | none | open |
+| HOST-015 | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/root-directory.go` | the files of the real computer | none | removed |
+| HOST-016 | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/root-directory_tinygo.go` | the files of the real computer without os.Root, D130 | limits | removed |
+| HOST-037 | `t0-cx-operating-system-access-files-with-call-log/file-log-open.go` | opens files outside the sandbox for the cx command and keeps one switch per process | none | open |
 | HOST-038 | `t1-cx-compiler-packageloader/program-load.go` | the compiler reads source files itself | limits | removed |
 | HOST-039 | `t1-cx-core-gidtaggen/gid-tag-generate.go` | a program for developers sits in the core and writes files | none | removed |
-| HOST-044 | `t1-cx-core-networkbatch/net-record-writer.go` | creates the record file outside the sandbox | none | open |
-| HOST-045 | `t1-cx-core-networkbatch/net-replay.go` | reads the record file outside the sandbox | none | open |
+| HOST-044 | `t1-cx-runtime-program-network-sockets/net-record-writer.go` | creates the record file outside the sandbox | none | open |
+| HOST-045 | `t1-cx-runtime-program-network-sockets/net-replay.go` | reads the record file outside the sandbox | none | open |
 | HOST-062 | `t2-cx-core-opcodegen/opcode-table-generate.go` | a program for developers sits in the core and writes files | none | removed |
-| HOST-063 | `t2-cx-library-cxshell/shell-run.go` | a shell uses the file system directly, needs the file commands (T55j) | replay | open |
-| HOST-088 | `t3-cx-core-ast/program-sandbox-file-open.go` | opens textures and sounds beside the command layer, so no record holds them | replay | open |
-| HOST-090 | `t3-cx-runtime-vm/file-opcode-run.go` | the executor makes and runs commands of the old layer | replay | open |
-| HOST-138 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImportSourceFilesOpen` | the compiler takes open files of the host | limits | removed |
-| HOST-139 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImport` | the compiler takes open files of the host | limits | removed |
-| HOST-140 | `t6-cx-compiler-parsing/preliminary-stage.go` `preliminaryImportPath` | the working directory of the host decides which package an import finds | equal runs | removed |
+| HOST-063 | `t2-cx-built-in-package-shell-script-runner/shell-run.go` | a shell uses the file system directly, needs the file commands (T55j) | replay | open |
+| HOST-088 | `t1-cx-compiler-program-syntax-tree/program-sandbox-file-open.go` | opens textures and sounds beside the command layer, so no record holds them | replay | open |
+| HOST-090 | `t2-cx-runtime-compiled-program-virtual-machine/file-opcode-run.go` | the executor makes and runs commands of the old layer | replay | open |
+| HOST-138 | `t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go` `preliminaryImportSourceFilesOpen` | the compiler takes open files of the host | limits | removed |
+| HOST-139 | `t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go` `preliminaryImport` | the compiler takes open files of the host | limits | removed |
+| HOST-140 | `t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go` `preliminaryImportPath` | the working directory of the host decides which package an import finds | equal runs | removed |
 
 ### Places: Clock
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-040 | `t1-cx-core-hosttrace/host-trace-command-executor.go` `HostTraceCommandExecutor.HostCommandExecutorCommandExecuteFon` | reads the clock of the host to time a command | none | open |
-| HOST-042 | `t1-cx-core-networkbatch/net-batch-state.go` | reads the clock and waits on a timer and a channel | equal runs, replay | open |
-| HOST-094 | `t3-cx-runtime-vm/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | removed |
-| HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
-| HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
-| HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
-| HOST-124 | `t5-cx-library-gostd/gotime-bindings.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
-| HOST-130 | `t5-cx-library-graphics/window-event.go` | reads the clock of the host for an event | equal runs, replay | open |
-| HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
-| HOST-141 | `t6-cx-compiler-parsing/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | removed |
+| HOST-040 | `t1-cx-runtime-trace-of-commands-program-sends-to-host/host-trace-command-executor.go` `HostTraceCommandExecutor.HostCommandExecutorCommandExecuteFon` | reads the clock of the host to time a command | none | open |
+| HOST-042 | `t1-cx-runtime-program-network-sockets/net-batch-state.go` | reads the clock and waits on a timer and a channel | equal runs, replay | open |
+| HOST-094 | `t2-cx-runtime-compiled-program-virtual-machine/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | removed |
+| HOST-107 | `t2-cx-built-in-package-registration-of-minimum-packages/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
+| HOST-108 | `t2-cx-built-in-package-registration-of-minimum-packages/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
+| HOST-109 | `t2-cx-built-in-package-registration-of-minimum-packages/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
+| HOST-124 | `t2-cx-built-in-package-go-standard-library-bindings/gotime-bindings.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
+| HOST-130 | `t2-cx-built-in-package-graphics-and-sound-opcodes/window-event.go` | reads the clock of the host for an event | equal runs, replay | open |
+| HOST-137 | `t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
+| HOST-141 | `t2-cx-compiler-source-to-syntax-tree/source-strings-parse.go` `parseSourceStrings` | the compiler starts profile timers of the process | none | removed |
 | HOST-145 | `t2-cx-library-hostabilive/clock-commands.go` | the live host reads the clocks of the real computer | equal runs, replay | removed |
 
 ### Places: Random numbers
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-112 | `t4-cx-runtime-opcodes/random-number.go` `randomBelow` | takes the random source of the process | equal runs, replay | removed |
-| HOST-113 | `t4-cx-runtime-opcodes/random-number.go` `randomUint64` | takes the random source of the process | equal runs, replay | removed |
+| HOST-112 | `t2-cx-runtime-language-opcodes/random-number.go` `randomBelow` | takes the random source of the process | equal runs, replay | removed |
+| HOST-113 | `t2-cx-runtime-language-opcodes/random-number.go` `randomUint64` | takes the random source of the process | equal runs, replay | removed |
 | HOST-146 | `t2-cx-library-hostabilive/random-commands.go` | the live host takes the random source of the process | equal runs, replay | removed |
 
 ### Places: Network
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-046 | `t1-cx-core-networkbatch/net-socket-errno_js.go` | the socket error numbers of the host | equal runs | open |
-| HOST-047 | `t1-cx-core-networkbatch/net-socket-errno_unix.go` | the socket error numbers of the host | equal runs | open |
-| HOST-048 | `t1-cx-core-networkbatch/net-socket-errno_windows.go` | the socket error numbers of the host | equal runs | open |
-| HOST-049 | `t1-cx-core-networkbatch/net-socket-open.go` | opens sockets of the host, no permission limits the address | equal runs, replay, limits | open |
-| HOST-050 | `t1-cx-core-networkbatch/net-socket-open_js.go` | opens sockets of the page or its virtual network and reads an environment variable at start | equal runs, replay, limits | open |
-| HOST-051 | `t1-cx-core-networkbatch/net-socket.go` | reads and writes sockets of the host in goroutines | equal runs, replay | open |
-| HOST-052 | `t1-cx-core-networkbatch/net-state.go` | the sockets, the timer and the channel of the host in the state of the core | equal runs, replay | open |
-| HOST-053 | `t1-cx-core-networkbatch/net-vnet-listener_js.go` | accepts connections of the virtual network of a page | equal runs, replay | open |
-| HOST-097 | `t3-cx-runtime-vm/net-opcode-run.go` | the executor calls the sockets of the host itself | equal runs, replay | open |
+| HOST-046 | `t1-cx-runtime-program-network-sockets/net-socket-errno_js.go` | the socket error numbers of the host | equal runs | open |
+| HOST-047 | `t1-cx-runtime-program-network-sockets/net-socket-errno_unix.go` | the socket error numbers of the host | equal runs | open |
+| HOST-048 | `t1-cx-runtime-program-network-sockets/net-socket-errno_windows.go` | the socket error numbers of the host | equal runs | open |
+| HOST-049 | `t1-cx-runtime-program-network-sockets/net-socket-open.go` | opens sockets of the host, no permission limits the address | equal runs, replay, limits | open |
+| HOST-050 | `t1-cx-runtime-program-network-sockets/net-socket-open_js.go` | opens sockets of the page or its virtual network and reads an environment variable at start | equal runs, replay, limits | open |
+| HOST-051 | `t1-cx-runtime-program-network-sockets/net-socket.go` | reads and writes sockets of the host in goroutines | equal runs, replay | open |
+| HOST-052 | `t1-cx-runtime-program-network-sockets/net-state.go` | the sockets, the timer and the channel of the host in the state of the core | equal runs, replay | open |
+| HOST-053 | `t1-cx-runtime-program-network-sockets/net-vnet-listener_js.go` | accepts connections of the virtual network of a page | equal runs, replay | open |
+| HOST-097 | `t2-cx-runtime-compiled-program-virtual-machine/net-opcode-run.go` | the executor calls the sockets of the host itself | equal runs, replay | open |
 
 ### Places: Terminal, input and output
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-007 | `t0-cx-core-terminal/character-screen-stdout.go` `ScreenStdoutWrite` | writes to the stdout of the host | equal runs, replay, limits | open |
-| HOST-008 | `t0-cx-core-terminal/terminal-argument-input.go` `CxIrRunTerminalState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
+| HOST-007 | `t0-cx-runtime-program-terminal/character-screen-stdout.go` `ScreenStdoutWrite` | writes to the stdout of the host | equal runs, replay, limits | open |
+| HOST-008 | `t0-cx-runtime-program-terminal/terminal-argument-input.go` `CxIrRunTerminalState.InputLineRead` | reads the stdin of the host | equal runs, replay | open |
 | HOST-054 | `t1-cx-library-terminalos/screen-raw-terminal.go` | the terminal of the host and a goroutine that reads its keys | equal runs, replay | removed |
-| HOST-064 | `t3-cx-compiler-llvm/runtime.c.txt` | the C runtime calls files, sockets, the clock, threads and stdin of the host itself | equal runs, replay, limits | open |
-| HOST-069 | `t3-cx-core-ast/cx-ir-state.go` `cxIrStateGrowWarn` | writes a warning to the stderr of the host, needs a writer that the caller gives | none | removed |
-| HOST-086 | `t3-cx-core-ast/program-output-writer.go` `CXProgram.ProgramStdoutWriterOf` | falls back to the stdout of the host | replay | open |
-| HOST-087 | `t3-cx-core-ast/program-output-writer.go` `CXProgram.ProgramStderrWriterOf` | falls back to the stderr of the host | replay | open |
-| HOST-098 | `t3-cx-runtime-vm/terminal-opcode-run.go` | the executor calls the terminal of the host itself | equal runs, replay | open |
-| HOST-114 | `t4-cx-runtime-printer/vm-stop-print.go` `VmTestFailurePrint` | writes to the stdout of the host and not to the writer of the run | replay | removed |
+| HOST-064 | `t2-cx-compiler-compiled-program-to-llvm/runtime.c.txt` | the C runtime calls files, sockets, the clock, threads and stdin of the host itself | equal runs, replay, limits | open |
+| HOST-069 | `t1-cx-compiler-program-syntax-tree/cx-ir-state.go` `cxIrStateGrowWarn` | writes a warning to the stderr of the host, needs a writer that the caller gives | none | removed |
+| HOST-086 | `t1-cx-compiler-program-syntax-tree/program-output-writer.go` `CXProgram.ProgramStdoutWriterOf` | falls back to the stdout of the host | replay | open |
+| HOST-087 | `t1-cx-compiler-program-syntax-tree/program-output-writer.go` `CXProgram.ProgramStderrWriterOf` | falls back to the stderr of the host | replay | open |
+| HOST-098 | `t2-cx-runtime-compiled-program-virtual-machine/terminal-opcode-run.go` | the executor calls the terminal of the host itself | equal runs, replay | open |
+| HOST-114 | `t2-cx-runtime-program-error-printer/vm-stop-print.go` `VmTestFailurePrint` | writes to the stdout of the host and not to the writer of the run | replay | removed |
 
 ### Places: Processes and the end of a run
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-003 | `t0-cx-core-assert/shared-invariant.go` `SharedInvariantTrue` | ends the process only for what no run can cause, the check of a run is RunInvariantTrue and ends only that run | limits | stays |
-| HOST-055 | `t1-cx-runtime-profiling/profile-cpu-rate.go` | starts the CPU profile of the process | none | open |
-| HOST-056 | `t1-cx-runtime-profiling/profile-cpu-rate_tinygo.go` | starts the CPU profile of the process | none | open |
-| HOST-057 | `t1-cx-runtime-profiling/profile-descriptor-replace_linux.go` | replaces a file descriptor of the process | none | open |
-| HOST-058 | `t1-cx-runtime-profiling/profile-descriptor-replace_unix.go` | replaces a file descriptor of the process | none | open |
-| HOST-059 | `t1-cx-runtime-profiling/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
-| HOST-060 | `t1-cx-runtime-profiling/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
-| HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
-| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.ProgramExitWithCode ends the process, needs the exit code in the result of the run | limits | removed |
-| HOST-116 | `t1-cx-library-osprocstate/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
-| HOST-119 | `t5-cx-library-fileopcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
-| HOST-122 | `t5-cx-library-fileopcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |
-| HOST-134 | `t5-cx-library-javascript/javascript-library_js.go` | runs JavaScript of the page without a limit once enabled | equal runs, replay, limits | open |
-| HOST-135 | `t5-cx-library-javascript/value-reference-table_js.go` | holds objects of the page | equal runs, replay, limits | open |
+| HOST-003 | `t0-cx-runtime-invariant-asserts/shared-invariant.go` `SharedInvariantTrue` | ends the process only for what no run can cause, the check of a run is RunInvariantTrue and ends only that run | limits | stays |
+| HOST-055 | `t1-cx-operating-system-access-cpu-and-memory-profile-files/profile-cpu-rate.go` | starts the CPU profile of the process | none | open |
+| HOST-056 | `t1-cx-operating-system-access-cpu-and-memory-profile-files/profile-cpu-rate_tinygo.go` | starts the CPU profile of the process | none | open |
+| HOST-057 | `t1-cx-operating-system-access-cpu-and-memory-profile-files/profile-descriptor-replace_linux.go` | replaces a file descriptor of the process | none | open |
+| HOST-058 | `t1-cx-operating-system-access-cpu-and-memory-profile-files/profile-descriptor-replace_unix.go` | replaces a file descriptor of the process | none | open |
+| HOST-059 | `t1-cx-operating-system-access-cpu-and-memory-profile-files/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
+| HOST-060 | `t1-cx-operating-system-access-cpu-and-memory-profile-files/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
+| HOST-068 | `t1-cx-compiler-program-syntax-tree/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
+| HOST-106 | `t2-cx-built-in-package-registration-of-minimum-packages/os-exit-opcode.go` `OpOsProgramExitWithCode` | os.ProgramExitWithCode ends the process, needs the exit code in the result of the run | limits | removed |
+| HOST-116 | `t2-cx-built-in-package-os-file-and-osproc-opcodes/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
+| HOST-119 | `t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
+| HOST-122 | `t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |
+| HOST-134 | `t2-cx-built-in-package-js-bindings/javascript-library_js.go` | runs JavaScript of the page without a limit once enabled | equal runs, replay, limits | open |
+| HOST-135 | `t2-cx-built-in-package-js-bindings/value-reference-table_js.go` | holds objects of the page | equal runs, replay, limits | open |
 
 ### Places: Graphics and sound
 
@@ -364,46 +363,46 @@ The text of a removed place says what was wrong before.
 | HOST-033 | `t0-cx-library-webgl/name-table_js.go` | the WebGL objects of a browser page | none | removed |
 | HOST-034 | `t0-cx-library-webgl/opengl-calls_js.go` | the WebGL calls of a browser page | equal runs, replay | removed |
 | HOST-035 | `t0-cx-library-webgl/staging-buffer_js.go` | the memory that a browser page shares with WebGL | none | removed |
-| HOST-125 | `t5-cx-library-graphics/cxfx-opcode-dispatch.go` | calls OpenGL from the switch over the opcodes | equal runs, replay | open |
-| HOST-128 | `t5-cx-library-graphics/font-gltext.go` | draws text with a library that calls OpenGL | none | open |
-| HOST-129 | `t5-cx-library-graphics/gl-desktop-binding.go` | names the constants and functions of OpenGL | none | open |
-| HOST-131 | `t5-cx-library-graphics/cxfx-host-state.go` | pins memory of CX for the graphics processor | none | open |
-| HOST-132 | `t5-cx-library-graphics/openal-opcodes.go` | calls the OpenAL library | none | open |
-| HOST-133 | `t5-cx-library-graphics/opengl-opcodes.go` | calls OpenGL with addresses of memory of CX | equal runs, replay | open |
+| HOST-125 | `t2-cx-built-in-package-graphics-and-sound-opcodes/cxfx-opcode-dispatch.go` | calls OpenGL from the switch over the opcodes | equal runs, replay | open |
+| HOST-128 | `t2-cx-built-in-package-graphics-and-sound-opcodes/font-gltext.go` | draws text with a library that calls OpenGL | none | open |
+| HOST-129 | `t2-cx-built-in-package-graphics-and-sound-opcodes/gl-desktop-binding.go` | names the constants and functions of OpenGL | none | open |
+| HOST-131 | `t2-cx-built-in-package-graphics-and-sound-opcodes/cxfx-host-state.go` | pins memory of CX for the graphics processor | none | open |
+| HOST-132 | `t2-cx-built-in-package-graphics-and-sound-opcodes/openal-opcodes.go` | calls the OpenAL library | none | open |
+| HOST-133 | `t2-cx-built-in-package-graphics-and-sound-opcodes/opengl-opcodes.go` | calls OpenGL with addresses of memory of CX | equal runs, replay | open |
 
 ### Places: Environment
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-013 | `t0-cx-library-driver/t2-cx-host-sandboxfiles/file-system-os.go` `FileSystemOs.FileSystemWorkingDirectoryRead` | gives the program the path of the working directory of the host, needs the fixed path / | equal runs, replay, limits | open |
-| HOST-036 | `t0-cx-runtime-buildversion/build-version-record.go` | reads the version that the Go tool wrote into the binary, no program sees it | none | stays |
-| HOST-065 | `t3-cx-compiler-llvm/runtime.c.txt` `stackBudgetDefault` | the stack limit of the host decides where a program overflows, needs a fixed size in the image | equal runs | removed |
-| HOST-067 | `t3-cx-compiler-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
-| HOST-089 | `t3-cx-core-ast/runtime-error-record.go` `runtimeErrorRecordSet` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
-| HOST-115 | `t4-cx-runtime-printer/vm-stop-print.go` `VmErrorPrint` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
-| HOST-117 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `OpOsWorkingDirectoryPathReadFof` | adds the path separator of the host, needs always a slash | equal runs | open |
-| HOST-118 | `t5-cx-library-fileopcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
-| HOST-120 | `t5-cx-library-fileopcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |
-| HOST-136 | `t6-cx-compiler-parsing/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | removed |
-| HOST-148 | `t0-cx-core-assert/violation-location.go` | names the Go line and stack of a failed check in its error text, no program sees them | none | stays |
+| HOST-013 | `t0-cx-runtime-file-system-go-module/t2-cx-operating-system-access-file-system-on-disk-or-in-browser/file-system-os.go` `FileSystemOs.FileSystemWorkingDirectoryRead` | gives the program the path of the working directory of the host, needs the fixed path / | equal runs, replay, limits | open |
+| HOST-036 | `t3-cx-terminal-program-cx-version-text/build-version-record.go` | reads the version that the Go tool wrote into the binary, no program sees it | none | removed |
+| HOST-065 | `t2-cx-compiler-compiled-program-to-llvm/runtime.c.txt` `stackBudgetDefault` | the stack limit of the host decides where a program overflows, needs a fixed size in the image | equal runs | removed |
+| HOST-067 | `t2-cx-compiler-compiled-program-to-llvm/runtime.c.txt` `netStart` | an environment variable of the host turns replay on | replay | open |
+| HOST-089 | `t1-cx-compiler-program-syntax-tree/runtime-error-record.go` `runtimeErrorRecordSet` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
+| HOST-115 | `t2-cx-runtime-program-error-printer/vm-stop-print.go` `VmErrorPrint` | gives the Go stack to the writer of the run for --debug, no program sees it | none | stays |
+| HOST-117 | `t2-cx-built-in-package-os-file-and-osproc-opcodes/os-file-opcodes.go` `OpOsWorkingDirectoryReadPath` | adds the path separator of the host, needs always a slash | equal runs | open |
+| HOST-118 | `t2-cx-built-in-package-os-file-and-osproc-opcodes/os-file-opcodes.go` `osPathSeparator` | gives the program the path separator of the host, needs always a slash | equal runs | open |
+| HOST-120 | `t2-cx-built-in-package-os-file-and-osproc-opcodes/osproc-command-run.go` `OpOsprocEnvironmentVariableRead` | reads any environment variable of the host once osproc is enabled | equal runs, replay, limits | open |
+| HOST-136 | `t2-cx-compiler-source-to-syntax-tree/compile-time-if-reader.go` `compileTimeIfReader.builtinRead` | the system of the host chooses the code that is compiled, needs a target that the caller gives | equal runs | removed |
+| HOST-148 | `t0-cx-runtime-invariant-asserts/violation-location.go` | names the Go line and stack of a failed check in its error text, no program sees them | none | stays |
 
 ### Places: Float functions
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
 | HOST-032 | `t0-cx-library-webgl/matrix-column-major_js.go` | sin and cos of the matrix that goes to the graphics processor | none | removed |
-| HOST-066 | `t3-cx-compiler-llvm/runtime.c.txt` `CX_FLOAT_MATH` | sin, pow and others come from the C library and differ in the last bit, needs one own implementation | equal runs, replay | open |
-| HOST-095 | `t3-cx-runtime-vm/machine-loop.go` `Machine.slow` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
-| HOST-110 | `t4-cx-runtime-opcodes/f32-opcodes.go` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
-| HOST-111 | `t4-cx-runtime-opcodes/f64-opcodes.go` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
-| HOST-123 | `t5-cx-library-gostd/gomath-bindings.go` | the functions of Go math differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
+| HOST-066 | `t2-cx-compiler-compiled-program-to-llvm/runtime.c.txt` `CX_FLOAT_MATH` | sin, pow and others come from the C library and differ in the last bit, needs one own implementation | equal runs, replay | open |
+| HOST-095 | `t2-cx-runtime-compiled-program-virtual-machine/machine-loop.go` `Machine.slow` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
+| HOST-110 | `t2-cx-runtime-language-opcodes/f32-opcodes.go` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
+| HOST-111 | `t2-cx-runtime-language-opcodes/f64-opcodes.go` | sin, pow and others of Go differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
+| HOST-123 | `t2-cx-built-in-package-go-standard-library-bindings/gomath-bindings.go` | the functions of Go math differ by processor in the last bit, needs one own implementation | equal runs, replay | open |
 
 ### Places: Goroutines
 
 | code | file and function | what it does | breaks | status |
 |---|---|---|---|---|
-| HOST-006 | `t0-cx-core-output/ring-buffer-thread.go` | the output buffer of the core starts a goroutine that writes | none | open |
-| HOST-041 | `t1-cx-core-networkbatch/net-arrival.go` | takes arrivals from goroutines in the order they come | equal runs, replay | open |
+| HOST-006 | `t0-cx-runtime-program-output-writer/ring-buffer-thread.go` | the output buffer of the core starts a goroutine that writes | none | open |
+| HOST-041 | `t1-cx-runtime-program-network-sockets/net-arrival.go` | takes arrivals from goroutines in the order they come | equal runs, replay | open |
 | HOST-061 | `t2-cx-compiler-declarationextractor/declaration-extract.go` | the order of the result and the first error depend on which goroutine ends first, needs one pass in source order | equal runs | removed |
 
 ### Places: Order of a table

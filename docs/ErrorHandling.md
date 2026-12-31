@@ -23,7 +23,7 @@ Errors are plain structs. There is no interface, and there is no shared
 error package that every module imports.
 
 Each module or system area defines its own error struct in its own package.
-`FileError` in `t0-cx-library-driver/t1-cx-core-sandbox` is the only class A struct so far, see
+`FileError` in `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system` is the only class A struct so far, see
 [Error records today](#error-records-today). Its fields are
 
 - the failure code, a specific code for each failure,
@@ -32,7 +32,7 @@ Each module or system area defines its own error struct in its own package.
 - any context fields the area needs, such as a path or an address.
 
 ```go
-// in t0-cx-library-driver/t1-cx-core-sandbox, next to the file calls
+// in t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system, next to the file calls
 type FileErrorCode uint32
 type FileOperationCode uint32
 
@@ -83,15 +83,15 @@ A new area takes the next free block and is added here in the same change.
 
 | Block | Area | Struct | Package | Status |
 |---|---|---|---|---|
-| 0 - 999 | CX exit and runtime codes | none, `CX_*` constants | `t0-cx-core-valuetypes` | exists |
-| 1000 - 1999 | Files | `FileError` | `t0-cx-library-driver/t1-cx-core-sandbox` | exists |
-| 2000 - 2999 | Paths and the working directory | `PathError` | `t0-cx-library-driver/t1-cx-core-sandbox` | planned |
-| 3000 - 3999 | Networking | `NetworkingError` | `t4-cx-library-netopcodes` | planned |
+| 0 - 999 | CX exit and runtime codes | none, `CX_*` constants | `t0-cx-runtime-value-types-in-memory` | exists |
+| 1000 - 1999 | Files | `FileError` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system` | exists |
+| 2000 - 2999 | Paths and the working directory | `PathError` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system` | planned |
+| 3000 - 3999 | Networking | `NetworkingError` | `t2-cx-built-in-package-net-opcodes` | planned |
 | 4000 - 5999 | none, the package store and package loader these blocks were for are removed | | | free |
-| 6000 - 6999 | LZ4 compression | `LZ4CodecError` | `t0-cx-compiler-compression` | planned |
-| 7000 - 7999 | Compiler | `CompileErrorRecord`, held as a list | `t3-cx-core-ast` | exists |
-| 8000 - 8999 | Program table lookups | `CXProgramLookupError` | `t3-cx-core-ast` | exists |
-| 9000 - 9999 | Host command decoding | `HostCommandDecodeErrorCode` | `t0-cx-core-hostcommand` | exists |
+| 6000 - 6999 | none, the package of the LZ4 codec this block was for is removed | | | free |
+| 7000 - 7999 | Compiler | `CompileErrorRecord`, held as a list | `t1-cx-compiler-program-syntax-tree` | exists |
+| 8000 - 8999 | Program table lookups | `CXProgramLookupError` | `t1-cx-compiler-program-syntax-tree` | exists |
+| 9000 - 9999 | Host command decoding | `HostCommandDecodeErrorCode` | `t0-cx-runtime-commands-program-sends-to-host` | exists |
 
 A planned struct does not exist yet. Its block and name are reserved for the
 phases of #196. Until then those packages return a Go `error` or an error
@@ -123,7 +123,7 @@ Only a binary's `main` turns a class A error into an exit code.
 
 Five error records exist.
 
-- `FileError` in `t0-cx-library-driver/t1-cx-core-sandbox/file-error-code.go` is the class A struct for file
+- `FileError` in `t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system/file-error-code.go` is the class A struct for file
   calls. Its failure codes are `FileErrorCodeNotFound` (1001) to
   `FileErrorCodeContentInvalid` (1007), a file whose content is not in the
   expected format such as a damaged `cx build` trailer. 1008
@@ -133,7 +133,7 @@ Five error records exist.
   `FileErrorCodeByteCountMaximum` are the limits of a ram disk. Its operation
   codes are `FileOperationOpen` (1501) to `FileOperationDirectoryList` (1511).
   `FileErrorWrap` wraps a Go error of another package at its boundary.
-- `CompileErrorRecord` in `t3-cx-core-ast/compile-error-list.go` holds one compile error.
+- `CompileErrorRecord` in `t1-cx-compiler-program-syntax-tree/compile-error-list.go` holds one compile error.
   Its fields are `CompileErrorRecordCode`, `CompileErrorRecordFile`,
   `CompileErrorRecordLine`, `CompileErrorRecordColumn`, 0 when unknown, and
   `CompileErrorRecordOperands`. The code is a `CompileErrorCode` from
@@ -215,11 +215,11 @@ Five error records exist.
   that cannot be loaded, without an error at the import. 7000 is
   `CompileErrorCodeNil` and `CompileErrorCodeEnd` is one past the last code.
   The records are kept in a `CompileErrorList` in `CxIrState.CompileErrorList`.
-- `RuntimeErrorRecord` in `t3-cx-core-ast/runtime-error-record.go` holds the runtime error of the
+- `RuntimeErrorRecord` in `t1-cx-compiler-program-syntax-tree/runtime-error-record.go` holds the runtime error of the
   old loop in `CxIrRun.CxIrRunRuntimeError`. Its code is a `CX_RUNTIME_*` or
-  `CX_ASSERT` exit code from `t0-cx-core-valuetypes`, and it also keeps the panic value,
+  `CX_ASSERT` exit code from `t0-cx-runtime-value-types-in-memory`, and it also keeps the panic value,
   the call stack position and the expression index.
-- `CXProgramLookupError` in `t3-cx-core-ast/cx-program-lookup-error.go` is a
+- `CXProgramLookupError` in `t1-cx-compiler-program-syntax-tree/cx-program-lookup-error.go` is a
   failed lookup in a table of the program, a `CXProgramLookupErrorCode` from
   8001 and the index. The program getters return it or panic with it, and its
   `Error` method builds the text only when it is printed (#412).
@@ -284,7 +284,7 @@ no zero value error struct that means success.
 
 ## Asserts
 
-Package `t0-cx-core-assert` (package `assert`) holds two checks for class B.
+Package `t0-cx-runtime-invariant-asserts` (package `assert`) holds two checks for class B.
 [RunState.md](RunState.md#the-two-asserts) says which one to use.
 
 ```go
@@ -295,7 +295,7 @@ assert.SharedInvariantTrue(condition bool, message string)
 `RunInvariantTrue` ends one run. It prints to the stderr of the run
 
 ```
-assert failed: run invariant violated at /path/t3-cx-core-ast/stack.go:42: pop of the entry frame
+assert failed: run invariant violated at /path/t1-cx-compiler-program-syntax-tree/stack.go:42: pop of the entry frame
 
 goroutine 1 [running]:
 ...
@@ -316,8 +316,8 @@ should do. The file, line and stack come from the assert.
 
 `assert.RunInvariantCatch` is the one `recover` for a failed check of a run. It
 lets every other panic go on. It is deferred only at the edge of a run, in
-`runMain` and `runProgramCode` of `t8-cx-command-cx`, in `coreRun` of
-`t7-cx-command-core` and around a compile of `sys/compiler`. No other code
+`runMain` and `runProgramCode` of `t3-cx-terminal-program-cx-command-line`, in `coreRun` of
+`t3-cx-terminal-program-serialized-program-runner` and around a compile of `sys/compiler`. No other code
 recovers.
 
 `make check-recover-calls` fails on a `recover(` call outside `vendor/`. The sites
@@ -337,7 +337,7 @@ with their count and the reason they remain, and the list only shrinks.
 An assert ends the run, so a failure that a program, its
 source or a host input can cause is a returned error, a CX runtime error or a
 compile error instead. `make check-assert-calls` fails on `SharedInvariantTrue` outside
-tests, vendor directories and `t0-cx-core-assert`, with the remaining calls in
+tests, vendor directories and `t0-cx-runtime-invariant-asserts`, with the remaining calls in
 `scripts-check/assert-calls-allowed.txt`, which only shrinks.
 
 ## CX programs
@@ -389,7 +389,7 @@ or lexer message that has no code of its own is the operand of
 A runtime error is data until the run has returned. The old loop records the
 exit code, the panic value and the call stack position in a
 `RuntimeErrorRecord` in `CxIrRun.CxIrRunRuntimeError`, and vm returns a `Stop`. Package
-`t4-cx-runtime-printer` then prints the text and the caller exits with the
+`t2-cx-runtime-program-error-printer` then prints the text and the caller exits with the
 code, see #413. The old loop raises a runtime error with
 `ast.RuntimeFaultRaise`, which records it, and the opcode returns. The loop
 checks the record after every step and returns, so a fault never unwinds by

@@ -143,7 +143,7 @@ func main() { global buffer
 Every step works on the entries and the sockets that have one, never on the
 open sockets as a whole, so the work of an update grows with the ready count
 and not with the number of sockets. `TestIntegrationNetUpdateWorkGrowsWithReady` in
-`t1-cx-core-networkbatch` counts it, and `BenchmarkNetUpdate` times it. Measured on an
+`t1-cx-runtime-program-network-sockets` counts it, and `BenchmarkNetUpdate` times it. Measured on an
 Intel i7-3770S, the time of `net.SocketsSendQueuedBytesAndCollectEvents` alone, in ns:
 
 | Sockets open | 1 ready | 16 ready | 64 ready |
@@ -154,7 +154,7 @@ Intel i7-3770S, the time of `net.SocketsSendQueuedBytesAndCollectEvents` alone, 
 
 ## The runtime
 
-The runtime is `t1-cx-core-networkbatch`, which needs no compiler. Each socket has one
+The runtime is `t1-cx-runtime-program-network-sockets`, which needs no compiler. Each socket has one
 reader goroutine, which Go's netpoller parks until data comes (epoll, kqueue
 or IOCP), and one writer goroutine. A reader reads into the socket's receive
 ring of 16 KiB and puts one event on the arrival channel, of 4096 events.
@@ -269,9 +269,9 @@ once per update (decision D51).
 
 `net.SocketsSendQueuedBytesAndCollectEvents`, `net.SocketEventBatchCountUnreadEvents`, `net.SocketEventBatchReadNextEvent`, `net.SocketEventBatchReadTimeInMilliseconds`, `net.SocketEventReadBytes`,
 `net.SocketSendQueueAppendBytes`, `net.UdpSocketEventReadDatagram` and `net.UdpSocketSendQueueAppendDatagram` make no Go allocation.
-`TestIntegrationNetUpdateAllocs` in `t1-cx-core-networkbatch` requires 0 for an update with data on
+`TestIntegrationNetUpdateAllocs` in `t1-cx-runtime-program-network-sockets` requires 0 for an update with data on
 four sockets, the reads and the writes, and `TestFunctionalRunNetAllocs` and
-`TestFunctionalRunVmNetAllocs` in `t8-cx-command-cx` require 0 for a CX program that calls them
+`TestFunctionalRunVmNetAllocs` in `t3-cx-terminal-program-cx-command-line` require 0 for a CX program that calls them
 on the old loop and on vm. Opening a socket allocates its buffers, its
 goroutines and Go's `net.Conn`, VMALLOC-018, and so does `net.UdpPeerTableAddAddress`
 parsing its address. Those happen in the open, not in an update.
@@ -280,7 +280,7 @@ parsing its address. Those happen in the open, not in an update.
 
 Every function runs on vm, as the image opcodes `ir.OpcodeNetUpdate` to
 `ir.OpcodeNetUDPPeerResolve`, which the vm runs directly from
-`t3-cx-runtime-vm/net-opcode-run.go`. A core built without `cxcorelibrarynet`
+`t2-cx-runtime-compiled-program-virtual-machine/net-opcode-run.go`. A core built without `cxcorelibrarynet`
 leaves that file out by the `cxcore` tag, so it links no socket code. A
 `str` input is read from the data segment,
 and a buffer is lowered as the address and the byte size of the array, which
@@ -291,8 +291,8 @@ functions take the host and the port apart.
 ## Native
 
 The native form of each function is a C function of the LLVM runtime,
-`cx_rt_net_update` and so on in `t3-cx-compiler-llvm/runtime.c.txt`, which
-runs the batches as t1-cx-core-networkbatch does. It polls the sockets with `poll`, and
+`cx_rt_net_update` and so on in `t2-cx-compiler-compiled-program-to-llvm/runtime.c.txt`, which
+runs the batches as t1-cx-runtime-program-network-sockets does. It polls the sockets with `poll`, and
 with `WSAPoll` of Winsock on Windows, when the program calls `net.SocketsSendQueuedBytesAndCollectEvents`,
 instead of reading them in goroutines, and it sends what a batch wrote at
 the next update. With `CX_NET_REPLAY` it reads the batches from the record

@@ -7,18 +7,18 @@
 
 # CX Compiler Stages
 
-Parsing starts in [t8-cx-command-cx/source-parse-compile.go parseProgram()](../t8-cx-command-cx/source-parse-compile.go). This creates an empty AST and reads the CX source code into strings and calls compileSourceStrings(), which calls [t6-cx-compiler-parsing/source-strings-parse.go SourceStringsParse()](../t6-cx-compiler-parsing/source-strings-parse.go). The strings are passed to [t6-cx-compiler-parsing/preliminary-stage.go Preliminarystage()](../t6-cx-compiler-parsing/preliminary-stage.go). 
+Parsing starts in [t3-cx-terminal-program-cx-command-line/source-parse-compile.go parseProgram()](../t3-cx-terminal-program-cx-command-line/source-parse-compile.go). This creates an empty AST and reads the CX source code into strings and calls compileSourceStrings(), which calls [t2-cx-compiler-source-to-syntax-tree/source-strings-parse.go SourceStringsParse()](../t2-cx-compiler-source-to-syntax-tree/source-strings-parse.go). The strings are passed to [t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go Preliminarystage()](../t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go). 
 
 `Preliminarystage`
 
-In [t6-cx-compiler-parsing/preliminary-stage.go Preliminarystage()](../t6-cx-compiler-parsing/preliminary-stage.go), it will identify all the packages, structs, global variables, and package imports and add these to our AST. The comments are disregarded. After this, PassOne() will be called.
+In [t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go Preliminarystage()](../t2-cx-compiler-source-to-syntax-tree/preliminary-stage.go), it will identify all the packages, structs, global variables, and package imports and add these to our AST. The comments are disregarded. After this, PassOne() will be called.
 
 `PassOne`
 
-PassOne or the first parsing stage, using [t5-cx-compiler-partialparsing/partial-parser-yacc.go Parse()](../t5-cx-compiler-partialparsing/partial-parser-yacc.go), compiles function primitives and types, along with the structure of their parameters and global variables. This stage also finalizes compilation of structs and ensures packages and their imports are correct. This uses `goyacc` for parsing and creates a chain of tokens for the parser using an in-house lexer known as `Lexer`. 
+PassOne or the first parsing stage, using [t2-cx-compiler-declarations-parser/partial-parser-yacc.go Parse()](../t2-cx-compiler-declarations-parser/partial-parser-yacc.go), compiles function primitives and types, along with the structure of their parameters and global variables. This stage also finalizes compilation of structs and ensures packages and their imports are correct. This uses `goyacc` for parsing and creates a chain of tokens for the parser using an in-house lexer known as `Lexer`. 
 
 `PassTwo`
 
-The second parsing stage, PassTwo or the second parsing stage, using [t5-cx-compiler-fullparsing/full-parser-yacc.go Parse()](../t5-cx-compiler-fullparsing/full-parser-yacc.go), fully compiles functions and all expressions. 
+The second parsing stage, PassTwo or the second parsing stage, using [t2-cx-compiler-function-bodies-parser/full-parser-yacc.go Parse()](../t2-cx-compiler-function-bodies-parser/full-parser-yacc.go), fully compiles functions and all expressions. 
 
 Finally, the `main` function and invisible `*init` functions are created, the latter of which acts as an initializer for global variables. After this, the CXProgram AST is complete and is ready to run.

@@ -29,8 +29,8 @@ packages() {
 # One table of the modules of the build with tags $1 and title $2.
 table() {
 	tags=$1
-	packages "$tags" ./t8-cx-command-cx >"$out.cx"
-	for root in t5-cx-compiler-fullparsing:compiler t7-cx-command-core:executor; do
+	packages "$tags" ./t3-cx-terminal-program-cx-command-line >"$out.cx"
+	for root in t2-cx-compiler-function-bodies-parser:compiler t3-cx-terminal-program-serialized-program-runner:executor; do
 		packages "$tags" "./${root%%:*}" | awk -F'\t' -v p="${root#*:}" '{ print $2 "\t" p }'
 	done | sort -u >"$out.paths"
 	printf '\n## %s\n\n' "$2"
@@ -76,8 +76,8 @@ The modules outside the Go standard library that cx imports, written by
 this file is out of date or when cx needs cgo. The reason of each module is in
 scripts-check/module-dependencies-reasons.txt.
 
-A package is on the compiler path when t5-cx-compiler-fullparsing imports it,
-and on the executor path for t7-cx-command-core, the bare executor of cx build.
+A package is on the compiler path when t2-cx-compiler-function-bodies-parser imports it,
+and on the executor path for t3-cx-terminal-program-serialized-program-runner, the bare executor of cx build.
 cx only means only the cx command links it. Vendored lines count the files
 of the packages linked, in vendor/.
 
@@ -89,7 +89,7 @@ of this module imports the Skycoin daemon, daemon/gnet, daemon/pex or
 util/iputil.
 
 cx links the standard net package for the sys/net library
-(t1-cx-core-networkbatch), and os/user through the shell of sys/cxshell.
+(t1-cx-runtime-program-network-sockets), and os/user through the shell of sys/cxshell.
 The Makefile builds with the netgo and osusergo tags, so both use their pure
 Go code and the default build has no cgo package.
 EOF
@@ -97,7 +97,7 @@ EOF
 	table "netgo osusergo cxfx" "cx with the cxfx tag (cgo, make build-gui)"
 	printf '\n## Other packages of this module\n\nModules that a tool or test runner of this module imports and cx does not link.\n\n'
 	CGO_ENABLED=1 go list -tags "netgo osusergo" -deps -f '{{if not .Standard}}{{with .Module}}{{.Path}} {{.Version}}{{end}}{{end}}' ./... | sort -u >"$out.tools"
-	CGO_ENABLED=1 go list -tags "netgo osusergo cxfx" -deps -f '{{if not .Standard}}{{with .Module}}{{.Path}}{{end}}{{end}}' ./t8-cx-command-cx | sort -u >"$out.cxmods"
+	CGO_ENABLED=1 go list -tags "netgo osusergo cxfx" -deps -f '{{if not .Standard}}{{with .Module}}{{.Path}}{{end}}{{end}}' ./t3-cx-terminal-program-cx-command-line | sort -u >"$out.cxmods"
 	awk -v m="$M" -v reasons="$reasons" -v cxmods="$out.cxmods" '
 		BEGIN {
 			while ((getline l < cxmods) > 0) linked[l] = 1
@@ -110,7 +110,7 @@ EOF
 		END { exit bad }' "$out.tools"
 } >"$out.doc"
 
-cgo=$(for os in linux darwin windows; do CGO_ENABLED=1 GOOS=$os go list -tags "netgo osusergo" -deps -f '{{if .CgoFiles}}{{.ImportPath}}{{end}}' ./t8-cx-command-cx; done | sort -u)
+cgo=$(for os in linux darwin windows; do CGO_ENABLED=1 GOOS=$os go list -tags "netgo osusergo" -deps -f '{{if .CgoFiles}}{{.ImportPath}}{{end}}' ./t3-cx-terminal-program-cx-command-line; done | sort -u)
 if [ -n "$cgo" ]; then
 	echo "cx with the netgo and osusergo tags links packages with cgo files: $cgo"
 	exit 1

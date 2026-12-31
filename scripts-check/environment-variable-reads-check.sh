@@ -1,13 +1,13 @@
 #!/bin/sh
 # Fails on os.Getenv, os.LookupEnv or os.Environ in a library package, every
-# package but vendor, tests and the t*-cx-command-*
-# commands. The command resolves the environment and passes it in. The
+# package but vendor, tests and the t3-cx-terminal-program-*
+# folders. The command resolves the environment and passes it in. The
 # path:count entries of scripts-check/environment-variable-reads-allowed.txt, each with its reason, only shrink.
 export LC_ALL=C
 A=scripts-check/environment-variable-reads-allowed.txt
 F=$(mktemp)
 L=$(mktemp)
-find . \( -path '*/vendor' -o -path ./.git -o -path ./.claude -o -path './t*-cx-command-*' \) -prune -o -name '*.go' ! -name '*_test.go' -print |
+find . \( -path '*/vendor' -o -path ./.git -o -path ./.claude -o -path './t3-cx-terminal-program-*' \) -prune -o -name '*.go' ! -name '*_test.go' -print |
 	xargs grep -H -E '(^|[^A-Za-z0-9_.])os\.(Getenv|LookupEnv|Environ)\(' | grep -v -E '^[^:]*:[[:space:]]*//' |
 	cut -d: -f1 | sed 's#^\./##' | sort | uniq -c | awk '{print $2 ":" $1}' >"$F"
 rc=0

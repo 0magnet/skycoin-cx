@@ -16,9 +16,9 @@ tests/javascript/*.out -text
 *.calls text eol=lf
 
 # The golden host command records are compared byte for byte, see docs/Sandbox.md.
-t5-cx-library-fileopcodes/testdata/* -text
+t2-cx-built-in-package-os-file-and-osproc-opcodes/testdata/* -text
 
-# A test of t1-cx-core-cxabi compares the tables of these pages line by line.
+# A test of t0-cx-runtime-abi-between-program-and-host compares the tables of these pages line by line.
 docs/CxHostAbi.md text eol=lf
 docs/CxHostAbiLlm.md text eol=lf
 

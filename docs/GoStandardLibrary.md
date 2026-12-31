@@ -3,7 +3,7 @@
 cx calls functions of the Go standard library by name, as
 `sys/go<package>`: `gomath.Sqrt`, `gostrings.ToUpper`, `gostrconv.Itoa`,
 `gohex.EncodeToString` and so on. The bindings are normal Go source in
-[t5-cx-library-gostd](../t5-cx-library-gostd), and a person who adds a function or a
+[t2-cx-built-in-package-go-standard-library-bindings](../t2-cx-built-in-package-go-standard-library-bindings), and a person who adds a function or a
 package writes them by hand, see [Adding a function or a package](#adding-a-function-or-a-package).
 
 ## Packages
@@ -87,7 +87,7 @@ Not bound are other interfaces, other pointers, other functions and functions as
 outputs, channels, maps,
 array inputs, generic functions, other slices of slices, complex numbers
 and other structs. The functions of time that read the clock are left out too.
-[binding-report.txt](../t5-cx-library-gostd/binding-report.txt) lists, for
+[binding-report.txt](../t2-cx-built-in-package-go-standard-library-bindings/binding-report.txt) lists, for
 each package, what it has and what it does not have and why.
 
 A slice input is copied in and its elements are written back after the
@@ -159,7 +159,7 @@ allowed in the core (skycoin-cx#509, decision D46).
 
 A Go object such as a `*strings.Builder` or a `time.Time` stays in Go, in
 the object reference table of
-[object-reference-table.go](../t5-cx-library-gostd/object-reference-table.go),
+[object-reference-table.go](../t2-cx-built-in-package-go-standard-library-bindings/object-reference-table.go),
 and CX holds an `i32` reference to it. `strings.Builder` is used by pointer.
 `time.Time` is used by value and kept in the table as a `*time.Time`. Bound
 now are `strings.Builder`, `Reader` and `Replacer`, `bytes.Buffer` and
@@ -223,7 +223,7 @@ Function values, other interfaces such as `io.Reader`, channels,
 library has no `--enable` name, so they stay out with `time.Now`.
 
 sys/js keeps its own table of JavaScript values in
-[t5-cx-library-javascript](../t5-cx-library-javascript), see
+[t2-cx-built-in-package-js-bindings](../t2-cx-built-in-package-js-bindings), see
 [JavascriptLibrary.md](JavascriptLibrary.md). The two are not shared: the
 js table holds `js.Value`, exists only under js/wasm, has the fixed
 references undefined, null and global, and releases `js.Func` callbacks.
@@ -239,15 +239,15 @@ that imports them does not build into a native executable yet.
 
 ## Adding a function or a package
 
-1. Write the handler in `t5-cx-library-gostd/go<package>-bindings.go` as the ones next to
-   it are. [gohtml-bindings.go](../t5-cx-library-gostd/gohtml-bindings.go) is the
+1. Write the handler in `t2-cx-built-in-package-go-standard-library-bindings/go<package>-bindings.go` as the ones next to
+   it are. [gohtml-bindings.go](../t2-cx-built-in-package-go-standard-library-bindings/gohtml-bindings.go) is the
    smallest file. The helpers in the files `binding-*.go` convert slices and
    functions, and `object-reference-table.go` holds Go objects.
 2. Add its row to `go<package>Functions` in the same file, with the CX types of
    its inputs and outputs.
 3. For a new package, call its `go<package>Functions` in
-   [library-table.go](../t5-cx-library-gostd/library-table.go).
-4. Add the function to [binding-report.txt](../t5-cx-library-gostd/binding-report.txt)
+   [library-table.go](../t2-cx-built-in-package-go-standard-library-bindings/library-table.go).
+4. Add the function to [binding-report.txt](../t2-cx-built-in-package-go-standard-library-bindings/binding-report.txt)
    and raise the count there and in the table above. A test compares the
    report with the library.
 5. Call the function in `testdata/go<package>.cx`, make the same call in
@@ -262,7 +262,7 @@ calls every bound function with sample inputs and prints the outputs,
 `testdata/go<package>.txt`, what that program printed on one
 machine. A function Go panics for with the sample inputs, such as
 `hex.Encode` into a short slice, is bound but not called by the test, and
-the report says so. `TestFunctionalGoStandardLibrary` of t8-cx-command-cx
+the report says so. `TestFunctionalGoStandardLibrary` of t3-cx-terminal-program-cx-command-line
 runs each program on the old loop and with `--executor=auto` and compares
 the output byte for byte with the oracle run by the Go of the host. math
 gives other last digits on other CPUs, such as arm64, where Go fuses

@@ -22,7 +22,7 @@ many hosts.
 1. The source of a CX program is the same for B to F. The caller that starts
    the program picks the way, and the program cannot ask which one it has.
 2. B to F have the same commands with the same inputs, outputs and error
-   numbers. The table in `t1-cx-core-cxabi` is the only place that defines
+   numbers. The table in `t0-cx-runtime-abi-between-program-and-host` is the only place that defines
    them, and the code of every way is generated from it or reads it.
 3. The same commands on the same host give the same results in B to F. One test
    program runs on every way, and the test compares the outputs.

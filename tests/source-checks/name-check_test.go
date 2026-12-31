@@ -269,18 +269,21 @@ func NameCheckPackageLevel(row NameRow) bool {
 }
 
 // NameCheckDirectoryPattern is the form of a package directory,
-// t<N>-cx-<layer>-<subject>, see docs/NamingPlan.md.
-var NameCheckDirectoryPattern = regexp.MustCompile(`^t[0-9]+-cx-(core|host|compiler|runtime|library|command)-([a-z0-9]+)$`)
+// t<N>-cx-<system>-<subject>, see docs/Conventions.md rule 1.
+var NameCheckDirectoryPattern = regexp.MustCompile(`^t[0-3]-cx-(compiler|runtime|operating-system-access|built-in-package|terminal-program)(-[a-z0-9]+)+$`)
 
-// NameCheckDirectoryFinding returns why a package directory breaks the
-// form, or why its package clause is not its subject, or "".
+// NameCheckPackageClausePattern is the form of a package clause, lower case letters and
+// digits (https://go.dev/blog/package-names). The directory says what the package holds.
+var NameCheckPackageClausePattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
+
+// NameCheckDirectoryFinding returns why a package directory or its package clause breaks
+// the form, or "".
 func NameCheckDirectoryFinding(directory NameDirectoryName, packageName NamePackageName) NameFindingText {
-	match := NameCheckDirectoryPattern.FindStringSubmatch(string(directory))
-	if match == nil {
-		return "directory not t<N>-cx-<layer>-<subject>"
+	if !NameCheckDirectoryPattern.MatchString(string(directory)) {
+		return "directory not t<N>-cx-<system>-<subject>"
 	}
-	if packageName != "main" && packageName != NamePackageName(match[2]) {
-		return NameFindingText("package clause is not the directory subject " + match[2])
+	if !NameCheckPackageClausePattern.MatchString(string(packageName)) {
+		return NameFindingText("package clause " + string(packageName) + " is not lower case letters and digits")
 	}
 	return ""
 }

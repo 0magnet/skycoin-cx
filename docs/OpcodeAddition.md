@@ -5,7 +5,7 @@ file below. The Go tests compare the files with each other, and each failure pri
 row or the case that is missing.
 
 ```
-go test ./t1-cx-core-opcodetable
+go test ./t1-cx-compiler-opcode-table
 ```
 
 The example adds `i32.Double`, which takes one `i32` and gives one `i32`, as opcode 1081.
@@ -15,7 +15,7 @@ The example adds `i32.Double`, which takes one `i32` and gives one `i32`, as opc
 Do the steps in this order and run the test after each one.
 
 1. **Number.** Add a row at the end of `OpcodeLifecycleTable` in
-   [opcode-lifecycle-table.go](../t1-cx-core-opcodetable/opcode-lifecycle-table.go) with the
+   [opcode-lifecycle-table.go](../t1-cx-compiler-opcode-table/opcode-lifecycle-table.go) with the
    next number, the name and the language version. A number is never used twice, see
    [Conventions.md](Conventions.md) rules 7 and 8.
 
@@ -24,8 +24,8 @@ Do the steps in this order and run the test after each one.
    ```
 
 2. **Version.** Set `LanguageVersionCurrent` in
-   [compiler-name-constants.go](../t1-cx-core-opcodetable/compiler-name-constants.go) and add
-   the event to [opcode-history-language-version.go](../t1-cx-core-opcodetable/opcode-history-language-version.go).
+   [compiler-name-constants.go](../t1-cx-compiler-opcode-table/compiler-name-constants.go) and add
+   the event to [opcode-history-language-version.go](../t1-cx-compiler-opcode-table/opcode-history-language-version.go).
 
    ```go
    // 2612310001  assigned      1081 i32.Double
@@ -38,7 +38,7 @@ Do the steps in this order and run the test after each one.
    ```
 
 4. **Handler.** Write an exported function in the package of the library, here
-   [i32-opcodes.go](../t4-cx-runtime-opcodes/i32-opcodes.go).
+   [i32-opcodes.go](../t2-cx-runtime-language-opcodes/i32-opcodes.go).
 
    ```go
    func OpI32Double(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
@@ -47,7 +47,7 @@ Do the steps in this order and run the test after each one.
    ```
 
 5. **Definition.** Add a row at the end of `OpcodeDefinitionTable` in
-   [opcode-definitions.go](../t1-cx-core-opcodetable/opcode-definitions.go) with the handler,
+   [opcode-definitions.go](../t1-cx-compiler-opcode-table/opcode-definitions.go) with the handler,
    the inputs, the outputs and the operator. The comment above the table explains the
    columns.
 
@@ -55,7 +55,7 @@ Do the steps in this order and run the test after each one.
    {1081, "i32.Double", "opcodes.OpI32Double", "i32", "i32", ""},
    ```
 
-6. **Signature.** [opcode-signatures.go](../t1-cx-core-opcodetable/opcode-signatures.go)
+6. **Signature.** [opcode-signatures.go](../t1-cx-compiler-opcode-table/opcode-signatures.go)
    has five places.
    - `OpcodeSignatureTableSize` is one more than the highest number, 1082.
    - `OpcodeParameterTable` gets one row at its end for each input and then for each
@@ -88,9 +88,9 @@ Do the steps in this order and run the test after each one.
    number also goes into `OpcodeOperatorTable`.
 
 7. **Switch.** Add a case to the switch of the group. `opcodeDispatchFiles` in
-   [opcode-dispatch_test.go](../t1-cx-core-opcodetable/opcode-dispatch_test.go) lists the
+   [opcode-dispatch_test.go](../t1-cx-compiler-opcode-table/opcode-dispatch_test.go) lists the
    file of each group. The core is
-   [core-opcode-dispatch.go](../t5-cx-library-core/core-opcode-dispatch.go).
+   [core-opcode-dispatch.go](../t2-cx-built-in-package-registration-of-minimum-packages/core-opcode-dispatch.go).
 
    ```go
    case 1081:
@@ -108,21 +108,21 @@ Do the steps in this order and run the test after each one.
 ## Files of some opcodes
 
 - **An opcode the vm runs.** Without this the program runs on the old loop. Add the image
-  opcode to [cx-ir-opcode.go](../t2-cx-runtime-ir/cx-ir-opcode.go) and
-  [opcode-name-table.go](../t2-cx-runtime-ir/opcode-name-table.go), its row to
-  [lower-opcode-table.go](../t4-cx-compiler-lower/lower-opcode-table.go) and its case to
-  [machine-loop.go](../t3-cx-runtime-vm/machine-loop.go).
+  opcode to [cx-ir-opcode.go](../t2-cx-runtime-compiled-program/cx-ir-opcode.go) and
+  [opcode-name-table.go](../t2-cx-runtime-compiled-program/opcode-name-table.go), its row to
+  [lower-opcode-table.go](../t2-cx-compiler-syntax-tree-to-compiled-program/lower-opcode-table.go) and its case to
+  [machine-loop.go](../t2-cx-runtime-compiled-program-virtual-machine/machine-loop.go).
 - **A scalar opcode of the LLVM target.** Add its row to
-  [llvm-opcode-facts.go](../t3-cx-compiler-llvm/llvm-opcode-facts.go) and its runtime
+  [llvm-opcode-facts.go](../t2-cx-compiler-compiled-program-to-llvm/llvm-opcode-facts.go) and its runtime
   function to `runtime.c.txt`. A new operation also goes into
-  `scalarOperationNameParts` of the test. `go test ./t3-cx-compiler-llvm` compares the rows.
+  `scalarOperationNameParts` of the test. `go test ./t2-cx-compiler-compiled-program-to-llvm` compares the rows.
 - **A command of the CX host ABI.** [CxHostAbi.md](CxHostAbi.md) lists the files of the
-  command struct. `go test ./t1-cx-core-cxabi` compares them.
+  command struct. `go test ./t0-cx-runtime-abi-between-program-and-host` compares them.
 - **A library that `--enable` names.** When the group has other opcodes too, add the
   opcode to `opcodeLibraryAssignmentTable` in
-  [opcode-signature.go](../t1-cx-core-opcodetable/opcode-signature.go).
+  [opcode-signature.go](../t1-cx-compiler-opcode-table/opcode-signature.go).
 - **A new handler package.** Add its group to
-  [opcode-group.go](../t1-cx-core-opcodetable/opcode-group.go), its switch file, a call of the
+  [opcode-group.go](../t1-cx-compiler-opcode-table/opcode-group.go), its switch file, a call of the
   switch, and its rows in `opcodeGroupByGoPackage` and `opcodeDispatchFiles` of the
   test. A build tag needs a second file with the opposite tag, as
   `cipher-opcode-dispatch_nocipher.go`, and a pair of `opcode-group-*-linked.go` files.
@@ -131,9 +131,9 @@ Do the steps in this order and run the test after each one.
 
 `osproc.CommandExecuteWithJoinedOutput` and `cxshell.ShellScriptExecute` are called through
 `LibraryCall`. Such a function has its number in `LibraryFunctionLifecycleTable`, its row in
-[library-function-definitions.go](../t1-cx-core-opcodetable/library-function-definitions.go),
+[library-function-definitions.go](../t1-cx-compiler-opcode-table/library-function-definitions.go),
 its signature in
-[library-function-signatures.go](../t1-cx-core-opcodetable/library-function-signatures.go),
+[library-function-signatures.go](../t1-cx-compiler-opcode-table/library-function-signatures.go),
 its name in `BuiltinFunctionNameTable` and a case in the switch of its library. The same
 test compares them.
 
