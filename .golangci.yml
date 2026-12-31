@@ -102,8 +102,6 @@ linters:
       # linter. Fixing a file removes its rule, and the list only shrinks.
       - path: ^tests/benchmarks/compare-expected_test\.go$
         linters: [errcheck]
-      - path: ^t0-cx-compiler-compression/codec-compress_test\.go$
-        linters: [errcheck]
       - path: ^t0-cx-core-valuetypes/type-definition-read\.go$
         linters: [unconvert, unparam]
       - path: ^t0-cx-host-sourceargs/source-argument-parse\.go$
@@ -240,12 +238,6 @@ linters:
         linters: [staticcheck]
       - path: ^t5-cx-compiler-fullparsing/tokenize-name-value\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t7-cx-compiler-astapi/argument-add\.go$
-        linters: [unconvert]
-      - path: ^t7-cx-compiler-astapi/argument-add_test\.go$
-        linters: [errcheck]
-      - path: ^t7-cx-compiler-astapi/function-add-remove\.go$
-        linters: [unconvert]
       - path: ^t6-cx-compiler-parsing/preliminary-stage\.go$
         linters: [errcheck]
       # The bindings name the Go type of each input and bind what Go has, also MD5 and Title.

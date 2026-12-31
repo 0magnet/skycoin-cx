@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	"github.com/skycoin/skycoin-cx/t7-cx-compiler-astapi"
 )
 
 // sampleProgramWithPackages is the sample program plus packages that each
@@ -18,13 +17,9 @@ func sampleProgramWithPackages(t *testing.T) *ast.CXProgram {
 	for _, pkg := range []ast.CXNameText{"alpha", "beta", "gamma", "delta"} {
 		// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 		// Now an arena insert, site S0050.
-		if err := astapi.EmptyPackageAdd(prgrm, pkg); err != nil {
-			t.Fatal(err)
-		}
+		added := samplePackageAdd(t, prgrm, pkg)
 		for _, fn := range []ast.CXNameText{"one", "two", "three"} {
-			if err := astapi.PackageEmptyFunctionAdd(prgrm, pkg, pkg+"_"+fn); err != nil {
-				t.Fatal(err)
-			}
+			sampleFunctionAdd(prgrm, added, pkg+"_"+fn)
 		}
 	}
 	return prgrm

@@ -88,7 +88,7 @@ A new area takes the next free block and is added here in the same change.
 | 2000 - 2999 | Paths and the working directory | `PathError` | `t0-cx-library-driver/t1-cx-core-sandbox` | planned |
 | 3000 - 3999 | Networking | `NetworkingError` | `t4-cx-library-netopcodes` | planned |
 | 4000 - 5999 | none, the package store and package loader these blocks were for are removed | | | free |
-| 6000 - 6999 | LZ4 compression | `LZ4CodecError` | `t0-cx-compiler-compression` | planned |
+| 6000 - 6999 | none, the package of the LZ4 codec this block was for is removed | | | free |
 | 7000 - 7999 | Compiler | `CompileErrorRecord`, held as a list | `t3-cx-core-ast` | exists |
 | 8000 - 8999 | Program table lookups | `CXProgramLookupError` | `t3-cx-core-ast` | exists |
 | 9000 - 9999 | Host command decoding | `HostCommandDecodeErrorCode` | `t0-cx-core-hostcommand` | exists |

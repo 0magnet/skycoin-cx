@@ -89,13 +89,6 @@ github.com/mattn/go-isatty
 # github.com/mattn/go-runewidth v0.0.34
 ## explicit; go 1.23
 github.com/mattn/go-runewidth
-# github.com/pierrec/lz4/v4 v4.1.35
-## explicit; go 1.22
-github.com/pierrec/lz4/v4
-github.com/pierrec/lz4/v4/internal/lz4block
-github.com/pierrec/lz4/v4/internal/lz4errors
-github.com/pierrec/lz4/v4/internal/lz4stream
-github.com/pierrec/lz4/v4/internal/xxh32
 # github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 ## explicit
 github.com/skycoin/gltext

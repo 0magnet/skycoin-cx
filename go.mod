@@ -10,7 +10,6 @@ require (
 	github.com/ivanpirog/coloredcobra v1.0.2-0.20261108023330-9f19e1d2ab67
 	github.com/klauspost/compress v1.20.5
 	github.com/madelynnblue/go-dsp v1.0.0
-	github.com/pierrec/lz4/v4 v4.1.35
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5
 	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261230033146-e73931b1deff

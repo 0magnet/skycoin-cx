@@ -42,7 +42,7 @@ Counts are files, not rows.
 
 | Repo | Path | Files | Action | Now in | Reason |
 |---|---|---:|---|---|---|
-| cx | `cx/astapi/` | 10 | keep | `t7-cx-compiler-astapi` | Programmatic AST construction, used by the generator and tests |
+| cx | `cx/astapi/` | 10 | deleted | `t7-cx-compiler-astapi` | Programmatic AST construction, used by the generator and tests |
 | cx | `cx/generator/` | 2 | keep | `t8-cx-tools-programgenerator` | Random program generator for the serializer tests |
 | cx | `cxparser/actions/` | 16 | keep | `t4-cx-compiler-astbuild` | Semantic actions called from the grammars |
 | cx | `cxparser/cxparsing/` | 3 | keep | `t6-cx-compiler-parsing` | Driver for the parse passes, gained SourceStringsParse |

@@ -114,7 +114,6 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t0-cxhash` | `t0-cx-core-digest` | `digest` | the BLAKE3-256 digest of CX |
 | `t0-cxtestrunner` | `t0-cx-tools-testrunner` | `testrunner` | the runner of the CX program tests |
 | `t0-ifacecheck` | `t0-cx-tools-interfacecheck` | `main` | the interface embedding check |
-| `t0-lz4codec` | `t0-cx-compiler-compression` | `compression` | the LZ4 block codec of serialized programs |
 | `t0-packages` | `t0-cx-core-syspackages` | `syspackages` | the built-in sys/ packages |
 | `t0-plbolt` | `t0-cx-tools-packagestore` | `packagestore` | the bolt store of the package loader |
 | `t0-textsections` | `t0-cx-core-textsections` | `textsections` | the CX text form of stored files |
@@ -148,7 +147,6 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t7-init` | `t6-cx-library-registry` | `libraries` | registers the libraries of a program |
 | `t8-cxparsingcompletor` | `t5-cx-compiler-fullparsing` | `fullparsing` | the parser of function bodies |
 | `t8-typechecker` | `t7-cx-tools-typechecker` | `typechecker` | the type checker |
-| `t9-astapi` | `t7-cx-compiler-astapi` | `astapi` | the AST editing API |
 | `t9-cxparsing` | `t6-cx-compiler-parsing` | `parsing` | the parse driver |
 | `t9-token-fuzzer` | `t6-cx-tools-tokenfuzzer` | `main` | the token fuzzer |
 | `t10-cxrepl` | `t7-cx-command-repl` | `repl` | the REPL |

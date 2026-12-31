@@ -134,9 +134,6 @@ t1-cx-core-opcodetable/opcode-lifecycle-table.go|constant||OpcodeFileWriteStr
 # The Go functions and methods from before the check of rule R29, that Fof and
 # Fon are ends of file names. Each package gets new names in a pull request of
 # its own, and its lines leave this list then.
-t0-cx-compiler-compression/lz4-block-codec.go|method|Lz4BlockCodec|Lz4BlockCodecBuffersAllocateFon
-t0-cx-compiler-compression/lz4-block-codec.go|method|Lz4BlockCodec|SerializedBytesCompressFon
-t0-cx-compiler-compression/lz4-block-codec.go|method|Lz4BlockCodec|SerializedBytesDecompressFon
 t0-cx-core-hostcommand/host-command-class.go|function||HostCommandClassNameReadFof
 t0-cx-core-hostcommand/host-command-executor.go|function||HostCommandDirectoryEntriesReadMakeFof
 t0-cx-core-hostcommand/host-command-executor.go|function||HostCommandDirectoryTreeCreateMakeFof
@@ -697,12 +694,6 @@ t7-cx-command-embedding/cx-source-compiler-in-go.go|method|CxSourceCompilerInGo|
 t7-cx-command-embedding/program-compile.go|function||CxAstWithPackagesMakeFof
 t7-cx-command-embedding/program-compile.go|function||CxSourcesIntoCxAstCompileFon
 t7-cx-command-embedding/program-compile.go|function||LibrariesConstantTableMakeFof
-t7-cx-compiler-astapi/argument-add.go|function||ExpressionInputOfBasicTypeAddFon
-t7-cx-compiler-astapi/argument-add.go|function||ExpressionOutputOfBasicTypeAddFon
-t7-cx-compiler-astapi/expression-add-remove.go|function||FunctionBuiltinExpressionAddFon
-t7-cx-compiler-astapi/expression-add-remove.go|function||FunctionBuiltinExpressionAtIndexAddFon
-t7-cx-compiler-astapi/function-add-remove.go|function||FunctionInputOfBasicTypeAddFon
-t7-cx-compiler-astapi/function-add-remove.go|function||FunctionOutputOfBasicTypeAddFon
 t7-cx-command-repl/repl-eval.go|function||CxSourceInReplExecuteFon
 t7-cx-command-repl/repl-eval.go|function||StandardInputInReplExecuteFon
 t7-cx-command-repl/repl-session.go|function||CxSourceFilesOfReplSetFon

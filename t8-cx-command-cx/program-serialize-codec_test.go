@@ -2,64 +2,47 @@ package cx
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
+	"compress/flate"
 	"errors"
-	"os"
+	"io"
 	"testing"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-compiler-compression"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
-// newProgramCodec sizes a codec for the sample programs, whose whole memory
-// is about 3 MiB.
-func newProgramCodec(t *testing.T) *compression.Lz4BlockCodec {
-	t.Helper()
-	c := &compression.Lz4BlockCodec{}
-	if err := c.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 8 << 20, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: 8 << 20}); err != nil {
-		t.Fatal(err)
+// programFlateCodec compresses serialized programs with DEFLATE. Every call fails with
+// programFlateCodecError when that is set.
+type programFlateCodec struct{ programFlateCodecError error }
+
+func (codec programFlateCodec) SerializedBytesCompressFon(src []byte) ([]byte, error) {
+	if codec.programFlateCodecError != nil {
+		return nil, codec.programFlateCodecError
 	}
-	t.Cleanup(func() {
-		if err := c.Close(); err != nil {
-			t.Error(err)
-		}
-	})
-	return c
+	var compressed bytes.Buffer
+	w, err := flate.NewWriter(&compressed, flate.BestSpeed)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := w.Write(src); err != nil {
+		return nil, err
+	}
+	if err := w.Close(); err != nil {
+		return nil, err
+	}
+	return compressed.Bytes(), nil
 }
 
-// testdata/program.lz4 is CXProgramSerialize output from before the codec
-// existed. Serialization has changed since, so the check is that
-// the codec maps those bytes to the same plain bytes and back to the same
-// compressed bytes.
-func TestFunctionalCompressionLZ4ProgramGolden(t *testing.T) {
-	const sum = "5483f24fe2bdb73e2df1284734418950fb1410c3ddd104f8aa6b56c36d6f35bf"
-	c := newProgramCodec(t)
-	want, err := os.ReadFile("testdata/program.lz4")
-	if err != nil {
-		t.Fatal(err)
+func (codec programFlateCodec) SerializedBytesDecompressFon(src []byte) ([]byte, error) {
+	if codec.programFlateCodecError != nil {
+		return nil, codec.programFlateCodecError
 	}
-	plain, err := c.SerializedBytesDecompressFon(want)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if h := sha256.Sum256(plain); hex.EncodeToString(h[:]) != sum {
-		t.Fatal("decompressed bytes differ from the old output")
-	}
-	plain = append([]byte(nil), plain...)
-	got, err := c.SerializedBytesCompressFon(plain)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(got, want) {
-		t.Fatal("compressed bytes differ from the old output")
-	}
+	return io.ReadAll(flate.NewReader(bytes.NewReader(src)))
 }
 
-// SerializedSizesOf used to read the section offsets out of the LZ4 output.
+// SerializedSizesOf used to read the section offsets out of the compressed output.
 // See #80.
 func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
-	c := newProgramCodec(t)
+	c := programFlateCodec{}
 	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, c)
 	if err != nil {
@@ -90,7 +73,7 @@ func TestFunctionalSerializeDebugInfoCompressed(t *testing.T) {
 
 // Deserialize ignored the decoder error. See #80.
 func TestFunctionalDeserializeCompressed(t *testing.T) {
-	c := newProgramCodec(t)
+	c := programFlateCodec{}
 	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
 	b, err := ast.CXProgramSerialize(prgrm, false, c)
 	if err != nil {
@@ -117,31 +100,17 @@ func TestFunctionalDeserializeCompressed(t *testing.T) {
 	}
 }
 
-// A codec that is not initialized or is closed is an error, not a panic.
-func TestFunctionalSerializeCodecMisuse(t *testing.T) {
+// The error of the codec reaches the caller.
+func TestFunctionalSerializeCodecError(t *testing.T) {
 	prgrm := sampleProgramWithRandomExpressionsMake(t, false)
-	closed := &compression.Lz4BlockCodec{}
-	if err := closed.Lz4BlockCodecBuffersAllocateFon(compression.Lz4BlockCodecSizeLimits{Lz4BlockCodecSizeLimitsInputMaximumInBytes: 1, Lz4BlockCodecSizeLimitsOutputMaximumInBytes: 1}); err != nil {
-		t.Fatal(err)
+	codec := programFlateCodec{programFlateCodecError: errors.New("the codec failed")}
+	if _, err := ast.CXProgramSerialize(prgrm, false, codec); !errors.Is(err, codec.programFlateCodecError) {
+		t.Errorf("CXProgramSerialize: got %v, want %v", err, codec.programFlateCodecError)
 	}
-	if err := closed.Close(); err != nil {
-		t.Fatal(err)
-	}
-	for name, tc := range map[string]struct {
-		c    *compression.Lz4BlockCodec
-		want error
-	}{
-		"before Init": {&compression.Lz4BlockCodec{}, compression.ErrNotInitialized},
-		"after Close": {closed, compression.ErrClosed},
-	} {
-		if _, err := ast.CXProgramSerialize(prgrm, false, tc.c); !errors.Is(err, tc.want) {
-			t.Errorf("%s: SerializeCXProgram: got %v, want %v", name, err, tc.want)
-		}
-		// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
-		// Now a constructor call, site S0018.
-		if _, err := ast.Deserialize([]byte{0}, tc.c); !errors.Is(err, tc.want) {
-			t.Errorf("%s: Deserialize: got %v, want %v", name, err, tc.want)
-		}
+	// OBJMODEL: state.CXProgramMng.CXProgramCreate(), phase 4 #371.
+	// Now a constructor call, site S0018.
+	if _, err := ast.Deserialize([]byte{0}, codec); !errors.Is(err, codec.programFlateCodecError) {
+		t.Errorf("Deserialize: got %v, want %v", err, codec.programFlateCodecError)
 	}
 }
 

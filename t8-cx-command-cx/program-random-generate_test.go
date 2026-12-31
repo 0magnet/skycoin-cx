@@ -13,7 +13,6 @@ import (
 	stringpool "github.com/skycoin/skycoin-cx/t2-cx-core-stringpool"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"
-	"github.com/skycoin/skycoin-cx/t7-cx-compiler-astapi"
 )
 
 // RandomExpressionsGenerate appends random expressions built from fns to
@@ -299,25 +298,7 @@ func sampleCxAstMake(t *testing.T, withLiteral bool) *ast.CXProgram {
 
 	// OBJMODEL: state.CXPackageMng.CXPackageCreate(), phase 4 #361.
 	// Now an arena insert, site S0047.
-	err := astapi.EmptyPackageAdd(cxProgram, "main")
-	if err != nil {
-		t.Errorf("want no error, got %v", err)
-	}
-
-	err = astapi.PackageEmptyFunctionAdd(cxProgram, "main", "TestFunction")
-	if err != nil {
-		t.Errorf("want no error, got %v", err)
-	}
-
-	err = astapi.FunctionInputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "inputOne", valuetypes.CxTypeCode(valuetypes.CxTypeCodeI32))
-	if err != nil {
-		t.Errorf("want no error, got %v", err)
-	}
-
-	err = astapi.FunctionOutputOfBasicTypeAddFon(cxProgram, "main", "TestFunction", "outputOne", valuetypes.CxTypeCode(valuetypes.CxTypeCodeI32))
-	if err != nil {
-		t.Errorf("want no error, got %v", err)
-	}
+	sampleMainPackageAdd(t, cxProgram)
 	functionSetNames := []opcodetable.CXBuiltinName{"i32.add", "i32.mul", "i32.sub", "i32.eq", "i32.uneq", "i32.gt", "i32.gteq", "i32.lt", "i32.lteq", "bool.not", "bool.or", "bool.and", "bool.uneq", "bool.eq", "i32.neg", "i32.abs", "i32.bitand", "i32.bitor", "i32.bitxor", "i32.bitclear", "i32.bitshl", "i32.bitshr", "i32.max", "i32.min", "i32.rand"}
 	fns := FunctionSetGet(cxProgram, functionSetNames)
 
@@ -329,11 +310,7 @@ func sampleCxAstMake(t *testing.T, withLiteral bool) *ast.CXProgram {
 		buf := new(bytes.Buffer)
 		var literalInt int32 = 5
 		binary.Write(buf, binary.LittleEndian, literalInt)
-		err = astapi.ExpressionLiteralInputAdd(cxProgram, "main", "TestFunction", buf.Bytes(), valuetypes.CxTypeCodeI32, 2)
-		if err != nil {
-			t.Errorf("want no error, got %v", err)
-		}
-
+		sampleLiteralInputAdd(t, cxProgram, pkg, fn, buf.Bytes(), 2)
 	}
 
 	cxProgram.ProgramPrint()
