@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // TaskStartRequest is the program a task runs and its sandbox.

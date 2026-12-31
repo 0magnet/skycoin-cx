@@ -11,8 +11,6 @@
 # program. Compiler and runtime packages do not import operating system access or
 # built-in packages. package-tiers-allowed.txt lists the imports that break this.
 # The packages of the two nested Go modules sit at <module>/<folder>/<file>.go.
-# An import of a published module version whose folders have names of before
-# 2026-12-31 is not checked.
 # A folder of tests/ may hold Go files, which are all tests and have no tier.
 M=$(go list -m)
 FILES=t0-cx-runtime-file-system-go-module
@@ -32,7 +30,7 @@ tiers_check() {
 	END {
 		while ((getline l < E) > 0) {
 			split(l, a, " "); from = systemof(a[1]); to = systemof(a[2]); imports[a[1]] = 1
-			if (to == "") continue
+			if (to == "") { report("import of a folder that is not t<0 to 3>-cx-<system>-<subject>: " l); continue }
 			n++
 			if (tier(a[1]) == 0) { fault = "import by a t0 package: " l }
 			else if (tier(a[1]) < tier(a[2])) { fault = "import of a higher tier: " l }

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
 )
 
 // TestMain makes the test binary the child of its own tasks, as the cxos
@@ -50,9 +50,9 @@ import "sys/os"
 func main() {
 	var f i32
 	var ok bool
-	f = os.OpenReadWrite("note.bin")
-	ok = os.WriteUI32(f, 10U)
-	ok = os.WriteUI32(f, 20U)
+	f = os.FileOpenWithReadWriteAccess("note.bin")
+	ok = os.FileDescriptorWriteUi32(f, 10U)
+	ok = os.FileDescriptorWriteUi32(f, 20U)
 	printf("written %v\n", ok)
 	var count i64
 	for true {
@@ -218,7 +218,7 @@ func TestFunctionalTaskServerMemoryFileStatus(t *testing.T) {
 // The os backing writes in the folder the caller gives.
 func TestFunctionalTaskServerOsSandbox(t *testing.T) {
 	server := taskTestServerNew(t)
-	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tvar ok bool\n\tf = os.OpenReadWrite(\"out.bin\")\n\tok = os.WriteUI32(f, 7U)\n\tok = os.Close(f)\n}\n"
+	source := "package main\n\nimport \"sys/os\"\n\nfunc main() {\n\tvar f i32\n\tvar ok bool\n\tf = os.FileOpenWithReadWriteAccess(\"out.bin\")\n\tok = os.FileDescriptorWriteUi32(f, 7U)\n\tok = os.FileDescriptorClose(f)\n}\n"
 	sandboxDirectory := t.TempDir()
 	started, err := server.TaskStart(TaskStartRequest{
 		TaskStartRequestSourcePathTexts:       []string{taskTestProgramWrite(t, "os.cx", source)},

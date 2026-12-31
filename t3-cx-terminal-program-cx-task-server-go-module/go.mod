@@ -3,8 +3,8 @@ module github.com/skycoin/skycoin-cx/t3-cx-terminal-program-cx-task-server-go-mo
 go 1.27.5
 
 require (
-	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261228210521-969411f42ba5
-	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261228210521-969411f42ba5
+	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261231201413-a412df00b46b
+	github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module v0.0.0-20261231194146-f8864ed36eb1
 )
 
 require (

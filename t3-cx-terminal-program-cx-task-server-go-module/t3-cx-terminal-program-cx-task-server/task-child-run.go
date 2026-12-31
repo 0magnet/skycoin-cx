@@ -7,10 +7,10 @@ import (
 	"os"
 	"time"
 
-	hostpath "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
-	sandboxfiles "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
-	cx "github.com/skycoin/skycoin-cx/t8-cx-command-cx"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
+	sandboxfiles "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t2-cx-operating-system-access-file-system-on-disk-or-in-browser"
+	cx "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-cx-command-line"
 )
 
 // TaskChildCommandWord is the first argument of the child of a task.
@@ -81,11 +81,11 @@ func TaskChildRun(arguments []string) (code int, child bool) {
 			}
 		}
 	}()
-	code = cx.ProgramRun(arguments[3:], cx.ProgramRunOptions{
-		ProgramRunOptionsStdoutWriter: childOutputStream{childOutputStreamEvents: events, childOutputStreamKindName: childEventKindStdout},
-		ProgramRunOptionsStderrWriter: childOutputStream{childOutputStreamEvents: events, childOutputStreamKindName: childEventKindStderr},
-		ProgramRunOptionsStopContext:  stopContext,
-		ProgramRunOptionsFileSystem:   watched,
+	code = cx.SourceFilesExecuteFon(arguments[3:], cx.SourceFilesExecuteOptions{
+		SourceFilesExecuteOptionsStdoutWriter: childOutputStream{childOutputStreamEvents: events, childOutputStreamKindName: childEventKindStdout},
+		SourceFilesExecuteOptionsStderrWriter: childOutputStream{childOutputStreamEvents: events, childOutputStreamKindName: childEventKindStderr},
+		SourceFilesExecuteOptionsStopContext:  stopContext,
+		SourceFilesExecuteOptionsFileSystem:   watched,
 	})
 	close(reportEnd)
 	<-reportDone

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
+	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
 )
 
 // taskRecord is a task of a TaskServer: its child and what the child told
