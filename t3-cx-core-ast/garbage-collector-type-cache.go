@@ -3,16 +3,15 @@ package ast
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	gc "github.com/skycoin/skycoin-cx/t2-cx-core-gc"
 )
 
 // gcTypeCache returns the GCTypeCache of prgrm.
 func gcTypeCache(prgrm *CXProgram) *GCTypeCache {
 	if prgrm.Heap.Types == nil {
 		prgrm.Heap.Types = &GCTypeCache{
-			GCTypeCacheStructs: map[*CXStruct]*gc.ReferenceLayout{},
+			GCTypeCacheStructs: map[*CXStruct]*ReferenceLayout{},
 			GCTypeCacheFrames:  map[*CXFunction]*GCFrameRoots{},
-			GCTypeCacheStrType: &gc.ReferenceLayout{ReferenceLayoutTypeKind: gc.ReferenceLayoutTypeKindText},
+			GCTypeCacheStrType: &ReferenceLayout{ReferenceLayoutTypeKind: ReferenceLayoutTypeKindText},
 		}
 	}
 	return prgrm.Heap.Types
@@ -84,7 +83,7 @@ func SignatureGCDeclaration(prgrm *CXProgram, sig *CXTypeSignature) ([]int, valu
 // GCTypeOf returns the Type of a value of declaration specifiers specs,
 // innermost first, base type typ or struct strct, and the lengths of its
 // arrays and slices, outermost first. A slice may or may not have a length.
-func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.CxTypeCode, strct *CXStruct, lengths []valuetypes.CxMemoryAddress) *gc.ReferenceLayout {
+func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.CxTypeCode, strct *CXStruct, lengths []valuetypes.CxMemoryAddress) *ReferenceLayout {
 	cache := gcTypeCache(prgrm)
 	if len(specs) == 0 {
 		return cache.gcBaseType(prgrm, typ, strct)
@@ -92,14 +91,14 @@ func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.CxTypeCode, strct *C
 	inner := specs[:len(specs)-1]
 	switch specs[len(specs)-1] {
 	case opcodetable.DeclarationPointer:
-		return gcTypeAdd(prgrm, &gc.ReferenceLayout{ReferenceLayoutTypeKind: gc.ReferenceLayoutTypeKindPointer, ReferenceLayoutElement: GCTypeOf(prgrm, inner, typ, strct, lengths)})
+		return gcTypeAdd(prgrm, &ReferenceLayout{ReferenceLayoutTypeKind: ReferenceLayoutTypeKindPointer, ReferenceLayoutElement: GCTypeOf(prgrm, inner, typ, strct, lengths)})
 	case opcodetable.DeclarationSlice:
 		if len(lengths) > gcArrayCount(inner) {
 			lengths = lengths[1:]
 		}
 		// The element size of a slice without references is for the heap
 		// check of a loaded program, see deserializeHeapCheck.
-		slice := &gc.ReferenceLayout{ReferenceLayoutTypeKind: gc.ReferenceLayoutTypeKindSlice, ReferenceLayoutElement: GCTypeOf(prgrm, inner, typ, strct, lengths)}
+		slice := &ReferenceLayout{ReferenceLayoutTypeKind: ReferenceLayoutTypeKindSlice, ReferenceLayoutElement: GCTypeOf(prgrm, inner, typ, strct, lengths)}
 		slice.ReferenceLayoutElementSizeBytes = gcValueSize(prgrm, inner, typ, strct, lengths)
 		return gcTypeAdd(prgrm, slice)
 	case opcodetable.DeclarationArray:
@@ -110,7 +109,7 @@ func GCTypeOf(prgrm *CXProgram, specs []int, typ valuetypes.CxTypeCode, strct *C
 		if elem == nil {
 			return nil
 		}
-		return &gc.ReferenceLayout{ReferenceLayoutTypeKind: gc.ReferenceLayoutTypeKindArray, ReferenceLayoutElement: elem, ReferenceLayoutElementCount: lengths[0], ReferenceLayoutElementSizeBytes: gcValueSize(prgrm, inner, typ, strct, lengths[1:])}
+		return &ReferenceLayout{ReferenceLayoutTypeKind: ReferenceLayoutTypeKindArray, ReferenceLayoutElement: elem, ReferenceLayoutElementCount: lengths[0], ReferenceLayoutElementSizeBytes: gcValueSize(prgrm, inner, typ, strct, lengths[1:])}
 	case opcodetable.DeclarationBasic, opcodetable.DeclarationStruct:
 		return cache.gcBaseType(prgrm, typ, strct)
 	}
@@ -151,16 +150,16 @@ func gcValueSize(prgrm *CXProgram, specs []int, typ valuetypes.CxTypeCode, strct
 // gcFrameRoots returns the roots of the frame of fn. GarbageCollectorPrepare
 // builds them before the run, so a collection builds them only for a
 // function the affordance opcodes changed, a boundary.
-func gcFrameRoots(prgrm *CXProgram, fn *CXFunction) []gc.CollectionRoot {
+func gcFrameRoots(prgrm *CXProgram, fn *CXFunction) []CollectionRoot {
 	cache := gcTypeCache(prgrm)
 	count := len(fn.ListOfSlots) + len(fn.ListOfPointers)
 	if frame := cache.GCTypeCacheFrames[fn]; frame != nil && frame.GCFrameRootsCount == count {
 		return frame.GCFrameRootsRoots
 	}
 	frame := &GCFrameRoots{GCFrameRootsCount: count}
-	add := func(offset, inner valuetypes.CxMemoryAddress, t *gc.ReferenceLayout) {
+	add := func(offset, inner valuetypes.CxMemoryAddress, t *ReferenceLayout) {
 		if t != nil {
-			frame.GCFrameRootsRoots = append(frame.GCFrameRootsRoots, gc.CollectionRoot{CollectionRootOffset: offset, CollectionRootInner: inner, CollectionRootType: t})
+			frame.GCFrameRootsRoots = append(frame.GCFrameRootsRoots, CollectionRoot{CollectionRootOffset: offset, CollectionRootInner: inner, CollectionRootType: t})
 		}
 	}
 	for _, slot := range fn.ListOfSlots {
@@ -186,7 +185,7 @@ func gcFrameRoots(prgrm *CXProgram, fn *CXFunction) []gc.CollectionRoot {
 
 // gcGlobalRoots returns the roots of the globals of prgrm, at their
 // addresses. GarbageCollectorPrepare builds them before the run.
-func gcGlobalRoots(prgrm *CXProgram) []gc.CollectionRoot {
+func gcGlobalRoots(prgrm *CXProgram) []CollectionRoot {
 	cache := gcTypeCache(prgrm)
 	var count int
 	for _, pkgIdx := range prgrm.Packages {
@@ -199,7 +198,7 @@ func gcGlobalRoots(prgrm *CXProgram) []gc.CollectionRoot {
 	if count == cache.GCTypeCacheGlobalCount && cache.GCTypeCacheGlobals != nil {
 		return cache.GCTypeCacheGlobals
 	}
-	roots := []gc.CollectionRoot{}
+	roots := []CollectionRoot{}
 	for _, pkgIdx := range prgrm.Packages {
 		pkg, err := prgrm.PackageFromArrayGet(pkgIdx)
 		if err != nil {
@@ -213,7 +212,7 @@ func gcGlobalRoots(prgrm *CXProgram) []gc.CollectionRoot {
 			}
 			specs, typ, strct, lengths := SignatureGCDeclaration(prgrm, sig)
 			if t := GCTypeOf(prgrm, specs, typ, strct, lengths); t != nil {
-				roots = append(roots, gc.CollectionRoot{CollectionRootOffset: offset, CollectionRootType: t})
+				roots = append(roots, CollectionRoot{CollectionRootOffset: offset, CollectionRootType: t})
 			}
 		}
 	}
@@ -223,9 +222,9 @@ func gcGlobalRoots(prgrm *CXProgram) []gc.CollectionRoot {
 
 // gcTypeAdd gives the pointer or slice type t its index in the collector
 // scratch when it refers to anything, and returns it.
-func gcTypeAdd(prgrm *CXProgram, t *gc.ReferenceLayout) *gc.ReferenceLayout {
+func gcTypeAdd(prgrm *CXProgram, t *ReferenceLayout) *ReferenceLayout {
 	if t.ReferenceLayoutElement != nil {
-		gc.CollectionScratchMemoryTypeAddFon(&prgrm.Heap.Collector, t)
+		CollectionScratchMemoryTypeAddFon(&prgrm.Heap.Collector, t)
 	}
 	return t
 }

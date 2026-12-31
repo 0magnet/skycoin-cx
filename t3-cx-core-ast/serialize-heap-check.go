@@ -3,7 +3,6 @@ package ast
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	gc "github.com/skycoin/skycoin-cx/t2-cx-core-gc"
 )
 
 // deserializeHeapCheck fails decoder when the heap objects of the loaded
@@ -71,18 +70,18 @@ func (check *serializeHeapCheck) objectsCheck(heapStartsAt valuetypes.CxMemoryAd
 }
 
 // valueCheck checks the references of the value of Type t at address.
-func (check *serializeHeapCheck) valueCheck(address valuetypes.CxMemoryAddress, t *gc.ReferenceLayout) {
+func (check *serializeHeapCheck) valueCheck(address valuetypes.CxMemoryAddress, t *ReferenceLayout) {
 	if t == nil || check.decoder.serializeDecoderError != nil {
 		return
 	}
 	switch t.ReferenceLayoutTypeKind {
-	case gc.ReferenceLayoutTypeKindPointer, gc.ReferenceLayoutTypeKindSlice, gc.ReferenceLayoutTypeKindText:
+	case ReferenceLayoutTypeKindPointer, ReferenceLayoutTypeKindSlice, ReferenceLayoutTypeKindText:
 		check.referenceCheck(address, t)
-	case gc.ReferenceLayoutTypeKindArray:
+	case ReferenceLayoutTypeKindArray:
 		for i := valuetypes.CxMemoryAddress(0); i < t.ReferenceLayoutElementCount; i++ {
 			check.valueCheck(address+i*t.ReferenceLayoutElementSizeBytes, t.ReferenceLayoutElement)
 		}
-	case gc.ReferenceLayoutTypeKindStruct:
+	case ReferenceLayoutTypeKindStruct:
 		for _, field := range t.ReferenceLayoutFields {
 			check.valueCheck(address+field.ReferenceLayoutFieldOffset, field.ReferenceLayoutFieldType)
 		}
@@ -91,7 +90,7 @@ func (check *serializeHeapCheck) valueCheck(address valuetypes.CxMemoryAddress, 
 
 // referenceCheck checks the pointer, slice or str at slot and what it
 // leads to. Nil is 0, and a slot read before is not read again.
-func (check *serializeHeapCheck) referenceCheck(slot valuetypes.CxMemoryAddress, t *gc.ReferenceLayout) {
+func (check *serializeHeapCheck) referenceCheck(slot valuetypes.CxMemoryAddress, t *ReferenceLayout) {
 	if !check.fits(slot, valuetypes.PointerSizeBytes) {
 		check.fail(slot)
 		return
@@ -104,7 +103,7 @@ func (check *serializeHeapCheck) referenceCheck(slot valuetypes.CxMemoryAddress,
 	if pointer == 0 {
 		return
 	}
-	if t.ReferenceLayoutTypeKind == gc.ReferenceLayoutTypeKindPointer {
+	if t.ReferenceLayoutTypeKind == ReferenceLayoutTypeKindPointer {
 		if !check.fits(pointer, valuetypes.ObjectHeaderSizeBytes) {
 			check.fail(slot)
 			return
@@ -121,7 +120,7 @@ func (check *serializeHeapCheck) referenceCheck(slot valuetypes.CxMemoryAddress,
 		check.fail(slot)
 		return
 	}
-	if t.ReferenceLayoutTypeKind == gc.ReferenceLayoutTypeKindText {
+	if t.ReferenceLayoutTypeKind == ReferenceLayoutTypeKindText {
 		return
 	}
 	// A slice object is its header, the capacity and length, and the

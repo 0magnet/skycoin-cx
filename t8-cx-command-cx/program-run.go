@@ -18,7 +18,6 @@ import (
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
-	"github.com/skycoin/skycoin-cx/t1-cx-host-terminalos"
 
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
@@ -33,7 +32,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t6-cx-command-programrun"
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry" // thin: only MakeProgram, RegisterPackages; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
-	"github.com/skycoin/skycoin-cx/t7-cx-command-repl" // thin: only Repl, TargetFunctionName; only user of cxrepl, could merge it here
 )
 
 // CommandExecuteFon runs the cx command with the arguments of the process.
@@ -318,7 +316,7 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 	programTerminal.ArgsSet(cxArgs)
 	if host == nil {
 		prgrm.ProgramStdinInit(os.Stdin)
-		programTerminal.ScreenSet(terminalos.ScreenNew())
+		programTerminal.ScreenSet(TerminalOsScreenMake())
 	} else {
 		stdin := host.SourceFilesExecuteOptionsStdinReader
 		if stdin == nil {
@@ -344,7 +342,7 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 	}
 
 	if options.replMode || programRunSourceMissing(sourceCode, host) {
-		repl.StandardInputInReplExecuteFon(compileState)
+		StandardInputInReplExecuteFon(compileState)
 		return valuetypes.CXSuccess
 	}
 

@@ -15,7 +15,6 @@ import (
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
-	cxabihostllmserver "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostllmserver"
 	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 	cxabihostcommandoutputfile "github.com/skycoin/skycoin-cx/t3-cx-library-cxabihostcommandoutputfile"
 	vm "github.com/skycoin/skycoin-cx/t3-cx-runtime-vm"
@@ -89,7 +88,7 @@ func llmStateRun(t *testing.T, compileState *astbuild.CxCompileState, source str
 		prgrm.ProgramLibrariesEnabled[library] = true
 		prgrm.ProgramOperationsEnabled.OpcodeSetLibraryAdd(library)
 	}
-	writer := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), executor), &firstRun)
+	writer := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxAbiHostLlmServerMakeFof(cxabihostoperatingsystem.CxAbiHostOperatingSystemMakeFof(nil, nil, nil), executor), &firstRun)
 	prgrm.ProgramRun.CxIrRunCxAbiHost = writer
 	executorName := programrun.ExecutorOld
 	if vmUsed {

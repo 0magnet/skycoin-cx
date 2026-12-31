@@ -31,7 +31,7 @@ WASM_TESTS := issue-665.cx "test-preliminary-strings-a.cx test-preliminary-strin
 
 # WASM_GO_TESTS are the Go packages whose tests make test-wasm runs as js/wasm
 # under Node.
-WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t5-cx-library-cxshellopcodes ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-cxabihostoperatingsystem ./t2-cx-host-cxabihostfilesinmemory
+WASM_GO_TESTS := ./t7-cx-command-embedding ./t2-cx-library-cxshell ./t6-cx-library-registry ./t0-cx-core-hostcommand ./t5-cx-library-fileopcodes ./t2-cx-host-cxabihostoperatingsystem ./t3-cx-host-cxabihostserver
 
 # release-archives writes one archive per RELEASE_PLATFORMS entry, and
 # SHA256SUMS, into RELEASE_DIR for the tag VERSION.

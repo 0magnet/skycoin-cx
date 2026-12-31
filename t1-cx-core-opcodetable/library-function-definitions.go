@@ -10,13 +10,13 @@ package opcodetable
 //
 // GoFunction is the Go function the switch of the old loop calls,
 // package.Function, with the package fileopcodes (t5-cx-library-fileopcodes,
-// left out by the nocxos tag) for osproc and cxshellopcodes
-// (t5-cx-library-cxshellopcodes) for cxshell. Inputs and Outputs are spelled as in
+// left out by the nocxos tag) for osproc and registry
+// (t6-cx-library-registry) for cxshell. Inputs and Outputs are spelled as in
 // OpcodeDefinitionTable. Read only.
 var LibraryFunctionDefinitionTable = [...]LibraryFunctionDefinition{
 	// library, number, name, handler, inputs, outputs
 	{LibraryCodeOsproc, 1, "osproc.CommandExecuteWithJoinedOutput", "fileopcodes.OpOsprocCommandWithJoinedOutputExecuteFon", "str i32 i32 str", "i32 i32 str"},
-	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecute", "cxshellopcodes.OpCxshellShellScriptExecuteFon", "str", "i32 str str"},
+	{LibraryCodeCxshell, 1, "cxshell.ShellScriptExecute", "registry.OpCxshellShellScriptExecuteFon", "str", "i32 str str"},
 }
 
 // LibraryFunctionDefinition is one row of LibraryFunctionDefinitionTable.

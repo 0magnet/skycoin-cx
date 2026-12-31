@@ -7,13 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t1-cx-library-osprocstate"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
 // osprocStateTestProcess starts a process that ends only when it is killed,
 // as an object of the run of prgrm.
-func osprocStateTestProcess(t *testing.T, prgrm *ast.CXProgram) (osprocstate.CommandRunGid, chan struct{}) {
+func osprocStateTestProcess(t *testing.T, prgrm *ast.CXProgram) (CommandRunGid, chan struct{}) {
 	t.Helper()
 	commandRuns := commandRunMngOf(prgrm)
 	gid := commandRuns.CommandRunCreate()
@@ -21,7 +20,7 @@ func osprocStateTestProcess(t *testing.T, prgrm *ast.CXProgram) (osprocstate.Com
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	*commandRuns.CommandRunFind(gid) = osprocstate.CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: new(error)}
+	*commandRuns.CommandRunFind(gid) = CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: new(error)}
 	go func() {
 		cmd.Wait() //nolint:errcheck // it was killed
 		close(done)

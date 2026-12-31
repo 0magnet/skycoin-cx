@@ -116,7 +116,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t0-ifacecheck` | `t0-cx-tools-interfacecheck` | `main` | the interface embedding check |
 | `t0-packages` | `t0-cx-core-syspackages` | `syspackages` | the built-in sys/ packages |
 | `t0-plbolt` | `t0-cx-tools-packagestore` | `packagestore` | the bolt store of the package loader |
-| `t0-textsections` | `t0-cx-core-textsections` | `textsections` | the CX text form of stored files |
+| `t0-textsections` | `t1-cx-core-networkbatch` | `textsections` | the CX text form of stored files |
 | `t0-types` | `t0-cx-core-valuetypes` | `valuetypes` | the CX value types, their sizes and memory form |
 | `t1-cipherstate` | `t1-cx-core-cipherstate` | `cipherstate` | the hash states of the cipher library |
 | `t1-constants` | `t1-cx-core-opcodetable` | `opcodetable` | the opcode and library tables and their constants |
@@ -133,7 +133,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t4-actions` | `t4-cx-compiler-astbuild` | `astbuild` | the parser actions that build the AST |
 | `t4-cipher` | `t4-cx-library-cipher` | `cipher` | the cipher library opcodes |
 | `t4-cxnet` | `t4-cx-library-netopcodes` | `netopcodes` | the net library opcodes |
-| `t4-cxos-core` | `t4-cx-library-osopcodes` | `osopcodes` | the time and os opcodes without a file system |
+| `t4-cxos-core` | `t5-cx-library-core` | `osopcodes` | the time and os opcodes without a file system |
 | `t4-execute` | `t4-cx-runtime-interpreter` | `interpreter` | the old loop that runs a CXProgram |
 | `t4-opcodes` | `t4-cx-runtime-opcodes` | `opcodes` | the core opcodes |
 | `t4-regexp` | `t4-cx-library-regexp` | `regexp` | the regexp library opcodes |
@@ -149,7 +149,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t8-typechecker` | `t7-cx-tools-typechecker` | `typechecker` | the type checker |
 | `t9-cxparsing` | `t6-cx-compiler-parsing` | `parsing` | the parse driver |
 | `t9-token-fuzzer` | `t6-cx-tools-tokenfuzzer` | `main` | the token fuzzer |
-| `t10-cxrepl` | `t7-cx-command-repl` | `repl` | the REPL |
+| `t10-cxrepl` | `t8-cx-command-cx` | `repl` | the REPL |
 | `t10-generator` | `t8-cx-tools-programgenerator` | `programgenerator` | the random program generator |
 | `t11-cx` | `t8-cx-command-cx` | `main` | the cx command |
 | `t4-cx-core-image` | `t4-cx-command-image` | `main` | the command that runs a vm image with no parser |
@@ -550,7 +550,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | 3 | global_variable | `handlerPackages` | `goFunctionPackages` |
 | 3 | local_variable | `librariesGenerated.dispatchFiles handler` | `goFunction` |
 
-### t2-cx-core-gc
+### t3-cx-core-ast
 
 | Step | Kind | Old | New |
 |---|---|---|---|

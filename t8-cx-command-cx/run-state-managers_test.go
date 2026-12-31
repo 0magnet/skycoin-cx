@@ -6,8 +6,8 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-cipherstate"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
-	"github.com/skycoin/skycoin-cx/t1-cx-library-osprocstate"
 	cxabihostserver "github.com/skycoin/skycoin-cx/t3-cx-host-cxabihostserver"
+	fileopcodes "github.com/skycoin/skycoin-cx/t5-cx-library-fileopcodes"
 )
 
 // runManagerTest calls one manager with a limit with gids of any type.
@@ -23,7 +23,7 @@ type runManagerTest struct {
 
 // The managers with a limit of docs/ObjectModel.md keep its rules.
 func TestFunctionalRunManagers(t *testing.T) {
-	hashStates, commandRuns := &cipherstate.HashStateMng{}, &osprocstate.CommandRunMng{}
+	hashStates, commandRuns := &cipherstate.HashStateMng{}, &fileopcodes.CommandRunMng{}
 	hostStates, connections := cxabi.CxAbiHostStateMngMake(3), cxabihostserver.CxAbiHostConnectionMngMake(2)
 	for _, manager := range []runManagerTest{
 		{
@@ -37,12 +37,12 @@ func TestFunctionalRunManagers(t *testing.T) {
 			},
 		},
 		{
-			"CommandRun", osprocstate.CommandRunGidTypeNumber, 16,
+			"CommandRun", fileopcodes.CommandRunGidTypeNumber, 16,
 			func() int64 { return int64(commandRuns.CommandRunCreate()) },
-			func(gid int64) bool { return commandRuns.CommandRunFind(osprocstate.CommandRunGid(gid)) != nil },
-			func(gid int64) bool { return commandRuns.CommandRunRemove(osprocstate.CommandRunGid(gid)) },
+			func(gid int64) bool { return commandRuns.CommandRunFind(fileopcodes.CommandRunGid(gid)) != nil },
+			func(gid int64) bool { return commandRuns.CommandRunRemove(fileopcodes.CommandRunGid(gid)) },
 			func(generation uint32, index uint32) int64 {
-				commandRuns.CommandRunMngGids[index] = osprocstate.CommandRunGidMake(generation, index)
+				commandRuns.CommandRunMngGids[index] = fileopcodes.CommandRunGidMake(generation, index)
 				return int64(commandRuns.CommandRunMngGids[index])
 			},
 		},

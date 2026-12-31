@@ -163,7 +163,7 @@ free indexes is needed.
 | Object | Limit | Package |
 | --- | --- | --- |
 | `HashState` | 64 | `t1-cx-core-cipherstate` |
-| `CommandRun` | 16 | `t1-cx-library-osprocstate` |
+| `CommandRun` | 16 | `t5-cx-library-fileopcodes` |
 | `CxAbiHostState` | from the Go program | `t1-cx-core-cxabi` |
 | `CxAbiHostConnection` | one for each agent key | `t3-cx-host-cxabihostserver` |
 

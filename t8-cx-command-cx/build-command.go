@@ -15,7 +15,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-runtime-filelog"
-	"github.com/skycoin/skycoin-cx/t1-cx-command-corearchive"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	"github.com/skycoin/skycoin-cx/t4-cx-compiler-astbuild"
@@ -29,7 +28,7 @@ const buildCommand = "build"
 
 // buildCoreName starts the file name of every core binary, see
 // buildCoreFileName.
-const buildCoreName = string(corearchive.CxRuntimeExecutableFileNamePrefix)
+const buildCoreName = string(cxRuntimeExecutableFileNamePrefix)
 
 // buildTargetTexts are the --target spellings of the codes.
 var buildTargetTexts = [...]string{
@@ -215,8 +214,8 @@ func buildOutputDefault(sources []string) (string, string) {
 // buildCoreFileName returns the file name of the core that links exactly
 // libraries, in number order: cx-core, then -<library> for each, so
 // cx-core-file-net links file and net. make build builds every one.
-func buildCoreFileName(libraries []syspackages.PackageLibraryName) corearchive.CxRuntimeExecutableArchiveFileName {
-	return corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(runtime.GOOS))
+func buildCoreFileName(libraries []syspackages.PackageLibraryName) cxRuntimeExecutableArchiveFileName {
+	return cxRuntimeExecutableFileNameOfLibraries(libraries, PlatformOperatingSystemName(runtime.GOOS))
 }
 
 func buildFail(failureText string) int {

@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 )
 
@@ -32,15 +31,15 @@ func (replay *netReplay) replayLoad(recordFile hostpath.NetCommandOutputFile) er
 		return err
 	}
 	*replay = netReplay{replayFile: recordFile}
-	sections, err := textsections.TextSectionsRead(content)
+	sections, err := TextSectionsRead(content)
 	if err != nil {
 		return fmt.Errorf("%s: %w", recordPathText, err)
 	}
-	format, found := textsections.TextSectionFind(sections, "format")
-	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionLineText != textsections.TextSectionLineText(strconv.Itoa(NetReplayFormatVersion)) {
+	format, found := TextSectionFind(sections, "format")
+	if !found || len(format.TextSectionEntries) != 1 || format.TextSectionEntries[0].TextSectionLineText != TextSectionLineText(strconv.Itoa(NetReplayFormatVersion)) {
 		return fmt.Errorf("%s: not a net replay record of format %d", recordPathText, NetReplayFormatVersion)
 	}
-	updates, _ := textsections.TextSectionFind(sections, "updates")
+	updates, _ := TextSectionFind(sections, "updates")
 	accepted := 0
 	for _, line := range updates.TextSectionEntries {
 		fail := func(problem string) error {

@@ -58,7 +58,7 @@ releases its objects through its managers.
 | hashes of the cipher library | `HashStateMng`, `HashTable` | `t1-cx-core-cipherstate`, `t4-cx-library-cipher` |
 | environments of the host in memory | `CxAbiHostStateMng`, held by the Go program that embeds cx | `t1-cx-core-cxabi` |
 | agents and runs of the server | `CxAbiHostServerState`, with `CxAbiHostConnectionMng` | `t3-cx-host-cxabihostserver` |
-| processes of `osproc.CommandStart` | `CommandRunMng` | `t1-cx-library-osprocstate` |
+| processes of `osproc.CommandStart` | `CommandRunMng` | `t5-cx-library-fileopcodes` |
 | where the net library reads from | `NetSource` | `t2-cx-core-runstate` |
 | types that reflect, serialize and meta read | `ReflectTableRunState` | `t3-cx-core-ast` |
 | images of the cxir library | `LibraryState` | `t4-cx-library-cxiropcodes` |

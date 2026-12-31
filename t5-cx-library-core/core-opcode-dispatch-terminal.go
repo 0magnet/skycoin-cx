@@ -4,7 +4,6 @@ import (
 	// GCREACH: t3-cx-core-ast owns the heap. The switch hands the operands to the
 	// handlers and allocates nothing, see docs/GarbageCollector.md.
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
-	terminalopcodes "github.com/skycoin/skycoin-cx/t4-cx-library-terminalopcodes"
 )
 
 // coreOpcodeDispatchTerminal runs the opcode code of opcodetable.OpcodeGroupTerminal on its operands
@@ -12,25 +11,25 @@ import (
 func coreOpcodeDispatchTerminal(prgrm *ast.CXProgram, code int, inputs []ast.CXValue, outputs []ast.CXValue) bool {
 	switch code {
 	case 876:
-		terminalopcodes.OpOsCommandLineArgumentCountReadFof(prgrm, inputs, outputs)
+		OpOsCommandLineArgumentCountReadFof(prgrm, inputs, outputs)
 	case 877:
-		terminalopcodes.OpOsCommandLineArgumentBytesReadFon(prgrm, inputs, outputs)
+		OpOsCommandLineArgumentBytesReadFon(prgrm, inputs, outputs)
 	case 878:
-		terminalopcodes.OpOsStandardInputLineReadFon(prgrm, inputs, outputs)
+		OpOsStandardInputLineReadFon(prgrm, inputs, outputs)
 	case 1007:
-		terminalopcodes.OpOsTerminalWindowSizeReadFof(prgrm, inputs, outputs)
+		OpOsTerminalWindowSizeReadFof(prgrm, inputs, outputs)
 	case 1008:
-		terminalopcodes.OpOsTerminalScreenClearFon(prgrm, inputs, outputs)
+		OpOsTerminalScreenClearFon(prgrm, inputs, outputs)
 	case 1009:
-		terminalopcodes.OpOsTerminalCursorMoveFon(prgrm, inputs, outputs)
+		OpOsTerminalCursorMoveFon(prgrm, inputs, outputs)
 	case 1010:
-		terminalopcodes.OpOsTerminalCursorVisibilitySetFon(prgrm, inputs, outputs)
+		OpOsTerminalCursorVisibilitySetFon(prgrm, inputs, outputs)
 	case 1011:
-		terminalopcodes.OpOsTerminalTextStyleSetFon(prgrm, inputs, outputs)
+		OpOsTerminalTextStyleSetFon(prgrm, inputs, outputs)
 	case 1012:
-		terminalopcodes.OpOsTerminalRawInputModeSetFon(prgrm, inputs, outputs)
+		OpOsTerminalRawInputModeSetFon(prgrm, inputs, outputs)
 	case 1013:
-		terminalopcodes.OpOsTerminalPressedKeyCodeReadFon(prgrm, inputs, outputs)
+		OpOsTerminalPressedKeyCodeReadFon(prgrm, inputs, outputs)
 	default:
 		return false
 	}

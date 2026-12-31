@@ -2,7 +2,6 @@ package ast
 
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	gc "github.com/skycoin/skycoin-cx/t2-cx-core-gc"
 )
 
 type HeapSegmentStruct struct {
@@ -25,7 +24,7 @@ type HeapSegmentStruct struct {
 	// GarbageCollectorPrepare.
 	Types *GCTypeCache
 	// Roots is the root table of the collection running, kept for reuse.
-	Roots gc.CollectionRootTable
+	Roots CollectionRootTable
 	// Collector is the scratch memory of the collector.
-	Collector gc.CollectionScratchMemory
+	Collector CollectionScratchMemory
 }

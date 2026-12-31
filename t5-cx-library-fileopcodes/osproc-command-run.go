@@ -16,7 +16,6 @@ import (
 	"unsafe"
 
 	hosttrace "github.com/skycoin/skycoin-cx/t1-cx-core-hosttrace"
-	"github.com/skycoin/skycoin-cx/t1-cx-library-osprocstate"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 )
 
@@ -157,7 +156,7 @@ func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) 
 	}
 	commandRuns := commandRunMngOf(prgrm)
 	gid := commandRuns.CommandRunCreate()
-	if gid == osprocstate.CommandRunGidNil {
+	if gid == CommandRunGidNil {
 		return OsprocRunTableFull, 0
 	}
 	cmd, runError := commandRunMake(prgrm, &inputs[0], &inputs[2])
@@ -173,7 +172,7 @@ func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) 
 		return OsprocRunStartFailed, 0
 	}
 	done, waitError := make(chan struct{}), new(error)
-	*commandRuns.CommandRunFind(gid) = osprocstate.CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: waitError}
+	*commandRuns.CommandRunFind(gid) = CommandRun{CommandRunCommand: cmd, CommandRunDone: done, CommandRunWaitError: waitError}
 	go func() {
 		*waitError = cmd.Wait()
 		close(done)
@@ -186,7 +185,7 @@ func commandRunStart(prgrm *ast.CXProgram, inputs []ast.CXValue) (int32, int64) 
 // that names no process.
 func OpOsprocCommandRunningCheckFof(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	running, runError := false, int32(OsprocRunGidInvalid)
-	if commandRun := commandRunMngOf(prgrm).CommandRunFind(osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
+	if commandRun := commandRunMngOf(prgrm).CommandRunFind(CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
 		runError = OsprocRunSuccess
 		select {
 		case <-commandRun.CommandRunDone:
@@ -203,7 +202,7 @@ func OpOsprocCommandRunningCheckFof(prgrm *ast.CXProgram, inputs []ast.CXValue, 
 // a kill the system refuses. The handle stays valid for osproc.CommandWaitUntilFinished.
 func OpOsprocCommandKillFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
 	runError := int32(OsprocRunGidInvalid)
-	if commandRun := commandRunMngOf(prgrm).CommandRunFind(osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
+	if commandRun := commandRunMngOf(prgrm).CommandRunFind(CommandRunGid(inputs[0].I64Get(prgrm))); commandRun != nil {
 		runError = OsprocRunSuccess
 		select {
 		case <-commandRun.CommandRunDone:
@@ -224,7 +223,7 @@ func OpOsprocCommandKillFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs 
 // process, osproc.RUN_HANDLE_INVALID.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func OpOsprocCommandEndWaitFon(prgrm *ast.CXProgram, inputs []ast.CXValue, outputs []ast.CXValue) {
-	commandRuns, gid := commandRunMngOf(prgrm), osprocstate.CommandRunGid(inputs[0].I64Get(prgrm))
+	commandRuns, gid := commandRunMngOf(prgrm), CommandRunGid(inputs[0].I64Get(prgrm))
 	commandRun := commandRuns.CommandRunFind(gid)
 	if commandRun == nil {
 		outputs[0].I32Set(prgrm, OsprocRunGidInvalid)

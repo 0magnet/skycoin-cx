@@ -17,7 +17,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
-	"github.com/skycoin/skycoin-cx/t1-cx-command-corearchive"
 )
 
 // coresTestArchive writes stand-in cores for this platform, each its own
@@ -29,14 +28,14 @@ func coresTestArchive(t *testing.T, goos string, goarch string) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, libraries := range corearchive.LibrarySets {
-		name := string(corearchive.FileName(libraries, corearchive.PlatformOperatingSystemName(goos)))
+	for _, libraries := range cxRuntimeExecutableLibrarySets {
+		name := string(cxRuntimeExecutableFileNameOfLibraries(libraries, PlatformOperatingSystemName(goos)))
 		if err := os.WriteFile(filepath.Join(directoryText, name), []byte("archived "+name), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	var archive bytes.Buffer
-	if err := corearchive.CxRuntimeExecutableArchiveWriteFon(&archive, directory, corearchive.PlatformOperatingSystemName(goos), corearchive.PlatformArchitectureName(goarch)); err != nil {
+	if err := cxRuntimeExecutableArchiveWriteFon(&archive, directory, PlatformOperatingSystemName(goos), PlatformArchitectureName(goarch)); err != nil {
 		t.Fatal(err)
 	}
 	return archive.Bytes()
@@ -100,11 +99,11 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	if err := os.MkdirAll(built, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cores := map[corearchive.CxRuntimeExecutableArchiveFileName][]byte{corearchive.CxRuntimeExecutableArchiveFileName(name): []byte("built " + name)}
-	if err := os.WriteFile(filepath.Join(built, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
+	cores := map[cxRuntimeExecutableArchiveFileName][]byte{cxRuntimeExecutableArchiveFileName(name): []byte("built " + name)}
+	if err := os.WriteFile(filepath.Join(built, name), cores[cxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(built, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(built, string(cxRuntimeExecutableSumsFileName)), cxRuntimeExecutableSumsFormat(cores), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -171,10 +170,10 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(directory, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(directory, name), cores[cxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(directory, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(directory, string(cxRuntimeExecutableSumsFileName)), cxRuntimeExecutableSumsFormat(cores), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		sources.coresSourcesVersion = cached.version
@@ -197,15 +196,15 @@ func TestIntegrationBuildCoreFindOrder(t *testing.T) {
 	// the root is used, for a cached core and for the archive cx carries.
 	key := coresCacheKey("v0.9.1", "")
 	longCache := filepath.Join(t.TempDir(), "x")
-	longCache += strings.Repeat("l", 255-1-len(corearchive.SumsFileName)-len(longCache)-1-len(key))
+	longCache += strings.Repeat("l", 255-1-len(cxRuntimeExecutableSumsFileName)-len(longCache)-1-len(key))
 	longBuilt := filepath.Join(longCache, key)
 	if err := os.MkdirAll(longBuilt, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(longBuilt, name), cores[corearchive.CxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(longBuilt, name), cores[cxRuntimeExecutableArchiveFileName(name)], 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(longBuilt, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(longBuilt, string(cxRuntimeExecutableSumsFileName)), cxRuntimeExecutableSumsFormat(cores), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	longSources := coresSources{coresSourcesCacheDirectory: coresTestCache(t, longCache), coresSourcesVersion: "v0.9.1"}
@@ -392,7 +391,7 @@ func TestFunctionalCoresBuildVersion(t *testing.T) {
 			t.Errorf("the calls lack %q:\n%s", want, calls)
 		}
 	}
-	for _, libraries := range corearchive.LibrarySets {
+	for _, libraries := range cxRuntimeExecutableLibrarySets {
 		if _, err := os.Stat(filepath.Join(directory.HostPathTextReadFof(), string(buildCoreFileName(libraries)))); err != nil {
 			t.Errorf("no core %s: %v", buildCoreFileName(libraries), err)
 		}

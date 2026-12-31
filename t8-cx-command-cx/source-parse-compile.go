@@ -19,7 +19,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t6-cx-compiler-parsing"     // thin: only AddInitFunction, ErrCompilation, ParseSourceStrings; no depth gain
 	"github.com/skycoin/skycoin-cx/t6-cx-library-registry"     // thin: only MakeProgram, RegisterPackages; no depth gain
 	"github.com/skycoin/skycoin-cx/t7-cx-command-embedding"
-	"github.com/skycoin/skycoin-cx/t7-cx-command-repl" // thin: only Repl, TargetFunctionName, CxSourceFilesOfReplSetFon; only user of cxrepl, could merge it here
 )
 
 // parseProgram compiles the source files as parseProgramCode does and ends
@@ -82,8 +81,8 @@ func parseProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags,
 	}
 
 	// Setting what function to start in if using the REPL.
-	repl.TargetFunctionName = opcodetable.MainFunction
-	repl.CxSourceFilesOfReplSetFon(fileNames, sources)
+	ReplTargetFunctionName = opcodetable.MainFunction
+	cxSourceFilesOfReplSetFon(fileNames, sources)
 
 	if err := compileSourceStrings(compileState, fileNames, sources); err != nil {
 		if err != parsing.ErrCompilation {
@@ -193,7 +192,7 @@ func printProgramAST(compileState *astbuild.CxCompileState, options cxCmdFlags, 
 	defer profiling.ProfileStop("run")
 
 	if options.replMode || len(sourceCode) == 0 {
-		repl.StandardInputInReplExecuteFon(compileState)
+		StandardInputInReplExecuteFon(compileState)
 		return valuetypes.CXSuccess
 	}
 

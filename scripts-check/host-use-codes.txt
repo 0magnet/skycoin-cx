@@ -123,17 +123,17 @@ HOST-102 H open 0 D S - t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.Machin
 HOST-103 H open 1 DR M host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineTerminal the machine holds the terminal of the host
 HOST-104 H open 0 DSR M host t3-cx-runtime-vm/cx-ir-virtual-machine.go Machine.MachineProgramRun the machine holds a function that starts a process
 HOST-105 H open 1 - S host t3-cx-runtime-vm/cx-ir-virtual-machine.go CxIrVirtualMachineMakeFof makes a terminal state of the host for every machine
-HOST-106 P removed 0 S S - t4-cx-library-osopcodes/os-exit-opcode.go OpOsCxIrRunExitFon os.ProgramExitWithCode ends the process, needs the exit code in the result of the run
-HOST-107 T removed 0 DR S new:clock-wall_read-nanoseconds t4-cx-library-osopcodes/time-opcodes.go makeTimestamp reads the clock of the host
-HOST-108 T removed 0 DR S new:clock-wall_read-nanoseconds t4-cx-library-osopcodes/time-opcodes.go OpTimeUnixNano reads the clock of the host
-HOST-109 T removed 0 DR S new:clock-monotonic_wait-nanoseconds t4-cx-library-osopcodes/time-opcodes.go OpTimeSleep sleeps in the process of the host
+HOST-106 P removed 0 S S - t5-cx-library-core/os-exit-opcode.go OpOsCxIrRunExitFon os.ProgramExitWithCode ends the process, needs the exit code in the result of the run
+HOST-107 T removed 0 DR S new:clock-wall_read-nanoseconds t5-cx-library-core/time-opcodes.go makeTimestamp reads the clock of the host
+HOST-108 T removed 0 DR S new:clock-wall_read-nanoseconds t5-cx-library-core/time-opcodes.go OpTimeUnixNano reads the clock of the host
+HOST-109 T removed 0 DR S new:clock-monotonic_wait-nanoseconds t5-cx-library-core/time-opcodes.go OpTimeSleep sleeps in the process of the host
 HOST-110 M open 13 DR M - t4-cx-runtime-opcodes/f32-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
 HOST-111 M open 13 DR M - t4-cx-runtime-opcodes/f64-opcodes.go * sin, pow and others of Go differ by processor in the last bit, needs one own implementation
 HOST-112 R removed 0 DR S cx-host-abi.random-number_generate-i64 t4-cx-runtime-opcodes/random-number.go randomBelow takes the random source of the process
 HOST-113 R removed 0 DR S cx-host-abi.random-number_generate-i64 t4-cx-runtime-opcodes/random-number.go randomUint64 takes the random source of the process
 HOST-114 S removed 0 R S new:standard-output_bytes-write t4-cx-runtime-printer/vm-stop-print.go VmTestFailurePrint writes to the stdout of the host and not to the writer of the run
 HOST-115 E accepted 1 - S - t4-cx-runtime-printer/vm-stop-print.go VmErrorPrint gives the Go stack to the writer of the run for --debug, no program sees it
-HOST-116 P open 2 DSR M new:executable_start t1-cx-library-osprocstate/command-run_def.go * holds a process of the host and its channels
+HOST-116 P open 2 DSR M new:executable_start t5-cx-library-fileopcodes/command-run_def.go * holds a process of the host and its channels
 HOST-117 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go OpOsWorkingDirectoryPathReadFof adds the path separator of the host, needs always a slash
 HOST-118 E open 1 D S - t5-cx-library-fileopcodes/os-file-opcodes.go osPathSeparator gives the program the path separator of the host, needs always a slash
 HOST-119 P open 26 DSR L new:executable_start t5-cx-library-fileopcodes/osproc-command-run.go * starts processes of the host, waits in goroutines and measures time

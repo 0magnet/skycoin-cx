@@ -18,13 +18,11 @@ import (
 var opcodeGroupByGoPackage = map[string]OpcodeGroup{
 	"opcodes":          OpcodeGroupCxLanguage,
 	"printer":          OpcodeGroupCxLanguage,
-	"osopcodes":        OpcodeGroupOsWithoutFiles,
 	"regexp":           OpcodeGroupRegexp,
 	"graphics":         OpcodeGroupCxfx,
 	"cipher":           OpcodeGroupCipher,
 	"netopcodes":       OpcodeGroupNet,
 	"fileopcodes":      OpcodeGroupFile,
-	"terminalopcodes":  OpcodeGroupTerminal,
 	"reflectopcodes":   OpcodeGroupReflect,
 	"serializeopcodes": OpcodeGroupSerialize,
 	"metaopcodes":      OpcodeGroupMeta,
@@ -59,13 +57,25 @@ var opcodeDispatchFiles = []struct {
 // libraryDispatchFiles are the files with the switch of each library.
 var libraryDispatchFiles = map[int]string{
 	LibraryCodeOsproc:  "t5-cx-library-fileopcodes/library-osproc-dispatch.go",
-	LibraryCodeCxshell: "t5-cx-library-cxshellopcodes/library-cxshell-dispatch.go",
+	LibraryCodeCxshell: "t6-cx-library-registry/library-cxshell-dispatch.go",
+}
+
+// opcodeGroupOfCoreHandler returns the group of a handler of t5-cx-library-core, which has the
+// time opcodes and the end of a run beside the terminal opcodes.
+func opcodeGroupOfCoreHandler(function string) OpcodeGroup {
+	if strings.HasPrefix(function, "OpTime") || function == "OpOsCxIrRunExitFon" {
+		return OpcodeGroupOsWithoutFiles
+	}
+	return OpcodeGroupTerminal
 }
 
 // definitionGroup returns the group of the handler of row, false when its package has
 // none. The osproc opcodes share the package of the file library (decision D170).
 func definitionGroup(row OpcodeDefinition) (OpcodeGroup, bool) {
-	packageName, _, _ := strings.Cut(string(row.GoFunction), ".")
+	packageName, function, _ := strings.Cut(string(row.GoFunction), ".")
+	if packageName == "core" {
+		return opcodeGroupOfCoreHandler(function), true
+	}
 	group, known := opcodeGroupByGoPackage[packageName]
 	if group == OpcodeGroupFile && OpcodeOsprocOf(row.Code) {
 		group = OpcodeGroupOsproc

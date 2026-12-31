@@ -22,11 +22,11 @@ func TestFunctionalHostMemoryScan(t *testing.T) {
 		{"func a() { go a() }\n", []string{"go statement"}},
 	} {
 		root := t.TempDir()
-		for folder := range hostPackagesMemory {
-			if err := os.Mkdir(filepath.Join(root, folder), 0o700); err != nil {
+		for _, start := range hostFilesMemory {
+			if err := os.Mkdir(filepath.Join(root, filepath.Dir(start)), 0o700); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(filepath.Join(root, folder, "host.go"), []byte("package host\n\n"+scan.source), 0o600); err != nil {
+			if err := os.WriteFile(filepath.Join(root, start+".go"), []byte("package host\n\n"+scan.source), 0o600); err != nil {
 				t.Fatal(err)
 			}
 		}

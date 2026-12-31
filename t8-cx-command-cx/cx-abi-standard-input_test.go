@@ -12,7 +12,7 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	runstate "github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
-	cxabihostfilesinmemory "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostfilesinmemory"
+	cxabihostserver "github.com/skycoin/skycoin-cx/t3-cx-host-cxabihostserver"
 )
 
 const hostAbiStandardInputSource = `package main
@@ -74,7 +74,7 @@ func TestIntegrationHostAbiStandardInput(t *testing.T) {
 	program := hostAbiProgramWrite(t, hostAbiStandardInputSource)
 	for _, executor := range []string{"old", "vm"} {
 		record := filepath.Join(t.TempDir(), "run.cxabi")
-		memoryHost, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsStandardInputReader: strings.NewReader("abcdefg")})
+		memoryHost, created := cxabihostserver.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), cxabihostserver.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsStandardInputReader: strings.NewReader("abcdefg")})
 		if !created {
 			t.Fatal("no free state")
 		}

@@ -9,7 +9,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	"github.com/skycoin/skycoin-cx/t1-cx-command-corearchive"
 )
 
 // The flags of cx cores.
@@ -54,7 +53,7 @@ func coresArchiveWrite(options coresOptions) int {
 		return coresFail(fmt.Sprintf("--%s: %v", coresFlagRuntimeExecutableFolder, err))
 	}
 	var archive bytes.Buffer
-	if err := corearchive.CxRuntimeExecutableArchiveWriteFon(&archive, folder, corearchive.PlatformOperatingSystemName(options.coresOptionsOperatingSystemText), corearchive.PlatformArchitectureName(options.coresOptionsArchitectureText)); err != nil {
+	if err := cxRuntimeExecutableArchiveWriteFon(&archive, folder, PlatformOperatingSystemName(options.coresOptionsOperatingSystemText), PlatformArchitectureName(options.coresOptionsArchitectureText)); err != nil {
 		return coresFail(err.Error())
 	}
 	if err := os.WriteFile(archivePath.HostPathTextReadFof(), archive.Bytes(), 0o644); err != nil {

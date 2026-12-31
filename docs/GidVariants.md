@@ -44,13 +44,13 @@ generator. The rules are
 | `0x10` | `SourceFile` | interned | `t3-cx-core-ast` | path of a source file |
 | `0x11` | `ReflectTypeName` | interned | `t2-cx-core-reflecttable` | type name, `reflect.CxTypeReadNameGid` |
 | `0x12` | `CxIrImageName` | interned | `t2-cx-runtime-ir` | name in the image store of sys/cxir |
-| `0x20` | `CommandRun` | object with a limit | `t1-cx-library-osprocstate` | process, `osproc.CommandStart` |
+| `0x20` | `CommandRun` | object with a limit | `t5-cx-library-fileopcodes` | process, `osproc.CommandStart` |
 | `0x21` | `CxAbiString` | reused | `t1-cx-core-cxabi` | string, `cx-host-abi.string_create` |
 | `0x22` | `CxAbiBuffer` | reused | `t1-cx-core-cxabi` | buffer, `cx-host-abi.byte-buffer_create` |
 | `0x23` | `CxAbiOsFileDescriptor` | reused | `t1-cx-core-cxabi` | open file, `cx-host-abi.os-file_open-with-read-access` |
 | `0x24` | `HashState` | object with a limit | `t1-cx-core-cipherstate` | hash, `cipher.Blake3HashStateCreate` |
-| `0x25` | `CxAbiLlmContext` | reused | `t2-cx-host-cxabihostllmserver` | context, `cx-host-abi-llm-context.llm-context_create` |
-| `0x26` | `CxAbiLlmDecode` | reused | `t2-cx-host-cxabihostllmserver` | decode, `cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context` |
+| `0x25` | `cxAbiLlmContext` | reused | `t8-cx-command-cx` | context, `cx-host-abi-llm-context.llm-context_create` |
+| `0x26` | `cxAbiLlmDecode` | reused | `t8-cx-command-cx` | decode, `cx-host-abi-llm-asynchronous.llm-decode-queue_add-llm-context` |
 | `0x27` | `CxAbiHostState` | object with a limit | `t1-cx-core-cxabi` | environment of the host in memory |
 | `0x28` | `CxAbiHostConnection` | object with a limit | `t3-cx-host-cxabihostserver` | agent that is connected to the server |
 | `0x40` | `ReflectType` | type | `t2-cx-core-reflecttable` | type, `reflect.CxValueReadType` |

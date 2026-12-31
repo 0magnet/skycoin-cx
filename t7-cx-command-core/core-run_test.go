@@ -34,7 +34,6 @@ var coreImportsAllowed = map[string]bool{
 	"t2-cx-core-stringpool":                        true,
 	"t2-cx-core-runstate":                          true,
 	"t2-cx-core-fileprovider":                      true,
-	"t2-cx-core-gc":                                true,
 	"t2-cx-runtime-ir":                             true,
 	"t3-cx-core-ast":                               true,
 	"t3-cx-runtime-vm":                             true,
@@ -45,11 +44,9 @@ var coreImportsAllowed = map[string]bool{
 	"t4-cx-runtime-interpreter":                    true,
 	"t4-cx-runtime-opcodes":                        true,
 	"t4-cx-runtime-printer":                        true,
-	"t4-cx-library-osopcodes":                      true,
 	"t4-cx-library-reflectopcodes":                 true,
 	"t4-cx-library-regexp":                         true,
 	"t4-cx-library-serializeopcodes":               true,
-	"t4-cx-library-terminalopcodes":                true,
 	"t5-cx-library-core":                           true,
 	"t6-cx-command-programrun":                     true,
 	"t7-cx-command-core":                           true,
@@ -63,9 +60,9 @@ var coreStandardDenied = map[string]bool{"net": true, "os/exec": true, "net/http
 // coreLibraryImports are the packages of this module each system library
 // adds to the core, by its build tag.
 var coreLibraryImports = map[string][]string{
-	"cxcorelibraryfile":   {"t1-cx-library-osprocstate", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
-	"cxcorelibrarynet":    {"t0-cx-core-textsections", "t1-cx-core-networkbatch", "t4-cx-library-netopcodes"},
-	"cxcorelibraryosproc": {"t1-cx-library-osprocstate", "t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibraryfile":   {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
+	"cxcorelibrarynet":    {"t1-cx-core-networkbatch", "t4-cx-library-netopcodes"},
+	"cxcorelibraryosproc": {"t1-cx-runtime-profiling", "t5-cx-library-fileopcodes"},
 }
 
 // TestIntegrationCoreImports fails when the transitive imports of the core, with the

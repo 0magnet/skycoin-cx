@@ -278,9 +278,9 @@ The text of a removed place says what was wrong before.
 | HOST-040 | `t1-cx-core-hosttrace/host-trace-command-executor.go` `HostTraceCommandExecutor.HostCommandExecutorCommandExecuteFon` | reads the clock of the host to time a command | none | open |
 | HOST-042 | `t1-cx-core-networkbatch/net-batch-state.go` | reads the clock and waits on a timer and a channel | equal runs, replay | open |
 | HOST-094 | `t3-cx-runtime-vm/machine-host-call.go` `Machine.timeRead` | reads the clock of the host in the executor | equal runs, replay | removed |
-| HOST-107 | `t4-cx-library-osopcodes/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
-| HOST-108 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
-| HOST-109 | `t4-cx-library-osopcodes/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
+| HOST-107 | `t5-cx-library-core/time-opcodes.go` `makeTimestamp` | reads the clock of the host | equal runs, replay | removed |
+| HOST-108 | `t5-cx-library-core/time-opcodes.go` `OpTimeUnixNano` | reads the clock of the host | equal runs, replay | removed |
+| HOST-109 | `t5-cx-library-core/time-opcodes.go` `OpTimeSleep` | sleeps in the process of the host | equal runs, replay | removed |
 | HOST-124 | `t5-cx-library-gostd/gotime-bindings.go` | time.Parse compares an offset or a zone name with the time zone of the host, needs time.ParseInLocation with UTC | equal runs | removed |
 | HOST-130 | `t5-cx-library-graphics/window-event.go` | reads the clock of the host for an event | equal runs, replay | open |
 | HOST-137 | `t6-cx-compiler-parsing/preliminary-stage.go` `Preliminarystage` | the compiler starts profile timers of the process | none | removed |
@@ -335,8 +335,8 @@ The text of a removed place says what was wrong before.
 | HOST-059 | `t1-cx-runtime-profiling/profile-start-stop.go` | reads the clock, writes profiles, ends the process and keeps its state per process | none | open |
 | HOST-060 | `t1-cx-runtime-profiling/profile-stderr-mute_unix.go` | replaces the stderr of the process with a pipe | none | open |
 | HOST-068 | `t3-cx-core-ast/compile-error-list.go` `CXProgram.CXProgramCompileErrorExit` | a compile error ends the process, needs an error that the caller gets | limits | removed |
-| HOST-106 | `t4-cx-library-osopcodes/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.ProgramExitWithCode ends the process, needs the exit code in the result of the run | limits | removed |
-| HOST-116 | `t1-cx-library-osprocstate/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
+| HOST-106 | `t5-cx-library-core/os-exit-opcode.go` `OpOsCxIrRunExitFon` | os.ProgramExitWithCode ends the process, needs the exit code in the result of the run | limits | removed |
+| HOST-116 | `t5-cx-library-fileopcodes/command-run_def.go` | holds a process of the host and its channels | equal runs, replay, limits | open |
 | HOST-119 | `t5-cx-library-fileopcodes/osproc-command-run.go` | starts processes of the host, waits in goroutines and measures time | equal runs, replay, limits | open |
 | HOST-122 | `t5-cx-library-fileopcodes/osproc-run-opcode.go` | starts a process of the host and waits for it in goroutines | equal runs, replay, limits | open |
 | HOST-134 | `t5-cx-library-javascript/javascript-library_js.go` | runs JavaScript of the page without a limit once enabled | equal runs, replay, limits | open |

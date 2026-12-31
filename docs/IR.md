@@ -699,7 +699,7 @@ not fit the file or whose checksum fails is `FileErrorCodeContentInvalid`.
 
 `core.CxLanguagePackagesRegisterFon` registers the opcodes of the core, the built-in ones,
 `LibraryCall` and those of `sys/regexp`, `sys/time` and `os.ProgramExitWithCode`
-(`t4-cx-library-osopcodes`), and the system libraries the core links. A library is
+(`t5-cx-library-core`), and the system libraries the core links. A library is
 linked by the build tag `cxcorelibraryfile`, `cxcorelibrarynet`,
 `cxcorelibraryosproc` or `cxcorelibrarycipher`, whose file in `t7-cx-command-core` adds its register
 function and its opcode switch. Every core is also built with the tag

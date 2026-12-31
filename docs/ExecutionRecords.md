@@ -39,7 +39,7 @@ changed every hash and no output.
 [tests/execution-records.txt](../tests/execution-records.txt) is text. Each
 section is a header line in brackets naming the section and its columns,
 then one entry per line, and a blank line before the next header. Lines
-starting with `#` are comments. `t0-cx-core-textsections` reads and writes this
+starting with `#` are comments. `t1-cx-core-networkbatch` reads and writes this
 form, for the package loader too (#509). A program is named by its cx arguments
 relative to `tests/`, or to the `functional/` or `integration/` folder that
 holds it and that it runs in, its flags and files, and the name is the last column

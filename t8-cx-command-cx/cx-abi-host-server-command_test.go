@@ -14,7 +14,6 @@ import (
 
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
-	cxabihostfilesinmemory "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostfilesinmemory"
 	cxabihostserver "github.com/skycoin/skycoin-cx/t3-cx-host-cxabihostserver"
 )
 
@@ -151,7 +150,7 @@ func TestIntegrationServerAgentsEnvironments(t *testing.T) {
 	for _, commandType := range []cxabi.CxAbiCommandStructTypeCode{cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunReadPrintedBytes, cxabihostserver.CxAbiHostServerCommandStructTypeCodeCxIrRunStartFromCxSource, cxabihostserver.CxAbiHostServerCommandStructTypeCodeHostStateRemove} {
 		agents[1].serverCommandTestAgentOutputWant(t, cxabi.CxAbiCommandStructErrorCodeHostStateGidInvalid, commandType, 3, nil, environments[0].hostStateGid)
 	}
-	options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 1700000000000000000}
+	options := cxabihostserver.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 1700000000000000000}
 	options.CxAbiHostFilesInMemoryOptionsRandomSeed[0] = 7
 	outside := sandboxMemoryTestRun(t, options, t.TempDir(), hostAbiProgramWrite(t, serverCommandTestSource), "--enable="+cxAbiHostServerLibraries)
 	if string(outside.stdout) != firstPrinted[0] {
@@ -236,7 +235,7 @@ func BenchmarkServerRunCommands(b *testing.B) {
 	})
 	b.Run("alone", func(b *testing.B) {
 		for b.Loop() {
-			host, _ := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{})
+			host, _ := cxabihostserver.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), cxabihostserver.CxAbiHostFilesInMemoryOptions{})
 			var stdout bytes.Buffer
 			if code := SourceFilesExecuteFon([]string{"--enable=" + cxAbiHostServerLibraries}, SourceFilesExecuteOptions{SourceFilesExecuteOptionsSourceText: serverCommandBenchmarkSource, SourceFilesExecuteOptionsStdoutWriter: &stdout, SourceFilesExecuteOptionsCxAbiHost: host}); code != valuetypes.CXSuccess {
 				b.Fatalf("exit %d %s", code, stdout.String())

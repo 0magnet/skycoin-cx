@@ -2,7 +2,6 @@ package ast
 
 import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
-	gc "github.com/skycoin/skycoin-cx/t2-cx-core-gc"
 	"github.com/skycoin/skycoin-cx/t2-cx-core-runstate"
 )
 
@@ -45,11 +44,11 @@ func GarbageCollectorTrigger(prgrm *CXProgram) {
 		if call.Function == CXFunctionGidNil {
 			continue
 		}
-		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: call.FramePointer, CollectionRootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function))})
+		frames = append(frames, CollectionRootFrame{CollectionRootFramePointer: call.FramePointer, CollectionRootFrameRoots: gcFrameRoots(prgrm, prgrm.CxIrState.CxIrStateCXFunctionFindOrRunEnd(call.Function))})
 	}
 	roots.CollectionRootTableFrames = frames
 	previous := prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeHeapCollect)
-	heap.Pointer = gc.GarbageCollectorCollect(prgrm.Memory, heap.StartsAt, heap.Pointer, roots, &heap.Collector)
+	heap.Pointer = GarbageCollectorCollect(prgrm.Memory, heap.StartsAt, heap.Pointer, roots, &heap.Collector)
 	heapFreeRatioKeep(prgrm)
 	heap.Pressure = 0
 	heap.PressureLimit = heapPressureLimit(prgrm)
@@ -96,9 +95,9 @@ func GarbageCollectorRootsPrepare(prgrm *CXProgram, heapCap valuetypes.CxMemoryA
 		cache.GCTypeCacheFunctions = functions
 	}
 	if cap(heap.Roots.CollectionRootTableFrames) < len(prgrm.ProgramRun.CxIrRunCallStack) {
-		heap.Roots.CollectionRootTableFrames = make([]gc.CollectionRootFrame, 0, len(prgrm.ProgramRun.CxIrRunCallStack))
+		heap.Roots.CollectionRootTableFrames = make([]CollectionRootFrame, 0, len(prgrm.ProgramRun.CxIrRunCallStack))
 	}
-	gc.CollectionScratchMemoryAllocateFon(&heap.Collector, heapCap, memorySizeBytes)
+	CollectionScratchMemoryAllocateFon(&heap.Collector, heapCap, memorySizeBytes)
 }
 
 // GarbageCollectorVmCollect collects the heap of a vm run, from heapStartsAt
@@ -117,8 +116,8 @@ func GarbageCollectorVmCollect(prgrm *CXProgram, memory []byte, heapStartsAt val
 	for i := 0; i < frameCount; i++ {
 		function, framePointer := frameAt(i)
 		fn := prgrm.CXProgramFunctionSlotLive(int(function))
-		frames = append(frames, gc.CollectionRootFrame{CollectionRootFramePointer: valuetypes.CxMemoryAddress(framePointer), CollectionRootFrameRoots: gcFrameRoots(prgrm, fn)})
+		frames = append(frames, CollectionRootFrame{CollectionRootFramePointer: valuetypes.CxMemoryAddress(framePointer), CollectionRootFrameRoots: gcFrameRoots(prgrm, fn)})
 	}
 	roots.CollectionRootTableFrames = frames
-	return gc.GarbageCollectorCollect(memory, heapStartsAt, heapPointer, roots, &heap.Collector)
+	return GarbageCollectorCollect(memory, heapStartsAt, heapPointer, roots, &heap.Collector)
 }

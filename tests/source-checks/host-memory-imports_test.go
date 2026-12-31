@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// hostMemoryImportsFind returns the imports that a file of hostPackagesMemory
+// hostMemoryImportsFind returns the imports that a file of hostFilesMemory
 // must not have. Of this repository it imports core packages only, as any
 // other one may use the computer.
 func hostMemoryImportsFind(files *token.FileSet, file *ast.File, relative string) []hostSite {

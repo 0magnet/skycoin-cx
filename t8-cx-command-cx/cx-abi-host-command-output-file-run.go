@@ -7,7 +7,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	cxabihostllmserver "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostllmserver"
 	cxabihostoperatingsystem "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostoperatingsystem"
 	"github.com/skycoin/skycoin-cx/t3-cx-core-ast"
 	cxabihostcommandoutputfile "github.com/skycoin/skycoin-cx/t3-cx-library-cxabihostcommandoutputfile"
@@ -27,7 +26,7 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 	case options.hostAbiRecord == "":
 		prgrm.ProgramRun.CxIrRunCxAbiHost = commandHost
 		if prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmContext] || prgrm.ProgramLibrariesUsed[opcodetable.LibraryCodeLlmAsynchronous] {
-			prgrm.ProgramRun.CxIrRunCxAbiHost = cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
+			prgrm.ProgramRun.CxIrRunCxAbiHost = cxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor)
 		}
 		return cxAbiHostCommandOutputFileOpenNone, cxAbiHostCommandOutputFileOpenNone, ""
 	}
@@ -41,7 +40,7 @@ func cxAbiHostCommandOutputFileStart(prgrm *ast.CXProgram, options cxCmdFlags, c
 	}
 	// The writer writes nothing before the first command of the program.
 	file := &cxAbiHostCommandOutputFileOpenedLater{}
-	host := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxabihostllmserver.CxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor), file)
+	host := cxabihostcommandoutputfile.CxAbiHostCommandOutputFileWriterMakeFof(cxAbiHostLlmServerMakeFof(hostAbiCommandHostOf(prgrm, commandHost), decodeExecutor), file)
 	prgrm.ProgramRun.CxIrRunCxAbiHost = host
 	open = func() string {
 		var err error

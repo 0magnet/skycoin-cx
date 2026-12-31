@@ -19,7 +19,6 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	"github.com/skycoin/skycoin-cx/t0-cx-runtime-buildversion"
-	"github.com/skycoin/skycoin-cx/t1-cx-command-corearchive"
 )
 
 // coresCommand is the first argument of cx that builds the cx build cores
@@ -152,9 +151,9 @@ func buildCoreFind(sources coresSources, libraries []syspackages.PackageLibraryN
 
 // coresCachedVerified returns the core name of directory when its hash is
 // the one of hashes, or of the sums file of directory when hashes is nil.
-func coresCachedVerified(directory hostpath.CxRuntimeExecutableDirectory, coreFileName corearchive.CxRuntimeExecutableArchiveFileName, hashes map[corearchive.CxRuntimeExecutableArchiveFileName]corearchive.CxRuntimeExecutableArchiveFileHashHexText) (hostpath.HostPath, bool) {
+func coresCachedVerified(directory hostpath.CxRuntimeExecutableDirectory, coreFileName cxRuntimeExecutableArchiveFileName, hashes map[cxRuntimeExecutableArchiveFileName]cxRuntimeExecutableArchiveFileHashHexText) (hostpath.HostPath, bool) {
 	if hashes == nil {
-		sumsPath, err := directory.CxRuntimeExecutableFilePathJoinFof(string(corearchive.SumsFileName))
+		sumsPath, err := directory.CxRuntimeExecutableFilePathJoinFof(string(cxRuntimeExecutableSumsFileName))
 		if err != nil {
 			return hostpath.HostPath{}, false
 		}
@@ -162,7 +161,7 @@ func coresCachedVerified(directory hostpath.CxRuntimeExecutableDirectory, coreFi
 		if err != nil {
 			return hostpath.HostPath{}, false
 		}
-		if hashes, err = corearchive.SumsParse(sums); err != nil {
+		if hashes, err = cxRuntimeExecutableSumsParse(sums); err != nil {
 			return hostpath.HostPath{}, false
 		}
 	}
@@ -171,7 +170,7 @@ func coresCachedVerified(directory hostpath.CxRuntimeExecutableDirectory, coreFi
 		return hostpath.HostPath{}, false
 	}
 	core, err := os.ReadFile(corePath.HostPathTextReadFof())
-	if err != nil || !corearchive.SumMatches(hashes, coreFileName, core) {
+	if err != nil || !cxRuntimeExecutableSumMatches(hashes, coreFileName, core) {
 		return hostpath.HostPath{}, false
 	}
 	return corePath, true
@@ -180,7 +179,7 @@ func coresCachedVerified(directory hostpath.CxRuntimeExecutableDirectory, coreFi
 // coresArchiveExtract returns the core name of the archive cx carries,
 // unpacked into the cache under the version and the hash of the archive. A
 // cached core that does not match the archive is unpacked again.
-func coresArchiveExtract(sources coresSources, coreFileName corearchive.CxRuntimeExecutableArchiveFileName) (hostpath.HostPath, error) {
+func coresArchiveExtract(sources coresSources, coreFileName cxRuntimeExecutableArchiveFileName) (hostpath.HostPath, error) {
 	archiveHash := digest.CxHashOfBytes(sources.coresSourcesArchive)
 	version := sources.coresSourcesVersion
 	if moduleVersionDevel(version) {
@@ -190,14 +189,14 @@ func coresArchiveExtract(sources coresSources, coreFileName corearchive.CxRuntim
 	if err != nil {
 		return hostpath.HostPath{}, err
 	}
-	platform, err := corearchive.CxRuntimeExecutableArchivePlatformReadFof(sources.coresSourcesArchive)
+	platform, err := cxRuntimeExecutableArchivePlatformReadFof(sources.coresSourcesArchive)
 	if err != nil {
 		return hostpath.HostPath{}, err
 	}
-	if platform != corearchive.PlatformTextOf(corearchive.PlatformOperatingSystemName(runtime.GOOS), corearchive.PlatformArchitectureName(runtime.GOARCH)) {
+	if platform != PlatformTextOf(PlatformOperatingSystemName(runtime.GOOS), PlatformArchitectureName(runtime.GOARCH)) {
 		return hostpath.HostPath{}, fmt.Errorf("cx carries the cores of %s, not of %s, rebuild cx with make build", platform, runtime.GOOS+"/"+runtime.GOARCH)
 	}
-	hashes, err := corearchive.CxRuntimeExecutableArchiveFileHashesReadFof(sources.coresSourcesArchive)
+	hashes, err := cxRuntimeExecutableArchiveFileHashesReadFof(sources.coresSourcesArchive)
 	if err != nil {
 		return hostpath.HostPath{}, err
 	}
@@ -208,7 +207,7 @@ func coresArchiveExtract(sources coresSources, coreFileName corearchive.CxRuntim
 	if err != nil {
 		return hostpath.HostPath{}, err
 	}
-	core, err := corearchive.CxRuntimeExecutableExtractFof(sources.coresSourcesArchive, coreFileName)
+	core, err := cxRuntimeExecutableExtractFof(sources.coresSourcesArchive, coreFileName)
 	if err != nil {
 		return hostpath.HostPath{}, err
 	}
@@ -281,7 +280,7 @@ func coresRun(cores *cobra.Command, args []string) int {
 	if err != nil {
 		return coresFail(err.Error())
 	}
-	fmt.Printf("cx cores: %d cores of %s %s in %s\n", len(corearchive.LibrarySets), buildversion.ModulePath, version, directory.HostPathTextReadFof())
+	fmt.Printf("cx cores: %d cores of %s %s in %s\n", len(cxRuntimeExecutableLibrarySets), buildversion.ModulePath, version, directory.HostPathTextReadFof())
 	return valuetypes.CXSuccess
 }
 
@@ -319,10 +318,10 @@ func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hos
 		return hostpath.CxRuntimeExecutableDirectory{}, fmt.Errorf("go list -m %s@%s gave no module directory: %v", buildversion.ModulePath, version, err)
 	}
 
-	cores := map[corearchive.CxRuntimeExecutableArchiveFileName][]byte{}
-	for _, libraries := range corearchive.LibrarySets {
+	cores := map[cxRuntimeExecutableArchiveFileName][]byte{}
+	for _, libraries := range cxRuntimeExecutableLibrarySets {
 		coreFileName := buildCoreFileName(libraries)
-		tags := append([]string{"netgo", "osusergo", "cxcore"}, corearchive.LibraryTags(libraries)...)
+		tags := append([]string{"netgo", "osusergo", "cxcore"}, cxRuntimeExecutableBuildTagsOfLibraries(libraries)...)
 		if valuetypes.PointerSizeBytes == 8 {
 			tags = append(tags, "ptr64")
 		}
@@ -339,7 +338,7 @@ func coresBuild(goTool string, version buildversion.ModuleVersionText, cache hos
 		}
 		cores[coreFileName] = core
 	}
-	if err := os.WriteFile(filepath.Join(scratch, string(corearchive.SumsFileName)), corearchive.SumsFormat(cores), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(scratch, string(cxRuntimeExecutableSumsFileName)), cxRuntimeExecutableSumsFormat(cores), 0o644); err != nil {
 		return hostpath.CxRuntimeExecutableDirectory{}, err
 	}
 	if err := os.RemoveAll(directory.HostPathTextReadFof()); err != nil {

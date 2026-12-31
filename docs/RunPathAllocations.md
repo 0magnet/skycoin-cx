@@ -95,13 +95,13 @@ allocates only when it fails, and has no code (see
 Measured with `go list` on the default build.
 
 ```
-t4-cx-runtime-interpreter -> t3-cx-core-ast -> t2-cx-core-gc -> t1-cx-core-opcodetable -> t0-cx-core-valuetypes
+t4-cx-runtime-interpreter -> t3-cx-core-ast -> t1-cx-core-opcodetable -> t0-cx-core-valuetypes
 t4-cx-runtime-opcodes -> t3-cx-core-ast, t3-cx-runtime-vm
 t3-cx-runtime-vm -> t2-cx-runtime-ir -> t1-cx-core-opcodetable -> t0-cx-core-valuetypes
 ```
 
-The old loop is five levels deep and the vm four. t3-cx-core-ast is tier 3
-because of two tier 2 packages, the string pool and the collector.
+The old loop and the vm are four levels deep. t3-cx-core-ast is tier 3
+because of tier 2 packages, such as the string pool.
 t2-cx-core-environment, which #411 meant to drop, is removed. Each package name carries its tier, so any
 flattening renames packages. It is left to #408, which separates the IR
 definitions from the builders. Tiers cost nothing at run time, call depth

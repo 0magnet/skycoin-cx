@@ -10,7 +10,8 @@ const (
 	// OpcodeGroupCxLanguage is t4-cx-runtime-opcodes and t4-cx-runtime-printer, and the rows
 	// without a handler.
 	OpcodeGroupCxLanguage
-	// OpcodeGroupOsWithoutFiles is t4-cx-library-osopcodes, left out by the nocxos tag.
+	// OpcodeGroupOsWithoutFiles is the time opcodes and os.ProgramExitWithCode in
+	// t5-cx-library-core, left out by the nocxos tag.
 	OpcodeGroupOsWithoutFiles
 	// OpcodeGroupRegexp is t4-cx-library-regexp, left out by the noregexp tag.
 	OpcodeGroupRegexp
@@ -25,7 +26,7 @@ const (
 	// OpcodeGroupFile is the file library in t5-cx-library-fileopcodes, left out by the nocxos
 	// tag.
 	OpcodeGroupFile
-	// OpcodeGroupTerminal is the terminal library in t4-cx-library-terminalopcodes, in
+	// OpcodeGroupTerminal is the terminal library in t5-cx-library-core, in
 	// every build and every core.
 	OpcodeGroupTerminal
 	// OpcodeGroupReflect is the reflect library in t4-cx-library-reflectopcodes, in

@@ -112,9 +112,9 @@ linters:
       - path: ^t0-cx-library-driver/t0-cx-library-filelogdriver/file-log-operation-conflict-invalid-errors\.go$
         linters: [staticcheck]
         text: "ST1012:"
-      - path: ^t7-cx-command-repl/repl-eval\.go$
+      - path: ^t8-cx-command-cx/repl-eval\.go$
         linters: [errcheck, staticcheck]
-      - path: ^t7-cx-command-repl/repl-eval_test\.go$
+      - path: ^t8-cx-command-cx/repl-eval_test\.go$
         linters: [errcheck]
       - path: ^t8-cx-command-cx/program-serialize_test\.go$
         linters: [errcheck]

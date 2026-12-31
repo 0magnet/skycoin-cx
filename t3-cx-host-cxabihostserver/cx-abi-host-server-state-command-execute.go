@@ -7,7 +7,6 @@ import (
 
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
-	cxabihostfilesinmemory "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostfilesinmemory"
 )
 
 // cxAbiHostServerStateCommandExecute executes one command in place and sends its output. The
@@ -66,12 +65,12 @@ func (server *CxAbiHostServerState) cxAbiHostServerStateCommandExecute(event cxA
 // hostStateCreate makes an environment that only this connection may use.
 func (server *CxAbiHostServerState) hostStateCreate(connection *CxAbiHostConnection, command cxabi.CxAbiCommandStructBytes) cxabi.CxAbiCommandStructErrorCode {
 	fileSystem := sandbox.FileSystemMemoryMake()
-	options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{
+	options := CxAbiHostFilesInMemoryOptions{
 		CxAbiHostFilesInMemoryOptionsFileSystem:                fileSystem,
 		CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: command.CxAbiCommandStructFieldReadFof(CxAbiHostServerHostStateCreateInputClockWallStartNanosecondsSince1970UtcOffset),
 	}
 	copy(options.CxAbiHostFilesInMemoryOptionsRandomSeed[:], command[CxAbiHostServerHostStateCreateInputRandomNumberGeneratorSeedOffset:CxAbiHostServerHostStateCreateInputRandomNumberGeneratorSeedOffset+cxabi.CxAbiCommandStructFieldSizeBytes])
-	host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(server.cxAbiHostServerStateHostStates, options)
+	host, created := CxAbiHostFilesInMemoryCreateFon(server.cxAbiHostServerStateHostStates, options)
 	if !created {
 		return cxabi.CxAbiCommandStructErrorCodeHostStateMngFull
 	}

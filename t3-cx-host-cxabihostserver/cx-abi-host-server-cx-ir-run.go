@@ -5,13 +5,12 @@ import (
 
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
-	cxabihostfilesinmemory "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostfilesinmemory"
 )
 
 // cxAbiHostServerCxIrRun is the last run in one environment. Only the goroutine of the
 // server reads and writes it, but for the printed bytes.
 type cxAbiHostServerCxIrRun struct {
-	cxAbiHostServerCxIrRunHost       *cxabihostfilesinmemory.CxAbiHostFilesInMemory
+	cxAbiHostServerCxIrRunHost       *CxAbiHostFilesInMemory
 	cxAbiHostServerCxIrRunFileSystem *sandbox.FileSystemMemory
 	cxAbiHostServerCxIrRunPrinted    *cxAbiHostServerPrintedBytes
 	// cxAbiHostServerCxIrRunStop is nil before the first run.

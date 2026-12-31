@@ -1,5 +1,10 @@
 package sourcechecks
 
+import (
+	"slices"
+	"strings"
+)
+
 // hostPackageNames says which names of a Go package reach the host. A nil
 // list means every name but those of hostPackageNamesPure.
 var hostPackageNames = map[string][]string{
@@ -39,14 +44,19 @@ var hostPackageNames = map[string][]string{
 	"math": {"Acos", "Acosh", "Asin", "Asinh", "Atan", "Atan2", "Atanh", "Cbrt", "Cos", "Cosh", "Erf", "Erfc", "Erfcinv", "Erfinv", "Exp", "Exp2", "Expm1", "Gamma", "Hypot", "J0", "J1", "Jn", "Lgamma", "Log", "Log10", "Log1p", "Log2", "Pow", "Sin", "Sincos", "Sinh", "Tan", "Tanh", "Y0", "Y1", "Yn"},
 }
 
-// hostPackagesMemory are the host packages that keep everything in memory. They
-// use nothing of the computer and import none of hostImportsMemoryRefused.
-var hostPackagesMemory = map[string]bool{
-	"t2-cx-host-cxabihostfilesinmemory": true,
+// hostFilesMemory are the starts of the paths of the host files that keep everything in memory.
+// These files use nothing of the computer and import none of hostImportsMemoryRefused.
+var hostFilesMemory = []string{
+	"t3-cx-host-cxabihostserver/cx-abi-host-files-in-memory",
+}
+
+// hostFileMemory reports whether the file at the path relative is one of hostFilesMemory.
+func hostFileMemory(relative string) bool {
+	return slices.ContainsFunc(hostFilesMemory, func(start string) bool { return strings.HasPrefix(relative, start) })
 }
 
 // hostImportsMemoryRefused are the standard packages, with those below them, that a
-// package of hostPackagesMemory does not import for any name.
+// file of hostFilesMemory does not import for any name.
 var hostImportsMemoryRefused = []string{"net", "os", "plugin", "runtime", "syscall", "time", "unsafe"}
 
 // hostPackageNamesPure are names of the packages above that reach no host.

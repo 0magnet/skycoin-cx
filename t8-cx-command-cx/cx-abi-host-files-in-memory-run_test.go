@@ -12,17 +12,17 @@ import (
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t1-cx-core-cxabi"
-	cxabihostfilesinmemory "github.com/skycoin/skycoin-cx/t2-cx-host-cxabihostfilesinmemory"
+	cxabihostserver "github.com/skycoin/skycoin-cx/t3-cx-host-cxabihostserver"
 )
 
 // sandboxMemoryTestRun runs the program at path on a new host of options, which
 // also gives sys/os its files. No file of the computer is made in directory.
-func sandboxMemoryTestRun(t *testing.T, options cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions, directory string, path string, arguments ...string) executionRecordRun {
+func sandboxMemoryTestRun(t *testing.T, options cxabihostserver.CxAbiHostFilesInMemoryOptions, directory string, path string, arguments ...string) executionRecordRun {
 	t.Helper()
 	if options.CxAbiHostFilesInMemoryOptionsFileSystem == nil {
 		options.CxAbiHostFilesInMemoryOptionsFileSystem = sandbox.FileSystemMemoryMake()
 	}
-	host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), options)
+	host, created := cxabihostserver.CxAbiHostFilesInMemoryCreateFon(cxabi.CxAbiHostStateMngMake(1), options)
 	if !created {
 		t.Fatal("no free state")
 	}
@@ -30,7 +30,7 @@ func sandboxMemoryTestRun(t *testing.T, options cxabihostfilesinmemory.CxAbiHost
 }
 
 // sandboxMemoryHostTestRun runs the program at path on host, whose files are fileSystem.
-func sandboxMemoryHostTestRun(t *testing.T, host *cxabihostfilesinmemory.CxAbiHostFilesInMemory, fileSystem *sandbox.FileSystemMemory, directory string, path string, arguments ...string) executionRecordRun {
+func sandboxMemoryHostTestRun(t *testing.T, host *cxabihostserver.CxAbiHostFilesInMemory, fileSystem *sandbox.FileSystemMemory, directory string, path string, arguments ...string) executionRecordRun {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
 	code := SourceFilesExecuteFon(append(append([]string{"--sandbox=" + directory}, arguments...), path), SourceFilesExecuteOptions{
@@ -50,7 +50,7 @@ func sandboxMemoryHostTestRun(t *testing.T, host *cxabihostfilesinmemory.CxAbiHo
 func hostAbiTargetSandboxMemoryRun(t *testing.T, directory string, program hostAbiTargetProgram) executionRecordRun {
 	var runs [2]executionRecordRun
 	for index, executor := range []string{"old", "vm"} {
-		runs[index] = sandboxMemoryTestRun(t, cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{}, directory, program.hostAbiTargetProgramPath, "--executor="+executor, "--enable="+program.hostAbiTargetProgramLibraries)
+		runs[index] = sandboxMemoryTestRun(t, cxabihostserver.CxAbiHostFilesInMemoryOptions{}, directory, program.hostAbiTargetProgramPath, "--executor="+executor, "--enable="+program.hostAbiTargetProgramLibraries)
 	}
 	if fmt.Sprint(runs[0]) != fmt.Sprint(runs[1]) {
 		t.Errorf("the old loop gives exit %d and\n%s\nvm exit %d and\n%s", runs[0].exitCode, runs[0].stdout, runs[1].exitCode, runs[1].stdout)
@@ -90,8 +90,8 @@ func main() {
 // step for each reading and by the waits. An hour does not pass.
 func TestIntegrationSandboxMemoryDeterministic(t *testing.T) {
 	program := hostAbiProgramWrite(t, sandboxMemoryDeterministicSource)
-	options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 1700000000000000000, CxAbiHostFilesInMemoryOptionsClockReadStepNanoseconds: 7}
-	run := func(options cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions, executor string) (string, string) {
+	options := cxabihostserver.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsClockWallStartNanoseconds: 1700000000000000000, CxAbiHostFilesInMemoryOptionsClockReadStepNanoseconds: 7}
+	run := func(options cxabihostserver.CxAbiHostFilesInMemoryOptions, executor string) (string, string) {
 		t.Helper()
 		outputFilePath := filepath.Join(t.TempDir(), "run.cxabi")
 		result := sandboxMemoryTestRun(t, options, t.TempDir(), program, "--executor="+executor, "--enable="+hostAbiTargetLibraries, "--host-abi-record="+outputFilePath)
@@ -154,7 +154,7 @@ func TestIntegrationSandboxMemoryLimits(t *testing.T) {
 	const want = "create 0: error 0, no file false\ncreate 1: error 0, no file false\ncreate 2: error 0, no file false\ncreate 3: error 1011, no file true\n" +
 		"write 6000, error 0\nwrite 4000, error 1012\nwrite 0, error 1012\nsize 4000, error 0\nwrite 4000, error 0\n"
 	for _, executor := range []string{"old", "vm"} {
-		options := cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsFileCountMaximum: 3, CxAbiHostFilesInMemoryOptionsFileByteCountMaximum: 10000}
+		options := cxabihostserver.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsFileCountMaximum: 3, CxAbiHostFilesInMemoryOptionsFileByteCountMaximum: 10000}
 		if run := sandboxMemoryTestRun(t, options, t.TempDir(), program, "--executor="+executor, "--enable="+hostAbiTargetLibraries); run.exitCode != valuetypes.CXSuccess || string(run.stdout) != want {
 			t.Errorf("%s: exit %d\n%s%s", executor, run.exitCode, run.stdout, run.stderr)
 		}
@@ -210,7 +210,7 @@ func TestIntegrationSandboxMemorySeparate(t *testing.T) {
 	for index := range fileSystems {
 		fileSystems[index] = sandbox.FileSystemMemoryMake()
 		source := strings.NewReplacer("NUMBER", strconv.Itoa(index+1), "OTHER", strconv.Itoa(2-index)).Replace(sandboxMemorySeparateSource)
-		host, created := cxabihostfilesinmemory.CxAbiHostFilesInMemoryCreateFon(states, cxabihostfilesinmemory.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsFileSystem: fileSystems[index]})
+		host, created := cxabihostserver.CxAbiHostFilesInMemoryCreateFon(states, cxabihostserver.CxAbiHostFilesInMemoryOptions{CxAbiHostFilesInMemoryOptionsFileSystem: fileSystems[index]})
 		if !created {
 			t.Fatal("no free state")
 		}

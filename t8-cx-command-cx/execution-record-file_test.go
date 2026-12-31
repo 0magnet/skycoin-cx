@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-core-textsections"
+	networkbatch "github.com/skycoin/skycoin-cx/t1-cx-core-networkbatch"
 )
 
 // executionRecordFile is the parsed record file.
@@ -19,14 +19,14 @@ type executionRecordFile struct {
 }
 
 // executionRecordFileRead parses the record file, in the text form of
-// t0-cx-core-textsections.
+// t1-cx-core-networkbatch.
 func executionRecordFileRead(path string) (executionRecordFile, error) {
 	file := executionRecordFile{inputs: map[string]executionRecordInput{}}
 	content, err := os.ReadFile(path)
 	if err != nil {
 		return file, err
 	}
-	sections, err := textsections.TextSectionsRead(content)
+	sections, err := networkbatch.TextSectionsRead(content)
 	if err != nil {
 		return file, fmt.Errorf("%s: %w", path, err)
 	}
@@ -104,12 +104,12 @@ func executionRecordFileRead(path string) (executionRecordFile, error) {
 
 // executionRecordFileWrite writes the record file.
 func executionRecordFileWrite(path string, file executionRecordFile) error {
-	section := func(name textsections.TextSectionHeaderName, columns string, lines []string) textsections.TextSection {
-		entries := make([]textsections.TextSectionLine, len(lines))
+	section := func(name networkbatch.TextSectionHeaderName, columns string, lines []string) networkbatch.TextSection {
+		entries := make([]networkbatch.TextSectionLine, len(lines))
 		for index, line := range lines {
-			entries[index].TextSectionLineText = textsections.TextSectionLineText(line)
+			entries[index].TextSectionLineText = networkbatch.TextSectionLineText(line)
 		}
-		return textsections.TextSection{TextSectionName: name, TextSectionColumns: textsections.TextSectionColumnsParse(columns), TextSectionEntries: entries}
+		return networkbatch.TextSection{TextSectionName: name, TextSectionColumns: networkbatch.TextSectionColumnsParse(columns), TextSectionEntries: entries}
 	}
 	var inputs, records, reasons, excluded []string
 	for _, name := range slices.Sorted(maps.Keys(file.inputs)) {
@@ -129,11 +129,11 @@ func executionRecordFileWrite(path string, file executionRecordFile) error {
 	for _, exclusion := range file.excluded {
 		excluded = append(excluded, exclusion.reason+" "+exclusion.name)
 	}
-	content := textsections.TextSectionsWrite([]textsections.TextSectionCommentText{
+	content := networkbatch.TextSectionsWrite([]networkbatch.TextSectionCommentText{
 		"Execution records of the CX programs in tests/, see docs/ExecutionRecords.md.",
 		"make records writes this file from the old loop and keeps the inputs",
 		"section, which is edited by hand. Review the diff before committing it.",
-	}, []textsections.TextSection{
+	}, []networkbatch.TextSection{
 		section("format", "version hash", []string{fmt.Sprintf("%d %s", executionRecordsFormatVersion, executionRecordHashName)}),
 		section("inputs", "stdin argument-count arguments name", inputs),
 		section("records", "record-hash program-hash source-hash input-hash output-hash exit-code name", records),

@@ -6,7 +6,6 @@ import (
 	assert "github.com/skycoin/skycoin-cx/t0-cx-core-assert"
 	"github.com/skycoin/skycoin-cx/t0-cx-core-valuetypes"
 	"github.com/skycoin/skycoin-cx/t1-cx-core-opcodetable"
-	gc "github.com/skycoin/skycoin-cx/t2-cx-core-gc"
 )
 
 // MinHeapSize is the initial heap of a program with the heap cap
@@ -82,7 +81,7 @@ func heapMemoryReserve(prgrm *CXProgram) {
 type memoryReserve struct {
 	memoryReserveLock      sync.Mutex
 	memoryReserveMemory    []byte
-	memoryReserveCollector gc.CollectionScratchMemory
+	memoryReserveCollector CollectionScratchMemory
 }
 
 var programMemoryReserve memoryReserve
@@ -97,7 +96,7 @@ func memoryReserveTake(prgrm *CXProgram, memoryCapacityBytes valuetypes.CxMemory
 	defer reserve.memoryReserveLock.Unlock()
 	if prgrm.Heap.Collector.CollectionScratchMemoryStarts == nil {
 		prgrm.Heap.Collector = reserve.memoryReserveCollector
-		reserve.memoryReserveCollector = gc.CollectionScratchMemory{}
+		reserve.memoryReserveCollector = CollectionScratchMemory{}
 	}
 	memory := reserve.memoryReserveMemory
 	if valuetypes.IntToPtrCast(cap(memory)) < memoryCapacityBytes {
@@ -130,7 +129,7 @@ func ProgramMemoryRelease(prgrm *CXProgram) {
 	}
 	prgrm.Memory = nil
 	prgrm.ProgramRun.cxIrRunMemoryReleased = true
-	prgrm.Heap.Collector = gc.CollectionScratchMemory{}
+	prgrm.Heap.Collector = CollectionScratchMemory{}
 }
 
 // MemoryResize sets the heap of prgrm to heapSizeBytes bytes, at most its cap.

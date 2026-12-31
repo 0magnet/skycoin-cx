@@ -300,7 +300,7 @@ input to `terminal`.
 | old loop | yes | `cx --executor=old` |
 | vm | yes | `cx --executor=vm` |
 | output file and replay | yes | on both loops |
-| host in memory | yes | both loops, `t2-cx-host-cxabihostfilesinmemory`, from Go only |
+| host in memory | yes | both loops, `t3-cx-host-cxabihostserver`, from Go only |
 | `cx build` | yes | the files are those of the working directory |
 | `cx build --target=llvm` | no, refused | the C runtime has no ring and no host |
 | `cx build --target=image` | no, refused | `cx-core-image` executes only `time.ClockWallReadNanosecondsSince1970` and `time.ClockWallReadMillisecondsSince1970` |
@@ -320,7 +320,7 @@ outputs.
 
 ## The host in memory
 
-`CxAbiHostFilesInMemory` of `t2-cx-host-cxabihostfilesinmemory` executes every command of this page
+`CxAbiHostFilesInMemory` of `t3-cx-host-cxabihostserver` executes every command of this page
 and reaches nothing of the computer. A Go program that embeds cx picks it with
 `SourceFilesExecuteOptionsCxAbiHost` of `SourceFilesExecuteFon`, a new one for each run. The `cx`
 command has no flag for it.
