@@ -121,5 +121,5 @@ the base Gid with their relative part rather than a second set of types. Their
 constructors still take the whole path, so the call sites that build them did
 not change, and the boundary is drawn in one place, the split in
 `path-validate.go`. The one new entry point is `SourceFileInDirectoryNew`,
-which `sourceargs.ProjectDirectoryParse` calls with the directory a file was
+which `compilehost.ProjectDirectoryParse` calls with the directory a file was
 found in.

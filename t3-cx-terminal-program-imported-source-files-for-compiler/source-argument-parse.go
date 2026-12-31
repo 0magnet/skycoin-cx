@@ -1,37 +1,26 @@
-package sourceargs
+package compilehost
 
 import (
+	"errors"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 )
-
-// validatedSourceFile is hostpath.SourceFile. Both packages are tier 0, so
-// this one cannot import it, and the caller passes hostpath.SourceFileNew.
-type validatedSourceFile interface {
-	HostPathTextReadFof() string
-}
-
-// SourceFileArgumentsParseFof is ProjectDirectoryParse with a sourceFileNew that does not take
-// the directory argument a file was found in.
-func SourceFileArgumentsParseFof[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
-	return ProjectDirectoryParse(args, alsoSubdirs, func(_ string, pathText string) (SourceFile, error) { return sourceFileNew(pathText) })
-}
 
 // ProjectDirectoryParse splits args into "++" cx flags and .cx source files.
 // A directory argument adds every .cx file in it, and in its subdirectories
-// when alsoSubdirs is set. Every source file path passes sourceFileNew with
+// when alsoSubdirs is set. hostpath.SourceFileInDirectoryNew checks every path with
 // the directory argument it was found in, its project folder, or "" for a
-// file argument, as hostpath.SourceFileInDirectoryNew takes them, before it
-// is opened. On error every file it opened is closed again. sourceFiles[i] is
-// the path sourceCode[i] was opened from.
-func ProjectDirectoryParse[SourceFile validatedSourceFile](args []string, alsoSubdirs bool, sourceFileNew func(directoryText string, pathText string) (SourceFile, error)) (cxArgs []string, sourceFiles []SourceFile, sourceCode []*os.File, err error) {
+// file argument, before the file is opened. On error every file it opened is
+// closed again. sourceFiles[i] is the path sourceCode[i] was opened from.
+func ProjectDirectoryParse(args []string, alsoSubdirs bool) (cxArgs []string, sourceFiles []hostpath.SourceFile, sourceCode []*os.File, err error) {
 	defer func() {
 		if err != nil {
 			for _, file := range sourceCode {
-				file.Close()
+				err = errors.Join(err, file.Close())
 			}
 			cxArgs, sourceFiles, sourceCode = nil, nil, nil
 		}
@@ -67,24 +56,24 @@ func ProjectDirectoryParse[SourceFile validatedSourceFile](args []string, alsoSu
 			return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: source file or library not found: %w", arg, err)
 		}
 
-		var argumentSourceFiles []SourceFile
+		var argumentSourceFiles []hostpath.SourceFile
 		switch mode := fi.Mode(); {
 		case mode.IsDir():
 			// Checking if we want to check all subdirectories.
 			if alsoSubdirs {
-				argumentSourceFiles, err = directoryTreeSourceFilesList(arg, sourceFileNew)
+				argumentSourceFiles, err = directoryTreeSourceFilesList(arg)
 			} else {
-				argumentSourceFiles, err = directorySourceFilesList(arg, sourceFileNew)
+				argumentSourceFiles, err = directorySourceFilesList(arg)
 			}
 			if err != nil {
 				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: list source files: %w", arg, err)
 			}
 		case mode.IsRegular():
-			sourceFile, err := sourceFileNew("", arg)
+			sourceFile, err := hostpath.SourceFileInDirectoryNew("", arg)
 			if err != nil {
 				return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: source file path: %w", arg, err)
 			}
-			argumentSourceFiles = []SourceFile{sourceFile}
+			argumentSourceFiles = []hostpath.SourceFile{sourceFile}
 		default:
 			return cxArgs, sourceFiles, sourceCode, fmt.Errorf("%s: not a regular file or directory", arg)
 		}
@@ -103,8 +92,8 @@ func ProjectDirectoryParse[SourceFile validatedSourceFile](args []string, alsoSu
 
 // directoryTreeSourceFilesList returns the .cx files below root, in its
 // subdirectories too, in lexical order.
-func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(directoryText string, pathText string) (SourceFile, error)) ([]SourceFile, error) {
-	var sourceFiles []SourceFile
+func directoryTreeSourceFilesList(root string) ([]hostpath.SourceFile, error) {
+	var sourceFiles []hostpath.SourceFile
 	err := filepath.Walk(root, func(pathText string, entryStat os.FileInfo, err error) error {
 		if err != nil {
 			return err
@@ -112,7 +101,7 @@ func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, s
 		if entryStat.IsDir() || filepath.Ext(pathText) != ".cx" {
 			return nil
 		}
-		sourceFile, err := sourceFileNew(root, pathText)
+		sourceFile, err := hostpath.SourceFileInDirectoryNew(root, pathText)
 		if err != nil {
 			return fmt.Errorf("%s: source file path: %w", pathText, err)
 		}
@@ -123,9 +112,9 @@ func directoryTreeSourceFilesList[SourceFile validatedSourceFile](root string, s
 }
 
 // directorySourceFilesList returns the .cx files in root, in lexical order.
-func directorySourceFilesList[SourceFile validatedSourceFile](root string, sourceFileNew func(directoryText string, pathText string) (SourceFile, error)) ([]SourceFile, error) {
-	var sourceFiles []SourceFile
-	entries, err := ioutil.ReadDir(root)
+func directorySourceFilesList(root string) ([]hostpath.SourceFile, error) {
+	var sourceFiles []hostpath.SourceFile
+	entries, err := os.ReadDir(root)
 	if err != nil {
 		return sourceFiles, err
 	}
@@ -134,7 +123,7 @@ func directorySourceFilesList[SourceFile validatedSourceFile](root string, sourc
 			continue
 		}
 		pathText := filepath.Join(root, entry.Name())
-		sourceFile, err := sourceFileNew(root, pathText)
+		sourceFile, err := hostpath.SourceFileInDirectoryNew(root, pathText)
 		if err != nil {
 			return sourceFiles, fmt.Errorf("%s: source file path: %w", pathText, err)
 		}

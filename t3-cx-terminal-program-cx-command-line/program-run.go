@@ -17,7 +17,6 @@ import (
 	assert "github.com/skycoin/skycoin-cx/t0-cx-runtime-invariant-asserts"
 	output "github.com/skycoin/skycoin-cx/t0-cx-runtime-program-output-writer"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
-	sourceargs "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-source-file-arguments"
 
 	cxabi "github.com/skycoin/skycoin-cx/t0-cx-runtime-abi-between-program-and-host"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"
@@ -509,7 +508,7 @@ func runStartCode(compileState *astbuild.CxCompileState, args []string, host *So
 	}
 
 	// options, file pointers, filenames
-	cxArgs, sourceFiles, sourceCode, err := sourceargs.ProjectDirectoryParse(commandLine.Args(), true, hostpath.SourceFileInDirectoryNew)
+	cxArgs, sourceFiles, sourceCode, err := compilehost.ProjectDirectoryParse(commandLine.Args(), true)
 	if err != nil {
 		fmt.Fprintln(stderr, err.Error())
 		return options, nil, nil, nil, false, valuetypes.CXCompilationError

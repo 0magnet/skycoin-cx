@@ -152,7 +152,7 @@ imports at their next bump of skycoin-cx. skycoin-cx-forth imports none.
 | `t0-cx-core-terminal` | `t0-cx-runtime-program-terminal` |
 | `t0-cx-core-valuetypes` | `t0-cx-runtime-value-types-in-memory` |
 | `t0-cx-host-glfw` | `t0-cx-operating-system-access-glfw-windows-and-input` |
-| `t0-cx-host-sourceargs` | `t3-cx-terminal-program-source-file-arguments` |
+| `t0-cx-host-sourceargs` | moved into `t3-cx-terminal-program-imported-source-files-for-compiler` |
 | `t0-cx-host-webgl` | `t0-cx-operating-system-access-opengl-calls-on-webgl` |
 | `t0-cx-library-driver/t0-cx-core-hostpath` | `t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths` |
 | `t0-cx-library-driver/t0-cx-library-filelogdriver` | `t0-cx-runtime-file-system-go-module/t0-cx-built-in-package-file-change-journal` |

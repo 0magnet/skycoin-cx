@@ -153,7 +153,7 @@ func buildProgramImage(compileState *astbuild.CxCompileState) ([]byte, error) {
 // buildOutputDefault names the output of cx build without -o in the working
 // directory as go build does, after the first source file without .cx or
 // after the one source directory, with .exe on Windows. sources are the
-// arguments that sourceargs.SourceFileArgumentsParseFof reads. It returns a problem when they
+// arguments that compilehost.ProjectDirectoryParse reads. It returns a problem when they
 // give no single name.
 func buildOutputDefault(sources []string) (string, string) {
 	var files, directories []string
@@ -163,7 +163,7 @@ func buildOutputDefault(sources []string) (string, string) {
 			skip = false
 			continue
 		}
-		// sourceargs.SourceFileArgumentsParseFof skips flags and the value of a flag without =.
+		// compilehost.ProjectDirectoryParse skips flags and the value of a flag without =.
 		if len(arg) > 1 && arg[0] == '-' {
 			skip = !strings.Contains(arg, "=")
 			continue
