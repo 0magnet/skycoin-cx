@@ -1,11 +1,11 @@
 package cxtaskserver
 
-import filetable "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+import sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 
 // fileWatched is an open file of a fileSystemWatched. It counts the bytes
 // the program reads and writes, under the lock of its owner.
 type fileWatched struct {
-	fileWatchedFile  filetable.File
+	fileWatchedFile  sandbox.HostOpenFile
 	fileWatchedOwner *fileSystemWatched
 	// fileWatchedRecord holds the counts so far and fileWatchedReported
 	// the counts the server last got.
@@ -23,6 +23,22 @@ func (watched *fileWatched) Read(buffer []byte) (int, error) {
 
 func (watched *fileWatched) Write(buffer []byte) (int, error) {
 	count, err := watched.fileWatchedFile.Write(buffer)
+	watched.fileWatchedOwner.fileSystemWatchedLock.Lock()
+	watched.fileWatchedRecord.TaskOpenFileWrittenBytes += int64(count)
+	watched.fileWatchedOwner.fileSystemWatchedLock.Unlock()
+	return count, err
+}
+
+func (watched *fileWatched) ReadAt(buffer []byte, offset int64) (int, error) {
+	count, err := watched.fileWatchedFile.ReadAt(buffer, offset)
+	watched.fileWatchedOwner.fileSystemWatchedLock.Lock()
+	watched.fileWatchedRecord.TaskOpenFileReadBytes += int64(count)
+	watched.fileWatchedOwner.fileSystemWatchedLock.Unlock()
+	return count, err
+}
+
+func (watched *fileWatched) WriteAt(buffer []byte, offset int64) (int, error) {
+	count, err := watched.fileWatchedFile.WriteAt(buffer, offset)
 	watched.fileWatchedOwner.fileSystemWatchedLock.Lock()
 	watched.fileWatchedRecord.TaskOpenFileWrittenBytes += int64(count)
 	watched.fileWatchedOwner.fileSystemWatchedLock.Unlock()

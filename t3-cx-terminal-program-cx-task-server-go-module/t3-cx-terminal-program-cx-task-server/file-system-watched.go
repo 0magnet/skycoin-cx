@@ -4,8 +4,7 @@ import (
 	"os"
 	"sync"
 
-	filetable "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // fileSystemWatched is the backing of a program in a child. It passes every
@@ -24,12 +23,12 @@ func fileSystemWatchedNew(backing sandbox.FileSystem, events *childEventWriter) 
 }
 
 // FileSystemName names the backing it watches.
-func (fileSystem *fileSystemWatched) FileSystemName() sandbox.FileSystemLogName {
+func (fileSystem *fileSystemWatched) FileSystemName() sandbox.FileAccessLogFileSystemName {
 	return fileSystem.fileSystemWatchedBacking.FileSystemName()
 }
 
 // FileSystemFileOpen opens the file in the backing and reports it.
-func (fileSystem *fileSystemWatched) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.File, error) {
+func (fileSystem *fileSystemWatched) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (sandbox.HostOpenFile, error) {
 	file, err := fileSystem.fileSystemWatchedBacking.FileSystemFileOpen(programPath, flag)
 	if err != nil {
 		return nil, err
@@ -97,7 +96,7 @@ func (fileSystem *fileSystemWatched) FileSystemDirectoryTreeRemove(programPath s
 }
 
 // FileSystemDirectoryEntriesRead reads the folder in the backing.
-func (fileSystem *fileSystemWatched) FileSystemDirectoryEntriesRead(programPath sandbox.FileSystemPathText) ([]sandbox.FileSystemEntry, error) {
+func (fileSystem *fileSystemWatched) FileSystemDirectoryEntriesRead(programPath sandbox.FileSystemPathText) ([]sandbox.FileSystemDirectoryEntry, error) {
 	return fileSystem.fileSystemWatchedBacking.FileSystemDirectoryEntriesRead(programPath)
 }
 
