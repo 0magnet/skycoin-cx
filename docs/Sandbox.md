@@ -420,7 +420,7 @@ the entry before it returns, because `HostCommandResultBytes` may point into
 the inner provider until the next command, and `HostCommandBytes` into program
 memory. A replay provider
 answers each command from the next entry, resource numbers included, so
-the opcodes never touch `filetable` or a backing on replay. For a pure
+the opcodes never touch the table of open files or a backing on replay. For a pure
 entry it runs the command on a fresh `HostCommandFileExecutor` over
 `sandbox.FileSystemMemoryMake()` and compares the result hash.
 `TestFunctionalFileSyncVm` in `t3-cx-terminal-program-cx-command-line` shows the vm file opcodes

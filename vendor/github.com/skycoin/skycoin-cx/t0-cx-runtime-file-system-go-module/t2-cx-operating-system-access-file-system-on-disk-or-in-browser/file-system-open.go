@@ -5,8 +5,8 @@ package sandboxfiles
 import (
 	"fmt"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
 )
 
 // FileSystemOpen returns the backing a host names, FileSystemBackingOs with

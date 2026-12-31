@@ -7,8 +7,7 @@ package ast
 import (
 	"fmt"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 	fileprovider "github.com/skycoin/skycoin-cx/t1-cx-runtime-file-command-executor"
 )
 
@@ -17,7 +16,7 @@ type ProgramFileState = fileprovider.HostCommandFileExecutorState
 
 // ProgramFileGet returns the open file of fileIndex, a handle of prgrm, nil
 // for one that is not open.
-func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) filetable.HostOpenFile {
+func (prgrm *CXProgram) ProgramFileGet(fileIndex int32) sandbox.HostOpenFile {
 	return prgrm.ProgramRun.CxIrRunFiles.HostCommandFileExecutorStateTable.FileGet(fileIndex)
 }
 

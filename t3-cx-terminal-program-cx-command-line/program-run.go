@@ -10,10 +10,10 @@ import (
 	"sync"
 
 	syspackages "github.com/skycoin/skycoin-cx/t0-cx-compiler-built-in-package-names"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t2-cx-host-sandboxfiles"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-operating-system-access-files-with-call-log"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
+	sandboxfiles "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t2-cx-operating-system-access-file-system-on-disk-or-in-browser"
 	assert "github.com/skycoin/skycoin-cx/t0-cx-runtime-invariant-asserts"
 	output "github.com/skycoin/skycoin-cx/t0-cx-runtime-program-output-writer"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"

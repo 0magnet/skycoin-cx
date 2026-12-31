@@ -1,7 +1,7 @@
-// Package filetable holds the open files of the file library by file index,
-// the i32 handle of a CX program, which the old loop and the vm both use
-// (decision D119). It uses only the standard library.
-package filetable
+package sandbox
+
+// The open files of the file library by file index, the i32 handle of a CX program, which
+// the old loop and the vm both use (decision D119).
 
 // FileTable is the open files of one program run. Programs that run at the
 // same time each have their own, so an index names a file of its program

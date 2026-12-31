@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	syspackages "github.com/skycoin/skycoin-cx/t0-cx-compiler-built-in-package-names"
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
 	buildversion "github.com/skycoin/skycoin-cx/t3-cx-terminal-program-cx-version-text"
 )

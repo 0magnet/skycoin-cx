@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
 	filelog "github.com/skycoin/skycoin-cx/t0-cx-operating-system-access-files-with-call-log"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
 )
 
 // VIOLATION: state outside State. Owner: t1-cx-operating-system-access-cpu-and-memory-profile-files; moves to ConfigMng in phase 2.

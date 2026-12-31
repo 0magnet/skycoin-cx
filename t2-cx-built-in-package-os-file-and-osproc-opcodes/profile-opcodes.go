@@ -5,7 +5,7 @@ package fileopcodes
 import (
 	"fmt"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 	stringpool "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-names-stored-once"
 	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
 	profiling "github.com/skycoin/skycoin-cx/t1-cx-operating-system-access-cpu-and-memory-profile-files" // thin: only CPUProfileStartOnFile; no depth gain

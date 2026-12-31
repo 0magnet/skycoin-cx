@@ -47,7 +47,7 @@ tiers_check() {
 }
 edges='.ImportPath as $p | ((.Imports//[])+(.TestImports//[])+(.XTestImports//[]))[] | select(startswith($m+"/")) | select(. != $p) | "\($p) \(.)"'
 module_check() {
-	(cd "$1" && go list -e -json ./... | jq -r --arg m "$M" "$edges") | sed "s#$M/##g; s#$1/##g" | sort -u >"$E"
+	(cd "$1" && go list -e -json ./... | jq -r --arg m "$M" "$edges") | sed "s#$M/##g; s#$1/##g; s# $FILES/# #" | sort -u >"$E"
 	(cd "$1" && go list -e ./...) | sed "s#^$M/$1/##" | tiers_check
 }
 # js/wasm builds packages of their own, such as sys/js, and other imports.
@@ -58,7 +58,7 @@ module_check() {
 	for tags in "" cxfx; do
 		GOOS=js GOARCH=wasm go list -e -tags "$tags" -json ./... | jq -r --arg m "$M" "$edges"
 	done
-} | sed "s#$M/##g; s#^$M #t3-cx-terminal-program-root #" | grep -v "^tests/" | sort -u >"$E"
+} | sed "s#$M/##g; s#^$M #t3-cx-terminal-program-root #; s# $FILES/# #" | grep -v "^tests/" | sort -u >"$E"
 go list -e ./... | sed "s#^$M/##; s#^${M}\$#t3-cx-terminal-program-root#" | grep -v "^tests/" | tiers_check
 rc=$?
 module_check $FILES || rc=1

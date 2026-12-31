@@ -4,7 +4,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
+	filetable "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 )
 

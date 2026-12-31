@@ -43,7 +43,6 @@ var filePathReasonText = [...]FileErrorReportText{
 const FileSystemPathEscapeText = "path escapes from parent"
 
 // fileErrorFromFileSystemError wraps a Go error from the os package.
-// VIOLATION STRHOT-268: B, a failed os call, its class told by the text of an unexported os error, #412.
 // VIOLATION VMALLOC-018: a system library call allocates in Go and the OS, #407.
 func fileErrorFromFileSystemError(operation FileOperationCode, pathText []byte, fileSystemError error) *FileError {
 	code := FileErrorCodeFileSystemCallFailure

@@ -4,16 +4,15 @@ import (
 	"errors"
 	"io"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	cxabi "github.com/skycoin/skycoin-cx/t0-cx-runtime-abi-between-program-and-host"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // cxAbiHostFilesInMemoryFileSystem is the cxabi.CxAbiHostFileSystem over a file system in memory. Paths
 // have the rules of sys/os, and errors the numbers of sandbox.FileErrorCode.
 type cxAbiHostFilesInMemoryFileSystem struct {
 	cxAbiHostFilesInMemoryFileSystemFileSystem *sandbox.FileSystemMemory
-	cxAbiHostFilesInMemoryFileSystemFiles      filetable.FileTable
+	cxAbiHostFilesInMemoryFileSystemFiles      sandbox.FileTable
 }
 
 func fileErrorCommandError(fileError *sandbox.FileError) cxabi.CxAbiCommandStructErrorCode {
@@ -37,7 +36,7 @@ func (store *cxAbiHostFilesInMemoryFileSystem) CxAbiHostFileSystemFileOpenFon(pa
 	if fileError != nil {
 		return 0, fileErrorCommandError(fileError)
 	}
-	var file filetable.HostOpenFile
+	var file sandbox.HostOpenFile
 	if created {
 		file, fileError = sandbox.FileCreate(store.cxAbiHostFilesInMemoryFileSystemFileSystem, programPath)
 	} else {

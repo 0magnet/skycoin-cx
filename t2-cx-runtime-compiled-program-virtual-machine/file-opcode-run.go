@@ -8,8 +8,8 @@ package vm
 import (
 	"encoding/binary"
 
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
 	hostcommand "github.com/skycoin/skycoin-cx/t0-cx-runtime-commands-program-sends-to-host"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 	valuetypes "github.com/skycoin/skycoin-cx/t0-cx-runtime-value-types-in-memory"
 	opcodetable "github.com/skycoin/skycoin-cx/t1-cx-compiler-opcode-table"
 	fileprovider "github.com/skycoin/skycoin-cx/t1-cx-runtime-file-command-executor"

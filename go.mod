@@ -12,7 +12,7 @@ require (
 	github.com/madelynnblue/go-dsp v1.0.0
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14
 	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5
-	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261230033146-e73931b1deff
+	github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module v0.0.0-20261231194146-f8864ed36eb1
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	golang.org/x/crypto v0.62.0

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-hostpath"
+	hostpath "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-validated-host-paths"
 )
 
 // testEntry is one entry a test saw, with its payload.

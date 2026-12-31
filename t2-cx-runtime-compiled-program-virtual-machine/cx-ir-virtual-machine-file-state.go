@@ -5,7 +5,7 @@
 package vm
 
 import (
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 	fileprovider "github.com/skycoin/skycoin-cx/t1-cx-runtime-file-command-executor"
 )
 

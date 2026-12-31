@@ -3,8 +3,7 @@ package cx
 import (
 	"sync/atomic"
 
-	"github.com/skycoin/skycoin-cx/t0-cx-library-driver/t0-cx-core-filetable"
-	sandbox "github.com/skycoin/skycoin-cx/t0-cx-library-driver/t1-cx-core-sandbox"
+	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 )
 
 // programRunFileCounter is a file system that counts its open files.
@@ -13,7 +12,7 @@ type programRunFileCounter struct {
 	programRunFileCounterOpen atomic.Int32
 }
 
-func (counter *programRunFileCounter) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (filetable.HostOpenFile, error) {
+func (counter *programRunFileCounter) FileSystemFileOpen(programPath sandbox.FileSystemPathText, flag int) (sandbox.HostOpenFile, error) {
 	file, err := counter.FileSystemMemory.FileSystemFileOpen(programPath, flag)
 	if err != nil {
 		return nil, err

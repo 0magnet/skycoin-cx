@@ -78,11 +78,8 @@ var hostPackageNamesPure = map[string]bool{
 // sockets, the terminal, traces and profiles. Other compiler and runtime
 // packages name none of them.
 var hostPackagesOwn = map[string]bool{
-	"t0-cx-runtime-commands-program-sends-to-host": true,
-	"t0-cx-runtime-program-terminal":               true,
-	// The module that go.mod requires still has the old names of its folders.
-	"t0-cx-library-driver/t0-cx-core-filetable":                             true,
-	"t0-cx-library-driver/t1-cx-core-sandbox":                               true,
+	"t0-cx-runtime-commands-program-sends-to-host":                          true,
+	"t0-cx-runtime-program-terminal":                                        true,
 	"t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system": true,
 	"t0-cx-operating-system-access-files-with-call-log":                     true,
 	"t1-cx-runtime-trace-of-commands-program-sends-to-host":                 true,

@@ -29,9 +29,8 @@ func TestIntegrationImportNames(t *testing.T) {
 		}
 		for _, imported := range file.Imports {
 			importPath := strings.Trim(imported.Path.Value, `"`)
-			folder, own := strings.CutPrefix(importPath, modulePath)
-			// The module that go.mod requires still has the old names of its folders.
-			if own && imported.Name == nil && !strings.HasPrefix(folder, "t0-cx-library-driver/") {
+			own := strings.HasPrefix(importPath, modulePath)
+			if own && imported.Name == nil {
 				t.Errorf("%s: import without a name, write the package name before it: %s", path, importPath)
 			}
 		}
