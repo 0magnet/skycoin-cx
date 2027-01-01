@@ -193,8 +193,10 @@ gets no new files.
     [host-use-codes.txt](../scripts-check/host-use-codes.txt), and `make check-hostseparation`
     fails on a new one. See [HostSeparation.md](HostSeparation.md).
 21. **Limits are powers of two.** A limit that we choose for a count or a
-    size is a power of two, such as 256 array elements, 1024 lines of a
-    terminal or 131072 bytes of a file. This rule does not cover pixels and
-    other measures of a layout, times, or a number that a protocol, a file
-    format or a standard sets, such as the 66 characters of a public key. A
-    change that touches an older limit with another value corrects the value.
+    size is a power of two, such as 256 array elements or 1024 lines of a
+    terminal. K always means 1024. The code writes a limit above 1024 as a
+    product with 1024, such as `128 * 1024` for a file of 128K. This rule
+    does not cover pixels and other measures of a layout, times, or a number
+    that a protocol, a file format or a standard sets, such as the 66
+    characters of a public key. A change that touches an older limit with
+    another value corrects the value.
