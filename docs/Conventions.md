@@ -192,3 +192,9 @@ gets no new files.
     that does has a `VIOLATION HOST-nnn:` comment with the code and class of
     [host-use-codes.txt](../scripts-check/host-use-codes.txt), and `make check-hostseparation`
     fails on a new one. See [HostSeparation.md](HostSeparation.md).
+21. **Limits are powers of two.** A limit that we choose for a count or a
+    size is a power of two, such as 256 array elements, 1024 lines of a
+    terminal or 131072 bytes of a file. This rule does not cover pixels and
+    other measures of a layout, times, or a number that a protocol, a file
+    format or a standard sets, such as the 66 characters of a public key. A
+    change that touches an older limit with another value corrects the value.
