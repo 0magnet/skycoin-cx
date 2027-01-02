@@ -15,7 +15,7 @@ func TestFunctionalSerializeFieldCounts(t *testing.T) {
 		fields int
 	}{
 		{CXProgram{}, 30}, // ProgramDebugGoStack, ProgramSourcePath, the heap sizes and ratios and the registered libraries are not written
-		{CxIrRun{}, 39},   // only the call stack, its top and CxIrRunHalted are written
+		{CxIrRun{}, 41},   // only the call stack, its top and CxIrRunHalted are written
 		{StackSegmentStruct{}, 3},
 		{DataSegmentStruct{}, 2},
 		{HeapSegmentStruct{}, 10}, // GlobalsOffset is compiler state and not written

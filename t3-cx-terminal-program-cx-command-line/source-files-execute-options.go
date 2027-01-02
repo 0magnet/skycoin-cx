@@ -8,6 +8,7 @@ import (
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
 	terminal "github.com/skycoin/skycoin-cx/t0-cx-runtime-program-terminal"
 	ast "github.com/skycoin/skycoin-cx/t1-cx-compiler-program-syntax-tree"
+	cxabihostserver "github.com/skycoin/skycoin-cx/t2-cx-operating-system-access-abi-server-for-several-agents"
 )
 
 // SourceFilesExecuteOptions are what the host gives a run of SourceFilesExecuteFon. A nil field
@@ -53,6 +54,10 @@ type SourceFilesExecuteOptions struct {
 	// clock and random functions, for one run. It does not answer sys/os or the other
 	// libraries. Nil uses the computer.
 	SourceFilesExecuteOptionsCxAbiHost cxabi.CxAbiHost
+
+	// SourceFilesExecuteOptionsCxIrRunTurnQueue lets the programs of a host run in turns. Nil
+	// runs the program at once. A compile takes no turn.
+	SourceFilesExecuteOptionsCxIrRunTurnQueue *cxabihostserver.CxIrRunTurnQueue
 
 	// programRunStateRelease ends the part of the run that holds
 	// programRunStateLock. SourceFilesExecuteFon sets it.

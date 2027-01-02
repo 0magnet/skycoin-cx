@@ -23,6 +23,8 @@ type CxAbiHostServerState struct {
 	cxAbiHostServerStateCxIrRuns []cxAbiHostServerCxIrRun
 	// cxAbiHostServerStateRunningCount counts the runs that have started and not ended.
 	cxAbiHostServerStateRunningCount int
+	// cxAbiHostServerStateTurnQueue keeps one processor free for the goroutines of the server.
+	cxAbiHostServerStateTurnQueue *CxIrRunTurnQueue
 	// cxAbiHostServerStateMemoryReturn fires a while after the end of the last run.
 	cxAbiHostServerStateMemoryReturn *time.Timer
 
@@ -46,6 +48,7 @@ func CxAbiHostServerStateMakeFof(options CxAbiHostServerOptions) *CxAbiHostServe
 	memoryReturn.Stop()
 	return &CxAbiHostServerState{
 		cxAbiHostServerStateMemoryReturn:       memoryReturn,
+		cxAbiHostServerStateTurnQueue:          CxIrRunTurnQueueMake(),
 		cxAbiHostServerStateOptions:            options,
 		cxAbiHostServerStateHostStates:         cxabi.CxAbiHostStateMngMake(options.CxAbiHostServerOptionsHostStateCountMaximum),
 		cxAbiHostServerStateConnections:        CxAbiHostConnectionMngMake(len(options.CxAbiHostServerOptionsAgentKeys)),

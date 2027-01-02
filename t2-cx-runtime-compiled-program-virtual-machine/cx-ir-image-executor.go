@@ -36,6 +36,7 @@ func CxIrImageExecutorMakeFof(store *ir.CxIrImageStore, operations *opcodetable.
 	runner.cxIrImageExecutorMachine.CxIrVirtualMachineHeapFreeRatioMinimum = opcodetable.HeapFreeRatioMinimumDefault
 	runner.cxIrImageExecutorMachine.CxIrVirtualMachineHeapFreeRatioMaximum = opcodetable.HeapFreeRatioMaximumDefault
 	runner.cxIrImageExecutorMachine.CxIrVirtualMachineStopRequested = &runner.cxIrImageExecutorMachine.cxIrVirtualMachineStopRequestedNever
+	runner.cxIrImageExecutorMachine.CxIrVirtualMachineInterruptRequested = &runner.cxIrImageExecutorMachine.cxIrVirtualMachineInterruptRequestedNever
 	runner.cxIrImageExecutorMachine.cxIrVirtualMachineRunStateParent = true
 	return runner
 }

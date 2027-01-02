@@ -67,8 +67,15 @@ type CxIrVirtualMachine struct {
 	// does with the ratios of its program.
 	CxIrVirtualMachineHeapFreeRatioMinimum float32
 	CxIrVirtualMachineHeapFreeRatioMaximum float32
-	// CxIrVirtualMachineStopRequested stops the run with CxIrRunStopCodeStopRequest at the next
-	// backward jump once another goroutine sets it. It is never nil.
+	// CxIrVirtualMachineInterruptRequested makes the run call CxIrVirtualMachineInterruptServe at
+	// the next backward jump once another goroutine sets it. It is never nil.
+	CxIrVirtualMachineInterruptRequested      *atomic.Bool
+	cxIrVirtualMachineInterruptRequestedNever atomic.Bool
+	// CxIrVirtualMachineInterruptServe returns true when the run goes on, for example after the
+	// turns of other runs. False or nil stops the run with CxIrRunStopCodeStopRequest.
+	CxIrVirtualMachineInterruptServe func() bool
+	// CxIrVirtualMachineStopRequested ends the waits of the run once another goroutine sets it. It
+	// is never nil.
 	// VIOLATION HOST-102: H, another goroutine stops the run at a step that differs by run, needs that step in the record.
 	CxIrVirtualMachineStopRequested      *atomic.Bool
 	cxIrVirtualMachineStopRequestedNever atomic.Bool
@@ -132,6 +139,7 @@ func CxIrVirtualMachineMakeFof(image *ir.CxIrImage, outputSizeBytes int) *CxIrVi
 	machine.CxIrVirtualMachineHeapFreeRatioMinimum = opcodetable.HeapFreeRatioMinimumDefault
 	machine.CxIrVirtualMachineHeapFreeRatioMaximum = opcodetable.HeapFreeRatioMaximumDefault
 	machine.CxIrVirtualMachineStopRequested = &machine.cxIrVirtualMachineStopRequestedNever
+	machine.CxIrVirtualMachineInterruptRequested = &machine.cxIrVirtualMachineInterruptRequestedNever
 	machine.CxIrVirtualMachineTerminal = &terminal.CxIrRunTerminalState{}
 	machine.CxIrVirtualMachineRunState = &runstate.CxRunState{}
 	machine.cxIrVirtualMachineHeapEnd = machine.cxIrVirtualMachineHeapStart + image.CxIrImageHeapSizeBytes
@@ -205,6 +213,11 @@ func (machine *CxIrVirtualMachine) CxIrVirtualMachineRunResumeFon() CxIrRunStopC
 			}
 		case stopSlow:
 			stop = machine.slow()
+		case CxIrRunStopCodeStopRequest:
+			if machine.CxIrVirtualMachineInterruptServe != nil && machine.CxIrVirtualMachineInterruptServe() {
+				// The jump that saw the request runs again.
+				stop = stopSlow
+			}
 		}
 		if stop != stopSlow {
 			machine.runStateCodeStopSet(stop)

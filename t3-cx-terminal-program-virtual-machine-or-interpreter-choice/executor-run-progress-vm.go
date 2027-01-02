@@ -17,6 +17,8 @@ func (progress *ExecutorRunProgress) executorRunProgressVmPrepare() {
 	machine.CxIrVirtualMachineResetFon()
 	machine.CxIrVirtualMachineHostProvider = prgrm.ProgramHostProviderOf()
 	machine.CxIrVirtualMachineStopRequested = &prgrm.ProgramRun.CxIrRunStopRequested
+	machine.CxIrVirtualMachineInterruptRequested = &prgrm.ProgramRun.CxIrRunInterruptRequested
+	machine.CxIrVirtualMachineInterruptServe = prgrm.ProgramInterruptServe
 	machine.CxIrVirtualMachineTerminal = &prgrm.ProgramRun.CxIrRunTerminal
 	machine.CxIrVirtualMachineNet = prgrm.ProgramRun.CxIrRunNet
 	machine.CxIrVirtualMachineRunState = &prgrm.ProgramRun.CxIrRunState

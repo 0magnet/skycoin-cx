@@ -18,4 +18,6 @@ type CxAbiHostServerCxIrRunInput struct {
 	CxAbiHostServerCxIrRunInputPrintedWriter io.Writer
 	// CxAbiHostServerCxIrRunInputStop ends the run when it is done.
 	CxAbiHostServerCxIrRunInputStop context.Context
+	// CxAbiHostServerCxIrRunInputTurnQueue gives the run its turns with the other runs of the server.
+	CxAbiHostServerCxIrRunInputTurnQueue *CxIrRunTurnQueue
 }

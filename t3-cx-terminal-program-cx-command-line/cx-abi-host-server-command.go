@@ -119,11 +119,12 @@ func cxAbiHostServerServe(stop context.Context, flags cxAbiHostServerFlags, stdo
 // calls the host of the environment and reaches nothing else of the computer.
 func cxAbiHostServerCxIrRunExecute(input cxabihostserver.CxAbiHostServerCxIrRunInput) int {
 	return SourceFilesExecuteFon([]string{"--enable=" + cxAbiHostServerLibraries}, SourceFilesExecuteOptions{
-		SourceFilesExecuteOptionsSourceText:   string(input.CxAbiHostServerCxIrRunInputCxSource),
-		SourceFilesExecuteOptionsStdoutWriter: input.CxAbiHostServerCxIrRunInputPrintedWriter,
-		SourceFilesExecuteOptionsStderrWriter: input.CxAbiHostServerCxIrRunInputPrintedWriter,
-		SourceFilesExecuteOptionsStopContext:  input.CxAbiHostServerCxIrRunInputStop,
-		SourceFilesExecuteOptionsFileSystem:   input.CxAbiHostServerCxIrRunInputFileSystem,
-		SourceFilesExecuteOptionsCxAbiHost:    input.CxAbiHostServerCxIrRunInputHost,
+		SourceFilesExecuteOptionsCxIrRunTurnQueue: input.CxAbiHostServerCxIrRunInputTurnQueue,
+		SourceFilesExecuteOptionsSourceText:       string(input.CxAbiHostServerCxIrRunInputCxSource),
+		SourceFilesExecuteOptionsStdoutWriter:     input.CxAbiHostServerCxIrRunInputPrintedWriter,
+		SourceFilesExecuteOptionsStderrWriter:     input.CxAbiHostServerCxIrRunInputPrintedWriter,
+		SourceFilesExecuteOptionsStopContext:      input.CxAbiHostServerCxIrRunInputStop,
+		SourceFilesExecuteOptionsFileSystem:       input.CxAbiHostServerCxIrRunInputFileSystem,
+		SourceFilesExecuteOptionsCxAbiHost:        input.CxAbiHostServerCxIrRunInputHost,
 	})
 }

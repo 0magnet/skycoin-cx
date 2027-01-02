@@ -122,6 +122,7 @@ func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gi
 		CxAbiHostServerCxIrRunInputCxSource:      slices.Clone(command[CxAbiHostServerCxIrRunStartFromCxSourceInputCxSourceBytesOffset:][:byteCount]),
 		CxAbiHostServerCxIrRunInputPrintedWriter: printed,
 		CxAbiHostServerCxIrRunInputStop:          stop,
+		CxAbiHostServerCxIrRunInputTurnQueue:     server.cxAbiHostServerStateTurnQueue,
 	}
 	server.cxAbiHostServerStateRunningCount++
 	server.cxAbiHostServerStateMemoryReturn.Stop()

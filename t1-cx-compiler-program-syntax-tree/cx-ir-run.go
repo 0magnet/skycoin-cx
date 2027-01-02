@@ -70,6 +70,12 @@ type CxIrRun struct {
 	// VIOLATION HOST-075: H, another goroutine stops the run at a step that differs by run, needs that step in the record.
 	CxIrRunStopRequested atomic.Bool
 	CxIrRunStopped       bool
+	// CxIrRunInterruptRequested makes the run call ProgramInterruptServe where it looks for a
+	// stop. A stop sets it, and so does a host that lets its programs run in turns.
+	CxIrRunInterruptRequested atomic.Bool
+	// CxIrRunTurnNextWait ends the turn of the run, clears CxIrRunInterruptRequested and waits for
+	// the next turn. It returns false when the host stopped the run. Nil for a run without turns.
+	CxIrRunTurnNextWait func() bool
 
 	// CxIrRunTimeWaitReturns makes RunCompiled return at a wait for a time, with
 	// CxIrRunTimeWaiting true, when its caller waits itself. The next RunCompiled

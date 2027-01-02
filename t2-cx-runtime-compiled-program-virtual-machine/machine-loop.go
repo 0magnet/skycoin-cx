@@ -46,8 +46,8 @@ func (machine *CxIrVirtualMachine) loop() CxIrRunStopCode {
 			if in.CxIrInstructionOpcode == ir.OpcodeJumpIf && mem[a] == 0 {
 				target = in.CxIrInstructionN
 			}
-			// Every loop jumps back, so a stop is seen within one pass of it.
-			if target < pc && machine.CxIrVirtualMachineStopRequested.Load() {
+			// Every loop jumps back, so a stop or the end of a turn is seen within one pass of it.
+			if target < pc && machine.CxIrVirtualMachineInterruptRequested.Load() {
 				return machine.stopAt(CxIrRunStopCodeStopRequest, pc, fp, sp)
 			}
 			pc = target

@@ -49,7 +49,7 @@ const (
 	// CxIrRunStopCodeExit is os.ProgramExitWithCode. CxIrVirtualMachineExitCode holds its code, which the host
 	// exits with once the output is written.
 	CxIrRunStopCodeExit
-	// CxIrRunStopCodeStopRequest is a run its host stopped through CxIrVirtualMachineStopRequested,
+	// CxIrRunStopCodeStopRequest is a run its host stopped through CxIrVirtualMachineInterruptRequested,
 	// seen at a backward jump. It prints nothing.
 	CxIrRunStopCodeStopRequest
 	// CxIrRunStopCodeOldLoopOperatorFault is a runtime error an operator raised on the

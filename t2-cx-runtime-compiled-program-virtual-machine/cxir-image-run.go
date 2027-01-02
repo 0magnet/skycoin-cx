@@ -27,6 +27,8 @@ func (machine *CxIrVirtualMachine) cxirRun() CxIrRunStopCode {
 	}
 	child := &runner.cxIrImageExecutorMachine
 	child.CxIrVirtualMachineStopRequested = machine.CxIrVirtualMachineStopRequested
+	child.CxIrVirtualMachineInterruptRequested = machine.CxIrVirtualMachineInterruptRequested
+	child.CxIrVirtualMachineInterruptServe = machine.CxIrVirtualMachineInterruptServe
 	child.CxIrVirtualMachineTerminal = machine.CxIrVirtualMachineTerminal
 	child.CxIrVirtualMachineNet = machine.CxIrVirtualMachineNet
 	child.CxIrVirtualMachineRunState = machine.CxIrVirtualMachineRunState

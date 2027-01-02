@@ -46,16 +46,31 @@ func (prgrm *CXProgram) ProgramExitHalt(exitCode int32) {
 // backward jump, and the run ends with valuetypes.CXRuntimeStopped.
 func (prgrm *CXProgram) ProgramStopRequest() {
 	prgrm.ProgramRun.CxIrRunStopRequested.Store(true)
+	prgrm.ProgramRun.CxIrRunInterruptRequested.Store(true)
 	programNetStop(prgrm)
 	if prgrm.ProgramRun.CxIrRunHostReference != nil {
 		prgrm.ProgramRun.CxIrRunHostReference.CxAbiCxIrRunHostReferenceClockWaitEndFon()
 	}
 }
 
+// ProgramInterruptServe waits for the next turn of the run after CxIrRunInterruptRequested. It
+// returns false when the host stopped the run, and then leaves the request in place.
+func (prgrm *CXProgram) ProgramInterruptServe() bool {
+	if !prgrm.ProgramRun.CxIrRunStopRequested.Load() && prgrm.ProgramRun.CxIrRunTurnNextWait != nil && !prgrm.ProgramRun.CxIrRunTurnNextWait() {
+		// The goroutine of the host that requests the stop may still wait for a processor.
+		prgrm.ProgramRun.CxIrRunStopRequested.Store(true)
+	}
+	if prgrm.ProgramRun.CxIrRunStopRequested.Load() {
+		prgrm.ProgramRun.CxIrRunInterruptRequested.Store(true)
+		return false
+	}
+	return true
+}
+
 // ProgramStopCheck reports whether the host asked prgrm to stop. When it
 // did, it halts the old loop and sets CxIrRunStopped.
 func (prgrm *CXProgram) ProgramStopCheck() bool {
-	if !prgrm.ProgramRun.CxIrRunStopRequested.Load() {
+	if !prgrm.ProgramRun.CxIrRunInterruptRequested.Load() || prgrm.ProgramInterruptServe() {
 		return false
 	}
 	prgrm.ProgramRun.CxIrRunStopped = true

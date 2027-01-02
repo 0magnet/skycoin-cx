@@ -176,6 +176,21 @@ func programRunStopWatch(prgrm *ast.CXProgram, host *SourceFilesExecuteOptions) 
 	return context.AfterFunc(host.SourceFilesExecuteOptionsStopContext, prgrm.ProgramStopRequest)
 }
 
+// programRunTurnStart waits until the host lets prgrm run and returns what ends its last turn,
+// and false when the host stopped the run before its first turn.
+func programRunTurnStart(prgrm *ast.CXProgram, host *SourceFilesExecuteOptions) (end func(), started bool) {
+	if host == nil || host.SourceFilesExecuteOptionsCxIrRunTurnQueue == nil {
+		return func() {}, true
+	}
+	stop := host.SourceFilesExecuteOptionsStopContext
+	if stop == nil {
+		stop = context.Background()
+	}
+	turn := host.SourceFilesExecuteOptionsCxIrRunTurnQueue.CxIrRunTurnMake(&prgrm.ProgramRun.CxIrRunInterruptRequested)
+	prgrm.ProgramRun.CxIrRunTurnNextWait = func() bool { return turn.CxIrRunTurnNextWait(stop) }
+	return turn.CxIrRunTurnEnd, turn.CxIrRunTurnWait(stop)
+}
+
 // programRunHostApply gives prgrm the writers and the osproc runner of host.
 // A nil host is the cx command, which keeps the defaults.
 func programRunHostApply(prgrm *ast.CXProgram, host *SourceFilesExecuteOptions) {
@@ -363,6 +378,14 @@ func runProgramCode(compileState *astbuild.CxCompileState, options cxCmdFlags, c
 	}
 	func() {
 		defer extensionEnd()
+		if !plan.ExecutorRunPlanEnded {
+			turnEnd, turnStarted := programRunTurnStart(prgrm, host)
+			defer turnEnd()
+			if !turnStarted {
+				prgrm.ProgramRun.CxIrRunState.CxRunStateCodeSet(runstate.CxRunStateCodeEndedStopRequest)
+				plan.ExecutorRunPlanEnded, plan.ExecutorRunPlanExitCode = true, valuetypes.CXRuntimeStopped
+			}
+		}
 		if !plan.ExecutorRunPlanEnded {
 			if problem := cxAbiHostCommandOutputFileOpen(); problem != "" {
 				fmt.Fprintln(stderr, problem)
