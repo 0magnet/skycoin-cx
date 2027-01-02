@@ -1,0 +1,19 @@
+way	count	starts_at_once	repeat	moment	processes	threads	open_files	rss_kibibytes	pss_kibibytes	cgroup_program_kibibytes	cgroup_kernel_kibibytes	cgroup_socket_kibibytes
+server-commands	1	8	1	server-started	1	14	8	25756	20034			
+server-commands	1	8	1	agents-connected	1	14	9	25756	20034			
+server-commands	1	8	1	environments-created	1	14	9	25756	19992			
+server-commands	1	8	2	server-started	1	9	8	24848	19184			
+server-commands	1	8	2	agents-connected	1	9	9	24848	19184			
+server-commands	1	8	2	environments-created	1	9	9	24848	19184			
+server-commands	1	8	3	server-started	1	12	8	25760	19962			
+server-commands	1	8	3	agents-connected	1	12	9	25768	19970			
+server-commands	1	8	3	environments-created	1	12	9	25772	19974			
+server-commands	256	8	1	server-started	1	10	8	25108	19390			
+server-commands	256	8	1	agents-connected	1	10	9	27176	21458			
+server-commands	256	8	1	environments-created	1	15	9	30144	24338			
+server-commands	256	8	2	server-started	1	14	8	26292	20496			
+server-commands	256	8	2	agents-connected	1	14	9	26292	20496			
+server-commands	256	8	2	environments-created	1	15	9	28440	22644			
+server-commands	256	8	3	server-started	1	9	8	22436	16798			
+server-commands	256	8	3	agents-connected	1	9	9	22436	16798			
+server-commands	256	8	3	environments-created	1	15	9	27608	21838			

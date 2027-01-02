@@ -1,0 +1,15 @@
+way	count	starts_at_once	repeat	moment	processes	threads	open_files	rss_kibibytes	pss_kibibytes	cgroup_program_kibibytes	cgroup_kernel_kibibytes	cgroup_socket_kibibytes
+process-memory-over-time	256	8	1	before-start	0	0	0	0	0			
+process-memory-over-time	256	8	1	while-programs-run	256	1534	1280	2908104	2006319			
+process-memory-over-time	256	8	1	removed-000-seconds-ago	0	0	0	0	0			
+process-memory-over-time	256	8	1	removed-010-seconds-ago	0	0	0	0	0			
+process-memory-over-time	256	8	1	removed-060-seconds-ago	0	0	0	0	0			
+process-memory-over-time	256	8	1	removed-120-seconds-ago	0	0	0	0	0			
+process-memory-over-time	256	8	1	removed-300-seconds-ago	0	0	0	0	0			
+process-memory-over-time	2048	8	1	before-start	0	0	0	0	0			
+process-memory-over-time	2048	8	1	while-programs-run	2048	12276	10240	19461108	12515109			
+process-memory-over-time	2048	8	1	removed-000-seconds-ago	0	0	0	0	0			
+process-memory-over-time	2048	8	1	removed-010-seconds-ago	0	0	0	0	0			
+process-memory-over-time	2048	8	1	removed-060-seconds-ago	0	0	0	0	0			
+process-memory-over-time	2048	8	1	removed-120-seconds-ago	0	0	0	0	0			
+process-memory-over-time	2048	8	1	removed-300-seconds-ago	0	0	0	0	0			

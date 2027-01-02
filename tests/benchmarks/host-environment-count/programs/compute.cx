@@ -1,0 +1,13 @@
+// Computes a hash in a loop and prints it. The benchmark replaces the count of
+// rounds with 0 to time the load of the same program without its work.
+package main
+
+func main() {
+	var rounds i64 = 1000000L
+	var hash i64 = 1469598103934665603L
+	printf("loaded\n")
+	for round := 0L; round < rounds; round++ {
+		hash = (hash + round) * 1099511628211L
+	}
+	printf("%d\n", hash)
+}

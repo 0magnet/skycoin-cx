@@ -1,0 +1,14 @@
+way	count	starts_at_once	repeat	stage	measured_count	total_microseconds	median_microseconds	percentile_99_microseconds	maximum_microseconds	cpu_microseconds_of_all
+server-commands-while-programs-run	256	8	1	server-start	1	15898.1	15872.8	15872.8	15872.8	18620
+server-commands-while-programs-run	256	8	1	agent-connect	1	421.4	393.4	393.4	393.4	441
+server-commands-while-programs-run	256	8	1	environment-create	256	4743.2	127.6	384.0	437.4	11915
+server-commands-while-programs-run	256	8	1	endless-program-start-command	256	5819.3	2617.6	5372.0	5386.4	21872
+server-commands-while-programs-run	256	8	1	endless-programs-all-running	1	4830435.6	4830435.6	4830435.6	4830435.6	0
+server-commands-while-programs-run	256	8	1	command cx-ir-run_wait-for-exit-code, run goes on	64	23282302.7	325126.5	904469.9	904469.9	0
+server-commands-while-programs-run	256	8	1	command cx-ir-run_wait-for-exit-code, run has ended	64	23300155.5	325379.3	892267.3	892267.3	0
+server-commands-while-programs-run	256	8	1	command cx-ir-run_read-printed-bytes	64	24785869.4	345863.7	910168.7	910168.7	0
+server-commands-while-programs-run	256	8	1	command cx-ir-run_stop	64	26592545.3	362248.6	932118.2	932118.2	0
+server-commands-while-programs-run	256	8	1	command host-state_remove	64	26418009.0	345017.3	944587.2	944587.2	0
+server-commands-while-programs-run	256	8	1	command agent_identify-by-agent-key	64	28177438.6	401834.7	966541.4	966541.4	0
+server-commands-while-programs-run	256	8	1	command host-state_create	64	23610809.5	342329.9	883166.5	883166.5	0
+server-commands-while-programs-run	256	8	1	command cx-ir-run_start-from-cx-source	64	25502339.6	379405.9	893193.0	893193.0	0

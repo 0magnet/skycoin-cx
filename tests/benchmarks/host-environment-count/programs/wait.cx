@@ -1,0 +1,14 @@
+// Waits until the benchmark stops it. A wait in cx abi-host-server returns at once, so the
+// same program uses the processor there.
+package main
+
+import "sys/os"
+import "sys/time"
+
+func main() {
+	printf("loaded\n")
+	os.StandardOutputFlushBuffer()
+	for true {
+		time.ClockMonotonicWaitMilliseconds(3600000)
+	}
+}

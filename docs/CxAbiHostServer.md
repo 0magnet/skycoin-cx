@@ -89,6 +89,31 @@ Each run has its own goroutine, so a run without end holds up no other. An agent
 reads no output stops only its own connection, after 64 commands. When a connection
 ends, its runs stop and its environments are removed.
 
+## Life of an environment
+
+The times are for 256 environments with 8 started at once on a computer with 8 threads.
+[The benchmark](../tests/benchmarks/host-environment-count/README.md) has 1 to 4096 environments, the
+same work with processes and containers, the causes and the teardown.
+
+| stage | what the server does | cost |
+|---|---|---|
+| start | `cxAbiHostServerServe` makes the keys, opens the port and prints both | 13.5 ms, 19 MB |
+| connect | `cxAbiHostServerStateAgentIndexFind` compares the key with all keys, then the connection gets two goroutines | 0.15 ms |
+| create | `hostStateCreate` makes empty files in memory, a clock and random numbers in a free place of `CxAbiHostStateMng` | 0.17 ms, 17 KB |
+| load | `cxIrRunStart` starts a goroutine, and `SourceFilesExecuteFon` compiles the source while it holds a lock | 4.2 ms of compile, 35 ms with the wait for the lock |
+| run | the goroutine runs the program in the virtual machine | 1.4 MB, and 64 MB of address space for a program that uses the heap |
+| read output | `cxIrRunPrintedBytesRead` copies the printed bytes | 0.15 ms |
+| stop | the run sees its stop at its next turn, then its goroutine ends | 0.18 ms for one, 1.3 seconds while 256 run |
+| remove | `cxAbiHostServerStateHostStateRemove` stops the run, and the place is free when the run has ended | 0.15 ms |
+| end | the server stops all runs, waits for them and removes all environments | 11 ms, longer while programs load or run |
+
+- Compiles take turns, so 4096 loads need 16.7 seconds.
+- A run without end leaves the state goroutine free, but it uses a thread. While 256 of them run,
+  a command waits 0.3 to 0.9 seconds for a thread.
+- The clock is not a real one. A wait ends at once, so a program that only waits uses a thread too.
+- After a removal no goroutine, file or connection is left. Go keeps up to 1.5 GB of memory from
+  programs that used the heap. It starts to return that memory after about 2 minutes.
+
 ## Limits
 
 | limit | value |

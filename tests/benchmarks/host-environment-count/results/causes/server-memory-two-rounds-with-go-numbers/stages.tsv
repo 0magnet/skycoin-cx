@@ -1,0 +1,17 @@
+way	count	starts_at_once	repeat	stage	measured_count	total_microseconds	median_microseconds	percentile_99_microseconds	maximum_microseconds	cpu_microseconds_of_all
+server-memory-over-time	512	8	1	round-1-create	512	11824.1	166.4	552.9	598.7	21459
+server-memory-over-time	512	8	1	round-1-load	512	2147686.5	34122.5	35305.8	36899.1	2752408
+server-memory-over-time	512	8	1	endless-program-start-command	512	27232.5	13722.2	23687.4	25471.7	135274
+server-memory-over-time	512	8	1	endless-programs-all-running	1	38687820.4	38687820.4	38687820.4	38687820.4	0
+server-memory-over-time	512	8	1	stop	512	1915039.1	1908395.0	1911987.8	1912206.1	15168028
+server-memory-over-time	512	8	1	round-1-compute	512	3668578.2	56007.3	71868.9	108108.5	28452812
+server-memory-over-time	512	8	1	round-1-files	512	5928462.9	92421.8	116274.3	144452.5	42684957
+server-memory-over-time	512	8	1	round-1-remove	512	10226.7	148.4	315.9	424.7	14538
+server-memory-over-time	512	8	1	round-2-create	512	12306.0	174.6	481.2	637.7	24775
+server-memory-over-time	512	8	1	round-2-load	512	2175987.9	34354.6	35724.0	37129.4	2866758
+server-memory-over-time	512	8	1	endless-program-start-command	512	32391.3	11776.6	28197.6	30870.2	154890
+server-memory-over-time	512	8	1	endless-programs-all-running	1	40864931.6	40864931.6	40864931.6	40864931.6	0
+server-memory-over-time	512	8	1	stop	512	2298556.4	2292391.3	2294637.1	2294698.0	18233180
+server-memory-over-time	512	8	1	round-2-compute	512	3653215.8	56415.1	66044.4	73735.5	28298757
+server-memory-over-time	512	8	1	round-2-files	512	5930113.1	92201.4	113193.1	143457.9	42752420
+server-memory-over-time	512	8	1	round-2-remove	512	9832.5	148.4	317.4	436.8	13801
