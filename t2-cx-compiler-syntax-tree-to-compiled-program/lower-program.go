@@ -83,6 +83,7 @@ func programLowerWithHeapCap(prgrm *ast.CXProgram, oldLoopOperatorsAllowed bool)
 func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAllowed bool) (ir.CxIrImage, []CxIrFunctionLowerFailure, int) {
 	s := &state{
 		stateProgram:                 prgrm,
+		stateTable:                   opcodeTableRead(),
 		stateOldLoopOperatorsAllowed: oldLoopOperatorsAllowed,
 		stateHeapSizeBytes:           heapSizeBytes,
 		stateStackSizeBytes:          pointerToUint32(prgrm, prgrm.Stack.SizeBytes),
@@ -91,7 +92,6 @@ func programLower(prgrm *ast.CXProgram, heapSizeBytes uint32, oldLoopOperatorsAl
 		stateLocalNames:              map[ir.CxIrImageNameText]uint32{},
 	}
 	s.stateDataEnd = s.stateDataStart + pointerToUint32(prgrm, prgrm.Data.SizeBytes)
-	opcodeTableBuild(&s.stateTable)
 	s.statePrintfCode = opcodeNumber("printf")
 	s.statePrintLineCode = opcodeNumber("string.PrintLine")
 	s.stateLengthCode = opcodeNumber("len")

@@ -12,9 +12,10 @@ import (
 
 // state is one Program call. stateScratchUsed is the scratch the current
 // expression uses, stateFrameSizeBytes the frame of the current function.
+// All programs share stateTable, so nobody writes it.
 type state struct {
 	stateProgram              *ast.CXProgram
-	stateTable                opcodeTable
+	stateTable                *opcodeTable
 	stateStackSizeBytes       uint32
 	stateDataStart            uint32
 	stateDataEnd              uint32
