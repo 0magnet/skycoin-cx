@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"slices"
+	"time"
 
 	cxabi "github.com/skycoin/skycoin-cx/t0-cx-runtime-abi-between-program-and-host"
 	sandbox "github.com/skycoin/skycoin-cx/t0-cx-runtime-file-system-go-module/t0-cx-runtime-program-file-system"
@@ -123,6 +124,7 @@ func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gi
 		CxAbiHostServerCxIrRunInputStop:          stop,
 	}
 	server.cxAbiHostServerStateRunningCount++
+	server.cxAbiHostServerStateMemoryReturn.Stop()
 	execute, ends := server.cxAbiHostServerStateOptions.CxAbiHostServerOptionsCxIrRunExecute, server.cxAbiHostServerStateCxIrRunEnds
 	go func() {
 		defer runStop()
@@ -135,6 +137,9 @@ func (server *CxAbiHostServerState) cxIrRunStart(run *cxAbiHostServerCxIrRun, gi
 // agent that waits for it.
 func (server *CxAbiHostServerState) cxAbiHostServerStateCxIrRunEnd(end cxAbiHostServerCxIrRunEnd) {
 	server.cxAbiHostServerStateRunningCount--
+	if server.cxAbiHostServerStateRunningCount == 0 {
+		server.cxAbiHostServerStateMemoryReturn.Reset(CxAbiHostServerMemoryReturnDelayMilliseconds * time.Millisecond)
+	}
 	run := &server.cxAbiHostServerStateCxIrRuns[cxabi.CxAbiHostStateGidReadIndex(end.cxAbiHostServerCxIrRunEndHostStateGid)]
 	run.cxAbiHostServerCxIrRunEnded, run.cxAbiHostServerCxIrRunExitCode = true, end.cxAbiHostServerCxIrRunEndExitCode
 	if command := run.cxAbiHostServerCxIrRunExitCodeRead; command != nil {

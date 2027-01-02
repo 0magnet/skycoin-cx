@@ -1,5 +1,9 @@
 package cxabihostserver
 
+// CxAbiHostServerMemoryReturnDelayMilliseconds is how long no program runs before the server gives
+// the memory of its runs back to the operating system. Two returns are at least this far apart.
+const CxAbiHostServerMemoryReturnDelayMilliseconds = 1024
+
 // The options that a 0 stands for.
 const (
 	CxAbiHostServerCommandStructByteCountMaximumDefault = 1 << 20

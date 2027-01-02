@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"net"
+	"runtime/debug"
+	"time"
 
 	cxabi "github.com/skycoin/skycoin-cx/t0-cx-runtime-abi-between-program-and-host"
 )
@@ -21,6 +23,8 @@ type CxAbiHostServerState struct {
 	cxAbiHostServerStateCxIrRuns []cxAbiHostServerCxIrRun
 	// cxAbiHostServerStateRunningCount counts the runs that have started and not ended.
 	cxAbiHostServerStateRunningCount int
+	// cxAbiHostServerStateMemoryReturn fires a while after the end of the last run.
+	cxAbiHostServerStateMemoryReturn *time.Timer
 
 	cxAbiHostServerStateConnectionOpens    chan cxAbiHostConnectionOpen
 	cxAbiHostServerStateConnectionCommands chan cxAbiHostConnectionCommand
@@ -38,7 +42,10 @@ func CxAbiHostServerStateMakeFof(options CxAbiHostServerOptions) *CxAbiHostServe
 	if options.CxAbiHostServerOptionsPrintedByteCountMaximum <= 0 {
 		options.CxAbiHostServerOptionsPrintedByteCountMaximum = CxAbiHostServerPrintedByteCountMaximumDefault
 	}
+	memoryReturn := time.NewTimer(CxAbiHostServerMemoryReturnDelayMilliseconds * time.Millisecond)
+	memoryReturn.Stop()
 	return &CxAbiHostServerState{
+		cxAbiHostServerStateMemoryReturn:       memoryReturn,
 		cxAbiHostServerStateOptions:            options,
 		cxAbiHostServerStateHostStates:         cxabi.CxAbiHostStateMngMake(options.CxAbiHostServerOptionsHostStateCountMaximum),
 		cxAbiHostServerStateConnections:        CxAbiHostConnectionMngMake(len(options.CxAbiHostServerOptionsAgentKeys)),
@@ -74,6 +81,9 @@ func (server *CxAbiHostServerState) CxAbiHostServerStateListenerServeFon(stop co
 			server.cxAbiHostServerStateCommandExecute(command)
 		case end := <-server.cxAbiHostServerStateCxIrRunEnds:
 			server.cxAbiHostServerStateCxIrRunEnd(end)
+		case <-server.cxAbiHostServerStateMemoryReturn.C:
+			// This collects the memory of the whole process, so it has its own goroutine.
+			go debug.FreeOSMemory()
 		}
 	}
 	close(server.cxAbiHostServerStateEnd)
