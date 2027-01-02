@@ -1,0 +1,3 @@
+way	count	starts_at_once	repeat	reason
+process-memory-over-time	4096	8	1	limit: 64 environments use 537 MiB, so 4096 need about 34431 MiB, more than 20480 MiB
+container-memory-over-time	4096	8	1	limit: 64 environments use 557 MiB, so 4096 need about 35649 MiB, more than 20480 MiB

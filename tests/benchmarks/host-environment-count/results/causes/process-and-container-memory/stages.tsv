@@ -1,0 +1,11 @@
+way	count	starts_at_once	repeat	stage	measured_count	total_microseconds	median_microseconds	percentile_99_microseconds	maximum_microseconds	cpu_microseconds_of_all
+process-memory-over-time	1	8	1	create-and-load-waiting	1	6117.1	6093.9	6093.9	6093.9	6993
+process-memory-over-time	16	8	1	create-and-load-waiting	16	20541.5	9259.8	12918.6	12918.6	136685
+process-memory-over-time	256	8	1	create-and-load-waiting	256	311459.1	9189.5	16496.6	17856.3	2104868
+process-memory-over-time	1024	8	1	create-and-load-waiting	1024	1258998.0	9416.7	16195.7	19639.9	8361984
+process-memory-over-time	2048	8	1	create-and-load-waiting	2048	2584955.0	9658.9	16736.2	22741.1	17130542
+container-memory-over-time	1	8	1	create-and-load-waiting	1	9221.2	9196.3	9196.3	9196.3	10481
+container-memory-over-time	16	8	1	create-and-load-waiting	16	29212.4	13875.6	16017.0	16017.0	197067
+container-memory-over-time	256	8	1	create-and-load-waiting	256	467867.0	14218.2	19149.1	21165.7	3131084
+container-memory-over-time	1024	8	1	create-and-load-waiting	1024	2739325.8	20267.2	37407.3	42903.7	16491290
+container-memory-over-time	2048	8	1	create-and-load-waiting	2048	8150933.6	30163.5	63210.6	71795.8	45457065

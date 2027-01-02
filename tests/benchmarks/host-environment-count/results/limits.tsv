@@ -1,0 +1,12 @@
+way	count	starts_at_once	repeat	reason
+server-one-agent	2048	8	1	limit: 1373 of 2048 endless programs run after 4m19s
+server-agent-for-each-environment	2048	8	1	limit: 1345 of 2048 endless programs run after 4m23s
+server-stop-while-programs-run	2048	8	1	limit: 1321 of 2048 endless programs run after 4m16s
+process-with-cx-source	4096	1	1	limit: 64 environments use 572 MiB, so 4096 need about 36608 MiB, more than 20480 MiB
+process-with-cx-source	4096	8	1	limit: 64 environments use 596 MiB, so 4096 need about 38165 MiB, more than 20480 MiB
+process-with-serialized-program	4096	1	1	limit: 64 environments use 562 MiB, so 4096 need about 35992 MiB, more than 20480 MiB
+process-with-serialized-program	4096	8	1	limit: 64 environments use 588 MiB, so 4096 need about 37669 MiB, more than 20480 MiB
+container-with-cx-source	4096	1	1	limit: 64 environments use 601 MiB, so 4096 need about 38526 MiB, more than 20480 MiB
+container-with-cx-source	2048	8	1	limit: 64 environments use 666 MiB, so 2048 need about 21337 MiB, more than 20480 MiB
+container-with-serialized-program	4096	1	1	limit: 64 environments use 529 MiB, so 4096 need about 33875 MiB, more than 20480 MiB
+container-with-serialized-program	4096	8	1	limit: 64 environments use 573 MiB, so 4096 need about 36733 MiB, more than 20480 MiB

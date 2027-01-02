@@ -1,0 +1,15 @@
+way	count	starts_at_once	repeat	stage	measured_count	total_microseconds	median_microseconds	percentile_99_microseconds	maximum_microseconds	cpu_microseconds_of_all
+server-memory-only-load	512	8	1	round-1-create	512	12418.5	174.3	499.0	532.5	22500
+server-memory-only-load	512	8	1	round-1-load	512	2149767.4	34133.7	35311.5	35928.0	2744018
+server-memory-only-load	512	8	1	round-1-remove	512	21615.7	327.2	570.7	773.3	34188
+server-memory-only-wait	512	8	1	round-1-create	512	12124.2	173.3	554.4	590.6	22744
+server-memory-only-wait	512	8	1	endless-program-start-command	512	23648.8	8627.9	21486.8	23411.7	126219
+server-memory-only-wait	512	8	1	endless-programs-all-running	1	37337045.8	37337045.8	37337045.8	37337045.8	0
+server-memory-only-wait	512	8	1	stop	512	2335829.1	2329588.7	2330870.5	2333217.5	18537578
+server-memory-only-wait	512	8	1	round-1-remove	512	9572.3	146.9	260.4	369.5	14255
+server-memory-only-compute	512	8	1	round-1-create	512	11880.3	166.9	490.2	542.7	21781
+server-memory-only-compute	512	8	1	round-1-compute	512	3640895.5	56194.8	69466.6	73468.4	28174128
+server-memory-only-compute	512	8	1	round-1-remove	512	9697.8	147.1	278.3	335.7	14440
+server-memory-only-files	512	8	1	round-1-create	512	11820.0	167.8	437.9	474.0	21290
+server-memory-only-files	512	8	1	round-1-files	512	6072252.9	93313.2	130809.9	147110.8	43457283
+server-memory-only-files	512	8	1	round-1-remove	512	9710.3	146.6	222.7	360.0	13981

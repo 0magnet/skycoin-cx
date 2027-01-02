@@ -15,6 +15,7 @@
 
 
 - `cx abi-host-server --agents=N --environments=N` runs the CX code of several agents in one process, each environment with its own files in memory, clock and random numbers. An agent connects over TCP on 127.0.0.1 with a key that the server prints, and sends structs such as `cx-ir-run_start-from-cx-source`. A Go program that embeds cx uses `t3-cx-host-cxabihostserver`. `ProgramRunOptionsSourceText` gives `ProgramRun` a CX source from memory. See docs/CxAbiHostServer.md.
+- `tests/benchmarks/host-environment-count` measures 1 to 4096 CX environments in `cx abi-host-server`, as processes and as Linux containers. Its README.md has the times, the memory, the limits, the causes and the teardown.
 
 #### Go packages
 

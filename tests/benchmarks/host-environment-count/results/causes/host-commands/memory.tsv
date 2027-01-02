@@ -1,0 +1,3 @@
+way	count	starts_at_once	repeat	moment	processes	threads	open_files	rss_kibibytes	pss_kibibytes	cgroup_program_kibibytes	cgroup_kernel_kibibytes	cgroup_socket_kibibytes
+server-host-commands	1	8	1	server-started	1	15	8	26508	20244			
+server-host-commands	1	8	1	environments-created	1	15	8	26516	20252			

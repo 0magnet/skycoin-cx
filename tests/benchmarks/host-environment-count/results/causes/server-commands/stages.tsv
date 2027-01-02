@@ -1,0 +1,67 @@
+way	count	starts_at_once	repeat	stage	measured_count	total_microseconds	median_microseconds	percentile_99_microseconds	maximum_microseconds	cpu_microseconds_of_all
+server-commands	1	8	1	server-start	1	26564.0	26485.1	26485.1	26485.1	20270
+server-commands	1	8	1	agent-connect	1	209.9	201.5	201.5	201.5	1112
+server-commands	1	8	1	environment-create	1	126.2	117.9	117.9	117.9	832
+server-commands	1	8	1	command cx-ir-run_stop	4096	632269.0	146.5	339.6	472.3	0
+server-commands	1	8	1	command host-state_remove	4096	597871.7	139.3	302.0	698.4	0
+server-commands	1	8	1	command agent_identify-by-agent-key	4096	624909.4	153.1	259.0	554.3	0
+server-commands	1	8	1	command host-state_create	4096	611743.9	148.1	258.5	513.7	0
+server-commands	1	8	1	command cx-ir-run_start-from-cx-source	4096	658947.6	161.7	250.8	431.7	0
+server-commands	1	8	1	command cx-ir-run_wait-for-exit-code, run goes on	4096	18137395.3	4377.2	6494.8	9382.1	0
+server-commands	1	8	1	command cx-ir-run_wait-for-exit-code, run has ended	4096	708657.6	170.9	318.4	566.9	0
+server-commands	1	8	1	command cx-ir-run_read-printed-bytes	4096	691560.6	161.6	366.4	566.7	0
+server-commands	1	8	2	server-start	1	14967.7	14948.4	14948.4	14948.4	15544
+server-commands	1	8	2	agent-connect	1	376.5	359.2	359.2	359.2	746
+server-commands	1	8	2	environment-create	1	222.6	210.2	210.2	210.2	312
+server-commands	1	8	2	command cx-ir-run_read-printed-bytes	4096	680591.5	160.4	346.1	464.4	0
+server-commands	1	8	2	command cx-ir-run_stop	4096	625900.2	146.1	323.0	513.3	0
+server-commands	1	8	2	command host-state_remove	4096	591646.3	139.0	302.9	447.4	0
+server-commands	1	8	2	command agent_identify-by-agent-key	4096	620429.0	152.2	270.8	504.6	0
+server-commands	1	8	2	command host-state_create	4096	608064.7	147.9	258.2	500.9	0
+server-commands	1	8	2	command cx-ir-run_start-from-cx-source	4096	660922.8	161.2	263.9	501.1	0
+server-commands	1	8	2	command cx-ir-run_wait-for-exit-code, run goes on	4096	18324453.1	4395.2	6467.4	7385.9	0
+server-commands	1	8	2	command cx-ir-run_wait-for-exit-code, run has ended	4096	710272.3	170.4	334.5	471.2	0
+server-commands	1	8	3	server-start	1	15483.2	15462.8	15462.8	15462.8	17572
+server-commands	1	8	3	agent-connect	1	353.5	342.9	342.9	342.9	763
+server-commands	1	8	3	environment-create	1	248.9	239.1	239.1	239.1	426
+server-commands	1	8	3	command cx-ir-run_wait-for-exit-code, run goes on	4096	18348777.4	4406.1	6559.2	8124.7	0
+server-commands	1	8	3	command cx-ir-run_wait-for-exit-code, run has ended	4096	708751.4	169.7	337.5	467.4	0
+server-commands	1	8	3	command cx-ir-run_read-printed-bytes	4096	684446.7	159.8	362.6	518.4	0
+server-commands	1	8	3	command cx-ir-run_stop	4096	636639.0	147.9	333.1	447.2	0
+server-commands	1	8	3	command host-state_remove	4096	594500.4	138.9	287.3	452.1	0
+server-commands	1	8	3	command agent_identify-by-agent-key	4096	618899.8	152.5	242.4	544.7	0
+server-commands	1	8	3	command host-state_create	4096	609446.0	147.3	244.2	449.3	0
+server-commands	1	8	3	command cx-ir-run_start-from-cx-source	4096	662566.3	161.9	257.9	666.8	0
+server-commands	256	8	1	server-start	1	19328.4	19308.6	19308.6	19308.6	17069
+server-commands	256	8	1	agent-connect	1	547.7	531.6	531.6	531.6	756
+server-commands	256	8	1	environment-create	256	5312.3	137.5	498.7	532.0	15499
+server-commands	256	8	1	command cx-ir-run_wait-for-exit-code, run has ended	4096	702057.7	168.8	295.2	501.7	0
+server-commands	256	8	1	command cx-ir-run_read-printed-bytes	4096	670518.4	158.3	346.7	651.5	0
+server-commands	256	8	1	command cx-ir-run_stop	4096	624172.9	146.9	337.7	518.9	0
+server-commands	256	8	1	command host-state_remove	4096	591430.3	139.1	294.3	434.8	0
+server-commands	256	8	1	command agent_identify-by-agent-key	4096	641073.7	156.9	257.6	618.0	0
+server-commands	256	8	1	command host-state_create	4096	609822.9	147.0	240.8	678.3	0
+server-commands	256	8	1	command cx-ir-run_start-from-cx-source	4096	637842.1	152.7	251.4	538.8	0
+server-commands	256	8	1	command cx-ir-run_wait-for-exit-code, run goes on	4096	17608589.4	4331.5	6146.2	8185.4	0
+server-commands	256	8	2	server-start	1	15601.3	15579.9	15579.9	15579.9	17498
+server-commands	256	8	2	agent-connect	1	485.2	459.6	459.6	459.6	718
+server-commands	256	8	2	environment-create	256	4832.1	128.8	479.5	511.7	11671
+server-commands	256	8	2	command cx-ir-run_start-from-cx-source	4096	636065.9	154.1	249.8	417.3	0
+server-commands	256	8	2	command cx-ir-run_wait-for-exit-code, run goes on	4096	17615670.1	4324.5	6233.5	7933.7	0
+server-commands	256	8	2	command cx-ir-run_wait-for-exit-code, run has ended	4096	696540.4	167.7	284.9	450.6	0
+server-commands	256	8	2	command cx-ir-run_read-printed-bytes	4096	662229.7	156.6	345.2	537.9	0
+server-commands	256	8	2	command cx-ir-run_stop	4096	618155.4	145.0	327.1	486.9	0
+server-commands	256	8	2	command host-state_remove	4096	589354.6	139.4	299.0	519.6	0
+server-commands	256	8	2	command agent_identify-by-agent-key	4096	634004.4	156.5	249.4	626.1	0
+server-commands	256	8	2	command host-state_create	4096	600445.9	145.2	236.2	532.2	0
+server-commands	256	8	3	server-start	1	15325.9	15306.9	15306.9	15306.9	16158
+server-commands	256	8	3	agent-connect	1	367.3	356.6	356.6	356.6	587
+server-commands	256	8	3	environment-create	256	5459.8	136.2	509.8	567.9	14636
+server-commands	256	8	3	command cx-ir-run_stop	4096	620572.5	146.5	297.4	479.0	0
+server-commands	256	8	3	command host-state_remove	4096	590448.4	139.0	271.6	438.3	0
+server-commands	256	8	3	command agent_identify-by-agent-key	4096	641361.8	157.1	252.1	614.8	0
+server-commands	256	8	3	command host-state_create	4096	605278.6	145.6	236.0	590.8	0
+server-commands	256	8	3	command cx-ir-run_start-from-cx-source	4096	640224.6	154.0	252.8	617.7	0
+server-commands	256	8	3	command cx-ir-run_wait-for-exit-code, run goes on	4096	17950520.0	4350.0	6324.1	8928.7	0
+server-commands	256	8	3	command cx-ir-run_wait-for-exit-code, run has ended	4096	704304.5	169.0	293.9	444.0	0
+server-commands	256	8	3	command cx-ir-run_read-printed-bytes	4096	665453.3	157.4	317.2	567.7	0
