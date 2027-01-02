@@ -100,6 +100,10 @@ func SourceFilesExecuteFon(args []string, options SourceFilesExecuteOptions) int
 		programRunStateLock.Unlock()
 	})
 	defer options.programRunStateRelease()
+	if stop := options.SourceFilesExecuteOptionsStopContext; stop != nil && stop.Err() != nil {
+		// The host stopped the run while it waited for the compiles of others.
+		return valuetypes.CXRuntimeStopped
+	}
 	// parseFlags rewrites args in place.
 	return runMain(compileState, append([]string(nil), args...), &options)
 }
